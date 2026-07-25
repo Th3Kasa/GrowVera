@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircle, Calculator, Phone, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-import CalEmbed from "@/components/CalEmbed";
 import AuditCalculator from "@/components/AuditCalculator";
-import LeadForm from "@/components/LeadForm";
+import BookingChoice from "@/components/BookingChoice";
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
@@ -51,8 +50,49 @@ export default function AuditPage() {
         </div>
       </section>
 
-      {/* WHAT TO EXPECT */}
-      <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)" }}>
+      {/* BOOKING BLOCK — moved up to sit immediately after the calculator, with
+          a bridge line from the number to the booking choice. Cal.com and the
+          "rather we reach out?" callback form are presented as a visible
+          either/or (BookingChoice), so the callback option is never buried
+          under the ~700px calendar. */}
+      <section style={{ paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
+              <p style={{ fontSize: "0.95rem", color: "var(--color-accent)", fontWeight: 700, marginBottom: "0.75rem" }}>
+                That&apos;s the number. Here&apos;s the 15 minutes that fixes it &rarr;
+              </p>
+              <h2 style={{ fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.6rem, 3.5vw, 2.3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.6rem" }}>
+                Book your free 15-minute audit.
+              </h2>
+              <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", maxWidth: "34rem", marginInline: "auto", lineHeight: 1.6 }}>
+                Pick a time that suits, or leave your number and we&apos;ll ring you &mdash; either way, we&apos;ll walk through your real numbers and show you the simplest way to stop losing jobs, with no pressure to buy anything on the call.
+              </p>
+            </div>
+            <BookingChoice />
+          </ScrollReveal>
+
+          <ScrollReveal delay={0.1}>
+            <div style={{ marginTop: "2.5rem", textAlign: "center" }}>
+              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1.5rem" }}>
+                {[
+                  "Free, no obligation",
+                  "Answers only when you can't — you're first to pick up",
+                  "No setup fee — priced to your business",
+                ].map((item) => (
+                  <div key={item} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <CheckCircle size={14} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
+                    <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* WHAT TO EXPECT — reassurance, now below the booking block */}
+      <section style={{ paddingTop: "clamp(1rem, 3vw, 2rem)", paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -90,57 +130,6 @@ export default function AuditPage() {
                   </div>
                 );
               })}
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* BOOK — CAL EMBED */}
-      <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-              <h2 style={{ fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.6rem, 3.5vw, 2.3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.6rem" }}>
-                Book your free 15-minute audit.
-              </h2>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", maxWidth: "34rem", marginInline: "auto", lineHeight: 1.6 }}>
-                Pick a time that suits. We&apos;ll walk through your real numbers and show you the simplest way to stop losing jobs &mdash; with no pressure to buy anything on the call.
-              </p>
-            </div>
-            <CalEmbed />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* LEAD CAPTURE FALLBACK */}
-      <section style={{ paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-              <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>
-                Rather we reach out?
-              </p>
-              <h3 style={{ fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.3rem, 3vw, 1.8rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.02em" }}>
-                Leave your details and we&apos;ll ring you back.
-              </h3>
-            </div>
-            <LeadForm />
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.1}>
-            <div style={{ marginTop: "2.5rem", textAlign: "center" }}>
-              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1.5rem" }}>
-                {[
-                  "Free, no obligation",
-                  "Answers only when you can't — you're first to pick up",
-                  "No setup fee — priced to your business",
-                ].map((item) => (
-                  <div key={item} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <CheckCircle size={14} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
-                    <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>{item}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </ScrollReveal>
         </div>

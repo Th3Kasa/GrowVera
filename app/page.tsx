@@ -69,8 +69,8 @@ const ladderItems = [
     icon: productIcons[t.slug] ?? Star,
     name: t.name,
     desc: `${t.outcome} ${t.pickThisIf}`,
-    href: `/${t.slug}`,
-    cta: "See how it works",
+    href: "/audit",
+    cta: "Ask about it on your audit call",
   })),
   ...ADDONS.map((a) => ({
     key: a.name,
@@ -168,8 +168,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
+      {/* DEMOS HUB — try them yourself (show the product working right after the pain, before the mechanism) */}
+      <section id="demos" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Try them yourself</p>
+            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
+              Don&apos;t take our word for it —<br />press play.
+            </h2>
+            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3.5rem", maxWidth: "38rem" }}>
+              Three working demos, right here in your browser — hear a call answered, watch a callback, build a quote. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
+            </p>
+          </ScrollReveal>
+          <ScrollReveal delay={0.08}>
+            <DemosHub />
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS — the mechanism, explained after they've seen it work */}
+      <section id="how-it-works" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)", borderTop: "1px solid var(--color-hairline)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>The named mechanism</p>
@@ -205,111 +223,6 @@ export default function HomePage() {
             );
           })}
           <div style={{ borderTop: "1px solid var(--color-border)" }} />
-        </div>
-      </section>
-
-      {/* THE WEDGE — 24/7 AI Receptionist, the single hero offer */}
-      <section id="services" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Start here</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-              Every client starts<br />with the phone.
-            </h2>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3rem", maxWidth: "36rem" }}>
-              This is the wedge &mdash; the one thing that has to work before anything else is worth adding. Get the phone handled first.
-            </p>
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.06}>
-            <Link href={`/${receptionistTier.slug}`} style={{ display: "block", textDecoration: "none" }}>
-              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-strong)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", alignItems: "center" }}>
-                <div>
-                  <div style={{ width: 48, height: 48, background: "var(--color-accent-soft)", borderRadius: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
-                    <Phone size={24} weight="bold" style={{ color: "var(--color-accent)" }} />
-                  </div>
-                  <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)", marginBottom: "0.75rem" }}>{receptionistTier.name}</p>
-                  <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.5rem, 3.5vw, 2.1rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.02em", lineHeight: 1.1, marginBottom: "0.9rem" }}>
-                    {receptionistTier.outcome}
-                  </h3>
-                  <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.5rem", maxWidth: "34rem" }}>
-                    {receptionistTier.tagline}
-                  </p>
-                  <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.85rem 1.6rem", borderRadius: "2rem", fontSize: "0.88rem", fontWeight: 700 }}>
-                      See exactly how it works <ArrowRight size={14} weight="bold" />
-                    </span>
-                    <span style={{ fontSize: "0.85rem", color: "var(--color-text-faint)" }}>Priced to your business on your free audit</span>
-                  </div>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-                  {steps.map((s) => (
-                    <div key={s.step} style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.85rem", padding: "0.9rem 1.1rem" }}>
-                      <span style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 900, fontSize: "0.85rem", color: "var(--color-accent)", flexShrink: 0, paddingTop: "0.15rem" }}>{s.name}</span>
-                      <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{s.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* ASCENSION LADDER — everything after the phone's handled */}
-      <section id="ladder" style={{ background: "var(--color-bg)", paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Once your phone&apos;s handled</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, marginBottom: "1.25rem" }}>
-              Here&apos;s what&apos;s next.
-            </h2>
-            <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3rem", maxWidth: "36rem" }}>
-              These four are the ladder you climb after the receptionist &mdash; add one at a time, whenever you&apos;re ready. No fifty-grand overhaul, just the next thing that&apos;s costing you the most.
-            </p>
-          </ScrollReveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {ladderItems.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <ScrollReveal key={item.key} delay={i * 0.06}>
-                  <Link href={item.href} style={{ display: "block", height: "100%", textDecoration: "none" }}>
-                    <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "1.75rem", height: "100%", display: "flex", gap: "1.1rem", alignItems: "flex-start" }}>
-                      <div style={{ width: 40, height: 40, background: "var(--color-accent-soft)", borderRadius: "0.6rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        <Icon size={19} weight="bold" style={{ color: "var(--color-accent)" }} />
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "0.25rem 0.75rem", marginBottom: "0.3rem" }}>
-                          <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--color-text)" }}>{item.name}</h3>
-                          <span style={{ fontSize: "0.78rem", color: "var(--color-accent-muted)", whiteSpace: "nowrap", fontWeight: 600 }}>{item.cta}</span>
-                        </div>
-                        <p style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{item.desc}</p>
-                      </div>
-                    </div>
-                  </Link>
-                </ScrollReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* DEMOS HUB — try them yourself */}
-      <section id="demos" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)", borderTop: "1px solid var(--color-hairline)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Try them yourself</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-              Don&apos;t take our word for it —<br />press play.
-            </h2>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3.5rem", maxWidth: "38rem" }}>
-              Three working demos, right here in your browser — hear a call answered, watch a callback, build a quote. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
-            </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.08}>
-            <DemosHub />
-          </ScrollReveal>
         </div>
       </section>
 
@@ -351,42 +264,92 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* GOOGLE REVIEW AGENT — add-on */}
-      <section style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* THE WEDGE — 24/7 AI Receptionist, the single hero offer. Retargeted:
+          the whole card now leads to /audit (not the /receptionist product
+          page) so this reinforcement doesn't leak the funnel. */}
+      <section id="services" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", alignItems: "center" }}>
-              <div>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-                  <Star size={18} weight="fill" style={{ color: "var(--color-accent)" }} />
-                  <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)" }}>Google Review Agent</p>
-                </div>
-                <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-                  More 5-star reviews. No bad ones by surprise.
-                </h2>
-                <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.75rem" }}>
-                  After every job, it asks your happy customers for the Google review that wins you the next one. And the second a low rating lands, it pings you first &mdash; so you can make it right before the whole suburb reads it.
-                </p>
-                <a
-                  href="/audit"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.9rem 1.9rem", borderRadius: "2rem", fontSize: "0.9rem", fontWeight: 700, textDecoration: "none" }}
-                >
-                  Add it to your audit <ArrowRight size={15} weight="bold" />
-                </a>
-              </div>
-              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-soft)", borderRadius: "1.25rem", padding: "2.5rem 2rem", textAlign: "center" }}>
-                <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(3.5rem, 10vw, 5rem)", fontWeight: 900, color: "var(--color-accent)", letterSpacing: "-0.04em", lineHeight: 1 }}>
-                  81%
-                </p>
-                <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.75rem", maxWidth: "18rem", marginLeft: "auto", marginRight: "auto" }}>
-                  of people check Google reviews before they pick a local business.
-                </p>
-                <a href="https://www.brightlocal.com/research/local-consumer-review-survey-2025/" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "0.9rem", fontSize: "0.78rem", color: "var(--color-accent-muted)", textDecoration: "underline" }}>
-                  BrightLocal, 2025
-                </a>
-              </div>
-            </div>
+            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Start here</p>
+            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
+              Every client starts<br />with the phone.
+            </h2>
+            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3rem", maxWidth: "36rem" }}>
+              This is the wedge &mdash; the one thing that has to work before anything else is worth adding. Get the phone handled first.
+            </p>
           </ScrollReveal>
+
+          <ScrollReveal delay={0.06}>
+            <Link href="/audit" style={{ display: "block", textDecoration: "none" }}>
+              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-strong)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", alignItems: "center" }}>
+                <div>
+                  <div style={{ width: 48, height: 48, background: "var(--color-accent-soft)", borderRadius: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
+                    <Phone size={24} weight="bold" style={{ color: "var(--color-accent)" }} />
+                  </div>
+                  <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)", marginBottom: "0.75rem" }}>{receptionistTier.name}</p>
+                  <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.5rem, 3.5vw, 2.1rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.02em", lineHeight: 1.1, marginBottom: "0.9rem" }}>
+                    {receptionistTier.outcome}
+                  </h3>
+                  <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.5rem", maxWidth: "34rem" }}>
+                    {receptionistTier.tagline}
+                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.85rem 1.6rem", borderRadius: "2rem", fontSize: "0.88rem", fontWeight: 700 }}>
+                      Get my free AI audit <ArrowRight size={14} weight="bold" />
+                    </span>
+                    <span style={{ fontSize: "0.85rem", color: "var(--color-text-faint)" }}>Priced to your business on your free audit</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+                  {steps.map((s) => (
+                    <div key={s.step} style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.85rem", padding: "0.9rem 1.1rem" }}>
+                      <span style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 900, fontSize: "0.85rem", color: "var(--color-accent)", flexShrink: 0, paddingTop: "0.15rem" }}>{s.name}</span>
+                      <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{s.title}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Link>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* SLIM "AND MORE" STRIP — everything after the phone's handled, compressed
+          into one light-touch strip (merges the old 4-card ladder and the
+          standalone Google Review section — the Google Review card below covers
+          it). Every card/CTA points to /audit; kept visually lighter than the
+          hero/demos since it's secondary. */}
+      <section id="ladder" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>Once your phone&apos;s handled</p>
+            <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.35rem, 2.5vw, 1.75rem)", fontWeight: 700, color: "var(--color-text)", letterSpacing: "-0.02em", lineHeight: 1.15, marginBottom: "0.5rem" }}>
+              And more, once you&apos;re set up.
+            </h3>
+            <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: "1.75rem", maxWidth: "34rem" }}>
+              Add one at a time, whenever you&apos;re ready — no fifty-grand overhaul, just the next thing that&apos;s costing you the most. Talk it through on your free audit call.
+            </p>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {ladderItems.map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <ScrollReveal key={item.key} delay={i * 0.05}>
+                  <Link href={item.href} style={{ display: "block", height: "100%", textDecoration: "none" }}>
+                    <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.25rem", height: "100%", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                      <div style={{ width: 32, height: 32, background: "var(--color-accent-soft)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        <Icon size={16} weight="bold" style={{ color: "var(--color-accent)" }} />
+                      </div>
+                      <h4 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--color-text)" }}>{item.name}</h4>
+                      <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.55, flexGrow: 1 }}>{item.desc}</p>
+                      <span style={{ fontSize: "0.74rem", color: "var(--color-accent-muted)", fontWeight: 600 }}>{item.cta} &rarr;</span>
+                    </div>
+                  </Link>
+                </ScrollReveal>
+              );
+            })}
+          </div>
         </div>
       </section>
 

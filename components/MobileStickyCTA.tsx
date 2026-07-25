@@ -1,0 +1,61 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowRight } from "@phosphor-icons/react";
+
+/**
+ * Persistent mobile-only "Get my free AI audit" bar. The desktop nav already
+ * has an always-visible accent pill (Navbar.tsx); on mobile that pill is
+ * hidden behind the hamburger menu, so this fills the gap with a fixed bottom
+ * CTA that's on screen for the whole scroll. Fades out once the footer (which
+ * has its own audit link) scrolls into view, so it never sits awkwardly on
+ * top of it — and hides on /audit itself, where the booking block is already
+ * the whole page.
+ */
+export default function MobileStickyCTA() {
+  const pathname = usePathname();
+  const [footerVisible, setFooterVisible] = useState(false);
+
+  useEffect(() => {
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterVisible(entry.isIntersecting),
+      { rootMargin: "0px", threshold: 0 }
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  if (pathname?.startsWith("/audit")) return null;
+
+  return (
+    <div
+      className="md:hidden fixed inset-x-0 bottom-0 z-40 px-4"
+      style={{
+        paddingTop: "1.25rem",
+        paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.85rem)",
+        background: "linear-gradient(to top, var(--color-bg) 60%, transparent)",
+        opacity: footerVisible ? 0 : 1,
+        transform: footerVisible ? "translateY(100%)" : "translateY(0)",
+        transition: "opacity 0.25s ease, transform 0.25s ease",
+        pointerEvents: footerVisible ? "none" : "auto",
+      }}
+    >
+      <a
+        href="/audit"
+        className="flex items-center justify-center gap-2 w-full rounded-full text-sm font-bold"
+        style={{
+          background: "var(--color-accent)",
+          color: "var(--color-on-accent)",
+          padding: "0.95rem 1.5rem",
+          boxShadow: "0 8px 28px var(--color-accent-border-soft)",
+        }}
+      >
+        Get my free AI audit
+        <ArrowRight size={15} weight="bold" />
+      </a>
+    </div>
+  );
+}

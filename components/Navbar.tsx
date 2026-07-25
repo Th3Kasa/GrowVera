@@ -7,9 +7,8 @@ import MagneticButton from "./MagneticButton";
 import Logo from "./Logo";
 
 const navLinks = [
-  { label: "24/7 Receptionist", href: "/receptionist" },
-  { label: "What's next", href: "/#ladder" },
   { label: "Demos", href: "/#demos" },
+  { label: "What's next", href: "/#ladder" },
 ];
 
 export default function Navbar() {
