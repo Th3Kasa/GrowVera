@@ -27,8 +27,12 @@ export default function LeadForm({ mode = "free", priceLabel }: { mode?: Mode; p
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(mode === "free" ? data : { ...data, offer: "audit" }),
       });
-      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string; queued?: boolean };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
+      // Never show "we're on it" for a request that wasn't stored.
+      if (mode === "free" && body.queued === false) {
+        throw new Error("We couldn't start your check just now. Please email contact.basemmorkos@gmail.com with your business name and suburb and we'll run it for you.");
+      }
       if (mode === "buy") {
         if (!body.url) throw new Error("Checkout isn't available right now. Please try again shortly.");
         window.location.href = body.url;
