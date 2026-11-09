@@ -1,5 +1,5 @@
 import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "../lib/airtable";
-import { sendEmail } from "../lib/notify";
+import { sendClientEmail } from "../lib/clientMail";
 import { isOutreachEnabled } from "../lib/settings";
 import type { Lead, LeadStore } from "./types";
 
@@ -19,7 +19,7 @@ import type { Lead, LeadStore } from "./types";
  */
 
 const COMPLIANCE_FOOTER =
-  "\n\n—\nGrowVera · Sydney, Australia · ABN 50 329 139 726\nWe sent this because your business may benefit from a better web presence. " +
+  "\n\n—\nGrowVera · Sydney, Australia · ABN 50 329 139 726\nWe sent this because we checked how AI assistants answer questions about your trade and area. " +
   "If you'd rather not hear from us, reply STOP or email contact.basemmorkos@gmail.com and we'll remove you immediately.";
 
 function dailyCap(): number {
@@ -111,8 +111,10 @@ export async function runOutreach(crm: LeadStore): Promise<OutreachResult> {
       continue;
     }
 
-    const subject = `A website we built for ${lead.business.name}`;
-    const ok = await sendEmail(email, subject, (lead.pitch as string) + COMPLIANCE_FOOTER);
+    const subject = `Who AI recommends for ${lead.business.category.toLowerCase()} work in ${lead.business.region.replace(/\s+(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b.*$/i, "")}`;
+    // Through the single guarded sender: suppression, per-recipient throttle, Messages log.
+    const res = await sendClientEmail({ to: email, subject, text: lead.pitch as string, kind: "marketing", footer: COMPLIANCE_FOOTER, leadId: lead.business.id, sender: "acquisition" });
+    const ok = res.ok;
     if (ok) {
       crm.update(lead.business.id, { status: "pitched", channel: "email", sentAt: new Date().toISOString(), touches: lead.touches + 1 });
       await logOutreach(lead, "email", email);

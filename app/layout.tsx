@@ -20,16 +20,16 @@ const satoshi = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "GrowVera — Never miss a call. Never lose a job.",
+  title: "GrowVera — Be the business AI recommends.",
   description:
-    "An AI receptionist that only answers when you can't, plus in-house quoting your team runs — for Australian trades and local services. You still pick up first; customers never talk to a machine unless you choose. Priced to your business on a free AI audit call.",
+    "We find out whether ChatGPT, Grok, Perplexity and Gemini recommend your business when customers ask, then get you recommended. Free AI visibility check, A$149 full audit, and a Fix Sprint with a 60-day doubling guarantee. For Australian trades and local businesses.",
   keywords:
-    "AI receptionist Australia, missed call service for tradies, 24/7 call answering for trades, speed to lead agent, instant quoting tool for trades, AI phone answering Sydney, GrowVera",
+    "AEO Australia, answer engine optimisation, GEO, AI search visibility, ChatGPT recommendations for tradies, get recommended by ChatGPT, local AI SEO Sydney, GrowVera",
   metadataBase: new URL("https://growvera.com.au"),
   openGraph: {
-    title: "GrowVera — Never miss a call. Never lose a job.",
+    title: "GrowVera — Be the business AI recommends.",
     description:
-      "An AI receptionist that answers the calls you can't, and in-house quoting done in seconds — for Australian trades. You pick up first; customers only meet AI if you choose. Priced to your business on a free audit call.",
+    "We find out whether ChatGPT, Grok, Perplexity and Gemini recommend your business when customers ask, then get you recommended. Free AI visibility check, A$149 full audit, and a Fix Sprint with a 60-day doubling guarantee. For Australian trades and local businesses.",
     url: "https://growvera.com.au",
     siteName: "GrowVera",
     locale: "en_AU",
@@ -37,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GrowVera — Never miss a call. Never lose a job.",
+    title: "GrowVera — Be the business AI recommends.",
     description:
-      "An AI receptionist that only answers when you can't, plus in-house instant quoting — for Australian trades and local services.",
+    "We find out whether ChatGPT, Grok, Perplexity and Gemini recommend your business when customers ask, then get you recommended. Free AI visibility check, A$149 full audit, and a Fix Sprint with a 60-day doubling guarantee. For Australian trades and local businesses.",
   },
   robots: {
     index: true,

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "1. About This Policy",
-    content: `This Privacy Policy explains how GrowVera (ABN 50 329 139 726) ("GrowVera", "we", "us", or "our") collects, uses, holds, and discloses personal information. It applies to all personal information collected through our website (growvera.com.au), our AI Audit process, and the AI automation engines we build and operate for clients.
+    content: `This Privacy Policy explains how GrowVera (ABN 50 329 139 726) ("GrowVera", "we", "us", or "our") collects, uses, holds, and discloses personal information. It applies to all personal information collected through our website (growvera.com.au), our AI visibility checks and audits, and the services we deliver to clients.
 
 GrowVera is bound by the Australian Privacy Principles (APPs) contained in the Privacy Act 1988 (Cth). This policy is written to be clear and practical, not exhaustive legalese.
 
@@ -16,13 +16,13 @@ If you have questions about this policy or how we handle your information, conta
   },
   {
     title: "2. What Personal Information We Collect",
-    content: `We collect personal information in two contexts:
+    content: `We collect personal information in three contexts:
 
-(a) Website visitors and audit enquiries. When you submit an AI Audit request, we collect: your full name, business name, email address, phone number, suburb or region, and business type. We may also collect basic analytics data (browser type, referral source, page views) through privacy-respecting analytics tools.
+(a) Website visitors and check/audit requests. When you request a free AI Visibility Check or buy an audit, we collect your name (optional), business name, trade, suburb, email address, website and, if you give it, your phone number. Payments are handled by Stripe; we receive your name, email and payment status but never your card details.
 
-(b) Client business operations. When we build and operate AI automation engines for a client, we may process personal information on behalf of that client in the course of delivering the service. This includes:
-- For the Speed-to-Lead Voice Agent: prospect names, phone numbers, call recordings (if enabled by the client and disclosed to prospects), and CRM data passed via webhook.
-- For the Quoting Engine: employee names or identifiers linked to quoting activity; no end-customer data is required or stored by default.
+(b) Prospective clients. We research local businesses using publicly available information, such as public business listings (including Google Maps listings), business websites and the answers AI assistants give about them, and may contact a business at a published business email address about its AI visibility.
+
+(c) Client engagements. During a Fix Sprint or retainer we may process your customers' names and contact details on your behalf to send review requests.
 
 We do not collect sensitive information (as defined in the Privacy Act) and do not ask for it. If you inadvertently provide sensitive information, we will delete it.`,
   },
@@ -30,11 +30,13 @@ We do not collect sensitive information (as defined in the Privacy Act) and do n
     title: "3. How We Collect Personal Information",
     content: `We collect personal information:
 
-(a) directly from you when you complete the AI Audit request form on our website, email us, or call us;
+(a) directly from you when you complete a form on our website, buy a service, or email us;
 
-(b) from our clients, when they share CRM data, lead records, or staff identifiers required to build or operate an engine;
+(b) from public sources, as described in clause 2(b);
 
-(c) automatically via website analytics (page visits, device type, referral source) using tools that do not use persistent cross-site tracking cookies.
+(c) from our clients, when they share customer contact details for review campaigns;
+
+(d) automatically via website analytics (page visits, device type, referral source) using tools that do not use persistent cross-site tracking cookies.
 
 We do not purchase, rent, or obtain personal information from data brokers or third-party list providers.`,
   },
@@ -42,61 +44,45 @@ We do not purchase, rent, or obtain personal information from data brokers or th
     title: "4. Why We Collect and Use Personal Information",
     content: `We use personal information for the following purposes:
 
-(a) To respond to AI Audit enquiries and schedule calls with prospective clients.
+(a) To produce and email your AI Visibility Check or audit report, and to follow up about it.
 
-(b) To build, configure, test, and maintain AI automation engines for clients who engage our services.
+(b) To deliver Fix Sprints and retainers, including sending review requests to your customers on your behalf.
 
-(c) To contact clients regarding their ongoing engagement, invoicing, and service updates.
+(c) To contact businesses about their AI visibility, in compliance with the Spam Act 2003 (Cth): business addresses only, with clear sender identification and an unsubscribe option in every message.
 
 (d) To comply with our legal obligations, including tax and accounting requirements.
 
 (e) To improve our services, where data is aggregated and de-identified.
 
-We do not use your personal information for direct marketing without your consent. We will not sell, rent, or trade your personal information to any third party for commercial purposes.`,
+We will not sell, rent, or trade your personal information to any third party for commercial purposes.`,
   },
   {
-    title: "5. How We Use Data Processed Within Client Engines",
-    content: `When GrowVera processes personal data as part of a client's engine (for example, prospect phone numbers processed by the Speed-to-Lead Voice Agent), we act as a data processor on behalf of the client. In this context:
+    title: "5. How AI Agents Handle Your Information",
+    content: `GrowVera's services are delivered largely by AI agents (software) operating under the supervision of GrowVera's founder. These agents read and update our customer records and draft and send emails according to written procedures. Every action they take is logged, and the rules that protect you (such as unsubscribe handling, contact limits and refund limits) are enforced in our software, not left to the agents' discretion.
 
-(a) We use the data solely to perform the contracted service and will not use it for any other purpose.
-
-(b) We rely on the client to have obtained all necessary consents from their prospects and end-customers, and to have a lawful basis for sharing that data with us.
-
-(c) We do not retain prospect data processed through client engines beyond the period required to operate and maintain the engine, unless the client's CRM retains it independently.
-
-(d) Call recordings, where enabled, are stored securely and retained only as long as specified in the client's SOW. Clients are responsible for informing their prospects that calls may be recorded, in accordance with applicable telecommunications law.`,
+When we process your customers' data for review campaigns, we act on your behalf, use it only for that purpose, and delete it within 12 months of the engagement ending unless you ask us to delete it sooner.`,
   },
   {
     title: "6. Disclosure of Personal Information",
     content: `We may disclose personal information to:
 
-(a) Third-party service providers who help us deliver our services, including cloud infrastructure providers, CRM platforms, telephony providers, calendar software, and supplier API services. These providers are selected for their data security practices and are bound by confidentiality obligations.
+(a) Service providers who help us deliver our services: AI model and AI assistant providers (such as OpenAI, xAI, Perplexity, Google and Anthropic), customer-record and database hosting (Airtable, Supabase), website hosting (Vercel), code hosting and automation (GitHub), payments (Stripe) and email (Zoho). To run an audit we send these providers your business name, trade, suburb and website, not your personal contact details.
 
-(b) Our contractors and staff who need access to perform work on an engagement, subject to confidentiality obligations.
+(b) Law enforcement or government agencies, where required or authorised by law.
 
-(c) Law enforcement or government agencies, where required or authorised by law.
+(c) Prospective purchasers of GrowVera's business, where disclosure is necessary for due diligence purposes and subject to equivalent confidentiality protections.
 
-(d) Prospective purchasers of GrowVera's business, where disclosure is necessary for due diligence purposes and subject to equivalent confidentiality protections.
-
-We do not disclose personal information to overseas third parties unless the recipient is subject to equivalent privacy protections, and we take reasonable steps to ensure this before disclosure.`,
+Several of these providers store or process data outside Australia, including in the United States. We take reasonable steps to choose providers whose privacy and security protections are substantially similar to the Australian Privacy Principles.`,
   },
   {
     title: "7. Third-Party Services and Processors",
-    content: `Our AI engines integrate with third-party platforms. The personal data that passes through these integrations is subject to those platforms' own privacy policies. Relevant categories of third-party processors include:
-
-- CRM providers (e.g. HubSpot, GoHighLevel, Salesforce) — for lead capture and contact management
-- Calendar platforms (e.g. Calendly, Google Calendar) — for appointment booking
-- Telephony providers — for automated outbound call delivery
-- Cloud hosting providers — for engine infrastructure and data storage
-- Parts supplier API platforms — for live pricing data (no personal data is transmitted to suppliers)
-
-Where clients provide API credentials for these services, GrowVera stores those credentials securely using encryption at rest and accesses them only as required to operate the engine.`,
+    content: `The third parties listed in clause 6 process data under their own privacy policies. We store credentials for these services in encrypted secrets storage and give each AI agent access only to the tools its role needs.`,
   },
   {
     title: "8. Data Security",
     content: `We take reasonable steps to protect personal information from misuse, interference, loss, and unauthorised access, modification, or disclosure. Our security practices include:
 
-(a) Encryption of data in transit (TLS) and at rest for all stored credentials and engine configuration data.
+(a) Encryption of data in transit (TLS) and at rest for stored credentials.
 
 (b) Access controls — only staff and contractors who require access to personal data for their role are granted it.
 
@@ -112,11 +98,11 @@ In the event of an eligible data breach under the Notifiable Data Breaches schem
     title: "9. Data Retention",
     content: `We retain personal information only for as long as necessary for the purposes described in this policy, and as required by law. Our general retention practices:
 
-(a) AI Audit enquiries — contact details are retained for up to 24 months following the initial enquiry, or until you ask us to delete them.
+(a) Check and audit requests, and prospect records: retained for up to 24 months after our last contact, or until you ask us to delete them. Reply STOP to any email and we will stop contacting you.
 
-(b) Client engagement records — business contact details, SOW documentation, and invoice records are retained for 7 years from the end of the engagement, as required for tax and accounting purposes.
+(b) Client records: business contact details, reports and payment records are retained for 7 years from the end of the engagement, as required for tax and accounting purposes.
 
-(c) Prospect data processed through engines — retained for the period specified in the client SOW, typically not exceeding 12 months after the engine is decommissioned. Clients may request earlier deletion.
+(c) Your customers' contact details for review campaigns: deleted within 12 months of the engagement ending, or earlier on request.
 
 (d) Website analytics data — retained in aggregated, de-identified form only. No personally identifiable page-visit data is stored beyond 30 days.
 

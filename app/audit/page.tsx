@@ -1,140 +1,113 @@
 import type { Metadata } from "next";
-import { CheckCircle, Calculator, Phone, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-import AuditCalculator from "@/components/AuditCalculator";
-import BookingChoice from "@/components/BookingChoice";
+import { CheckCircle, MagnifyingGlass, ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
+import { getOffer, formatAud, FOUNDING_FREE_AUDITS } from "@/lib/tiers";
 
 export const metadata: Metadata = {
-  title: "Free AI Audit — see what missed calls are costing you | GrowVera",
+  title: "Free AI Visibility Check: does ChatGPT recommend you? | GrowVera",
   description:
-    "See, on the spot, roughly what missed calls and slow quotes cost your trade business each year — an honest estimate from your own numbers. Then book a free 15-minute call, no obligation, and we'll work out the real figure together.",
+    "We ask ChatGPT, Grok, Perplexity and Gemini the questions your customers ask, and email you who they recommend. Free in minutes, or a full audit with a fix plan for A$149.",
 };
 
-export default function AuditPage() {
+const mini = getOffer("mini")!;
+const audit = getOffer("audit")!;
+
+function Includes({ items }: { items: string[] }) {
+  return (
+    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 1.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+      {items.map((x) => (
+        <li key={x} style={{ display: "flex", gap: "0.55rem", fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+          <CheckCircle size={16} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0, marginTop: "0.15rem" }} />
+          {x}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function AuditPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const { checkout } = await searchParams;
+  const h2: React.CSSProperties = { fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.6rem, 3.5vw, 2.3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.6rem" };
+
   return (
     <div style={{ background: "var(--color-bg)" }}>
-
-      {/* HEADER */}
       <section style={{ background: "var(--color-bg-section)" }}>
-        <div
-          className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
-          style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}
-        >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center" style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
           <ScrollReveal>
             <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>
-              Free AI Audit · No obligation · 2 minutes
+              Free AI Visibility Check · No call · Results by email
             </p>
-            <h1
-              style={{ fontFamily: "var(--font-cabinet)", fontWeight: 800, fontSize: "clamp(2.2rem, 5vw, 4rem)", letterSpacing: "-0.035em", color: "var(--color-text)", lineHeight: 1.05, marginBottom: "1rem" }}
-            >
-              See what missed calls<br />
-              <span style={{ color: "var(--color-accent)" }}>are costing you.</span>
+            <h1 style={{ fontFamily: "var(--font-cabinet)", fontWeight: 800, fontSize: "clamp(2.2rem, 5vw, 4rem)", letterSpacing: "-0.035em", color: "var(--color-text)", lineHeight: 1.05, marginBottom: "1rem" }}>
+              Does AI recommend you,<br />
+              <span style={{ color: "var(--color-accent)" }}>or your competitors?</span>
             </h1>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.7, maxWidth: "480px", margin: "0 auto" }}>
-              Put in a few numbers and see, on the spot, roughly what you&apos;re losing each year. Most owners guess low &mdash; this shows your real number in two minutes. Then book a quick call and we&apos;ll work out the exact figure together.
+            <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.7, maxWidth: "520px", margin: "0 auto" }}>
+              Tell us your business, trade and suburb. We ask the AI assistants what your customers ask and send you the answers, who got named, and your top fixes.
             </p>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* CALCULATOR */}
-      <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-              <Calculator size={18} weight="bold" style={{ color: "var(--color-accent)" }} />
-              <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)" }}>Your quick audit</p>
-            </div>
-            <AuditCalculator />
-          </ScrollReveal>
-        </div>
-      </section>
+      {checkout === "unavailable" && (
+        <p role="alert" className="max-w-3xl mx-auto px-4" style={{ marginTop: "1.5rem", color: "var(--color-danger-light)", textAlign: "center" }}>
+          Checkout isn&apos;t available right now. Please try again shortly, or reply to your report email.
+        </p>
+      )}
 
-      {/* BOOKING BLOCK — moved up to sit immediately after the calculator, with
-          a bridge line from the number to the booking choice. Cal.com and the
-          "rather we reach out?" callback form are presented as a visible
-          either/or (BookingChoice), so the callback option is never buried
-          under the ~700px calendar. */}
-      <section style={{ paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <ScrollReveal>
-            <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-accent)", fontWeight: 700, marginBottom: "0.75rem" }}>
-                That&apos;s the number. Here&apos;s the 15 minutes that fixes it &rarr;
-              </p>
-              <h2 style={{ fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.6rem, 3.5vw, 2.3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.6rem" }}>
-                Book your free 15-minute audit.
-              </h2>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", maxWidth: "34rem", marginInline: "auto", lineHeight: 1.6 }}>
-                Pick a time that suits, or leave your number and we&apos;ll ring you &mdash; either way, we&apos;ll walk through your real numbers and show you the simplest way to stop losing jobs, with no pressure to buy anything on the call.
-              </p>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <MagnifyingGlass size={18} weight="bold" style={{ color: "var(--color-accent)" }} />
+              <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)" }}>{mini.name} · Free</p>
             </div>
-            <BookingChoice />
+            <h2 style={h2}>See it in about 15 minutes.</h2>
+            <Includes items={mini.includes} />
+            <LeadForm mode="free" />
           </ScrollReveal>
 
-          <ScrollReveal delay={0.1}>
-            <div style={{ marginTop: "2.5rem", textAlign: "center" }}>
-              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1.5rem" }}>
-                {[
-                  "Free, no obligation",
-                  "Answers only when you can't — you're first to pick up",
-                  "No setup fee — priced to your business",
-                ].map((item) => (
-                  <div key={item} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    <CheckCircle size={14} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
-                    <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>{item}</span>
-                  </div>
-                ))}
+          <ScrollReveal delay={0.08}>
+            <div id="buy" style={{ scrollMarginTop: "6rem" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                <ChartBar size={18} weight="bold" style={{ color: "var(--color-accent)" }} />
+                <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)" }}>{audit.name} · {formatAud(audit.price)}</p>
               </div>
+              <h2 style={h2}>Or get the whole picture today.</h2>
+              <Includes items={audit.includes} />
+              <LeadForm mode="buy" priceLabel={formatAud(audit.price)} />
+              <p style={{ fontSize: "0.78rem", color: "var(--color-text-faint)", marginTop: "0.75rem", lineHeight: 1.5 }}>
+                {audit.turnaround}. {audit.guarantee} Founding offer: our first {FOUNDING_FREE_AUDITS} full audits are free with a promo code we share publicly. Enter it at checkout if you have one.
+              </p>
             </div>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* WHAT TO EXPECT — reassurance, now below the booking block */}
-      <section style={{ paddingTop: "clamp(1rem, 3vw, 2rem)", paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
+      <section style={{ paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[
-                {
-                  icon: Calculator,
-                  title: "We check your real numbers",
-                  body: "The estimate above is a rough guide from your inputs. On the call we work out what's actually walking past your phone — often more than owners expect.",
-                },
-                {
-                  icon: Phone,
-                  title: "15 minutes, plain English",
-                  body: "No jargon, no hard sell. We show you where jobs are slipping out and the simplest, cheapest way to plug the gap.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "No obligation — ever",
-                  body: "The audit is yours to keep, whether we work together or not. No follow-up unless you ask for it. We comply with the Australian Spam Act 2003.",
-                },
-              ].map((point) => {
-                const Icon = point.icon;
-                return (
-                  <div
-                    key={point.title}
-                    className="flex items-start gap-3 px-5 py-4 rounded-2xl"
-                    style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}
-                  >
-                    <div style={{ width: 32, height: 32, background: "var(--color-accent-soft)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <Icon size={15} weight="bold" style={{ color: "var(--color-accent)" }} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-text)" }}>{point.title}</p>
-                      <p className="text-xs leading-relaxed" style={{ color: "var(--color-text-muted)" }}>{point.body}</p>
-                    </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { icon: MagnifyingGlass, title: "Real answers, not estimates", body: "We put the questions to the assistants with live web search on, and show you exactly what they said." },
+              { icon: ChartBar, title: "Measured against your competitors", body: "See who AI names instead of you, how many reviews they have, and which sites the AI trusted." },
+              { icon: ShieldCheck, title: "No obligation, ever", body: "The report is yours to keep. We comply with the Australian Spam Act 2003, and one reply of STOP ends all contact." },
+            ].map((p) => {
+              const Icon = p.icon;
+              return (
+                <div key={p.title} className="flex items-start gap-3 px-5 py-4 rounded-2xl" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}>
+                  <div style={{ width: 32, height: 32, background: "var(--color-accent-soft)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <Icon size={15} weight="bold" style={{ color: "var(--color-accent)" }} />
                   </div>
-                );
-              })}
-            </div>
-          </ScrollReveal>
+                  <div>
+                    <p className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-text)" }}>{p.title}</p>
+                    <p className="text-xs leading-relaxed" style={{ color: "var(--color-text-muted)" }}>{p.body}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
-
     </div>
   );
 }

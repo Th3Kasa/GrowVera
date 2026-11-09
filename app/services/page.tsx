@@ -6,7 +6,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 export const metadata: Metadata = {
   title: "Marketing add-ons — websites, social & ads | GrowVera",
   description:
-    "GrowVera builds AI receptionists and in-house quoting for trades — and we're a marketing agency too. Websites, social content and paid ads, as add-ons for our clients. Ask on your free audit call.",
+    "GrowVera gets local businesses recommended by AI assistants. Websites, social content and ads are available as extras for our clients. Mention it when you reply to your audit report.",
 };
 
 const addOns = [
@@ -44,7 +44,7 @@ export default function ServicesPage() {
               We&apos;re a marketing<br />agency too — just ask.
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.7, maxWidth: "540px", margin: "0 auto" }}>
-              Our main job is making sure you never miss a call or lose a job to a slow quote. But if you need a website, social content or ads on top, we handle those too &mdash; as add-ons for our clients. One team, one invoice, no chasing five suppliers.
+              Our main job is getting AI assistants to name you when customers ask. If you need a website, social content or ads on top, we handle those too, as extras for our clients. One team, one invoice, no chasing five suppliers.
             </p>
           </ScrollReveal>
         </div>
@@ -71,7 +71,7 @@ export default function ServicesPage() {
           </div>
           <ScrollReveal delay={0.2}>
             <p style={{ textAlign: "center", fontSize: "0.85rem", color: "var(--color-text-faint)", marginTop: "2rem", maxWidth: "40rem", marginInline: "auto", lineHeight: 1.6 }}>
-              Add-ons are priced per job and are for businesses already working with us. The simplest way to scope one is to mention it on your free audit call.
+              Add-ons are priced per job and are for businesses already working with us. The simplest way to scope one is to reply to your audit report email.
             </p>
           </ScrollReveal>
         </div>
@@ -82,16 +82,16 @@ export default function ServicesPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" style={{ paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
           <div style={{ background: "var(--gradient-cta)", borderRadius: "20px", padding: "clamp(32px, 5vw, 52px)", textAlign: "center" }}>
             <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "clamp(1.5rem, 4vw, 2.5rem)", letterSpacing: "-0.03em", color: "#fff", marginBottom: "14px" }}>
-              Start with the audit.
+              Start with the free check.
             </h2>
             <p style={{ color: "var(--color-on-dark-80)", fontSize: "15px", lineHeight: 1.7, marginBottom: "28px", maxWidth: "420px", margin: "0 auto 28px" }}>
-              First we make sure you&apos;re not losing jobs. Then, if you want the marketing side handled too, we sort it. Book your free AI audit and tell us what you need.
+              First we find out whether AI recommends you. Then, if you want the marketing side handled too, we sort it.
             </p>
             <Link
               href="/audit"
               style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#fff", color: "var(--color-accent-deepest)", fontWeight: 700, fontSize: "15px", padding: "14px 32px", borderRadius: "100px", textDecoration: "none" }}
             >
-              Get my free AI audit <ArrowRight size={15} weight="bold" />
+              Run my free AI check <ArrowRight size={15} weight="bold" />
             </Link>
           </div>
         </div>

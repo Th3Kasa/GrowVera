@@ -12,6 +12,9 @@ permissions:
 jobs:
   automerge:
     name: Auto Merge
+    # Drafts are never merged — agents (and humans) open drafts for anything
+    # that should wait for review.
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - name: Wait for other checks, then merge if all passed
@@ -22,12 +25,21 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           set -e
-          for i in $(seq 1 60); do
+          # The CI check is REQUIRED. Agents open PRs autonomously, so "no checks
+          # yet" must never mean "merge now" (that was a race: this job could run
+          # before CI registered its check run and merge an untested PR).
+          REQUIRED="Typecheck & build"
+          for i in $(seq 1 80); do
             CHECKS=$(gh api "repos/$REPO/commits/$SHA/check-runs" --jq '[.check_runs[] | select(.name != "Auto Merge")]')
-            TOTAL=$(echo "$CHECKS" | jq 'length')
-            if [ "$TOTAL" -eq 0 ]; then
-              echo "No other checks configured on this commit. Merging now."
-              break
+            HAS_REQUIRED=$(echo "$CHECKS" | jq --arg n "$REQUIRED" '[.[] | select(.name == $n)] | length')
+            if [ "$HAS_REQUIRED" -eq 0 ]; then
+              if [ "$i" -ge 20 ]; then
+                echo "Required check '$REQUIRED' never appeared. Not merging."
+                exit 1
+              fi
+              echo "Waiting for required check '$REQUIRED' to register..."
+              sleep 15
+              continue
             fi
             PENDING=$(echo "$CHECKS" | jq '[.[] | select(.status != "completed")] | length')
             if [ "$PENDING" -gt 0 ]; then
@@ -43,4 +55,8 @@ jobs:
             echo "All checks passed. Merging."
             break
           done
+          if [ "$PENDING" -gt 0 ] || [ "$HAS_REQUIRED" -eq 0 ]; then
+            echo "Timed out waiting for checks. Not merging."
+            exit 1
+          fi
           gh pr merge --squash --delete-branch "$PR_URL"

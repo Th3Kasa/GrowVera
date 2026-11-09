@@ -54,3 +54,23 @@ export async function getTargetIndex(): Promise<number> {
 export async function setTargetIndex(index: number): Promise<void> {
   await writeFlag(TARGET_INDEX_KEY, String(index));
 }
+
+/** Generic access for other modules (agent API whitelists which keys it may write). */
+export const getSetting = readFlag;
+export const setSetting = writeFlag;
+
+/** Master switch for every agent write tool. Airtable flag wins; env AGENTS_ENABLED fallback (default on). */
+export async function agentsEnabled(): Promise<boolean> {
+  const flag = await readFlag("agents_enabled");
+  if (flag === null) return process.env.AGENTS_ENABLED !== "false";
+  return flag === "true";
+}
+
+/** True at most once per `hours` for a given alert key, so cron jobs can't spam the founder. */
+export async function alertDue(key: string, hours: number): Promise<boolean> {
+  const k = `last_alert_${key}`;
+  const last = Date.parse((await readFlag(k)) ?? "");
+  if (!Number.isNaN(last) && Date.now() - last < hours * 3_600_000) return false;
+  await writeFlag(k, new Date().toISOString());
+  return true;
+}

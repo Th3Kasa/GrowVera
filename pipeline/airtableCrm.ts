@@ -52,6 +52,16 @@ function toFields(lead: Lead): LeadFields {
   if (lead.sentAt) f.SentAt = lead.sentAt;
   if (lead.repliedAt) f.RepliedAt = lead.repliedAt;
   if (lead.bookedAt) f.BookedAt = lead.bookedAt;
+  if (lead.audit) {
+    f.AuditData = lead.audit.data;
+    f.ReportKey = lead.audit.key;
+    f.ReportUrl = lead.audit.url;
+    f.AeoScore = lead.audit.score;
+    f.ShareOfAnswer = lead.audit.share;
+    f.AuditCostUsd = lead.audit.costUsd;
+    f.AuditAt = lead.audit.at;
+    f.AuditTier = "mini";
+  }
   return f;
 }
 

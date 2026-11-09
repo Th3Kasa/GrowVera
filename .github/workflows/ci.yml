@@ -1,0 +1,28 @@
+name: CI
+
+# Required gate for every PR. auto-merge.yml waits for the "Typecheck & build"
+# check by name and refuses to merge without it — bots have full autonomy, so a
+# broken PR must never reach production.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit -p .
+      - name: AEO engine smoke test (offline, stubbed engines)
+        run: npm run aeo:smoke
+      - name: Build
+        run: npx next build

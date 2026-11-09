@@ -1,0 +1,133 @@
+import { buildPrompts } from "./prompts";
+import { enginesFor, simulatedEngine, type Engine } from "./engines";
+import { extractRecommended, locateSubject, sameBusiness, domainOf } from "./analyze";
+import { checkSite, lookupPlace } from "./technical";
+import { scoreAudit } from "./score";
+import { buildFixes, buildSummary } from "./fixes";
+import { costReport } from "../llm";
+import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts, EngineAnswer } from "./types";
+
+/**
+ * Run one AI visibility audit end to end.
+ *
+ *   mini: 5 questions × up to 2 engines × 1 run   (< A$1, the free lead magnet)
+ *   full: 20+ questions × every engine × 2 runs   (the A$149 product, ~US$5 data)
+ *
+ * Each question runs twice in a full audit because AI answers vary between
+ * runs; share-of-answer over many answers is stable enough to guarantee on.
+ */
+
+export interface AuditOptions {
+  /** Reuse a frozen prompt set (baseline re-measurement). */
+  prompts?: AuditPrompt[];
+  /** Force the offline simulated engine (tests/CI). */
+  simulate?: boolean;
+  /** Override runs per question. */
+  runs?: number;
+  log?: (msg: string) => void;
+}
+
+const SAMPLE_COMPETITORS = ["Harbourside Plumbing & Gas", "Southern Cross Trades", "Bayview Services Co"];
+
+async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(size, items.length) }, async () => {
+      while (i < items.length) {
+        const idx = i++;
+        out[idx] = await fn(items[idx]);
+      }
+    }),
+  );
+  return out;
+}
+
+export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: AuditOptions = {}): Promise<AuditResult> {
+  const log = opts.log ?? (() => {});
+  const prompts = opts.prompts ?? buildPrompts(subject, tier);
+  let engines: Engine[] = opts.simulate ? [] : enginesFor(tier);
+  const simulated = engines.length === 0;
+  if (simulated) engines = [simulatedEngine(subject.business, SAMPLE_COMPETITORS)];
+  const runs = opts.runs ?? (tier === "full" && !simulated ? 2 : 1);
+  log(`audit ${tier}: ${prompts.length} questions × ${engines.map((e) => e.label).join(", ")} × ${runs} run(s)${simulated ? " [SIMULATED]" : ""}`);
+
+  const llmBefore = costReport().usd;
+  const jobs = engines.flatMap((engine) => prompts.flatMap((p) => Array.from({ length: runs }, (_, run) => ({ engine, p, run: run + 1 }))));
+
+  const answers: EngineAnswer[] = await pool(jobs, 4, async ({ engine, p, run }) => {
+    try {
+      const reply = await engine.ask(p.text);
+      const recommended = await extractRecommended(reply.text);
+      const where = locateSubject(subject.business, subject.website, reply.text, reply.citations, recommended);
+      return {
+        engine: engine.label,
+        promptId: p.id,
+        prompt: p.text,
+        run,
+        text: reply.text.slice(0, 2500),
+        citations: reply.citations.slice(0, 12),
+        recommended,
+        ...where,
+        ...(simulated ? { simulated: true } : {}),
+      };
+    } catch (err) {
+      log(`  ${engine.label} failed on "${p.id}": ${(err as Error).message.slice(0, 160)}`);
+      return { engine: engine.label, promptId: p.id, prompt: p.text, run, text: "", citations: [], recommended: [], mentioned: false, position: null, error: (err as Error).message.slice(0, 300) };
+    }
+  });
+
+  // Competitors: every business AI named that isn't the client, by frequency.
+  const tally = new Map<string, number>();
+  for (const a of answers) {
+    for (const name of new Set(a.recommended)) {
+      if (sameBusiness(name, subject.business)) continue;
+      const key = [...tally.keys()].find((k) => sameBusiness(k, name)) ?? name;
+      tally.set(key, (tally.get(key) ?? 0) + 1);
+    }
+  }
+  const competitors: CompetitorFacts[] = [...tally.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([name, mentions]) => ({ name, mentions }));
+
+  const domains = new Map<string, number>();
+  for (const a of answers) for (const d of new Set(a.citations.map(domainOf).filter(Boolean))) domains.set(d, (domains.get(d) ?? 0) + 1);
+  const citedDomains = [...domains.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([domain, count]) => ({ domain, count }));
+
+  const gbp = await lookupPlace(subject.business, subject.suburb);
+  const website = subject.website || gbp.website || null;
+  const site = await checkSite(website, subject.suburb, subject.trade, subject.phone || gbp.phone);
+
+  // Full audits benchmark reviews against the top 3 competitors.
+  if (tier === "full") {
+    for (const c of competitors.slice(0, 3)) {
+      const f = await lookupPlace(c.name, subject.suburb);
+      if (f.found) Object.assign(c, { rating: f.rating, reviews: f.reviews });
+    }
+  }
+
+  const score = scoreAudit(answers, gbp, site, competitors);
+  const searchCost = answers.reduce((s, a) => s + (engines.find((e) => e.label === a.engine)?.costPerQuery() ?? 0), 0);
+  const costUsd = Math.round((searchCost + (costReport().usd - llmBefore)) * 1000) / 1000;
+
+  const base = {
+    tier,
+    subject: { ...subject, website },
+    createdAt: new Date().toISOString(),
+    prompts,
+    engines: engines.map((e) => e.label),
+    answers,
+    gbp,
+    site,
+    competitors,
+    citedDomains,
+    score,
+    costUsd,
+    simulated,
+  };
+  const fixes = buildFixes(base);
+  const summary = buildSummary({ ...base, fixes });
+  log(`  share ${Math.round(score.shareOfAnswer * 100)}% · overall ${score.overall} · cost ~US$${costUsd}`);
+  return { ...base, fixes, summary };
+}

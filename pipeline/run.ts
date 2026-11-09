@@ -3,7 +3,8 @@
  *
  *   npx tsx pipeline/run.ts --region "Cronulla NSW" --category Plumber --limit 3
  *
- * Runs the full loop: Prospect → Gather → Build → Deploy → Review → Pitch,
+ * Runs the AEO acquisition loop: Prospect → (demo site if no website) →
+ * mini-audit → private report → pitch from real findings → guarded outreach,
  * writing every prospect and its state into the CRM. Runs fully offline with
  * bundled sample data + a template builder. Set OPENROUTER_API_KEY for the cheap
  * open-model build + vision review (default, ~35x cheaper, off the metered Claude
@@ -20,6 +21,9 @@ import { buildSite } from "./builder";
 import { deploy } from "./deployer";
 import { review } from "./reviewer";
 import { pitch } from "./pitcher";
+import { runAudit } from "./aeo/audit";
+import { encodeAudit } from "../lib/auditStore";
+import { newReportKey, reportUrl } from "../lib/clients";
 import { scoutSignals } from "./signalScout";
 import { runOutreach } from "./outreach";
 import { getTargetIndex, setTargetIndex } from "../lib/settings";
@@ -29,10 +33,6 @@ import type { Business } from "./types";
 function arg(name: string, def: string): string {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : def;
-}
-
-function siteBase(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://growvera.com.au").replace(/\/$/, "");
 }
 
 async function main() {
@@ -72,7 +72,7 @@ async function main() {
   const merged: Business[] = [...signals.map((s) => s.business), ...cold]
     .filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i)
     .slice(0, limit);
-  console.log(`   ${signals.length} warm signal lead(s) · ${cold.length} cold no-website lead(s) → working ${merged.length}\n`);
+  console.log(`   ${signals.length} warm signal lead(s) · ${cold.length} cold lead(s) → working ${merged.length}\n`);
 
   let built = 0;
   for (const found of merged) {
@@ -85,42 +85,49 @@ async function main() {
     if (signal) crm.update(found.id, { signal });
 
     const business = gather(found);
-    console.log(`▸ ${business.name} — ${business.category}, ${business.region} (score ${business.score})`);
+    console.log(`▸ ${business.name} — ${business.category}, ${business.region} (score ${business.score})${business.website ? "" : " · no website"}`);
 
-    // Build + deploy
-    crm.setStatus(business.id, "built");
-    let artifact = await buildSite(business);
-    let dep = await deploy({ ...artifact });
-    artifact = { ...artifact, ...dep };
-    // In hosted mode, store the HTML so /demo/[id] can serve it from Airtable.
-    crm.update(business.id, {
-      site: { slug: artifact.slug, path: dep.path, url: dep.url },
-      ...(dep.html ? { demoHtml: dep.html } : {}),
-    });
-    console.log(`   ② built (${artifact.generatedBy}) → ${dep.url}`);
-
-    // Review (vision QA) — one revision if it fails
-    crm.setStatus(business.id, "reviewing");
-    let verdict = await review(artifact, business);
-    console.log(`   ③ review: ${verdict.reviewedBy === "skipped" ? "skipped" : `${verdict.passed ? "PASS" : "REVISE"} (score ${verdict.score})`}`);
-    if (verdict.reviewedBy === "ai" && !verdict.passed && verdict.issues.length) {
-      console.log(`      ↻ revising: ${verdict.issues.slice(0, 3).join("; ")}`);
-      artifact = await buildSite(business, verdict.issues.join("\n"));
-      dep = await deploy(artifact);
+    // No-website prospects: build a demo site too (part of their fix).
+    let demoUrl: string | undefined;
+    if (!business.website) {
+      crm.setStatus(business.id, "built");
+      let artifact = await buildSite(business);
+      let dep = await deploy({ ...artifact });
       artifact = { ...artifact, ...dep };
-      crm.update(business.id, {
-        site: { slug: artifact.slug, path: dep.path, url: dep.url },
-        ...(dep.html ? { demoHtml: dep.html } : {}),
-      });
-      verdict = await review(artifact, business);
-      console.log(`      re-review: ${verdict.passed ? "PASS" : "still flagged"} (score ${verdict.score})`);
+      let verdict = await review(artifact, business);
+      if (verdict.reviewedBy === "ai" && !verdict.passed && verdict.issues.length) {
+        artifact = await buildSite(business, verdict.issues.join("\n"));
+        dep = await deploy(artifact);
+        artifact = { ...artifact, ...dep };
+        verdict = await review(artifact, business);
+      }
+      crm.update(business.id, { site: { slug: artifact.slug, path: dep.path, url: dep.url }, review: verdict, ...(dep.html ? { demoHtml: dep.html } : {}) });
+      demoUrl = dep.url;
+      console.log(`   ② demo site (${artifact.generatedBy}) → ${dep.url}`);
     }
-    // Price-gated offer page (demo + prices + booking) is the outreach link.
-    const offerUrl = `${siteBase()}/offer/${business.id}`;
-    crm.update(business.id, { review: verdict, offerUrl });
 
-    // Draft the personalised pitch (references the signal, links the offer page).
-    const message = await pitch(business, offerUrl, signal);
+    // The hook: a real mini-audit of how AI answers their customers' questions.
+    const audit = await runAudit(
+      { leadId: business.id, business: business.name, trade: business.category, suburb: business.region, website: business.website, phone: business.phone },
+      "mini",
+      { log: (m) => console.log(`   ${m}`) },
+    );
+    const key = newReportKey();
+    const url = reportUrl(business.id, key);
+    crm.update(business.id, {
+      offerUrl: url,
+      audit: { data: encodeAudit(audit), key, url, score: audit.score.overall, share: audit.score.shareOfAnswer, costUsd: audit.costUsd, at: audit.createdAt },
+    });
+    console.log(`   ③ mini-audit: named in ${Math.round(audit.score.shareOfAnswer * 100)}% · ${url}`);
+
+    // Never pitch on simulated data: no live engines = no outreach claims.
+    if (audit.simulated) {
+      crm.update(business.id, { status: "gathered", touches: 0 });
+      console.log("   ④ simulated audit (no live AI engines) → not queued for outreach\n");
+      built++;
+      continue;
+    }
+    const message = await pitch(business, url, audit, signal, demoUrl);
     // status "ready" = drafted & queued; the outreach pass sends and flips to "pitched".
     crm.update(business.id, { pitch: message, status: "ready", touches: 0 });
     console.log(`   ④ drafted:\n      ${message.replace(/\n/g, "\n      ")}\n`);
@@ -141,12 +148,12 @@ async function main() {
 
   const cost = costReport();
   console.log("─".repeat(56));
-  console.log(`Done. ${built} new sites built · ${out.sent} sent · ${lapsed} leads marked lapsed.`);
+  console.log(`Done. ${built} prospects audited · ${out.sent} sent · ${lapsed} leads marked lapsed.`);
   console.log(`Sites written to: ${OUTPUT_DIR}`);
   if (cost.lines.length) {
     console.log("\nClaude usage:");
     cost.lines.forEach((l) => console.log(l));
-    console.log(`Total: $${cost.usd.toFixed(4)} USD ≈ $${cost.aud.toFixed(2)} AUD  (~$${(cost.aud / Math.max(built, 1)).toFixed(2)} AUD/site)`);
+    console.log(`Total: $${cost.usd.toFixed(4)} USD ≈ $${cost.aud.toFixed(2)} AUD  (~$${(cost.aud / Math.max(built, 1)).toFixed(2)} AUD/prospect, LLM only)`);
   }
   console.log("─".repeat(56) + "\n");
 }

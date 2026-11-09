@@ -1,24 +1,21 @@
 /**
- * Product tiers for GrowVera — AI receptionists and instant quoting for
- * Australian trades & local services.
+ * GrowVera offers: AI search visibility (AEO) for Australian local businesses.
  *
- * Single source of truth for: pricing, Stripe wiring, AND the plain-language
- * content rendered on the product landing pages + the audit/pricing surfaces.
- * Each tier is one clear OUTCOME a tradie instantly gets:
- *   Receptionist → never miss a call · Speed-to-Lead → beat the other quote
- *   in · Quoting → quotes done in seconds.
+ * Single source of truth for pricing, Stripe wiring, guarantee terms and the
+ * copy rendered on the homepage, /audit, /terms and in reports/emails. The
+ * agents (see ops/) read prices from here too, so a price change is one edit.
  *
- * Prices are in AUD (no GST charged — Growvera is not GST-registered). Tier IDs (starter/pro/agency) stay stable
- * as the billing keys so existing billing/checkout code keeps working; the
- * client-facing names are Receptionist / Speed-to-Lead / Quoting Agent.
+ * Ladder: free mini-audit → paid full audit → Fix Sprint → monthly retainer.
+ * Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
+ * hypotheses; the CEO agent proposes changes via PR, CI gates them.
  *
- * Stripe: STRIPE_PRICE_ID_<TIER> → /api/checkout Checkout Session (Phase 2).
- * paymentLink is intentionally "" for now — new Stripe links are created after
- * launch. Consumers should treat an empty paymentLink as "no self-serve yet"
- * and route the button to /audit (the Free AI Audit funnel) instead.
+ * Stripe: /api/checkout builds the line item inline (price_data) from these
+ * numbers, so no Stripe dashboard setup is needed to sell. Set
+ * STRIPE_PRICE_ID_<OFFER> to use a dashboard Price instead.
  */
 
-export type TierId = "starter" | "pro" | "agency";
+export type OfferId = "mini" | "audit" | "sprint" | "retainer";
+export type Billing = "free" | "one_off" | "monthly";
 
 export interface Source {
   label: string;
@@ -30,250 +27,134 @@ export interface Faq {
   a: string;
 }
 
-export interface Tier {
-  id: TierId;
-  /** URL slug for the landing page, e.g. /receptionist */
-  slug: string;
+export interface Offer {
+  id: OfferId;
   name: string;
-  /** Short, plain-English promise — the one reason to pick this product. */
+  /** AUD. 0 for the free mini-audit. */
+  price: number;
+  billing: Billing;
+  /** One-line promise. */
   outcome: string;
-  tagline: string;
-  priceMonthly: number; // AUD — monthly (no GST while not GST-registered)
-  /** One-off setup/build fee (AUD). 0 = no setup fee. */
-  setupFee: number;
-  /** Internal sales-playbook note (deliberately NOT shown on the site). */
-  setupWaiverNote: string;
-  /** "Pick this if you…" — the self-selection line. */
-  pickThisIf: string;
-  /** "Is this you?" — pain points in the owner's own words. */
-  forWho: string[];
-  /** What we do for you — jargon-free, no tool names. */
-  plainGet: string[];
-  /** The value contrast shown on the landing page. */
-  without: string;
-  withGV: string;
-  /** Headline statistic that justifies the product (real, sourced). */
-  stat: string;
-  sources: Source[];
-  faqs: Faq[];
-  /** env var holding the Stripe Price ID (price_...) for Checkout Sessions */
-  stripePriceIdEnv: string;
-  /** env var holding a hosted Stripe Payment Link URL (Phase 1) */
-  paymentLinkEnv: string;
-  /** Hosted Stripe Payment Link (public URL). Empty until new links are created
-   * post-launch. When empty, consumers link the button to /audit instead of
-   * self-serve checkout, so a missing link can never break the page. */
-  paymentLink: string;
-  highlight?: boolean;
-  /** Detailed inclusions (used on landing pages / pricing). */
-  features: string[];
-  /** Short price note shown under the price (e.g. "No setup fee · month to month"). */
+  desc: string;
+  includes: string[];
+  /** Turnaround promise, shown on the site and used in emails. */
+  turnaround: string;
+  guarantee: string;
   priceNote: string;
+  /** Optional dashboard Price override (price_...). */
+  stripePriceIdEnv?: string;
 }
 
-/** Free-trial days for self-serve checkout (Phase 2). 0 = no trial. */
-export const TRIAL_DAYS = 0;
+/** Delivery SLA for paid audits: fast enough to impress, slow enough to be thorough. */
+export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
+
+/** Founding offer: first N full audits free via a 100% Stripe promo code. */
+export const FOUNDING_FREE_AUDITS = 10;
 
 /**
- * Optional add-on agents — sold alongside the three core TIERS but priced and
- * presented separately. Deliberately NOT part of the TierId union or Stripe
- * wiring: these are call-first (route to /audit), so they carry no billing keys.
- * Single source of truth for the "Also available" cards and the Pricing add-on row.
+ * The Fix Sprint guarantee, stated once and reused verbatim (terms, reports,
+ * emails, the remeasure job). Measured on the exact prompt set frozen at the
+ * client's baseline audit.
  */
-export interface Addon {
-  name: string;
-  desc: string;
-  setupFee: number;
-  priceMonthly: number;
-  priceNote: string;
-}
+export const SPRINT_GUARANTEE = {
+  days: 60,
+  /** Success = share-of-answer at least this multiple of baseline. */
+  multiplier: 2,
+  /** When the baseline is 0%, success = at least this share (0–1). */
+  zeroBaselineFloor: 0.2,
+  text:
+    "If your share of AI answers hasn't at least doubled within 60 days, measured on the same questions as your baseline audit, you get every cent back. If AI never mentioned you at baseline, success means being named in at least 1 in 5 answers.",
+} as const;
 
-export const ADDONS: Addon[] = [
+export const OFFERS: Offer[] = [
   {
-    name: "Google Review Agent",
-    desc: "After every job it asks your happy customers for a review — then pings you the second a low one lands, so you fix it before the suburb sees it.",
-    setupFee: 1000,
-    priceMonthly: 500,
-    priceNote: "Priced on your free audit call · month to month",
+    id: "mini",
+    name: "Free AI Visibility Check",
+    price: 0,
+    billing: "free",
+    outcome: "See in minutes whether ChatGPT, Grok and Perplexity recommend you, or your competitors.",
+    desc: "We ask the AI assistants the questions your customers ask, and show you who they recommend.",
+    includes: [
+      "5 real customer questions put to the AI assistants",
+      "Whether you're named, and who's named instead",
+      "Google Business Profile and website snapshot",
+      "Your top 3 fixes",
+    ],
+    turnaround: "Usually within 15 minutes",
+    guarantee: "Free. No call, no obligation.",
+    priceNote: "Free",
   },
   {
-    name: "Lead Reactivation Agent",
-    desc: "Works back through your dead lead list and wakes the ones still worth a job — revenue you already paid to get, sitting there cold.",
-    setupFee: 0,
-    priceMonthly: 1000,
-    priceNote: "No setup fee · month to month",
-  },
-];
-
-export const TIERS: Tier[] = [
-  {
-    id: "starter",
-    slug: "receptionist",
-    name: "24/7 AI Receptionist",
-    outcome: "Every call caught. Every job booked. You stay on the tools.",
-    tagline: "The Missed-Call Safety Net — answers only when you can't, so no job slips past.",
-    priceMonthly: 1000,
-    setupFee: 0,
-    setupWaiverNote: "Retainer-only per Kirk model — no setup fee is the trust play; month-one retainer covers the freelancer build",
-    pickThisIf: "You miss calls when you're on a job, on a break, or after hours.",
-    forWho: [
-      "Your hands are full on a job — you physically can't get to the phone.",
-      "After-hours calls hit voicemail, and you never hear from them again.",
-      "Whoever picks up first wins the job — and lately that's not you.",
-      "You didn't start your business to be chained to your phone.",
+    id: "audit",
+    name: "Full AI Visibility Audit",
+    price: 149,
+    billing: "one_off",
+    outcome: "The full picture of how AI search sees your business, and a ranked plan to fix it.",
+    desc: "Twenty-plus customer questions across every major AI assistant, run more than once, plus a technical and reputation review against your local competitors.",
+    includes: [
+      "20+ customer questions across ChatGPT, Grok, Perplexity and Gemini",
+      "Your AEO score and share of AI answers: the baseline we measure against",
+      "Competitor leaderboard: who AI recommends in your suburb, and why",
+      "The websites AI cites when it answers, and whether you're on them",
+      "Website, schema, crawler-access and Google Business Profile checks",
+      "A prioritised 30/60/90-day fix plan you can hand to anyone",
     ],
-    plainGet: [
-      "Catch — it answers only the calls you can't get to, in your business's name.",
-      "Capture — it gets the job, the details, and the urgency, and never guesses; if it doesn't know, it takes a proper message rather than making something up.",
-      "Hand-back — it texts you the summary and sends the caller your booking link, so you're holding a warm lead, not playing phone tag.",
-      "Works after hours, on weekends, and while you're already on another call.",
-      "You hear exactly how it sounds and approve it before it goes live.",
-    ],
-    without:
-      "The call rings out, they hang up, ring the next tradie — and you never even knew they called.",
-    withGV:
-      "Every call gets answered, the job gets captured and booked, and a text lands on your phone — so nothing slips past.",
-    stat: "When a call goes to voicemail, about 80% of people hang up without leaving a message — and 62% of them just ring the next business.",
-    sources: [
-      { label: "AIRA (411 Locals, PATLive, Dialzara data)", url: "https://www.getaira.io/blog/missed-business-calls-statistics" },
-    ],
-    faqs: [
-      { q: "Does it replace me or my staff?", a: "No — and that's the point. It only answers when you can't. The moment you or your team are free, you pick up as normal. It's a safety net under the calls you'd otherwise drop, not a replacement for anyone." },
-      { q: "What's the commitment?", a: "We price it on your free audit call, scaled to your business. No setup fee, three-month minimum so it gets a fair run, then month to month — no lock-in past that." },
-      { q: "Will my customers know it's not a person?", a: "It's upfront that it's an assistant — and it sounds natural, not robotic. You hear exactly how it answers and approve every word before it goes live. Prefer it to only ever take a message? It'll do that too." },
-      { q: "What if the system ever goes down?", a: "Calls fall straight back to your phone, exactly as they do today. There's no scenario where a customer can't reach you because of us — you're never worse off than before." },
-    ],
-    stripePriceIdEnv: "STRIPE_PRICE_ID_STARTER",
-    paymentLinkEnv: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_STARTER",
-    paymentLink: "",
-    features: [
-      "Answers every call you can't get to, day or night",
-      "Only picks up when you don't — you stay first in line",
-      "Captures the job and books it straight in",
-      "Texts you a summary of every call it takes",
-      "You approve the script and voice before go-live",
-      "Set up in days — no new phone, no new number",
-    ],
-    priceNote: "No setup fee · 3-month minimum, then month to month",
+    turnaround: `Delivered in ${AUDIT_SLA_HOURS.min}–${AUDIT_SLA_HOURS.max} hours`,
+    guarantee: "Not happy with it? Reply within 30 days and we refund you in full. No questions.",
+    priceNote: "One-off · full refund if you're not happy",
+    stripePriceIdEnv: "STRIPE_PRICE_ID_AUDIT",
   },
   {
-    id: "pro",
-    slug: "speed-to-lead",
-    name: "Speed-to-Lead Agent",
-    outcome: "Call every web lead back in 20 seconds — before they call anyone else.",
-    tagline: "Beat the other quote to the phone, every time.",
-    priceMonthly: 2000,
-    setupFee: 0,
-    setupWaiverNote: "Bundle discount available on the audit call if paired with Receptionist",
-    pickThisIf: "You get website or form enquiries but don't always ring them back fast enough.",
-    forWho: [
-      "Web and form enquiries land while you're flat out on the tools.",
-      "By the time you ring back, they've already booked someone else.",
-      "The good leads come in at the worst possible moment to answer them.",
+    id: "sprint",
+    name: "AEO Fix Sprint",
+    price: 2990,
+    billing: "one_off",
+    outcome: "We do every fix in your audit, then prove it worked.",
+    desc: "Website content, schema, FAQ answers, directory and citation listings, review generation and Google Business Profile guidance, all done for you over 60 days and re-measured on the same questions.",
+    includes: [
+      "Every 30/60/90-day fix from your audit, done for you",
+      "Answer-ready pages and FAQs for the questions customers ask AI",
+      "Structured data (schema) and AI-crawler access fixed",
+      "Listings on the directories AI cites in your area",
+      "Review-generation campaign for your happy customers",
+      "Weekly progress note and a re-measure at day 60",
     ],
-    plainGet: [
-      "The moment a lead fills in your form, it rings them back — in about 20 seconds.",
-      "A natural-sounding agent qualifies them and answers the basics.",
-      "It books the job straight into your calendar.",
-      "You get their details and a summary by text.",
-      "Every enquiry gets chased in seconds — not whenever you next check your phone.",
-    ],
-    without:
-      "The lead fills in your form, waits, hears nothing — and books the first business that actually rings back.",
-    withGV:
-      "You're the first call they get, inside 20 seconds — so you're the one who wins the job.",
-    stat: "78% of customers buy from the business that responds first. Reply within an hour and you're 7× more likely to win the job — yet the average business takes over a day.",
-    sources: [
-      { label: "Harvard Business Review — The Short Life of Online Sales Leads", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
-      { label: "LeadResponse — Speed-to-Lead Statistics", url: "https://leadresponse.co/blog/speed-to-lead-statistics" },
-    ],
-    faqs: [
-      { q: "How fast does it actually call?", a: "Within about 20 seconds of the lead hitting your form — while they're still on your website with your name in front of them. That's the window where most buyers go with whoever answers first." },
-      { q: "What does it say to my customer?", a: "A short, friendly qualifying call in your business's voice — we write the script, you approve every line before it goes live. Nothing goes out that you haven't signed off." },
-      { q: "What's the commitment?", a: "We price it on your free audit call, scaled to your business. No setup fee, three-month minimum so it has time to prove itself, then month to month." },
-      { q: "Do I need new software for this?", a: "No. We wire it into the website form and calendar you already use. Nothing for you to install, nothing to learn." },
-    ],
-    stripePriceIdEnv: "STRIPE_PRICE_ID_PRO",
-    paymentLinkEnv: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_PRO",
-    paymentLink: "",
-    features: [
-      "Rings every web-form lead back in about 20 seconds",
-      "Qualifies the lead and answers the basics",
-      "Books the job into your calendar",
-      "Texts you the lead's details and a call summary",
-      "Connects to your existing form and calendar",
-      "Script written for you — you approve before go-live",
-    ],
-    priceNote: "No setup fee · 3-month minimum, then month to month",
+    turnaround: "60 days",
+    guarantee: SPRINT_GUARANTEE.text,
+    priceNote: "One-off · 60-day doubling guarantee",
+    stripePriceIdEnv: "STRIPE_PRICE_ID_SPRINT",
   },
   {
-    id: "agency",
-    slug: "quoting",
-    name: "AI Quoting Agent",
-    outcome: "Quotes that took 15 minutes, done in seconds.",
-    tagline: "Your price lists and rates, built into a quoting tool your team runs in-house.",
-    priceMonthly: 1500,
-    setupFee: 12000,
-    setupWaiverNote: "Flagship build — priced per business on the audit call",
-    pickThisIf: "You quote a lot, and putting each one together eats your evenings.",
-    forWho: [
-      "Every quote means digging through price lists and running the maths by hand.",
-      "Quotes pile up for after hours — and the slow ones lose the job.",
-      "You want quotes out the door the same day, not next week.",
+    id: "retainer",
+    name: "Visibility Retainer",
+    price: 790,
+    billing: "monthly",
+    outcome: "Stay the answer as AI search and your competitors keep moving.",
+    desc: "Monthly re-measurement, fresh answer content, ongoing review generation and listing upkeep.",
+    includes: [
+      "Monthly AI visibility re-measurement and report",
+      "New answer content each month",
+      "Ongoing review generation",
+      "Listing and profile upkeep",
+      "Alerts when a competitor overtakes you",
     ],
-    plainGet: [
-      "We build your team a quoting tool wired to your own price lists and rates.",
-      "Your staff punch in the job; it returns a priced quote in seconds.",
-      "It's internal — only your people touch it. Your customers never talk to AI.",
-      "It uses your margins and your rules, not a generic template.",
-      "Quotes that ate 10–15 minutes each now take moments.",
-    ],
-    without:
-      "Quotes stack up for the weekend, take days to go out — and the customer's already gone with whoever quoted first.",
-    withGV:
-      "Your team sends a proper, accurate quote the same day — often while you're still standing on the job.",
-    stat: "35–50% of jobs go to the business that quotes first. When a quote takes days, the fast quote down the road wins the work.",
-    sources: [
-      { label: "Google / Corporate Executive Board (via Lift AI)", url: "https://www.lift-ai.com/blog/50-percent-of-sales-go-to-the-first-company-to-respond-heres-how-to-beat-them-all" },
-      { label: "Harvard Business Review — The Short Life of Online Sales Leads", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
-    ],
-    faqs: [
-      { q: "How is this priced?", a: "It's a custom build, scoped to how your pricing actually works. We work out the exact number with you on your free audit call — so there are no surprises, and you approve it before anything starts." },
-      { q: "Will it get my prices wrong?", a: "It's built on your actual price lists, labour rates, and margin rules — not a generic calculator. And your team reviews every quote before it's sent, so nothing goes out that you haven't checked." },
-      { q: "Do my customers have to deal with AI?", a: "No. This one's internal — only your staff use it. Your customers get the same quote from the same people as always, just faster. If you ever want to put quoting in front of customers directly, that's your call to make later." },
-      { q: "How long does the build take?", a: "It depends on how your pricing is structured. We map it all out on the audit call and give you a clear timeline before you commit to anything." },
-    ],
-    stripePriceIdEnv: "STRIPE_PRICE_ID_AGENCY",
-    paymentLinkEnv: "NEXT_PUBLIC_STRIPE_PAYMENT_LINK_AGENCY",
-    paymentLink: "",
-    features: [
-      "Quoting tool built on your own price lists and rates",
-      "Priced quotes produced in seconds",
-      "Internal tool — only your team uses it",
-      "Uses your margins and your rules, not a template",
-      "Your team reviews and sends — quotes stay yours",
-      "Custom build scoped to your pricing, plus ongoing care to keep it accurate",
-    ],
-    priceNote: "Priced to your business on your free audit call",
+    turnaround: "Monthly",
+    guarantee: "Month to month. Cancel any time from your billing page.",
+    priceNote: "Per month · cancel any time",
+    stripePriceIdEnv: "STRIPE_PRICE_ID_RETAINER",
   },
 ];
 
-/** Plain-language capability matrix (kept for any comparison surface). */
-export const CAPABILITIES: { label: string; tiers: Record<TierId, boolean> }[] = [
-  { label: "Answers calls you can't take, 24/7", tiers: { starter: true, pro: false, agency: false } },
-  { label: "Calls web-form leads back in ~20 seconds", tiers: { starter: false, pro: true, agency: false } },
-  { label: "Books jobs straight into your calendar", tiers: { starter: true, pro: true, agency: false } },
-  { label: "Texts you a summary of every call", tiers: { starter: true, pro: true, agency: false } },
-  { label: "Instant quotes from your own price lists", tiers: { starter: false, pro: false, agency: true } },
-  { label: "You approve before anything goes live", tiers: { starter: true, pro: true, agency: true } },
+export const FAQS: Faq[] = [
+  { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI for a recommendation instead of scrolling search results. AEO is the work that makes those assistants name your business." },
+  { q: "How do you measure it?", a: "We put real customer questions (\"best plumber in Cronulla\", \"emergency electrician near Penrith open now\") to each assistant and record who gets named, in what order, and which websites the AI cites. Your share of those answers is the number we improve." },
+  { q: "Do I need to give you logins?", a: "Not for the audit. We only need your business name, suburb and website. For the Fix Sprint we ask for access to your website and, if you want us to manage it, your Google Business Profile." },
+  { q: "AI answers change. Isn't this random?", a: "They vary from run to run, which is why we ask each question more than once and measure share across many questions, not a single answer. Every report is dated and shows the exact answers we got." },
+  { q: "Who actually does the work?", a: "GrowVera runs on AI agents supervised by its founder. That's how a full audit costs A$149 and arrives the same day instead of costing thousands and taking weeks." },
 ];
 
-export function getTier(id: string): Tier | undefined {
-  return TIERS.find((t) => t.id === id);
-}
-
-export function getTierBySlug(slug: string): Tier | undefined {
-  return TIERS.find((t) => t.slug === slug);
+export function getOffer(id: string): Offer | undefined {
+  return OFFERS.find((o) => o.id === id);
 }
 
 export function formatAud(amount: number): string {

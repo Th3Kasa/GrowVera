@@ -1,0 +1,25 @@
+# GrowVera
+
+AI search visibility (AEO) for Australian local businesses: we measure whether
+ChatGPT, Grok, Perplexity and Gemini recommend a business when customers ask,
+then get it recommended. The business is run by a team of Grokbot agents,
+supervised by its founder.
+
+| Where | What |
+|---|---|
+| `lib/tiers.ts` | Offers, prices, guarantee (single source of truth) |
+| `pipeline/aeo/` | The audit engine: prompts → engines → analysis → score → fixes → report |
+| `pipeline/run.ts` | Acquisition loop: prospect → mini-audit → pitch → guarded outreach |
+| `app/api/stripe-webhook` | Payment → CRM stage → welcome email → delivery |
+| `app/report/[id]` | Client report (link = password) |
+| `app/api/agent/[tool]` + `lib/agentTools.ts` | Tool API the bots call, with guardrails in code |
+| `ops/` | Operating manual: bot charters, skills, routines |
+| `pipeline/research/SETUP.md` | Setup runbook (Airtable, Stripe, engines, secrets) |
+
+```bash
+npm run aeo:smoke                       # offline engine test (CI runs this)
+npm run aeo -- --name "Biz" --suburb "Cronulla NSW" --trade Plumber --simulate
+npm run aeo:deliver                     # deliver queued audits (deliver.yml)
+npm run aeo:remeasure                   # re-measure + settle guarantees (remeasure.yml)
+npm run pipeline -- --region "Penrith NSW" --category Plumber --limit 3
+```

@@ -1,22 +1,20 @@
 import {
   CheckCircle,
   ArrowRight,
-  Phone,
-  Lightning,
-  Receipt,
-  Star,
-  ArrowCounterClockwise,
+  ChatCircleText,
+  ChartBar,
+  Wrench,
   ShieldCheck,
-  ArrowUUpLeft,
-  PhoneDisconnect,
+  Robot,
+  MagnifyingGlass,
+  Receipt,
+  ArrowsClockwise,
 } from "@phosphor-icons/react/dist/ssr";
-import Link from "next/link";
 import Marquee from "@/components/Marquee";
 import ScrollReveal from "@/components/ScrollReveal";
 import HeroButtons from "@/components/HeroButtons";
-import WithWithout from "@/components/WithWithout";
-import DemosHub from "@/components/demo/DemosHub";
-import { TIERS, ADDONS, formatAud } from "@/lib/tiers";
+import LeadForm from "@/components/LeadForm";
+import { OFFERS, FAQS, SPRINT_GUARANTEE, formatAud } from "@/lib/tiers";
 
 const marqueeItems = [
   "Plumbers", "Electricians", "Solar Installers", "Landscapers", "Builders",
@@ -24,65 +22,15 @@ const marqueeItems = [
 ];
 
 const steps = [
-  {
-    step: "01",
-    name: "Catch",
-    icon: Phone,
-    title: "It answers only the calls you can't get to",
-    desc: "In your business's name — while you're on the tools, after hours, or already on another call. You still pick up whenever you're free; this only catches what would otherwise ring out.",
-  },
-  {
-    step: "02",
-    name: "Capture",
-    icon: Receipt,
-    title: "It gets the job, the details, and the urgency",
-    desc: "It never guesses. If it doesn't know something, it takes a proper message rather than making something up — so what lands on your phone is accurate, not invented.",
-  },
-  {
-    step: "03",
-    name: "Hand-back",
-    icon: ArrowUUpLeft,
-    title: "It texts you the summary and sends them your booking link",
-    desc: "The ball's back in your court with a warm, qualified lead — not phone tag. And if our system's ever down, calls fall straight back to your phone, exactly as today.",
-  },
+  { step: "01", name: "Ask", icon: ChatCircleText, title: "We ask AI what your customers ask", desc: "\"Who's the best plumber in Cronulla?\" \"Emergency electrician near Penrith, open now?\" We put those questions to ChatGPT, Grok, Perplexity and Gemini, with live web search on, and record every answer." },
+  { step: "02", name: "Measure", icon: ChartBar, title: "We measure who gets recommended", desc: "Your share of AI answers, where you're listed, who's named instead, and which websites the AI pulled its answer from. That share is the number we work to improve." },
+  { step: "03", name: "Fix", icon: Wrench, title: "We fix what's keeping you out", desc: "Answer-ready pages, structured data, AI-crawler access, the directories AI cites, and a steady flow of reviews. Every fix traces back to a measured gap." },
+  { step: "04", name: "Prove", icon: ArrowsClockwise, title: "We re-measure on the same questions", desc: `At day ${SPRINT_GUARANTEE.days} we ask the exact same questions again. If your share hasn't at least doubled, you get your money back.` },
 ];
 
-const productIcons: Record<string, typeof Phone> = {
-  receptionist: Phone,
-  "speed-to-lead": Lightning,
-  quoting: Receipt,
-};
-
-// Icons for the add-on agents, keyed by their name in lib/tiers ADDONS
-// (the single source of truth for add-on copy + pricing).
-const addonIcons: Record<string, typeof Phone> = {
-  "Google Review Agent": Star,
-  "Lead Reactivation Agent": ArrowCounterClockwise,
-};
-
-// The ascension ladder — everything after the receptionist wedge. Same card
-// treatment for all four so Lead Reactivation finally gets parity instead of
-// being an orphan card with no section of its own.
-const ladderItems = [
-  ...TIERS.filter((t) => t.slug !== "receptionist").map((t) => ({
-    key: t.id,
-    icon: productIcons[t.slug] ?? Star,
-    name: t.name,
-    desc: `${t.outcome} ${t.pickThisIf}`,
-    href: "/audit",
-    cta: "Ask about it on your audit call",
-  })),
-  ...ADDONS.map((a) => ({
-    key: a.name,
-    icon: addonIcons[a.name] ?? Star,
-    name: a.name,
-    desc: a.desc,
-    href: "/audit",
-    cta: "Add it on your audit call",
-  })),
-];
-
-const receptionistTier = TIERS.find((t) => t.slug === "receptionist")!;
+const offerIcons = { mini: MagnifyingGlass, audit: ChartBar, sprint: Wrench, retainer: ArrowsClockwise } as const;
+const h2: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, marginBottom: "1.25rem" };
+const eyebrow: React.CSSProperties = { fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" };
 
 export default function HomePage() {
   return (
@@ -90,43 +38,37 @@ export default function HomePage() {
 
       {/* HERO */}
       <section className="relative min-h-[100dvh] flex items-center overflow-hidden">
-        <div
-          aria-hidden="true"
-          style={{ position: "absolute", top: "-20%", right: "-10%", width: "60vw", height: "60vw", maxWidth: 760, maxHeight: 760, background: "radial-gradient(circle, var(--color-accent-tint) 0%, transparent 60%)", pointerEvents: "none" }}
-        />
+        <div aria-hidden="true" style={{ position: "absolute", top: "-20%", right: "-10%", width: "60vw", height: "60vw", maxWidth: 760, maxHeight: 760, background: "radial-gradient(circle, var(--color-accent-tint) 0%, transparent 60%)", pointerEvents: "none" }} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-32 pt-40">
           <div className="max-w-4xl">
             <ScrollReveal delay={0}>
-              <p style={{ color: "var(--color-accent)", fontSize: "11px", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600, marginBottom: "1.5rem" }}>
-                For Australian trades &amp; local services
-              </p>
+              <p style={{ ...eyebrow, fontSize: "11px", marginBottom: "1.5rem" }}>AI search visibility for Australian local businesses</p>
             </ScrollReveal>
             <ScrollReveal delay={0.08}>
-              <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.75rem, 6.5vw, 6rem)", fontWeight: 900, lineHeight: 0.94, letterSpacing: "-0.04em", marginBottom: "2rem", color: "var(--color-text)" }}>
-                <span style={{ display: "block" }}>Never miss a call.</span>
-                <span style={{ display: "block", color: "var(--color-accent)" }}>Never lose a job.</span>
+              <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.6rem, 6vw, 5.5rem)", fontWeight: 900, lineHeight: 0.96, letterSpacing: "-0.04em", marginBottom: "2rem", color: "var(--color-text)" }}>
+                <span style={{ display: "block" }}>When customers ask AI</span>
+                <span style={{ display: "block" }}>for a tradie in your suburb,</span>
+                <span style={{ display: "block", color: "var(--color-accent)" }}>are you the answer?</span>
               </h1>
             </ScrollReveal>
             <ScrollReveal delay={0.14}>
               <p style={{ fontSize: "1.15rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "2rem" }}>
-                You didn&apos;t start your business to be chained to your phone. The Missed-Call Safety Net catches the calls you can&apos;t get to, books the job, and texts you the summary &mdash; so you stay on the tools and still win the work. Your customers never talk to a machine unless you decide they should.
+                More people now ask ChatGPT, Grok or Perplexity who to call instead of scrolling Google. The assistant names two or three businesses and that&apos;s the shortlist. We find out whether you&apos;re on it, then get you on it.
               </p>
             </ScrollReveal>
             <ScrollReveal delay={0.18}>
               <div style={{ height: "1px", background: "var(--color-border)", marginBottom: "1.5rem" }} />
               <div className="grid grid-cols-3 gap-8 mb-8" style={{ maxWidth: "36rem" }}>
-                <div>
-                  <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.5rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>24/7</p>
-                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4 }}>the calls you can&apos;t get to,<br />answered day or night</p>
-                </div>
-                <div>
-                  <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.5rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>80%</p>
-                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4 }}>of callers who hit voicemail<br />just ring the next tradie</p>
-                </div>
-                <div>
-                  <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.5rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>Free</p>
-                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4 }}>audit shows what<br />you&apos;re losing</p>
-                </div>
+                {[
+                  ["4", "AI assistants checked,\nwith live web search"],
+                  ["15 min", "for your free check\nto land in your inbox"],
+                  [`${SPRINT_GUARANTEE.multiplier}×`, `or your money back\non the Fix Sprint`],
+                ].map(([big, small]) => (
+                  <div key={big}>
+                    <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.4rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>{big}</p>
+                    <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4, whiteSpace: "pre-line" }}>{small}</p>
+                  </div>
+                ))}
               </div>
             </ScrollReveal>
             <ScrollReveal delay={0.24}>
@@ -139,77 +81,50 @@ export default function HomePage() {
       {/* MARQUEE */}
       <section className="overflow-hidden" style={{ background: "var(--color-bg-section)", paddingTop: "3rem", paddingBottom: "3rem", borderTop: "1px solid var(--color-hairline)" }}>
         <p style={{ textAlign: "center", fontSize: "0.7rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--color-text-faint)", marginBottom: "1.25rem", fontWeight: 600 }}>
-          Built for the trades that live and die by the phone
+          Built for local businesses customers find by asking
         </p>
         <Marquee items={marqueeItems} className="text-[color:var(--color-text-muted)]" />
       </section>
 
-      {/* PAIN — before / after */}
-      <section style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
+      {/* THE SHIFT */}
+      <section style={{ paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>The real problem</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, maxWidth: "34rem", marginBottom: "1.25rem" }}>
-              It&apos;s not your work.<br />It&apos;s the calls you can&apos;t get to.
-            </h2>
-            <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "3rem" }}>
-              You&apos;re under a sink when the phone rings. Hands full, you let it ring out &mdash; and most people won&apos;t leave a message. They just ring the next tradie. That job was yours &mdash; and you never even knew they called.
+            <p style={eyebrow}>The real problem</p>
+            <h2 style={{ ...h2, maxWidth: "36rem" }}>Ten blue links became<br />three names.</h2>
+            <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "38rem", marginBottom: "2.5rem" }}>
+              On Google you could be result number seven and still get the call. An AI assistant doesn&apos;t give ten options. It gives a short answer with a few names. If yours isn&apos;t one of them, that customer never sees you, and you never know they were looking.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.06}>
-            <WithWithout
-              stat="When a call goes to voicemail, about 80% of people hang up without leaving a message — and 62% of them just ring the next business."
-              without="The call rings out, they hang up, ring the next tradie — and you never even knew they called."
-              withGV="It answers on your behalf, captures the job, books it, and texts you the details — so nothing slips past."
-              sources={[{ label: "AIRA (411 Locals, PATLive, Dialzara data)", url: "https://www.getaira.io/blog/missed-business-calls-statistics" }]}
-              packageName="GrowVera"
-            />
+            <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.5rem, 4vw, 2.25rem)", maxWidth: "42rem" }}>
+              <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-text-faint)", fontWeight: 700, marginBottom: "0.75rem" }}>What a customer sees</p>
+              <p style={{ fontWeight: 700, color: "var(--color-text)", marginBottom: "0.75rem" }}>&ldquo;Who&apos;s a good plumber in Cronulla?&rdquo;</p>
+              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.7 }}>
+                Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast emergency call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>&hellip;
+              </p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", fontWeight: 700, marginTop: "1rem" }}>Your free check shows you the real answer for your trade and suburb.</p>
+            </div>
           </ScrollReveal>
         </div>
       </section>
 
-      {/* DEMOS HUB — try them yourself (show the product working right after the pain, before the mechanism) */}
-      <section id="demos" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
+      {/* HOW IT WORKS */}
+      <section id="how-it-works" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Try them yourself</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-              Don&apos;t take our word for it —<br />press play.
-            </h2>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3.5rem", maxWidth: "38rem" }}>
-              Three working demos, right here in your browser — hear a call answered, watch a callback, build a quote. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
-            </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.08}>
-            <DemosHub />
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS — the mechanism, explained after they've seen it work */}
-      <section id="how-it-works" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)", borderTop: "1px solid var(--color-hairline)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>The named mechanism</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, maxWidth: "34rem", marginBottom: "1.25rem" }}>
-              Meet The Missed-Call Safety Net.
-            </h2>
+            <p style={eyebrow}>How it works</p>
+            <h2 style={{ ...h2, maxWidth: "34rem" }}>Ask. Measure. Fix. Prove.</h2>
             <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "4rem" }}>
-              It&apos;s not a call centre and it&apos;s not an always-on bot. It stays silent while you handle your own calls, and only ever steps in on the ones that would otherwise ring out. We call that <strong style={{ color: "var(--color-text)" }}>Answers-Only-When-You-Can&apos;t</strong> &mdash; it&apos;s not a replacement for you, it&apos;s the safety net under you.
+              It&apos;s called AEO, Answer Engine Optimisation: the work that gets AI assistants to name you. We treat it like a measurement problem, not a guessing game.
             </p>
           </ScrollReveal>
-
           {steps.map((row, idx) => {
             const Icon = row.icon;
             return (
               <ScrollReveal key={row.step} delay={idx * 0.06}>
-                <div
-                  className="group grid grid-cols-[52px_1fr] md:grid-cols-[80px_1fr] gap-5 md:gap-8"
-                  style={{ borderTop: "1px solid var(--color-border)", padding: "2.25rem 0", alignItems: "start" }}
-                >
-                  <div style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.5rem, 7vw, 4.5rem)", fontWeight: 900, color: "var(--color-border)", lineHeight: 1, userSelect: "none" }}>
-                    {row.step}
-                  </div>
+                <div className="grid grid-cols-[52px_1fr] md:grid-cols-[80px_1fr] gap-5 md:gap-8" style={{ borderTop: "1px solid var(--color-border)", padding: "2.25rem 0", alignItems: "start" }}>
+                  <div style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.5rem, 7vw, 4.5rem)", fontWeight: 900, color: "var(--color-border)", lineHeight: 1, userSelect: "none" }}>{row.step}</div>
                   <div style={{ maxWidth: "44rem" }}>
                     <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
                       <Icon size={16} weight="bold" style={{ color: "var(--color-accent)" }} />
@@ -226,126 +141,51 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ROI CALCULATOR TEASER */}
-      <section style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 7rem)", paddingBottom: "clamp(3rem, 7vw, 7rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 18rem), 1fr))", alignItems: "center" }}>
-              <div>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
-                  <PhoneDisconnect size={18} weight="bold" style={{ color: "var(--color-accent)" }} />
-                  <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)" }}>Free AI audit</p>
-                </div>
-                <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 4vw, 2.5rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1rem" }}>
-                  What are missed calls actually costing you?
-                </h2>
-                <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.75rem" }}>
-                  Put in your own numbers and watch the figure land &mdash; no email needed. It&apos;s an honest estimate from what you enter, and we&apos;ll check the real number together on a quick call. How many jobs walked past your phone this year?
-                </p>
-                <a
-                  href="/audit"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.9rem 1.9rem", borderRadius: "2rem", fontSize: "0.9rem", fontWeight: 700, textDecoration: "none" }}
-                >
-                  Get my free audit <ArrowRight size={15} weight="bold" />
-                </a>
-              </div>
-              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-soft)", borderRadius: "1.25rem", padding: "2rem", textAlign: "center" }}>
-                <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-accent-muted)", fontWeight: 700, marginBottom: "0.75rem" }}>Example</p>
-                <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginBottom: "0.75rem" }}>
-                  15 missed calls a week, 40% you&apos;d win, $1,300 a job
-                </p>
-                <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.25rem, 7vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1 }}>
-                  {formatAud(15 * 0.4 * 1300 * 52)}
-                </p>
-                <p style={{ fontSize: "0.8rem", color: "var(--color-text-faint)", marginTop: "0.4rem" }}>walking past the phone each year</p>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* THE WEDGE — 24/7 AI Receptionist, the single hero offer. Retargeted:
-          the whole card now leads to /audit (not the /receptionist product
-          page) so this reinforcement doesn't leak the funnel. */}
-      <section id="services" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}>
+      {/* OFFERS */}
+      <section id="services" style={{ paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Start here</p>
-            <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-              Every client starts<br />with the phone.
-            </h2>
+            <p style={eyebrow}>What it costs</p>
+            <h2 style={h2}>Start free. Pay only<br />when it&apos;s worth it.</h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3rem", maxWidth: "36rem" }}>
-              This is the wedge &mdash; the one thing that has to work before anything else is worth adding. Get the phone handled first.
+              Every price is on the page and every step can be bought without a sales call. Each one comes with a refund promise.
             </p>
           </ScrollReveal>
-
-          <ScrollReveal delay={0.06}>
-            <Link href="/audit" style={{ display: "block", textDecoration: "none" }}>
-              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-strong)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", alignItems: "center" }}>
-                <div>
-                  <div style={{ width: 48, height: 48, background: "var(--color-accent-soft)", borderRadius: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
-                    <Phone size={24} weight="bold" style={{ color: "var(--color-accent)" }} />
-                  </div>
-                  <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent)", marginBottom: "0.75rem" }}>{receptionistTier.name}</p>
-                  <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.5rem, 3.5vw, 2.1rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.02em", lineHeight: 1.1, marginBottom: "0.9rem" }}>
-                    {receptionistTier.outcome}
-                  </h3>
-                  <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.5rem", maxWidth: "34rem" }}>
-                    {receptionistTier.tagline}
-                  </p>
-                  <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.85rem 1.6rem", borderRadius: "2rem", fontSize: "0.88rem", fontWeight: 700 }}>
-                      Get my free AI audit <ArrowRight size={14} weight="bold" />
-                    </span>
-                    <span style={{ fontSize: "0.85rem", color: "var(--color-text-faint)" }}>Priced to your business on your free audit</span>
-                  </div>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-                  {steps.map((s) => (
-                    <div key={s.step} style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.85rem", padding: "0.9rem 1.1rem" }}>
-                      <span style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 900, fontSize: "0.85rem", color: "var(--color-accent)", flexShrink: 0, paddingTop: "0.15rem" }}>{s.name}</span>
-                      <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{s.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* SLIM "AND MORE" STRIP — everything after the phone's handled, compressed
-          into one light-touch strip (merges the old 4-card ladder and the
-          standalone Google Review section — the Google Review card below covers
-          it). Every card/CTA points to /audit; kept visually lighter than the
-          hero/demos since it's secondary. */}
-      <section id="ladder" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>Once your phone&apos;s handled</p>
-            <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.35rem, 2.5vw, 1.75rem)", fontWeight: 700, color: "var(--color-text)", letterSpacing: "-0.02em", lineHeight: 1.15, marginBottom: "0.5rem" }}>
-              And more, once you&apos;re set up.
-            </h3>
-            <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: "1.75rem", maxWidth: "34rem" }}>
-              Add one at a time, whenever you&apos;re ready — no fifty-grand overhaul, just the next thing that&apos;s costing you the most. Talk it through on your free audit call.
-            </p>
-          </ScrollReveal>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {ladderItems.map((item, i) => {
-              const Icon = item.icon;
+            {OFFERS.map((o, i) => {
+              const Icon = offerIcons[o.id];
+              const featured = o.id === "audit";
               return (
-                <ScrollReveal key={item.key} delay={i * 0.05}>
-                  <Link href={item.href} style={{ display: "block", height: "100%", textDecoration: "none" }}>
-                    <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.25rem", height: "100%", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                      <div style={{ width: 32, height: 32, background: "var(--color-accent-soft)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                        <Icon size={16} weight="bold" style={{ color: "var(--color-accent)" }} />
-                      </div>
-                      <h4 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--color-text)" }}>{item.name}</h4>
-                      <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.55, flexGrow: 1 }}>{item.desc}</p>
-                      <span style={{ fontSize: "0.74rem", color: "var(--color-accent-muted)", fontWeight: 600 }}>{item.cta} &rarr;</span>
+                <ScrollReveal key={o.id} delay={i * 0.05}>
+                  <div id={o.id} style={{ background: featured ? "var(--gradient-card-featured)" : "var(--color-bg-card)", border: `1px solid ${featured ? "var(--color-accent-border-strong)" : "var(--color-border)"}`, borderRadius: "1.25rem", padding: "1.5rem", height: "100%", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                    <div style={{ width: 36, height: 36, background: "var(--color-accent-soft)", borderRadius: "0.6rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <Icon size={18} weight="bold" style={{ color: "var(--color-accent)" }} />
                     </div>
-                  </Link>
+                    <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.05rem", fontWeight: 800, color: "var(--color-text)" }}>{o.name}</h3>
+                    <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1 }}>
+                      {o.price === 0 ? "Free" : formatAud(o.price)}
+                      {o.billing === "monthly" && <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--color-text-faint)" }}>/mo</span>}
+                    </p>
+                    <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)" }}>{o.priceNote}</p>
+                    <p style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>{o.outcome}</p>
+                    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.45rem", flexGrow: 1 }}>
+                      {o.includes.map((x) => (
+                        <li key={x} style={{ display: "flex", gap: "0.5rem", fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+                          <CheckCircle size={14} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0, marginTop: "0.15rem" }} />
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                    <p style={{ fontSize: "0.75rem", color: "var(--color-accent-muted)", fontWeight: 600, lineHeight: 1.45 }}>{o.turnaround} · {o.guarantee}</p>
+                    {(o.id === "mini" || o.id === "audit") && (
+                      <a href={o.id === "mini" ? "/audit" : "/audit#buy"} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", background: featured ? "var(--color-accent)" : "transparent", color: featured ? "var(--color-on-accent)" : "var(--color-accent)", border: featured ? "none" : "1px solid var(--color-accent-border)", padding: "0.7rem 1.1rem", borderRadius: "2rem", fontSize: "0.82rem", fontWeight: 700, textDecoration: "none", alignSelf: "flex-start" }}>
+                        {o.id === "mini" ? "Run my free check" : "Buy the audit"} <ArrowRight size={13} weight="bold" />
+                      </a>
+                    )}
+                    {(o.id === "sprint" || o.id === "retainer") && (
+                      <span style={{ fontSize: "0.75rem", color: "var(--color-text-faint)" }}>Offered from your audit report, priced as shown.</span>
+                    )}
+                  </div>
                 </ScrollReveal>
               );
             })}
@@ -358,27 +198,21 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-[40%_60%] gap-16 items-start">
             <ScrollReveal>
-              <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>No smoke, no mirrors</p>
-              <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-                Built so you&apos;re never worse off.
-              </h2>
+              <p style={eyebrow}>No smoke, no mirrors</p>
+              <h2 style={h2}>Run by AI agents.<br />Supervised by a human.</h2>
               <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.5rem" }}>
-                We&apos;re a small Sydney outfit, and we&apos;d rather earn your trust than dazzle you. Here&apos;s the honest version &mdash; what it costs, what it doesn&apos;t do, and what happens if it ever breaks.
-              </p>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-text-bright)", lineHeight: 1.7, fontWeight: 600, marginBottom: "1.5rem" }}>
-                You&apos;re one of our first clients and we genuinely need this to work for you &mdash; you&apos;ll get more attention, not less.
+                GrowVera is a small Sydney business run by a team of AI agents, overseen by its founder. That&apos;s how a full audit costs {formatAud(OFFERS[1].price)} and arrives the same day instead of costing thousands and taking weeks.
               </p>
               <p style={{ fontSize: "0.85rem", color: "var(--color-text-faint)", lineHeight: 1.7 }}>
                 GrowVera · Sydney, Australia · ABN 50 329 139 726 · contact.basemmorkos@gmail.com
               </p>
             </ScrollReveal>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
+            <div>
               {[
-                { icon: Phone, title: "You approve every call recording before we go live", desc: "You hear exactly how it answers your phone, word for word. Nothing goes live until you've listened and said yes." },
-                { icon: ArrowUUpLeft, title: "Forwarding is reversible in 30 seconds", desc: "It runs through simple call forwarding on your existing number. Change your mind and you switch it off yourself, in about the time it took to read this." },
-                { icon: ShieldCheck, title: "If our system's ever down, calls fall back to your phone", desc: "Exactly as they do today. There's no version of this where a customer can't reach you because of something on our end." },
-                { icon: CheckCircle, title: "No lock-in games", desc: "A three-month minimum so it gets a fair run, then month to month. No fake logos, no invented reviews, no numbers we can't show you the source for." },
+                { icon: Receipt, title: "Every answer is shown, not summarised", desc: "Your report includes the actual AI answers we recorded, dated, with the sources they cited. Check our work." },
+                { icon: ShieldCheck, title: "A refund promise at every step", desc: `Audit: full refund if you're not happy. Fix Sprint: ${SPRINT_GUARANTEE.text}` },
+                { icon: Robot, title: "Honest about what AI search is", desc: "AI answers vary between runs and change over time. That's why we measure across many questions and runs, and guarantee a measured share, not a single ranking." },
+                { icon: CheckCircle, title: "No logins needed to start", desc: "Business name, suburb and website. That's all the audit needs." },
               ].map((f, i) => {
                 const Icon = f.icon;
                 return (
@@ -400,54 +234,38 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* FAQ */}
+      <section id="faq" style={{ paddingTop: "clamp(3rem, 7vw, 7rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <p style={eyebrow}>Questions</p>
+            <h2 style={h2}>Straight answers.</h2>
+          </ScrollReveal>
+          {FAQS.map((f) => (
+            <details key={f.q} style={{ borderTop: "1px solid var(--color-border)", padding: "1.1rem 0" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--color-text)" }}>{f.q}</summary>
+              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginTop: "0.6rem" }}>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       {/* CTA */}
-      <section style={{ background: "var(--color-bg)", paddingTop: "clamp(4rem, 9vw, 9rem)", paddingBottom: "clamp(4rem, 9vw, 9rem)" }}>
+      <section id="check" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(4rem, 9vw, 9rem)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div
-            style={{
-              background: "var(--gradient-cta)",
-              borderRadius: "1.75rem",
-              padding: "clamp(2.5rem, 6vw, 5rem)",
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] gap-12 items-center">
-              <ScrollReveal delay={0}>
-                <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-on-dark-60)", marginBottom: "1.25rem" }}>Start today</p>
+          <div style={{ background: "var(--gradient-cta)", borderRadius: "1.75rem", padding: "clamp(2rem, 6vw, 5rem)" }}>
+            <div className="grid grid-cols-1 lg:grid-cols-[45%_55%] gap-12 items-center">
+              <ScrollReveal>
+                <p style={{ ...eyebrow, color: "var(--color-on-dark-60)" }}>Start today</p>
                 <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.25rem, 5vw, 4rem)", fontWeight: 900, color: "#fff", letterSpacing: "-0.04em", lineHeight: 0.98, marginBottom: "1.5rem" }}>
-                  See what you&apos;re<br />losing. Free.
+                  Find out what AI<br />says about you. Free.
                 </h2>
-                <p style={{ fontSize: "1.05rem", color: "var(--color-on-dark-80)", lineHeight: 1.7, maxWidth: "30rem", marginBottom: "1.5rem" }}>
-                  Two minutes with the audit shows you the number. A quick call shows you how to stop it. Start with one agent and keep the rest &mdash; no obligation, no jargon.
+                <p style={{ fontSize: "1.05rem", color: "var(--color-on-dark-80)", lineHeight: 1.7, maxWidth: "30rem" }}>
+                  We&apos;ll ask the AI assistants five questions your customers ask and email you who they recommend, usually within 15 minutes.
                 </p>
-                <p style={{ fontSize: "0.85rem", color: "var(--color-on-dark-60)", lineHeight: 1.6, maxWidth: "28rem", marginBottom: "2.25rem", fontStyle: "italic" }}>
-                  This is for trades already busy enough to be missing calls. If your phone isn&apos;t ringing yet, we&apos;re not your fix &mdash; and we&apos;d tell you.
-                </p>
-                <a
-                  href="/audit"
-                  className="inline-flex items-center gap-2 rounded-full text-sm font-bold transition-all duration-200 hover:shadow-xl"
-                  style={{ background: "#fff", color: "var(--color-accent-deepest)", padding: "1rem 2rem", boxShadow: "0 4px 24px rgba(0,0,0,0.25)" }}
-                >
-                  Get my free AI audit &rarr;
-                </a>
               </ScrollReveal>
-              <ScrollReveal delay={0.12}>
-                <div>
-                  {[
-                    "See what missed calls cost you — on the spot",
-                    "Answers only when you can't — you're first to pick up",
-                    "You approve everything before it goes live",
-                    "Priced to your business — you see the number on your free audit",
-                    "Reversible in 30 seconds, anytime",
-                  ].map((item) => (
-                    <div key={item} style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "1.25rem 0", borderTop: "1px solid var(--color-on-dark-20)" }}>
-                      <CheckCircle size={18} weight="fill" style={{ color: "#fff", flexShrink: 0 }} />
-                      <span style={{ fontSize: "1rem", color: "var(--color-on-dark-92)", fontWeight: 500 }}>{item}</span>
-                    </div>
-                  ))}
-                  <div style={{ borderTop: "1px solid var(--color-on-dark-20)" }} />
-                </div>
+              <ScrollReveal delay={0.1}>
+                <LeadForm mode="free" />
               </ScrollReveal>
             </div>
           </div>

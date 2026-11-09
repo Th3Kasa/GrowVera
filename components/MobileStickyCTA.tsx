@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react";
 
 /**
- * Persistent mobile-only "Get my free AI audit" bar. The desktop nav already
+ * Persistent mobile-only "Run my free AI check" bar. The desktop nav already
  * has an always-visible accent pill (Navbar.tsx); on mobile that pill is
  * hidden behind the hamburger menu, so this fills the gap with a fixed bottom
  * CTA that's on screen for the whole scroll. Fades out once the footer (which
@@ -53,7 +53,7 @@ export default function MobileStickyCTA() {
           boxShadow: "0 8px 28px var(--color-accent-border-soft)",
         }}
       >
-        Get my free AI audit
+        Run my free AI check
         <ArrowRight size={15} weight="bold" />
       </a>
     </div>

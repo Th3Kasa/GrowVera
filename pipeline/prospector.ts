@@ -15,8 +15,15 @@ const DEMAND: Record<string, number> = {
   cleaner: 8,
 };
 
+/**
+ * AEO prospect score. Every local business is a prospect now; we favour
+ * high-ticket trades with real reviews (they can afford it and have something
+ * for AI to repeat) and give a bump to no-website businesses (invisible to AI,
+ * and a site build is part of the fix).
+ */
 function scoreBusiness(b: Business): number {
-  let s = 50; // baseline: no website = real opportunity
+  let s = 45;
+  if (!b.website) s += 8;
   if (b.phone) s += 8;
   if (typeof b.rating === "number") s += clamp((b.rating - 3.5) * 14, 0, 18);
   if (b.reviewsCount) s += clamp(Math.log10(b.reviewsCount + 1) * 7, 0, 14);
@@ -96,7 +103,7 @@ async function fromGooglePlaces(region: string, category: string, limit: number)
     // Always pull a full pool (Places caps at 20), not limit*3 — most listed
     // trades already have a website and get filtered out below, so a small limit
     // (e.g. 1) would otherwise leave zero survivors. We slice to `limit` after
-    // the no-website filter, in prospect().
+    // scoring, in prospect().
     body: JSON.stringify({ textQuery: `${category} in ${region}`, maxResultCount: 20 }),
   });
 
@@ -108,7 +115,9 @@ async function fromGooglePlaces(region: string, category: string, limit: number)
   const out: Business[] = [];
 
   for (const p of data.places ?? []) {
-    if (hasRealWebsite(p.websiteUri)) continue; // real owned domain — not a prospect
+    // AEO pivot: businesses WITH a site are prospects too. A social/free-builder
+    // page is treated as no website (it's the "invisible to AI" angle).
+    const website = hasRealWebsite(p.websiteUri) ? (p.websiteUri as string) : null;
     const name = p.displayName?.text ?? "Unknown business";
     const address = p.formattedAddress ?? "";
     // Proxy through our own API route — never embed GOOGLE_PLACES_API_KEY in a
@@ -124,7 +133,7 @@ async function fromGooglePlaces(region: string, category: string, limit: number)
       region,
       address,
       phone: p.nationalPhoneNumber,
-      website: null,
+      website,
       rating: p.rating,
       reviewsCount: p.userRatingCount,
       hours: p.regularOpeningHours?.weekdayDescriptions?.join(" · "),
@@ -136,8 +145,8 @@ async function fromGooglePlaces(region: string, category: string, limit: number)
 }
 
 /**
- * Find businesses with no website in a region, score them, and return the
- * strongest first. Falls back to bundled sample data when no Places key is set.
+ * Find local businesses in a region (with or without a website), score them,
+ * and return the strongest first. Falls back to bundled sample data when no Places key is set.
  */
 export async function prospect(region: string, category: string, limit = 5): Promise<Business[]> {
   let found: Business[];
