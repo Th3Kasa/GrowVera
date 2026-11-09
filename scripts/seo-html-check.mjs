@@ -94,8 +94,19 @@ try {
 await expectIndexable("/audit", "https://www.growvera.com.au/audit");
 const privacy = await expectIndexable("/privacy", "https://www.growvera.com.au/privacy");
 const terms = await expectIndexable("/terms", "https://www.growvera.com.au/terms");
+const disclaimer = await expectIndexable("/disclaimer", "https://www.growvera.com.au/disclaimer");
 if ((privacy.match(/<main\b/gi) || []).length !== 1) fail("privacy nested main");
 if ((terms.match(/<main\b/gi) || []).length !== 1) fail("terms nested main");
+if ((disclaimer.match(/<main\b/gi) || []).length !== 1) fail("disclaimer nested main");
+for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+  if (!html.includes("draft pending review by a qualified Australian lawyer before launch")) {
+    fail(`${path} missing draft notice`);
+  }
+  if (!html.includes("Last updated: 9 November 2026")) fail(`${path} missing last updated date`);
+  if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
+    fail(`${path} missing legal cross-links`);
+  }
+}
 
 const missing = await text("/this-page-does-not-exist-seo");
 if (missing.response.status !== 404) fail(`404 status ${missing.response.status}`);
@@ -123,6 +134,7 @@ for (const url of [
   "https://www.growvera.com.au/audit",
   "https://www.growvera.com.au/privacy",
   "https://www.growvera.com.au/terms",
+  "https://www.growvera.com.au/disclaimer",
 ]) {
   if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
 }

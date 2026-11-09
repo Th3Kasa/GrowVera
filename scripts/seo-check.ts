@@ -55,7 +55,7 @@ assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
 const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
 assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
 const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
-for (const path of ["/", "/audit", "/privacy", "/terms"]) {
+for (const path of ["/", "/audit", "/privacy", "/terms", "/disclaimer"]) {
   assert.equal(disallowed.includes(path), false, path);
 }
 
