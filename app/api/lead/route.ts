@@ -2,17 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { isConfigured } from "@/lib/airtable";
 import { findClientByEmail, createClient, updateClient, newLeadId } from "@/lib/clients";
 import { dispatchDelivery } from "@/lib/dispatch";
+import { normalizeWebsite, websiteLabel } from "@/lib/website";
 
 export const runtime = "nodejs";
 
 /**
- * Free AI Visibility Check request → CRM lead with Status mini_requested →
+ * Free audit request → CRM lead with Status mini_requested →
  * deliver.yml runs the mini-audit and emails the report (dispatched now, swept
  * every 15 min regardless).
+ *
+ * The public form sends email + website. Older clients may still send business,
+ * suburb and trade; both shapes are accepted.
  *
  * Abuse limits (each check costs real API spend): honeypot field, one check
  * per email per 7 days, and the delivery runner's daily budget cap.
  */
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const FIELDS = ["name", "business", "suburb", "trade", "email", "phone", "website"] as const;
 const COLUMN: Record<(typeof FIELDS)[number], string> = {
   name: "Name",
@@ -34,9 +39,20 @@ export async function POST(request: NextRequest) {
   if (String(body.company_url ?? "").trim()) return NextResponse.json({ queued: true }); // honeypot
 
   const v = Object.fromEntries(FIELDS.map((k) => [k, String(body[k] ?? "").trim().slice(0, 300)])) as Record<(typeof FIELDS)[number], string>;
-  if (!v.business || !v.suburb || !v.trade || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) {
-    return NextResponse.json({ error: "Please add your business name, suburb, trade and a valid email." }, { status: 400 });
+  if (!EMAIL.test(v.email)) {
+    return NextResponse.json({ error: "Please add a valid email." }, { status: 400 });
   }
+  const normalizedSite = v.website ? normalizeWebsite(v.website) : null;
+  const legacy = Boolean(v.business && v.suburb && v.trade);
+  if (!normalizedSite && !legacy) {
+    return NextResponse.json(
+      { error: v.website ? "Please add a valid website URL." : "Please add your website URL, or your business name, suburb and trade." },
+      { status: 400 },
+    );
+  }
+  if (normalizedSite) v.website = normalizedSite;
+  // Results email uses the business name. A website-only request keeps the hostname so the subject stays specific.
+  if (!v.business && normalizedSite) v.business = websiteLabel(normalizedSite);
 
   if (!isConfigured()) {
     console.warn("[lead] Airtable not configured; check request not persisted:", v.business, v.email);
