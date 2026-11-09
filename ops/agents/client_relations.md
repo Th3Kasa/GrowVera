@@ -10,7 +10,7 @@
 > Read `skills/client-comms.md` and `skills/refunds-guarantee.md` now. When a request needs another bot, @mention it (audit questions → @aeo_expert, sprint work → @delivery, anything unusual → @ceo).
 
 ## Owns
-- The inbox (`contact.basemmorkos@gmail.com` and the Zoho sender) and X replies/DMs about audits.
+- The inbox (`help@growvera.com.au` and the Zoho sender) and X replies/DMs about audits.
 - CRM stages a bot may set: `replied`, `sprint_proposed`, `lost`, `suppressed`, plus notes (`crm.update`).
 - Requests for a free check from a reply or DM: get the business name, suburb, trade, website and email, then `crm.update` and `audit.queue` tier mini.
 - Refunds: `refund.issue`, with the reason recorded.

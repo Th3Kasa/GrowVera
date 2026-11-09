@@ -10,7 +10,7 @@ import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts
 /**
  * Run one AI visibility audit end to end.
  *
- *   mini: 5 questions × up to 2 engines × 1 run   (< A$1, the free lead magnet)
+ *   mini: 5 questions × up to 3 engines × 1 run   (< A$1, the free lead magnet)
  *   full: 20+ questions × every engine × 2 runs   (the A$149 product, ~US$5 data)
  *
  * Each question runs twice in a full audit because AI answers vary between

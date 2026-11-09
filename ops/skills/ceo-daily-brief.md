@@ -4,7 +4,7 @@ Pull `metrics.get`, `crm.list` for each client stage, `log.read` (last 24 h), an
 
 ```
 GrowVera · {date}
-Yesterday: {n} free checks · {n} audits sold (A${x}) · {n} sprints · {n} refunds · MRR A${x}
+Yesterday: {n} free checks · {n} audits sold (A${x}) · {n} sprints · {n} refunds · revenue A${x}
 Pipeline: {n} audit_delivered awaiting reply · {n} sprint_active (next guarantee due {date}: {business}, {baseline}% → {current}%)
 Spend: ~US${x} audits (budget US${y})
 What I did: {1–3 bullets}

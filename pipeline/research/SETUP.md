@@ -16,11 +16,11 @@ must exist before the first write**, so add them all now.
 - Prospect demo sites: `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
 - Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt`, `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt`
 - Guarantee: `PromptSet` (long text), `BaselineShare` (number), `SprintStartedAt`, `GuaranteeDueAt`, `GuaranteeOutcome`
-- Payments: `AuditPaymentIntent`, `AuditPaid` (number), `SprintPaymentIntent`, `SprintPaid` (number), `RetainerSubscription`, `StripeCustomer`
+- Payments: `AuditPaymentIntent`, `AuditPaid` (number), `SprintPaymentIntent`, `SprintPaid` (number), `StripeCustomer`
 
 **Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
-Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered` → `sprint_proposed` → `sprint_active` → `sprint_complete` → `retainer`, or `refunded` / `churned`.
-`audit_paid`, `sprint_active` and `retainer` are set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set them.
+Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered` → `sprint_proposed` → `sprint_active` → `sprint_complete`, or `refunded`. (`retainer`/`churned` are legacy values.)
+`audit_paid` and `sprint_active` are set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set them.
 
 ### `Messages` (every email to a client or prospect)
 `To`, `LeadId`, `Subject`, `Body` (long text), `Kind` (single select: transactional, reply, marketing), `Sender`, `SentAt` (date/time, ISO)
@@ -40,7 +40,6 @@ Settings keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `found
 1. Set `STRIPE_SECRET_KEY` (Vercel + GitHub secret, for refunds). Prices are built inline from `lib/tiers.ts`.
 2. Webhook → `https://growvera.com.au/api/stripe-webhook`, events: `checkout.session.completed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Put the signing secret in `STRIPE_WEBHOOK_SECRET`.
 3. Founding offer: create a 100%-off coupon + promotion code limited to 10 redemptions (e.g. `FIRST10`). The Acquisition bot posts it.
-4. Enable the customer portal (used by `/api/billing-portal` for retainer cancellation).
 
 ## 3. Answer engines
 
@@ -48,7 +47,7 @@ For each engine you want: an API key (GitHub **secret**) and a model id that
 supports web search (GitHub **variable**, so it can change without code):
 `OPENAI_API_KEY`/`OPENAI_SEARCH_MODEL`, `XAI_API_KEY`/`XAI_SEARCH_MODEL`,
 `PERPLEXITY_API_KEY`/`PERPLEXITY_MODEL`, `GEMINI_API_KEY`/`GEMINI_MODEL`.
-Mini checks use up to 2 engines; full audits use all configured. With none set,
+Mini checks use up to 3 engines (ChatGPT, Grok, Perplexity first); full audits use all configured. With none set,
 audits run on a simulated engine and are **never** emailed or pitched.
 
 First live test (local, nothing stored or sent):
@@ -73,7 +72,7 @@ See `.env.example` for the full list. Where each one goes:
 |---|---|---|
 | `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
 | `lead-engine.yml` | every 6 h | prospects a suburb × trade, mini-audits each, drafts pitches, guarded outreach |
-| `remeasure.yml` | daily 07:17 AEST | re-measures sprint/retainer clients, settles the guarantee |
+| `remeasure.yml` | daily 07:17 AEST | re-measures Fix Sprint clients weekly, settles the guarantee |
 | `optimizer.yml` | weekly | pauses losing outreach variants |
 | `ci.yml` | every PR | typecheck + AEO smoke test + build; auto-merge requires it |
 

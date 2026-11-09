@@ -121,7 +121,7 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
 
   const cta = links.upgradeUrl
     ? `<a class="btn" href="${esc(links.upgradeUrl)}">${r.tier === "mini" ? `Get the full audit · ${formatAud(audit.price)}` : `Start the Fix Sprint · ${formatAud(sprint.price)}`}</a>`
-    : `<a class="btn" href="mailto:contact.basemmorkos@gmail.com?subject=${encodeURIComponent(`${next.name} for ${s.business}`)}">Reply to get started</a>`;
+    : `<a class="btn" href="mailto:help@growvera.com.au?subject=${encodeURIComponent(`${next.name} for ${s.business}`)}">Reply to get started</a>`;
 
   return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}: ${esc(s.business)} | GrowVera</title>

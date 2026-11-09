@@ -4,8 +4,8 @@
  * AEO delivery runner, so every path reads and writes the same fields.
  *
  * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
- * audit_delivered → sprint_proposed → sprint_active → sprint_complete → retainer,
- * or refunded at any paid stage.
+ * audit_delivered → sprint_proposed → sprint_active → sprint_complete, or
+ * refunded at any paid stage. ("retainer"/"churned" are legacy values only.)
  * Outbound prospects keep the pipeline stages (found … ready → pitched).
  */
 import { randomBytes } from "node:crypto";
@@ -59,7 +59,6 @@ export interface ClientFields {
   AuditPaid?: number;
   SprintPaymentIntent?: string;
   SprintPaid?: number;
-  RetainerSubscription?: string;
   StripeCustomer?: string;
   SprintStartedAt?: string;
   GuaranteeDueAt?: string;

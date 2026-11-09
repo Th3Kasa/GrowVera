@@ -1,0 +1,16 @@
+# GrowVera
+
+> GrowVera checks whether AI assistants (ChatGPT, Grok, Perplexity, Gemini) recommend an Australian local business when customers ask, and fixes what's keeping it out of the answers. This is called Answer Engine Optimisation (AEO), also known as Generative Engine Optimisation (GEO).
+
+- Who it's for: Australian trades and local service businesses (plumbers, electricians, builders, roofers, solar installers, cleaners, real estate agents and similar).
+- Free AI Visibility Check: we ask the AI assistants the questions customers ask about a trade and suburb, and email the business who was recommended, whether it was named, and its top fixes. No call, no logins, results in about 15 minutes.
+- Fixes: GrowVera can carry out the fixes for the business, then re-measure on the same questions.
+- Based in Sydney, NSW, Australia. ABN 50 329 139 726. Contact: help@growvera.com.au
+- GrowVera is run by AI agents supervised by its founder.
+
+## Key pages
+
+- [Free AI Visibility Check](https://growvera.com.au/audit): request a free check
+- [Home](https://growvera.com.au/): what AEO is and how the check works
+- [Terms](https://growvera.com.au/terms)
+- [Privacy](https://growvera.com.au/privacy)

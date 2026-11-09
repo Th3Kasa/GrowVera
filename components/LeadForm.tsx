@@ -3,16 +3,14 @@
 import { useState } from "react";
 import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
 
-type Mode = "free" | "buy";
 type Status = "idle" | "submitting" | "done" | "error";
 
 /**
- * The two entry points of the funnel, one form:
- *  - mode "free": Free AI Visibility Check → /api/lead → report by email in minutes
- *  - mode "buy":  Full AI Visibility Audit → /api/checkout → Stripe Checkout
- * No calls, no calendar: a bot-run business sells and delivers self-serve.
+ * The one entry point of the public funnel: the Free AI Visibility Check.
+ * Posts to /api/lead, which queues the check; the report arrives by email.
+ * Paid offers are only presented inside that private report.
  */
-export default function LeadForm({ mode = "free", priceLabel }: { mode?: Mode; priceLabel?: string }) {
+export default function LeadForm({ id = "check" }: { id?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -22,21 +20,16 @@ export default function LeadForm({ mode = "free", priceLabel }: { mode?: Mode; p
     setStatus("submitting");
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     try {
-      const res = await fetch(mode === "free" ? "/api/lead" : "/api/checkout", {
+      const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "free" ? data : { ...data, offer: "audit" }),
+        body: JSON.stringify(data),
       });
-      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string; queued?: boolean };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       // Never show "we're on it" for a request that wasn't stored.
-      if (mode === "free" && body.queued === false) {
-        throw new Error("We couldn't start your check just now. Please email contact.basemmorkos@gmail.com with your business name and suburb and we'll run it for you.");
-      }
-      if (mode === "buy") {
-        if (!body.url) throw new Error("Checkout isn't available right now. Please try again shortly.");
-        window.location.href = body.url;
-        return;
+      if (body.queued === false) {
+        throw new Error("We couldn't start your check just now. Please email help@growvera.com.au with your business name and suburb and we'll run it for you.");
       }
       setStatus("done");
     } catch (err) {
@@ -50,19 +43,19 @@ export default function LeadForm({ mode = "free", priceLabel }: { mode?: Mode; p
     background: "var(--color-bg-section)",
     border: "1px solid var(--color-border-strong)",
     borderRadius: "0.75rem",
-    padding: "0.8rem 1rem",
+    padding: "0.75rem 0.95rem",
     color: "var(--color-text)",
     fontSize: "0.95rem",
     outline: "none",
   };
-  const label: React.CSSProperties = { fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: "0.35rem", display: "block" };
-  const id = (k: string) => `${mode}-${k}`;
+  const label: React.CSSProperties = { fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: "0.3rem", display: "block" };
+  const fid = (k: string) => `${id}-${k}`;
 
   if (status === "done") {
     return (
-      <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-accent-border)", borderRadius: "1.25rem", padding: "2.5rem", textAlign: "center" }}>
+      <div id={id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-accent-border)", borderRadius: "1.25rem", padding: "2.25rem", textAlign: "center", scrollMarginTop: "6rem" }}>
         <CheckCircle size={40} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "1rem" }} />
-        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>We&apos;re asking the AI assistants now.</h3>
+        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>We&apos;re asking the AI assistants now.</h3>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.6 }}>
           Your free report will land in your inbox, usually within 15 minutes. Check spam if you don&apos;t see it.
         </p>
@@ -71,44 +64,44 @@ export default function LeadForm({ mode = "free", priceLabel }: { mode?: Mode; p
   }
 
   return (
-    <form onSubmit={onSubmit} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.5rem, 4vw, 2.25rem)" }}>
-      <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 13rem), 1fr))" }}>
+    <form id={id} onSubmit={onSubmit} aria-label="Free AI Visibility Check" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" }}>
+      <div style={{ display: "grid", gap: "0.85rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))" }}>
         <div>
-          <label style={label} htmlFor={id("business")}>Business name *</label>
-          <input style={field} id={id("business")} name="business" required autoComplete="organization" />
+          <label style={label} htmlFor={fid("business")}>Business name</label>
+          <input style={field} id={fid("business")} name="business" required autoComplete="organization" />
         </div>
         <div>
-          <label style={label} htmlFor={id("trade")}>What do you do? *</label>
-          <input style={field} id={id("trade")} name="trade" required placeholder="e.g. Plumber, Electrician" />
+          <label style={label} htmlFor={fid("trade")}>Trade</label>
+          <input style={field} id={fid("trade")} name="trade" required placeholder="e.g. Plumber" />
         </div>
         <div>
-          <label style={label} htmlFor={id("suburb")}>Main suburb *</label>
-          <input style={field} id={id("suburb")} name="suburb" required placeholder="e.g. Cronulla NSW" />
+          <label style={label} htmlFor={fid("suburb")}>Suburb</label>
+          <input style={field} id={fid("suburb")} name="suburb" required placeholder="e.g. Cronulla NSW" />
         </div>
         <div>
-          <label style={label} htmlFor={id("email")}>Email *</label>
-          <input style={field} id={id("email")} name="email" type="email" required autoComplete="email" />
+          <label style={label} htmlFor={fid("email")}>Email</label>
+          <input style={field} id={fid("email")} name="email" type="email" required autoComplete="email" />
         </div>
       </div>
-      <div style={{ marginTop: "1rem" }}>
-        <label style={label} htmlFor={id("website")}>Website (if you have one)</label>
-        <input style={field} id={id("website")} name="website" placeholder="yourbusiness.com.au" />
+      <div style={{ marginTop: "0.85rem" }}>
+        <label style={label} htmlFor={fid("website")}>Website <span style={{ color: "var(--color-text-faint)" }}>(optional)</span></label>
+        <input style={field} id={fid("website")} name="website" placeholder="yourbusiness.com.au" />
       </div>
       {/* honeypot */}
       <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
-      {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "1rem" }}>{error}</p>}
+      {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "0.85rem" }}>{error}</p>}
 
       <button
         type="submit"
         disabled={status === "submitting"}
         className="inline-flex items-center justify-center gap-2"
-        style={{ width: "100%", marginTop: "1.5rem", padding: "0.95rem 1.25rem", borderRadius: 999, fontSize: "0.9rem", fontWeight: 700, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", cursor: status === "submitting" ? "wait" : "pointer" }}
+        style={{ width: "100%", marginTop: "1.1rem", padding: "0.95rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", cursor: status === "submitting" ? "wait" : "pointer" }}
       >
-        {status === "submitting" ? (mode === "free" ? "Sending…" : "Opening secure checkout…") : mode === "free" ? <>Check my AI visibility, free <ArrowRight size={15} weight="bold" /></> : <>Buy the full audit{priceLabel ? ` · ${priceLabel}` : ""} <ArrowRight size={15} weight="bold" /></>}
+        {status === "submitting" ? "Sending…" : <>Get my free AI check <ArrowRight size={15} weight="bold" /></>}
       </button>
-      <p style={{ fontSize: "0.72rem", color: "var(--color-text-faint)", textAlign: "center", marginTop: "0.85rem" }}>
-        {mode === "free" ? "No call, no obligation. We comply with the Australian Spam Act 2003." : "Secure checkout by Stripe. Full refund if you're not happy."}
+      <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", textAlign: "center", marginTop: "0.75rem" }}>
+        Free · No call · No logins · Results by email
       </p>
     </form>
   );

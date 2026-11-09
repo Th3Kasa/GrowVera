@@ -201,10 +201,10 @@ export function simulatedEngine(subjectName: string, competitors: string[]): Eng
 
 export const ALL_ENGINES: Engine[] = [openai, xai, perplexity, gemini];
 
-/** Live engines for a tier. Mini uses the two cheapest high-reach engines available. */
+/** Live engines for a tier. Mini uses up to three (the site promises ChatGPT, Grok and Perplexity). */
 export function enginesFor(tier: "mini" | "full"): Engine[] {
   const live = ALL_ENGINES.filter((e) => e.available());
   if (tier === "full") return live;
-  const order = ["chatgpt", "perplexity", "grok", "gemini"];
-  return live.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).slice(0, 2);
+  const order = ["chatgpt", "grok", "perplexity", "gemini"];
+  return live.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).slice(0, 3);
 }

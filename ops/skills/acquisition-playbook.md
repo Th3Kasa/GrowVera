@@ -2,9 +2,9 @@
 
 ## Launch sequence (week 1)
 1. **Founding post on X** (founder's account, voice edited by @writing). Casual and personal, framed as an experiment:
-   > Been building something: a tool that checks whether ChatGPT, Grok and Perplexity actually recommend local businesses when customers ask. Most tradies I've tested aren't named at all. Doing the first 10 full audits free. Reply "audit" or grab one at growvera.com.au/audit with code FIRST10.
-   Put the link in a reply if the platform suppresses link posts. @client_relations handles every reply and DM.
-2. When the 10 founding codes are used, follow up the next day: "The free ones went fast. Still running them at A$149, full refund if it's not useful." Link to `/audit#buy`.
+   > Been building something: a tool that checks whether ChatGPT, Grok and Perplexity actually recommend local businesses when customers ask. Most tradies I've tested aren't named at all. Doing the first 10 full audits free. Reply "audit", or run the quick free check yourself at growvera.com.au.
+   Put the link in a reply if the platform suppresses link posts. @client_relations handles every reply and DM: it collects the details, creates the lead, and asks @delivery to queue a founding full audit (`audit.queue tier: full`, capped at 10 in code). The Stripe code FIRST10 also works at checkout from any report.
+2. When the 10 founding codes are used, follow up the next day by pushing the free check instead: "The free full audits went fast. The quick check is still free: see if ChatGPT names you in 15 minutes." Link to `/audit`. Public posts never mention prices. Prices appear only in the client's private report and at checkout.
 3. Turn on outbound: ask @ceo to set `outreach_enabled=true`. The lead engine then runs every 6 h on `targets.json`.
 
 ## Daily X post (11:00)

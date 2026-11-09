@@ -7,7 +7,8 @@ export const runtime = "nodejs";
 
 /**
  * Self-serve checkout from site forms, so no sale ever waits on a call.
- * audit/sprint → one-off payment; retainer → monthly subscription.
+ * audit/sprint → one-off payment. Linked from private reports and emails;
+ * the public site itself only offers the free check.
  * Promotion codes are on, which is how the founding free audits work (100% code).
  */
 const META_FIELDS = ["leadId", "business", "website", "suburb", "trade", "name", "phone"] as const;

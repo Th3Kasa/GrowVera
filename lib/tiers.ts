@@ -5,8 +5,9 @@
  * copy rendered on the homepage, /audit, /terms and in reports/emails. The
  * agents (see ops/) read prices from here too, so a price change is one edit.
  *
- * Ladder: free mini-audit → paid full audit → Fix Sprint → monthly retainer.
- * Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
+ * Ladder: free AI Visibility Check → paid full audit → Fix Sprint.
+ * The public site sells ONLY the free check; prices appear first in the private
+ * report/email and at Stripe Checkout. Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
  * hypotheses; the CEO agent proposes changes via PR, CI gates them.
  *
  * Stripe: /api/checkout builds the line item inline (price_data) from these
@@ -14,8 +15,8 @@
  * STRIPE_PRICE_ID_<OFFER> to use a dashboard Price instead.
  */
 
-export type OfferId = "mini" | "audit" | "sprint" | "retainer";
-export type Billing = "free" | "one_off" | "monthly";
+export type OfferId = "mini" | "audit" | "sprint";
+export type Billing = "free" | "one_off";
 
 export interface Source {
   label: string;
@@ -124,33 +125,16 @@ export const OFFERS: Offer[] = [
     priceNote: "One-off · 60-day doubling guarantee",
     stripePriceIdEnv: "STRIPE_PRICE_ID_SPRINT",
   },
-  {
-    id: "retainer",
-    name: "Visibility Retainer",
-    price: 790,
-    billing: "monthly",
-    outcome: "Stay the answer as AI search and your competitors keep moving.",
-    desc: "Monthly re-measurement, fresh answer content, ongoing review generation and listing upkeep.",
-    includes: [
-      "Monthly AI visibility re-measurement and report",
-      "New answer content each month",
-      "Ongoing review generation",
-      "Listing and profile upkeep",
-      "Alerts when a competitor overtakes you",
-    ],
-    turnaround: "Monthly",
-    guarantee: "Month to month. Cancel any time from your billing page.",
-    priceNote: "Per month · cancel any time",
-    stripePriceIdEnv: "STRIPE_PRICE_ID_RETAINER",
-  },
 ];
 
+/** Public FAQ: rendered on the homepage AND emitted as FAQPage JSON-LD, so the
+ * markup always matches the visible text. No prices here (prices live only in
+ * private reports, emails and checkout). */
 export const FAQS: Faq[] = [
-  { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI for a recommendation instead of scrolling search results. AEO is the work that makes those assistants name your business." },
-  { q: "How do you measure it?", a: "We put real customer questions (\"best plumber in Cronulla\", \"emergency electrician near Penrith open now\") to each assistant and record who gets named, in what order, and which websites the AI cites. Your share of those answers is the number we improve." },
-  { q: "Do I need to give you logins?", a: "Not for the audit. We only need your business name, suburb and website. For the Fix Sprint we ask for access to your website and, if you want us to manage it, your Google Business Profile." },
-  { q: "AI answers change. Isn't this random?", a: "They vary from run to run, which is why we ask each question more than once and measure share across many questions, not a single answer. Every report is dated and shows the exact answers we got." },
-  { q: "Who actually does the work?", a: "GrowVera runs on AI agents supervised by its founder. That's how a full audit costs A$149 and arrives the same day instead of costing thousands and taking weeks." },
+  { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI who to call instead of scrolling search results. AEO is the work that gets those assistants to name your business." },
+  { q: "How do you check it?", a: "We ask the AI assistants the questions your customers ask, like \"best plumber in Cronulla\" or \"emergency electrician near Penrith\", and record who gets named, in what order, and which websites the AI relied on." },
+  { q: "Do I need to give you any logins?", a: "No. We only need your business name, trade, suburb and website. Everything we check is public." },
+  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder, which is how your check arrives in minutes. If your report shows gaps and you'd like them fixed, we can do that for you too." },
 ];
 
 export function getOffer(id: string): Offer | undefined {

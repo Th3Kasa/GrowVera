@@ -70,13 +70,13 @@ export function sprintWelcome(business: string): Mail {
   };
 }
 
-export function guaranteeResult(business: string, leadId: string, baseline: number, current: number, met: boolean, refunded: boolean): Mail {
+export function guaranteeResult(business: string, baseline: number, current: number, met: boolean, refunded: boolean): Mail {
   const b = Math.round(baseline * 100);
   const c = Math.round(current * 100);
   return met
     ? {
         subject: `${business}: your ${SPRINT_GUARANTEE.days}-day result`,
-        text: `Hi,\n\nYour ${SPRINT_GUARANTEE.days}-day re-measure is in. On the same questions as your baseline audit, you went from being named in ${b}% of AI answers to ${c}%.\n\nTo keep that position as AI search and your competitors keep changing, the Visibility Retainer (${formatAud(offer("retainer").price)}/month, cancel any time) re-measures monthly, keeps reviews coming and adds fresh answer content:\n${site()}/buy/retainer?lead=${encodeURIComponent(leadId)}` + signoff(),
+        text: `Hi,\n\nYour ${SPRINT_GUARANTEE.days}-day re-measure is in. On the same questions as your baseline audit, you went from being named in ${b}% of AI answers to ${c}%.\n\nThank you for trusting us with it. Everything we built is yours to keep. If a customer mentions finding you through ChatGPT or Grok, we'd love to hear about it, and if you know another local business that should get the same check, just reply with their name.\n\nWant us to re-measure in a few months? Reply any time and we'll run it again.` + signoff(),
       }
     : {
         subject: `${business}: your ${SPRINT_GUARANTEE.days}-day result and refund`,

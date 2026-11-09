@@ -2,9 +2,8 @@
  * Re-measurement and the Fix Sprint guarantee, in code.
  *
  * Daily (remeasure.yml): for every sprint client, re-run the frozen baseline
- * prompt set weekly; for retainer clients, monthly. When a sprint reaches its
- * guarantee date, compare against baseline. If it's met, email the result and
- * the retainer offer. If not, refund in full (GUARANTEE_AUTO_REFUND, default
+ * prompt set weekly. When a sprint reaches its guarantee date, compare against
+ * baseline. If it's met, email the result. If not, refund in full (GUARANTEE_AUTO_REFUND, default
  * on) and email the client. Either way the founder is notified.
  *
  *   npm run aeo:remeasure
@@ -32,7 +31,7 @@ export function guaranteeMet(baseline: number, current: number): boolean {
 
 function due(c: ClientRecord): boolean {
   const last = Date.parse(c.fields.LastMeasuredAt ?? "");
-  const every = c.fields.Status === "retainer" ? 30 : 7;
+  const every = 7;
   const guaranteeDue = c.fields.Status === "sprint_active" && !c.fields.GuaranteeOutcome && Date.parse(c.fields.GuaranteeDueAt ?? "") <= Date.now();
   return guaranteeDue || Number.isNaN(last) || Date.now() - last >= every * DAY;
 }
@@ -41,7 +40,7 @@ async function main() {
   if (!isConfigured()) return console.log("Airtable not configured; nothing to re-measure.");
   if (enginesFor("full").length === 0) return console.log("No live AI engines configured; skipping re-measure.");
 
-  const clients = (await listByStatus(["sprint_active", "retainer"])).filter(due);
+  const clients = (await listByStatus(["sprint_active"])).filter(due);
   console.log(`\n📈 Re-measure: ${clients.length} due`);
 
   for (const c of clients) {
@@ -78,12 +77,12 @@ async function main() {
         Status: met ? "sprint_complete" : refunded ? "refunded" : "sprint_active",
       });
       if (f.Email) {
-        const mail = guaranteeResult(f.Business ?? "your business", f.LeadId as string, baseline, current, met, refunded);
+        const mail = guaranteeResult(f.Business ?? "your business", baseline, current, met, refunded);
         await sendClientEmail({ to: f.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId: f.LeadId, sender: "system" });
       }
       await notifyFounder(
         `[GrowVera] Sprint guarantee ${met ? "MET" : "MISSED"}: ${f.Business}`,
-        `Baseline ${Math.round(baseline * 100)}% → ${Math.round(current * 100)}%. ${met ? "Retainer offer sent." : refunded ? "Refunded in full." : "Refund NOT issued automatically, action needed."}`,
+        `Baseline ${Math.round(baseline * 100)}% → ${Math.round(current * 100)}%. ${met ? "Result email sent." : refunded ? "Refunded in full." : "Refund NOT issued automatically, action needed."}`,
       );
     } catch (err) {
       console.error(`   ✗ ${(err as Error).message}`);

@@ -10,7 +10,7 @@ The code enforces the ceiling: a refund can only return what was paid for that o
 
 ## Fix Sprint guarantee (A$2,990)
 - Definition (verbatim in `lib/tiers.ts` `SPRINT_GUARANTEE` and the Terms, clause 4): share of AI answers on the frozen baseline questions must at least double by day 60; with a 0% baseline, it must reach 20%.
-- **Code settles it automatically** (`remeasure.yml`): met → result email plus the retainer offer; missed → automatic full refund plus email. Don't pre-empt it.
+- **Code settles it automatically** (`remeasure.yml`): met → result email (thanks, review/referral ask, offer to re-measure later); missed → automatic full refund plus email. Don't pre-empt it.
 - If a sprint client asks for a refund before day 60, @mention @ceo. Default: offer to let the 60 days run (the guarantee protects them). If they insist, refund. A happy ex-client beats an angry one.
 - If the client never gave us website access (Terms 4(c)), @ceo may extend the measurement date in writing by the length of the delay. Never refuse a refund on a technicality.
 

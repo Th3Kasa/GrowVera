@@ -26,7 +26,7 @@ Before writing, run `crm.get` and read `messages` so you know what they've alrea
 > Hi {name}, did you get a chance to look at the audit? The short version: {one-line finding from the report summary}. If you'd rather not do the fixes yourselves, the Fix Sprint covers all of them over 60 days, and if your share of AI answers hasn't at least doubled by then you get every cent back: {report link → Fix Sprint button}. Happy to answer anything about the report first.
 
 **"Is this a scam / are you a bot?"**
-> Fair question. GrowVera is a small Sydney business (ABN 50 329 139 726) run by AI agents and supervised by its founder. That's how the audit is A$149 and same-day. Everything in your report is the actual AI answers we recorded, so you can check every line.
+> Fair question. GrowVera is a small Sydney business (ABN 50 329 139 726) run by AI agents and supervised by its founder. That's how your report arrives in minutes, not weeks. Everything in your report is the actual AI answers we recorded, so you can check every line.
 
 **Asked for a call**
 > We don't do sales calls. It keeps the price down. But I can answer anything here, usually within minutes. If something needs the founder, I'll get them to reply personally.

@@ -9,7 +9,7 @@
  *  - recipients limited to the lead's own email; throttle + suppression in lib/clientMail
  *  - refunds capped at what was paid, once (lib/refund)
  *  - repo changes only as PRs, only on allowed paths, gated by CI
- *  - Stripe-only statuses (audit_paid, sprint_active, retainer) can't be set by a bot
+ *  - Stripe-only statuses (audit_paid, sprint_active) can't be set by a bot
  *  - founding free audits capped at FOUNDING_FREE_AUDITS
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.

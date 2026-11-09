@@ -8,7 +8,6 @@ import Logo from "./Logo";
 
 const navLinks = [
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Pricing", href: "/#services" },
   { label: "FAQ", href: "/#faq" },
 ];
 
@@ -68,7 +67,7 @@ export default function Navbar() {
 
           <div className="hidden md:block">
             <MagneticButton
-              as="a" href="/audit"
+              as="a" href="/#check"
               className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
               style={{ background: "var(--color-accent)", color: "var(--color-on-accent)", "--hover-bg": "var(--color-accent-hover)" } as React.CSSProperties}
             >
@@ -107,7 +106,7 @@ export default function Navbar() {
             style={{ background: "var(--color-bg)" }}
           >
             <div className="flex flex-col items-center justify-center flex-1 gap-2">
-              {[...navLinks, { label: "Free AI check", href: "/audit" }].map((link, i) => (
+              {[...navLinks, { label: "Free AI check", href: "/#check" }].map((link, i) => (
                 <motion.a
                   key={link.label} href={link.href}
                   initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -119,7 +118,7 @@ export default function Navbar() {
               ))}
             </div>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="pb-10 text-center">
-              <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>contact.basemmorkos@gmail.com</p>
+              <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>help@growvera.com.au</p>
             </motion.div>
           </motion.div>
         )}

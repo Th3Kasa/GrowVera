@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  *
  *   audit    → Status audit_paid, welcome email, deliver.yml dispatched
  *   sprint   → Status sprint_active, guarantee clock starts, Tasks created from the audit's fixes
- *   retainer → Status retainer (+ Supabase entitlement, as before)
+ * Subscription events are still recorded for legacy subscribers (dashboard MRR).
  */
 export async function POST(request: NextRequest) {
   const stripe = getStripe();
@@ -50,7 +50,6 @@ export async function POST(request: NextRequest) {
         if (session.subscription && typeof session.subscription === "string") {
           const sub = await stripe.subscriptions.retrieve(session.subscription);
           await recordSubscription(sub, session.customer_details?.email ?? null);
-          await onRetainerStarted(session, sub.id);
         }
         break;
       }
@@ -63,15 +62,11 @@ export async function POST(request: NextRequest) {
       case "customer.subscription.deleted": {
         const sub = event.data.object as Stripe.Subscription;
         await recordSubscription(sub, null);
-        if (event.type === "customer.subscription.deleted" && sub.metadata?.leadId) {
-          const c = await getClient(sub.metadata.leadId);
-          if (c) await updateClient(c.id, { Status: "churned", Notes: note(c, "Retainer cancelled.") });
-        }
         break;
       }
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
-        await notifyFounder("[GrowVera] Retainer payment failed", `Customer ${String(invoice.customer)}. Stripe will retry automatically.`);
+        await notifyFounder("[GrowVera] Subscription payment failed", `Customer ${String(invoice.customer)}. Stripe will retry automatically.`);
         break;
       }
       default:
@@ -173,13 +168,6 @@ async function createSprintTasks(rec: ClientRecord | null) {
       DueAt: new Date(start + f.horizon * 86_400_000 * (SPRINT_GUARANTEE.days / 90)).toISOString(),
     })),
   );
-}
-
-async function onRetainerStarted(session: Stripe.Checkout.Session, subscriptionId: string) {
-  if (session.metadata?.offer !== "retainer") return;
-  const fields = baseFields(session);
-  const rec = await upsertClient({ ...fields, LeadId: fields.LeadId || newLeadId(), Status: "retainer", RetainerSubscription: subscriptionId });
-  await notifyFounder(`[GrowVera] Retainer started: ${rec?.fields.Business ?? fields.LeadId}`, `Subscription ${subscriptionId}.`);
 }
 
 async function onRefunded(charge: Stripe.Charge) {

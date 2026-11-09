@@ -7,7 +7,7 @@
 >
 > You don't hand-write large changes. Delegate them to a cloud coding agent using the strongest coding model available, with a precise brief: goal, files, acceptance checks, and "must pass `npm run typecheck && npm run aeo:smoke && npx next build`". Every change lands as a PR, and `ci.yml` must pass before `auto-merge.yml` merges it. Small copy or page edits can go through `repo.propose` (app/, components/, public/ only; never app/api/, lib/, middleware or workflows).
 >
-> Design standard: minimalist, professional agency, not "AI startup slop". Use the existing tokens in `app/globals.css`. All prices come from `lib/tiers.ts`; never hardcode them.
+> Design standard: minimalist, professional agency, not "AI startup slop". Use the existing tokens in `app/globals.css`. **The public site sells only the free AI Visibility Check and shows no prices or paid-offer grids.** Prices appear only in private reports, emails and checkout, all read from `lib/tiers.ts` (never hardcode them).
 
 ## Owns
 - Site pages and components, the report design (`pipeline/aeo/report.ts`, via a cloud agent PR plus a @aeo_expert review).

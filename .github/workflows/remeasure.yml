@@ -1,8 +1,8 @@
 name: Re-measure & guarantee
 
-# Daily: re-run the frozen baseline questions for Fix Sprint (weekly) and
-# retainer (monthly) clients, and settle the 60-day guarantee (met → retainer
-# offer; missed → automatic full refund unless GUARANTEE_AUTO_REFUND=false).
+# Daily: re-run the frozen baseline questions for Fix Sprint clients (weekly)
+# and settle the 60-day guarantee (met → result email; missed → automatic full
+# refund unless GUARANTEE_AUTO_REFUND=false).
 on:
   schedule:
     - cron: "17 21 * * *" # 07:17 AEST

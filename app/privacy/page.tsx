@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — GrowVera",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description: "GrowVera Privacy Policy — how we collect, use, and protect your personal information in accordance with the Australian Privacy Act 1988.",
 };
 
@@ -12,7 +13,7 @@ const sections = [
 
 GrowVera is bound by the Australian Privacy Principles (APPs) contained in the Privacy Act 1988 (Cth). This policy is written to be clear and practical, not exhaustive legalese.
 
-If you have questions about this policy or how we handle your information, contact us at contact.basemmorkos@gmail.com.`,
+If you have questions about this policy or how we handle your information, contact us at help@growvera.com.au.`,
   },
   {
     title: "2. What Personal Information We Collect",
@@ -22,7 +23,7 @@ If you have questions about this policy or how we handle your information, conta
 
 (b) Prospective clients. We research local businesses using publicly available information, such as public business listings (including Google Maps listings), business websites and the answers AI assistants give about them, and may contact a business at a published business email address about its AI visibility.
 
-(c) Client engagements. During a Fix Sprint or retainer we may process your customers' names and contact details on your behalf to send review requests.
+(c) Client engagements. During a Fix Sprint we may process your customers' names and contact details on your behalf to send review requests.
 
 We do not collect sensitive information (as defined in the Privacy Act) and do not ask for it. If you inadvertently provide sensitive information, we will delete it.`,
   },
@@ -46,7 +47,7 @@ We do not purchase, rent, or obtain personal information from data brokers or th
 
 (a) To produce and email your AI Visibility Check or audit report, and to follow up about it.
 
-(b) To deliver Fix Sprints and retainers, including sending review requests to your customers on your behalf.
+(b) To deliver Fix Sprints, including sending review requests to your customers on your behalf.
 
 (c) To contact businesses about their AI visibility, in compliance with the Spam Act 2003 (Cth): business addresses only, with clear sender identification and an unsubscribe option in every message.
 
@@ -90,7 +91,7 @@ Several of these providers store or process data outside Australia, including in
 
 (d) We review our security practices regularly and apply updates when vulnerabilities are identified.
 
-Despite these measures, no system can guarantee absolute security. If you believe your personal information held by GrowVera has been compromised, contact us immediately at contact.basemmorkos@gmail.com.
+Despite these measures, no system can guarantee absolute security. If you believe your personal information held by GrowVera has been compromised, contact us immediately at help@growvera.com.au.
 
 In the event of an eligible data breach under the Notifiable Data Breaches scheme (Part IIIC of the Privacy Act), we will notify the Office of the Australian Information Commissioner and affected individuals in accordance with our legal obligations.`,
   },
@@ -118,9 +119,9 @@ When data is no longer required, we securely delete or anonymise it.`,
 
 (c) Deletion. You may request deletion of personal information we hold about you. We will comply where we are not required by law to retain it and where deletion does not affect our ability to deliver contracted services.
 
-(d) Complaints. If you believe we have handled your personal information in a way that does not comply with the Privacy Act, you may lodge a complaint by emailing contact.basemmorkos@gmail.com. We will investigate and respond within 30 days. If you are not satisfied with our response, you may lodge a complaint with the Office of the Australian Information Commissioner (OAIC) at oaic.gov.au.
+(d) Complaints. If you believe we have handled your personal information in a way that does not comply with the Privacy Act, you may lodge a complaint by emailing help@growvera.com.au. We will investigate and respond within 30 days. If you are not satisfied with our response, you may lodge a complaint with the Office of the Australian Information Commissioner (OAIC) at oaic.gov.au.
 
-To exercise any of these rights, contact us at contact.basemmorkos@gmail.com. We may need to verify your identity before responding.`,
+To exercise any of these rights, contact us at help@growvera.com.au. We may need to verify your identity before responding.`,
   },
   {
     title: "11. Cookies and Website Tracking",
@@ -148,7 +149,7 @@ Continued use of our services or website after a policy update constitutes accep
     title: "14. Contact Us",
     content: `For any privacy-related queries, access requests, correction requests, or complaints:
 
-Email: contact.basemmorkos@gmail.com
+Email: help@growvera.com.au
 Business name: GrowVera
 ABN: 50 329 139 726
 Location: Sydney, New South Wales, Australia

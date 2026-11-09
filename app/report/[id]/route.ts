@@ -40,7 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const base = siteUrl(request.nextUrl.origin);
   const status = f.Status ?? "";
-  const next = result.tier === "mini" ? "audit" : status === "sprint_active" || status === "retainer" ? null : "sprint";
+  const next = result.tier === "mini" ? "audit" : ["sprint_active", "sprint_complete", "retainer"].includes(status) ? null : "sprint";
   const html = renderReport(result, next ? { upgradeUrl: `${base}/buy/${next}?lead=${encodeURIComponent(id)}` } : {});
 
   return new NextResponse(html, { status: 200, headers: { ...HEADERS, "Content-Type": "text/html; charset=utf-8" } });
