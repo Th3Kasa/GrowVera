@@ -4,10 +4,14 @@ import { useState, useEffect } from "react";
 import { List, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { SITE } from "@/lib/site";
+import { formatAud, getOffer } from "@/lib/tiers";
+
+const fullAuditLabel = `Full Audit · ${formatAud(getOffer("audit")!.price)}`;
 
 const navLinks = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "FAQ", href: "/#faq" },
+  { label: fullAuditLabel, href: "/#full-audit" },
 ];
 
 export default function Navbar() {
@@ -73,7 +77,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
               style={{ background: "var(--color-accent)", color: "var(--color-on-accent)" }}
             >
-              Free AI check
+              Free audit
             </a>
           </div>
 
@@ -97,13 +101,13 @@ export default function Navbar() {
           style={{ background: "var(--color-bg)" }}
         >
           <div className="flex flex-col items-center justify-center flex-1 gap-2">
-            {[...navLinks, { label: "Free AI check", href: "/#check" }].map((link) => (
+            {[...navLinks, { label: "Free audit", href: "/#check" }].map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 className="text-4xl font-bold py-3 px-6 rounded-2xl transition-colors"
-                style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free AI check" ? "var(--color-accent)" : "var(--color-text)" }}
+                style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free audit" ? "var(--color-accent)" : "var(--color-text)", textAlign: "center" }}
               >{link.label}</a>
             ))}
           </div>
