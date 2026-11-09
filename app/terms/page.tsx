@@ -17,7 +17,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of Service"
-      lede="These Terms cover the free AI Visibility Check, the paid Full AI Visibility Audit and the AEO Fix Sprint. Prices are shown in your report and at Stripe Checkout. They are not repeated here."
+      lede="These Terms cover the free AI Visibility Check, the paid Full AI Visibility Audit and the AEO Fix Sprint. Prices are shown in your report and at Stripe Checkout, in Australian dollars (AUD). They are not repeated here. GST is not included."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -71,24 +71,24 @@ export default function TermsPage() {
 
       <LegalSection title="5. Fees and Stripe">
         <P>
-          Prices are in Australian dollars and are the prices shown in your report and at Stripe Checkout at the time you pay. Audits and Fix Sprints are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, amount, Stripe customer id and payment intent id.
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Audits and Fix Sprints are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
         </P>
         <P>
-          A promotion code entered at Checkout can reduce or remove the charge. If the amount paid is zero, there is nothing to refund. [TO CONFIRM] whether any founding free-audit promotion is still open. The code supports promotion codes. It does not, by itself, decide that a particular code is still valid.
+          GST is not included. The offer configuration states that GrowVera is not registered for GST and that prices are GST-free, so Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
         </P>
         <P>
-          The offer configuration states that GrowVera is not registered for GST and does not add GST. [TO CONFIRM] current GST registration before launch. If the law later requires GST, we will add it to new purchases as the law requires, and we will not add it to a service you have already paid for.
+          A promotion code entered at Checkout can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund. [TO CONFIRM] whether any founding free-audit promotion is still open. The code supports promotion codes. It does not, by itself, decide that a particular code is still valid.
         </P>
-        <P>We may change prices for new purchases. A change does not change the price of a service you have already paid for. [TO CONFIRM] whether Stripe receipts are the only invoice you receive.</P>
+        <P>We may change prices for new purchases. A change does not change the AUD price of a service you have already paid for. [TO CONFIRM] whether Stripe receipts are the only invoice you receive.</P>
       </LegalSection>
 
       <LegalSection title="6. Refunds and cancellation">
-        <P>These refund rules sit alongside your rights under the Australian Consumer Law. They do not replace those rights. See clause 12.</P>
+        <P>These refund rules sit alongside your rights under the Australian Consumer Law. They do not replace those rights. See clause 12. Every refund is in Australian dollars (AUD), of the amount actually paid for that service. GST is not added to a refund, because GST was not charged.</P>
         <P>
           (a) Free check. There is no charge. {mini.guarantee} You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.
         </P>
         <P>
-          (b) Paid audit. The offer states: &quot;{audit.guarantee}&quot; In these Terms, that means: reply to the delivery email within 30 days of delivery and say you are not happy, and we will refund the amount you actually paid for that audit. You do not have to give a reason. We may still confirm that the request comes from the payer so the refund goes to the right payment. A refund is made once, through Stripe, to the original payment method, and it cannot exceed the amount paid. If a promotion code made the audit free, there is nothing to refund.
+          (b) Paid audit. The offer states: &quot;{audit.guarantee}&quot; In these Terms, that means: reply to the delivery email within 30 days of delivery and say you are not happy, and we will refund the amount you actually paid for that audit, in AUD. You do not have to give a reason. We may still confirm that the request comes from the payer so the refund goes to the right payment. A refund is made once, through Stripe, to the original payment method, and it cannot exceed the AUD amount paid. If a promotion code made the audit free, there is nothing to refund.
         </P>
         <P>
           The delivery email currently says we will refund the audit if you reply, and it does not repeat the 30-day limit. [TO CONFIRM] that the 30-day limit in the offer is the rule, and whether a reply after 30 days to that email must also be refunded so the email is not misleading. Until that is confirmed, do not rely on a refund outside 30 days as a contractual right. The refund code does not itself enforce the 30-day cut-off.
@@ -97,13 +97,13 @@ export default function TermsPage() {
           The audit turnaround on the offer is short, so there is little time to cancel before delivery. [TO CONFIRM] whether a refund is available if you tell us to stop after payment and before the report is sent, including where model cost has already been incurred. This draft does not invent a separate pre-delivery cancellation right. The 30-day reply right above still applies once the report is sent.
         </P>
         <P>
-          (c) Fix Sprint guarantee. The offer states, and these Terms use the same words: &quot;{SPRINT_GUARANTEE.text}&quot; Your baseline share is the proportion of AI answers that named your business in the audit used to start the sprint, on that audit&apos;s frozen questions. Around day {SPRINT_GUARANTEE.days} after payment we ask the same questions of the same assistants. The guarantee is met if your share is at least {SPRINT_GUARANTEE.multiplier} times the baseline. If the baseline share was 0%, the guarantee is met if you are named in at least {Math.round(SPRINT_GUARANTEE.zeroBaselineFloor * 100)}% of answers (the offer&apos;s &quot;1 in 5&quot;). If it is not met, we refund the amount you actually paid for the sprint, in full, through Stripe, to the original payment method. The refund cannot exceed that amount. Measurement asks each question more than once because answers vary. The published method in your report is the method we use.
+          (c) Fix Sprint guarantee. The offer states, and these Terms use the same words: &quot;{SPRINT_GUARANTEE.text}&quot; Your baseline share is the proportion of AI answers that named your business in the audit used to start the sprint, on that audit&apos;s frozen questions. Around day {SPRINT_GUARANTEE.days} after payment we ask the same questions of the same assistants. The guarantee is met if your share is at least {SPRINT_GUARANTEE.multiplier} times the baseline. If the baseline share was 0%, the guarantee is met if you are named in at least {Math.round(SPRINT_GUARANTEE.zeroBaselineFloor * 100)}% of answers (the offer&apos;s &quot;1 in 5&quot;). If it is not met, we refund the amount you actually paid for the sprint, in full, in AUD, through Stripe, to the original payment method. The refund cannot exceed that AUD amount. GST is not added. Measurement asks each question more than once because answers vary. The published method in your report is the method we use.
         </P>
         <P>
           (d) Access condition already in the previous terms. The guarantee assumes you give us the access we reasonably need to do the fixes (for example, the ability to edit your website, or to have it edited) within 14 days of our request. If you do not, we will tell you in writing and we may move the measurement date by the length of the delay. The short guarantee sentence on the offer does not mention this 14-day condition. [TO CONFIRM] that the condition remains, and that the offer sentence is updated so the two do not conflict. This draft does not delete the condition, and it does not rewrite the offer.
         </P>
         <P>
-          (e) Cancelling a Fix Sprint. You may cancel within 7 days of payment for a full refund of the amount paid if no fixes have been published. [TO CONFIRM] what &quot;published&quot; means (for example a page live on your site, a directory profile, or a review request already sent). After that 7 days, the remedy in the guarantee is the contractual remedy. Internal operating notes say that if a client insists on a refund before day {SPRINT_GUARANTEE.days}, GrowVera may still refund. [TO CONFIRM] whether that discretion should be a right. This draft does not turn it into a right, and it does not take the discretion away.
+          (e) Cancelling a Fix Sprint. You may cancel within 7 days of payment for a full refund, in AUD, of the amount paid if no fixes have been published. [TO CONFIRM] what &quot;published&quot; means (for example a page live on your site, a directory profile, or a review request already sent). After that 7 days, the remedy in the guarantee is the contractual remedy. Internal operating notes say that if a client insists on a refund before day {SPRINT_GUARANTEE.days}, GrowVera may still refund. [TO CONFIRM] whether that discretion should be a right. This draft does not turn it into a right, and it does not take the discretion away.
         </P>
         <P>
           (f) Retainers. No ongoing retainer is currently offered. [TO CONFIRM] cancellation and refund terms for any legacy retainer still on foot. The &quot;Manage billing&quot; button on the payment-success page calls a route that requires an admin session, so it is not a customer cancellation channel.

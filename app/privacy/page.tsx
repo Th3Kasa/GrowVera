@@ -175,12 +175,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="11. Payments">
         <P>
-          Audits and Fix Sprints are charged in Australian dollars through Stripe Checkout, paid in full at the time of purchase. A promotion code can reduce the charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid and the offer, in Airtable, together with the contact details in clause 3.
+          Audits and Fix Sprints are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. GST is not included: the offer configuration states that GrowVera is not registered for GST and that prices are GST-free, so no GST is added. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
-        <P>
-          The offer configuration states that GrowVera is not registered for GST and that prices are GST-free. [TO CONFIRM] that this is still true before launch. Stripe receipts are the payment record the code creates. [TO CONFIRM] whether any other tax invoice is issued.
-        </P>
-        <P>Refunds go back through Stripe to the original payment method. See the Terms of Service. The success page shows a &quot;Manage billing&quot; control, but the portal route accepts only an admin session. It is not a customer self-service cancellation tool.</P>
+        <P>Stripe receipts are the payment record the code creates. [TO CONFIRM] whether any other tax invoice is issued.</P>
+        <P>Refunds go back through Stripe to the original payment method, in AUD, for the amount actually paid. GST is not added to a refund. See the Terms of Service. The success page shows a &quot;Manage billing&quot; control, but the portal route accepts only an admin session. It is not a customer self-service cancellation tool.</P>
       </LegalSection>
 
       <LegalSection title="12. Security">

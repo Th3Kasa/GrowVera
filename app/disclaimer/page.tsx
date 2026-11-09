@@ -36,10 +36,10 @@ export default function DisclaimerPage() {
           There is no guarantee that ChatGPT, Grok, Perplexity, Gemini, Google, or any other assistant will name, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them.
         </P>
         <P>
-          The only placement-related promise configured on the site is the Fix Sprint refund promise. The offer states: &quot;{SPRINT_GUARANTEE.text}&quot; If the measured share of answers on the frozen questions does not meet that test by about day {SPRINT_GUARANTEE.days}, the remedy is a refund of the amount you paid for the sprint, as set out in the <Link href="/terms">Terms of Service</Link>. A refund promise is not a promise that an assistant will name you, and it is not a promise about Google.
+          The only placement-related promise configured on the site is the Fix Sprint refund promise. The offer states: &quot;{SPRINT_GUARANTEE.text}&quot; If the measured share of answers on the frozen questions does not meet that test by about day {SPRINT_GUARANTEE.days}, the remedy is a refund, in Australian dollars (AUD), of the amount you paid for the sprint, as set out in the <Link href="/terms">Terms of Service</Link>. GST is not included in the price and is not added to the refund. A refund promise is not a promise that an assistant will name you, and it is not a promise about Google.
         </P>
         <P>
-          The paid audit has a separate satisfaction refund. The offer states: &quot;{audit.guarantee}&quot; That is a refund of the audit fee. It is not a promise about rankings or about being named.
+          The paid audit has a separate satisfaction refund. The offer states: &quot;{audit.guarantee}&quot; That is a refund, in AUD, of the audit fee you paid. GST is not included. It is not a promise about rankings or about being named.
         </P>
       </LegalSection>
 
