@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
+import { pageMetadata } from "@/lib/site";
 import { getOffer } from "@/lib/tiers";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/audit",
   title: "Free AI Visibility Check",
   description: "See whether ChatGPT, Grok and Perplexity recommend your business when customers ask. Free, no call, results by email in about 15 minutes.",
-  alternates: { canonical: "/audit" },
-};
+});
 
 /** Dedicated landing page for the free check (target for ads and outreach links). */
 export default function AuditPage() {

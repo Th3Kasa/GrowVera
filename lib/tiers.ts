@@ -127,9 +127,8 @@ export const OFFERS: Offer[] = [
   },
 ];
 
-/** Public FAQ: rendered on the homepage AND emitted as FAQPage JSON-LD, so the
- * markup always matches the visible text. No prices here (prices live only in
- * private reports, emails and checkout). */
+/** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD.
+ * No prices here (prices live only in private reports, emails and checkout). */
 export const FAQS: Faq[] = [
   { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI who to call instead of scrolling search results. AEO is the work that gets those assistants to name your business." },
   { q: "How do you check it?", a: "We ask the AI assistants the questions your customers ask, like \"best plumber in Cronulla\" or \"emergency electrician near Penrith\", and record who gets named, in what order, and which websites the AI relied on." },

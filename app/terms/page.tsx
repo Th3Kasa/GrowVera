@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/terms",
   title: "Terms of Service",
-  alternates: { canonical: "/terms" },
-  description: "GrowVera Terms of Service for AI search visibility (AEO) audits and Fix Sprints, including the Fix Sprint guarantee.",
-};
+  description: "Terms for GrowVera's AI search visibility audits and Fix Sprints, including the Fix Sprint guarantee.",
+});
 
 const sections = [
   {
@@ -137,7 +137,7 @@ Except as expressly stated in these Terms, all other warranties, conditions, and
 
 export default function TermsPage() {
   return (
-    <main style={{ background: "var(--color-bg)" }}>
+    <div style={{ background: "var(--color-bg)" }}>
       <div
         className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
@@ -169,6 +169,6 @@ export default function TermsPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
