@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/site";
 import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
-import { SPRINT_GUARANTEE, getOffer } from "@/lib/tiers";
 
 export const metadata = pageMetadata({
   path: "/terms",
@@ -10,10 +9,6 @@ export const metadata = pageMetadata({
 });
 
 export default function TermsPage() {
-  const mini = getOffer("mini")!;
-  const audit = getOffer("audit")!;
-  const sprint = getOffer("sprint")!;
-
   return (
     <LegalDocument
       title="Terms of Service"
@@ -36,20 +31,20 @@ export default function TermsPage() {
           You accept these Terms when you submit the free-check form, pay at Stripe Checkout, or ask us to start a paid audit or Fix Sprint. [TO CONFIRM] Stripe Checkout, as the code creates it, does not display a link to these Terms. That link should be shown before payment, at Checkout or on the page that sends you there. Do not treat this draft as already accepted by a customer. Checkout code is unchanged in this draft.
         </P>
         <P>
-          The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or the Fix Sprint guarantee, these Terms and the guarantee wording in clause 6 prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
+          The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
         </P>
       </LegalSection>
 
       <LegalSection title="3. Services">
-        <P>The services configured on the site are:</P>
+        <P>The services described here are:</P>
         <P>
-          (a) {mini.name}. {mini.desc} {mini.outcome} Turnaround stated on the offer: {mini.turnaround}. {mini.guarantee} The public form collects business name, trade, suburb and email, and an optional website. No logins are required for the check. The check asks a short set of customer-style questions of up to three AI assistants, preferring ChatGPT, Grok and Perplexity, and emails a short report.
+          (a) Free AI Visibility Check. A short report of answers that selected assistants gave to customer-style questions about a trade and suburb, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects business name, trade, suburb and email, and an optional website. No logins are required for the check.
         </P>
         <P>
-          (b) {audit.name}. {audit.desc} Turnaround stated on the offer: {audit.turnaround}. It is a one-off report: a larger question set, run more than once, across each configured assistant (the offer names ChatGPT, Grok, Perplexity and Gemini), with competitor comparison, cited sources, website and Google Business Profile checks, and a prioritised fix plan. The question set and the measured share of answers are the baseline for a later Fix Sprint.
+          (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. [TO CONFIRM by owner and lawyer] the delivery timing. These Terms do not set an hour count and do not treat a timing target as a promise.
         </P>
         <P>
-          (c) {sprint.name}. {sprint.desc} Turnaround stated on the offer: {sprint.turnaround}. It is a one-off engagement. We carry out the fixes from your audit (the offer lists answer-ready pages and FAQs, structured data, AI-crawler access, directory listings, a review-generation campaign, Google Business Profile guidance, a weekly progress note and a re-measure at day {SPRINT_GUARANTEE.days}). An assistant is queried only when its key and model are configured. The report lists the assistants that answered.
+          (c) AEO Fix Sprint. A one-off engagement to carry out work agreed from an audit, such as public-page content, structured data and listing corrections. [TO CONFIRM by owner and lawyer] the scope, the length, and whether a later report of what changed is included. These Terms do not promise that a share of AI answers will rise, double, or reach any percentage, and they do not promise that an assistant will name, cite or recommend the business.
         </P>
         <P>
           There is no ongoing retainer in the current offer list. The database still has legacy status labels &quot;retainer&quot; and &quot;churned&quot;, and payment code can record a Stripe subscription event if one arrives. [TO CONFIRM] whether any client is still on a retainer, what they were charged, and what cancellation terms were agreed. This draft sets no retainer fee, notice period or retainer refund, because none is published in the offer configuration.
@@ -59,13 +54,13 @@ export default function TermsPage() {
 
       <LegalSection title="4. No guaranteed ranking or AI placement">
         <P>
-          GrowVera does not guarantee a Google ranking, a place in Google&apos;s results, a number of enquiries, or revenue. GrowVera does not guarantee that ChatGPT, Grok, Perplexity, Gemini or any other assistant will name your business, except to the extent of the Fix Sprint refund promise in clause 6. That promise is a promise to refund if a stated measurement is missed. It is not a promise that a platform will recommend you.
+          GrowVera does not guarantee a Google ranking, a place in Google&apos;s results, a number of enquiries, or revenue. GrowVera does not guarantee that ChatGPT, Grok, Perplexity, Gemini or any other assistant will name, cite or recommend your business. Clause 6 does not add an outcome promise. A refund, if one is later agreed, is not a promise that a measurement will be met.
         </P>
         <P>
           AI answers change between runs and over time. A report is a dated snapshot of answers we recorded. You are responsible for the business decisions you make from it. Read the <Link href="/disclaimer">Disclaimer</Link>.
         </P>
         <P>
-          Some on-site sentences are broader than this clause. Section 6 of the Disclaimer quotes them. [TO CONFIRM] those sentences before launch. This draft does not treat them as guarantees, and it does not rewrite them.
+          Some other pages, emails and the offer configuration still use older results and refund sentences. Section 6 of the Disclaimer names them. [TO CONFIRM by owner and lawyer] those sentences before they are treated as part of an offer. This draft does not adopt them, and it does not rewrite those other pages.
         </P>
       </LegalSection>
 
@@ -83,41 +78,38 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="6. Refunds and cancellation">
-        <P>These refund rules sit alongside your rights under the Australian Consumer Law. They do not replace those rights. See clause 12. Every refund is in Australian dollars (AUD), of the amount actually paid for that service. GST is not added to a refund, because GST was not charged.</P>
         <P>
-          (a) Free check. There is no charge. {mini.guarantee} You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.
+          These Terms do not promise a result, a ranking, or a share of AI answers. They do not promise a refund because a result was missed. Your rights under the Australian Consumer Law sit alongside anything in this clause and are not replaced by it. See clause 12.
         </P>
         <P>
-          (b) Paid audit. The offer states: &quot;{audit.guarantee}&quot; In these Terms, that means: reply to the delivery email within 30 days of delivery and say you are not happy, and we will refund the amount you actually paid for that audit, in AUD. You do not have to give a reason. We may still confirm that the request comes from the payer so the refund goes to the right payment. A refund is made once, through Stripe, to the original payment method, and it cannot exceed the AUD amount paid. If a promotion code made the audit free, there is nothing to refund.
+          If a refund is paid, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. GST is not included in the price and is not added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
+        </P>
+        <P>(a) Free check. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
+        <P>
+          (b) Paid audit. The audit is the delivered report. It is not a results guarantee. A goodwill refund of the audit fee, if GrowVera offers one, is in addition to your Australian Consumer Law rights and does not replace them. It is not tied to rankings, AI-answer inclusion, traffic or revenue. A request would say what was unsatisfactory about the delivered report. GrowVera may ask questions about that delivered scope only.
         </P>
         <P>
-          The delivery email currently says we will refund the audit if you reply, and it does not repeat the 30-day limit. [TO CONFIRM] that the 30-day limit in the offer is the rule, and whether a reply after 30 days to that email must also be refunded so the email is not misleading. Until that is confirmed, do not rely on a refund outside 30 days as a contractual right. The refund code does not itself enforce the 30-day cut-off.
+          [TO CONFIRM by owner and lawyer] whether a goodwill refund is offered, how many days after delivery you have to ask, whether it is limited to the audit fee paid in AUD, how delivery is shown (for example a report link), and which email address receives the request. Until that is decided, these Terms do not promise a refund within 30 days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
         <P>
-          The audit turnaround on the offer is short, so there is little time to cancel before delivery. [TO CONFIRM] whether a refund is available if you tell us to stop after payment and before the report is sent, including where model cost has already been incurred. This draft does not invent a separate pre-delivery cancellation right. The 30-day reply right above still applies once the report is sent.
+          (c) Fix Sprint. These Terms do not promise that your share of AI answers will improve, double, or reach any percentage, and they do not promise a refund if a measurement is missed. [TO CONFIRM by owner and lawyer] whether any voluntary refund applies, whether it would be full, partial or pro-rata, in AUD, and what cancellation is allowed after payment. No such refund is promised here.
         </P>
         <P>
-          (c) Fix Sprint guarantee. The offer states, and these Terms use the same words: &quot;{SPRINT_GUARANTEE.text}&quot; Your baseline share is the proportion of AI answers that named your business in the audit used to start the sprint, on that audit&apos;s frozen questions. Around day {SPRINT_GUARANTEE.days} after payment we ask the same questions of the same assistants. The guarantee is met if your share is at least {SPRINT_GUARANTEE.multiplier} times the baseline. If the baseline share was 0%, the guarantee is met if you are named in at least {Math.round(SPRINT_GUARANTEE.zeroBaselineFloor * 100)}% of answers (the offer&apos;s &quot;1 in 5&quot;). If it is not met, we refund the amount you actually paid for the sprint, in full, in AUD, through Stripe, to the original payment method. The refund cannot exceed that AUD amount. GST is not added. Measurement asks each question more than once because answers vary. The published method in your report is the method we use.
+          (d) Access. If a Fix Sprint goes ahead, you agree to give the access reasonably needed for the agreed work. [TO CONFIRM by owner and lawyer] any deadline for that access. These Terms do not move a results date, because they do not set a results test.
         </P>
         <P>
-          (d) Access condition already in the previous terms. The guarantee assumes you give us the access we reasonably need to do the fixes (for example, the ability to edit your website, or to have it edited) within 14 days of our request. If you do not, we will tell you in writing and we may move the measurement date by the length of the delay. The short guarantee sentence on the offer does not mention this 14-day condition. [TO CONFIRM] that the condition remains, and that the offer sentence is updated so the two do not conflict. This draft does not delete the condition, and it does not rewrite the offer.
+          (e) Retainers. No ongoing retainer is currently offered. [TO CONFIRM by owner and lawyer] cancellation and refund terms for any legacy retainer still on foot. The &quot;Manage billing&quot; button on the payment-success page calls a route that requires an admin session. It is not a customer cancellation channel.
         </P>
         <P>
-          (e) Cancelling a Fix Sprint. You may cancel within 7 days of payment for a full refund, in AUD, of the amount paid if no fixes have been published. [TO CONFIRM] what &quot;published&quot; means (for example a page live on your site, a directory profile, or a review request already sent). After that 7 days, the remedy in the guarantee is the contractual remedy. Internal operating notes say that if a client insists on a refund before day {SPRINT_GUARANTEE.days}, GrowVera may still refund. [TO CONFIRM] whether that discretion should be a right. This draft does not turn it into a right, and it does not take the discretion away.
+          There is no general statutory cooling-off period for this kind of online service. A cooling-off right can exist for an unsolicited consumer agreement. [TO CONFIRM by owner and lawyer] that sales are not unsolicited consumer agreements. Nothing in this clause removes a cooling-off right that does apply.
         </P>
-        <P>
-          (f) Retainers. No ongoing retainer is currently offered. [TO CONFIRM] cancellation and refund terms for any legacy retainer still on foot. The &quot;Manage billing&quot; button on the payment-success page calls a route that requires an admin session, so it is not a customer cancellation channel.
-        </P>
-        <P>
-          There is no general statutory cooling-off period for this kind of online service. A cooling-off right can exist for an unsolicited consumer agreement. [TO CONFIRM] that sales are not unsolicited consumer agreements. Nothing in this clause removes a cooling-off right that does apply.
-        </P>
-        <P>Client emails about a missed guarantee say a Stripe refund should appear in 5 to 10 business days. How long it takes depends on the card issuer. [TO CONFIRM] that the 5 to 10 business day sentence stays accurate.</P>
+        <P>How long a Stripe refund takes to appear depends on the card issuer. [TO CONFIRM by owner and lawyer] any number of business days stated in an email.</P>
       </LegalSection>
 
       <LegalSection title="7. What we need from you">
         <P>You agree to give accurate business details. For a Fix Sprint you agree to give timely website access and, if you want us to touch your Google Business Profile, the access the welcome email describes. The welcome email asks for website access and, optionally, manager access to the profile. It says you do not need to do anything to receive the audit itself.</P>
         <P>
-          We do not control AI assistants, search engines, directories or review platforms. Apart from clause 6, we do not promise a ranking, a volume of leads, or revenue.
+          We do not control AI assistants, search engines, directories or review platforms. We do not promise a ranking, a share of AI answers, a volume of leads, or revenue.
         </P>
         <P>
           We will not post fake reviews or ask for reviews in breach of a platform&apos;s rules or the Australian Consumer Law. A review campaign contacts genuine customers only, using details you provide and are allowed to share. The code does not yet store or email those customers. [TO CONFIRM] the operational process before a campaign runs. See the Privacy Policy.
@@ -148,7 +140,7 @@ export default function TermsPage() {
       <LegalSection title="11. Care and skill">
         <P>We will perform the services with due care and skill. Work we publish for you will not knowingly infringe a third party&apos;s rights.</P>
         <P>
-          Consumer guarantees under the Australian Consumer Law apply where the law says they apply. We do not exclude them. Clause 13 limits other warranties only to the extent the law allows. We do not warrant an outcome beyond the refund promise in clause 6.
+          Consumer guarantees under the Australian Consumer Law apply where the law says they apply. We do not exclude them. Clause 13 limits other warranties only to the extent the law allows. We do not warrant a ranking, a share of AI answers, or any other business outcome.
         </P>
       </LegalSection>
 
@@ -157,7 +149,7 @@ export default function TermsPage() {
           The Australian Consumer Law (Schedule 2 to the Competition and Consumer Act 2010 (Cth)) gives guarantees that cannot be excluded, restricted or modified, including that services are provided with due care and skill, are fit for a purpose you made known and that we agreed, and are supplied within a reasonable time.
         </P>
         <P>
-          Those guarantees are stated, and they are not excluded. Our refund promise is in addition to them, not a substitute, where they apply. If we fail to meet a guarantee, you may have rights to a remedy (for example repair, resupply, or a refund) which we cannot take away.
+          Those guarantees are stated, and they are not excluded. Any goodwill refund that is later agreed under clause 6 would be in addition to them, not a substitute. If we fail to meet a consumer guarantee, you may have rights to a remedy (for example resupply, or a refund) which we cannot take away.
         </P>
         <P>
           Where the law allows a limit, and the service is not of a kind ordinarily acquired for personal, domestic or household use, our liability for failure to comply with a consumer guarantee can be limited, at our option, to supplying the service again or paying the cost of having the service supplied again. That limit applies only to the extent the Australian Consumer Law permits it. It does not apply where it would not be fair or reasonable to apply it.
@@ -187,7 +179,7 @@ export default function TermsPage() {
 
       <LegalSection title="15. Third-party services">
         <P>
-          Delivery depends on AI assistants, Google, directories, review sites, Stripe and email. We are not those providers. Their availability, policies and prices can change. A change of that kind can affect a measurement. It does not cancel the refund promise in clause 6 where the measured share misses the stated threshold.
+          Delivery depends on AI assistants, Google, directories, review sites, Stripe and email. We are not those providers. Their availability, policies and prices can change. A change of that kind can change what an assistant answers. It does not create a promise that an assistant will name you.
         </P>
       </LegalSection>
 

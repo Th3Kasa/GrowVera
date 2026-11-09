@@ -67,7 +67,7 @@ export default function PrivacyPage() {
         <Ul>
           <li>run the free check or the paid audit and email you the report;</li>
           <li>take payment, keep a tax record, and refund you through Stripe when a refund is due;</li>
-          <li>deliver a Fix Sprint you have paid for, including the day-60 re-measure described in the <Link href="/terms">Terms of Service</Link>;</li>
+          <li>deliver a Fix Sprint you have paid for, on the scope in the <Link href="/terms">Terms of Service</Link>;</li>
           <li>reply to you, and send service messages about a check or engagement you asked for;</li>
           <li>contact a business at a published business email about its AI visibility, as in clause 9;</li>
           <li>keep a suppression list so we stop emailing an address that has opted out;</li>
