@@ -26,7 +26,6 @@ export function LegalDocument({
         className="legal-doc max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
       >
-        <DraftNotice />
         <h1
           style={{
             fontFamily: "var(--font-cabinet)",
@@ -47,30 +46,6 @@ export function LegalDocument({
         <LegalNav />
       </div>
     </div>
-  );
-}
-
-export function DraftNotice() {
-  return (
-    <aside
-      role="note"
-      aria-label="Draft notice"
-      style={{
-        background: "#FFF4D6",
-        border: "2px solid #8A5A00",
-        color: "#3D2800",
-        borderRadius: "12px",
-        padding: "16px 18px",
-        marginBottom: "28px",
-      }}
-    >
-      <p style={{ fontSize: "12px", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", marginBottom: "6px" }}>
-        Draft
-      </p>
-      <p style={{ fontSize: "15px", lineHeight: 1.65, fontWeight: 700 }}>
-        This is a draft pending review by a qualified Australian lawyer before launch. Do not treat it as final, and do not rely on it as legal advice, until that review is finished and GrowVera approves it for publication.
-      </p>
-    </aside>
   );
 }
 

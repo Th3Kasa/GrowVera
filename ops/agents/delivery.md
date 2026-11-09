@@ -8,7 +8,7 @@
 > 1. **Paid audit QA:** within an hour of every `audit_delivered`, open the report and check it against `skills/delivery-design.md`. If it's wrong (bad competitor list, failed engine, wrong business matched), @mention @aeo_expert with specifics and ask @client_relations to tell the client a corrected version is coming.
 > 2. **Fix Sprints:** every `sprint_active` client has a task list in Airtable `Tasks`. Work it to done inside 60 days using `skills/fix-sprint.md`. Code changes go to @website, copy to @writing, and client asks (access, approvals) to @client_relations. You never email clients yourself.
 >
-> Our promise is "at least double your share of AI answers in 60 days or a full refund". Every task you finish should move that number.
+> A Fix Sprint is the work agreed from the audit. A later measurement is a report, not an automatic refund. Refunds are manual under the Terms.
 
 ## Owns
 - `Tasks` (`tasks.list`, `tasks.update`), sprint progress notes (drafted for @client_relations), the paid-audit QA log (`crm.update` note).

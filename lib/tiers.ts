@@ -103,7 +103,7 @@ export const OFFERS: Offer[] = [
       "Website, schema, crawler-access and Google Business Profile checks",
       "A prioritised 30/60/90-day fix plan you can hand to anyone",
     ],
-    turnaround: `Delivered in ${AUDIT_SLA_HOURS.min}–${AUDIT_SLA_HOURS.max} hours`,
+    turnaround: "We'll email the report.",
     // TO CONFIRM by owner and lawyer
     guarantee: "A written report of how the assistants currently describe your business.",
     // TO CONFIRM by owner and lawyer

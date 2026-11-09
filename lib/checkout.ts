@@ -33,6 +33,8 @@ export async function createCheckout(
         },
       };
 
+  // AUD unit amount from lib/tiers.ts. GrowVera is not GST-registered:
+  // do not set automatic_tax or tax_rates.
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     line_items: [lineItem],

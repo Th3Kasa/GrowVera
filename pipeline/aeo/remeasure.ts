@@ -1,10 +1,9 @@
 /**
- * Re-measurement and the Fix Sprint guarantee, in code.
+ * Re-measurement for Fix Sprint clients.
  *
- * Daily (remeasure.yml): for every sprint client, re-run the frozen baseline
- * prompt set weekly. When a sprint reaches its guarantee date, compare against
- * baseline. If it's met, email the result. If not, refund in full (GUARANTEE_AUTO_REFUND, default
- * on) and email the client. Either way the founder is notified.
+ * Daily (remeasure.yml): re-run the frozen baseline questions and email a
+ * report of the new share of answers. This job does not refund. Refunds are
+ * manual under the Terms. The founder is notified so a person can review.
  *
  *   npm run aeo:remeasure
  */
@@ -13,17 +12,20 @@ import { isConfigured } from "../../lib/airtable";
 import { listByStatus, updateClient, type ClientRecord } from "../../lib/clients";
 import { sendClientEmail } from "../../lib/clientMail";
 import { notifyFounder } from "../../lib/notify";
-import { refundOffer } from "../../lib/refund";
 import { SPRINT_GUARANTEE } from "../../lib/tiers";
 import { runAudit } from "./audit";
 import { enginesFor } from "./engines";
 import { saveAudit } from "./store";
-import { guaranteeResult } from "./emails";
+import { remeasureReport } from "./emails";
 import { subjectOf } from "./deliver";
 import type { AuditPrompt } from "./types";
 
 const DAY = 86_400_000;
 
+/**
+ * Numeric comparison used only in the internal note and the smoke test.
+ * It does not issue a refund.
+ */
 export function guaranteeMet(baseline: number, current: number): boolean {
   if (baseline <= 0) return current >= SPRINT_GUARANTEE.zeroBaselineFloor;
   return current >= baseline * SPRINT_GUARANTEE.multiplier;
@@ -62,27 +64,21 @@ async function main() {
       const current = result.score.shareOfAnswer;
       console.log(`   baseline ${Math.round(baseline * 100)}% → now ${Math.round(current * 100)}%`);
 
-      const guaranteeDue = f.Status === "sprint_active" && !f.GuaranteeOutcome && Date.parse(f.GuaranteeDueAt ?? "") <= Date.now();
-      if (!guaranteeDue) continue;
+      const reviewDue = f.Status === "sprint_active" && !f.GuaranteeOutcome && Date.parse(f.GuaranteeDueAt ?? "") <= Date.now();
+      if (!reviewDue) continue;
 
       const met = guaranteeMet(baseline, current);
-      let refunded = false;
-      if (!met && process.env.GUARANTEE_AUTO_REFUND !== "false") {
-        const r = await refundOffer(c, "sprint", `Guarantee missed: ${Math.round(baseline * 100)}% → ${Math.round(current * 100)}%`);
-        refunded = r.ok;
-        if (!r.ok) console.log(`   refund not issued: ${r.reason}`);
-      }
       await updateClient(c.id, {
-        GuaranteeOutcome: met ? "met" : refunded ? "missed_refunded" : "missed_refund_pending",
-        Status: met ? "sprint_complete" : refunded ? "refunded" : "sprint_active",
+        GuaranteeOutcome: "measured",
+        Status: "sprint_complete",
       });
       if (f.Email) {
-        const mail = guaranteeResult(f.Business ?? "your business", baseline, current, met, refunded);
+        const mail = remeasureReport(f.Business ?? "your business", baseline, current);
         await sendClientEmail({ to: f.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId: f.LeadId, sender: "system" });
       }
       await notifyFounder(
-        `[GrowVera] Sprint guarantee ${met ? "MET" : "MISSED"}: ${f.Business}`,
-        `Baseline ${Math.round(baseline * 100)}% → ${Math.round(current * 100)}%. ${met ? "Result email sent." : refunded ? "Refunded in full." : "Refund NOT issued automatically, action needed."}`,
+        `[GrowVera] Sprint re-measure for review: ${f.Business}`,
+        `Baseline ${Math.round(baseline * 100)}% → ${Math.round(current * 100)}%. Comparison ${met ? "met" : "not met"} the old numeric test. No refund was issued. Review manually under the Terms.`,
       );
     } catch (err) {
       console.error(`   ✗ ${(err as Error).message}`);

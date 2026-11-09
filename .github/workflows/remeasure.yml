@@ -1,8 +1,7 @@
 name: Re-measure & guarantee
 
-# Daily: re-run the frozen baseline questions for Fix Sprint clients (weekly)
-# and settle the 60-day guarantee (met → result email; missed → automatic full
-# refund unless GUARANTEE_AUTO_REFUND=false).
+# Daily: re-run the frozen baseline questions for Fix Sprint clients and email
+# the measurement. This workflow does not refund. Refunds are manual.
 on:
   schedule:
     - cron: "17 21 * * *" # 07:17 AEST
@@ -30,8 +29,6 @@ jobs:
       PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-      GUARANTEE_AUTO_REFUND: ${{ vars.GUARANTEE_AUTO_REFUND }}
       ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}
       NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
       AGENT_PERSONA_NAME: ${{ vars.AGENT_PERSONA_NAME }}
