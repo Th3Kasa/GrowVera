@@ -1,0 +1,66 @@
+/**
+ * Focused regressions for public indexing and canonical metadata.
+ * Does not boot Next. The rendered HTML check is scripts/seo-html-check.mjs.
+ */
+import assert from "node:assert/strict";
+import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, structuredData } from "../lib/site";
+import robots from "../app/robots";
+import sitemap from "../app/sitemap";
+
+assert.equal(CANONICAL_HOST, "www.growvera.com.au");
+assert.equal(canonicalOrigin(undefined), "https://www.growvera.com.au");
+assert.equal(canonicalOrigin("https://growvera.com.au"), "https://www.growvera.com.au");
+assert.equal(canonicalOrigin("https://growvera.com.au/"), "https://www.growvera.com.au");
+assert.equal(canonicalOrigin("https://www.growvera.com.au/"), "https://www.growvera.com.au");
+assert.equal(SITE_URL, "https://www.growvera.com.au");
+assert.ok(SITE.description.length <= 160, `description is ${SITE.description.length} characters`);
+assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
+
+for (const env of [undefined, "production", "development", ""]) {
+  const robotsMeta = publicRobots(env);
+  assert.equal(robotsMeta && typeof robotsMeta === "object" && "index" in robotsMeta ? robotsMeta.index : null, true, env ?? "undefined");
+  assert.equal(robotsMeta && typeof robotsMeta === "object" && "follow" in robotsMeta ? robotsMeta.follow : null, true);
+}
+const preview = publicRobots("preview");
+assert.deepEqual(preview, { index: false, follow: false });
+
+const home = pageMetadata({ path: "/", description: SITE.description, vercelEnv: "production" });
+assert.equal(home.alternates && "canonical" in home.alternates ? home.alternates.canonical : null, "/");
+assert.equal(home.openGraph && "url" in home.openGraph ? home.openGraph.url : null, "/");
+assert.equal(home.robots && typeof home.robots === "object" && "index" in home.robots ? home.robots.index : null, true);
+
+const audit = pageMetadata({
+  path: "/audit",
+  title: "Free AI Visibility Check",
+  description: "Request page",
+  vercelEnv: "production",
+});
+assert.equal(audit.alternates && "canonical" in audit.alternates ? audit.alternates.canonical : null, "/audit");
+assert.equal(audit.openGraph && "url" in audit.openGraph ? audit.openGraph.url : null, "/audit");
+assert.notEqual(audit.description, SITE.description);
+
+const previewHome = pageMetadata({ path: "/", description: SITE.description, vercelEnv: "preview" });
+assert.equal(previewHome.robots && typeof previewHome.robots === "object" && "index" in previewHome.robots ? previewHome.robots.index : null, false);
+
+const graph = structuredData()["@graph"] as { "@type": string }[];
+assert.deepEqual(graph.map((node) => node["@type"]).sort(), ["Organization", "Service", "WebSite"]);
+const serialised = JSON.stringify(structuredData());
+assert.equal(serialised.includes("FAQPage"), false);
+assert.equal(serialised.includes("AggregateRating"), false);
+assert.equal(serialised.includes("https://growvera.com.au"), false);
+assert.ok(serialised.includes("https://www.growvera.com.au"));
+
+const robotsTxt = robots();
+assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
+const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
+assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
+const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
+for (const path of ["/", "/audit", "/privacy", "/terms"]) {
+  assert.equal(disallowed.includes(path), false, path);
+}
+
+const urls = sitemap().map((entry) => entry.url);
+assert.deepEqual(urls, INDEXABLE_ROUTES.map((route) => absoluteUrl(route.path)));
+assert.ok(sitemap().every((entry) => entry.lastModified === undefined));
+
+console.log("seo check passed");

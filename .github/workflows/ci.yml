@@ -24,5 +24,21 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: AEO engine smoke test (offline, stubbed engines)
         run: npm run aeo:smoke
+      - name: SEO metadata regression
+        run: npm run seo:check
       - name: Build
+        env:
+          # Production indexing is what www must serve. Preview noindex is
+          # covered by seo:check without baking it into this build.
+          VERCEL_ENV: production
         run: npx next build
+      - name: Rendered SEO regression
+        run: |
+          npx next start -p 3456 &
+          echo $! > /tmp/next-seo.pid
+          for _ in $(seq 1 40); do
+            curl -sf -o /dev/null http://127.0.0.1:3456/ && break
+            sleep 1
+          done
+          node scripts/seo-html-check.mjs http://127.0.0.1:3456
+          kill "$(cat /tmp/next-seo.pid)" || true

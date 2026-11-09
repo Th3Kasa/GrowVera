@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
 import { ArrowRight, Storefront, ChatCircleText, EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
 import ScrollReveal from "@/components/ScrollReveal";
 import LeadForm from "@/components/LeadForm";
+import { pageMetadata, SITE } from "@/lib/site";
 import { FAQS } from "@/lib/tiers";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata = pageMetadata({ path: "/", description: SITE.description });
 
 const steps = [
   { icon: Storefront, title: "Tell us your business", desc: "Name, trade, suburb and website. Thirty seconds, no logins." },
@@ -17,17 +15,9 @@ const steps = [
 const h2: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, marginBottom: "1rem" };
 const eyebrow: React.CSSProperties = { fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" };
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
-
 export default function HomePage() {
   return (
     <div style={{ background: "var(--color-bg)" }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-
       {/* HERO: headline + form above the fold */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" style={{ position: "absolute", top: "-20%", right: "-10%", width: "60vw", height: "60vw", maxWidth: 760, maxHeight: 760, background: "radial-gradient(circle, var(--color-accent-tint) 0%, transparent 60%)", pointerEvents: "none" }} />

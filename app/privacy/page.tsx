@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
-  alternates: { canonical: "/privacy" },
-  description: "GrowVera Privacy Policy — how we collect, use, and protect your personal information in accordance with the Australian Privacy Act 1988.",
-};
+  description: "How GrowVera collects, uses and protects personal information under the Australian Privacy Act 1988.",
+});
 
 const sections = [
   {
@@ -160,7 +160,7 @@ We aim to respond to all privacy enquiries within 5 business days.`,
 
 export default function PrivacyPage() {
   return (
-    <main style={{ background: "var(--color-bg)" }}>
+    <div style={{ background: "var(--color-bg)" }}>
       <div
         className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
@@ -192,6 +192,6 @@ export default function PrivacyPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

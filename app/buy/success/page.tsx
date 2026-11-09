@@ -5,7 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import ManageBilling from "@/components/ManageBilling";
 
 export const metadata: Metadata = {
-  title: "You're in — GrowVera",
+  title: "You're in",
   robots: { index: false, follow: false },
 };
 
@@ -31,7 +31,7 @@ export default async function SuccessPage({
   }
 
   return (
-    <main style={{ background: "var(--color-bg)", minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: "6rem 1.5rem" }}>
+    <div style={{ background: "var(--color-bg)", minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: "6rem 1.5rem" }}>
       <div style={{ maxWidth: "34rem", width: "100%", textAlign: "center", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)" }}>
         <div style={{ display: "inline-flex", marginBottom: "1.5rem" }}>
           <CheckCircle size={48} weight="fill" style={{ color: "var(--color-accent)" }} />
@@ -53,6 +53,6 @@ export default async function SuccessPage({
           {customerId && <ManageBilling customerId={customerId} />}
         </div>
       </div>
-    </main>
+    </div>
   );
 }
