@@ -69,7 +69,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <p style={eyebrow}>How it works</p>
-            <h2 style={h2}>Three steps. Fifteen minutes.</h2>
+            <h2 style={h2}>Three steps.</h2>
           </ScrollReveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "1.5rem" }}>
             {steps.map((s, i) => {
