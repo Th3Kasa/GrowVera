@@ -6,14 +6,16 @@
  * agents (see ops/) read prices from here too, so a price change is one edit.
  *
  * Ladder: free AI Visibility Check → paid full audit → Fix Sprint.
- * The public site sells ONLY the free check; prices appear first in the private
- * report/email and at Stripe Checkout. Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
+ * The public site leads with the free audit (email and website) and the paid
+ * full audit. Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
  * hypotheses; the CEO agent proposes changes via PR, CI gates them.
  *
  * Stripe: /api/checkout builds the line item inline (price_data) from these
  * numbers, so no Stripe dashboard setup is needed to sell. Set
  * STRIPE_PRICE_ID_<OFFER> to use a dashboard Price instead.
  */
+
+import { formatEngineList } from "./answerEngines";
 
 export type OfferId = "mini" | "audit" | "sprint";
 export type Billing = "free" | "one_off";
@@ -46,16 +48,15 @@ export interface Offer {
   stripePriceIdEnv?: string;
 }
 
-/** Delivery SLA for paid audits: fast enough to impress, slow enough to be thorough. */
+// TO CONFIRM delivery time with owner. This constant is not a measured SLA, so public pages do not quote it.
 export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 
 /** Founding offer: first N full audits free via a 100% Stripe promo code. */
 export const FOUNDING_FREE_AUDITS = 10;
 
 /**
- * The Fix Sprint guarantee, stated once and reused verbatim (terms, reports,
- * emails, the remeasure job). Measured on the exact prompt set frozen at the
- * client's baseline audit.
+ * Fix Sprint terms. The numbers below are still what the remeasure job reads.
+ * The public sentence does not promise a refund or a measured result.
  */
 export const SPRINT_GUARANTEE = {
   days: 60,
@@ -63,8 +64,9 @@ export const SPRINT_GUARANTEE = {
   multiplier: 2,
   /** When the baseline is 0%, success = at least this share (0–1). */
   zeroBaselineFloor: 0.2,
+  // TO CONFIRM by owner and lawyer
   text:
-    "If your share of AI answers hasn't at least doubled within 60 days, measured on the same questions as your baseline audit, you get every cent back. If AI never mentioned you at baseline, success means being named in at least 1 in 5 answers.",
+    "The Fix Sprint is implementation work based on the audit. What is included, and when it is done, is agreed before work starts.",
 } as const;
 
 export const OFFERS: Offer[] = [
@@ -73,7 +75,7 @@ export const OFFERS: Offer[] = [
     name: "Free AI Visibility Check",
     price: 0,
     billing: "free",
-    outcome: "See in minutes whether ChatGPT, Grok and Perplexity recommend you, or your competitors.",
+    outcome: `See whether ${formatEngineList()} recommend you, or your competitors.`,
     desc: "We ask the AI assistants the questions your customers ask, and show you who they recommend.",
     includes: [
       "5 real customer questions put to the AI assistants",
@@ -81,7 +83,8 @@ export const OFFERS: Offer[] = [
       "Google Business Profile and website snapshot",
       "Your top 3 fixes",
     ],
-    turnaround: "Usually within 15 minutes",
+    // TO CONFIRM delivery time with owner. No public minute or hour promise until then.
+    turnaround: "We'll email your results.",
     guarantee: "Free. No call, no obligation.",
     priceNote: "Free",
   },
@@ -93,16 +96,18 @@ export const OFFERS: Offer[] = [
     outcome: "The full picture of how AI search sees your business, and a ranked plan to fix it.",
     desc: "Twenty-plus customer questions across every major AI assistant, run more than once, plus a technical and reputation review against your local competitors.",
     includes: [
-      "20+ customer questions across ChatGPT, Grok, Perplexity and Gemini",
+      `20+ customer questions across ${formatEngineList()}`,
       "Your AEO score and share of AI answers: the baseline we measure against",
       "Competitor leaderboard: who AI recommends in your suburb, and why",
       "The websites AI cites when it answers, and whether you're on them",
       "Website, schema, crawler-access and Google Business Profile checks",
       "A prioritised 30/60/90-day fix plan you can hand to anyone",
     ],
-    turnaround: `Delivered in ${AUDIT_SLA_HOURS.min}–${AUDIT_SLA_HOURS.max} hours`,
-    guarantee: "Not happy with it? Reply within 30 days and we refund you in full. No questions.",
-    priceNote: "One-off · full refund if you're not happy",
+    turnaround: "We'll email the report.",
+    // TO CONFIRM by owner and lawyer
+    guarantee: "A written report of how the assistants currently describe your business.",
+    // TO CONFIRM by owner and lawyer
+    priceNote: "One-off",
     stripePriceIdEnv: "STRIPE_PRICE_ID_AUDIT",
   },
   {
@@ -110,36 +115,52 @@ export const OFFERS: Offer[] = [
     name: "AEO Fix Sprint",
     price: 2990,
     billing: "one_off",
-    outcome: "We do every fix in your audit, then prove it worked.",
-    desc: "Website content, schema, FAQ answers, directory and citation listings, review generation and Google Business Profile guidance, all done for you over 60 days and re-measured on the same questions.",
+    // TO CONFIRM by owner and lawyer
+    outcome: "Implementation work based on your audit.",
+    // TO CONFIRM by owner and lawyer
+    desc: "Website content, schema, FAQ answers, directory and citation listings, review generation and Google Business Profile guidance.",
     includes: [
       "Every 30/60/90-day fix from your audit, done for you",
       "Answer-ready pages and FAQs for the questions customers ask AI",
       "Structured data (schema) and AI-crawler access fixed",
       "Listings on the directories AI cites in your area",
       "Review-generation campaign for your happy customers",
-      "Weekly progress note and a re-measure at day 60",
+      "Weekly progress note",
     ],
-    turnaround: "60 days",
+    // TO CONFIRM by owner and lawyer
+    turnaround: "Timing is agreed before work starts.",
+    // TO CONFIRM by owner and lawyer
     guarantee: SPRINT_GUARANTEE.text,
-    priceNote: "One-off · 60-day doubling guarantee",
+    // TO CONFIRM by owner and lawyer
+    priceNote: "One-off",
     stripePriceIdEnv: "STRIPE_PRICE_ID_SPRINT",
   },
 ];
 
-/** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD.
- * No prices here (prices live only in private reports, emails and checkout). */
+/** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD. */
 export const FAQS: Faq[] = [
-  { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI who to call instead of scrolling search results. AEO is the work that gets those assistants to name your business." },
+  {
+    q: "What is AEO?",
+    // TO CONFIRM by owner and lawyer
+    a: `Answer Engine Optimisation. More and more people ask ${formatEngineList()} who to call instead of scrolling search results. AEO is the work of making a business's public information easier for those assistants to use.`,
+  },
   { q: "How do you check it?", a: "We ask the AI assistants the questions your customers ask, like \"best plumber in Cronulla\" or \"emergency electrician near Penrith\", and record who gets named, in what order, and which websites the AI relied on." },
-  { q: "Do I need to give you any logins?", a: "No. We only need your business name, trade, suburb and website. Everything we check is public." },
-  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder, which is how your check arrives in minutes. If your report shows gaps and you'd like them fixed, we can do that for you too." },
+  { q: "Do I need to give you any logins?", a: "No. The free audit only needs your email and website. Everything we check is public." },
+  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. We'll email your results. If your report shows gaps and you'd like them fixed, we can do that for you too." },
 ];
 
 export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);
 }
 
+/** Unambiguous AUD label. en-AU currency formatting often emits "$149", so the site says "A$149". */
 export function formatAud(amount: number): string {
-  return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
+  const formatted = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
+  return formatted.includes("A$") ? formatted : formatted.replace("$", "A$");
+}
+
+/** AUD label without the "A$" token, for the homepage meta description the SEO check constrains. */
+export function formatAudWords(amount: number): string {
+  const amountLabel = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 0 }).format(amount);
+  return `$${amountLabel} AUD`;
 }

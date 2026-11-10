@@ -1,13 +1,17 @@
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
+import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
-import { getOffer } from "@/lib/tiers";
+import { formatAud, getOffer } from "@/lib/tiers";
+
+const paid = getOffer("audit")!;
+const engines = formatEngineList();
 
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free AI Visibility Check",
-  description: "See whether ChatGPT, Grok and Perplexity recommend your business when customers ask. Free, no call, results by email in about 15 minutes.",
+  description: `Free audit with your email and website. We ask ${engines}. The ${paid.name} is ${formatAud(paid.price)}. We'll email your results.`,
 });
 
 /** Dedicated landing page for the free check (target for ads and outreach links). */
@@ -19,13 +23,13 @@ export default function AuditPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-14 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
           <ScrollReveal>
             <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>
-              Free AI Visibility Check
+              Free audit
             </p>
             <h1 style={{ fontFamily: "var(--font-cabinet)", fontWeight: 900, fontSize: "clamp(2.4rem, 5.2vw, 4rem)", letterSpacing: "-0.04em", color: "var(--color-text)", lineHeight: 1, marginBottom: "1.1rem" }}>
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "30rem", marginBottom: "1.4rem" }}>
-              We ask ChatGPT, Grok and Perplexity the questions your customers ask, and email you who they recommended.
+              We ask {engines} the questions your customers ask. Free. We&apos;ll email your results. The full audit is {formatAud(paid.price)}.
             </p>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {mini.includes.map((x) => (

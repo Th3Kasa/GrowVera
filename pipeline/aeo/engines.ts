@@ -17,6 +17,7 @@
  * The "simulated" engine is for offline tests and CI only. The delivery runner
  * refuses to send a simulated audit to a client.
  */
+import { ANSWER_ENGINE_LABELS } from "../../lib/answerEngines";
 
 export interface EngineReply {
   text: string;
@@ -80,7 +81,7 @@ function parseResponses(data: unknown): EngineReply {
 
 const openai: Engine = {
   id: "chatgpt",
-  label: "ChatGPT",
+  label: ANSWER_ENGINE_LABELS.chatgpt,
   available: () => !!(process.env.OPENAI_API_KEY && process.env.OPENAI_SEARCH_MODEL),
   costPerQuery: () => cost("AEO_COST_OPENAI", 0.03),
   async ask(prompt) {
@@ -95,7 +96,7 @@ const openai: Engine = {
 
 const xai: Engine = {
   id: "grok",
-  label: "Grok",
+  label: ANSWER_ENGINE_LABELS.grok,
   available: () => !!(process.env.XAI_API_KEY && process.env.XAI_SEARCH_MODEL),
   costPerQuery: () => cost("AEO_COST_XAI", 0.03),
   async ask(prompt) {
@@ -127,7 +128,7 @@ const xai: Engine = {
 
 const perplexity: Engine = {
   id: "perplexity",
-  label: "Perplexity",
+  label: ANSWER_ENGINE_LABELS.perplexity,
   available: () => !!(process.env.PERPLEXITY_API_KEY && process.env.PERPLEXITY_MODEL),
   costPerQuery: () => cost("AEO_COST_PERPLEXITY", 0.01),
   async ask(prompt) {
@@ -149,7 +150,7 @@ const perplexity: Engine = {
 
 const gemini: Engine = {
   id: "gemini",
-  label: "Gemini",
+  label: ANSWER_ENGINE_LABELS.gemini,
   available: () => !!(process.env.GEMINI_API_KEY && process.env.GEMINI_MODEL),
   costPerQuery: () => cost("AEO_COST_GEMINI", 0.04),
   async ask(prompt) {
@@ -201,7 +202,7 @@ export function simulatedEngine(subjectName: string, competitors: string[]): Eng
 
 export const ALL_ENGINES: Engine[] = [openai, xai, perplexity, gemini];
 
-/** Live engines for a tier. Mini uses up to three (the site promises ChatGPT, Grok and Perplexity). */
+/** Live engines for a tier. Mini uses up to three available engines, in ALL_ENGINES order. */
 export function enginesFor(tier: "mini" | "full"): Engine[] {
   const live = ALL_ENGINES.filter((e) => e.available());
   if (tier === "full") return live;

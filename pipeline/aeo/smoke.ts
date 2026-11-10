@@ -6,6 +6,8 @@
  *   npm run aeo:smoke
  */
 import assert from "node:assert/strict";
+import { ALL_ENGINES } from "./engines";
+import { ANSWER_ENGINES } from "../../lib/answerEngines";
 import { runAudit } from "./audit";
 import { renderReport } from "./report";
 import { buildPrompts } from "./prompts";
@@ -17,6 +19,7 @@ import { guaranteeMet } from "./remeasure";
 async function main() {
   // Pure units
   const subject = { leadId: "smoke", business: "Cronulla Rapid Plumbing", suburb: "Cronulla NSW", trade: "Plumber", website: null };
+  assert.deepEqual(ALL_ENGINES.map((engine) => engine.label), [...ANSWER_ENGINES], "site engine list matches the engines the audit calls");
   assert.equal(buildPrompts(subject, "mini").length, 5);
   assert.ok(buildPrompts(subject, "full").length >= 20, "full audit has 20+ questions");
   assert.ok(buildPrompts(subject, "mini")[0].text.includes("Cronulla"), "suburb state suffix stripped, suburb kept");

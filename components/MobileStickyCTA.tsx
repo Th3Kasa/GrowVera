@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react";
+import { formatAud, getOffer } from "@/lib/tiers";
 
 /**
- * Persistent mobile-only "Run my free AI check" bar. The desktop nav already
+ * Persistent mobile-only audit bar. The desktop nav already
  * has an always-visible accent pill (Navbar.tsx); on mobile that pill is
  * hidden behind the hamburger menu, so this fills the gap with a fixed bottom
  * CTA that's on screen for the whole scroll. Fades out once the footer (which
@@ -64,8 +65,15 @@ export default function MobileStickyCTA() {
           boxShadow: "0 8px 28px var(--color-accent-border-soft)",
         }}
       >
-        Get my free AI check
+        Get my free audit
         <ArrowRight size={15} weight="bold" />
+      </a>
+      <a
+        href="/#full-audit"
+        className="block w-full text-center text-sm font-bold"
+        style={{ color: "var(--color-text)", marginTop: "0.55rem", textDecoration: "none" }}
+      >
+        Full Audit · {formatAud(getOffer("audit")!.price)}
       </a>
     </div>
   );

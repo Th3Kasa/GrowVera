@@ -217,3 +217,11 @@ body::before {
    light-theme text tokens. */
 .footer-link { color: var(--color-on-dark-text-faint); text-decoration: none; transition: color 0.2s ease; }
 .footer-link:hover { color: #ffffff; }
+
+.legal-doc a {
+  color: var(--color-accent-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-doc a:hover { color: var(--color-accent-hover); }

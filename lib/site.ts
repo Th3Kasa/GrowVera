@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { formatEngineList } from "./answerEngines";
+import { formatAudWords, getOffer } from "./tiers";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -31,8 +33,7 @@ export const SITE = {
   email: "help@growvera.com.au",
   abn: "50 329 139 726",
   title: "Does AI recommend your business?",
-  description:
-    "Free check: see whether ChatGPT, Grok and Perplexity recommend your business when customers ask. For Australian trades and local businesses.",
+  description: `Free audit by email for Australian businesses. We ask ${formatEngineList()}. Full audit ${formatAudWords(getOffer("audit")!.price)}.`,
 } as const;
 
 /**
@@ -57,6 +58,7 @@ export const INDEXABLE_ROUTES = [
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
 ] as const;
 
 export function pageMetadata(opts: {
@@ -129,12 +131,22 @@ export function structuredData() {
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },
         url: `${SITE_URL}/audit`,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "AUD",
-          url: `${SITE_URL}/audit`,
-        },
+        offers: [
+          {
+            "@type": "Offer",
+            name: "Free AI Visibility Check",
+            price: "0",
+            priceCurrency: "AUD",
+            url: `${SITE_URL}/audit`,
+          },
+          {
+            "@type": "Offer",
+            name: getOffer("audit")!.name,
+            price: String(getOffer("audit")!.price),
+            priceCurrency: "AUD",
+            url: `${SITE_URL}/#full-audit`,
+          },
+        ],
       },
     ],
   };
