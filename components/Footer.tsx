@@ -8,14 +8,14 @@ export default function Footer() {
         <div className="py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="md:col-span-1">
             <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>
-            <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>AI search visibility for Australian trades and local businesses. We find out whether ChatGPT, Grok, Perplexity and Gemini recommend you, then get you recommended.</p>
+            <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>AI search visibility for Australian trades and local businesses. We help you see how AI assistants answer questions about your trade and suburb, and we can work on the public information they may use.</p>
             <div className="mt-6"><a href="mailto:help@growvera.com.au" className="footer-link text-sm font-medium transition-colors">help@growvera.com.au</a></div>
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-30)" }}>Navigate</p>
             <ul className="space-y-3">
-              {[{ label: "Free AI check", href: "/#check" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }].map((link) => (
-                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200">{link.label}</a></li>
+              {[{ label: "Free AI check", href: "/#check" }, { label: "Book a review", href: "https://cal.com/growvera/book-audit" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }].map((link) => (
+                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200" {...(link.href.startsWith("http") ? { rel: "noopener noreferrer" } : {})}>{link.label}</a></li>
               ))}
             </ul>
           </div>

@@ -29,7 +29,7 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       // Never show "we're on it" for a request that wasn't stored.
       if (body.queued === false) {
-        throw new Error("We couldn't start your check just now. Please email help@growvera.com.au with your business name and suburb and we'll run it for you.");
+        throw new Error("We couldn't store your request just now. Email help@growvera.com.au with your business name and suburb if you still want to send it. That email is not a promise of a finished check.");
       }
       setStatus("done");
     } catch (err) {
@@ -55,9 +55,9 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
     return (
       <div id={id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-accent-border)", borderRadius: "1.25rem", padding: "2.25rem", textAlign: "center", scrollMarginTop: "6rem" }}>
         <CheckCircle size={40} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "1rem" }} />
-        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>We&apos;re asking the AI assistants now.</h3>
+        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>Request received.</h3>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.6 }}>
-          Your free report will land in your inbox, usually within 15 minutes. Check spam if you don&apos;t see it.
+          This confirmation only means the form was accepted. It is not a finished check, and it is not a promise of an emailed report or a turnaround time.
         </p>
       </div>
     );
@@ -101,7 +101,11 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
         {status === "submitting" ? "Sending…" : <>Get my free AI check <ArrowRight size={15} weight="bold" /></>}
       </button>
       <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", textAlign: "center", marginTop: "0.75rem" }}>
-        Free · No call · No logins · Results by email
+        Free · No call · No logins · Request only
+      </p>
+      <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.85rem" }}>
+        <a href="https://cal.com/growvera/book-audit" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a review</a>
+        <span style={{ color: "var(--color-text-faint)" }}> if you would rather talk it through. No call length is promised here.</span>
       </p>
     </form>
   );

@@ -130,10 +130,10 @@ export const OFFERS: Offer[] = [
 /** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD.
  * No prices here (prices live only in private reports, emails and checkout). */
 export const FAQS: Faq[] = [
-  { q: "What is AEO?", a: "Answer Engine Optimisation. More and more people ask ChatGPT, Grok, Perplexity or Google's AI who to call instead of scrolling search results. AEO is the work that gets those assistants to name your business." },
-  { q: "How do you check it?", a: "We ask the AI assistants the questions your customers ask, like \"best plumber in Cronulla\" or \"emergency electrician near Penrith\", and record who gets named, in what order, and which websites the AI relied on." },
-  { q: "Do I need to give you any logins?", a: "No. We only need your business name, trade, suburb and website. Everything we check is public." },
-  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder, which is how your check arrives in minutes. If your report shows gaps and you'd like them fixed, we can do that for you too." },
+  { q: "What is AEO?", a: "Answer Engine Optimisation (AEO) is work on the public information an AI assistant may use when someone asks who to call. Naming is not guaranteed." },
+  { q: "How do you check it?", a: "A finished check would look at questions such as \"best plumber in Cronulla\" and record the public answer at that time. A request on this website is only a request until a check is actually completed." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email, and a website if you have one." },
+  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. If a check is later completed and shows gaps, paid work on public information can be discussed separately. We do not promise that an assistant will name your business." },
 ];
 
 export function getOffer(id: string): Offer | undefined {

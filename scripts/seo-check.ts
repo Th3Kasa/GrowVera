@@ -3,9 +3,13 @@
  * Does not boot Next. The rendered HTML check is scripts/seo-html-check.mjs.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, structuredData } from "../lib/site";
+import { FAQS } from "../lib/tiers";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
+
+const forbidden = /15 minutes|fifteen minutes|in minutes|chatgpt|grok|perplexity|gemini|google'?s ai|get you recommended|results by email|top 3 fixes|5 real customer/i;
 
 assert.equal(CANONICAL_HOST, "www.growvera.com.au");
 assert.equal(canonicalOrigin(undefined), "https://www.growvera.com.au");
@@ -15,6 +19,10 @@ assert.equal(canonicalOrigin("https://www.growvera.com.au/"), "https://www.growv
 assert.equal(SITE_URL, "https://www.growvera.com.au");
 assert.ok(SITE.description.length <= 160, `description is ${SITE.description.length} characters`);
 assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
+assert.equal(forbidden.test(SITE.description), false, SITE.description);
+assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);
+assert.equal(forbidden.test(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8")), false);
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("help@growvera.com.au"));
 
 for (const env of [undefined, "production", "development", ""]) {
   const robotsMeta = publicRobots(env);
@@ -48,6 +56,7 @@ const serialised = JSON.stringify(structuredData());
 assert.equal(serialised.includes("FAQPage"), false);
 assert.equal(serialised.includes("AggregateRating"), false);
 assert.equal(serialised.includes("https://growvera.com.au"), false);
+assert.equal(forbidden.test(serialised), false);
 assert.ok(serialised.includes("https://www.growvera.com.au"));
 
 const robotsTxt = robots();

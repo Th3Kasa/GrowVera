@@ -32,7 +32,7 @@ export const SITE = {
   abn: "50 329 139 726",
   title: "Does AI recommend your business?",
   description:
-    "Free check: see whether ChatGPT, Grok and Perplexity recommend your business when customers ask. For Australian trades and local businesses.",
+    "Request a free AI visibility check for an Australian trade or local business. The form records a request. It is not a finished report.",
 } as const;
 
 /**
@@ -72,7 +72,7 @@ export function pageMetadata(opts: {
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: "GrowVera: Does AI recommend you? Free AI Visibility Check",
+    alt: "GrowVera: request a free AI visibility check. A request is not a finished report.",
   };
   const openGraph: Metadata["openGraph"] = {
     title: heading,

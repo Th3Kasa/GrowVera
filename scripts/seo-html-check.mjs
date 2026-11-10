@@ -91,7 +91,21 @@ try {
   fail(`jsonld parse ${error}`);
 }
 
-await expectIndexable("/audit", "https://www.growvera.com.au/audit");
+const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
+const forbidden = /15 minutes|fifteen minutes|in minutes|chatgpt|grok|perplexity|gemini|google(?:'|&#x27;)s ai|get you recommended|results by email|top 3 fixes|5 real customer/i;
+for (const [name, html] of [["home", home], ["audit", audit]]) {
+  if (forbidden.test(html)) fail(`${name} still has an unsupported delivery claim`);
+  if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
+  for (const label of ["Business name", "Trade", "Suburb", "Email"]) {
+    if (!html.includes(`>${label}</label>`) && !html.includes(`>${label} <`)) fail(`${name} missing label ${label}`);
+  }
+  if (!html.includes("https://cal.com/growvera/book-audit")) fail(`${name} missing book-a-review link`);
+  if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
+}
+const llms = await text("/llms.txt");
+if (llms.response.status !== 200) fail(`llms ${llms.response.status}`);
+if (forbidden.test(llms.body)) fail("llms.txt still has an unsupported delivery claim");
+if (!llms.body.includes("help@growvera.com.au")) fail("llms missing contact");
 const privacy = await expectIndexable("/privacy", "https://www.growvera.com.au/privacy");
 const terms = await expectIndexable("/terms", "https://www.growvera.com.au/terms");
 if ((privacy.match(/<main\b/gi) || []).length !== 1) fail("privacy nested main");
