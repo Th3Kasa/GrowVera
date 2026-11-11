@@ -40,5 +40,5 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:3456/ && break
             sleep 1
           done
-          node scripts/seo-html-check.mjs http://127.0.0.1:3456
+          npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
           kill "$(cat /tmp/next-seo.pid)" || true

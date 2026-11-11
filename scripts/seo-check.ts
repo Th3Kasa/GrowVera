@@ -6,10 +6,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, structuredData } from "../lib/site";
 import { FAQS } from "../lib/tiers";
+import { findBannedClaims } from "../lib/claims";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
+import { checkClaims } from "./claims-check";
 
-const forbidden = /15 minutes|fifteen minutes|in minutes|chatgpt|grok|perplexity|gemini|google'?s ai|get you recommended|results by email|top 3 fixes|5 real customer/i;
+const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
 assert.equal(CANONICAL_HOST, "www.growvera.com.au");
 assert.equal(canonicalOrigin(undefined), "https://www.growvera.com.au");
@@ -72,4 +74,9 @@ const urls = sitemap().map((entry) => entry.url);
 assert.deepEqual(urls, INDEXABLE_ROUTES.map((route) => absoluteUrl(route.path)));
 assert.ok(sitemap().every((entry) => entry.lastModified === undefined));
 
-console.log("seo check passed");
+checkClaims()
+  .then(() => console.log("seo check passed"))
+  .catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });

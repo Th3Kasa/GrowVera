@@ -1,9 +1,13 @@
 /**
  * Rendered regression against a running `next start`.
- * Expects a production-like build (VERCEL_ENV is not "preview").
+ * Expects a production-like build (VERCEL_ENV is not "preview"), built with the
+ * same PUBLIC_ENGINES value this script sees. Run through tsx so it can share
+ * the truthful-claims guard in lib/claims.ts:
  *
- *   node scripts/seo-html-check.mjs http://127.0.0.1:3456
+ *   npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
  */
+import { findBannedClaims, formatClaimHits } from "../lib/claims.ts";
+
 const base = (process.argv[2] || "http://127.0.0.1:3456").replace(/\/$/, "");
 const failures = [];
 
@@ -92,19 +96,24 @@ try {
 }
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
-const forbidden = /15 minutes|fifteen minutes|in minutes|chatgpt|grok|perplexity|gemini|google(?:'|&#x27;)s ai|get you recommended|results by email|top 3 fixes|5 real customer/i;
+function claims(name, body) {
+  for (const line of formatClaimHits(name, findBannedClaims(body))) fail(line);
+}
 for (const [name, html] of [["home", home], ["audit", audit]]) {
-  if (forbidden.test(html)) fail(`${name} still has an unsupported delivery claim`);
   if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
-  for (const label of ["Business name", "Trade", "Suburb", "Email"]) {
+  for (const label of ["Business name", "Trade", "Suburb", "Email", "Website"]) {
     if (!html.includes(`>${label}</label>`) && !html.includes(`>${label} <`)) fail(`${name} missing label ${label}`);
+  }
+  for (const field of ["trade", "suburb"]) {
+    const input = html.match(new RegExp(`<input[^>]*name="${field}"[^>]*>`))?.[0] ?? "";
+    if (!/\brequired\b/.test(input)) fail(`${name} ${field} input is not required`);
   }
   if (!html.includes("https://cal.com/growvera/book-audit")) fail(`${name} missing book-a-review link`);
   if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
 }
 const llms = await text("/llms.txt");
 if (llms.response.status !== 200) fail(`llms ${llms.response.status}`);
-if (forbidden.test(llms.body)) fail("llms.txt still has an unsupported delivery claim");
+claims("/llms.txt", llms.body);
 if (!llms.body.includes("help@growvera.com.au")) fail("llms missing contact");
 const privacy = await expectIndexable("/privacy", "https://www.growvera.com.au/privacy");
 const terms = await expectIndexable("/terms", "https://www.growvera.com.au/terms");
@@ -113,6 +122,8 @@ if ((privacy.match(/<main\b/gi) || []).length !== 1) fail("privacy nested main")
 if ((terms.match(/<main\b/gi) || []).length !== 1) fail("terms nested main");
 if ((disclaimer.match(/<main\b/gi) || []).length !== 1) fail("disclaimer nested main");
 for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+  claims(path, html);
+  if (/admin session|Manage billing/i.test(html)) fail(`${path} contains an internal billing note`);
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }

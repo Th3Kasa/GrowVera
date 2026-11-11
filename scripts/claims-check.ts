@@ -1,0 +1,139 @@
+/**
+ * Truthful-claims guard, run by `npm run seo:check`. Fails when a banned phrase
+ * (timing promise, guarantee, refund promise, doubling, result promise) or an
+ * engine name outside PUBLIC_ENGINES reaches customer-facing text:
+ *
+ *   - public page and component source (literal copy, including OG image text)
+ *   - generated copy: site description, FAQ, offers, JSON-LD
+ *   - every system email, rendered from a simulated audit
+ *   - the client report template, rendered from a simulated audit
+ *   - public/llms.txt and the customer-facing agent playbooks under ops/
+ *
+ * The rendered-page version of the same guard is in scripts/seo-html-check.mjs.
+ * Phrases and the ACL allowlist live in lib/claims.ts.
+ */
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { findBannedClaims, formatClaimHits, type ClaimOptions } from "../lib/claims";
+import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
+import { FAQS, OFFERS, SPRINT_GUARANTEE } from "../lib/tiers";
+import { SITE, structuredData } from "../lib/site";
+import { COMPLIANCE_FOOTER } from "../lib/clientMail";
+
+const root = join(__dirname, "..");
+
+/** Agent playbooks whose text is sent or posted to customers, or tells the bot what to promise them. */
+export const CUSTOMER_FACING_PLAYBOOKS = [
+  "ops/skills/client-comms.md",
+  "ops/skills/acquisition-playbook.md",
+  "ops/skills/refunds-guarantee.md",
+  "ops/skills/delivery-design.md",
+  "ops/agents/acquisition.md",
+  "ops/agents/client_relations.md",
+  "ops/agents/ceo.md",
+];
+
+/** Source files whose string literals are customer-facing copy. Engine names are checked on rendered output instead. */
+const COPY_SOURCES = ["pipeline/aeo/fixes.ts", "pipeline/pitcher.ts"];
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, out);
+    else out.push(path);
+  }
+  return out;
+}
+
+/** Public pages and components. /admin and API routes are not customer-facing copy. */
+function publicSources(): string[] {
+  const app = walk(join(root, "app")).filter((path) => /\.tsx$/.test(path) && !/[\\/]app[\\/](admin|api)[\\/]/.test(path));
+  const components = walk(join(root, "components")).filter((path) => path.endsWith(".tsx"));
+  return [...app, ...components];
+}
+
+function selfTest() {
+  const bad = [
+    "Results in about 15 minutes.",
+    "Your report arrives in minutes.",
+    "We'll email it within 6 hours.",
+    "Refund if not emailed within 3 business days.",
+    "Money-back guarantee.",
+    "Full refund, no questions asked.",
+    "If your share hasn't doubled you get every cent back.",
+    "We get you recommended by AI.",
+  ];
+  for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
+  const allowed = [
+    "Our services come with guarantees that cannot be excluded under the Australian Consumer Law.",
+    "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",
+    "GrowVera does not guarantee a Google ranking. There is no guarantee of placement. Naming is not guaranteed.",
+    "We aim to respond to an access request within 30 days.",
+  ];
+  for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
+
+  assert.deepEqual(publicEngines(""), []);
+  assert.deepEqual(publicEngines(" chatgpt, Perplexity ,Bard,ChatGPT"), ["ChatGPT", "Perplexity"]);
+  assert.deepEqual(hiddenEngines("ChatGPT,Perplexity"), ["Grok", "Gemini"]);
+  assert.equal(formatEngineList([]), "AI assistants");
+  assert.equal(formatEngineList(["ChatGPT", "Perplexity"]), "ChatGPT and Perplexity");
+  assert.equal(describeEnginesUsed(["ChatGPT", "Grok", "Perplexity"], ["ChatGPT", "Perplexity"]), "ChatGPT, Perplexity and 1 other AI assistant");
+  assert.equal(describeEnginesUsed(["Grok", "Gemini"], []), "2 AI assistants");
+  const pair: ClaimOptions = { publicEnginesRaw: "ChatGPT,Perplexity" };
+  assert.deepEqual(findBannedClaims("Ask ChatGPT, Grok, Perplexity or Gemini.", pair).map((hit) => hit.match), ["Grok", "Gemini"]);
+  assert.deepEqual(findBannedClaims("Grokbot runs the agents.", pair), [], "agent platform name is not the Grok engine");
+}
+
+async function generatedEmailsAndReports(): Promise<[string, string][]> {
+  // Offline: simulated engine, no Places lookup, no website fetch.
+  process.env.GOOGLE_PLACES_API_KEY = "";
+  const { runAudit } = await import("../pipeline/aeo/audit");
+  const { renderReport } = await import("../pipeline/aeo/report");
+  const emails = await import("../pipeline/aeo/emails");
+  const subject = { leadId: "claims", business: "Cronulla Rapid Plumbing", suburb: "Cronulla NSW", trade: "Plumber", website: null };
+  const out: [string, string][] = [];
+  for (const tier of ["mini", "full"] as const) {
+    const r = await runAudit(subject, tier, { simulate: true });
+    // Recorded AI answers are quoted evidence, not our claims: check the template around them.
+    const template = { ...r, answers: r.answers.map((a) => ({ ...a, text: "Recorded answer." })) };
+    out.push([`report (${tier}, upgrade link)`, renderReport(template, { upgradeUrl: "https://example.com/buy" })]);
+    out.push([`report (${tier}, reply link)`, renderReport(template)]);
+    const mail = tier === "mini" ? emails.miniDelivered(r, "https://example.com/r", "claims") : emails.fullDelivered(r, "https://example.com/r", "claims");
+    out.push([`email ${tier}Delivered`, `${mail.subject}\n${mail.text}`]);
+  }
+  for (const [name, mail] of [
+    ["auditPaidWelcome", emails.auditPaidWelcome("Cronulla Rapid Plumbing")],
+    ["sprintWelcome", emails.sprintWelcome("Cronulla Rapid Plumbing")],
+    ["remeasureReport", emails.remeasureReport("Cronulla Rapid Plumbing", 0.1, 0.3)],
+  ] as const) {
+    out.push([`email ${name}`, `${mail.subject}\n${mail.text}`]);
+  }
+  out.push(["email compliance footer", COMPLIANCE_FOOTER]);
+  return out;
+}
+
+export async function checkClaims(): Promise<void> {
+  selfTest();
+  const failures: string[] = [];
+  const scan = (label: string, text: string, options?: ClaimOptions) => failures.push(...formatClaimHits(label, findBannedClaims(text, options)));
+
+  for (const path of publicSources()) scan(relative(root, path), readFileSync(path, "utf8"), { engines: false });
+  for (const path of COPY_SOURCES) scan(path, readFileSync(join(root, path), "utf8"), { engines: false });
+
+  scan("SITE.description", SITE.description);
+  scan("FAQS", FAQS.map((item) => `${item.q}\n${item.a}`).join("\n"));
+  for (const offer of OFFERS) {
+    scan(`offer ${offer.id}`, [offer.name, offer.outcome, offer.desc, ...offer.includes, offer.turnaround, offer.guarantee, offer.priceNote].join("\n"));
+  }
+  scan("SPRINT_GUARANTEE.text", SPRINT_GUARANTEE.text);
+  scan("structuredData", JSON.stringify(structuredData()));
+  scan("public/llms.txt", readFileSync(join(root, "public/llms.txt"), "utf8"));
+  for (const path of CUSTOMER_FACING_PLAYBOOKS) scan(path, readFileSync(join(root, path), "utf8"));
+  for (const [label, text] of await generatedEmailsAndReports()) scan(label, text);
+
+  if (failures.length) {
+    throw new Error(`Truthful-claims guard failed (${failures.length}):\n${failures.join("\n")}`);
+  }
+  console.log(`claims check passed (PUBLIC_ENGINES=${publicEngines().join(",") || "none"})`);
+}
