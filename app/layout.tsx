@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
+import AttributionCapture from "@/components/AttributionCapture";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
 
@@ -45,6 +46,7 @@ export default function RootLayout({
     <html lang="en-AU" className={`${cabinet.variable} ${satoshi.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <AttributionCapture />
         <a className="skip-link" href="#content">Skip to content</a>
         <Navbar paidAudit={paidAudit} />
         <main id="content">{children}</main>
