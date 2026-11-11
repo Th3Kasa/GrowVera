@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import { formatEngineList } from "./answerEngines";
+import { formatAudWords, getOffer } from "./tiers";
+
+/**
+ * Canonical origin for metadata, sitemap, robots and JSON-LD.
+ *
+ * https://www.growvera.com.au is the live preferred host (owner-confirmed).
+ * The apex 307 to www is a Vercel domain setting, outside this repo — do not
+ * "fix" it by changing domains or DNS. An env value of either host still
+ * resolves here so a stale apex default cannot publish the wrong canonical.
+ */
+export const CANONICAL_HOST = "www.growvera.com.au";
+
+export function canonicalOrigin(raw: string | undefined = process.env.NEXT_PUBLIC_SITE_URL): string {
+  if (!raw) return `https://${CANONICAL_HOST}`;
+  try {
+    const url = new URL(raw);
+    if (url.hostname === CANONICAL_HOST || url.hostname === "growvera.com.au") {
+      return `https://${CANONICAL_HOST}`;
+    }
+    return url.origin;
+  } catch {
+    return `https://${CANONICAL_HOST}`;
+  }
+}
+
+export const SITE_URL = canonicalOrigin();
+
+export const SITE = {
+  name: "GrowVera",
+  /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
+  email: "help@growvera.com.au",
+  abn: "50 329 139 726",
+  title: "Does AI recommend your business?",
+  description: `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb. Full audit ${formatAudWords(getOffer("audit")!.price)}.`,
+} as const;
+
+/**
+ * Indexing for public pages.
+ * Preview deployments are noindex. Production, development and local builds
+ * stay indexable. Never key this off the request host: www must not be noindexed.
+ * Returned from each public page, not the root layout, so the not-found
+ * route does not also emit "index, follow" beside Next's noindex tag.
+ */
+export function publicRobots(vercelEnv: string | undefined = process.env.VERCEL_ENV): Metadata["robots"] {
+  if (vercelEnv === "preview") return { index: false, follow: false };
+  return { index: true, follow: true };
+}
+
+export function absoluteUrl(path: string): string {
+  if (path === "/" || path === "") return `${SITE_URL}/`;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export const INDEXABLE_ROUTES = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
+] as const;
+
+export function pageMetadata(opts: {
+  path: string;
+  title?: string;
+  description: string;
+  vercelEnv?: string;
+}): Metadata {
+  const path = opts.path === "/" ? "/" : opts.path;
+  const heading = opts.title ?? SITE.title;
+  const robots = publicRobots(opts.vercelEnv);
+  const image = {
+    url: "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: "GrowVera: request a free AI visibility check. A request is not a finished report.",
+  };
+  const openGraph: Metadata["openGraph"] = {
+    title: heading,
+    description: opts.description,
+    url: path,
+    images: [image],
+  };
+  const twitter: Metadata["twitter"] = {
+    card: "summary_large_image",
+    title: heading,
+    description: opts.description,
+    images: [image.url],
+  };
+  return {
+    ...(opts.title ? { title: opts.title } : {}),
+    description: opts.description,
+    alternates: { canonical: path },
+    openGraph,
+    twitter,
+    robots,
+  };
+}
+
+/** Organization, WebSite and the free check. No FAQ, ratings or review markup. */
+export function structuredData() {
+  const orgId = `${SITE_URL}/#organization`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": orgId,
+        name: SITE.name,
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+        email: SITE.email,
+        identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
+        areaServed: { "@type": "Country", name: "Australia" },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE.name,
+        url: `${SITE_URL}/`,
+        inLanguage: "en-AU",
+        publisher: { "@id": orgId },
+      },
+      {
+        "@type": "Service",
+        "@id": `${SITE_URL}/#service`,
+        name: "Free AI Visibility Check",
+        serviceType: "Answer engine optimisation",
+        description: SITE.description,
+        provider: { "@id": orgId },
+        areaServed: { "@type": "Country", name: "Australia" },
+        url: `${SITE_URL}/audit`,
+        offers: [
+          {
+            "@type": "Offer",
+            name: "Free AI Visibility Check",
+            price: "0",
+            priceCurrency: "AUD",
+            url: `${SITE_URL}/audit`,
+          },
+          {
+            "@type": "Offer",
+            name: getOffer("audit")!.name,
+            price: String(getOffer("audit")!.price),
+            priceCurrency: "AUD",
+            url: `${SITE_URL}/#full-audit`,
+          },
+        ],
+      },
+    ],
+  };
+}

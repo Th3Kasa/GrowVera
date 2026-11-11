@@ -178,10 +178,31 @@ body::before {
 }
 .gv-pulse { animation: gv-pulse 2.4s ease-in-out infinite; }
 
-/* Respect reduced-motion for the CSS-driven loops (framer-motion handles its
-   own via useReducedMotion in the demos). */
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transform: translate(-50%, -200%);
+}
+.skip-link:focus {
+  transform: translate(-50%, 0);
+}
+
+.nav-shell { transition: transform 0.3s ease; }
+
+/* The primary nav is visible without JavaScript. Reduced motion drops the
+   remaining CSS transitions and loops. */
 @media (prefers-reduced-motion: reduce) {
   .gv-pulse, .animate-marquee { animation: none !important; }
+  .nav-shell { transition: none; }
   html { scroll-behavior: auto; }
 }
 
@@ -196,3 +217,11 @@ body::before {
    light-theme text tokens. */
 .footer-link { color: var(--color-on-dark-text-faint); text-decoration: none; transition: color 0.2s ease; }
 .footer-link:hover { color: #ffffff; }
+
+.legal-doc a {
+  color: var(--color-accent-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-doc a:hover { color: var(--color-accent-hover); }

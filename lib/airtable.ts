@@ -12,6 +12,9 @@
  *   Outreach     — one row per message sent (channel, variant, outcomes)
  *   Experiments  — per-variant rollups for the self-improvement loop
  *   Suppression  — do-not-contact list, checked before every send
+ *   Messages     — every email sent to a client/prospect (single-sender log)
+ *   AgentLog     — every agent API call (audit trail for autonomous bots)
+ *   Tasks        — Fix Sprint task lists, created on purchase
  */
 
 const API = "https://api.airtable.com/v0";
@@ -24,6 +27,9 @@ export const AIRTABLE = {
     outreach: () => process.env.AIRTABLE_OUTREACH_TABLE || "Outreach",
     experiments: () => process.env.AIRTABLE_EXPERIMENTS_TABLE || "Experiments",
     suppression: () => process.env.AIRTABLE_SUPPRESSION_TABLE || "Suppression",
+    messages: () => process.env.AIRTABLE_MESSAGES_TABLE || "Messages",
+    agentLog: () => process.env.AIRTABLE_AGENTLOG_TABLE || "AgentLog",
+    tasks: () => process.env.AIRTABLE_TASKS_TABLE || "Tasks",
   },
 };
 

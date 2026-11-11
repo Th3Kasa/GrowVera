@@ -1,18 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isConfigured } from "@/lib/airtable";
+import { findClientByEmail, createClient, updateClient, newLeadId } from "@/lib/clients";
+import { dispatchDelivery } from "@/lib/dispatch";
+import { INTAKE_FIELDS, validateIntake } from "@/lib/intake";
 
 export const runtime = "nodejs";
 
 /**
- * Lead capture → Airtable. Creates a record in the `Leads` table so every
- * enquiry lands in GrowVera's CRM. Notifications (email to the founder, optional
- * auto-reply) are handled by an Airtable automation on new records — no extra
- * email service needed.
+ * Free audit request → CRM lead with Status mini_requested → deliver.yml runs
+ * the mini-audit (dispatched now, and picked up by the scheduled sweep).
  *
- * Requires env: AIRTABLE_API_KEY, AIRTABLE_BASE_ID. Optional: AIRTABLE_LEADS_TABLE
- * (defaults to "Leads"). If unset, the route returns 200 with stored:false so the
- * client still routes the prospect to the booking page (no lead is ever lost).
+ * Required: trade, suburb, a valid email, and a website or a business name.
+ * A blank trade or suburb is rejected with 400; the delivery runner also
+ * refuses to run without them, so nothing defaults to a guessed trade/suburb.
+ *
+ * Abuse limits (each check costs real API spend): honeypot field, one check
+ * per email per 7 days, and the delivery runner's daily budget cap.
  */
-const FIELDS = ["name", "business", "suburb", "trade", "email", "phone", "website"] as const;
+const COLUMN: Record<(typeof INTAKE_FIELDS)[number], string> = {
+  name: "Name",
+  business: "Business",
+  suburb: "Region",
+  trade: "Category",
+  email: "Email",
+  phone: "Phone",
+  website: "Website",
+};
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
@@ -21,51 +34,37 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (String(body.company_url ?? "").trim()) return NextResponse.json({ queued: true }); // honeypot
 
-  // Minimal validation — name + (email or phone) so a lead is reachable.
-  const name = String(body.name ?? "").trim();
-  const email = String(body.email ?? "").trim();
-  const phone = String(body.phone ?? "").trim();
-  if (!name || (!email && !phone)) {
-    return NextResponse.json({ error: "Please add your name and an email or phone." }, { status: 400 });
+  const checked = validateIntake(body);
+  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+  const v = checked.value;
+
+  if (!isConfigured()) {
+    console.warn("[lead] Airtable not configured; check request not persisted:", v.business, v.email);
+    return NextResponse.json({ queued: false }, { status: 200 });
   }
 
-  const apiKey = process.env.AIRTABLE_API_KEY;
-  const baseId = process.env.AIRTABLE_BASE_ID;
-  const table = process.env.AIRTABLE_LEADS_TABLE || "Leads";
-
-  // Not configured yet — accept the lead so the UX continues; founder can wire keys later.
-  if (!apiKey || !baseId) {
-    console.warn("[lead] Airtable not configured — lead not persisted:", { name, email, phone });
-    return NextResponse.json({ stored: false }, { status: 200 });
-  }
-
-  const fields: Record<string, string> = { Status: "New", Source: "Website" };
-  for (const key of FIELDS) {
-    const val = String(body[key] ?? "").trim();
-    if (val) fields[key.charAt(0).toUpperCase() + key.slice(1)] = val;
-  }
+  const fields: Record<string, string> = { Status: "mini_requested", Source: "Website" };
+  for (const k of INTAKE_FIELDS) if (v[k]) fields[COLUMN[k]] = v[k];
 
   try {
-    const res = await fetch(`https://api.airtable.com/v0/${baseId}/${encodeURIComponent(table)}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ records: [{ fields }], typecast: true }),
-    });
-
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error("[lead] Airtable error:", res.status, detail);
-      // Don't lose the lead — report soft failure; client still books the call.
-      return NextResponse.json({ stored: false }, { status: 200 });
+    const existing = await findClientByEmail(v.email);
+    if (existing) {
+      const last = Date.parse(existing.fields.AuditAt ?? existing.fields.UpdatedAt ?? "");
+      const recent = !Number.isNaN(last) && Date.now() - last < 7 * 86_400_000;
+      const busy = ["mini_requested", "audit_paid", "sprint_active"].includes(existing.fields.Status ?? "");
+      if (recent || busy) return NextResponse.json({ queued: true, existing: true });
+      await updateClient(existing.id, fields);
+      await dispatchDelivery(existing.fields.LeadId);
+      return NextResponse.json({ queued: true });
     }
-
-    return NextResponse.json({ stored: true }, { status: 200 });
+    const rec = await createClient({ ...fields, LeadId: newLeadId() });
+    await dispatchDelivery(rec?.fields.LeadId);
+    return NextResponse.json({ queued: !!rec });
   } catch (err) {
-    console.error("[lead] Airtable request failed:", err);
-    return NextResponse.json({ stored: false }, { status: 200 });
+    console.error("[lead] failed:", err);
+    return NextResponse.json({ queued: false }, { status: 200 });
   }
 }

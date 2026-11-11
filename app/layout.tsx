@@ -4,48 +4,35 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
+import { SITE, SITE_URL, structuredData } from "@/lib/site";
 
 const cabinet = Outfit({
   subsets: ["latin"],
   variable: "--font-cabinet",
   display: "swap",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["600", "700", "800", "900"],
 });
 
 const satoshi = DM_Sans({
   subsets: ["latin"],
   variable: "--font-satoshi",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "GrowVera — Never miss a call. Never lose a job.",
-  description:
-    "An AI receptionist that only answers when you can't, plus in-house quoting your team runs — for Australian trades and local services. You still pick up first; customers never talk to a machine unless you choose. Priced to your business on a free AI audit call.",
-  keywords:
-    "AI receptionist Australia, missed call service for tradies, 24/7 call answering for trades, speed to lead agent, instant quoting tool for trades, AI phone answering Sydney, GrowVera",
-  metadataBase: new URL("https://growvera.com.au"),
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE.title} | ${SITE.name}`, template: `%s | ${SITE.name}` },
+  description: SITE.description,
   openGraph: {
-    title: "GrowVera — Never miss a call. Never lose a job.",
-    description:
-      "An AI receptionist that answers the calls you can't, and in-house quoting done in seconds — for Australian trades. You pick up first; customers only meet AI if you choose. Priced to your business on a free audit call.",
-    url: "https://growvera.com.au",
-    siteName: "GrowVera",
+    siteName: SITE.name,
     locale: "en_AU",
     type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "GrowVera — Never miss a call. Never lose a job.",
-    description:
-      "An AI receptionist that only answers when you can't, plus in-house instant quoting — for Australian trades and local services.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: "summary_large_image" },
 };
+
+const orgJsonLd = structuredData();
 
 export default function RootLayout({
   children,
@@ -55,8 +42,10 @@ export default function RootLayout({
   return (
     <html lang="en-AU" className={`${cabinet.variable} ${satoshi.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <a className="skip-link" href="#content">Skip to content</a>
         <Navbar />
-        <main>{children}</main>
+        <main id="content">{children}</main>
         <Footer />
         <MobileStickyCTA />
       </body>

@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react";
+import { formatAud, getOffer } from "@/lib/tiers";
 
 /**
- * Persistent mobile-only "Get my free AI audit" bar. The desktop nav already
+ * Persistent mobile-only audit bar. The desktop nav already
  * has an always-visible accent pill (Navbar.tsx); on mobile that pill is
  * hidden behind the hamburger menu, so this fills the gap with a fixed bottom
  * CTA that's on screen for the whole scroll. Fades out once the footer (which
@@ -16,6 +17,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 export default function MobileStickyCTA() {
   const pathname = usePathname();
   const [footerVisible, setFooterVisible] = useState(false);
+  const [formVisible, setFormVisible] = useState(false);
 
   useEffect(() => {
     const footer = document.querySelector("footer");
@@ -28,7 +30,17 @@ export default function MobileStickyCTA() {
     return () => observer.disconnect();
   }, [pathname]);
 
+  // The bar points at the free-check form; hide it while that form is on screen.
+  useEffect(() => {
+    const form = document.getElementById("check");
+    if (!form) return;
+    const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting), { threshold: 0 });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   if (pathname?.startsWith("/audit")) return null;
+  const hidden = footerVisible || formVisible;
 
   return (
     <div
@@ -37,14 +49,14 @@ export default function MobileStickyCTA() {
         paddingTop: "1.25rem",
         paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.85rem)",
         background: "linear-gradient(to top, var(--color-bg) 60%, transparent)",
-        opacity: footerVisible ? 0 : 1,
-        transform: footerVisible ? "translateY(100%)" : "translateY(0)",
+        opacity: hidden ? 0 : 1,
+        transform: hidden ? "translateY(100%)" : "translateY(0)",
         transition: "opacity 0.25s ease, transform 0.25s ease",
-        pointerEvents: footerVisible ? "none" : "auto",
+        pointerEvents: hidden ? "none" : "auto",
       }}
     >
       <a
-        href="/audit"
+        href="/#check"
         className="flex items-center justify-center gap-2 w-full rounded-full text-sm font-bold"
         style={{
           background: "var(--color-accent)",
@@ -53,8 +65,15 @@ export default function MobileStickyCTA() {
           boxShadow: "0 8px 28px var(--color-accent-border-soft)",
         }}
       >
-        Get my free AI audit
+        Get my free audit
         <ArrowRight size={15} weight="bold" />
+      </a>
+      <a
+        href="/#full-audit"
+        className="block w-full text-center text-sm font-bold"
+        style={{ color: "var(--color-text)", marginTop: "0.55rem", textDecoration: "none" }}
+      >
+        Full Audit · {formatAud(getOffer("audit")!.price)}
       </a>
     </div>
   );

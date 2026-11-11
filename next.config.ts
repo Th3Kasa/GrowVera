@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Retired voice-agent and older package pages → the free AI check, so old
+  // outreach links and search results never 404.
+  async redirects() {
+    return ["/receptionist", "/speed-to-lead", "/quoting", "/demo/advanced-strata", "/presence", "/engine", "/growth-partner", "/free-sample", "/offer/:id"]
+      .map((source) => ({ source, destination: "/audit", permanent: true }))
+      .concat([{ source: "/services", destination: "/", permanent: true }]);
+  },
   async headers() {
     return [
       {

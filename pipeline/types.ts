@@ -47,7 +47,18 @@ export type LeadStatus =
   | "won"
   | "lost"
   | "suppressed"
-  | "lapsed";
+  | "lapsed"
+  // AEO client lifecycle (written by the website + delivery runner; see lib/clients.ts)
+  | "mini_requested"
+  | "mini_sent"
+  | "audit_paid"
+  | "audit_delivered"
+  | "sprint_proposed"
+  | "sprint_active"
+  | "sprint_complete"
+  | "retainer"
+  | "refunded"
+  | "churned";
 
 /** Outreach channels the engine can use. */
 export type Channel = "email" | "instagram" | "facebook" | "sms" | "phone" | "linkedin";
@@ -64,6 +75,16 @@ export interface Lead {
   offerUrl?: string;
   /** Full HTML of the generated demo site, stored for hosted serving at /demo/[id]. */
   demoHtml?: string;
+  /** Prospect mini-audit (gzip+base64 AuditResult) and its private report link. */
+  audit?: {
+    data: string;
+    key: string;
+    url: string;
+    score: number;
+    share: number;
+    costUsd: number;
+    at: string;
+  };
   /** Channel the outreach was sent on, and which template variant. */
   channel?: Channel;
   variant?: string;

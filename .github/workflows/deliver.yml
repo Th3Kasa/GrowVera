@@ -1,0 +1,65 @@
+name: Deliver audits
+
+# The code half of the Delivery agent. Runs the queue of waiting audits
+# (free checks + paid audits): on dispatch from the website (Stripe payment,
+# check form, agent API) for speed, and every 15 minutes as a sweep so nothing
+# is ever lost if a dispatch fails.
+on:
+  repository_dispatch:
+    types: [deliver]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      lead:
+        description: "One LeadId only (blank = whole queue)"
+        required: false
+        default: ""
+
+# One runner at a time, so no audit is run (or emailed) twice.
+concurrency:
+  group: deliver
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+      AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_SEARCH_MODEL: ${{ vars.OPENAI_SEARCH_MODEL }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      XAI_SEARCH_MODEL: ${{ vars.XAI_SEARCH_MODEL }}
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
+      AEO_DAILY_BUDGET_USD: ${{ vars.AEO_DAILY_BUDGET_USD }}
+      ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}
+      NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+      AGENT_PERSONA_NAME: ${{ vars.AGENT_PERSONA_NAME }}
+      NEXT_PUBLIC_SITE_URL: https://growvera.com.au
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - name: Run delivery queue
+        run: |
+          LEAD="${{ github.event.inputs.lead || github.event.client_payload.leadId }}"
+          if [ -n "$LEAD" ]; then npm run aeo:deliver -- --lead "$LEAD"; else npm run aeo:deliver; fi
+      - name: Keep full audit JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audits-${{ github.run_id }}
+          path: pipeline/output/audits/
+          if-no-files-found: ignore
+          retention-days: 90

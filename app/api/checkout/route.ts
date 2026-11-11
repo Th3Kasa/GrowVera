@@ -1,60 +1,61 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStripe, siteUrl } from "@/lib/stripe";
-import { getTier, TRIAL_DAYS, type TierId } from "@/lib/tiers";
+import { siteUrl } from "@/lib/stripe";
+import { getOffer } from "@/lib/tiers";
+import { createCheckout } from "@/lib/checkout";
+import { validateIntake } from "@/lib/intake";
+import { normalizeWebsite, websiteLabel } from "@/lib/website";
 
 export const runtime = "nodejs";
 
 /**
- * Phase 2 checkout: creates a Stripe Checkout Session in subscription mode for
- * the requested tier and returns its URL. The client redirects the browser to it.
- *
- * Requires: STRIPE_SECRET_KEY and STRIPE_PRICE_ID_<TIER> (recurring Price IDs).
- * If a hosted Payment Link is configured instead, the client links out directly
- * and never reaches this route.
+ * Self-serve checkout from site forms, so no sale ever waits on a call.
+ * audit/sprint → one-off payment. The full audit needs trade, suburb and a
+ * website or business name (email optional: Stripe collects it); a blank trade
+ * or suburb is rejected with 400 before Stripe is called. Currency is AUD (see
+ * lib/checkout.ts). Promotion codes stay on.
  */
+const META_FIELDS = ["leadId", "business", "website", "suburb", "trade", "name", "phone"] as const;
+
 export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>;
   try {
-    const { tier } = (await request.json()) as { tier?: TierId };
-    const t = tier && getTier(tier);
-    if (!t) {
-      return NextResponse.json({ error: "Unknown plan." }, { status: 400 });
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const offer = getOffer(String(body.offer ?? ""));
+  if (!offer || offer.billing === "free") {
+    return NextResponse.json({ error: "Unknown offer." }, { status: 400 });
+  }
+
+  const metadata: Record<string, string> = {};
+  for (const k of META_FIELDS) {
+    const v = String(body[k] ?? "").trim();
+    if (v) metadata[k] = v;
+  }
+  const email = String(body.email ?? "").trim().slice(0, 300);
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+  if (metadata.website) {
+    const normalized = normalizeWebsite(metadata.website);
+    if (normalized) metadata.website = normalized;
+  }
+  if (offer.id === "audit") {
+    const checked = validateIntake({ ...metadata, email }, { emailOptional: true });
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+    for (const k of ["business", "website", "suburb", "trade", "name", "phone"] as const) {
+      if (checked.value[k]) metadata[k] = checked.value[k];
     }
+  }
+  if (offer.id !== "audit" && !metadata.leadId && !metadata.business) {
+    return NextResponse.json({ error: "Missing business details." }, { status: 400 });
+  }
+  if (!metadata.business && metadata.website) metadata.business = websiteLabel(metadata.website);
 
-    const stripe = getStripe();
-    if (!stripe) {
-      return NextResponse.json(
-        { error: "Checkout is not configured yet. Add STRIPE_SECRET_KEY to go live." },
-        { status: 503 },
-      );
-    }
-
-    const priceId = process.env[t.stripePriceIdEnv];
-    if (!priceId) {
-      return NextResponse.json(
-        { error: `Missing ${t.stripePriceIdEnv}. Create a recurring Price in Stripe and set this env var.` },
-        { status: 503 },
-      );
-    }
-
-    const origin = request.headers.get("origin");
-    const base = siteUrl(origin);
-
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      line_items: [{ price: priceId, quantity: 1 }],
-      allow_promotion_codes: true,
-      billing_address_collection: "auto",
-      subscription_data: {
-        // No free trial on done-for-you retainers; only applied if TRIAL_DAYS > 0.
-        ...(TRIAL_DAYS > 0 ? { trial_period_days: TRIAL_DAYS } : {}),
-        metadata: { tier: t.id },
-      },
-      metadata: { tier: t.id },
-      success_url: `${base}/buy/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/#services`,
-    });
-
-    return NextResponse.json({ url: session.url });
+  try {
+    const res = await createCheckout(offer, metadata, siteUrl(request.headers.get("origin")), emailOk ? email : undefined);
+    if (!res.url) return NextResponse.json({ error: res.error }, { status: res.status ?? 500 });
+    return NextResponse.json({ url: res.url });
   } catch (error) {
     console.error("[GrowVera] checkout error:", error);
     return NextResponse.json({ error: "Could not start checkout." }, { status: 500 });

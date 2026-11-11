@@ -1,0 +1,193 @@
+/**
+ * Rendered regression against a running `next start`.
+ * Expects a production-like build (VERCEL_ENV is not "preview"), built with the
+ * same PUBLIC_ENGINES value this script sees. Run through tsx so it can share
+ * the truthful-claims guard in lib/claims.ts:
+ *
+ *   npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
+ */
+import { findBannedClaims, formatClaimHits } from "../lib/claims.ts";
+
+const base = (process.argv[2] || "http://127.0.0.1:3456").replace(/\/$/, "");
+const failures = [];
+
+function fail(message) {
+  failures.push(message);
+}
+
+function directives(content) {
+  return content.split(",").map((part) => part.trim().toLowerCase()).filter(Boolean);
+}
+
+function robotsTags(html) {
+  return [...html.matchAll(/<meta[^>]*name=["']robots["'][^>]*>/gi)].map((match) => {
+    const content = match[0].match(/content=["']([^"']*)["']/i);
+    return content ? content[1] : "";
+  });
+}
+
+async function text(path, redirect = "follow") {
+  const response = await fetch(base + path, { redirect });
+  const body = await response.text();
+  return { response, body };
+}
+
+function meta(html, attr, key) {
+  const pattern = new RegExp(`<meta[^>]*${attr}=["']${key}["'][^>]*>`, "i");
+  const tag = html.match(pattern);
+  if (!tag) return null;
+  const content = tag[0].match(/content=["']([^"']*)["']/i);
+  return content ? content[1] : null;
+}
+
+function canonical(html) {
+  const tag = html.match(/<link[^>]*rel=["']canonical["'][^>]*>/i);
+  if (!tag) return null;
+  const href = tag[0].match(/href=["']([^"']*)["']/i);
+  return href ? href[1] : null;
+}
+
+function title(html) {
+  const tag = html.match(/<title[^>]*>(.*?)<\/title>/i);
+  return tag ? tag[1] : "";
+}
+
+async function expectIndexable(path, expectedCanonical) {
+  const { response, body } = await text(path);
+  if (response.status !== 200) fail(`${path} status ${response.status}`);
+  const tags = robotsTags(body);
+  if (tags.length !== 1) fail(`${path} robots tags ${JSON.stringify(tags)}`);
+  const tokens = directives(tags[0] || "");
+  if (!tokens.includes("index") || !tokens.includes("follow") || tokens.includes("noindex")) {
+    fail(`${path} robots content ${tags[0]}`);
+  }
+  if (canonical(body) !== expectedCanonical) fail(`${path} canonical ${canonical(body)}`);
+  const ogUrl = meta(body, "property", "og:url");
+  if (ogUrl !== expectedCanonical) fail(`${path} og:url ${ogUrl}`);
+  if (!meta(body, "property", "og:image")) fail(`${path} missing og:image`);
+  if (!meta(body, "name", "twitter:image")) fail(`${path} missing twitter:image`);
+  const head = body.match(/<head[\s\S]*?<\/head>/)?.[0] ?? "";
+  if (head.includes("https://growvera.com.au/") || head.includes("https://growvera.com.au\"")) {
+    fail(`${path} head still references the apex origin`);
+  }
+  const description = meta(body, "name", "description") || "";
+  if (description.length === 0 || description.length > 160) fail(`${path} description length ${description.length}`);
+  const pageTitle = title(body);
+  if (pageTitle.includes("GrowVera | GrowVera")) fail(`${path} duplicated brand in title ${pageTitle}`);
+  return body;
+}
+
+const home = await expectIndexable("/", "https://www.growvera.com.au");
+if (!home.includes("Skip to content") || !home.includes('href="#content"') || !home.includes('id="content"')) {
+  fail("homepage missing skip link");
+}
+const nav = home.match(/<nav[\s\S]*?<\/nav>/);
+if (!nav || /opacity:\s*0/.test(nav[0])) fail("primary nav is hidden with opacity 0");
+if ((home.match(/<main\b/gi) || []).length !== 1) fail("homepage main count");
+if (!home.includes('lang="en-AU"')) fail("lang");
+const jsonLd = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+if (jsonLd.length !== 1) fail(`jsonld blocks ${jsonLd.length}`);
+if (jsonLd[0] && (jsonLd[0].includes("FAQPage") || jsonLd[0].includes("AggregateRating"))) fail("unexpected schema type");
+try {
+  const graph = JSON.parse(jsonLd[0])["@graph"].map((node) => node["@type"]).sort();
+  if (JSON.stringify(graph) !== JSON.stringify(["Organization", "Service", "WebSite"])) fail(`schema types ${graph}`);
+} catch (error) {
+  fail(`jsonld parse ${error}`);
+}
+
+const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
+function claims(name, body) {
+  for (const line of formatClaimHits(name, findBannedClaims(body))) fail(line);
+}
+for (const [name, html] of [["home", home], ["audit", audit]]) {
+  if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
+  for (const label of ["Business name", "Trade", "Suburb", "Email", "Website"]) {
+    if (!html.includes(`>${label}</label>`) && !html.includes(`>${label} <`)) fail(`${name} missing label ${label}`);
+  }
+  for (const field of ["trade", "suburb"]) {
+    const input = html.match(new RegExp(`<input[^>]*name="${field}"[^>]*>`))?.[0] ?? "";
+    if (!/\brequired\b/.test(input)) fail(`${name} ${field} input is not required`);
+  }
+  if (!html.includes("https://cal.com/growvera/book-audit")) fail(`${name} missing book-a-review link`);
+  if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
+}
+const llms = await text("/llms.txt");
+if (llms.response.status !== 200) fail(`llms ${llms.response.status}`);
+claims("/llms.txt", llms.body);
+if (!llms.body.includes("help@growvera.com.au")) fail("llms missing contact");
+const privacy = await expectIndexable("/privacy", "https://www.growvera.com.au/privacy");
+const terms = await expectIndexable("/terms", "https://www.growvera.com.au/terms");
+const disclaimer = await expectIndexable("/disclaimer", "https://www.growvera.com.au/disclaimer");
+if ((privacy.match(/<main\b/gi) || []).length !== 1) fail("privacy nested main");
+if ((terms.match(/<main\b/gi) || []).length !== 1) fail("terms nested main");
+if ((disclaimer.match(/<main\b/gi) || []).length !== 1) fail("disclaimer nested main");
+for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+  claims(path, html);
+  if (/admin session|Manage billing/i.test(html)) fail(`${path} contains an internal billing note`);
+  if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
+  if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
+}
+for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+  if (!html.includes("Last updated: 9 November 2026")) fail(`${path} missing last updated date`);
+  if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
+    fail(`${path} missing legal cross-links`);
+  }
+}
+
+const missing = await text("/this-page-does-not-exist-seo");
+if (missing.response.status !== 404) fail(`404 status ${missing.response.status}`);
+const missingRobots = robotsTags(missing.body);
+if (missingRobots.length === 0) fail("404 has no robots meta");
+for (const content of missingRobots) {
+  const tokens = directives(content);
+  if (!tokens.includes("noindex")) fail(`404 robots missing noindex: ${content}`);
+  if (tokens.includes("index") || tokens.includes("follow")) fail(`404 conflicting robots: ${content}`);
+}
+
+const robots = await text("/robots.txt");
+if (robots.response.status !== 200 || !robots.response.headers.get("content-type")?.includes("text/plain")) {
+  fail(`robots.txt ${robots.response.status} ${robots.response.headers.get("content-type")}`);
+}
+if (!robots.body.includes("Sitemap: https://www.growvera.com.au/sitemap.xml")) fail("robots sitemap");
+if (/^disallow:\s*\/\s*$/im.test(robots.body)) fail("robots disallows the whole site");
+
+const sitemap = await text("/sitemap.xml");
+if (sitemap.response.status !== 200 || !sitemap.response.headers.get("content-type")?.includes("xml")) {
+  fail(`sitemap ${sitemap.response.status} ${sitemap.response.headers.get("content-type")}`);
+}
+for (const url of [
+  "https://www.growvera.com.au",
+  "https://www.growvera.com.au/audit",
+  "https://www.growvera.com.au/privacy",
+  "https://www.growvera.com.au/terms",
+  "https://www.growvera.com.au/disclaimer",
+]) {
+  if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
+}
+if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
+
+const services = await fetch(base + "/services", { redirect: "manual" });
+const location = services.headers.get("location") || "";
+const resolvedPath = location ? new URL(location, base).pathname : "";
+if (services.status !== 308 || resolvedPath !== "/") {
+  fail(`services redirect ${services.status} ${location}`);
+}
+
+const icon = await fetch(base + "/favicon.ico");
+const iconType = icon.headers.get("content-type") || "";
+if (icon.status !== 200 || iconType.includes("text/html")) fail(`favicon.ico ${icon.status} ${iconType}`);
+
+const og = meta(home, "property", "og:image");
+if (og) {
+  const imageUrl = new URL(og);
+  const localImage = imageUrl.hostname === "www.growvera.com.au" ? `${base}${imageUrl.pathname}${imageUrl.search}` : og;
+  const image = await fetch(localImage);
+  const imageType = image.headers.get("content-type") || "";
+  if (image.status !== 200 || !imageType.includes("image/")) fail(`og:image ${image.status} ${imageType} ${localImage}`);
+}
+
+if (failures.length) {
+  console.error(failures.join("\n"));
+  process.exit(1);
+}
+console.log("seo html check passed");

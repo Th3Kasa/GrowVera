@@ -1,14 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { List, X } from "@phosphor-icons/react";
-import MagneticButton from "./MagneticButton";
 import Logo from "./Logo";
+import { SITE } from "@/lib/site";
+import { formatAud, getOffer } from "@/lib/tiers";
+
+const fullAuditLabel = `Full Audit · ${formatAud(getOffer("audit")!.price)}`;
 
 const navLinks = [
-  { label: "Demos", href: "/#demos" },
-  { label: "What's next", href: "/#ladder" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
+  { label: fullAuditLabel, href: "/#full-audit" },
 ];
 
 export default function Navbar() {
@@ -22,22 +25,26 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    const background = [document.getElementById("content"), document.querySelector("footer")].filter((el): el is HTMLElement => el instanceof HTMLElement);
     if (menuOpen) {
       document.body.style.overflow = "hidden";
+      for (const el of background) el.setAttribute("inert", "");
     } else {
       document.body.style.overflow = "";
+      for (const el of background) el.removeAttribute("inert");
     }
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+      for (const el of background) el.removeAttribute("inert");
+    };
   }, [menuOpen]);
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
-        className="fixed top-3 left-4 md:left-6 z-50"
-        style={{ scale: scrolled ? 0.97 : 1, transition: "scale 0.3s ease" }}
+      <nav
+        aria-label="Primary"
+        className="nav-shell fixed top-3 left-4 md:left-6 z-50"
+        style={{ transform: scrolled ? "scale(0.97)" : undefined }}
       >
         <div
           className="flex items-center gap-6 px-6 py-3 rounded-full"
@@ -47,7 +54,6 @@ export default function Navbar() {
             WebkitBackdropFilter: "blur(20px)",
             border: "1px solid var(--color-border)",
             boxShadow: scrolled ? "0 8px 32px rgba(21,24,26,0.14)" : "0 8px 32px rgba(21,24,26,0.08)",
-            transition: "all 0.3s ease",
           }}
         >
           <a href="/" aria-label="GrowVera home"><Logo size="sm" dark /></a>
@@ -66,13 +72,13 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:block">
-            <MagneticButton
-              as="a" href="/audit"
+            <a
+              href="/#check"
               className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
-              style={{ background: "var(--color-accent)", color: "var(--color-on-accent)", "--hover-bg": "var(--color-accent-hover)" } as React.CSSProperties}
+              style={{ background: "var(--color-accent)", color: "var(--color-on-accent)" }}
             >
-              Free AI audit
-            </MagneticButton>
+              Free audit
+            </a>
           </div>
 
           <button
@@ -81,48 +87,35 @@ export default function Navbar() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {menuOpen ? (
-                <motion.span key="close" initial={{ rotate: -45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 45, opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <X size={18} weight="bold" />
-                </motion.span>
-              ) : (
-                <motion.span key="menu" initial={{ rotate: 45, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -45, opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <List size={18} weight="bold" />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {menuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 md:hidden flex flex-col"
-            style={{ background: "var(--color-bg)" }}
-          >
-            <div className="flex flex-col items-center justify-center flex-1 gap-2">
-              {[...navLinks, { label: "Free AI audit", href: "/audit" }].map((link, i) => (
-                <motion.a
-                  key={link.label} href={link.href}
-                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.05 + i * 0.07, ease: [0.32, 0.72, 0, 1] }}
-                  onClick={() => setMenuOpen(false)}
-                  className="text-4xl font-bold py-3 px-6 rounded-2xl transition-colors"
-                  style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free AI audit" ? "var(--color-accent)" : "var(--color-text)" }}
-                >{link.label}</motion.a>
-              ))}
-            </div>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="pb-10 text-center">
-              <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>contact.basemmorkos@gmail.com</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {menuOpen && (
+        <div
+          id="mobile-nav"
+          className="fixed inset-0 z-40 md:hidden flex flex-col"
+          style={{ background: "var(--color-bg)" }}
+        >
+          <div className="flex flex-col items-center justify-center flex-1 gap-2">
+            {[...navLinks, { label: "Free audit", href: "/#check" }].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="text-4xl font-bold py-3 px-6 rounded-2xl transition-colors"
+                style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free audit" ? "var(--color-accent)" : "var(--color-text)", textAlign: "center" }}
+              >{link.label}</a>
+            ))}
+          </div>
+          <div className="pb-10 text-center">
+            <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>{SITE.email}</p>
+          </div>
+        </div>
+      )}
     </>
   );
 }

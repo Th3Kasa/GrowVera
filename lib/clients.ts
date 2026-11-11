@@ -1,0 +1,135 @@
+/**
+ * Client/lead record helpers on top of the Airtable `Leads` table. Shared by the
+ * website routes (lead capture, Stripe webhook, report pages, agent API) and the
+ * AEO delivery runner, so every path reads and writes the same fields.
+ *
+ * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
+ * audit_delivered → sprint_proposed → sprint_active → sprint_complete, or
+ * refunded at any paid stage. ("retainer"/"churned" are legacy values only.)
+ * Outbound prospects keep the pipeline stages (found … ready → pitched).
+ */
+import { randomBytes } from "node:crypto";
+import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE, type AirtableRecord } from "./airtable";
+
+export type ClientStatus =
+  | "New"
+  | "mini_requested"
+  | "mini_sent"
+  | "audit_paid"
+  | "audit_delivered"
+  | "sprint_proposed"
+  | "sprint_active"
+  | "sprint_complete"
+  | "retainer"
+  | "refunded"
+  | "churned"
+  | "suppressed";
+
+/** Statuses the delivery runner picks up, mapped to the audit tier it runs. */
+export const QUEUE_STATUSES: Record<string, "mini" | "full"> = {
+  mini_requested: "mini",
+  audit_paid: "full",
+};
+
+export interface ClientFields {
+  LeadId?: string;
+  Business?: string;
+  Name?: string;
+  Email?: string;
+  Phone?: string;
+  Website?: string;
+  Category?: string;
+  Region?: string;
+  Status?: string;
+  Source?: string;
+  Notes?: string;
+  ReportKey?: string;
+  ReportUrl?: string;
+  /** gzip+base64 AuditResult JSON, see lib/auditStore.ts */
+  AuditData?: string;
+  AuditTier?: string;
+  AuditAt?: string;
+  AuditCostUsd?: number;
+  AeoScore?: number;
+  ShareOfAnswer?: number;
+  BaselineShare?: number;
+  CurrentShare?: number;
+  PromptSet?: string;
+  AuditPaymentIntent?: string;
+  AuditPaid?: number;
+  SprintPaymentIntent?: string;
+  SprintPaid?: number;
+  StripeCustomer?: string;
+  SprintStartedAt?: string;
+  GuaranteeDueAt?: string;
+  GuaranteeOutcome?: string;
+  LastMeasuredAt?: string;
+  LastEmailAt?: string;
+  UpdatedAt?: string;
+}
+
+export type ClientRecord = AirtableRecord<ClientFields>;
+
+const table = () => AIRTABLE.tables.leads();
+
+export function newLeadId(prefix = "web"): string {
+  return `${prefix}-${randomBytes(6).toString("hex")}`;
+}
+
+export function newReportKey(): string {
+  return randomBytes(9).toString("base64url");
+}
+
+export async function getClient(leadId: string): Promise<ClientRecord | null> {
+  if (!isConfigured() || !leadId) return null;
+  const recs = await listRecords<ClientFields>(table(), {
+    filterByFormula: `{LeadId} = '${escapeFormulaValue(leadId)}'`,
+    maxRecords: 1,
+  });
+  return recs[0] ?? null;
+}
+
+export async function findClientByEmail(email: string): Promise<ClientRecord | null> {
+  if (!isConfigured() || !email) return null;
+  const recs = await listRecords<ClientFields>(table(), {
+    filterByFormula: `LOWER({Email}) = '${escapeFormulaValue(email.toLowerCase().trim())}'`,
+    maxRecords: 1,
+    sort: [{ field: "UpdatedAt", direction: "desc" }],
+  });
+  return recs[0] ?? null;
+}
+
+export async function listByStatus(statuses: string[]): Promise<ClientRecord[]> {
+  if (!isConfigured() || statuses.length === 0) return [];
+  const formula = `OR(${statuses.map((s) => `{Status} = '${escapeFormulaValue(s)}'`).join(",")})`;
+  return listRecords<ClientFields>(table(), { filterByFormula: formula });
+}
+
+export async function createClient(fields: ClientFields): Promise<ClientRecord | null> {
+  const f = { LeadId: fields.LeadId || newLeadId(), UpdatedAt: new Date().toISOString(), ...fields };
+  const [rec] = await createRecords<ClientFields>(table(), [f]);
+  return rec ?? null;
+}
+
+export async function updateClient(recordId: string, fields: ClientFields): Promise<void> {
+  await updateRecords<ClientFields>(table(), [{ id: recordId, fields: { ...fields, UpdatedAt: new Date().toISOString() } }]);
+}
+
+/** Find by LeadId, then email; update if found, else create. Returns the record. */
+export async function upsertClient(fields: ClientFields): Promise<ClientRecord | null> {
+  const existing =
+    (fields.LeadId && (await getClient(fields.LeadId))) || (fields.Email && (await findClientByEmail(fields.Email))) || null;
+  if (existing) {
+    // Never overwrite identity fields with blanks.
+    const patch = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && v !== "")) as ClientFields;
+    delete patch.LeadId;
+    await updateClient(existing.id, patch);
+    return { ...existing, fields: { ...existing.fields, ...patch } };
+  }
+  return createClient(fields);
+}
+
+export function reportUrl(leadId: string, key: string): string {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://growvera.com.au").replace(/\/$/, "");
+  return `${base}/report/${encodeURIComponent(leadId)}?k=${encodeURIComponent(key)}`;
+}

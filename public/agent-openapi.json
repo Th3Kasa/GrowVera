@@ -1,0 +1,817 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GrowVera agent API",
+    "version": "1.0.0",
+    "description": "Tools for GrowVera's Grokbot team. Each bot authenticates with its own bearer token (AGENT_TOKEN_<ROLE>). Every call is logged to AgentLog; rules and caps are enforced server-side (lib/agentTools.ts). A 403/429 is a rule, not an error to work around."
+  },
+  "servers": [
+    {
+      "url": "https://growvera.com.au"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/agent/crm.list": {
+      "post": {
+        "operationId": "crm_list",
+        "summary": "List leads/clients, newest first. Filter by status (one or many).",
+        "description": "List leads/clients, newest first. Filter by status (one or many). Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "e.g. audit_delivered, sprint_active"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "max 200"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/crm.get": {
+      "post": {
+        "operationId": "crm_get",
+        "summary": "One lead with its recent message history.",
+        "description": "One lead with its recent message history. Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/crm.update": {
+      "post": {
+        "operationId": "crm_update",
+        "summary": "Set an agent-allowed status (New, replied, sprint_proposed, lost, suppressed, sprint_complete, churned) and/or append a note. Payment stages are Stripe-only.",
+        "description": "Set an agent-allowed status (New, replied, sprint_proposed, lost, suppressed, sprint_complete, churned) and/or append a note. Payment stages are Stripe-only. Roles: client_relations, delivery, ceo.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "allowed status"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "appended to Notes with timestamp and role"
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/email.send": {
+      "post": {
+        "operationId": "email_send",
+        "summary": "Email the lead at its own address on record. Throttled (1 per 30 min unless kind=reply, 6/day), suppression-checked, logged.",
+        "description": "Email the lead at its own address on record. Throttled (1 per 30 min unless kind=reply, 6/day), suppression-checked, logged. Roles: client_relations.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "description": "subject"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "plain-text body"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "transactional | reply",
+                    "enum": [
+                      "transactional",
+                      "reply"
+                    ]
+                  }
+                },
+                "required": [
+                  "leadId",
+                  "subject",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/messages.list": {
+      "post": {
+        "operationId": "messages_list",
+        "summary": "Sent-email log, optionally for one lead.",
+        "description": "Sent-email log, optionally for one lead. Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "max 100"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/audit.queue": {
+      "post": {
+        "operationId": "audit_queue",
+        "summary": "Queue a free mini check, or (ceo/delivery only) one of the 10 founding free full audits. Delivery runs within minutes.",
+        "description": "Queue a free mini check, or (ceo/delivery only) one of the 10 founding free full audits. Delivery runs within minutes. Roles: delivery, aeo_expert, ceo, client_relations.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "description": "mini | full",
+                    "enum": [
+                      "mini",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/refund.issue": {
+      "post": {
+        "operationId": "refund_issue",
+        "summary": "Full refund of what was paid for an offer, once. Max 5/day.",
+        "description": "Full refund of what was paid for an offer, once. Max 5/day. Roles: client_relations, ceo.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "offer": {
+                    "type": "string",
+                    "description": "audit | sprint",
+                    "enum": [
+                      "audit",
+                      "sprint"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "why"
+                  }
+                },
+                "required": [
+                  "leadId",
+                  "offer",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/tasks.list": {
+      "post": {
+        "operationId": "tasks_list",
+        "summary": "Fix Sprint tasks.",
+        "description": "Fix Sprint tasks. Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "description": "CRM LeadId"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "todo | doing | done | blocked"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/tasks.update": {
+      "post": {
+        "operationId": "tasks_update",
+        "summary": "Move a sprint task and log what was done.",
+        "description": "Move a sprint task and log what was done. Roles: delivery, ceo, aeo_expert.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "description": "Airtable record id"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "todo | doing | done | blocked",
+                    "enum": [
+                      "todo",
+                      "doing",
+                      "done",
+                      "blocked"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "what was published, with URL"
+                  }
+                },
+                "required": [
+                  "taskId",
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/leadengine.run": {
+      "post": {
+        "operationId": "leadengine_run",
+        "summary": "Run the prospecting engine now for a suburb \u00d7 trade (mini-audit + pitch + capped outreach).",
+        "description": "Run the prospecting engine now for a suburb \u00d7 trade (mini-audit + pitch + capped outreach). Roles: acquisition, ceo.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "region": {
+                    "type": "string",
+                    "description": "e.g. Penrith NSW"
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "e.g. Plumber"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "1-10"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/metrics.get": {
+      "post": {
+        "operationId": "metrics_get",
+        "summary": "Business summary: MRR, leads by stage, outreach and reply rates.",
+        "description": "Business summary: MRR, leads by stage, outreach and reply rates. Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/settings.get": {
+      "post": {
+        "operationId": "settings_get",
+        "summary": "Runtime flags and env caps.",
+        "description": "Runtime flags and env caps. Roles: ceo.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/settings.set": {
+      "post": {
+        "operationId": "settings_set",
+        "summary": "Set outreach_enabled or agents_enabled (true|false). Caps are env-only.",
+        "description": "Set outreach_enabled or agents_enabled (true|false). Caps are env-only. Roles: ceo.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "outreach_enabled | agents_enabled"
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "true | false"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/repo.propose": {
+      "post": {
+        "operationId": "repo_propose",
+        "summary": "Open a PR changing one file on a path your role is allowed (see ops/README.md). Merges automatically only if CI passes; pass draft=true to hold it for review.",
+        "description": "Open a PR changing one file on a path your role is allowed (see ops/README.md). Merges automatically only if CI passes; pass draft=true to hold it for review. Roles: ceo, sop, aeo_expert, writing, website, acquisition.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "repo-relative path"
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "full new file content"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "PR title"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "PR body: why, evidence"
+                  },
+                  "draft": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content",
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/log.read": {
+      "post": {
+        "operationId": "log_read",
+        "summary": "Agent API audit log.",
+        "description": "Agent API audit log. Roles: ceo, sop.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "description": "filter by role"
+                  },
+                  "limit": {
+                    "type": "number",
+                    "description": "max 200"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/tools": {
+      "get": {
+        "operationId": "tools_list",
+        "summary": "Tools this token's role may call.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,88 +1,84 @@
-# GrowVera engine — setup runbook
+# GrowVera setup runbook (AEO business, Grokbot-run)
 
-Everything the autonomous lead engine + dashboard needs. Most of this is config.
+Everything the self-running business needs. Most of it is config. The bot setup
+itself is in `ops/README.md`.
 
-## 1. Airtable schema (one base, four tables)
+## 1. Airtable schema (one base)
 
-Your base id is already wired (`AIRTABLE_BASE_ID`). Add these tables/fields. Field
-names must match exactly (case-sensitive). Single-line text unless noted.
+Field names must match exactly (case-sensitive). Single-line text unless noted.
+`typecast` is on, so single-select options are created on first write. **Fields
+must exist before the first write**, so add them all now.
 
-### `Leads` (the CRM — both inbound and outbound write here)
-- `LeadId` (text) — dedup key the pipeline sets
-- `Business`, `Name`, `Category`, `Region`, `Address`, `Phone`, `Email`, `Website`
-- `Score` (number)
-- `Source` (single select: Website, google_places, signal, sample)
-- `Signal` (long text) — the intent quote + link
-- `Status` (single select: New, found, gathered, built, reviewing, ready, pitched, replied, booked, won, lost, lapsed, suppressed)
-- `DemoUrl`, `DemoSlug`, `OfferUrl` (text)
-- `Pitch` (long text)
-- `Channel` (single select: email, instagram, facebook, sms, phone, linkedin)
-- `Variant` (text)
-- `SentAt`, `RepliedAt`, `BookedAt` (date/time, or text)
-- `UpdatedAt` (text/date), `Touches` (number)
+### `Leads` (the CRM; inbound, outbound and clients all live here)
+- Identity: `LeadId`, `Business`, `Name`, `Category` (trade), `Region` (suburb), `Address`, `Phone`, `Email`, `Website`
+- Pipeline: `Status` (single select, see lifecycle below), `Source` (single select), `Score` (number), `Signal` (long text), `Notes` (long text), `UpdatedAt`, `Touches` (number)
+- Outreach: `Pitch` (long text), `OfferUrl`, `Channel` (single select), `Variant`, `SentAt`, `RepliedAt`, `BookedAt`, `LastEmailAt`
+- Prospect demo sites: `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
+- Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt`, `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt`
+- Guarantee: `PromptSet` (long text), `BaselineShare` (number), `SprintStartedAt`, `GuaranteeDueAt`, `GuaranteeOutcome`
+- Payments: `AuditPaymentIntent`, `AuditPaid` (number), `SprintPaymentIntent`, `SprintPaid` (number), `StripeCustomer`
 
-### `Outreach` (one row per message sent)
-- `LeadId`, `Business`, `Channel`, `Variant`, `Email` (text)
-- `SentAt` (date/time), `RepliedAt`, `BookedAt` (optional)
-- `Replied` (checkbox, optional), `Booked` (checkbox, optional)
+**Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
+Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered` → `sprint_proposed` → `sprint_active` → `sprint_complete`, or `refunded`. (`retainer`/`churned` are legacy values.)
+`audit_paid` and `sprint_active` are set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set them.
 
-### `Experiments` (optimizer rollups — auto-maintained)
-- `Key`, `Channel`, `Variant` (text)
-- `Sent`, `Replied`, `Booked` (number), `ReplyRate`, `BookingRate` (number)
-- `Active` (checkbox), `UpdatedAt` (text)
+### `Messages` (every email to a client or prospect)
+`To`, `LeadId`, `Subject`, `Body` (long text), `Kind` (single select: transactional, reply, marketing), `Sender`, `SentAt` (date/time, ISO)
 
-### `Settings` (runtime flags — the kill switch)
-- `Key` (text), `Value` (text)
+### `AgentLog` (every agent API call)
+`At` (date/time, ISO), `Role`, `Tool`, `Args` (long text), `Status` (number), `Ok` (checkbox), `Result` (long text)
 
-> Tip: `typecast` is on, so single-select options are created automatically on
-> first write — you don't have to pre-enter every option.
+### `Tasks` (Fix Sprint checklists, created on purchase)
+`LeadId`, `Business`, `Title`, `Detail` (long text), `Priority` (single select P1–P3), `Owner`, `Status` (single select: todo, doing, done, blocked), `DueAt`, `Log` (long text)
 
-## 2. Cal.com
+### Existing tables (unchanged)
+`Outreach`, `Experiments`, `Suppression` (`Email`), `Settings` (`Key`, `Value`).
+Settings keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `founding_free_audits_used`, `last_alert_*`.
 
-1. Booking questions (so every booking is a warm, price-aware lead):
-   - "Which result do you want?" — Presence / Engine / Growth Partner
-   - "Our retainers start at $390/mo + a one-off setup. Does that suit your budget?" — Yes / No
-   - Business name, suburb.
-2. Webhook → `Settings → Developer → Webhooks`:
-   - URL: `https://growvera.com.au/api/cal-webhook`
-   - Trigger: `Booking Created`
-   - (Optional) set a secret and put it in `CAL_WEBHOOK_SECRET`.
+## 2. Stripe
 
-## 3. Env vars (local `.env` + Vercel)
+1. Set `STRIPE_SECRET_KEY` (Vercel + GitHub secret, for refunds). Prices are built inline from `lib/tiers.ts`.
+2. Webhook → `https://growvera.com.au/api/stripe-webhook`, events: `checkout.session.completed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Put the signing secret in `STRIPE_WEBHOOK_SECRET`.
+3. Founding offer: create a 100%-off coupon + promotion code limited to 10 redemptions (e.g. `FIRST10`). The Acquisition bot posts it.
 
-Required for the dashboard/auth: `ADMIN_PASSWORD`.
-Lead engine: `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` (set), `OPENROUTER_API_KEY`.
-Outreach safety: `OUTREACH_ENABLED` (true/false; default off), `DAILY_OUTREACH_CAP` (default 15).
-Booking: `CAL_WEBHOOK_SECRET` (optional). Email: `ZOHO_SMTP_PASS`, `NOTIFY_TO`.
-Live data (optional): `GOOGLE_PLACES_API_KEY`, and for last30days research a
-`SCRAPECREATORS_API_KEY` / `BRAVE_API_KEY` + Python 3.12+.
+## 3. Answer engines
 
-## 4. Run it
+For each engine you want: an API key (GitHub **secret**) and a model id that
+supports web search (GitHub **variable**, so it can change without code):
+`OPENAI_API_KEY`/`OPENAI_SEARCH_MODEL`, `XAI_API_KEY`/`XAI_SEARCH_MODEL`,
+`PERPLEXITY_API_KEY`/`PERPLEXITY_MODEL`, `GEMINI_API_KEY`/`GEMINI_MODEL`.
+Mini checks use up to 3 engines (ChatGPT, Grok, Perplexity first); full audits use all configured. With none set,
+audits run on a simulated engine and are **never** emailed or pitched.
+
+First live test (local, nothing stored or sent):
 
 ```bash
-# 1) Research warm signals (after a last30days run saved to research/last30days.md)
-npm run pipeline:signals
-
-# 2) Full loop: scout → build demos → offer pages → guarded outreach
-npm run pipeline -- --region "Penrith NSW" --category Plumber --limit 3
-
-# 3) Weekly: learn what converts and pause losers
-npm run pipeline:optimize
+npm run aeo -- --name "Some Real Plumber" --suburb "Cronulla NSW" --trade Plumber --website example.com.au --tier mini
 ```
 
-Dashboard: `https://growvera.com.au/admin` (password = `ADMIN_PASSWORD`). The
-outreach kill switch lives there.
+Check `pipeline/output/reports/*.html`. If an engine errors, its API shape has
+changed. Fix the adapter in `pipeline/aeo/engines.ts`.
 
-## 5. Self-running schedule
+## 4. Env vars
 
-The heavy build step uses Playwright, so run the pipeline on your machine (or a
-small VM) on a schedule — daily scout/build/outreach, weekly optimize — via a
-Claude Code scheduled routine or OS cron. The website pieces (offer pages, Cal
-webhook, dashboard) run on Vercel and need no scheduling.
+See `.env.example` for the full list. Where each one goes:
+- **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`.
+- **GitHub Actions secrets**: Airtable, `OPENROUTER_API_KEY`, `GOOGLE_PLACES_API_KEY`, engine keys, `STRIPE_SECRET_KEY`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, `OUTREACH_ENABLED`, `DAILY_OUTREACH_CAP`.
+- **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `GUARANTEE_AUTO_REFUND`, `AGENT_PERSONA_NAME`.
+
+## 5. The self-running schedule (all GitHub Actions)
+
+| Workflow | When | Does |
+|---|---|---|
+| `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
+| `lead-engine.yml` | every 6 h | prospects a suburb × trade, mini-audits each, drafts pitches, guarded outreach |
+| `remeasure.yml` | daily 07:17 AEST | re-measures Fix Sprint clients weekly, settles the guarantee |
+| `optimizer.yml` | weekly | pauses losing outreach variants |
+| `ci.yml` | every PR | typecheck + AEO smoke test + build; auto-merge requires it |
 
 ## 6. Safety
 
-Outreach is OFF by default. It only sends to real business emails, with a
-compliance footer + opt-out, never to anyone on the `Suppression` list, never
-above the daily cap, and stops instantly from the dashboard kill switch
-(Australian Spam Act 2003).
+- Outreach is OFF until `outreach_enabled` is true. It goes only to real business emails, includes a compliance footer and opt-out, skips the `Suppression` list, and stays under the daily cap (Spam Act 2003).
+- One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle, 6 per recipient per day, logged to `Messages`.
+- Audit spend is capped at `AEO_DAILY_BUDGET_USD` per rolling 24 h.
+- Kill switches: `outreach_enabled` and `agents_enabled` in Settings (dashboard + CEO bot), or the env fallbacks.

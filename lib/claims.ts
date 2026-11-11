@@ -1,0 +1,105 @@
+/**
+ * Truthful-claims guard. Customer-facing text (public pages, OG image, emails,
+ * reports, llms.txt, outreach and the customer-facing agent playbooks) must not
+ * promise a turnaround, a guarantee, a refund or a result, and must not name an
+ * answer engine that PUBLIC_ENGINES does not allow.
+ *
+ * Used by scripts/seo-check.ts (source, generated emails and reports) and
+ * scripts/seo-html-check.mjs (rendered pages). Add a phrase here, not in the
+ * scripts, so both checks stay in step.
+ */
+import { hiddenEngines } from "./answerEngines";
+
+export interface ClaimRule {
+  id: string;
+  pattern: RegExp;
+}
+
+const SMALL_NUMBER = String.raw`(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty-four|forty-eight|a few|few)`;
+
+/** Phrases that are never allowed in customer-facing text. */
+export const BANNED_CLAIMS: ClaimRule[] = [
+  { id: "timing: 15 minutes", pattern: /\b(?:15|fifteen)[\s-]*min/i },
+  { id: "timing: minutes", pattern: /\bminutes?\b/i },
+  { id: "timing: within N hours / business days", pattern: new RegExp(String.raw`\bwithin\s+${SMALL_NUMBER}\s+(?:business\s+days?|working\s+days?|hours?|hrs?)\b`, "i") },
+  { id: "guarantee", pattern: /guarantee/i },
+  { id: "refund in full", pattern: /refund(?:ed)?\s+in\s+full|full\s+refund|money[\s-]+back/i },
+  { id: "no questions", pattern: /no\s+questions/i },
+  { id: "every cent", pattern: /every\s+cent/i },
+  { id: "doubling", pattern: /doubl/i },
+  { id: "result promise", pattern: /get(?:s|ting)?\s+(?:you|local\s+businesses|businesses|your\s+business)\s+recommended/i },
+  { id: "emailed results promise", pattern: /results\s+by\s+email|we(?:'|’)ll\s+email\s+your\s+results/i },
+  { id: "engine: Google's AI", pattern: /google(?:'|’)?s\s+ai\b/i },
+  { id: "unsupported coverage", pattern: /every\s+major\s+(?:ai\s+)?assistant|top\s+3\s+fixes|5\s+real\s+customer/i },
+];
+
+/**
+ * Narrow allowlist, removed from the text before the banned rules run:
+ * Australian Consumer Law statutory wording and plain negative disclaimers
+ * ("does not guarantee"). Nothing here can carry a positive promise.
+ */
+export const ALLOWED_PHRASES: RegExp[] = [
+  /\bconsumer\s+guarantees?\b/gi,
+  /\bguarantees?\s+that\s+cannot\s+be\s+excluded\b/gi,
+  /\b(?:does|do|did|will|can)\s+not\s+guarantee[ds]?\b/gi,
+  /\bcannot\s+guarantee\b/gi,
+  /\b(?:does|do|did)n(?:'|’)t\s+guarantee\b/gi,
+  /\bno\s+guarantee(?:d)?\b/gi,
+  /\bnot\s+guaranteed\b/gi,
+  // The playbook file name, when another playbook points to it.
+  /\brefunds-guarantee\.md\b/gi,
+];
+
+/** Strip markup and decode the entities React and markdown emit, so phrases match as read. */
+export function visibleText(raw: string): string {
+  // Meta descriptions, OG/Twitter alt text, image alt and labels live in attributes.
+  const attributes = [...raw.matchAll(/\s(?:content|alt|title|aria-label|placeholder)=(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2] ?? "");
+  return [raw, ...attributes]
+    .join(" \n ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(?:apos|#x27|#39|rsquo|lsquo);/gi, "'")
+    .replace(/&(?:quot|#x22|#34|ldquo|rdquo);/gi, '"')
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\\u0026/g, "&")
+    .replace(/\\u0027/g, "'")
+    .replace(/\s+/g, " ");
+}
+
+export interface ClaimHit {
+  rule: string;
+  match: string;
+  context: string;
+}
+
+export interface ClaimOptions {
+  /** Also flag answer-engine names hidden by PUBLIC_ENGINES (default true). */
+  engines?: boolean;
+  /** PUBLIC_ENGINES value to check against (default: the environment). */
+  publicEnginesRaw?: string;
+}
+
+function engineRules(raw: string | undefined): ClaimRule[] {
+  return hiddenEngines(raw).map((engine) => ({ id: `engine not in PUBLIC_ENGINES: ${engine}`, pattern: new RegExp(String.raw`\b${engine}\b`, "i") }));
+}
+
+export function findBannedClaims(raw: string, options: ClaimOptions = {}): ClaimHit[] {
+  let text = visibleText(raw);
+  for (const allowed of ALLOWED_PHRASES) text = text.replace(allowed, " ");
+  const raw2 = "publicEnginesRaw" in options ? options.publicEnginesRaw : process.env.PUBLIC_ENGINES;
+  const rules = options.engines === false ? BANNED_CLAIMS : [...BANNED_CLAIMS, ...engineRules(raw2)];
+  const hits: ClaimHit[] = [];
+  for (const rule of rules) {
+    const global = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`);
+    for (const m of text.matchAll(global)) {
+      const at = m.index ?? 0;
+      hits.push({ rule: rule.id, match: m[0], context: text.slice(Math.max(0, at - 50), at + m[0].length + 50).trim() });
+    }
+  }
+  return hits;
+}
+
+export function formatClaimHits(label: string, hits: ClaimHit[]): string[] {
+  return hits.map((hit) => `${label}: [${hit.rule}] "${hit.match}" in "…${hit.context}…"`);
+}

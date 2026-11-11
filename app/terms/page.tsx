@@ -1,185 +1,215 @@
-import type { Metadata } from "next";
+import Link from "next/link";
+import { formatEngineList, publicEngines } from "@/lib/answerEngines";
+import { pageMetadata } from "@/lib/site";
+import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
 
-export const metadata: Metadata = {
-  title: "Terms of Service — GrowVera",
-  description: "GrowVera Terms of Service governing the provision of AI automation engine services.",
-};
-
-const sections = [
-  {
-    title: "1. Parties and Agreement",
-    content: `These Terms of Service ("Terms") constitute a legally binding agreement between GrowVera (ABN 50 329 139 726), a business registered in New South Wales, Australia ("GrowVera", "we", "us", or "our") and the business entity or individual ("Client", "you", or "your") that engages GrowVera's services.
-
-By requesting an AI Audit, executing a Statement of Work, paying an invoice, or otherwise using GrowVera's services, you agree to be bound by these Terms. If you do not agree, do not engage our services.`,
-  },
-  {
-    title: "2. Services",
-    content: `GrowVera designs, builds, integrates, and maintains custom AI automation engines for small and mid-sized businesses. Current service offerings include:
-
-(a) Speed-to-Lead Agent (previously marketed as "Vera Reach") — an automated outbound call engine that triggers voice calls to leads captured via your website or CRM, qualifies prospects using a client-approved script, and facilitates calendar bookings.
-
-(b) AI Quoting Agent (previously marketed as "Vera Quote") — a staff-facing AI tool that retrieves live pricing from third-party supplier APIs, applies client-provided standard operating procedures (SOPs), labour rates, and margin rules to produce internal price guides.
-
-The specific scope, deliverables, integration requirements, and fees for each engagement are set out in a separate Statement of Work ("SOW") or proposal document agreed in writing between the parties. These Terms apply to all SOWs unless otherwise expressly stated.`,
-  },
-  {
-    title: "3. Fees and Payment",
-    content: `(a) Setup Fee. A flat technical setup fee is invoiced upon execution of a SOW, or as otherwise specified in the SOW. The setup fee covers scoping, development, integration, testing, and staff onboarding as described. The setup fee is non-refundable once development work has commenced.
-
-(b) Monthly Retainer. A monthly maintenance retainer is invoiced in advance on the first business day of each calendar month. The retainer covers ongoing calibration, supplier API updates, script refinements, performance monitoring, and reporting.
-
-(c) Payment Terms. Invoices are payable within 7 days of issue. GrowVera reserves the right to suspend services, including live engine functionality, if payment is more than 14 days overdue. Reinstatement following suspension may incur an additional fee.
-
-(d) GST. GrowVera is not currently registered for GST; no GST is charged or shown on invoices. If GrowVera becomes required to register for GST, GST will be added to taxable supplies as required by law, with prior notice.
-
-(e) Price Changes. GrowVera may adjust monthly retainer fees with 30 days written notice. Continued use of services after the notice period constitutes acceptance of revised fees.`,
-  },
-  {
-    title: "4. Client Obligations",
-    content: `The performance of GrowVera's engines depends materially on the accuracy and completeness of information provided by the Client. You agree to:
-
-(a) provide accurate business SOPs, call scripts, pricing rules, labour rates, and margin requirements prior to and during the engagement;
-
-(b) grant GrowVera necessary access to your CRM, calendar systems, and third-party supplier portals required to build and maintain the engine;
-
-(c) promptly notify GrowVera of changes to your suppliers, pricing rules, SOPs, or business operations that may affect engine performance;
-
-(d) ensure that any staff who interact with the Quoting Engine are adequately trained and use the tool in accordance with GrowVera's provided guidelines;
-
-(e) maintain valid credentials and API access with your third-party suppliers — GrowVera is not responsible for interruptions caused by supplier credential expiry, API changes, or supplier platform downtime.
-
-GrowVera's performance obligations are conditioned on the Client fulfilling these obligations. Delays or failures caused by the Client's non-compliance do not constitute a breach by GrowVera.`,
-  },
-  {
-    title: "5. AI Engine Limitations and No Guarantee of Outcomes",
-    content: `You acknowledge and agree that:
-
-(a) AI-generated outputs, including voice call scripts and price guides, are generated programmatically and may contain errors, omissions, or results that are contextually inappropriate. GrowVera does not warrant that engine outputs will be error-free or suitable for every situation.
-
-(b) The performance of the Speed-to-Lead Voice Agent depends on factors outside GrowVera's control, including but not limited to telephony network availability, prospect behaviour, call acceptance rates, and CRM webhook reliability.
-
-(c) The Quoting Engine produces price guides based on data provided by third-party supplier APIs. GrowVera does not guarantee the accuracy or timeliness of supplier data. Prices returned by the engine should be reviewed by qualified staff before being communicated to customers as final binding quotes.
-
-(d) GrowVera makes no representation or warranty that the use of its engines will result in any specific increase in revenue, lead conversion rates, or operational efficiency. Any projected outcomes discussed during an AI Audit or sales process are illustrative estimates only, not guarantees.
-
-(e) You are solely responsible for reviewing engine outputs, ensuring compliance with applicable laws (including consumer law, pricing accuracy obligations, and Australian Consumer Law), and making final business decisions based on that output.`,
-  },
-  {
-    title: "6. Intellectual Property",
-    content: `(a) GrowVera IP. GrowVera retains all intellectual property rights in its proprietary systems, automation frameworks, workflow templates, and methodologies used to build and operate the engines. These rights are not transferred to the Client.
-
-(b) Client IP. All data, SOPs, scripts, pricing rules, and business information provided by the Client remain the intellectual property of the Client. GrowVera uses this data solely to build and maintain your engines.
-
-(c) Licence. GrowVera grants the Client a non-exclusive, non-transferable licence to use the engine(s) built for the Client during the term of the engagement, contingent on payment of applicable fees.
-
-(d) Post-Termination. Upon termination of the engagement, the Client's licence to use GrowVera-built engine components ceases. GrowVera will, upon written request, provide reasonable assistance to export Client-owned data within 30 days of termination.`,
-  },
-  {
-    title: "7. Confidentiality",
-    content: `Each party agrees to keep confidential all non-public information disclosed by the other party in connection with the engagement ("Confidential Information"), and not to disclose such information to any third party without prior written consent, except as required by law or as necessary to perform obligations under these Terms.
-
-GrowVera's obligations under this clause do not apply to information that: (a) is or becomes publicly available through no fault of GrowVera; (b) was already known to GrowVera prior to disclosure; or (c) is required to be disclosed by applicable law or court order, provided GrowVera gives reasonable prior notice to the Client.`,
-  },
-  {
-    title: "8. Data Handling and Privacy",
-    content: `GrowVera handles personal information in accordance with its Privacy Policy, which is incorporated into these Terms by reference, and the Privacy Act 1988 (Cth).
-
-In providing the services, GrowVera may process personal data on behalf of the Client (for example, prospect name and phone number processed by the Speed-to-Lead engine). The Client warrants that it has obtained all necessary consents and has a lawful basis under applicable privacy law to share this data with GrowVera for the purpose of providing the services. The Client indemnifies GrowVera against any loss or liability arising from the Client's failure to comply with this obligation.`,
-  },
-  {
-    title: "9. Cancellation and Termination",
-    content: `(a) Client Cancellation. You may cancel the monthly retainer at any time by providing 30 days written notice to contact.basemmorkos@gmail.com. The retainer will continue to be charged during the notice period. No refunds are provided for unused portions of a prepaid month.
-
-(b) Setup Fee. The setup fee is non-refundable once development work has commenced. If a Client cancels prior to commencement of development, GrowVera may retain a reasonable portion of the setup fee to cover scoping and preparatory work completed to that point.
-
-(c) Termination for Cause. Either party may terminate immediately upon written notice if the other party: (i) commits a material breach of these Terms and fails to remedy it within 14 days of written notice; (ii) becomes insolvent, enters administration, or ceases trading; or (iii) engages in conduct that is unlawful or causes reputational harm to the other party.
-
-(d) Effect of Termination. Upon termination, GrowVera will cease providing services and disable active engine integrations. Any outstanding invoices remain payable.`,
-  },
-  {
-    title: "10. Limitation of Liability",
-    content: `To the maximum extent permitted by law:
-
-(a) GrowVera's total aggregate liability to the Client for any claim arising under or in connection with these Terms or the services, whether in contract, tort (including negligence), statute, or otherwise, is limited to the total fees paid by the Client to GrowVera in the 30 days immediately preceding the event giving rise to the claim.
-
-(b) GrowVera is not liable for any indirect, consequential, special, incidental, or punitive loss or damage, including loss of revenue, loss of profit, loss of business, loss of data, or business interruption, even if GrowVera has been advised of the possibility of such loss.
-
-(c) GrowVera is not liable for losses arising from: third-party API downtime or data inaccuracies; CRM or telephony platform outages; the Client's failure to fulfil its obligations under Clause 4; the Client's failure to review engine outputs before acting on them; or any consequential business decisions made by the Client based on engine outputs.
-
-Nothing in these Terms excludes or limits liability that cannot be excluded or limited by law, including any statutory consumer guarantees under the Australian Consumer Law.`,
-  },
-  {
-    title: "11. Indemnification",
-    content: `You agree to indemnify, defend, and hold harmless GrowVera and its officers, employees, and contractors from and against any claims, damages, losses, and expenses (including reasonable legal fees) arising out of or relating to: (a) your use of the engines or outputs in a manner inconsistent with these Terms; (b) your provision of inaccurate or incomplete SOPs, scripts, or data; (c) your failure to review engine outputs before acting on them; (d) any breach of applicable law by you or your staff; or (e) any third-party claim arising from your customer-facing pricing decisions.`,
-  },
-  {
-    title: "12. Third-Party Services",
-    content: `GrowVera's engines integrate with third-party platforms including CRM systems, calendar software, telephony providers, and supplier APIs. GrowVera is not responsible for: the performance, availability, or accuracy of any third-party platform; changes to third-party APIs or pricing structures that require engine reconfiguration; or any costs charged by third-party providers in connection with the use of their services.
-
-Where third-party API reconfiguration is required due to changes made by the supplier (not by the Client's request), GrowVera will perform such updates under the standard monthly retainer. Updates required due to Client-initiated changes may be scoped and quoted separately.`,
-  },
-  {
-    title: "13. Warranties",
-    content: `GrowVera warrants that: (a) it will perform the services with reasonable care and skill; and (b) it has the right to grant the licences described in Clause 6.
-
-Except as expressly stated in these Terms, all other warranties, conditions, and representations, whether express or implied by statute, common law, or otherwise, are excluded to the maximum extent permitted by law. In particular, GrowVera does not warrant that the engines will be uninterrupted, error-free, or fit for any particular purpose beyond those described in the applicable SOW.`,
-  },
-  {
-    title: "14. Amendments",
-    content: `GrowVera may update these Terms from time to time. Material changes will be communicated to active Clients by email at least 30 days before taking effect. Continued use of the services after the effective date constitutes acceptance of the revised Terms. The current version of these Terms is available at growvera.com.au/terms.`,
-  },
-  {
-    title: "15. Governing Law and Disputes",
-    content: `These Terms are governed by the laws of New South Wales, Australia. Any dispute arising in connection with these Terms that cannot be resolved by good-faith negotiation between the parties will be referred to mediation before either party initiates court proceedings. The courts of New South Wales have non-exclusive jurisdiction over any dispute that proceeds to litigation.`,
-  },
-  {
-    title: "16. General",
-    content: `(a) Entire Agreement. These Terms, together with any applicable SOW, constitute the entire agreement between the parties regarding the services and supersede all prior representations, discussions, and agreements.
-
-(b) Severability. If any provision of these Terms is held to be invalid or unenforceable, that provision will be modified to the minimum extent necessary to make it enforceable, and the remaining provisions will continue in full force.
-
-(c) No Waiver. Failure to enforce any provision of these Terms does not constitute a waiver of the right to enforce it in the future.
-
-(d) Assignment. You may not assign or transfer your rights or obligations under these Terms without GrowVera's prior written consent. GrowVera may assign its rights to a related entity or in connection with a business sale.
-
-(e) Contact. For all Terms-related queries: contact.basemmorkos@gmail.com`,
-  },
-];
+export const metadata = pageMetadata({
+  path: "/terms",
+  title: "Terms of Service",
+  description: "Terms for GrowVera audits and Fix Sprints, including refunds, Stripe payments and Australian Consumer Law.",
+});
 
 export default function TermsPage() {
+  const named = publicEngines();
+  const assistants = named.length ? `${formatEngineList(named)} or any other AI assistant` : "any AI assistant";
   return (
-    <main style={{ background: "var(--color-bg)" }}>
-      <div
-        className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
-      >
-        <h1
-          style={{ fontFamily: "var(--font-cabinet)", fontWeight: 800, fontSize: "clamp(2rem, 5vw, 3rem)", letterSpacing: "-0.03em", color: "var(--color-text-on-light)", marginBottom: "10px" }}
-        >
-          Terms of Service
-        </h1>
-        <p style={{ color: "var(--color-text-muted-alt)", fontSize: "14px", marginBottom: "8px" }}>Last updated: June 2026</p>
-        <p style={{ color: "var(--color-text-dim)", fontSize: "14px", lineHeight: 1.7, marginBottom: "48px", maxWidth: "36rem" }}>
-          These Terms govern the provision of AI automation engine services by GrowVera to its clients. Please read them carefully before engaging our services.
-        </p>
+    <LegalDocument
+      title="Terms of Service"
+      lede="These Terms cover the free AI Visibility Check, the paid Full AI Visibility Audit and the AEO Fix Sprint. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
+    >
+      <LegalSection title="1. Parties">
+        <P>
+          These Terms are between you and GrowVera, ABN 50 329 139 726, trading from Sydney, New South Wales, Australia (&quot;GrowVera&quot;, &quot;we&quot;, &quot;us&quot;). The footer describes GrowVera as a trading name.
+        </P>
+        <P>
+          &quot;You&quot; means the person or business that requests a check or pays for a service. If you accept for a business, you confirm you have authority to bind it.
+        </P>
+        <P>
+          Contact for these Terms: <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Privacy requests can also be sent to <a href="mailto:admin@growvera.com.au">admin@growvera.com.au</a>.
+        </P>
+      </LegalSection>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
-          {sections.map((s) => (
-            <div key={s.title}>
-              <h2
-                style={{ fontFamily: "var(--font-cabinet)", fontWeight: 700, fontSize: "18px", color: "var(--color-text-on-light)", letterSpacing: "-0.02em", marginBottom: "12px" }}
-              >
-                {s.title}
-              </h2>
-              {s.content.split("\n\n").map((para, i) => (
-                <p key={i} style={{ color: "var(--color-text-dim)", fontSize: "15px", lineHeight: 1.8, marginBottom: "12px" }}>
-                  {para}
-                </p>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </main>
+      <LegalSection title="2. Acceptance">
+        <P>
+          You accept these Terms when you submit the free-audit form, pay at Stripe Checkout, or ask us to start a paid audit or Fix Sprint. The paid button on the site sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from the website.
+        </P>
+        <P>
+          The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="3. Services">
+        <P>The services described here are:</P>
+        <P>
+          (a) Free AI Visibility Check. A short report of answers that selected assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your trade, suburb, email and website, and your business name if you give it. No logins are required for the check.
+        </P>
+        <P>
+          (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
+        </P>
+        <P>
+          (c) AEO Fix Sprint. A one-off engagement to carry out work agreed from an audit, such as public-page content, structured data and listing corrections. What is included, and when it is done, is agreed before work starts. These Terms do not promise that a share of AI answers will rise or reach any percentage, and they do not promise that an assistant will name, cite or recommend the business.
+        </P>
+        <P>
+          There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
+        </P>
+        <P>Other work, such as a new website, is provided only if we agree it in writing. The public site offers the free check and the paid full audit. A Fix Sprint can be offered from a report and at Checkout.</P>
+      </LegalSection>
+
+      <LegalSection title="4. No guaranteed ranking or AI placement">
+        <P>
+          GrowVera does not guarantee a Google ranking, a place in Google&apos;s results, a number of enquiries, or revenue. GrowVera does not guarantee that {assistants} will name, cite or recommend your business. Clause 6 does not add an outcome promise. A refund, if one is later agreed, is not a promise that a measurement will be met.
+        </P>
+        <P>
+          AI answers change between runs and over time. A report is a dated snapshot of answers we recorded. You are responsible for the business decisions you make from it. Read the <Link href="/disclaimer">Disclaimer</Link>.
+        </P>
+        <P>
+          A sentence on the website, in an email, or in a report does not add a refund or a result that these Terms do not promise.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="5. Fees and Stripe">
+        <P>
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Audits and Fix Sprints are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
+        </P>
+        <P>
+          Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
+        </P>
+        <P>
+          A promotion code entered at Checkout can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund. A code works only if Stripe accepts it at the time you pay.
+        </P>
+        <P>We may change prices for new purchases. A change does not change the AUD price of a service you have already paid for. Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
+      </LegalSection>
+
+      <LegalSection title="6. Refunds and cancellation">
+        <P>
+          These Terms do not promise a result, a ranking, or a share of AI answers. They do not promise a refund because a result was missed. Your rights under the Australian Consumer Law sit alongside anything in this clause and are not replaced by it. See clause 12.
+        </P>
+        <P>
+          If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. Checkout does not add GST, and GST is not added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
+        </P>
+        <P>(a) Free check. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
+        <P>
+          (b) Paid audit and Fix Sprint. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
+        </P>
+        <P>
+          (c) Fix Sprint measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
+        </P>
+        <P>
+          (d) Access. If a Fix Sprint goes ahead, you agree to give the access reasonably needed for the agreed work. These Terms do not set a results test.
+        </P>
+        <P>
+          (e) Retainers. No ongoing retainer is currently offered.
+        </P>
+        <P>
+          Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="7. What we need from you">
+        <P>You agree to give accurate business details. For a Fix Sprint you agree to give timely website access and, if you want us to touch your Google Business Profile, the access the welcome email describes. The welcome email asks for website access and, optionally, manager access to the profile. It says you do not need to do anything to receive the audit itself.</P>
+        <P>
+          We do not control AI assistants, search engines, directories or review platforms. We do not promise a ranking, a share of AI answers, a volume of leads, or revenue.
+        </P>
+        <P>
+          We will not post fake reviews or ask for reviews in breach of a platform&apos;s rules or the Australian Consumer Law. A review campaign, if one is agreed, contacts genuine customers only, using details you provide and are allowed to share. See the Privacy Policy.
+        </P>
+        <P>You are responsible for claims you make in your own marketing, including claims about being recommended by an AI assistant.</P>
+      </LegalSection>
+
+      <LegalSection title="8. Intellectual property">
+        <P>We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.</P>
+        <P>
+          You may use your report inside your business. Pages, structured data and other content we publish for you during a paid Fix Sprint belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
+        </P>
+        <P>We may use de-identified, aggregated measurements to improve the method. We do not sell your report.</P>
+      </LegalSection>
+
+      <LegalSection title="9. Confidentiality">
+        <P>
+          Each party will keep the other&apos;s non-public information confidential and will use it only to perform these Terms, unless the law requires disclosure or the information is already public through no fault of that party. AI providers who receive a question or an answer are processors under the Privacy Policy, not a licence for us to publish your non-public information.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="10. Privacy">
+        <P>
+          We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth). If you give us your customers&apos; contact details, you confirm you have a lawful basis to do so and that contacting them complies with the Spam Act 2003 (Cth) and the Privacy Act.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="11. Care and skill">
+        <P>We will perform the services with due care and skill. Work we publish for you will not knowingly infringe a third party&apos;s rights.</P>
+        <P>
+          Consumer guarantees under the Australian Consumer Law apply where the law says they apply. We do not exclude them. Clause 13 limits other warranties only to the extent the law allows. We do not warrant a ranking, a share of AI answers, or any other business outcome.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="12. Australian Consumer Law">
+        <P>
+          The Australian Consumer Law (Schedule 2 to the Competition and Consumer Act 2010 (Cth)) gives guarantees that cannot be excluded, restricted or modified, including that services are provided with due care and skill, are fit for a purpose you made known and that we agreed, and are supplied within a reasonable time.
+        </P>
+        <P>
+          Those consumer guarantees are stated, and they are not excluded. If we fail to meet a consumer guarantee, you may have rights to a remedy (for example resupply, or a refund) which we cannot take away.
+        </P>
+        <P>
+          Where the law allows a limit, and the service is not of a kind ordinarily acquired for personal, domestic or household use, our liability for failure to comply with a consumer guarantee can be limited, at our option, to supplying the service again or paying the cost of having the service supplied again. That limit applies only to the extent the Australian Consumer Law permits it. It does not apply where it would not be fair or reasonable to apply it.
+        </P>
+        <P>
+          Nothing in these Terms excludes or limits liability that cannot be excluded, including liability for misleading or deceptive conduct, or a consumer guarantee that the law does not let us limit.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="13. Limitation of liability">
+        <P>To the extent the law allows, and subject always to clause 12:</P>
+        <Ul>
+          <li>our total liability for a claim about a service is limited to the fees you paid us for that service;</li>
+          <li>we are not liable for indirect or consequential loss, including loss of profit, revenue, goodwill or data, or business interruption;</li>
+          <li>we are not liable for loss caused by a change made by an AI assistant, search engine, directory or review platform, by a third-party outage, by you withholding the access in clause 6, or by a business decision you make from a report.</li>
+        </Ul>
+        <P>
+          If a court finds a limit in this clause unenforceable, the limit is read down or severed to the minimum extent needed, and the rest stands. The limit never applies to liability the Australian Consumer Law, or any other law, says we cannot limit.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="14. Your responsibility for what you give us">
+        <P>
+          You will be responsible for loss we suffer from a third-party claim to the extent it is caused by information or customer data you gave us without the right to share it, by content you instructed us to publish that infringes someone else&apos;s rights, or by your own marketing claims. This does not make you responsible for our negligence, our breach of these Terms, or our breach of the Australian Consumer Law.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="15. Third-party services">
+        <P>
+          Delivery depends on AI assistants, Google, directories, review sites, Stripe and email. We are not those providers. Their availability, policies and prices can change. A change of that kind can change what an assistant answers. It does not create a promise that an assistant will name you.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="16. Ending the engagement">
+        <P>
+          Either party may end the engagement by written notice if the other party materially breaches these Terms and does not fix the breach within 14 days of notice, becomes insolvent, or engages in unlawful conduct that harms the other party.
+        </P>
+        <P>Work already published to your website or profiles remains yours if clause 8 says it does. Where a refund is required, it is paid through Stripe when the original payment was by card.</P>
+      </LegalSection>
+
+      <LegalSection title="17. Changes to these Terms">
+        <P>
+          We may update these Terms by posting a new version on this page and changing the date. For a material change, we will email active clients at least 30 days before the change applies to a new purchase. A change does not reduce the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires the change or you agree. Silence is not acceptance of a change that reduces a right you already have.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="18. Law and disputes">
+        <P>
+          These Terms are governed by the laws of New South Wales, Australia. Either party may refer a dispute to mediation in New South Wales before starting court proceedings, unless urgent relief is needed. The courts of New South Wales have non-exclusive jurisdiction. This clause does not stop you from complaining to the OAIC, the ACCC, or a fair-trading agency.
+        </P>
+      </LegalSection>
+
+      <LegalSection title="19. General">
+        <Ul>
+          <li>These Terms, the offer shown at Checkout, the Privacy Policy and the Disclaimer are the agreement about the services. They replace earlier representations about the same subject, except a representation the Australian Consumer Law does not allow us to exclude.</li>
+          <li>If a provision is invalid, it is read down or removed to the minimum extent needed. The rest continues.</li>
+          <li>A delay in enforcing a provision is not a waiver.</li>
+          <li>You may not assign these Terms without our written consent. We may assign them to a buyer of the business.</li>
+          <li>Notices: email admin@growvera.com.au, or the email we hold for you.</li>
+        </Ul>
+      </LegalSection>
+    </LegalDocument>
   );
 }

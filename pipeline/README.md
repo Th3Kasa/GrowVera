@@ -1,13 +1,19 @@
-# GrowVera Pipeline (Workstream B)
+# GrowVera Pipeline
 
-The autonomous web-agency engine. Each run finds local businesses with no
-website, builds each a bespoke site, deploys it, reviews it with vision, drafts a
-pitch, and records everything in a CRM.
+The autonomous acquisition engine for the AEO business. Each run finds local
+businesses in a suburb × trade, runs a real **mini-audit** of how AI assistants
+answer their customers' questions (`aeo/`), stores a private report, drafts a
+pitch from those findings, and sends capped, compliant outreach. Businesses with
+no website also get a demo site (the original builder below), because a site is
+part of their fix.
 
 ```
-Prospect ─▶ Gather ─▶ Build ─▶ Deploy ─▶ Review ─▶ Pitch ─▶ CRM
- (Places)  (photos)   (GLM)   (local)  (vision)   (cheap)
+Prospect ─▶ (Build demo if no site) ─▶ Mini-audit ─▶ Report ─▶ Pitch ─▶ Outreach ─▶ CRM
+ (Places)        (GLM + vision QA)       (aeo/)     (/report)  (cheap)   (guarded)
 ```
+
+Simulated audits (no engine keys) are never pitched. The audit engine itself is
+documented in `ops/skills/audit-method.md`.
 
 Cheapest-first: all model work defaults to **open models via OpenRouter**
 (~35× cheaper than frontier Claude and off the metered Claude pool). Frontier

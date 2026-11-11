@@ -9,7 +9,13 @@
     "lint": "eslint",
     "pipeline": "tsx pipeline/run.ts",
     "pipeline:signals": "tsx pipeline/signals.ts",
-    "pipeline:optimize": "tsx pipeline/optimizer.ts"
+    "pipeline:optimize": "tsx pipeline/optimizer.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "aeo": "tsx pipeline/aeo/cli.ts",
+    "aeo:deliver": "tsx pipeline/aeo/deliver.ts",
+    "aeo:remeasure": "tsx pipeline/aeo/remeasure.ts",
+    "aeo:smoke": "tsx pipeline/aeo/smoke.ts",
+    "seo:check": "tsx scripts/seo-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

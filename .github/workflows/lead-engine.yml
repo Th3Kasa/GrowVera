@@ -2,7 +2,7 @@ name: Lead Engine
 
 on:
   schedule:
-    # Every 6 hours — finds a fresh Sydney suburb × trade, builds demos, queues outreach.
+    # Every 6 hours — finds a fresh Sydney suburb × trade, runs a mini-audit per prospect, queues outreach.
     - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
@@ -33,6 +33,16 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # --- Prospecting ---
       GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      # --- AEO mini-audits (the outreach hook). No engines = no outreach. ---
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_SEARCH_MODEL: ${{ vars.OPENAI_SEARCH_MODEL }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      XAI_SEARCH_MODEL: ${{ vars.XAI_SEARCH_MODEL }}
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
       # --- Demo hosting (stores HTML in Airtable, served by /demo/[id]) ---
       DEPLOY_TARGET: hosted
       NEXT_PUBLIC_SITE_URL: https://growvera.com.au

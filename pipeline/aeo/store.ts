@@ -1,0 +1,41 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { OUTPUT_DIR } from "../config";
+import { encodeAudit } from "../../lib/auditStore";
+import { updateClient, newReportKey, reportUrl, type ClientRecord, type ClientFields } from "../../lib/clients";
+import type { AuditResult } from "./types";
+
+/**
+ * Persist an audit on the lead record and write the untrimmed JSON to
+ * pipeline/output/audits/ (uploaded as a workflow artifact). The first full
+ * audit freezes the prompt set and the baseline share for the guarantee.
+ */
+export async function saveAudit(client: ClientRecord, result: AuditResult): Promise<{ key: string; url: string }> {
+  const leadId = client.fields.LeadId as string;
+  const key = client.fields.ReportKey || newReportKey();
+  const url = reportUrl(leadId, key);
+
+  const dir = path.join(OUTPUT_DIR, "audits");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, `${leadId}-${result.tier}-${Date.now()}.json`), JSON.stringify(result, null, 2));
+
+  const fields: ClientFields = {
+    AuditData: encodeAudit(result),
+    ReportKey: key,
+    ReportUrl: url,
+    AuditTier: result.tier,
+    AuditAt: result.createdAt,
+    AuditCostUsd: result.costUsd,
+    AeoScore: result.score.overall,
+    ShareOfAnswer: Math.round(result.score.shareOfAnswer * 1000) / 1000,
+    CurrentShare: Math.round(result.score.shareOfAnswer * 1000) / 1000,
+    LastMeasuredAt: result.createdAt,
+  };
+  if (!client.fields.Website && result.subject.website) fields.Website = result.subject.website;
+  if (result.tier === "full" && !client.fields.PromptSet) {
+    fields.PromptSet = JSON.stringify(result.prompts);
+    fields.BaselineShare = fields.ShareOfAnswer;
+  }
+  await updateClient(client.id, fields);
+  return { key, url };
+}

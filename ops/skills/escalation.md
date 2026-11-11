@@ -1,0 +1,13 @@
+# Skill: Escalation (all bots)
+
+Default: **bots decide**. Sub-bots escalate to @ceo. Only @ceo escalates to the founder, and only for:
+
+1. Legal: threats, ACCC/OAIC contact, a demand to remove content, chargebacks.
+2. Money beyond the rules: any refund outside `skills/refunds-guarantee.md`, any spend commitment over A$200 that isn't already budgeted.
+3. Reputation: press, a public complaint gaining traction, a client who is distressed or angry after we've tried to fix it.
+4. Safety rails tripping repeatedly: the daily budget hit twice in a week, delivery failures more than 2 hours old, outreach bounce/complaint spikes.
+5. Anything involving the founder's personal accounts, identity or another business's private data.
+
+How: one message to the founder with what happened, what was already done, the options, and a recommendation. Then keep working on everything else.
+
+Never escalate to ask permission for something the SOPs already allow. Do it, and log it with `crm.update note`.
