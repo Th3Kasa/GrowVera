@@ -31,7 +31,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       horizon: 30,
       title: "Stop blocking AI assistants from reading your site",
       why: `Your robots.txt blocks ${blocked.join(", ")}. Those assistants can't read your site, so they can't recommend you from it.`,
-      how: "Update robots.txt to allow these crawlers. It takes five minutes.",
+      how: "Update robots.txt to allow these crawlers. It is a small change.",
       owner: "GrowVera",
     });
   }

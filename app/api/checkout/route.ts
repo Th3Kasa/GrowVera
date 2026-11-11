@@ -2,15 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { siteUrl } from "@/lib/stripe";
 import { getOffer } from "@/lib/tiers";
 import { createCheckout } from "@/lib/checkout";
+import { validateIntake } from "@/lib/intake";
 import { normalizeWebsite, websiteLabel } from "@/lib/website";
 
 export const runtime = "nodejs";
 
 /**
  * Self-serve checkout from site forms, so no sale ever waits on a call.
- * audit/sprint → one-off payment. The public full audit posts email and website.
- * Older callers may still send business, suburb and trade. Currency is AUD
- * (see lib/checkout.ts). Promotion codes stay on.
+ * audit/sprint → one-off payment. The full audit needs trade, suburb and a
+ * website or business name (email optional: Stripe collects it); a blank trade
+ * or suburb is rejected with 400 before Stripe is called. Currency is AUD (see
+ * lib/checkout.ts). Promotion codes stay on.
  */
 const META_FIELDS = ["leadId", "business", "website", "suburb", "trade", "name", "phone"] as const;
 
@@ -38,10 +40,12 @@ export async function POST(request: NextRequest) {
     const normalized = normalizeWebsite(metadata.website);
     if (normalized) metadata.website = normalized;
   }
-  const hasProfile = Boolean(metadata.business && metadata.suburb && metadata.trade);
-  const hasSite = Boolean(emailOk && metadata.website && normalizeWebsite(metadata.website));
-  if (offer.id === "audit" && !hasProfile && !hasSite) {
-    return NextResponse.json({ error: "Please add your email and website, or your business name, suburb and trade." }, { status: 400 });
+  if (offer.id === "audit") {
+    const checked = validateIntake({ ...metadata, email }, { emailOptional: true });
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+    for (const k of ["business", "website", "suburb", "trade", "name", "phone"] as const) {
+      if (checked.value[k]) metadata[k] = checked.value[k];
+    }
   }
   if (offer.id !== "audit" && !metadata.leadId && !metadata.business) {
     return NextResponse.json({ error: "Missing business details." }, { status: 400 });

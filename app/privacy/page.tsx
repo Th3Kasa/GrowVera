@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { publicEngines, type AnswerEngineLabel } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
 import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
 
@@ -8,7 +9,17 @@ export const metadata = pageMetadata({
   description: "How GrowVera collects, uses and discloses personal information under the Privacy Act 1988 (Cth).",
 });
 
+/** Recipient lines for engines the site may name (PUBLIC_ENGINES). Others are described generically. */
+const ENGINE_RECIPIENT: Record<AnswerEngineLabel, { line: string; company: string }> = {
+  ChatGPT: { line: "OpenAI (ChatGPT), api.openai.com, with live web search;", company: "OpenAI" },
+  Grok: { line: "xAI (Grok), api.x.ai, with live web search;", company: "xAI" },
+  Perplexity: { line: "Perplexity, api.perplexity.ai;", company: "Perplexity" },
+  Gemini: { line: "Google Gemini, generativelanguage.googleapis.com, with Google Search grounding;", company: "Google (Gemini)" },
+};
+
 export default function PrivacyPage() {
+  const named = publicEngines();
+  const engineCompanies = named.map((engine) => ENGINE_RECIPIENT[engine].company);
   return (
     <LegalDocument
       title="Privacy Policy"
@@ -83,13 +94,13 @@ export default function PrivacyPage() {
         </P>
         <P>Where the relevant key and model id are configured, those questions are sent to:</P>
         <Ul>
-          <li>OpenAI (ChatGPT), api.openai.com, with live web search;</li>
-          <li>xAI (Grok), api.x.ai, with live web search;</li>
-          <li>Perplexity, api.perplexity.ai;</li>
-          <li>Google Gemini, generativelanguage.googleapis.com, with Google Search grounding.</li>
+          {named.map((engine) => (
+            <li key={engine}>{ENGINE_RECIPIENT[engine].line}</li>
+          ))}
+          <li>{named.length ? "any other" : "the"} AI answer-engine providers we configure for a check, based in the United States, each with web search where the provider supports it.</li>
         </Ul>
         <P>
-          The free check uses up to three of those engines, preferring ChatGPT, Grok and Perplexity. The full audit uses each engine that is configured, and asks each question more than once. A report should be read as covering the engines that actually answered.
+          The free check uses up to three of those engines. The full audit uses each engine that is configured, and asks each question more than once. A report should be read as covering the engines that actually answered.
         </P>
         <P>
           The text of those answers is then sent to a language model to extract the business names mentioned. The default path is OpenRouter (openrouter.ai). The default extraction model in code is deepseek/deepseek-chat. If OpenRouter is not configured, or USE_FRONTIER is set, the same step can go to Anthropic. Model ids can be overridden with environment variables. If the defaults are in use, answer text can be processed by DeepSeek via OpenRouter, which may mean processing in China, as well as by OpenRouter in the United States.
@@ -130,7 +141,7 @@ export default function PrivacyPage() {
         </P>
         <P>On the code as written, overseas recipients are likely to include:</P>
         <Ul>
-          <li>United States: OpenAI, xAI, Perplexity, Google (Gemini and Places), OpenRouter, Anthropic if used, Airtable, Stripe, Vercel, GitHub, and Cal.com if used.</li>
+          <li>United States: {engineCompanies.length ? `${engineCompanies.join(", ")}, other AI answer-engine providers we configure` : "the AI answer-engine providers we configure"}, Google (Places), OpenRouter, Anthropic if used, Airtable, Stripe, Vercel, GitHub, and Cal.com if used.</li>
           <li>China, or another country chosen by the configured model: DeepSeek via OpenRouter, if the default extraction model is unchanged. Other default build models in the repository (GLM, Qwen) are also associated with providers outside Australia.</li>
           <li>Zoho: the configured SMTP host is smtp.zoho.com.au. This repository does not state the mailbox region.</li>
           <li>Supabase: this repository does not set a country or region.</li>
@@ -175,7 +186,7 @@ export default function PrivacyPage() {
           Audits and Fix Sprints are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
         <P>Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
-        <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service. The success page shows a &quot;Manage billing&quot; control, but the portal route accepts only an admin session. It is not a customer self-service cancellation tool.</P>
+        <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service.</P>
       </LegalSection>
 
       <LegalSection title="12. Security">

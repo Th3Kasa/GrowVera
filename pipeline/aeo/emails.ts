@@ -33,7 +33,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string)
     text:
       `Hi,\n\nYour free AI visibility check for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       (top ? `Your top fixes:\n${top}\n\n` : "") +
-      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s). The full audit asks 20+ questions across every major assistant, benchmarks you against the competitors AI names, and gives you a ranked 30/60/90-day plan. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}` +
+      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s). The full audit asks 20+ questions across the AI assistants we have configured, compares you with the competitors AI names, and gives you a ranked 30/60/90-day plan. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}` +
       signoff(),
   };
 }

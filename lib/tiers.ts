@@ -75,16 +75,16 @@ export const OFFERS: Offer[] = [
     name: "Free AI Visibility Check",
     price: 0,
     billing: "free",
-    outcome: `See whether ${formatEngineList()} recommend you, or your competitors.`,
-    desc: "We ask the AI assistants the questions your customers ask, and show you who they recommend.",
+    outcome: `See how ${formatEngineList()} answer questions about your trade and suburb.`,
+    desc: "We put customer-style questions for your trade and suburb to AI assistants and record who they name.",
     includes: [
-      "5 real customer questions put to the AI assistants",
-      "Whether you're named, and who's named instead",
-      "Google Business Profile and website snapshot",
-      "Your top 3 fixes",
+      "Customer-style questions for your trade and suburb",
+      "Whether you were named, and who was named instead",
+      "A snapshot of public business-profile and website information",
+      "Fixes we would look at first, with no fixed count",
     ],
-    // TO CONFIRM delivery time with owner. No public minute or hour promise until then.
-    turnaround: "We'll email your results.",
+    // No public turnaround until the owner has timed real checks.
+    turnaround: "No turnaround is promised.",
     guarantee: "Free. No call, no obligation.",
     priceNote: "Free",
   },
@@ -94,7 +94,7 @@ export const OFFERS: Offer[] = [
     price: 149,
     billing: "one_off",
     outcome: "The full picture of how AI search sees your business, and a ranked plan to fix it.",
-    desc: "Twenty-plus customer questions across every major AI assistant, run more than once, plus a technical and reputation review against your local competitors.",
+    desc: "Twenty-plus customer questions across the AI assistants we have configured, run more than once, plus a technical and reputation review against your local competitors.",
     includes: [
       `20+ customer questions across ${formatEngineList()}`,
       "Your AEO score and share of AI answers: the baseline we measure against",
@@ -103,7 +103,8 @@ export const OFFERS: Offer[] = [
       "Website, schema, crawler-access and Google Business Profile checks",
       "A prioritised 30/60/90-day fix plan you can hand to anyone",
     ],
-    turnaround: "We'll email the report.",
+    // Owner decision: a delivery promise is drafted but NOT published until audits are timed and a lawyer has reviewed it.
+    turnaround: "The report is sent by email. No turnaround is promised.",
     // TO CONFIRM by owner and lawyer
     guarantee: "A written report of how the assistants currently describe your business.",
     // TO CONFIRM by owner and lawyer
@@ -139,14 +140,10 @@ export const OFFERS: Offer[] = [
 
 /** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD. */
 export const FAQS: Faq[] = [
-  {
-    q: "What is AEO?",
-    // TO CONFIRM by owner and lawyer
-    a: `Answer Engine Optimisation. More and more people ask ${formatEngineList()} who to call instead of scrolling search results. AEO is the work of making a business's public information easier for those assistants to use.`,
-  },
-  { q: "How do you check it?", a: "We ask the AI assistants the questions your customers ask, like \"best plumber in Cronulla\" or \"emergency electrician near Penrith\", and record who gets named, in what order, and which websites the AI relied on." },
-  { q: "Do I need to give you any logins?", a: "No. The free audit only needs your email and website. Everything we check is public." },
-  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. We'll email your results. If your report shows gaps and you'd like them fixed, we can do that for you too." },
+  { q: "What is AEO?", a: `Answer Engine Optimisation (AEO) is work on the public information ${formatEngineList()} may use when someone asks who to call. We do not promise that an assistant will name your business.` },
+  { q: "How do you check it?", a: "A finished check looks at questions such as \"best plumber in Cronulla\" and records the public answers at that time. A request on this website is only a request until a check is actually completed." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your trade, suburb, website and email, and your business name if you like. Everything we check is public." },
+  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. If a check is later completed and shows gaps, paid work on public information can be discussed separately. We do not promise that an assistant will name your business." },
 ];
 
 export function getOffer(id: string): Offer | undefined {

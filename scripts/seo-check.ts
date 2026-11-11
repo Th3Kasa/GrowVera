@@ -3,9 +3,15 @@
  * Does not boot Next. The rendered HTML check is scripts/seo-html-check.mjs.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, structuredData } from "../lib/site";
+import { FAQS } from "../lib/tiers";
+import { findBannedClaims } from "../lib/claims";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
+import { checkClaims } from "./claims-check";
+
+const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
 assert.equal(CANONICAL_HOST, "www.growvera.com.au");
 assert.equal(canonicalOrigin(undefined), "https://www.growvera.com.au");
@@ -15,6 +21,10 @@ assert.equal(canonicalOrigin("https://www.growvera.com.au/"), "https://www.growv
 assert.equal(SITE_URL, "https://www.growvera.com.au");
 assert.ok(SITE.description.length <= 160, `description is ${SITE.description.length} characters`);
 assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
+assert.equal(forbidden.test(SITE.description), false, SITE.description);
+assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);
+assert.equal(forbidden.test(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8")), false);
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("help@growvera.com.au"));
 
 for (const env of [undefined, "production", "development", ""]) {
   const robotsMeta = publicRobots(env);
@@ -48,6 +58,7 @@ const serialised = JSON.stringify(structuredData());
 assert.equal(serialised.includes("FAQPage"), false);
 assert.equal(serialised.includes("AggregateRating"), false);
 assert.equal(serialised.includes("https://growvera.com.au"), false);
+assert.equal(forbidden.test(serialised), false);
 assert.ok(serialised.includes("https://www.growvera.com.au"));
 
 const robotsTxt = robots();
@@ -63,4 +74,9 @@ const urls = sitemap().map((entry) => entry.url);
 assert.deepEqual(urls, INDEXABLE_ROUTES.map((route) => absoluteUrl(route.path)));
 assert.ok(sitemap().every((entry) => entry.lastModified === undefined));
 
-console.log("seo check passed");
+checkClaims()
+  .then(() => console.log("seo check passed"))
+  .catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });

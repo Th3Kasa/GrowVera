@@ -42,6 +42,7 @@ jobs:
       PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
       # --- Demo hosting (stores HTML in Airtable, served by /demo/[id]) ---
       DEPLOY_TARGET: hosted
       NEXT_PUBLIC_SITE_URL: https://growvera.com.au
