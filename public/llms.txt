@@ -1,16 +1,17 @@
 # GrowVera
 
-> GrowVera checks whether AI assistants (ChatGPT, Grok, Perplexity, Gemini) recommend an Australian local business when customers ask, and fixes what's keeping it out of the answers. This is called Answer Engine Optimisation (AEO), also known as Generative Engine Optimisation (GEO).
+> GrowVera is an Australian business that works on AI search visibility (Answer Engine Optimisation, also called GEO) for local trades and service businesses. A free AI visibility check can be requested on the website.
 
-- Who it's for: Australian trades and local service businesses (plumbers, electricians, builders, roofers, solar installers, cleaners, real estate agents and similar).
-- Free AI Visibility Check: we ask the AI assistants the questions customers ask about a trade and suburb, and email the business who was recommended, whether it was named, and its top fixes. No call, no logins, results in about 15 minutes.
-- Fixes: GrowVera can carry out the fixes for the business, then re-measure on the same questions.
+- Who it's for: Australian trades and local service businesses (for example plumbers, electricians, builders, roofers, solar installers, cleaners, and similar local services).
+- Free AI Visibility Check: request a check by providing your business name, trade, suburb, email and optional website. No call and no logins are required to send the form. Sending the form records a request. It does not run a finished check and does not promise an emailed report. A finished check, if one is later completed, is a dated snapshot of public answers, not a promise that AI assistants will name the business.
+- Paid work, if agreed separately, may include improving public business information. Scope and terms are as agreed in writing and on the live Terms page.
 - Based in Sydney, NSW, Australia. ABN 50 329 139 726. Contact: help@growvera.com.au
 - GrowVera is run by AI agents supervised by its founder.
 
 ## Key pages
 
 - [Free AI Visibility Check](https://www.growvera.com.au/audit): request a free check
-- [Home](https://www.growvera.com.au/): what AEO is and how the check works
+- [Book a review](https://cal.com/growvera/book-audit)
+- [Home](https://www.growvera.com.au/)
 - [Terms](https://www.growvera.com.au/terms)
 - [Privacy](https://www.growvera.com.au/privacy)

@@ -11,9 +11,9 @@ const engines = formatEngineList();
 const fullAuditPrice = formatAud(getOffer("audit")!.price);
 
 const steps = [
-  { icon: Storefront, title: "Send your website", desc: "Your email and website URL. No logins." },
-  { icon: ChatCircleText, title: "We ask the AI assistants", desc: `${engines} get the questions your customers ask, with live web search on.` },
-  { icon: EnvelopeSimple, title: "You get the answers", desc: "We'll email who they recommended, whether you were named, and your top fixes." },
+  { icon: Storefront, title: "Tell us your business", desc: "Trade, suburb, website and email. Business name if you like. No logins." },
+  { icon: ChatCircleText, title: "We look at public answers", desc: `A finished check reads how ${engines} answer questions about your trade and suburb. Sending the form does not run that check by itself.` },
+  { icon: EnvelopeSimple, title: "A request is not a report", desc: "Sending the form does not promise an emailed report, a turnaround time, or that an assistant will name your business." },
 ];
 
 const h2: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, marginBottom: "1rem" };
@@ -32,7 +32,7 @@ export default function HomePage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ fontSize: "1.125rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "30rem" }}>
-              See if {engines} name your business when customers ask, or your competitors. Free. We&apos;ll email your results. The full audit is {fullAuditPrice}.
+              See how {engines} answer questions customers ask about a trade and suburb. Use the form to request a free check. A request is not a finished report, and there is no promised turnaround. The full audit is {fullAuditPrice}.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.08}>
@@ -46,19 +46,19 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <ScrollReveal>
             <p style={eyebrow}>Why it matters</p>
-            <h2 style={h2}>AI gives three names, not ten links.</h2>
+            <h2 style={h2}>AI answers often name a short list.</h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "30rem" }}>
-              If your business isn&apos;t one of them, that customer never sees you.
+              A finished check would record that public answer for one trade and suburb. This page does not run that check.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.06}>
             <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)" }}>
-              <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-text-faint)", fontWeight: 700, marginBottom: "0.6rem" }}>A customer asks an AI assistant</p>
+              <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-text-faint)", fontWeight: 700, marginBottom: "0.6rem" }}>Example of a customer question</p>
               <p style={{ fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>&ldquo;Who&apos;s a good plumber in Cronulla?&rdquo;</p>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.7 }}>
                 Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>&hellip;
               </p>
-              <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", fontWeight: 700, marginTop: "0.9rem" }}>Your free audit shows who they recommend. We&apos;ll email your results.</p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", fontWeight: 700, marginTop: "0.9rem" }}>An example only. It is not a result from your business.</p>
             </div>
           </ScrollReveal>
         </div>
@@ -114,7 +114,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div style={{ background: "var(--gradient-cta)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "flex", flexWrap: "wrap", gap: "1.5rem", alignItems: "center", justifyContent: "space-between" }}>
             <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 4vw, 2.75rem)", fontWeight: 900, color: "#fff", letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-              Find out what AI says<br />about your business.
+              Send a request.<br />It is not a finished report.
             </h2>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
               <a href="#check" className="inline-flex items-center gap-2 rounded-full text-sm font-bold" style={{ background: "#fff", color: "var(--color-accent-deepest)", padding: "1rem 2rem", textDecoration: "none" }}>

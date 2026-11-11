@@ -4,8 +4,7 @@ import { formatAud, getOffer } from "@/lib/tiers";
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  // TO CONFIRM by owner and lawyer
-  const intro = `AI search visibility for Australian trades and local businesses. We find out whether ${formatEngineList()} recommend you.`;
+  const intro = `AI search visibility for Australian trades and local businesses. We help you see how ${formatEngineList()} answer questions about your trade and suburb, and we can work on the public information they may use.`;
   return (
     <footer className="relative" style={{ background: "#050506", color: "#fff", borderTop: "1px solid var(--color-on-dark-06)" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,8 +17,8 @@ export default function Footer() {
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-30)" }}>Navigate</p>
             <ul className="space-y-3">
-              {[{ label: "Free audit", href: "/#check" }, { label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }].map((link) => (
-                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200">{link.label}</a></li>
+              {[{ label: "Free audit", href: "/#check" }, { label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }, { label: "Book a review", href: "https://cal.com/growvera/book-audit" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }].map((link) => (
+                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200" {...(link.href.startsWith("http") ? { rel: "noopener noreferrer" } : {})}>{link.label}</a></li>
               ))}
             </ul>
           </div>

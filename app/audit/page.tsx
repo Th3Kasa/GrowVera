@@ -11,12 +11,19 @@ const engines = formatEngineList();
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free AI Visibility Check",
-  description: `Free audit with your email and website. We ask ${engines}. The ${paid.name} is ${formatAud(paid.price)}. We'll email your results.`,
+  description: `Request a free check of how ${engines} answer customer questions about your trade and suburb. The ${paid.name} is ${formatAud(paid.price)}.`,
 });
+
+/** Intended contents of a finished check. Not a count or a promise that this form runs one. */
+const intended = [
+  "A finished check is meant to cover customer-style questions for your trade and suburb",
+  "Whether you were named in those answers, and who was named instead",
+  "A snapshot of public business-profile and website information",
+  "Fixes we would look at first, with no fixed count",
+];
 
 /** Dedicated landing page for the free check (target for ads and outreach links). */
 export default function AuditPage() {
-  const mini = getOffer("mini")!;
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <section style={{ background: "var(--color-bg-section)" }}>
@@ -29,10 +36,10 @@ export default function AuditPage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "30rem", marginBottom: "1.4rem" }}>
-              We ask {engines} the questions your customers ask. Free. We&apos;ll email your results. The full audit is {formatAud(paid.price)}.
+              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your trade, suburb, website and email. Sending the form records a request. It is not a finished report, and there is no promised turnaround. The {paid.name} is {formatAud(paid.price)}.
             </p>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              {mini.includes.map((x) => (
+              {intended.map((x) => (
                 <li key={x} style={{ display: "flex", gap: "0.55rem", fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
                   <CheckCircle size={17} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0, marginTop: "0.15rem" }} />
                   {x}

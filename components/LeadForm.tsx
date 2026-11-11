@@ -7,7 +7,9 @@ import { formatAud, getOffer } from "@/lib/tiers";
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
 
 /**
- * Public audit entry: a free request (email and website) or the paid full audit.
+ * Public audit entry: a free request or the paid full audit. Both need trade,
+ * suburb, email and website (business name optional); the API rejects a blank
+ * trade or suburb, and delivery refuses to run without them.
  * Free posts to /api/lead. Paid posts to /api/checkout for the A$149 audit offer.
  * Paid offers other than that audit stay inside the private report.
  */
@@ -31,7 +33,7 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
       const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       if (body.queued === false) {
-        throw new Error("We couldn't start your audit just now. Please email help@growvera.com.au with your website and we'll run it for you.");
+        throw new Error("We couldn't store your request just now. Email help@growvera.com.au with your trade, suburb and website if you still want to send it. That email is not a promise of a finished check.");
       }
       setStatus("done");
     } catch (err) {
@@ -52,7 +54,7 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offer: "audit", email: data.email, website: data.website }),
+        body: JSON.stringify({ offer: "audit", email: data.email, website: data.website, business: data.business, trade: data.trade, suburb: data.suburb }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; url?: string };
       if (!res.ok || !body.url) throw new Error(body.error || "Could not start checkout.");
@@ -80,9 +82,9 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
     return (
       <div id={id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-accent-border)", borderRadius: "1.25rem", padding: "2.25rem", textAlign: "center", scrollMarginTop: "6rem" }}>
         <CheckCircle size={40} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "1rem" }} />
-        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>We&apos;re asking the AI assistants now.</h3>
+        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>Request received.</h3>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.6 }}>
-          We&apos;ll email your results. Check spam if you don&apos;t see them.
+          This confirmation only means the form was accepted. It is not a finished check, and it is not a promise of an emailed report or a turnaround time.
         </p>
       </div>
     );
@@ -92,6 +94,18 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
     <form id={id} onSubmit={onSubmit} aria-label="Free audit" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" }}>
       <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.85rem" }}>Free audit</p>
       <div style={{ display: "grid", gap: "0.85rem" }}>
+        <div>
+          <label style={label} htmlFor={fid("business")}>Business name <span style={{ color: "var(--color-text-faint)" }}>(optional)</span></label>
+          <input style={field} id={fid("business")} name="business" type="text" autoComplete="organization" maxLength={300} />
+        </div>
+        <div>
+          <label style={label} htmlFor={fid("trade")}>Trade</label>
+          <input style={field} id={fid("trade")} name="trade" type="text" required maxLength={300} placeholder="e.g. Plumber" />
+        </div>
+        <div>
+          <label style={label} htmlFor={fid("suburb")}>Suburb</label>
+          <input style={field} id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" />
+        </div>
         <div>
           <label style={label} htmlFor={fid("email")}>Email</label>
           <input style={field} id={fid("email")} name="email" type="email" required autoComplete="email" />
@@ -124,7 +138,11 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
         {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
       </button>
       <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.75rem" }}>
-        Free. We&apos;ll email your results. The {fullAudit.name} is {fullAuditPrice}.
+        Free check · No call · No logins · Request only. The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.
+      </p>
+      <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.85rem" }}>
+        <a href="https://cal.com/growvera/book-audit" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a review</a>
+        <span style={{ color: "var(--color-text-faint)" }}> if you would rather talk it through. No call length is promised here.</span>
       </p>
     </form>
   );

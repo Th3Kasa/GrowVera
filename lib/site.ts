@@ -33,7 +33,7 @@ export const SITE = {
   email: "help@growvera.com.au",
   abn: "50 329 139 726",
   title: "Does AI recommend your business?",
-  description: `Free audit by email for Australian businesses. We ask ${formatEngineList()}. Full audit ${formatAudWords(getOffer("audit")!.price)}.`,
+  description: `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb. Full audit ${formatAudWords(getOffer("audit")!.price)}.`,
 } as const;
 
 /**
@@ -74,7 +74,7 @@ export function pageMetadata(opts: {
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: "GrowVera: Does AI recommend you? Free AI Visibility Check",
+    alt: "GrowVera: request a free AI visibility check. A request is not a finished report.",
   };
   const openGraph: Metadata["openGraph"] = {
     title: heading,
