@@ -69,6 +69,21 @@ export interface ClientFields {
   LastMeasuredAt?: string;
   LastEmailAt?: string;
   UpdatedAt?: string;
+  /** First-touch attribution, see lib/attribution.ts */
+  Code?: string;
+  UtmSource?: string;
+  UtmMedium?: string;
+  UtmCampaign?: string;
+  UtmTerm?: string;
+  UtmContent?: string;
+  Referrer?: string;
+  LandingPath?: string;
+  FirstSeenAt?: string;
+  /** Consent captured on the free-check form, see lib/consent.ts */
+  ConsentResult?: boolean;
+  ConsentMarketing?: boolean;
+  ConsentAt?: string;
+  ConsentText?: string;
 }
 
 export type ClientRecord = AirtableRecord<ClientFields>;
