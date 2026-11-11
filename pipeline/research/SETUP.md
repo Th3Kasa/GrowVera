@@ -16,7 +16,13 @@ must exist before the first write**, so add them all now.
 - Prospect demo sites: `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
 - Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt`, `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt`
 - Baseline: `PromptSet` (long text), `BaselineShare` (number)
+- Attribution (free-check form, first touch; all single-line text unless noted): `Code` (the per-prospect code from `?c=`, upper-case, max 16), `UtmSource`, `UtmMedium`, `UtmCampaign`, `UtmTerm`, `UtmContent` (max 100 each), `Referrer` (origin + path, max 300), `LandingPath` (max 200), `FirstSeenAt` (date/time, ISO)
+- Consent (free-check form): `ConsentResult` (checkbox, the visitor asked for the result by email; the form cannot send without it), `ConsentMarketing` (checkbox, optional second box), `ConsentAt` (date/time, ISO, set by the server), `ConsentText` (single-line text: the wording version id, e.g. `consent-v1`; the exact labels for each id are in `lib/consent.ts` and must never be edited in place, add a new id). No IP address is stored.
 - Payments: `AuditPaymentIntent`, `AuditPaid` (number), `StripeCustomer`
+
+**`Source`** on a free-check row is set from attribution: `Letter` or `Call` when there is a prospect code and `utm_medium` is `letter`/`mail`/`post` or `call`/`phone`; otherwise `utm_source`; otherwise the referrer's host (own site ignored); otherwise `Direct`. The code is always kept in `Code`. Put `utm_medium=letter` (or `call`) on the URL printed in the letter, e.g. `growvera.com.au/?c=K7Q2&utm_medium=letter`, so the channel is known; a bare `?c=K7Q2` is stored with the code but its Source falls back to the referrer or `Direct`.
+
+**Founder alerts** (to `NOTIFY_TO`): one email for every accepted free-check request (submitted fields, attribution, consent), and one for every CRM store failure with the full payload (the form shows an error, HTTP 502). With Airtable unset the failure email is still attempted. The honeypot sends nothing. A repeat request within 7 days (or while one is queued) returns `{queued:false, reason:"recent_request"}`, stores nothing and sends no alert.
 
 **Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
 Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered`, or `refunded`. `mini_unsent` / `audit_unsent` mean the report is stored but its email has not gone out; the delivery runner resends it on each sweep and only then sets `mini_sent` / `audit_delivered`. (`retainer`/`churned`, and the old `sprint_*` values, are legacy.)
@@ -75,10 +81,11 @@ See `.env.example` for the full list. Where each one goes:
 | `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
 | `lead-engine.yml` | every 6 h | prospects a suburb × trade, mini-audits each, drafts pitches, guarded outreach |
 | `optimizer.yml` | weekly | pauses losing outreach variants |
-| `ci.yml` | every PR | typecheck + AEO smoke test + build; auto-merge requires it |
+| `ci.yml` | every PR | typecheck + AEO smoke, payments and lead tests + build; auto-merge requires it |
 
 ## 6. Safety
 
+- Marketing consent (Spam Act 2003): the free-check form has two separate unticked boxes. `ConsentResult` is required (the check is delivered by email). `ConsentMarketing` is optional. `sendClientEmail` (the only sender) refuses `kind: "marketing"` to any address whose Leads row came from the form (has `ConsentAt`/`ConsentResult`, or a `web-` LeadId) unless `ConsentMarketing` is true. Outreach to public-listing business prospects is unaffected and still relies on the suppression list and footer. Any new marketing send must go through `sendClientEmail` so the guard applies; agents cannot send marketing (`email.send` allows only reply/transactional).
 - Outreach is OFF until `outreach_enabled` is true. It goes only to real business emails, includes a compliance footer and opt-out, skips the `Suppression` list, and stays under the daily cap (Spam Act 2003).
 - One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle (marketing and agent-written mail; the automated payment welcome and report email skip it), 6 per recipient per day, logged to `Messages`.
 - Audit spend is capped at `AEO_DAILY_BUDGET_USD` per rolling 24 h.

@@ -51,7 +51,8 @@ export default function PrivacyPage() {
         <P>(d) Prospects. We may collect publicly available business details (business name, address, phone, website and a published email) from Google Places listings, business websites and similar public sources, to contact a business about its AI visibility.</P>
         <P>(e) Records we create. AI answers about the trade and suburb, whether the business was named, scores, a report, email subject and body, and notes on the lead.</P>
         <P>(f) A call booking, if one is made through Cal.com. The webhook can receive the attendee&apos;s name, email and booking time. The current public pages do not show a booking form.</P>
-        <P>(g) Technical data. The site code does not run a web analytics product. The host (Vercel) can still log a request, which may include IP address, user agent, the page URL and a limited referrer. See clause 10.</P>
+        <P>(g) How you found us and what you agreed to. When you first visit, the site saves in your browser (local storage, for 90 days) the campaign tags in the link you used (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the page that referred you (address without its query string), the first page you landed on, the time, and the short code on a letter or call if you used one (for example ?c=K7Q2). If you send the free-check form, we store these with your request so we can see which letter, call or link led to it. We also store whether you ticked each of the two consent boxes, when, and the version of the wording you saw. We do not store your IP address in the lead record.</P>
+        <P>(h) Technical data. The site code does not run a web analytics product. The host (Vercel) can still log a request, which may include IP address, user agent, the page URL and a limited referrer. See clause 10.</P>
         <P>We do not ask for sensitive information as defined in the Privacy Act (such as health, racial or ethnic origin, or political opinion). Please do not send it. If you do, contact us and we will delete it unless the law requires us to keep it.</P>
       </LegalSection>
 
@@ -66,7 +67,7 @@ export default function PrivacyPage() {
         </Ul>
         <P>We do not buy personal information from data brokers or list sellers.</P>
         <P>
-          This policy tells you what we collect and why. The free-check form asks for your email and website so we can run the check and email the report.
+          This policy tells you what we collect and why. The free-check form asks for your email and website so we can run the check and email you the result. You must tick the box that asks us to email you the result before the form will send. A second box, for occasional emails about improving your AI visibility, is optional and starts unticked.
         </P>
       </LegalSection>
 
@@ -158,6 +159,9 @@ export default function PrivacyPage() {
           Replying STOP does not, by itself, update the suppression list. Email help@growvera.com.au or admin@growvera.com.au and ask us to stop. We will add the address to that list.
         </P>
         <P>
+          If you use the free-check form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone who used the form and did not tick it. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
+        </P>
+        <P>
           The free-check result and other service emails are sent as transactional mail. You can ask us to stop emailing you at any time.
         </P>
         <P>You can opt out at any time by emailing admin@growvera.com.au or help@growvera.com.au and asking us to stop. We do not use personal information for an unrelated marketing list.</P>
@@ -168,7 +172,7 @@ export default function PrivacyPage() {
         <Ul>
           <li>It does not load Google Analytics, a Meta pixel, Plausible, PostHog, or another analytics script.</li>
           <li>It does not set an advertising cookie or a public analytics cookie.</li>
-          <li>It does not use local storage or session storage.</li>
+          <li>It does not use session storage. It uses local storage for one first-party item, gv_first_touch, described in clause 3(g): the campaign tags, referrer, landing page, time and letter or call code from your first visit. It stays in your browser for 90 days and is sent to us only if you submit the free-check form. No third party receives it. You can clear it in your browser settings.</li>
           <li>It sets one cookie, named gv_admin. That cookie is httpOnly, Secure, SameSite=Lax, limited to about 30 days, and is set only after a successful sign-in to the private admin area. It is an access cookie for that area. It is not used to track visitors. Ordinary visitors are not given it.</li>
         </Ul>
         <P>
