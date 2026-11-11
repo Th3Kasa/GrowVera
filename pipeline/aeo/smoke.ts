@@ -15,6 +15,9 @@ import { parseRobots } from "./technical";
 import { sameBusiness, locateSubject } from "./analyze";
 import { encodeAudit, decodeAudit } from "../../lib/auditStore";
 import { guaranteeMet } from "./remeasure";
+import { subjectOf } from "./deliver";
+import { validateIntake } from "../../lib/intake";
+import type { ClientRecord } from "../../lib/clients";
 
 async function main() {
   // Pure units
@@ -36,6 +39,28 @@ async function main() {
 
   assert.ok(guaranteeMet(0.1, 0.2) && !guaranteeMet(0.1, 0.19), "doubling rule");
   assert.ok(guaranteeMet(0, 0.2) && !guaranteeMet(0, 0.1), "zero-baseline floor");
+
+  // Intake: trade and suburb are required, never defaulted
+  const form = { email: "owner@example.com", website: "example.com.au", trade: "Plumber", suburb: "Cronulla NSW" };
+  const okIntake = validateIntake(form);
+  assert.ok(okIntake.ok && okIntake.value.website === "https://example.com.au/" && okIntake.value.business === "example.com.au");
+  for (const blank of ["trade", "suburb"] as const) {
+    const r = validateIntake({ ...form, [blank]: "   " });
+    assert.ok(!r.ok && r.error === `Please add your ${blank}.`, `blank ${blank} rejected`);
+  }
+  const both = validateIntake({ email: "owner@example.com", website: "example.com.au" });
+  assert.ok(!both.ok && both.error === "Please add your trade and suburb.");
+  assert.ok(!validateIntake({ ...form, email: "nope" }).ok, "bad email rejected");
+  assert.ok(!validateIntake({ ...form, website: "" }).ok, "needs a website or business name");
+  assert.ok(validateIntake({ ...form, website: "", business: "Cronulla Rapid Plumbing" }).ok, "business name instead of website");
+  assert.ok(validateIntake({ ...form, email: "" }, { emailOptional: true }).ok, "checkout may leave email to Stripe");
+  const record = (fields: Record<string, string>) => ({ id: "rec1", fields: { LeadId: "L1", Email: "a@b.co", ...fields } }) as unknown as ClientRecord;
+  assert.equal(subjectOf(record({ Business: "X", Category: "", Region: "Cronulla" })), null, "no trade → no audit");
+  assert.equal(subjectOf(record({ Business: "X", Category: "Plumber" })), null, "no suburb → no audit");
+  assert.deepEqual(
+    { trade: subjectOf(record({ Business: "X", Category: " Plumber ", Region: "Cronulla" }))?.trade, suburb: subjectOf(record({ Business: "X", Category: "Plumber", Region: "Cronulla" }))?.suburb },
+    { trade: "Plumber", suburb: "Cronulla" },
+  );
 
   // End to end, simulated
   process.env.GOOGLE_PLACES_API_KEY = "";

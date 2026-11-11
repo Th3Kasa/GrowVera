@@ -17,7 +17,7 @@ import { runAudit } from "./audit";
 import { enginesFor } from "./engines";
 import { saveAudit } from "./store";
 import { remeasureReport } from "./emails";
-import { subjectOf } from "./deliver";
+import { refuseMissingIntake, subjectOf } from "./deliver";
 import type { AuditPrompt } from "./types";
 
 const DAY = 86_400_000;
@@ -56,8 +56,13 @@ async function main() {
     // No frozen prompt set means no full baseline yet (e.g. sprint bought after a
     // mini check): this run becomes the baseline (saveAudit freezes it).
     console.log(`▸ ${f.Business} (${f.Status})${prompts?.length ? "" : ": running baseline"}`);
+    const subject = subjectOf(c);
+    if (!subject) {
+      await refuseMissingIntake(c, "Re-measure");
+      continue;
+    }
     try {
-      const result = await runAudit(subjectOf(c), "full", { prompts: prompts?.length ? prompts : undefined, log: (m) => console.log(`   ${m}`) });
+      const result = await runAudit(subject, "full", { prompts: prompts?.length ? prompts : undefined, log: (m) => console.log(`   ${m}`) });
       await saveAudit(c, result);
       if (!prompts?.length) continue;
       const baseline = f.BaselineShare ?? 0;

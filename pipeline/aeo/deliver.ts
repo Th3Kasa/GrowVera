@@ -22,6 +22,8 @@ import { enginesFor } from "./engines";
 import { runAudit } from "./audit";
 import { saveAudit } from "./store";
 import { miniDelivered, fullDelivered } from "./emails";
+import { missingTradeSuburb } from "../../lib/intake";
+import type { AuditSubject } from "./types";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -39,16 +41,32 @@ async function spentToday(): Promise<number> {
   return recs.reduce((s, r) => s + (r.fields?.AuditCostUsd ?? 0), 0);
 }
 
-export function subjectOf(c: ClientRecord) {
+/**
+ * The audit subject for a CRM record, or null when trade or suburb is blank.
+ * There are deliberately no defaults: the questions are written from the trade
+ * and suburb, so a guessed "local business in Sydney" would be a wrong audit.
+ */
+export function subjectOf(c: ClientRecord): AuditSubject | null {
   const f = c.fields as ClientFields;
+  if (missingTradeSuburb(f.Category, f.Region).length) return null;
   return {
     leadId: f.LeadId as string,
     business: f.Business || f.Name || "Your business",
-    trade: f.Category || "local business",
-    suburb: f.Region || "Sydney",
+    trade: String(f.Category).trim(),
+    suburb: String(f.Region).trim(),
     website: f.Website || null,
     phone: f.Phone,
   };
+}
+
+/** Log, note once on the CRM record, and skip. Never defaults the missing fields. */
+export async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolean> {
+  const missing = missingTradeSuburb(c.fields.Category, c.fields.Region);
+  if (!missing.length) return false;
+  const note = `${job} not run: ${missing.join(" and ")} missing. Ask the client for them; nothing was defaulted.`;
+  console.log(`   ✗ ${note}`);
+  if (!c.fields.Notes?.includes(note)) await updateClient(c.id, { Notes: appendNote(c.fields.Notes, note) });
+  return true;
 }
 
 async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "failed"> {
@@ -60,7 +78,12 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "f
     return "skipped";
   }
 
-  const result = await runAudit(subjectOf(c), tier, { log: (m) => console.log(`   ${m}`) });
+  const subject = subjectOf(c);
+  if (!subject) {
+    await refuseMissingIntake(c, "Audit");
+    return "skipped";
+  }
+  const result = await runAudit(subject, tier, { log: (m) => console.log(`   ${m}`) });
   if (result.simulated && process.env.AEO_ALLOW_SIMULATED !== "1") {
     console.log("   ✗ no live AI engines configured; refusing to deliver a simulated audit");
     return "failed";

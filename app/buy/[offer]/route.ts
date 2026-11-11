@@ -3,6 +3,7 @@ import { siteUrl } from "@/lib/stripe";
 import { getOffer } from "@/lib/tiers";
 import { createCheckout } from "@/lib/checkout";
 import { getClient } from "@/lib/clients";
+import { missingTradeSuburb } from "@/lib/intake";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const f = client?.fields ?? {};
   if (!client && offer.id !== "audit") return NextResponse.redirect(`${base}/audit`, 303);
   if (!client) return NextResponse.redirect(`${base}/audit#buy`, 303);
+  // An audit cannot run without trade and suburb: send the client to the form instead of a payment it cannot use.
+  if (offer.id === "audit" && missingTradeSuburb(f.Category, f.Region).length) return NextResponse.redirect(`${base}/audit#check`, 303);
 
   const metadata: Record<string, string> = { leadId };
   if (f.Business) metadata.business = f.Business;

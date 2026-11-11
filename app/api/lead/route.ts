@@ -2,24 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { isConfigured } from "@/lib/airtable";
 import { findClientByEmail, createClient, updateClient, newLeadId } from "@/lib/clients";
 import { dispatchDelivery } from "@/lib/dispatch";
-import { normalizeWebsite, websiteLabel } from "@/lib/website";
+import { INTAKE_FIELDS, validateIntake } from "@/lib/intake";
 
 export const runtime = "nodejs";
 
 /**
- * Free audit request → CRM lead with Status mini_requested →
- * deliver.yml runs the mini-audit and emails the report (dispatched now, swept
- * every 15 min regardless).
+ * Free audit request → CRM lead with Status mini_requested → deliver.yml runs
+ * the mini-audit (dispatched now, and picked up by the scheduled sweep).
  *
- * The public form sends email + website. Older clients may still send business,
- * suburb and trade; both shapes are accepted.
+ * Required: trade, suburb, a valid email, and a website or a business name.
+ * A blank trade or suburb is rejected with 400; the delivery runner also
+ * refuses to run without them, so nothing defaults to a guessed trade/suburb.
  *
  * Abuse limits (each check costs real API spend): honeypot field, one check
  * per email per 7 days, and the delivery runner's daily budget cap.
  */
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const FIELDS = ["name", "business", "suburb", "trade", "email", "phone", "website"] as const;
-const COLUMN: Record<(typeof FIELDS)[number], string> = {
+const COLUMN: Record<(typeof INTAKE_FIELDS)[number], string> = {
   name: "Name",
   business: "Business",
   suburb: "Region",
@@ -36,23 +34,12 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   if (String(body.company_url ?? "").trim()) return NextResponse.json({ queued: true }); // honeypot
 
-  const v = Object.fromEntries(FIELDS.map((k) => [k, String(body[k] ?? "").trim().slice(0, 300)])) as Record<(typeof FIELDS)[number], string>;
-  if (!EMAIL.test(v.email)) {
-    return NextResponse.json({ error: "Please add a valid email." }, { status: 400 });
-  }
-  const normalizedSite = v.website ? normalizeWebsite(v.website) : null;
-  const legacy = Boolean(v.business && v.suburb && v.trade);
-  if (!normalizedSite && !legacy) {
-    return NextResponse.json(
-      { error: v.website ? "Please add a valid website URL." : "Please add your website URL, or your business name, suburb and trade." },
-      { status: 400 },
-    );
-  }
-  if (normalizedSite) v.website = normalizedSite;
-  // Results email uses the business name. A website-only request keeps the hostname so the subject stays specific.
-  if (!v.business && normalizedSite) v.business = websiteLabel(normalizedSite);
+  const checked = validateIntake(body);
+  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+  const v = checked.value;
 
   if (!isConfigured()) {
     console.warn("[lead] Airtable not configured; check request not persisted:", v.business, v.email);
@@ -60,7 +47,7 @@ export async function POST(request: NextRequest) {
   }
 
   const fields: Record<string, string> = { Status: "mini_requested", Source: "Website" };
-  for (const k of FIELDS) if (v[k]) fields[COLUMN[k]] = v[k];
+  for (const k of INTAKE_FIELDS) if (v[k]) fields[COLUMN[k]] = v[k];
 
   try {
     const existing = await findClientByEmail(v.email);
