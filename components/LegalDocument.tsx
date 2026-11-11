@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Shown on every public legal page. Australian date order. */
-export const LEGAL_UPDATED = "9 November 2026";
+export const LEGAL_UPDATED = "11 November 2026";
 
 const copy: React.CSSProperties = {
   color: "var(--color-text-dim)",

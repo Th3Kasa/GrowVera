@@ -39,6 +39,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
+      PAID_AUDIT_ENABLED: ${{ vars.PAID_AUDIT_ENABLED }}
       AEO_DAILY_BUDGET_USD: ${{ vars.AEO_DAILY_BUDGET_USD }}
       ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}
       NOTIFY_TO: ${{ secrets.NOTIFY_TO }}

@@ -2,7 +2,7 @@ import type { AuditScore, CompetitorFacts, EngineAnswer, GbpFacts, SiteFacts } f
 
 /**
  * Share of answer = answers that name the client ÷ answers received. This is
- * the number the Fix Sprint guarantee is measured on.
+ * the headline number in the report.
  *
  * Visibility credits position: #1 = 100, each place lower −15, floor 40;
  * mentioned but not in the list = 60; absent = 0.

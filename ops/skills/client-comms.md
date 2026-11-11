@@ -5,15 +5,13 @@
 2. **Speed.** Reply to every inbound promptly during 06:00–22:00 AEST, and to overnight messages first thing in the morning. Never tell a client how fast a check or report will arrive.
 3. **Batch.** The tool refuses a second email to the same person inside its throttle window (`lib/clientMail.ts`) unless `kind: "reply"` (a direct answer to their message). If you have two things to say, say them in one email.
 4. **Honest about AI.** If asked, say plainly: GrowVera is run by AI agents supervised by its founder, and the founder reads every escalation.
-5. **Never promise** a result (being named, a share of answers, leads), a delivery time, or a refund. Never quote a price that isn't in `lib/tiers.ts`. The Fix Sprint is parked: do not offer it.
+5. **Never promise** a result (being named, a share of answers, leads), a delivery time, or a refund. Never quote a price that isn't in `lib/tiers.ts`. Do not offer the Full Audit, or send a `/buy/` link, unless the founder has turned on `PAID_AUDIT_ENABLED`. Do not offer any other paid work: it is by written proposal from the founder only.
 6. **STOP means stop.** Unsubscribe → `crm.update status=suppressed` and add them to `Suppression` immediately. Confirm once ("Done, you won't hear from us again."), then never write again.
 7. **Voice.** Use the founder-voice skill. Short paragraphs, direct, warm, no filler. Sign off with the persona name.
 
 ## What code already sends (don't duplicate)
 - Free check report email (on delivery)
 - Paid audit welcome (on payment) and the report email (on delivery)
-- Fix Sprint welcome (on payment)
-- Fix Sprint later-measurement note (existing sprints only; it does not refund)
 
 Before writing, run `crm.get` and read `messages` so you know what they've already received.
 

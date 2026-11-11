@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileStickyCTA from "@/components/MobileStickyCTA";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
+import { paidAuditEnabled } from "@/lib/tiers";
 
 const cabinet = Outfit({
   subsets: ["latin"],
@@ -32,7 +33,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-const orgJsonLd = structuredData();
+const paidAudit = paidAuditEnabled();
+const orgJsonLd = structuredData(paidAudit);
 
 export default function RootLayout({
   children,
@@ -44,10 +46,10 @@ export default function RootLayout({
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <a className="skip-link" href="#content">Skip to content</a>
-        <Navbar />
+        <Navbar paidAudit={paidAudit} />
         <main id="content">{children}</main>
-        <Footer />
-        <MobileStickyCTA />
+        <Footer paidAudit={paidAudit} />
+        <MobileStickyCTA paidAudit={paidAudit} />
       </body>
     </html>
   );

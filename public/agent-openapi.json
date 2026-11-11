@@ -48,7 +48,7 @@
                         }
                       }
                     ],
-                    "description": "e.g. audit_delivered, sprint_active"
+                    "description": "e.g. audit_delivered, mini_sent"
                   },
                   "limit": {
                     "type": "number",
@@ -130,8 +130,8 @@
     "/api/agent/crm.update": {
       "post": {
         "operationId": "crm_update",
-        "summary": "Set an agent-allowed status (New, replied, sprint_proposed, lost, suppressed, sprint_complete, churned) and/or append a note. Payment stages are Stripe-only.",
-        "description": "Set an agent-allowed status (New, replied, sprint_proposed, lost, suppressed, sprint_complete, churned) and/or append a note. Payment stages are Stripe-only. Roles: client_relations, delivery, ceo.",
+        "summary": "Set an agent-allowed status (New, replied, lost, suppressed, churned) and/or append a note. Payment stages are Stripe-only.",
+        "description": "Set an agent-allowed status (New, replied, lost, suppressed, churned) and/or append a note. Payment stages are Stripe-only. Roles: client_relations, delivery, ceo.",
         "requestBody": {
           "required": false,
           "content": {
@@ -349,8 +349,8 @@
     "/api/agent/refund.issue": {
       "post": {
         "operationId": "refund_issue",
-        "summary": "Full refund of what was paid for an offer, once. Max 5/day.",
-        "description": "Full refund of what was paid for an offer, once. Max 5/day. Roles: client_relations, ceo.",
+        "summary": "Full refund of what was paid for the audit, once. Max 5/day.",
+        "description": "Full refund of what was paid for the audit, once. Max 5/day. Roles: client_relations, ceo.",
         "requestBody": {
           "required": false,
           "content": {
@@ -364,10 +364,9 @@
                   },
                   "offer": {
                     "type": "string",
-                    "description": "audit | sprint",
+                    "description": "audit",
                     "enum": [
-                      "audit",
-                      "sprint"
+                      "audit"
                     ]
                   },
                   "reason": {
@@ -379,114 +378,6 @@
                   "leadId",
                   "offer",
                   "reason"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad input"
-          },
-          "401": {
-            "description": "Bad token"
-          },
-          "403": {
-            "description": "Not allowed for this role / rule"
-          },
-          "423": {
-            "description": "Agents paused"
-          },
-          "429": {
-            "description": "Cap or throttle reached; do not retry immediately"
-          }
-        }
-      }
-    },
-    "/api/agent/tasks.list": {
-      "post": {
-        "operationId": "tasks_list",
-        "summary": "Fix Sprint tasks.",
-        "description": "Fix Sprint tasks. Roles: all.",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "leadId": {
-                    "type": "string",
-                    "description": "CRM LeadId"
-                  },
-                  "status": {
-                    "type": "string",
-                    "description": "todo | doing | done | blocked"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad input"
-          },
-          "401": {
-            "description": "Bad token"
-          },
-          "403": {
-            "description": "Not allowed for this role / rule"
-          },
-          "423": {
-            "description": "Agents paused"
-          },
-          "429": {
-            "description": "Cap or throttle reached; do not retry immediately"
-          }
-        }
-      }
-    },
-    "/api/agent/tasks.update": {
-      "post": {
-        "operationId": "tasks_update",
-        "summary": "Move a sprint task and log what was done.",
-        "description": "Move a sprint task and log what was done. Roles: delivery, ceo, aeo_expert.",
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "taskId": {
-                    "type": "string",
-                    "description": "Airtable record id"
-                  },
-                  "status": {
-                    "type": "string",
-                    "description": "todo | doing | done | blocked",
-                    "enum": [
-                      "todo",
-                      "doing",
-                      "done",
-                      "blocked"
-                    ]
-                  },
-                  "note": {
-                    "type": "string",
-                    "description": "what was published, with URL"
-                  }
-                },
-                "required": [
-                  "taskId",
-                  "status"
                 ]
               }
             }

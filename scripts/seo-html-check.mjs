@@ -5,8 +5,15 @@
  * the truthful-claims guard in lib/claims.ts:
  *
  *   npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
+ *
+ * Also run it with the PAID_AUDIT_ENABLED value the server was built and
+ * started with: the Full Audit button, price, JSON-LD offer, /buy redirect and
+ * checkout 503 are checked against it.
  */
 import { findBannedClaims, formatClaimHits } from "../lib/claims.ts";
+import { paidAuditEnabled } from "../lib/tiers.ts";
+
+const paidAudit = paidAuditEnabled();
 
 const base = (process.argv[2] || "http://127.0.0.1:3456").replace(/\/$/, "");
 const failures = [];
@@ -89,8 +96,12 @@ const jsonLd = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?
 if (jsonLd.length !== 1) fail(`jsonld blocks ${jsonLd.length}`);
 if (jsonLd[0] && (jsonLd[0].includes("FAQPage") || jsonLd[0].includes("AggregateRating"))) fail("unexpected schema type");
 try {
-  const graph = JSON.parse(jsonLd[0])["@graph"].map((node) => node["@type"]).sort();
+  const nodes = JSON.parse(jsonLd[0])["@graph"];
+  const graph = nodes.map((node) => node["@type"]).sort();
   if (JSON.stringify(graph) !== JSON.stringify(["Organization", "Service", "WebSite"])) fail(`schema types ${graph}`);
+  const prices = (nodes.find((node) => node["@type"] === "Service")?.offers ?? []).map((offer) => offer.price);
+  const expected = paidAudit ? ["0", "149"] : ["0"];
+  if (JSON.stringify(prices) !== JSON.stringify(expected)) fail(`jsonld offer prices ${JSON.stringify(prices)}, expected ${JSON.stringify(expected)} (PAID_AUDIT_ENABLED ${paidAudit ? "on" : "off"})`);
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
@@ -110,7 +121,26 @@ for (const [name, html] of [["home", home], ["audit", audit]]) {
   }
   if (!html.includes("https://cal.com/growvera/book-audit")) fail(`${name} missing book-a-review link`);
   if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
+  const hasButton = html.includes('id="full-audit"');
+  if (paidAudit && !hasButton) fail(`${name} missing the Full Audit button while PAID_AUDIT_ENABLED is on`);
+  if (!paidAudit && (hasButton || /Full Audit|A\$149|\$149/.test(html))) fail(`${name} shows the Full Audit or its price while PAID_AUDIT_ENABLED is off`);
 }
+for (const path of ["/privacy", "/terms", "/disclaimer"]) {
+  const { body } = await text(path);
+  if (!paidAudit && /Full Audit ·|#full-audit/.test(body)) fail(`${path} links to the Full Audit while PAID_AUDIT_ENABLED is off`);
+}
+if (/fix sprint|\/buy\/sprint/i.test(home + audit)) fail("public pages mention the Fix Sprint");
+
+// Payment gate on the live routes.
+const buy = await fetch(base + "/buy/audit", { redirect: "manual" });
+const buyTo = buy.headers.get("location") || "";
+if (!paidAudit && (buy.status !== 303 || new URL(buyTo, base).pathname !== "/audit")) fail(`/buy/audit while off: ${buy.status} ${buyTo}`);
+const sprint = await fetch(base + "/buy/sprint", { redirect: "manual" });
+if (sprint.status !== 303 || new URL(sprint.headers.get("location") || "/", base).pathname !== "/audit") fail(`/buy/sprint ${sprint.status} ${sprint.headers.get("location")}`);
+const checkout = await fetch(base + "/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer: "audit" }) });
+const checkoutBody = await checkout.json().catch(() => ({}));
+if (!paidAudit && (checkout.status !== 503 || checkoutBody.code !== "paid_audit_disabled")) fail(`/api/checkout while off: ${checkout.status} ${JSON.stringify(checkoutBody)}`);
+if (paidAudit && checkout.status === 503 && checkoutBody.code === "paid_audit_disabled") fail("/api/checkout refuses while PAID_AUDIT_ENABLED is on");
 const llms = await text("/llms.txt");
 if (llms.response.status !== 200) fail(`llms ${llms.response.status}`);
 claims("/llms.txt", llms.body);
@@ -128,7 +158,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
-  if (!html.includes("Last updated: 9 November 2026")) fail(`${path} missing last updated date`);
+  if (!html.includes("Last updated: 11 November 2026")) fail(`${path} missing last updated date`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
   }

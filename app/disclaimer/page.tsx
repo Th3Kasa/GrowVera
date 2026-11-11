@@ -15,11 +15,11 @@ export default function DisclaimerPage() {
   return (
     <LegalDocument
       title="Disclaimer"
-      lede="Read this with the Terms of Service and the Privacy Policy. It explains the limits of a check, an audit and a Fix Sprint. It does not take away a right the Australian Consumer Law requires us to give you."
+      lede="Read this with the Terms of Service and the Privacy Policy. It explains the limits of a check and an audit. It does not take away a right the Australian Consumer Law requires us to give you."
     >
       <LegalSection title="1. What this disclaimer is">
         <P>
-          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes AI visibility checks and, where you buy them, a full audit and a Fix Sprint. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
+          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes AI visibility checks and, where you buy one, a full audit. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
         </P>
       </LegalSection>
 
@@ -52,7 +52,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="5. What the work can and cannot do">
         <P>
-          A Fix Sprint, if you buy one, is agreed work on your public information. Doing that work can make public information more consistent. It cannot force an assistant to recommend you, and it is not a promise that a share of answers will change. It is not a promise of a refund if a measurement changes or stays the same.
+          Work on your public information happens only if we agree it in a written proposal. Doing that work can make public information more consistent. It cannot force an assistant to recommend you, and it is not a promise that a share of answers will change. It is not a promise of a refund if a measurement changes or stays the same.
         </P>
         <P>
           Review generation, if it is agreed, will only contact genuine customers using details you are allowed to share. We will not post fake reviews.

@@ -43,6 +43,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
+      PAID_AUDIT_ENABLED: ${{ vars.PAID_AUDIT_ENABLED }}
       # --- Demo hosting (stores HTML in Airtable, served by /demo/[id]) ---
       DEPLOY_TARGET: hosted
       NEXT_PUBLIC_SITE_URL: https://growvera.com.au

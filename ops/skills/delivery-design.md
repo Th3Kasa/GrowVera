@@ -11,7 +11,7 @@ A report must feel worth at least ten times its price. Never deliver a plain ema
 6. **Technical and reputation checks** with ticks and crosses.
 7. **Fix plan** by 30/60/90 days, P1–P3, owner (GrowVera / You), and a why plus how for each.
 8. **Every raw answer**, collapsible, with sources, so the client can check our work.
-9. **One next step** (mini → full audit) as a one-click checkout button. No result, refund or turnaround promise.
+9. **One next step** (mini → full audit) as a one-click checkout button, only while `PAID_AUDIT_ENABLED` is on. Full reports carry no upsell. No result, refund or turnaround promise.
 10. Dated method note and honest caveat: answers vary between runs.
 
 ## QA checklist (@delivery, every paid report, promptly after delivery)
@@ -19,7 +19,7 @@ A report must feel worth at least ten times its price. Never deliver a plain ema
 - [ ] Engines: at least 80% of answers succeeded and every configured assistant appears
 - [ ] Competitors are real local businesses, not directories or the client under another name
 - [ ] Fixes match the checks (e.g. no "add schema" when schema exists)
-- [ ] Loads on mobile; checkout button works
+- [ ] Loads on mobile; if the report shows a checkout button, it works
 Any failure → @aeo_expert (method) or @website (rendering), and @client_relations tells the client a corrected version is coming, without promising when.
 
 ## Look and feel

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { formatEngineList } from "./answerEngines";
-import { formatAudWords, getOffer } from "./tiers";
+import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -27,13 +27,21 @@ export function canonicalOrigin(raw: string | undefined = process.env.NEXT_PUBLI
 
 export const SITE_URL = canonicalOrigin();
 
+/** Site meta description. Names the full-audit price only while it is on sale. */
+export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
+  const base = `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb.`;
+  return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
+}
+
 export const SITE = {
   name: "GrowVera",
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
   abn: "50 329 139 726",
   title: "Does AI recommend your business?",
-  description: `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb. Full audit ${formatAudWords(getOffer("audit")!.price)}.`,
+  get description(): string {
+    return siteDescription();
+  },
 } as const;
 
 /**
@@ -98,9 +106,17 @@ export function pageMetadata(opts: {
   };
 }
 
-/** Organization, WebSite and the free check. No FAQ, ratings or review markup. */
-export function structuredData() {
+/**
+ * Organization, WebSite and the free check. The paid Offer is listed only
+ * while the full audit is on sale. No FAQ, ratings or review markup.
+ */
+export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
   const orgId = `${SITE_URL}/#organization`;
+  const audit = getOffer("audit")!;
+  const offers: Record<string, string>[] = [
+    { "@type": "Offer", name: "Free AI Visibility Check", price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` },
+  ];
+  if (paidAudit) offers.push({ "@type": "Offer", name: audit.name, price: String(audit.price), priceCurrency: "AUD", url: `${SITE_URL}/#full-audit` });
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -127,26 +143,11 @@ export function structuredData() {
         "@id": `${SITE_URL}/#service`,
         name: "Free AI Visibility Check",
         serviceType: "Answer engine optimisation",
-        description: SITE.description,
+        description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },
         url: `${SITE_URL}/audit`,
-        offers: [
-          {
-            "@type": "Offer",
-            name: "Free AI Visibility Check",
-            price: "0",
-            priceCurrency: "AUD",
-            url: `${SITE_URL}/audit`,
-          },
-          {
-            "@type": "Offer",
-            name: getOffer("audit")!.name,
-            price: String(getOffer("audit")!.price),
-            priceCurrency: "AUD",
-            url: `${SITE_URL}/#full-audit`,
-          },
-        ],
+        offers,
       },
     ],
   };

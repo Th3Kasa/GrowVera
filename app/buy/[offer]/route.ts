@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteUrl } from "@/lib/stripe";
-import { getOffer } from "@/lib/tiers";
+import { getOffer, paidAuditEnabled } from "@/lib/tiers";
 import { createCheckout } from "@/lib/checkout";
 import { getClient } from "@/lib/clients";
 import { missingTradeSuburb } from "@/lib/intake";
@@ -11,13 +11,14 @@ export const dynamic = "force-dynamic";
 /**
  * GET /buy/<offer>?lead=<LeadId> → straight to Stripe Checkout, prefilled from
  * the CRM record. This is the link reports and emails use (no form to fill), so
- * an upsell is one click from the deliverable.
+ * an upsell is one click from the deliverable. While PAID_AUDIT_ENABLED is
+ * off, every /buy/* link goes to /audit.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ offer: string }> }) {
   const { offer: offerId } = await params;
   const base = siteUrl(request.nextUrl.origin);
   const offer = getOffer(offerId);
-  if (!offer || offer.billing === "free") return NextResponse.redirect(`${base}/audit`, 303);
+  if (!offer || offer.billing === "free" || !paidAuditEnabled()) return NextResponse.redirect(`${base}/audit`, 303);
 
   const leadId = request.nextUrl.searchParams.get("lead") ?? "";
   const client = leadId ? await getClient(leadId) : null;

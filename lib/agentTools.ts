@@ -9,20 +9,20 @@
  *  - recipients limited to the lead's own email; throttle + suppression in lib/clientMail
  *  - refunds capped at what was paid, once (lib/refund)
  *  - repo changes only as PRs, only on allowed paths, gated by CI
- *  - Stripe-only statuses (audit_paid, sprint_active) can't be set by a bot
+ *  - Stripe-only statuses (audit_paid) can't be set by a bot
  *  - founding free audits capped at FOUNDING_FREE_AUDITS
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
-import { listRecords, createRecords, updateRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "./airtable";
+import { listRecords, createRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "./airtable";
 import { getClient, updateClient, listByStatus, type ClientFields } from "./clients";
 import { sendClientEmail } from "./clientMail";
-import { refundOffer } from "./refund";
+import { refundAudit } from "./refund";
 import { dispatchDelivery, dispatchLeadEngine } from "./dispatch";
 import { getSetting, setSetting, agentsEnabled } from "./settings";
 import { getSummary } from "./dashboard";
 import { notifyFounder } from "./notify";
-import { FOUNDING_FREE_AUDITS } from "./tiers";
+import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -59,7 +59,7 @@ function slim(f: ClientFields) {
 }
 
 /** Statuses a bot may set. Payment-driven stages are Stripe-webhook only. */
-const AGENT_STATUSES = new Set(["New", "replied", "sprint_proposed", "lost", "suppressed", "sprint_complete", "churned"]);
+const AGENT_STATUSES = new Set(["New", "replied", "lost", "suppressed", "churned"]);
 
 /** Settings a CEO bot may change. Caps and budgets are env-only on purpose. */
 const SETTABLE: Record<string, RegExp> = { outreach_enabled: /^(true|false)$/, agents_enabled: /^(true|false)$/ };
@@ -185,6 +185,7 @@ export const TOOLS: Record<string, Tool> = {
       const status = str(args.status, 40);
       if (status) {
         if (!AGENT_STATUSES.has(status)) return bad(`status "${status}" can't be set by an agent (payment stages come from Stripe)`, 403);
+        if (c.fields.Status === "paid_unmatched") return bad("this lead has an unmatched payment; only the founder changes its status", 403);
         patch.Status = status;
       }
       const note = str(args.note, 2000);
@@ -236,7 +237,7 @@ export const TOOLS: Record<string, Tool> = {
         // Full audits are paid, except the founding free slots (capped in code).
         if (role !== "ceo" && role !== "delivery") return bad("only ceo/delivery may grant a free full audit", 403);
         const used = Number((await getSetting("founding_free_audits_used")) ?? 0);
-        if (used >= FOUNDING_FREE_AUDITS) return bad(`all ${FOUNDING_FREE_AUDITS} founding free audits are used; send the /buy/audit link instead`, 403);
+        if (used >= FOUNDING_FREE_AUDITS) return bad(`all ${FOUNDING_FREE_AUDITS} founding free audits are used; ${paidAuditEnabled() ? "send the /buy/audit link instead" : "the paid audit is not on sale, so offer the free check instead"}`, 403);
         await setSetting("founding_free_audits_used", String(used + 1));
         await updateClient(c.id, { Status: "audit_paid", AuditPaid: 0, AuditPaymentIntent: `founding-free-${used + 1}` });
       }
@@ -250,34 +251,11 @@ export const TOOLS: Record<string, Tool> = {
     async run(args, role) {
       const c = await getClient(str(args.leadId, 100));
       if (!c) return bad("lead not found", 404);
-      const offer = args.offer === "sprint" ? "sprint" : "audit";
       const reason = str(args.reason, 500);
       if (!reason) return bad("reason required");
-      const r = await refundOffer(c, offer, `${role}: ${reason}`);
-      if (r.ok) await notifyFounder(`[GrowVera] Refund issued: ${c.fields.Business}`, `${offer} A$${r.amount} by ${role}: ${reason}`);
+      const r = await refundAudit(c, `${role}: ${reason}`);
+      if (r.ok) await notifyFounder(`[GrowVera] Refund issued: ${c.fields.Business}`, `audit A$${r.amount} by ${role}: ${reason}`);
       return r.ok ? ok(r) : bad(r.reason ?? "refund failed", 409);
-    },
-  },
-  "tasks.list": {
-    roles: "all",
-    readOnly: true,
-    async run(args) {
-      const parts: string[] = [];
-      if (args.leadId) parts.push(`{LeadId} = '${escapeFormulaValue(str(args.leadId, 100))}'`);
-      if (args.status) parts.push(`{Status} = '${escapeFormulaValue(str(args.status, 40))}'`);
-      const recs = await listRecords(AIRTABLE.tables.tasks(), parts.length ? { filterByFormula: parts.length > 1 ? `AND(${parts.join(",")})` : parts[0] } : {});
-      return ok({ tasks: recs.map((r) => ({ id: r.id, ...r.fields })) });
-    },
-  },
-  "tasks.update": {
-    roles: ["delivery", "ceo", "aeo_expert"],
-    dailyCap: 300,
-    async run(args, role) {
-      const id = str(args.taskId, 40);
-      const status = str(args.status, 20);
-      if (!id || !["todo", "doing", "done", "blocked"].includes(status)) return bad("taskId and status (todo|doing|done|blocked) required");
-      await updateRecords(AIRTABLE.tables.tasks(), [{ id, fields: { Status: status, ...(args.note ? { Log: `[${role}] ${str(args.note, 2000)}` } : {}) } }]);
-      return ok({ updated: id });
     },
   },
   "leadengine.run": {

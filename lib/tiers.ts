@@ -1,23 +1,26 @@
 /**
  * GrowVera offers: AI search visibility (AEO) for Australian local businesses.
  *
- * Single source of truth for pricing, Stripe wiring, guarantee terms and the
- * copy rendered on the homepage, /audit, /terms and in reports/emails. The
- * agents (see ops/) read prices from here too, so a price change is one edit.
+ * Single source of truth for pricing, Stripe wiring and the copy rendered on
+ * the homepage, /audit, /terms and in reports/emails. The agents (see ops/)
+ * read prices from here too, so a price change is one edit.
  *
- * Ladder: free AI Visibility Check → paid full audit → Fix Sprint.
- * The public site leads with the free audit (email and website) and the paid
- * full audit. Prices are AUD, GST-free (GrowVera is not GST-registered). They are starting
- * hypotheses; the CEO agent proposes changes via PR, CI gates them.
+ * Ladder: free AI Visibility Check → paid full audit. Any other paid work is by
+ * written proposal only and is never sold through checkout. Prices are AUD,
+ * GST-free (GrowVera is not GST-registered). They are starting hypotheses; the
+ * CEO agent proposes changes via PR, CI gates them.
  *
  * Stripe: /api/checkout builds the line item inline (price_data) from these
  * numbers, so no Stripe dashboard setup is needed to sell. Set
  * STRIPE_PRICE_ID_<OFFER> to use a dashboard Price instead.
+ *
+ * The full audit is NOT on sale unless PAID_AUDIT_ENABLED is on (see
+ * paidAuditEnabled below). Off is the default.
  */
 
 import { formatEngineList } from "./answerEngines";
 
-export type OfferId = "mini" | "audit" | "sprint";
+export type OfferId = "mini" | "audit";
 export type Billing = "free" | "one_off";
 
 export interface Source {
@@ -53,21 +56,6 @@ export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 
 /** Founding offer: first N full audits free via a 100% Stripe promo code. */
 export const FOUNDING_FREE_AUDITS = 10;
-
-/**
- * Fix Sprint terms. The numbers below are still what the remeasure job reads.
- * The public sentence does not promise a refund or a measured result.
- */
-export const SPRINT_GUARANTEE = {
-  days: 60,
-  /** Success = share-of-answer at least this multiple of baseline. */
-  multiplier: 2,
-  /** When the baseline is 0%, success = at least this share (0–1). */
-  zeroBaselineFloor: 0.2,
-  // TO CONFIRM by owner and lawyer
-  text:
-    "The Fix Sprint is implementation work based on the audit. What is included, and when it is done, is agreed before work starts.",
-} as const;
 
 export const OFFERS: Offer[] = [
   {
@@ -111,31 +99,6 @@ export const OFFERS: Offer[] = [
     priceNote: "One-off",
     stripePriceIdEnv: "STRIPE_PRICE_ID_AUDIT",
   },
-  {
-    id: "sprint",
-    name: "AEO Fix Sprint",
-    price: 2990,
-    billing: "one_off",
-    // TO CONFIRM by owner and lawyer
-    outcome: "Implementation work based on your audit.",
-    // TO CONFIRM by owner and lawyer
-    desc: "Website content, schema, FAQ answers, directory and citation listings, review generation and Google Business Profile guidance.",
-    includes: [
-      "Every 30/60/90-day fix from your audit, done for you",
-      "Answer-ready pages and FAQs for the questions customers ask AI",
-      "Structured data (schema) and AI-crawler access fixed",
-      "Listings on the directories AI cites in your area",
-      "Review-generation campaign for your happy customers",
-      "Weekly progress note",
-    ],
-    // TO CONFIRM by owner and lawyer
-    turnaround: "Timing is agreed before work starts.",
-    // TO CONFIRM by owner and lawyer
-    guarantee: SPRINT_GUARANTEE.text,
-    // TO CONFIRM by owner and lawyer
-    priceNote: "One-off",
-    stripePriceIdEnv: "STRIPE_PRICE_ID_SPRINT",
-  },
 ];
 
 /** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD. */
@@ -145,6 +108,17 @@ export const FAQS: Faq[] = [
   { q: "Do I need to give you any logins?", a: "No. The form asks for your trade, suburb, website and email, and your business name if you like. Everything we check is public." },
   { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. If a check is later completed and shows gaps, paid work on public information can be discussed separately. We do not promise that an assistant will name your business." },
 ];
+
+/**
+ * Whether the A$149 Full Audit is on sale. Only the exact strings "1" or
+ * "true" turn it on; anything else, including unset, is off. Off means: no
+ * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
+ * emails or outreach, /buy/audit redirects to /audit and /api/checkout
+ * returns 503. Server-only: client components receive it as a prop.
+ */
+export function paidAuditEnabled(raw: string | undefined = process.env.PAID_AUDIT_ENABLED): boolean {
+  return raw === "1" || raw === "true";
+}
 
 export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);

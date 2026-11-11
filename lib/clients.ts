@@ -4,8 +4,11 @@
  * AEO delivery runner, so every path reads and writes the same fields.
  *
  * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
- * audit_delivered → sprint_proposed → sprint_active → sprint_complete, or
- * refunded at any paid stage. ("retainer"/"churned" are legacy values only.)
+ * audit_delivered, or refunded at any paid stage. ("retainer"/"churned" are
+ * legacy values only.) paid_unmatched: the Stripe webhook took money that no
+ * offer claims; the founder resolves it by hand. mini_unsent / audit_unsent:
+ * the report is stored but its email did not go out; the delivery runner
+ * resends it without running the audit again.
  * Outbound prospects keep the pipeline stages (found … ready → pitched).
  */
 import { randomBytes } from "node:crypto";
@@ -15,11 +18,11 @@ export type ClientStatus =
   | "New"
   | "mini_requested"
   | "mini_sent"
+  | "mini_unsent"
   | "audit_paid"
+  | "audit_unsent"
   | "audit_delivered"
-  | "sprint_proposed"
-  | "sprint_active"
-  | "sprint_complete"
+  | "paid_unmatched"
   | "retainer"
   | "refunded"
   | "churned"
@@ -28,8 +31,13 @@ export type ClientStatus =
 /** Statuses the delivery runner picks up, mapped to the audit tier it runs. */
 export const QUEUE_STATUSES: Record<string, "mini" | "full"> = {
   mini_requested: "mini",
+  mini_unsent: "mini",
   audit_paid: "full",
+  audit_unsent: "full",
 };
+
+/** Report stored, email not sent yet: the runner resends instead of re-running. */
+export const UNSENT_STATUS: Record<"mini" | "full", ClientStatus> = { mini: "mini_unsent", full: "audit_unsent" };
 
 export interface ClientFields {
   LeadId?: string;
@@ -57,12 +65,7 @@ export interface ClientFields {
   PromptSet?: string;
   AuditPaymentIntent?: string;
   AuditPaid?: number;
-  SprintPaymentIntent?: string;
-  SprintPaid?: number;
   StripeCustomer?: string;
-  SprintStartedAt?: string;
-  GuaranteeDueAt?: string;
-  GuaranteeOutcome?: string;
   LastMeasuredAt?: string;
   LastEmailAt?: string;
   UpdatedAt?: string;

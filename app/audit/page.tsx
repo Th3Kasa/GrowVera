@@ -3,15 +3,17 @@ import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
 import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
-import { formatAud, getOffer } from "@/lib/tiers";
+import { formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
 
 const paid = getOffer("audit")!;
+const paidAudit = paidAuditEnabled();
 const engines = formatEngineList();
+const paidLine = paidAudit ? ` The ${paid.name} is ${formatAud(paid.price)}.` : "";
 
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free AI Visibility Check",
-  description: `Request a free check of how ${engines} answer customer questions about your trade and suburb. The ${paid.name} is ${formatAud(paid.price)}.`,
+  description: `Request a free check of how ${engines} answer customer questions about your trade and suburb.${paidLine}`,
 });
 
 /** Intended contents of a finished check. Not a count or a promise that this form runs one. */
@@ -36,7 +38,7 @@ export default function AuditPage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "30rem", marginBottom: "1.4rem" }}>
-              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your trade, suburb, website and email. Sending the form records a request. It is not a finished report, and there is no promised turnaround. The {paid.name} is {formatAud(paid.price)}.
+              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your trade, suburb, website and email. Sending the form records a request. It is not a finished report, and there is no promised turnaround.{paidLine}
             </p>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {intended.map((x) => (
@@ -48,7 +50,7 @@ export default function AuditPage() {
             </ul>
           </ScrollReveal>
           <ScrollReveal delay={0.08}>
-            <LeadForm id="check" />
+            <LeadForm id="check" paidAudit={paidAudit} />
           </ScrollReveal>
         </div>
       </section>

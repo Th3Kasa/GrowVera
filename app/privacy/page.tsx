@@ -39,17 +39,17 @@ export default function PrivacyPage() {
           Where the Privacy Act 1988 (Cth) applies to GrowVera, the Australian Privacy Principles apply. We handle personal information in the way this policy describes.
         </P>
         <P>
-          The policy covers personal information collected through growvera.com.au and www.growvera.com.au, the free AI Visibility Check, paid audits and Fix Sprints, related emails, and the records those services create.
+          The policy covers personal information collected through growvera.com.au and www.growvera.com.au, the free AI Visibility Check, paid audits, related emails, and the records those services create.
         </P>
       </LegalSection>
 
       <LegalSection title="3. What we collect">
         <P>We collect personal information only where we need it for the purposes below.</P>
         <P>(a) Free AI Visibility Check. The public form asks for your email and website. It does not ask for your personal name or phone. The intake can still store a name, phone, business name, trade or suburb if another client sends them.</P>
-        <P>(b) Paid audit or Fix Sprint. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
+        <P>(b) Paid audit. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
         <P>(c) Business details used to run a check. Trade, suburb, business name, website and, if we have it, a public phone number. We use these to build customer-style questions, read the public website, and look up a public Google Business Profile.</P>
         <P>(d) Prospects. We may collect publicly available business details (business name, address, phone, website and a published email) from Google Places listings, business websites and similar public sources, to contact a business about its AI visibility.</P>
-        <P>(e) Records we create. AI answers about the trade and suburb, whether the business was named, scores, a report, email subject and body, and notes on the lead. A Fix Sprint also stores task titles drawn from the audit.</P>
+        <P>(e) Records we create. AI answers about the trade and suburb, whether the business was named, scores, a report, email subject and body, and notes on the lead.</P>
         <P>(f) A call booking, if one is made through Cal.com. The webhook can receive the attendee&apos;s name, email and booking time. The current public pages do not show a booking form.</P>
         <P>(g) Technical data. The site code does not run a web analytics product. The host (Vercel) can still log a request, which may include IP address, user agent, the page URL and a limited referrer. See clause 10.</P>
         <P>We do not ask for sensitive information as defined in the Privacy Act (such as health, racial or ethnic origin, or political opinion). Please do not send it. If you do, contact us and we will delete it unless the law requires us to keep it.</P>
@@ -75,7 +75,6 @@ export default function PrivacyPage() {
         <Ul>
           <li>run the free check or the paid audit and email you the report;</li>
           <li>take payment, keep a tax record, and refund you through Stripe when a refund is due;</li>
-          <li>deliver a Fix Sprint you have paid for, on the scope in the <Link href="/terms">Terms of Service</Link>;</li>
           <li>reply to you, and send service messages about a check or engagement you asked for;</li>
           <li>contact a business at a published business email about its AI visibility, as in clause 9;</li>
           <li>keep a suppression list so we stop emailing an address that has opted out;</li>
@@ -119,7 +118,7 @@ export default function PrivacyPage() {
       <LegalSection title="7. Other recipients">
         <P>We disclose personal information to service providers who process it for us:</P>
         <Ul>
-          <li>Airtable (api.airtable.com), which holds the lead and client record, the suppression list, the email log, the agent log and Fix Sprint tasks. The lead record can include name, email, phone, business, suburb, website, payment ids and the audit.</li>
+          <li>Airtable (api.airtable.com), which holds the lead and client record, the suppression list, the email log and the agent log. The lead record can include name, email, phone, business, suburb, website, payment ids and the audit.</li>
           <li>Zoho, via SMTP. The default host in code is smtp.zoho.com.au. The default From address is admin@growvera.com.au. Client and founder emails, including report emails, go through this path.</li>
           <li>Stripe, for checkout, refunds and, if a subscription event arrives, subscription status. See clause 11.</li>
           <li>Vercel, which hosts the website.</li>
@@ -183,7 +182,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="11. Payments">
         <P>
-          Audits and Fix Sprints are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
+          Paid audits are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
         <P>Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
         <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service.</P>
@@ -242,7 +241,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="17. Changes">
         <P>
-          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 9 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
+          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 11 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
         </P>
       </LegalSection>
 

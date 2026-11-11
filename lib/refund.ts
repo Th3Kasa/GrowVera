@@ -1,19 +1,17 @@
 /**
  * Refunds, with the ceiling enforced in code: a refund can only ever return
- * what was actually paid for that offer, and only once. Used by the agent API
- * (refund.issue: Client Relations, CEO) and the guarantee re-measure job.
+ * what was actually paid for the audit, and only once. Used by the agent API
+ * (refund.issue: Client Relations, CEO).
  */
 import { getStripe } from "./stripe";
 import { updateClient, type ClientRecord } from "./clients";
 
-export type RefundableOffer = "audit" | "sprint";
-
-export async function refundOffer(client: ClientRecord, offer: RefundableOffer, reason: string): Promise<{ ok: boolean; reason?: string; amount?: number }> {
+export async function refundAudit(client: ClientRecord, reason: string): Promise<{ ok: boolean; reason?: string; amount?: number }> {
   const f = client.fields;
-  const pi = offer === "audit" ? f.AuditPaymentIntent : f.SprintPaymentIntent;
-  const paid = offer === "audit" ? f.AuditPaid : f.SprintPaid;
-  if (!pi) return { ok: false, reason: `no ${offer} payment on record` };
-  if (!paid || paid <= 0) return { ok: false, reason: `${offer} was free (promo code), nothing to refund` };
+  const pi = f.AuditPaymentIntent;
+  const paid = f.AuditPaid;
+  if (!pi) return { ok: false, reason: "no audit payment on record" };
+  if (!paid || paid <= 0) return { ok: false, reason: "audit was free (promo code), nothing to refund" };
 
   const stripe = getStripe();
   if (!stripe) return { ok: false, reason: "Stripe not configured" };
@@ -26,12 +24,12 @@ export async function refundOffer(client: ClientRecord, offer: RefundableOffer, 
     if (remaining <= 0) return { ok: false, reason: "already refunded" };
 
     await stripe.refunds.create(
-      { payment_intent: pi, amount: remaining, reason: "requested_by_customer", metadata: { offer, note: reason.slice(0, 450) } },
+      { payment_intent: pi, amount: remaining, reason: "requested_by_customer", metadata: { offer: "audit", note: reason.slice(0, 450) } },
       { idempotencyKey: `refund-${pi}` },
     );
     await updateClient(client.id, {
       Status: "refunded",
-      Notes: `${f.Notes ? `${f.Notes}\n` : ""}[${new Date().toISOString().slice(0, 16)}] Refunded ${offer} A$${(remaining / 100).toFixed(2)}: ${reason}`.slice(-5000),
+      Notes: `${f.Notes ? `${f.Notes}\n` : ""}[${new Date().toISOString().slice(0, 16)}] Refunded audit A$${(remaining / 100).toFixed(2)}: ${reason}`.slice(-5000),
     });
     return { ok: true, amount: remaining / 100 };
   } catch (err) {

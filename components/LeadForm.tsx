@@ -10,10 +10,11 @@ type Status = "idle" | "submitting" | "buying" | "done" | "error";
  * Public audit entry: a free request or the paid full audit. Both need trade,
  * suburb, email and website (business name optional); the API rejects a blank
  * trade or suburb, and delivery refuses to run without them.
- * Free posts to /api/lead. Paid posts to /api/checkout for the A$149 audit offer.
- * Paid offers other than that audit stay inside the private report.
+ * Free posts to /api/lead. Paid posts to /api/checkout for the full audit,
+ * and that button exists only when the server passes paidAudit
+ * (PAID_AUDIT_ENABLED). No other paid offer is sold here.
  */
-export default function LeadForm({ id = "check" }: { id?: string }) {
+export default function LeadForm({ id = "check", paidAudit = false }: { id?: string; paidAudit?: boolean }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const fullAudit = getOffer("audit")!;
@@ -127,18 +128,20 @@ export default function LeadForm({ id = "check" }: { id?: string }) {
       >
         {status === "submitting" ? "Sending…" : <>Get my free audit <ArrowRight size={15} weight="bold" /></>}
       </button>
-      <button
-        id="full-audit"
-        type="button"
-        onClick={onBuy}
-        disabled={busy}
-        className="inline-flex items-center justify-center gap-2"
-        style={{ width: "100%", marginTop: "0.65rem", padding: "0.9rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", cursor: busy ? "wait" : "pointer", scrollMarginTop: "6rem" }}
-      >
-        {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
-      </button>
+      {paidAudit && (
+        <button
+          id="full-audit"
+          type="button"
+          onClick={onBuy}
+          disabled={busy}
+          className="inline-flex items-center justify-center gap-2"
+          style={{ width: "100%", marginTop: "0.65rem", padding: "0.9rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", cursor: busy ? "wait" : "pointer", scrollMarginTop: "6rem" }}
+        >
+          {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
+        </button>
+      )}
       <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.75rem" }}>
-        Free check · No call · No logins · Request only. The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.
+        Free check · No call · No logins · Request only.{paidAudit ? <> The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
       </p>
       <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.85rem" }}>
         <a href="https://cal.com/growvera/book-audit" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a review</a>

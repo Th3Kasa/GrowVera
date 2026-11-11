@@ -8,7 +8,8 @@ import type { AuditResult } from "./types";
 /**
  * Persist an audit on the lead record and write the untrimmed JSON to
  * pipeline/output/audits/ (uploaded as a workflow artifact). The first full
- * audit freezes the prompt set and the baseline share for the guarantee.
+ * audit freezes the prompt set and the baseline share, so later measurements
+ * are comparable.
  */
 export async function saveAudit(client: ClientRecord, result: AuditResult): Promise<{ key: string; url: string }> {
   const leadId = client.fields.LeadId as string;

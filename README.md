@@ -7,7 +7,7 @@ supervised by its founder.
 
 | Where | What |
 |---|---|
-| `lib/tiers.ts` | Offers, prices, guarantee (single source of truth) |
+| `lib/tiers.ts` | Offers, prices, the paid-audit switch (single source of truth) |
 | `pipeline/aeo/` | The audit engine: prompts → engines → analysis → score → fixes → report |
 | `pipeline/run.ts` | Acquisition loop: prospect → mini-audit → pitch → guarded outreach |
 | `app/api/stripe-webhook` | Payment → CRM stage → welcome email → delivery |
@@ -20,6 +20,5 @@ supervised by its founder.
 npm run aeo:smoke                       # offline engine test (CI runs this)
 npm run aeo -- --name "Biz" --suburb "Cronulla NSW" --trade Plumber --simulate
 npm run aeo:deliver                     # deliver queued audits (deliver.yml)
-npm run aeo:remeasure                   # re-measure + settle guarantees (remeasure.yml)
 npm run pipeline -- --region "Penrith NSW" --category Plumber --limit 3
 ```

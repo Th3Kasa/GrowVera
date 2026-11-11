@@ -6,15 +6,13 @@ import Logo from "./Logo";
 import { SITE } from "@/lib/site";
 import { formatAud, getOffer } from "@/lib/tiers";
 
-const fullAuditLabel = `Full Audit · ${formatAud(getOffer("audit")!.price)}`;
-
-const navLinks = [
-  { label: "How it works", href: "/#how-it-works" },
-  { label: "FAQ", href: "/#faq" },
-  { label: fullAuditLabel, href: "/#full-audit" },
-];
-
-export default function Navbar() {
+/** `paidAudit` comes from the server (PAID_AUDIT_ENABLED); the link and price show only while the audit is on sale. */
+export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
+  const navLinks = [
+    { label: "How it works", href: "/#how-it-works" },
+    { label: "FAQ", href: "/#faq" },
+    ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
+  ];
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 

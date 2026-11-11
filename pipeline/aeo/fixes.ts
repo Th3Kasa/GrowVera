@@ -5,7 +5,7 @@ import { domainOf } from "./analyze";
 /**
  * Deterministic fix plan: every recommendation is traceable to a measured gap,
  * so the report never contains generic filler. Ordered by priority, then
- * horizon. The Fix Sprint SOP (ops/sops/fix-sprint.md) executes this list.
+ * horizon.
  */
 export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
   const fixes: Fix[] = [];

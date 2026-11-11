@@ -10,11 +10,15 @@
  *
  * Guardrails: daily spend cap (AEO_DAILY_BUDGET_USD, default 50), never emails
  * a simulated audit (no live engines configured), and every send goes through
- * lib/clientMail (throttle, suppression, Messages log).
+ * lib/clientMail (suppression, daily ceiling, Messages log). A lead is marked
+ * delivered only once its report email has actually been sent; until then it
+ * sits at mini_unsent / audit_unsent and the next sweep resends the stored
+ * report without paying for the audit again.
  */
 import "../env";
 import { listRecords, isConfigured, AIRTABLE } from "../../lib/airtable";
-import { listByStatus, getClient, updateClient, QUEUE_STATUSES, type ClientFields, type ClientRecord } from "../../lib/clients";
+import { listByStatus, getClient, updateClient, QUEUE_STATUSES, UNSENT_STATUS, type ClientFields, type ClientRecord } from "../../lib/clients";
+import { decodeAudit } from "../../lib/auditStore";
 import { sendClientEmail } from "../../lib/clientMail";
 import { notifyFounder } from "../../lib/notify";
 import { alertDue } from "../../lib/settings";
@@ -23,7 +27,7 @@ import { runAudit } from "./audit";
 import { saveAudit } from "./store";
 import { miniDelivered, fullDelivered } from "./emails";
 import { missingTradeSuburb } from "../../lib/intake";
-import type { AuditSubject } from "./types";
+import type { AuditResult, AuditSubject } from "./types";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -60,7 +64,7 @@ export function subjectOf(c: ClientRecord): AuditSubject | null {
 }
 
 /** Log, note once on the CRM record, and skip. Never defaults the missing fields. */
-export async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolean> {
+async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolean> {
   const missing = missingTradeSuburb(c.fields.Category, c.fields.Region);
   if (!missing.length) return false;
   const note = `${job} not run: ${missing.join(" and ")} missing. Ask the client for them; nothing was defaulted.`;
@@ -78,39 +82,61 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "f
     return "skipped";
   }
 
-  const subject = subjectOf(c);
-  if (!subject) {
-    await refuseMissingIntake(c, "Audit");
-    return "skipped";
-  }
-  const result = await runAudit(subject, tier, { log: (m) => console.log(`   ${m}`) });
-  if (result.simulated && process.env.AEO_ALLOW_SIMULATED !== "1") {
-    console.log("   ✗ no live AI engines configured; refusing to deliver a simulated audit");
-    return "failed";
-  }
-  const okAnswers = result.answers.filter((a) => !a.error).length;
-  if (okAnswers < Math.ceil(result.answers.length * 0.5)) {
-    console.log(`   ✗ only ${okAnswers}/${result.answers.length} answers succeeded; holding for retry`);
-    await updateClient(c.id, { Notes: appendNote(f.Notes, `Audit attempt failed (${okAnswers}/${result.answers.length} answers). Will retry.`) });
-    return "failed";
+  const stored = storedUnsentReport(c, tier);
+  let result: AuditResult;
+  let url: string;
+  if (stored) {
+    ({ result, url } = stored);
+    console.log("   resending the stored report (email did not go out last time)");
+  } else {
+    const subject = subjectOf(c);
+    if (!subject) {
+      await refuseMissingIntake(c, "Audit");
+      return "skipped";
+    }
+    result = await runAudit(subject, tier, { log: (m) => console.log(`   ${m}`) });
+    if (result.simulated && process.env.AEO_ALLOW_SIMULATED !== "1") {
+      console.log("   ✗ no live AI engines configured; refusing to deliver a simulated audit");
+      return "failed";
+    }
+    const okAnswers = result.answers.filter((a) => !a.error).length;
+    if (okAnswers < Math.ceil(result.answers.length * 0.5)) {
+      console.log(`   ✗ only ${okAnswers}/${result.answers.length} answers succeeded; holding for retry`);
+      await updateClient(c.id, { Notes: appendNote(f.Notes, `Audit attempt failed (${okAnswers}/${result.answers.length} answers). Will retry.`) });
+      return "failed";
+    }
+    ({ url } = await saveAudit(c, result));
   }
 
-  const { url } = await saveAudit(c, result);
-  const mail = tier === "mini" ? miniDelivered(result, url, f.LeadId) : fullDelivered(result, url, f.LeadId);
-  const sent = await sendClientEmail({ to: f.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId: f.LeadId, sender: "delivery" });
-  await updateClient(c.id, {
-    Status: tier === "mini" ? "mini_sent" : "audit_delivered",
-    LastEmailAt: sent.ok ? new Date().toISOString() : f.LastEmailAt,
-    Notes: sent.ok ? f.Notes : appendNote(f.Notes, `Report ready but email not sent: ${sent.reason}`),
-  });
+  const mail = tier === "mini" ? miniDelivered(result, url, f.LeadId) : fullDelivered(result, url);
+  const sent = await sendClientEmail({ to: f.Email, subject: mail.subject, text: mail.text, kind: "transactional", automated: true, leadId: f.LeadId, sender: "delivery" });
+  if (!sent.ok) {
+    // Never mark delivered on an unsent email: hold the stored report for the next sweep.
+    const unsentNote = `Report ready but email not sent: ${sent.reason}. Will resend.`;
+    await updateClient(c.id, { Status: UNSENT_STATUS[tier], ...(f.Notes?.includes(unsentNote) ? {} : { Notes: appendNote(f.Notes, unsentNote) }) });
+    console.log(`   ✗ ${tier} report stored at ${url} but email not sent: ${sent.reason}`);
+    if (tier === "full" && f.Status !== UNSENT_STATUS.full) {
+      await notifyFounder(`[GrowVera] Audit report NOT emailed: ${f.Business}`, `${url}\nReason: ${sent.reason}\nThe runner will retry on each sweep.`);
+    }
+    return "failed";
+  }
+  await updateClient(c.id, { Status: tier === "mini" ? "mini_sent" : "audit_delivered", LastEmailAt: new Date().toISOString() });
   if (tier === "full") {
     await notifyFounder(
       `[GrowVera] Audit delivered: ${f.Business}`,
-      `${result.summary}\n\nShare ${Math.round(result.score.shareOfAnswer * 100)}% · score ${result.score.overall} · cost ~US$${result.costUsd}\n${url}\nEmail: ${sent.ok ? "sent" : `NOT sent (${sent.reason})`}`,
+      `${result.summary}\n\nShare ${Math.round(result.score.shareOfAnswer * 100)}% · score ${result.score.overall} · cost ~US$${result.costUsd}\n${url}\nEmail: sent`,
     );
   }
-  console.log(`   ✓ ${tier} delivered → ${url} (email ${sent.ok ? "sent" : `not sent: ${sent.reason}`})`);
+  console.log(`   ✓ ${tier} delivered → ${url} (email sent)`);
   return "delivered";
+}
+
+/** The stored report for a lead whose email did not go out, if it matches the tier. */
+export function storedUnsentReport(c: ClientRecord, tier: "mini" | "full"): { result: AuditResult; url: string } | null {
+  const f = c.fields;
+  if (f.Status !== UNSENT_STATUS[tier] || !f.AuditData || !f.ReportUrl) return null;
+  const result = decodeAudit(f.AuditData);
+  return result && result.tier === tier ? { result, url: f.ReportUrl } : null;
 }
 
 function appendNote(existing: string | undefined, note: string): string {
@@ -125,7 +151,8 @@ async function main() {
   const one = arg("lead");
   const queue = one ? [await getClient(one)].filter((x): x is ClientRecord => !!x) : await listByStatus(Object.keys(QUEUE_STATUSES));
   // Paid work first, then free checks; oldest first within each.
-  queue.sort((a, b) => (a.fields.Status === "audit_paid" ? -1 : 0) - (b.fields.Status === "audit_paid" ? -1 : 0) || (a.createdTime ?? "").localeCompare(b.createdTime ?? ""));
+  const paidFirst = (c: ClientRecord) => (QUEUE_STATUSES[c.fields.Status ?? ""] === "full" ? -1 : 0);
+  queue.sort((a, b) => paidFirst(a) - paidFirst(b) || (a.createdTime ?? "").localeCompare(b.createdTime ?? ""));
   console.log(`\n📦 Delivery runner: ${queue.length} in queue`);
   if (queue.length && enginesFor("full").length === 0 && process.env.AEO_ALLOW_SIMULATED !== "1") {
     console.log("   no live AI engines configured (see .env.example: OPENAI_/XAI_/PERPLEXITY_/GEMINI_ keys + models)");
