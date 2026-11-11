@@ -26,6 +26,8 @@ jobs:
         run: npm run aeo:smoke
       - name: Payments regression (offline, signed local Stripe fixtures)
         run: npm run payments:test
+      - name: Lead capture regression (offline, fake Airtable and SMTP)
+        run: npm run lead:test
       - name: SEO metadata regression
         run: npm run seo:check
       - name: Build
