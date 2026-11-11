@@ -34,6 +34,7 @@ type Row = { id: string; createdTime: string; fields: Record<string, unknown> };
 const tables = new Map<string, Row[]>();
 const rows = (t: string) => tables.get(t) ?? tables.set(t, []).get(t)!;
 let failing = false;
+let failPatch = false;
 let dispatches = 0;
 let nextId = 1;
 
@@ -65,6 +66,7 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     return Response.json({ records: created });
   }
   if (method === "PATCH") {
+    if (failPatch) return new Response(JSON.stringify({ error: { type: "UNKNOWN_FIELD_NAME" } }), { status: 422 });
     for (const u of body.records) Object.assign(rows(table).find((r) => r.id === u.id)?.fields ?? {}, u.fields);
     return Response.json({ records: body.records });
   }
@@ -273,6 +275,19 @@ async function main() {
     console.log("✓ first touch kept 90 days; code added later; expires; blocked storage is safe");
   }
 
+  // ===== 9b. an existing lead whose update Airtable rejects is not reported as stored
+  {
+    reset();
+    leads().push({ id: "recOld", createdTime: "", fields: { LeadId: "web-old", Email: "old@example.test", Status: "mini_sent", UpdatedAt: "2026-01-01T00:00:00.000Z", AuditAt: "2026-01-01T00:00:00.000Z" } });
+    failPatch = true;
+    const r = await post(POST, base("old@example.test"));
+    failPatch = false;
+    assert.deepEqual([r.status, r.json.queued], [502, false], "rejected update → 502, not queued");
+    assert.equal(dispatches, 0, "no delivery dispatched");
+    assert.ok(founderMails().some((m) => m.subject.startsWith("Lead NOT stored")), "founder told it was not stored");
+    console.log("✓ rejected update on an existing lead: 502 and a not-stored alert");
+  }
+
   // ===== 10. marketing mail only to leads who opted in
   {
     reset();
@@ -285,9 +300,10 @@ async function main() {
     assert.deepEqual([out.ok, out.reason], [false, "no marketing consent from this person"]);
     assert.equal(mails.length, 0);
     assert.ok((await send("optin@example.test")).ok, "opted-in lead can receive marketing");
-    assert.ok((await send("prospect@example.test")).ok, "a public-listing prospect (no form consent record) is unaffected");
+    assert.deepEqual([(await send("prospect@example.test")).ok, mails.length], [false, 1], "a public-listing prospect without recorded consent is blocked (no cold email)");
+    assert.equal((await send("stranger@example.test")).ok, false, "an address with no Leads row is blocked");
     assert.ok((await sendClientEmail({ to: "optout@example.test", subject: "Report", text: "x", kind: "transactional", automated: true, sender: "delivery" })).ok, "the requested result still sends");
-    console.log("✓ marketing send: blocked without ConsentMarketing, allowed with it; result email unaffected");
+    console.log("✓ marketing send: default deny; allowed only with ConsentMarketing; result email unaffected");
   }
 
   console.log("Lead test passed.");

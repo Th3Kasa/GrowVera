@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
       const recent = !Number.isNaN(last) && Date.now() - last < 7 * 86_400_000;
       const busy = ["mini_requested", "mini_unsent", "audit_paid", "audit_unsent", "paid_unmatched"].includes(existing.fields.Status ?? "");
       if (recent || busy) return NextResponse.json({ queued: false, reason: "recent_request" });
-      await updateClient(existing.id, fields);
+      if (!(await updateClient(existing.id, fields))) return failed("Airtable rejected the update to the existing lead");
       leadId = existing.fields.LeadId;
     } else {
       const rec = await createClient({ ...fields, LeadId: newLeadId() });

@@ -129,8 +129,9 @@ export async function createClient(fields: ClientFields): Promise<ClientRecord |
   return rec ?? null;
 }
 
-export async function updateClient(recordId: string, fields: ClientFields): Promise<void> {
-  await updateRecords<ClientFields>(table(), [{ id: recordId, fields: { ...fields, UpdatedAt: new Date().toISOString() } }]);
+/** Returns false if Airtable rejected the update (the error is logged by lib/airtable). */
+export async function updateClient(recordId: string, fields: ClientFields): Promise<boolean> {
+  return updateRecords<ClientFields>(table(), [{ id: recordId, fields: { ...fields, UpdatedAt: new Date().toISOString() } }]);
 }
 
 /** Find by LeadId, then email; update if found, else create. Returns the record. */
