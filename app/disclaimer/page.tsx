@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { publicEngines } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
 import { LegalDocument, LegalSection, P } from "@/components/LegalDocument";
 
@@ -9,6 +10,8 @@ export const metadata = pageMetadata({
 });
 
 export default function DisclaimerPage() {
+  const named = publicEngines();
+  const assistants = named.length ? `${named.join(", ")}, Google, or any other assistant` : "Google or any AI assistant";
   return (
     <LegalDocument
       title="Disclaimer"
@@ -28,7 +31,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="3. No guaranteed AI-answer placement">
         <P>
-          There is no guarantee that ChatGPT, Grok, Perplexity, Gemini, Google, or any other assistant will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise, double, or reach any percentage.
+          There is no guarantee that {assistants} will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise, double, or reach any percentage.
         </P>
         <P>
           Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.

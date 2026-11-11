@@ -1,5 +1,6 @@
 import type { AuditResult } from "./types";
 import { OFFERS, SPRINT_GUARANTEE, formatAud } from "../../lib/tiers";
+import { describeEnginesUsed } from "../../lib/answerEngines";
 
 /**
  * The client-facing deliverable: one self-contained HTML page (served from
@@ -171,6 +172,6 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 <section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>
 <div class="next"><h2>${r.tier === "mini" ? "Want the full picture?" : "Want us to do all of this for you?"}</h2>
 <p>${r.tier === "mini" ? `${esc(audit.desc)} ${esc(audit.guarantee)}` : `${esc(sprint.desc)} ${esc(SPRINT_GUARANTEE.text)}`} Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.</p>${cta}</div>
-<p class="foot">Method: answers collected ${esc(date)} with live web search on ${esc(r.engines.join(", "))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
+<p class="foot">Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
 </main></body></html>`;
 }

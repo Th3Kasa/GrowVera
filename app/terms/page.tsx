@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatEngineList, publicEngines } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
 import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
 
@@ -9,6 +10,8 @@ export const metadata = pageMetadata({
 });
 
 export default function TermsPage() {
+  const named = publicEngines();
+  const assistants = named.length ? `${formatEngineList(named)} or any other AI assistant` : "any AI assistant";
   return (
     <LegalDocument
       title="Terms of Service"
@@ -54,7 +57,7 @@ export default function TermsPage() {
 
       <LegalSection title="4. No guaranteed ranking or AI placement">
         <P>
-          GrowVera does not guarantee a Google ranking, a place in Google&apos;s results, a number of enquiries, or revenue. GrowVera does not guarantee that ChatGPT, Grok, Perplexity, Gemini or any other assistant will name, cite or recommend your business. Clause 6 does not add an outcome promise. A refund, if one is later agreed, is not a promise that a measurement will be met.
+          GrowVera does not guarantee a Google ranking, a place in Google&apos;s results, a number of enquiries, or revenue. GrowVera does not guarantee that {assistants} will name, cite or recommend your business. Clause 6 does not add an outcome promise. A refund, if one is later agreed, is not a promise that a measurement will be met.
         </P>
         <P>
           AI answers change between runs and over time. A report is a dated snapshot of answers we recorded. You are responsible for the business decisions you make from it. Read the <Link href="/disclaimer">Disclaimer</Link>.

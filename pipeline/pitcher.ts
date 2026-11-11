@@ -2,8 +2,9 @@ import { MODELS, hasLLM } from "./config";
 import { complete } from "./llm";
 import type { Business } from "./types";
 import type { AuditResult } from "./aeo/types";
+import { describeEnginesUsed } from "../lib/answerEngines";
 
-const PITCH_SYSTEM = `You write short cold outreach for GrowVera, an Australian agency that gets local businesses recommended by AI assistants (ChatGPT, Grok, Perplexity, Gemini). Tone: friendly, direct, Australian, no hype, no emojis, no buzzwords, no fear-mongering.
+const PITCH_SYSTEM = `You write short cold outreach for GrowVera, an Australian business that works on how AI assistants answer questions about local businesses. Never promise that the business will be named or recommended, and never state a delivery time. Tone: friendly, direct, Australian, no hype, no emojis, no buzzwords, no fear-mongering.
 
 The hook is a REAL finding: we already asked AI assistants the questions this business's customers ask, and we include a private link to the free report.
 
@@ -15,7 +16,7 @@ function finding(audit: AuditResult): string {
   const rivals = audit.competitors.slice(0, 3).map((c) => c.name);
   return [
     `Questions asked: ${audit.prompts.map((p) => `"${p.text}"`).join("; ")}`,
-    `Assistants: ${audit.engines.join(", ")}`,
+    `Assistants: ${describeEnginesUsed(audit.engines)} (refer to them exactly this way)`,
     `${audit.subject.business} was named in ${named} of ${ok.length} answers.`,
     rivals.length ? `Businesses AI named instead (most often first): ${rivals.join(", ")}` : "AI named no specific competitors.",
     audit.subject.website ? "" : "The business has no website of its own.",
@@ -52,7 +53,7 @@ export async function pitch(business: Business, reportUrl: string, audit: AuditR
   const sub = business.region.replace(/\s+(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b.*$/i, "");
   const line =
     named === 0
-      ? `We asked ${audit.engines.join(" and ")} who they'd recommend for ${business.category.toLowerCase()} work in ${sub}, ${ok.length} times. ${business.name} didn't come up${rival ? `; ${rival} did` : ""}.`
-      : `We asked ${audit.engines.join(" and ")} who they'd recommend for ${business.category.toLowerCase()} work in ${sub}. ${business.name} came up in ${named} of ${ok.length} answers${rival ? `, behind ${rival}` : ""}.`;
+      ? `We asked ${describeEnginesUsed(audit.engines)} who they'd recommend for ${business.category.toLowerCase()} work in ${sub}, ${ok.length} times. ${business.name} didn't come up${rival ? `; ${rival} did` : ""}.`
+      : `We asked ${describeEnginesUsed(audit.engines)} who they'd recommend for ${business.category.toLowerCase()} work in ${sub}. ${business.name} came up in ${named} of ${ok.length} answers${rival ? `, behind ${rival}` : ""}.`;
   return `Hi ${business.name},\n\nMore customers now ask AI assistants for a tradie instead of searching Google. ${line}\n\nWe put the answers and the fixes in a free private report for you:\n${reportUrl}\n${demoUrl ? `\nYou don't have a website yet, so we also mocked one up: ${demoUrl}\n` : ""}\nIf it's useful, the full audit is available from the report.\n\nVera, GrowVera`;
 }
