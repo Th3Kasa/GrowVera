@@ -51,6 +51,8 @@ export type LeadStatus =
   // AEO client lifecycle (written by the website + delivery runner; see lib/clients.ts)
   | "mini_requested"
   | "mini_sent"
+  | "mini_unsent"
+  | "audit_unsent"
   | "audit_paid"
   | "audit_delivered"
   | "paid_unmatched"

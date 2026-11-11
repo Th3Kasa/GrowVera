@@ -19,7 +19,7 @@ must exist before the first write**, so add them all now.
 - Payments: `AuditPaymentIntent`, `AuditPaid` (number), `StripeCustomer`
 
 **Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
-Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered`, or `refunded`. (`retainer`/`churned`, and the old `sprint_*` values, are legacy.)
+Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered`, or `refunded`. `mini_unsent` / `audit_unsent` mean the report is stored but its email has not gone out; the delivery runner resends it on each sweep and only then sets `mini_sent` / `audit_delivered`. (`retainer`/`churned`, and the old `sprint_*` values, are legacy.)
 `audit_paid` is set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set it.
 `paid_unmatched` is set **only** by the Stripe webhook, for money no offer claims: a payment with no or an unknown `metadata.offer` (for example a payment link), any subscription checkout, or a Full Audit paid while `PAID_AUDIT_ENABLED` is off. The founder gets an email with the session id, amount, currency and customer email, and resolves it by hand (deliver, or refund in Stripe). Bots can't set or clear it.
 
@@ -80,6 +80,6 @@ See `.env.example` for the full list. Where each one goes:
 ## 6. Safety
 
 - Outreach is OFF until `outreach_enabled` is true. It goes only to real business emails, includes a compliance footer and opt-out, skips the `Suppression` list, and stays under the daily cap (Spam Act 2003).
-- One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle, 6 per recipient per day, logged to `Messages`.
+- One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle (marketing and agent-written mail; the automated payment welcome and report email skip it), 6 per recipient per day, logged to `Messages`.
 - Audit spend is capped at `AEO_DAILY_BUDGET_USD` per rolling 24 h.
 - Kill switches: `outreach_enabled` and `agents_enabled` in Settings (dashboard + CEO bot), or the env fallbacks.

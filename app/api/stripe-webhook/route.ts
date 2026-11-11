@@ -168,7 +168,7 @@ async function onAuditPaid(session: Stripe.Checkout.Session) {
   }
   if (fields.Email) {
     const mail = auditPaidWelcome(fields.Business || rec?.fields.Business || "your business");
-    await sendClientEmail({ to: fields.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId, sender: "system" });
+    await sendClientEmail({ to: fields.Email, subject: mail.subject, text: mail.text, kind: "transactional", automated: true, leadId, sender: "system" });
   }
   await dispatchDelivery(leadId);
   await notifyFounder(

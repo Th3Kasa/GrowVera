@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (existing) {
       const last = Date.parse(existing.fields.AuditAt ?? existing.fields.UpdatedAt ?? "");
       const recent = !Number.isNaN(last) && Date.now() - last < 7 * 86_400_000;
-      const busy = ["mini_requested", "audit_paid", "paid_unmatched"].includes(existing.fields.Status ?? "");
+      const busy = ["mini_requested", "mini_unsent", "audit_paid", "audit_unsent", "paid_unmatched"].includes(existing.fields.Status ?? "");
       if (recent || busy) return NextResponse.json({ queued: true, existing: true });
       await updateClient(existing.id, fields);
       await dispatchDelivery(existing.fields.LeadId);
