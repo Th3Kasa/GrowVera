@@ -4,6 +4,7 @@ import { getClient } from "@/lib/clients";
 import { decodeAudit } from "@/lib/auditStore";
 import { siteUrl } from "@/lib/stripe";
 import { renderReport } from "@/pipeline/aeo/report";
+import { paidAuditEnabled } from "@/lib/tiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!result) return new NextResponse("Report unavailable.", { status: 500, headers: HEADERS });
 
   const base = siteUrl(request.nextUrl.origin);
-  const html = renderReport(result, result.tier === "mini" ? { upgradeUrl: `${base}/buy/audit?lead=${encodeURIComponent(id)}` } : {});
+  const upsell = result.tier === "mini" && paidAuditEnabled();
+  const html = renderReport(result, upsell ? { upgradeUrl: `${base}/buy/audit?lead=${encodeURIComponent(id)}` } : {});
 
   return new NextResponse(html, { status: 200, headers: { ...HEADERS, "Content-Type": "text/html; charset=utf-8" } });
 }

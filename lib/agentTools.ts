@@ -22,7 +22,7 @@ import { dispatchDelivery, dispatchLeadEngine } from "./dispatch";
 import { getSetting, setSetting, agentsEnabled } from "./settings";
 import { getSummary } from "./dashboard";
 import { notifyFounder } from "./notify";
-import { FOUNDING_FREE_AUDITS } from "./tiers";
+import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -236,7 +236,7 @@ export const TOOLS: Record<string, Tool> = {
         // Full audits are paid, except the founding free slots (capped in code).
         if (role !== "ceo" && role !== "delivery") return bad("only ceo/delivery may grant a free full audit", 403);
         const used = Number((await getSetting("founding_free_audits_used")) ?? 0);
-        if (used >= FOUNDING_FREE_AUDITS) return bad(`all ${FOUNDING_FREE_AUDITS} founding free audits are used; send the /buy/audit link instead`, 403);
+        if (used >= FOUNDING_FREE_AUDITS) return bad(`all ${FOUNDING_FREE_AUDITS} founding free audits are used; ${paidAuditEnabled() ? "send the /buy/audit link instead" : "the paid audit is not on sale, so offer the free check instead"}`, 403);
         await setSetting("founding_free_audits_used", String(used + 1));
         await updateClient(c.id, { Status: "audit_paid", AuditPaid: 0, AuditPaymentIntent: `founding-free-${used + 1}` });
       }

@@ -13,6 +13,9 @@
  * Stripe: /api/checkout builds the line item inline (price_data) from these
  * numbers, so no Stripe dashboard setup is needed to sell. Set
  * STRIPE_PRICE_ID_<OFFER> to use a dashboard Price instead.
+ *
+ * The full audit is NOT on sale unless PAID_AUDIT_ENABLED is on (see
+ * paidAuditEnabled below). Off is the default.
  */
 
 import { formatEngineList } from "./answerEngines";
@@ -105,6 +108,17 @@ export const FAQS: Faq[] = [
   { q: "Do I need to give you any logins?", a: "No. The form asks for your trade, suburb, website and email, and your business name if you like. Everything we check is public." },
   { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. If a check is later completed and shows gaps, paid work on public information can be discussed separately. We do not promise that an assistant will name your business." },
 ];
+
+/**
+ * Whether the A$149 Full Audit is on sale. Only the exact strings "1" or
+ * "true" turn it on; anything else, including unset, is off. Off means: no
+ * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
+ * emails or outreach, /buy/audit redirects to /audit and /api/checkout
+ * returns 503. Server-only: client components receive it as a prop.
+ */
+export function paidAuditEnabled(raw: string | undefined = process.env.PAID_AUDIT_ENABLED): boolean {
+  return raw === "1" || raw === "true";
+}
 
 export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);

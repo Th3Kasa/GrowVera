@@ -3,11 +3,12 @@ import ScrollReveal from "@/components/ScrollReveal";
 import LeadForm from "@/components/LeadForm";
 import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata, SITE } from "@/lib/site";
-import { FAQS, formatAud, getOffer } from "@/lib/tiers";
+import { FAQS, formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
 
 export const metadata = pageMetadata({ path: "/", description: SITE.description });
 
 const engines = formatEngineList();
+const paidAudit = paidAuditEnabled();
 const fullAuditPrice = formatAud(getOffer("audit")!.price);
 
 const steps = [
@@ -32,11 +33,11 @@ export default function HomePage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ fontSize: "1.125rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "30rem" }}>
-              See how {engines} answer questions customers ask about a trade and suburb. Use the form to request a free check. A request is not a finished report, and there is no promised turnaround. The full audit is {fullAuditPrice}.
+              See how {engines} answer questions customers ask about a trade and suburb. Use the form to request a free check. A request is not a finished report, and there is no promised turnaround.{paidAudit ? ` The full audit is ${fullAuditPrice}.` : null}
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.08}>
-            <LeadForm id="check" />
+            <LeadForm id="check" paidAudit={paidAudit} />
           </ScrollReveal>
         </div>
       </section>
@@ -120,9 +121,11 @@ export default function HomePage() {
               <a href="#check" className="inline-flex items-center gap-2 rounded-full text-sm font-bold" style={{ background: "#fff", color: "var(--color-accent-deepest)", padding: "1rem 2rem", textDecoration: "none" }}>
                 Get my free audit <ArrowRight size={15} weight="bold" />
               </a>
-              <a href="#full-audit" className="inline-flex items-center gap-2 rounded-full text-sm font-bold" style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.85)", padding: "1rem 2rem", textDecoration: "none" }}>
-                Full Audit · {fullAuditPrice}
-              </a>
+              {paidAudit && (
+                <a href="#full-audit" className="inline-flex items-center gap-2 rounded-full text-sm font-bold" style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,0.85)", padding: "1rem 2rem", textDecoration: "none" }}>
+                  Full Audit · {fullAuditPrice}
+                </a>
+              )}
             </div>
           </div>
         </div>

@@ -14,7 +14,7 @@ import { formatAud, getOffer } from "@/lib/tiers";
  * top of it — and hides on /audit itself, where the booking block is already
  * the whole page.
  */
-export default function MobileStickyCTA() {
+export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boolean }) {
   const pathname = usePathname();
   const [footerVisible, setFooterVisible] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
@@ -68,13 +68,15 @@ export default function MobileStickyCTA() {
         Get my free audit
         <ArrowRight size={15} weight="bold" />
       </a>
-      <a
-        href="/#full-audit"
-        className="block w-full text-center text-sm font-bold"
-        style={{ color: "var(--color-text)", marginTop: "0.55rem", textDecoration: "none" }}
-      >
-        Full Audit · {formatAud(getOffer("audit")!.price)}
-      </a>
+      {paidAudit && (
+        <a
+          href="/#full-audit"
+          className="block w-full text-center text-sm font-bold"
+          style={{ color: "var(--color-text)", marginTop: "0.55rem", textDecoration: "none" }}
+        >
+          Full Audit · {formatAud(getOffer("audit")!.price)}
+        </a>
+      )}
     </div>
   );
 }

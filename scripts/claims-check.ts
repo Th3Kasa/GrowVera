@@ -18,7 +18,7 @@ import { join, relative } from "node:path";
 import { findBannedClaims, formatClaimHits, type ClaimOptions } from "../lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
 import { FAQS, OFFERS } from "../lib/tiers";
-import { SITE, structuredData } from "../lib/site";
+import { SITE, siteDescription, structuredData } from "../lib/site";
 import { COMPLIANCE_FOOTER } from "../lib/clientMail";
 
 const root = join(__dirname, "..");
@@ -99,8 +99,15 @@ async function generatedEmailsAndReports(): Promise<[string, string][]> {
     const template = { ...r, answers: r.answers.map((a) => ({ ...a, text: "Recorded answer." })) };
     out.push([`report (${tier}, upgrade link)`, renderReport(template, { upgradeUrl: "https://example.com/buy" })]);
     out.push([`report (${tier}, reply link)`, renderReport(template)]);
-    const mail = tier === "mini" ? emails.miniDelivered(r, "https://example.com/r", "claims") : emails.fullDelivered(r, "https://example.com/r");
-    out.push([`email ${tier}Delivered`, `${mail.subject}\n${mail.text}`]);
+    if (tier === "mini") {
+      for (const paid of [false, true]) {
+        const mail = emails.miniDelivered(r, "https://example.com/r", "claims", paid);
+        out.push([`email miniDelivered (paid audit ${paid ? "on" : "off"})`, `${mail.subject}\n${mail.text}`]);
+      }
+    } else {
+      const mail = emails.fullDelivered(r, "https://example.com/r");
+      out.push(["email fullDelivered", `${mail.subject}\n${mail.text}`]);
+    }
   }
   for (const [name, mail] of [
     ["auditPaidWelcome", emails.auditPaidWelcome("Cronulla Rapid Plumbing")],
@@ -120,6 +127,10 @@ export async function checkClaims(): Promise<void> {
   for (const path of COPY_SOURCES) scan(path, readFileSync(join(root, path), "utf8"), { engines: false });
 
   scan("SITE.description", SITE.description);
+  for (const paid of [false, true]) {
+    scan(`siteDescription (paid audit ${paid ? "on" : "off"})`, siteDescription(paid));
+    scan(`structuredData (paid audit ${paid ? "on" : "off"})`, JSON.stringify(structuredData(paid)));
+  }
   scan("FAQS", FAQS.map((item) => `${item.q}\n${item.a}`).join("\n"));
   for (const offer of OFFERS) {
     scan(`offer ${offer.id}`, [offer.name, offer.outcome, offer.desc, ...offer.includes, offer.turnaround, offer.guarantee, offer.priceNote].join("\n"));

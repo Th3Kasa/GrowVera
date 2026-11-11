@@ -4,8 +4,8 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, structuredData } from "../lib/site";
-import { FAQS } from "../lib/tiers";
+import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../lib/site";
+import { FAQS, paidAuditEnabled } from "../lib/tiers";
 import { findBannedClaims } from "../lib/claims";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
@@ -20,6 +20,18 @@ assert.equal(canonicalOrigin("https://growvera.com.au/"), "https://www.growvera.
 assert.equal(canonicalOrigin("https://www.growvera.com.au/"), "https://www.growvera.com.au");
 assert.equal(SITE_URL, "https://www.growvera.com.au");
 assert.ok(SITE.description.length <= 160, `description is ${SITE.description.length} characters`);
+
+// Paid audit switch: only the exact strings "1" and "true" turn it on.
+for (const raw of ["", "0", "false", "TRUE", "yes", " 1", "on"]) assert.equal(paidAuditEnabled(raw), false, `PAID_AUDIT_ENABLED=${raw}`);
+for (const raw of ["1", "true"]) assert.equal(paidAuditEnabled(raw), true, `PAID_AUDIT_ENABLED=${raw}`);
+assert.equal(SITE.description, siteDescription(paidAuditEnabled()));
+assert.ok(!/149|full audit/i.test(siteDescription(false)), "description names no paid audit while it is off");
+assert.ok(siteDescription(true).includes("$149 AUD") && siteDescription(true).length <= 160);
+const offersOf = (paid: boolean) =>
+  ((structuredData(paid)["@graph"] as { "@type": string; offers?: { name: string; price: string }[] }[]).find((node) => node["@type"] === "Service")?.offers ?? []).map((o) => `${o.name}:${o.price}`);
+assert.deepEqual(offersOf(false), ["Free AI Visibility Check:0"], "JSON-LD omits the paid Offer while it is off");
+assert.deepEqual(offersOf(true), ["Free AI Visibility Check:0", "Full AI Visibility Audit:149"]);
+assert.ok(!JSON.stringify(structuredData(false)).includes("149"));
 assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
 assert.equal(forbidden.test(SITE.description), false, SITE.description);
 assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);

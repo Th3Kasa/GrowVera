@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteUrl } from "@/lib/stripe";
-import { getOffer } from "@/lib/tiers";
+import { getOffer, paidAuditEnabled } from "@/lib/tiers";
 import { createCheckout } from "@/lib/checkout";
 import { validateIntake } from "@/lib/intake";
 import { normalizeWebsite, websiteLabel } from "@/lib/website";
@@ -12,11 +12,19 @@ export const runtime = "nodejs";
  * audit → one-off payment. The full audit needs trade, suburb and a
  * website or business name (email optional: Stripe collects it); a blank trade
  * or suburb is rejected with 400 before Stripe is called. Currency is AUD (see
- * lib/checkout.ts). Promotion codes stay on.
+ * lib/checkout.ts). Promotion codes stay on. Returns 503 while
+ * PAID_AUDIT_ENABLED is off: nothing is for sale.
  */
 const META_FIELDS = ["leadId", "business", "website", "suburb", "trade", "name", "phone"] as const;
 
 export async function POST(request: NextRequest) {
+  if (!paidAuditEnabled()) {
+    return NextResponse.json(
+      { error: "The Full Audit is not on sale. You can request the free check at /audit.", code: "paid_audit_disabled" },
+      { status: 503 },
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();

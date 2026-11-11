@@ -1,5 +1,5 @@
 import { formatEngineList } from "../../lib/answerEngines";
-import { OFFERS, formatAud } from "../../lib/tiers";
+import { OFFERS, formatAud, paidAuditEnabled } from "../../lib/tiers";
 import type { AuditResult } from "./types";
 
 /**
@@ -25,15 +25,19 @@ export interface Mail {
   text: string;
 }
 
-export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string): Mail {
+/** The full-audit upsell appears only while PAID_AUDIT_ENABLED is on. */
+export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string, paidAudit: boolean = paidAuditEnabled()): Mail {
   const a = offer("audit");
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
+  const upsell = paidAudit
+    ? `The full audit asks 20+ questions across the AI assistants we have configured, compares you with the competitors AI names, and gives you a ranked 30/60/90-day plan. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}`
+    : `If anything in the report is unclear, just reply to this email.\n${acl()}`;
   return {
     subject: `Your free AI visibility check: ${r.subject.business}`,
     text:
       `Hi,\n\nYour free AI visibility check for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       (top ? `Your top fixes:\n${top}\n\n` : "") +
-      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s). The full audit asks 20+ questions across the AI assistants we have configured, compares you with the competitors AI names, and gives you a ranked 30/60/90-day plan. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}` +
+      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s). ${upsell}` +
       signoff(),
   };
 }
