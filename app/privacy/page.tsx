@@ -153,13 +153,13 @@ export default function PrivacyPage() {
 
       <LegalSection title="9. Direct marketing and the Spam Act">
         <P>
-          We may email a published business address about that business&apos;s AI visibility. Marketing mail sent through the shared mail function adds a footer with GrowVera, Sydney, Australia, ABN 50 329 139 726, and the words that a person can reply STOP to be removed. The send path refuses an address that is already on the suppression list, limits how often we email one address, and logs the send.
+          We send marketing email only to people who have asked for it: by ticking the optional box on our form, or by agreeing on a call or in a reply. Marketing mail sent through the shared mail function adds a footer with GrowVera, Sydney, Australia, ABN 50 329 139 726, and the words that a person can reply STOP to be removed. The send path refuses an address that is already on the suppression list, limits how often we email one address, and logs the send.
         </P>
         <P>
           Replying STOP does not, by itself, update the suppression list. Email help@growvera.com.au or admin@growvera.com.au and ask us to stop. We will add the address to that list.
         </P>
         <P>
-          If you use the free-check form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone who used the form and did not tick it. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
+          If you use the free-check form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone without a recorded consent. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
         </P>
         <P>
           The free-check result and other service emails are sent as transactional mail. You can ask us to stop emailing you at any time.

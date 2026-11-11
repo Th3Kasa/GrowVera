@@ -7,8 +7,8 @@
  *    or automated transactional mail (a payment receipt, the report itself)
  *  - hard ceiling of 6 emails per recipient per day, whatever the kind
  *  - marketing mail always carries sender identity + opt-out
- *  - marketing mail never goes to someone who used the free-check form unless
- *    they ticked the marketing box (ConsentMarketing); see marketingBlocked
+ *  - marketing mail only goes to people with ConsentMarketing = true on their
+ *    Leads row (default deny); see marketingBlocked
  *  - every send logged to the Messages table
  *
  * Used by the delivery runner, the Stripe webhook and the agent API
@@ -71,17 +71,15 @@ async function recentSends(email: string): Promise<{ lastAt: number | null; toda
 }
 
 /**
- * A person who came through the free-check form (the row carries a consent
- * record, or a web- LeadId) may be sent marketing only if they ticked the
- * separate marketing box. Prospects found from public business listings have
- * neither and are governed by the suppression list and the footer instead.
+ * Marketing mail needs express consent (Spam Act 2003; owner decision 11 Nov
+ * 2026: no cold email). Default deny: send only when the person's Leads row
+ * has ConsentMarketing = true. That is set by the form's marketing box, or by
+ * the founder recording consent given on a call or in a reply (with the words
+ * and date in ConsentText). No row, or a CRM lookup failure, also blocks.
  */
 export async function marketingBlocked(email: string): Promise<boolean> {
   const row = await findClientByEmail(email);
-  if (!row) return false;
-  const f = row.fields;
-  const fromForm = !!f.ConsentAt || !!f.ConsentResult || (f.LeadId ?? "").startsWith("web-");
-  return fromForm && f.ConsentMarketing !== true;
+  return row?.fields.ConsentMarketing !== true;
 }
 
 export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
