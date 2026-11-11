@@ -114,8 +114,8 @@ See `.env.example` for the full list. The curated list with where each one must 
 Run it before the first deploy and after any Airtable, Vercel or GitHub settings change:
 
 ```bash
-vercel env pull .env.preflight        # Vercel variables, written to a local file; do not commit it
-set -a; . ./.env.preflight; set +a
+vercel env pull .env.preflight.local        # Vercel variables, written to a git-ignored local file (.env*.local); delete it when done
+set -a; . ./.env.preflight.local; set +a
 npm run preflight                      # checklist, exit 0 only if every required item passes
 npm run preflight -- --json            # machine output
 npm run preflight -- --only vercel     # skip GitHub-Actions-only variables (secrets cannot be read back from GitHub)

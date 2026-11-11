@@ -2,7 +2,7 @@
  * Read-only readiness check. Run it before the first deploy, or after any
  * change to Airtable, Vercel or GitHub settings:
  *
- *   vercel env pull .env.preflight && set -a && . ./.env.preflight && set +a
+ *   vercel env pull .env.preflight.local && set -a && . ./.env.preflight.local && set +a
  *   npm run preflight                 # checklist, exit 0 only if every required item passes
  *   npm run preflight -- --json       # machine output
  *   npm run preflight -- --only vercel   # skip variables that live only in GitHub Actions
