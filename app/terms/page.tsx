@@ -41,13 +41,13 @@ export default function TermsPage() {
       <LegalSection title="3. Services">
         <P>The services described here are:</P>
         <P>
-          (a) Free AI Visibility Check. A short report of answers that selected assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your email and website. No logins are required for the check.
+          (a) Free AI Visibility Check. A short report of answers that selected assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your trade, suburb, email and website, and your business name if you give it. No logins are required for the check.
         </P>
         <P>
           (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
         </P>
         <P>
-          (c) AEO Fix Sprint. A one-off engagement to carry out work agreed from an audit, such as public-page content, structured data and listing corrections. What is included, and when it is done, is agreed before work starts. These Terms do not promise that a share of AI answers will rise, double, or reach any percentage, and they do not promise that an assistant will name, cite or recommend the business.
+          (c) AEO Fix Sprint. A one-off engagement to carry out work agreed from an audit, such as public-page content, structured data and listing corrections. What is included, and when it is done, is agreed before work starts. These Terms do not promise that a share of AI answers will rise or reach any percentage, and they do not promise that an assistant will name, cite or recommend the business.
         </P>
         <P>
           There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
@@ -92,13 +92,13 @@ export default function TermsPage() {
           (b) Paid audit and Fix Sprint. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
         <P>
-          (c) Fix Sprint measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve, double, or reach any percentage, and it does not by itself create a refund.
+          (c) Fix Sprint measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
         <P>
           (d) Access. If a Fix Sprint goes ahead, you agree to give the access reasonably needed for the agreed work. These Terms do not set a results test.
         </P>
         <P>
-          (e) Retainers. No ongoing retainer is currently offered. The &quot;Manage billing&quot; button on the payment-success page calls a route that requires an admin session. It is not a customer cancellation channel.
+          (e) Retainers. No ongoing retainer is currently offered.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
@@ -148,13 +148,13 @@ export default function TermsPage() {
           The Australian Consumer Law (Schedule 2 to the Competition and Consumer Act 2010 (Cth)) gives guarantees that cannot be excluded, restricted or modified, including that services are provided with due care and skill, are fit for a purpose you made known and that we agreed, and are supplied within a reasonable time.
         </P>
         <P>
-          Those guarantees are stated, and they are not excluded. If we fail to meet a consumer guarantee, you may have rights to a remedy (for example resupply, or a refund) which we cannot take away.
+          Those consumer guarantees are stated, and they are not excluded. If we fail to meet a consumer guarantee, you may have rights to a remedy (for example resupply, or a refund) which we cannot take away.
         </P>
         <P>
           Where the law allows a limit, and the service is not of a kind ordinarily acquired for personal, domestic or household use, our liability for failure to comply with a consumer guarantee can be limited, at our option, to supplying the service again or paying the cost of having the service supplied again. That limit applies only to the extent the Australian Consumer Law permits it. It does not apply where it would not be fair or reasonable to apply it.
         </P>
         <P>
-          Nothing in these Terms excludes or limits liability that cannot be excluded, including liability for misleading or deceptive conduct, or a guarantee that the law does not let us limit.
+          Nothing in these Terms excludes or limits liability that cannot be excluded, including liability for misleading or deceptive conduct, or a consumer guarantee that the law does not let us limit.
         </P>
       </LegalSection>
 
@@ -191,7 +191,7 @@ export default function TermsPage() {
 
       <LegalSection title="17. Changes to these Terms">
         <P>
-          We may update these Terms by posting a new version on this page and changing the date. For a material change, we will email active clients at least 30 days before the change applies to a new purchase. A change does not reduce the price, refund or guarantee of a service you have already paid for, unless the law requires the change or you agree. Silence is not acceptance of a change that reduces a right you already have.
+          We may update these Terms by posting a new version on this page and changing the date. For a material change, we will email active clients at least 30 days before the change applies to a new purchase. A change does not reduce the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires the change or you agree. Silence is not acceptance of a change that reduces a right you already have.
         </P>
       </LegalSection>
 

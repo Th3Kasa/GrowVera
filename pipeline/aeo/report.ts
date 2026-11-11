@@ -166,7 +166,7 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 <table class="heat"><thead><tr><th>Customer question</th>${engines.map((e) => `<th>${esc(e)}</th>`).join("")}</tr></thead><tbody>${heat}</tbody></table></section>
 <section><h2>Who AI recommends instead</h2><p class="lede">Every business the assistants named, by how often. Your Google profile: <b>${esc(yourReviews)}</b>.</p>
 <table><thead><tr><th>#</th><th>Business</th><th>Times named</th><th>Google reviews</th></tr></thead><tbody>${competitors}</tbody></table></section>
-<section><h2>Where AI gets its answers</h2><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these is how you get into the answer.</p><ul class="cited">${cited}</ul></section>
+<section><h2>Where AI gets its answers</h2><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these sites may help assistants find you. It does not make them name you.</p><ul class="cited">${cited}</ul></section>
 <section><h2>Technical &amp; reputation checks</h2><table><tbody>${checks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section>
 <section><h2>Your fix plan</h2><p class="lede">Ranked by impact. P1 first. Each item comes from a gap measured above.</p>${fixesByHorizon || "<p>No material gaps found.</p>"}</section>
 <section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>

@@ -14,8 +14,8 @@ Refunds are manual. The re-measure job emails a later measurement and notifies t
 ## Fix Sprint re-measure
 
 - The job compares the later measurement with the earlier one and sends that report.
-- It does not refund, and it does not treat a doubled share or a 20% share as a payment trigger.
-- If a sprint client asks for money back, @mention @ceo. The founder decides under the Terms.
+- It does not refund, and no measured share is a payment trigger.
+- If a sprint client asks for a refund, @mention @ceo. The founder decides under the Terms.
 
 ## Chargebacks
 

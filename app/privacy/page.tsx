@@ -186,7 +186,7 @@ export default function PrivacyPage() {
           Audits and Fix Sprints are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
         <P>Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
-        <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service. The success page shows a &quot;Manage billing&quot; control, but the portal route accepts only an admin session. It is not a customer self-service cancellation tool.</P>
+        <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service.</P>
       </LegalSection>
 
       <LegalSection title="12. Security">

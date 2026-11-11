@@ -25,13 +25,13 @@ export default function DisclaimerPage() {
 
       <LegalSection title="2. No guaranteed Google ranking">
         <P>
-          There is no guarantee of a Google ranking, a position in organic search, a Google Map pack placement, or a result in Google&apos;s own AI features. A check may look at a public Google Business Profile and at whether your website can be fetched. That is a snapshot of public signals. It is not a ranking promise and it is not a search-engine optimisation guarantee.
+          There is no guarantee of a Google ranking, a position in organic search, a Google Map pack placement, or a result in Google&apos;s own AI features. A check may look at a public Google Business Profile and at whether your website can be fetched. That is a snapshot of public signals. It is not a ranking promise and it is not a search-engine optimisation promise.
         </P>
       </LegalSection>
 
       <LegalSection title="3. No guaranteed AI-answer placement">
         <P>
-          There is no guarantee that {assistants} will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise, double, or reach any percentage.
+          There is no guarantee that {assistants} will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise or reach any percentage.
         </P>
         <P>
           Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.
