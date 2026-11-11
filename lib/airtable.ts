@@ -15,6 +15,10 @@
  *   Messages     — every email sent to a client/prospect (single-sender log)
  *   AgentLog     — every agent API call (audit trail for autonomous bots)
  *   StripeEvents — processed Stripe webhook event ids (idempotency)
+ *   Settings     — runtime flags (Key, Value)
+ *
+ * The required fields of every table are listed once in lib/schema.ts, which
+ * `npm run preflight` checks against the live base.
  */
 
 const API = "https://api.airtable.com/v0";
@@ -30,6 +34,7 @@ export const AIRTABLE = {
     messages: () => process.env.AIRTABLE_MESSAGES_TABLE || "Messages",
     agentLog: () => process.env.AIRTABLE_AGENTLOG_TABLE || "AgentLog",
     stripeEvents: () => process.env.AIRTABLE_STRIPE_EVENTS_TABLE || "StripeEvents",
+    settings: () => process.env.AIRTABLE_SETTINGS_TABLE || "Settings",
   },
 };
 

@@ -7,7 +7,7 @@
  */
 import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
 
-const TABLE = () => process.env.AIRTABLE_SETTINGS_TABLE || "Settings";
+const TABLE = () => AIRTABLE.tables.settings();
 const OUTREACH_KEY = "outreach_enabled";
 
 async function readFlag(key: string): Promise<string | null> {
