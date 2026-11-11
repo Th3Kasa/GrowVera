@@ -14,6 +14,7 @@
     "aeo": "tsx pipeline/aeo/cli.ts",
     "aeo:deliver": "tsx pipeline/aeo/deliver.ts",
     "aeo:smoke": "tsx pipeline/aeo/smoke.ts",
+    "payments:test": "tsx scripts/payments-test.ts",
     "seo:check": "tsx scripts/seo-check.ts"
   },
   "dependencies": {
