@@ -60,7 +60,7 @@ export function subjectOf(c: ClientRecord): AuditSubject | null {
 }
 
 /** Log, note once on the CRM record, and skip. Never defaults the missing fields. */
-export async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolean> {
+async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolean> {
   const missing = missingTradeSuburb(c.fields.Category, c.fields.Region);
   if (!missing.length) return false;
   const note = `${job} not run: ${missing.join(" and ")} missing. Ask the client for them; nothing was defaulted.`;
@@ -96,7 +96,7 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "f
   }
 
   const { url } = await saveAudit(c, result);
-  const mail = tier === "mini" ? miniDelivered(result, url, f.LeadId) : fullDelivered(result, url, f.LeadId);
+  const mail = tier === "mini" ? miniDelivered(result, url, f.LeadId) : fullDelivered(result, url);
   const sent = await sendClientEmail({ to: f.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId: f.LeadId, sender: "delivery" });
   await updateClient(c.id, {
     Status: tier === "mini" ? "mini_sent" : "audit_delivered",

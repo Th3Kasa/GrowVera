@@ -13,4 +13,4 @@ The code is the method. This explains it so bots can answer questions and improv
 Point to the evidence in their report: competitors' review counts, the cited domains they're missing from, failed technical checks. Never speculate beyond it.
 
 ## Improving the method
-Weekly: look for engines with rising error rates (API changes → fix the adapter by PR), question phrasings that never name anyone (replace them), and fixes that didn't move share in finished sprints (deprioritise them). **Never change a client's frozen PromptSet.** New prompts apply to new baselines only.
+Weekly: look for engines with rising error rates (API changes → fix the adapter by PR), and question phrasings that never name anyone (replace them). **Never change a client's frozen PromptSet.** New prompts apply to new baselines only.

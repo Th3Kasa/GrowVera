@@ -17,7 +17,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { findBannedClaims, formatClaimHits, type ClaimOptions } from "../lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
-import { FAQS, OFFERS, SPRINT_GUARANTEE } from "../lib/tiers";
+import { FAQS, OFFERS } from "../lib/tiers";
 import { SITE, structuredData } from "../lib/site";
 import { COMPLIANCE_FOOTER } from "../lib/clientMail";
 
@@ -99,13 +99,11 @@ async function generatedEmailsAndReports(): Promise<[string, string][]> {
     const template = { ...r, answers: r.answers.map((a) => ({ ...a, text: "Recorded answer." })) };
     out.push([`report (${tier}, upgrade link)`, renderReport(template, { upgradeUrl: "https://example.com/buy" })]);
     out.push([`report (${tier}, reply link)`, renderReport(template)]);
-    const mail = tier === "mini" ? emails.miniDelivered(r, "https://example.com/r", "claims") : emails.fullDelivered(r, "https://example.com/r", "claims");
+    const mail = tier === "mini" ? emails.miniDelivered(r, "https://example.com/r", "claims") : emails.fullDelivered(r, "https://example.com/r");
     out.push([`email ${tier}Delivered`, `${mail.subject}\n${mail.text}`]);
   }
   for (const [name, mail] of [
     ["auditPaidWelcome", emails.auditPaidWelcome("Cronulla Rapid Plumbing")],
-    ["sprintWelcome", emails.sprintWelcome("Cronulla Rapid Plumbing")],
-    ["remeasureReport", emails.remeasureReport("Cronulla Rapid Plumbing", 0.1, 0.3)],
   ] as const) {
     out.push([`email ${name}`, `${mail.subject}\n${mail.text}`]);
   }
@@ -126,7 +124,6 @@ export async function checkClaims(): Promise<void> {
   for (const offer of OFFERS) {
     scan(`offer ${offer.id}`, [offer.name, offer.outcome, offer.desc, ...offer.includes, offer.turnaround, offer.guarantee, offer.priceNote].join("\n"));
   }
-  scan("SPRINT_GUARANTEE.text", SPRINT_GUARANTEE.text);
   scan("structuredData", JSON.stringify(structuredData()));
   scan("public/llms.txt", readFileSync(join(root, "public/llms.txt"), "utf8"));
   for (const path of CUSTOMER_FACING_PLAYBOOKS) scan(path, readFileSync(join(root, path), "utf8"));

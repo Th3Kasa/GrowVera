@@ -6,7 +6,7 @@ import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
 export const metadata = pageMetadata({
   path: "/terms",
   title: "Terms of Service",
-  description: "Terms for GrowVera audits and Fix Sprints, including refunds, Stripe payments and Australian Consumer Law.",
+  description: "Terms for GrowVera checks and audits, including refunds, Stripe payments and Australian Consumer Law.",
 });
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of Service"
-      lede="These Terms cover the free AI Visibility Check, the paid Full AI Visibility Audit and the AEO Fix Sprint. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
+      lede="These Terms cover the free AI Visibility Check and the paid Full AI Visibility Audit. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -31,7 +31,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you submit the free-audit form, pay at Stripe Checkout, or ask us to start a paid audit or Fix Sprint. The paid button on the site sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from the website.
+          You accept these Terms when you submit the free-audit form, pay at Stripe Checkout, or ask us to start a paid audit. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from the website.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -47,12 +47,9 @@ export default function TermsPage() {
           (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
         </P>
         <P>
-          (c) AEO Fix Sprint. A one-off engagement to carry out work agreed from an audit, such as public-page content, structured data and listing corrections. What is included, and when it is done, is agreed before work starts. These Terms do not promise that a share of AI answers will rise or reach any percentage, and they do not promise that an assistant will name, cite or recommend the business.
-        </P>
-        <P>
           There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
         </P>
-        <P>Other work, such as a new website, is provided only if we agree it in writing. The public site offers the free check and the paid full audit. A Fix Sprint can be offered from a report and at Checkout.</P>
+        <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree. It is not sold through Checkout.</P>
       </LegalSection>
 
       <LegalSection title="4. No guaranteed ranking or AI placement">
@@ -69,7 +66,7 @@ export default function TermsPage() {
 
       <LegalSection title="5. Fees and Stripe">
         <P>
-          All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Audits and Fix Sprints are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Paid audits are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
         </P>
         <P>
           Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
@@ -89,16 +86,13 @@ export default function TermsPage() {
         </P>
         <P>(a) Free check. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
         <P>
-          (b) Paid audit and Fix Sprint. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
+          (b) Paid audit. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
         <P>
-          (c) Fix Sprint measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
+          (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
         <P>
-          (d) Access. If a Fix Sprint goes ahead, you agree to give the access reasonably needed for the agreed work. These Terms do not set a results test.
-        </P>
-        <P>
-          (e) Retainers. No ongoing retainer is currently offered.
+          (d) Retainers. No ongoing retainer is currently offered.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
@@ -106,7 +100,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="7. What we need from you">
-        <P>You agree to give accurate business details. For a Fix Sprint you agree to give timely website access and, if you want us to touch your Google Business Profile, the access the welcome email describes. The welcome email asks for website access and, optionally, manager access to the profile. It says you do not need to do anything to receive the audit itself.</P>
+        <P>You agree to give accurate business details. You do not need to give us any login to receive a check or an audit.</P>
         <P>
           We do not control AI assistants, search engines, directories or review platforms. We do not promise a ranking, a share of AI answers, a volume of leads, or revenue.
         </P>
@@ -119,7 +113,7 @@ export default function TermsPage() {
       <LegalSection title="8. Intellectual property">
         <P>We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.</P>
         <P>
-          You may use your report inside your business. Pages, structured data and other content we publish for you during a paid Fix Sprint belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
+          You may use your report inside your business. Pages, structured data and other content we publish for you under a written proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
         </P>
         <P>We may use de-identified, aggregated measurements to improve the method. We do not sell your report.</P>
       </LegalSection>

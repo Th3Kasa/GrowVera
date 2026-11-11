@@ -3,8 +3,8 @@ import type { AuditPrompt, AuditSubject, AuditTier } from "./types";
 /**
  * The customer questions we put to the AI assistants. Phrased the way real
  * people ask: suburb-specific, intent-specific, no brand names. The set is
- * frozen at the baseline audit (stored on the lead as PromptSet) so the Fix
- * Sprint guarantee is always measured on identical questions.
+ * frozen at the first full audit (stored on the lead as PromptSet) so any
+ * later measurement can reuse identical questions.
  */
 
 /** Typical jobs per trade, so questions sound like real customer needs. */

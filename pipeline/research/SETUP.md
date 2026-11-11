@@ -15,21 +15,18 @@ must exist before the first write**, so add them all now.
 - Outreach: `Pitch` (long text), `OfferUrl`, `Channel` (single select), `Variant`, `SentAt`, `RepliedAt`, `BookedAt`, `LastEmailAt`
 - Prospect demo sites: `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
 - Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt`, `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt`
-- Guarantee: `PromptSet` (long text), `BaselineShare` (number), `SprintStartedAt`, `GuaranteeDueAt`, `GuaranteeOutcome`
-- Payments: `AuditPaymentIntent`, `AuditPaid` (number), `SprintPaymentIntent`, `SprintPaid` (number), `StripeCustomer`
+- Baseline: `PromptSet` (long text), `BaselineShare` (number)
+- Payments: `AuditPaymentIntent`, `AuditPaid` (number), `StripeCustomer`
 
 **Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
-Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered` → `sprint_proposed` → `sprint_active` → `sprint_complete`, or `refunded`. (`retainer`/`churned` are legacy values.)
-`audit_paid` and `sprint_active` are set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set them.
+Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered`, or `refunded`. (`retainer`/`churned`, and the old `sprint_*` values, are legacy.)
+`audit_paid` is set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set it.
 
 ### `Messages` (every email to a client or prospect)
 `To`, `LeadId`, `Subject`, `Body` (long text), `Kind` (single select: transactional, reply, marketing), `Sender`, `SentAt` (date/time, ISO)
 
 ### `AgentLog` (every agent API call)
 `At` (date/time, ISO), `Role`, `Tool`, `Args` (long text), `Status` (number), `Ok` (checkbox), `Result` (long text)
-
-### `Tasks` (Fix Sprint checklists, created on purchase)
-`LeadId`, `Business`, `Title`, `Detail` (long text), `Priority` (single select P1–P3), `Owner`, `Status` (single select: todo, doing, done, blocked), `DueAt`, `Log` (long text)
 
 ### Existing tables (unchanged)
 `Outreach`, `Experiments`, `Suppression` (`Email`), `Settings` (`Key`, `Value`).
@@ -64,7 +61,7 @@ changed. Fix the adapter in `pipeline/aeo/engines.ts`.
 See `.env.example` for the full list. Where each one goes:
 - **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`.
 - **GitHub Actions secrets**: Airtable, `OPENROUTER_API_KEY`, `GOOGLE_PLACES_API_KEY`, engine keys, `STRIPE_SECRET_KEY`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, `OUTREACH_ENABLED`, `DAILY_OUTREACH_CAP`.
-- **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `GUARANTEE_AUTO_REFUND`, `AGENT_PERSONA_NAME`.
+- **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `AGENT_PERSONA_NAME`.
 
 ## 5. The self-running schedule (all GitHub Actions)
 
@@ -72,7 +69,6 @@ See `.env.example` for the full list. Where each one goes:
 |---|---|---|
 | `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
 | `lead-engine.yml` | every 6 h | prospects a suburb × trade, mini-audits each, drafts pitches, guarded outreach |
-| `remeasure.yml` | daily 07:17 AEST | re-measures Fix Sprint clients weekly, settles the guarantee |
 | `optimizer.yml` | weekly | pauses losing outreach variants |
 | `ci.yml` | every PR | typecheck + AEO smoke test + build; auto-merge requires it |
 

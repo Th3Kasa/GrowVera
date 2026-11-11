@@ -1,5 +1,5 @@
 import { formatEngineList } from "../../lib/answerEngines";
-import { OFFERS, SPRINT_GUARANTEE, formatAud } from "../../lib/tiers";
+import { OFFERS, formatAud } from "../../lib/tiers";
 import type { AuditResult } from "./types";
 
 /**
@@ -38,8 +38,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string)
   };
 }
 
-export function fullDelivered(r: AuditResult, reportUrl: string, leadId: string): Mail {
-  const s = offer("sprint");
+export function fullDelivered(r: AuditResult, reportUrl: string): Mail {
   const top = r.fixes.slice(0, 5).map((f, i) => `${i + 1}. ${f.title} (${f.owner === "You" ? "you" : "we can do this"})`).join("\n");
   return {
     subject: `Your AI Visibility Audit is ready: ${r.subject.business}`,
@@ -47,7 +46,7 @@ export function fullDelivered(r: AuditResult, reportUrl: string, leadId: string)
       `Hi,\n\nYour full AI Visibility Audit is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       `Baseline: you were named in ${Math.round(r.score.shareOfAnswer * 100)}% of ${r.answers.filter((x) => !x.error).length} AI answers. Overall AEO score ${r.score.overall}/100.\n\n` +
       (top ? `Highest-impact fixes:\n${top}\n\n` : "") +
-      `If you'd rather we carry out the work in the report: the ${s.name} is ${formatAud(s.price)}. ${SPRINT_GUARANTEE.text}\n${site()}/buy/sprint?lead=${encodeURIComponent(leadId)}\n\n` +
+      `If anything in the report is unclear, just reply to this email.\n\n` +
       acl() +
       signoff(),
   };
@@ -60,30 +59,6 @@ export function auditPaidWelcome(business: string): Mail {
       `Hi,\n\nThanks for ordering the full AI Visibility Audit for ${business}. I'm ${persona()}, and I'll be your point of contact.\n\n` +
       `What happens next: we put 20+ real customer questions to ${formatEngineList()}, check your website and Google profile, and email you the report.\n\n${acl()}\n\n` +
       `You don't need to do anything. If there's something we should know (a second location, a service you want to be known for), just reply.` +
-      signoff(),
-  };
-}
-
-export function sprintWelcome(business: string): Mail {
-  return {
-    subject: `Fix Sprint started for ${business}`,
-    text:
-      `Hi,\n\nYour AEO Fix Sprint has started. We'll send a short progress note as the agreed work proceeds.\n\n` +
-      `To get going we need two things (reply to this email):\n1. Access to edit your website (a login, or your web developer's contact).\n2. Optional: manager access to your Google Business Profile, if you'd like us to manage it.\n\n` +
-      `${SPRINT_GUARANTEE.text}\n\n${acl()}` +
-      signoff(),
-  };
-}
-
-/** Later measurement on the same questions. It does not promise or start a refund. */
-export function remeasureReport(business: string, baseline: number, current: number): Mail {
-  const b = Math.round(baseline * 100);
-  const c = Math.round(current * 100);
-  return {
-    subject: `A later measurement for ${business}`,
-    text:
-      `Hi,\n\nWe asked the same questions again for ${business}. You were named in ${b}% of the earlier answers and ${c}% of the answers in this measurement.\n\n` +
-      acl() +
       signoff(),
   };
 }

@@ -1,5 +1,5 @@
 import type { AuditResult } from "./types";
-import { OFFERS, SPRINT_GUARANTEE, formatAud } from "../../lib/tiers";
+import { OFFERS, formatAud } from "../../lib/tiers";
 import { describeEnginesUsed } from "../../lib/answerEngines";
 
 /**
@@ -28,7 +28,7 @@ function dial(value: number, label: string): string {
 }
 
 export interface ReportLinks {
-  /** Checkout URL for the next offer up the ladder. */
+  /** Checkout URL for the full audit. Only a free check carries an upsell. */
   upgradeUrl?: string;
 }
 
@@ -37,8 +37,6 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const date = new Date(r.createdAt).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
   const okAnswers = r.answers.filter((a) => !a.error);
   const audit = OFFERS.find((o) => o.id === "audit")!;
-  const sprint = OFFERS.find((o) => o.id === "sprint")!;
-  const next = r.tier === "mini" ? audit : sprint;
 
   const engineRows = Object.entries(r.score.perEngine)
     .map(
@@ -120,9 +118,12 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
     ? r.citedDomains.map((d) => `<li><b>${esc(d.domain)}</b> <span>cited ${d.count}×</span></li>`).join("")
     : "<li>No sources were cited.</li>";
 
-  const cta = links.upgradeUrl
-    ? `<a class="btn" href="${esc(links.upgradeUrl)}">${r.tier === "mini" ? `Get the full audit · ${formatAud(audit.price)}` : `Start the Fix Sprint · ${formatAud(sprint.price)}`}</a>`
-    : `<a class="btn" href="mailto:help@growvera.com.au?subject=${encodeURIComponent(`${next.name} for ${s.business}`)}">Reply to get started</a>`;
+  const acl = "Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.";
+  const upsell =
+    r.tier === "mini" && links.upgradeUrl
+      ? `<div class="next"><h2>Want the full picture?</h2>
+<p>${esc(audit.desc)} ${esc(audit.guarantee)} ${acl}</p><a class="btn" href="${esc(links.upgradeUrl)}">Get the full audit · ${formatAud(audit.price)}</a></div>`
+      : "";
 
   return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}: ${esc(s.business)} | GrowVera</title>
@@ -170,8 +171,7 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 <section><h2>Technical &amp; reputation checks</h2><table><tbody>${checks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section>
 <section><h2>Your fix plan</h2><p class="lede">Ranked by impact. P1 first. Each item comes from a gap measured above.</p>${fixesByHorizon || "<p>No material gaps found.</p>"}</section>
 <section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>
-<div class="next"><h2>${r.tier === "mini" ? "Want the full picture?" : "Want us to do all of this for you?"}</h2>
-<p>${r.tier === "mini" ? `${esc(audit.desc)} ${esc(audit.guarantee)}` : `${esc(sprint.desc)} ${esc(SPRINT_GUARANTEE.text)}`} Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.</p>${cta}</div>
-<p class="foot">Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
+${upsell}
+<p class="foot">${upsell ? "" : `${acl} `}Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
 </main></body></html>`;
 }

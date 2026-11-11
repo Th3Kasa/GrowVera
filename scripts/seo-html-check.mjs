@@ -128,7 +128,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
-  if (!html.includes("Last updated: 9 November 2026")) fail(`${path} missing last updated date`);
+  if (!html.includes("Last updated: 11 November 2026")) fail(`${path} missing last updated date`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
   }

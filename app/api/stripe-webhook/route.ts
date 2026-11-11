@@ -3,13 +3,12 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { upsertSubscription } from "@/lib/subscriptions";
 import { upsertClient, updateClient, getClient, newLeadId, type ClientFields, type ClientRecord } from "@/lib/clients";
-import { listRecords, createRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "@/lib/airtable";
+import { listRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "@/lib/airtable";
 import { sendClientEmail } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
 import { dispatchDelivery } from "@/lib/dispatch";
-import { decodeAudit } from "@/lib/auditStore";
-import { SPRINT_GUARANTEE, formatAud } from "@/lib/tiers";
-import { auditPaidWelcome, sprintWelcome } from "@/pipeline/aeo/emails";
+import { formatAud } from "@/lib/tiers";
+import { auditPaidWelcome } from "@/pipeline/aeo/emails";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +20,6 @@ export const dynamic = "force-dynamic";
  *   customer.subscription.created | updated | deleted, invoice.payment_failed
  *
  *   audit    → Status audit_paid, welcome email, deliver.yml dispatched
- *   sprint   → Status sprint_active, guarantee clock starts, Tasks created from the audit's fixes
  * Subscription events are still recorded for legacy subscribers (dashboard MRR).
  */
 export async function POST(request: NextRequest) {
@@ -127,47 +125,6 @@ async function onOneOffPaid(session: Stripe.Checkout.Session) {
     await notifyFounder(`[GrowVera] Audit sold: ${fields.Business ?? leadId}`, `${paid ? formatAud(paid) : "Free (promo code)"} · ${fields.Email ?? "no email"} · delivery queued.`);
     return;
   }
-
-  if (offer === "sprint") {
-    if (existing?.fields.SprintPaymentIntent && existing.fields.SprintPaymentIntent === pi) return;
-    const now = new Date();
-    const rec = await upsertClient({
-      ...fields,
-      LeadId: fields.LeadId || newLeadId(),
-      Status: "sprint_active",
-      SprintPaymentIntent: pi,
-      SprintPaid: paid,
-      SprintStartedAt: now.toISOString(),
-      GuaranteeDueAt: new Date(now.getTime() + SPRINT_GUARANTEE.days * 86_400_000).toISOString(),
-    });
-    await createSprintTasks(rec);
-    if (fields.Email) {
-      const mail = sprintWelcome(fields.Business || rec?.fields.Business || "your business");
-      await sendClientEmail({ to: fields.Email, subject: mail.subject, text: mail.text, kind: "transactional", leadId: rec?.fields.LeadId, sender: "system" });
-    }
-    await notifyFounder(`[GrowVera] Fix Sprint sold: ${rec?.fields.Business ?? fields.LeadId}`, `${formatAud(paid)} · guarantee due ${new Date(now.getTime() + SPRINT_GUARANTEE.days * 86_400_000).toDateString()}.`);
-  }
-}
-
-/** One Tasks row per fix in the client's latest audit: the Delivery agent's checklist. */
-async function createSprintTasks(rec: ClientRecord | null) {
-  if (!rec || !isConfigured()) return;
-  const audit = rec.fields.AuditData ? decodeAudit(rec.fields.AuditData) : null;
-  if (!audit) return; // no audit yet: remeasure.yml runs the baseline, Delivery agent builds tasks from it
-  const start = Date.now();
-  await createRecords(
-    AIRTABLE.tables.tasks(),
-    audit.fixes.map((f) => ({
-      LeadId: rec.fields.LeadId,
-      Business: rec.fields.Business,
-      Title: f.title,
-      Detail: `${f.why}\n\nHow: ${f.how}`,
-      Priority: `P${f.priority}`,
-      Owner: f.owner,
-      Status: "todo",
-      DueAt: new Date(start + f.horizon * 86_400_000 * (SPRINT_GUARANTEE.days / 90)).toISOString(),
-    })),
-  );
 }
 
 async function onRefunded(charge: Stripe.Charge) {
@@ -175,7 +132,7 @@ async function onRefunded(charge: Stripe.Charge) {
   if (!pi || !isConfigured()) return;
   const v = escapeFormulaValue(pi);
   const [rec] = await listRecords<ClientFields>(AIRTABLE.tables.leads(), {
-    filterByFormula: `OR({AuditPaymentIntent} = '${v}', {SprintPaymentIntent} = '${v}')`,
+    filterByFormula: `{AuditPaymentIntent} = '${v}'`,
     maxRecords: 1,
   });
   if (rec && rec.fields.Status !== "refunded") {

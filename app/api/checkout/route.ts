@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 /**
  * Self-serve checkout from site forms, so no sale ever waits on a call.
- * audit/sprint → one-off payment. The full audit needs trade, suburb and a
+ * audit → one-off payment. The full audit needs trade, suburb and a
  * website or business name (email optional: Stripe collects it); a blank trade
  * or suburb is rejected with 400 before Stripe is called. Currency is AUD (see
  * lib/checkout.ts). Promotion codes stay on.

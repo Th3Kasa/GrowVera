@@ -53,9 +53,6 @@ export type LeadStatus =
   | "mini_sent"
   | "audit_paid"
   | "audit_delivered"
-  | "sprint_proposed"
-  | "sprint_active"
-  | "sprint_complete"
   | "retainer"
   | "refunded"
   | "churned";
