@@ -7,6 +7,8 @@
  *    or automated transactional mail (a payment receipt, the report itself)
  *  - hard ceiling of 6 emails per recipient per day, whatever the kind
  *  - marketing mail always carries sender identity + opt-out
+ *  - marketing mail only goes to people with ConsentMarketing = true on their
+ *    Leads row (default deny); see marketingBlocked
  *  - every send logged to the Messages table
  *
  * Used by the delivery runner, the Stripe webhook and the agent API
@@ -14,6 +16,7 @@
  */
 import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
 import { sendEmail } from "./notify";
+import { findClientByEmail } from "./clients";
 
 export type MailKind = "transactional" | "reply" | "marketing";
 
@@ -67,10 +70,24 @@ async function recentSends(email: string): Promise<{ lastAt: number | null; toda
   return { lastAt: times.length ? Math.max(...times) : null, today: times.length };
 }
 
+/**
+ * Marketing mail needs express consent (Spam Act 2003; owner decision 11 Nov
+ * 2026: no cold email). Default deny: send only when the person's Leads row
+ * has ConsentMarketing = true. That is set by the form's marketing box, or by
+ * the founder recording consent given on a call or in a reply (with the words
+ * and date in ConsentText). No row, or a CRM lookup failure, also blocks.
+ */
+export async function marketingBlocked(email: string): Promise<boolean> {
+  const row = await findClientByEmail(email);
+  return row?.fields.ConsentMarketing !== true;
+}
+
 export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   const to = mail.to.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, reason: "invalid recipient" };
   if (await isSuppressed(to)) return { ok: false, reason: "recipient is on the suppression list" };
+
+  if (mail.kind === "marketing" && (await marketingBlocked(to))) return { ok: false, reason: "no marketing consent from this person" };
 
   const { lastAt, today } = await recentSends(to);
   if (today >= DAILY_PER_RECIPIENT) return { ok: false, reason: `daily limit (${DAILY_PER_RECIPIENT}) reached for this recipient` };

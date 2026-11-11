@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
 import { formatAud, getOffer } from "@/lib/tiers";
+import { readFirstTouch } from "@/lib/attribution";
+import { CONSENT_V1, CONSENT_VERSION } from "@/lib/consent";
 
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
 
@@ -24,17 +26,27 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
     e.preventDefault();
     setError(null);
     setStatus("submitting");
-    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const form = new FormData(e.currentTarget);
+    const { consentResult, consentMarketing, ...data } = Object.fromEntries(form.entries());
+    let attribution = {};
+    try {
+      attribution = readFirstTouch(window.localStorage);
+    } catch {
+      /* storage blocked: send without attribution */
+    }
     try {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, attribution, consentVersion: CONSENT_VERSION, consentResult: consentResult === "on", consentMarketing: consentMarketing === "on" }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean; reason?: string };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       if (body.queued === false) {
-        throw new Error("We couldn't store your request just now. Email help@growvera.com.au with your trade, suburb and website if you still want to send it. That email is not a promise of a finished check.");
+        if (body.reason === "recent_request") {
+          throw new Error("We already have a recent request for this email address, so we have not started another. If you need help with it, email help@growvera.com.au.");
+        }
+        throw new Error("We couldn't store your request just now. Please try again, or email help@growvera.com.au with your trade, suburb and website.");
       }
       setStatus("done");
     } catch (err) {
@@ -115,6 +127,16 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
           <label style={label} htmlFor={fid("website")}>Website</label>
           <input style={field} id={fid("website")} name="website" type="text" inputMode="url" required autoComplete="url" spellCheck={false} placeholder="yourbusiness.com.au" />
         </div>
+      </div>
+      <div style={{ display: "grid", gap: "0.6rem", marginTop: "1rem" }}>
+        <label htmlFor={fid("consent-result")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)", lineHeight: 1.45 }}>
+          <input id={fid("consent-result")} name="consentResult" type="checkbox" required defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
+          <span>{CONSENT_V1.result}</span>
+        </label>
+        <label htmlFor={fid("consent-marketing")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+          <input id={fid("consent-marketing")} name="consentMarketing" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
+          <span>{CONSENT_V1.marketing}</span>
+        </label>
       </div>
       <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 

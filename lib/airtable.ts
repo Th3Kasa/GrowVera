@@ -117,13 +117,15 @@ export async function createRecords<T = Record<string, unknown>>(
   return created;
 }
 
-/** Patch records by id (chunked, typecast). */
+/** Patch records by id (chunked, typecast). Returns false if any chunk failed. */
 export async function updateRecords<T = Record<string, unknown>>(
   table: string,
   updates: { id: string; fields: Partial<T> }[],
-): Promise<void> {
-  if (!isConfigured() || updates.length === 0) return;
+): Promise<boolean> {
+  if (!isConfigured()) return false;
+  if (updates.length === 0) return true;
 
+  let ok = true;
   for (let i = 0; i < updates.length; i += 10) {
     const chunk = updates.slice(i, i + 10);
     const res = await fetch(tableUrl(table), {
@@ -133,8 +135,10 @@ export async function updateRecords<T = Record<string, unknown>>(
     });
     if (!res.ok) {
       console.error("[airtable] update failed:", table, res.status, await res.text().catch(() => ""));
+      ok = false;
     }
   }
+  return ok;
 }
 
 /** Escape a value for use inside a filterByFormula string literal. */
