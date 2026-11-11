@@ -5,7 +5,8 @@
  *
  * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
  * audit_delivered, or refunded at any paid stage. ("retainer"/"churned" are
- * legacy values only.)
+ * legacy values only.) paid_unmatched: the Stripe webhook took money that no
+ * offer claims; the founder resolves it by hand.
  * Outbound prospects keep the pipeline stages (found … ready → pitched).
  */
 import { randomBytes } from "node:crypto";
@@ -17,6 +18,7 @@ export type ClientStatus =
   | "mini_sent"
   | "audit_paid"
   | "audit_delivered"
+  | "paid_unmatched"
   | "retainer"
   | "refunded"
   | "churned"

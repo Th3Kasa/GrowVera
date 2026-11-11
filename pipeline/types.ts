@@ -53,6 +53,7 @@ export type LeadStatus =
   | "mini_sent"
   | "audit_paid"
   | "audit_delivered"
+  | "paid_unmatched"
   | "retainer"
   | "refunded"
   | "churned";

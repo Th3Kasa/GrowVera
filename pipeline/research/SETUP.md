@@ -21,12 +21,16 @@ must exist before the first write**, so add them all now.
 **Lifecycle (`Status`).** Outbound: found → gathered → built → ready → pitched → replied / lapsed / suppressed.
 Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_delivered`, or `refunded`. (`retainer`/`churned`, and the old `sprint_*` values, are legacy.)
 `audit_paid` is set **only** by the Stripe webhook (or by the founding-free-audit tool). Bots can't set it.
+`paid_unmatched` is set **only** by the Stripe webhook, for money no offer claims: a payment with no or an unknown `metadata.offer` (for example a payment link), any subscription checkout, or a Full Audit paid while `PAID_AUDIT_ENABLED` is off. The founder gets an email with the session id, amount, currency and customer email, and resolves it by hand (deliver, or refund in Stripe). Bots can't set or clear it.
 
 ### `Messages` (every email to a client or prospect)
 `To`, `LeadId`, `Subject`, `Body` (long text), `Kind` (single select: transactional, reply, marketing), `Sender`, `SentAt` (date/time, ISO)
 
 ### `AgentLog` (every agent API call)
 `At` (date/time, ISO), `Role`, `Tool`, `Args` (long text), `Status` (number), `Ok` (checkbox), `Result` (long text)
+
+### `StripeEvents` (webhook idempotency)
+`EventId`, `Type`, `ObjectId`, `ReceivedAt` (date/time, ISO). One row per processed Stripe event, so a replayed event does nothing. If the table is missing or Airtable is down, the webhook logs it and still records the payment and alerts the founder. Override the name with `AIRTABLE_STRIPE_EVENTS_TABLE`.
 
 ### Existing tables (unchanged)
 `Outreach`, `Experiments`, `Suppression` (`Email`), `Settings` (`Key`, `Value`).
@@ -35,8 +39,9 @@ Settings keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `found
 ## 2. Stripe
 
 1. Set `STRIPE_SECRET_KEY` (Vercel + GitHub secret, for refunds). Prices are built inline from `lib/tiers.ts`.
-2. Webhook → `https://growvera.com.au/api/stripe-webhook`, events: `checkout.session.completed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Put the signing secret in `STRIPE_WEBHOOK_SECRET`.
-3. Founding offer: create a 100%-off coupon + promotion code limited to 10 redemptions (e.g. `FIRST10`). The Acquisition bot posts it.
+2. Webhook → `https://www.growvera.com.au/api/stripe-webhook`, events: `checkout.session.completed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Put the signing secret in `STRIPE_WEBHOOK_SECRET`. Without it the endpoint answers 503 and Stripe keeps retrying; a bad signature gets 400.
+3. The Full Audit is sold only while `PAID_AUDIT_ENABLED` is `1` or `true` (Vercel, then redeploy; and a GitHub Actions variable). Payments that still arrive while it is off are recorded as `paid_unmatched` and alerted, never dropped.
+4. Founding offer: create a 100%-off coupon + promotion code limited to 10 redemptions (e.g. `FIRST10`). The Acquisition bot posts it.
 
 ## 3. Answer engines
 

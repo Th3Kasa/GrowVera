@@ -185,6 +185,7 @@ export const TOOLS: Record<string, Tool> = {
       const status = str(args.status, 40);
       if (status) {
         if (!AGENT_STATUSES.has(status)) return bad(`status "${status}" can't be set by an agent (payment stages come from Stripe)`, 403);
+        if (c.fields.Status === "paid_unmatched") return bad("this lead has an unmatched payment; only the founder changes its status", 403);
         patch.Status = status;
       }
       const note = str(args.note, 2000);
