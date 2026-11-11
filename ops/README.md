@@ -15,11 +15,10 @@ the bots work. Everything in it is versioned. A bot changes it only through
 
 | Must happen every time (code: never forgotten, never skipped) | Judgment (Grokbot bots) |
 |---|---|
-| Payment → CRM stage → welcome email → delivery (`/api/stripe-webhook`) | Replying to clients, handling objections |
+| Payment → CRM stage → welcome email → delivery, and a founder alert for any payment it cannot match (`/api/stripe-webhook`) | Replying to clients, handling objections |
 | Running and emailing every queued audit (`deliver.yml`, every 15 min) | Reviewing report quality, improving the audit SOP |
-| Day-60 guarantee check and refund (`remeasure.yml`) | Which suburbs/trades to target, what to post on X |
-| Prospect → mini-audit → pitch → capped, compliant outreach (`lead-engine.yml`) | Pricing and offer experiments (PRs to `lib/tiers.ts`) |
-| Email throttle, suppression, refund ceiling, kill switch (`lib/agentTools.ts`) | Fix Sprint execution, content, listings |
+| Prospect → mini-audit → pitch → capped, compliant outreach (`lead-engine.yml`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target, what to post on X |
+| Email throttle, suppression, refund ceiling, kill switch (`lib/agentTools.ts`) | Content and research |
 
 **Hard rule for every bot:** anything that touches a client, money, or
 production goes through the GrowVera agent API (`/api/agent/<tool>`). Never
@@ -46,11 +45,11 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 | Bot | Charter | Owns | Agent API tools |
 |---|---|---|---|
 | `@ceo` | `agents/ceo.md` | strategy, pricing, conflicts, daily brief | everything read-only, `settings.*`, `audit.queue`, `refund.issue`, `leadengine.run`, `repo.propose` (ops/, tiers) |
-| `@aeo_expert` | `agents/aeo_expert.md` | audit method, prompt sets, report quality | read, `audit.queue`, `tasks.update`, `repo.propose` (ops/skills, prompts.ts) |
+| `@aeo_expert` | `agents/aeo_expert.md` | audit method, prompt sets, report quality | read, `audit.queue`, `repo.propose` (ops/skills, prompts.ts) |
 | `@acquisition` | `agents/acquisition.md` | X posts, targets, outreach variants | read, `leadengine.run`, `repo.propose` (targets, pitcher, research) |
 | `@client_relations` | `agents/client_relations.md` | **the only bot that emails clients**; CRM stages | read, `email.send`, `crm.update`, `audit.queue` (mini), `refund.issue` |
-| `@delivery` | `agents/delivery.md` | Fix Sprint execution, paid-audit QA | read, `audit.queue`, `crm.update`, `tasks.*` |
-| `@website` | `agents/website.md` | growvera.com.au, client site fixes | read, `repo.propose` (app/, components/, public/) + cloud coding agents |
+| `@delivery` | `agents/delivery.md` | paid-audit QA | read, `audit.queue`, `crm.update` |
+| `@website` | `agents/website.md` | growvera.com.au | read, `repo.propose` (app/, components/, public/) + cloud coding agents |
 | `@sop` | `agents/sop.md` | this folder | read, `log.read`, `repo.propose` (ops/) |
 | `@writing` | `agents/writing.md` | founder voice on all public copy | read, `repo.propose` (ops/skills/writing) |
 
@@ -78,9 +77,8 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 | ceo | Morning brief to founder (`skills/ceo-daily-brief.md`) | daily 07:30 |
 | ceo | Weekly review: pricing, funnel, conflicts | Mon 08:00 |
 | client_relations | Inbox + X DMs/replies: answer, update CRM | every 5 min, 06:00–22:00 |
-| client_relations | Follow up `audit_delivered` → offer Fix Sprint | daily 10:00 |
+| client_relations | Follow up `audit_delivered`: answer questions about the report (no upsell) | daily 10:00 |
 | delivery | Paid-audit QA: open each new full report, flag issues | hourly |
-| delivery | Sprint task sweep: progress tasks, weekly client note | daily 09:00 / Fri 15:00 |
 | aeo_expert | Method review: failed answers, engine changes, SOP updates | Wed 09:00 |
 | acquisition | X content: 1 post/day from real audit insights | daily 11:00 |
 | acquisition | Target planning: next suburbs × trades | Sun 18:00 |

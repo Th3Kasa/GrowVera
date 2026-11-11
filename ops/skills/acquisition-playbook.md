@@ -3,7 +3,7 @@
 ## Launch sequence (week 1)
 1. **Founding post on X** (founder's account, voice edited by @writing). Casual and personal, framed as an experiment:
    > Been building something: a tool that checks whether AI assistants actually name local businesses when customers ask. Most tradies I've tested aren't named at all. Doing the first 10 full audits free. Reply "audit", or run the quick free check yourself at growvera.com.au.
-   Put the link in a reply if the platform suppresses link posts. @client_relations handles every reply and DM: it collects the details, creates the lead, and asks @delivery to queue a founding full audit (`audit.queue tier: full`, capped at 10 in code). The Stripe code FIRST10 also works at checkout from any report.
+   Put the link in a reply if the platform suppresses link posts. @client_relations handles every reply and DM: it collects the details, creates the lead, and asks @delivery to queue a founding full audit (`audit.queue tier: full`, capped at 10 in code). The Stripe code FIRST10 works at checkout only while the paid audit is on sale (`PAID_AUDIT_ENABLED`).
 2. When the 10 founding codes are used, follow up the next day by pushing the free check instead: "The free full audits went fast. The quick check is still free: request one and see whether AI assistants name you." Link to `/audit`. Public posts never mention prices. Prices appear only in the client's private report and at checkout.
 3. Turn on outbound: ask @ceo to set `outreach_enabled=true`. The lead engine then runs every 6 h on `targets.json`.
 
