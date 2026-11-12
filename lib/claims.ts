@@ -31,6 +31,19 @@ export const BANNED_CLAIMS: ClaimRule[] = [
   { id: "emailed results promise", pattern: /results\s+by\s+email|we(?:'|’)ll\s+email\s+your\s+results/i },
   { id: "engine: Google's AI", pattern: /google(?:'|’)?s\s+ai\b/i },
   { id: "unsupported coverage", pattern: /every\s+major\s+(?:ai\s+)?assistant|top\s+3\s+fixes|5\s+real\s+customer/i },
+  // Outreach rules (owner decisions 11 Nov 2026). A snapshot of AI answers shows who was named, not what it cost anyone.
+  {
+    id: "causal/loss claim",
+    pattern: /\b(?:you(?:'|’)re|you\s+are|you(?:'|’)ve\s+been|you\s+have\s+been|you(?:'|’)ll\s+be|you\s+will\s+be|is|are|it(?:'|’)s)\s+(?:already\s+|probably\s+|likely\s+)?(?:losing|missing\s+out\s+on|leaving\s+money|costing\s+you)\b|\b(?:lost|losing|missed)\s+(?:jobs|customers|calls|leads|work|business|sales|revenue)\b|\bcosting\s+you\b|\bgoing\s+to\s+(?:your\s+)?competitors?\b/i,
+  },
+  {
+    id: "urgency",
+    pattern: /\b(?:act\s+(?:now|fast|today)|limited[\s-]+time|hurry|don(?:'|’)t\s+miss\s+out|before\s+it(?:'|’)s\s+too\s+late|last\s+chance|today\s+only|only\s+\d+\s+(?:spots?|places?|slots?)\s+left|offer\s+ends|expires?\s+(?:soon|today|tonight)|while\s+(?:spots|places|stocks?)\s+last)\b/i,
+  },
+  {
+    id: "rival named as better",
+    pattern: /\b(?:better|preferred|more\s+trusted|more\s+popular|more\s+reliable)\s+than\s+you\b|\b(?:beating|outranking|outranks?|ahead\s+of)\s+you\b|\bAI\s+(?:assistants?\s+)?(?:prefers?|trusts?)\s+(?!no\b)\w+/i,
+  },
 ];
 
 /**

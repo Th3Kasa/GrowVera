@@ -7,7 +7,8 @@
  *   - generated copy: site description, FAQ, offers, JSON-LD
  *   - every system email, rendered from a simulated audit
  *   - the client report template, rendered from a simulated audit
- *   - public/llms.txt and the customer-facing agent playbooks under ops/
+ *   - public/llms.txt, the customer-facing agent playbooks under ops/ and the
+ *     outreach draft examples in ops/drafts/examples/
  *
  * The rendered-page version of the same guard is in scripts/seo-html-check.mjs.
  * Phrases and the ACL allowlist live in lib/claims.ts.
@@ -32,6 +33,7 @@ export const CUSTOMER_FACING_PLAYBOOKS = [
   "ops/agents/acquisition.md",
   "ops/agents/client_relations.md",
   "ops/agents/ceo.md",
+  "ops/drafts/README.md",
 ];
 
 /** Source files whose string literals are customer-facing copy. Engine names are checked on rendered output instead. */
@@ -63,6 +65,9 @@ function selfTest() {
     "Full refund, no questions asked.",
     "If your share hasn't doubled you get every cent back.",
     "We get you recommended by AI.",
+    "You are losing jobs to the plumber down the road.",
+    "Act now: only 3 spots left.",
+    "Plumber One is better than you.",
   ];
   for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
   const allowed = [
@@ -70,6 +75,8 @@ function selfTest() {
     "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",
     "GrowVera does not guarantee a Google ranking. There is no guarantee of placement. Naming is not guaranteed.",
     "We aim to respond to an access request within 30 days.",
+    "Reply STOP and I'll remove you within 2 business days.",
+    "Plumber One was named in 3 of the 10 answers.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
 
@@ -138,6 +145,8 @@ export async function checkClaims(): Promise<void> {
   scan("structuredData", JSON.stringify(structuredData()));
   scan("public/llms.txt", readFileSync(join(root, "public/llms.txt"), "utf8"));
   for (const path of CUSTOMER_FACING_PLAYBOOKS) scan(path, readFileSync(join(root, path), "utf8"));
+  // Outreach draft examples the bots copy (the full pre-send lint is npm run outreach:lint).
+  for (const path of walk(join(root, "ops/drafts/examples")).filter((p) => p.endsWith(".md"))) scan(relative(root, path), readFileSync(path, "utf8"));
   for (const [label, text] of await generatedEmailsAndReports()) scan(label, text);
 
   if (failures.length) {
