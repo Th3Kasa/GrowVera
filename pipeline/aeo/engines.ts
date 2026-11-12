@@ -17,7 +17,7 @@
  * The "simulated" engine is for offline tests and CI only. The delivery runner
  * refuses to send a simulated audit to a client.
  */
-import { ANSWER_ENGINE_LABELS } from "../../lib/answerEngines";
+import { ANSWER_ENGINE_LABELS, publicEngines } from "../../lib/answerEngines";
 
 export interface EngineReply {
   text: string;
@@ -202,10 +202,40 @@ export function simulatedEngine(subjectName: string, competitors: string[]): Eng
 
 export const ALL_ENGINES: Engine[] = [openai, xai, perplexity, gemini];
 
-/** Live engines for a tier. Mini uses up to three available engines, in ALL_ENGINES order. */
-export function enginesFor(tier: "mini" | "full"): Engine[] {
-  const live = ALL_ENGINES.filter((e) => e.available());
-  if (tier === "full") return live;
-  const order = ["chatgpt", "grok", "perplexity", "gemini"];
-  return live.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).slice(0, 3);
+export interface ApprovedOptions {
+  /** Engines to choose from (tests); default ALL_ENGINES. */
+  all?: Engine[];
+  /** PUBLIC_ENGINES value (tests); default the environment. */
+  publicRaw?: string;
+}
+
+/**
+ * Engines a check may call: configured (key AND model set) AND listed in
+ * PUBLIC_ENGINES, the engines that passed QA and may be named publicly. In
+ * ALL_ENGINES order. The single rule shared by the free check, the full audit
+ * (enginesFor) and the cell runner (selectEngines in pipeline/cells/cell.ts).
+ * Empty when PUBLIC_ENGINES is unset, whatever keys exist.
+ */
+export function approvedEngines(opts: ApprovedOptions = {}): Engine[] {
+  const all = opts.all ?? ALL_ENGINES;
+  const shown = publicEngines("publicRaw" in opts ? opts.publicRaw : process.env.PUBLIC_ENGINES).map((l) => l.toLowerCase());
+  return all.filter((e) => e.available() && shown.includes(e.label.toLowerCase()));
+}
+
+/** Why approvedEngines() is empty, for logs and alerts. Names variables only, never values. */
+export function noApprovedEngineReason(opts: ApprovedOptions = {}): string {
+  const all = opts.all ?? ALL_ENGINES;
+  const shown = publicEngines("publicRaw" in opts ? opts.publicRaw : process.env.PUBLIC_ENGINES);
+  const configured = all.filter((e) => e.available()).map((e) => e.label);
+  return `no engine is both configured (key + model env) and listed in PUBLIC_ENGINES. Configured: ${configured.join(", ") || "none"}. PUBLIC_ENGINES: ${shown.join(", ") || "empty"}.`;
+}
+
+/**
+ * Engines for a tier, from approvedEngines() only. The free check (mini) uses
+ * up to three, in ALL_ENGINES order (ChatGPT, Grok, Perplexity, Gemini); the
+ * full audit uses every approved engine. Empty means no check may run live.
+ */
+export function enginesFor(tier: "mini" | "full", opts: ApprovedOptions = {}): Engine[] {
+  const approved = approvedEngines(opts);
+  return tier === "full" ? approved : approved.slice(0, 3);
 }

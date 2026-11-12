@@ -53,7 +53,7 @@ export const ENV_SPEC: EnvSpec[] = [
   // --- Site
   e("NEXT_PUBLIC_SITE_URL", [B, V], false, "canonical origin; defaults to https://www.growvera.com.au"),
   e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
-  e("PUBLIC_ENGINES", [B, G], false, "answer engines public copy may name; empty names none. Needs a rebuild on Vercel"),
+  e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild on Vercel"),
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild on Vercel"),
   e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing"),
 

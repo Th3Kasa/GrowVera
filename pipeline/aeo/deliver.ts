@@ -8,8 +8,10 @@
  *   npm run aeo:deliver                 # sweep the queue
  *   npm run aeo:deliver -- --lead <id>  # one lead only
  *
- * Guardrails: daily spend cap (AEO_DAILY_BUDGET_USD, default 50), never emails
- * a simulated audit (no live engines configured), and every send goes through
+ * Guardrails: daily spend cap (AEO_DAILY_BUDGET_USD, default 50), audits call
+ * only approved engines (configured AND in PUBLIC_ENGINES, see approvedEngines;
+ * with none, queued audits are held with one note and one founder alert, and
+ * not run), never emails a simulated audit, and every send goes through
  * lib/clientMail (suppression, daily ceiling, Messages log). A lead is marked
  * delivered only once its report email has actually been sent; until then it
  * sits at mini_unsent / audit_unsent and the next sweep resends the stored
@@ -22,7 +24,7 @@ import { decodeAudit } from "../../lib/auditStore";
 import { sendClientEmail } from "../../lib/clientMail";
 import { notifyFounder } from "../../lib/notify";
 import { alertDue } from "../../lib/settings";
-import { enginesFor } from "./engines";
+import { approvedEngines, noApprovedEngineReason } from "./engines";
 import { runAudit } from "./audit";
 import { saveAudit } from "./store";
 import { miniDelivered, fullDelivered } from "./emails";
@@ -139,6 +141,54 @@ export function storedUnsentReport(c: ClientRecord, tier: "mini" | "full"): { re
   return result && result.tier === tier ? { result, url: f.ReportUrl } : null;
 }
 
+/** The one note a held lead gets while no engine is approved. */
+export const NO_APPROVED_ENGINE_NOTE = "No approved answer engine configured; set PUBLIC_ENGINES";
+
+/**
+ * Split a sweep by what it needs. With no approved engine, every lead that
+ * would run a fresh audit is held; only stored reports whose email did not go
+ * out (no engine call) still run.
+ */
+export function planSweep(queue: ClientRecord[], approvedCount: number): { run: ClientRecord[]; hold: ClientRecord[] } {
+  if (approvedCount > 0) return { run: queue, hold: [] };
+  const run: ClientRecord[] = [];
+  const hold: ClientRecord[] = [];
+  for (const c of queue) {
+    const tier = QUEUE_STATUSES[c.fields.Status ?? ""];
+    (tier && storedUnsentReport(c, tier) ? run : hold).push(c);
+  }
+  return { run, hold };
+}
+
+export interface HoldDeps {
+  updateClient: (id: string, fields: Partial<ClientFields>) => Promise<unknown>;
+  notifyFounder: (subject: string, body: string) => Promise<unknown>;
+  log: (line: string) => void;
+}
+
+/**
+ * No approved engine: leave each lead queued (status unchanged: not delivered,
+ * not failed), add the note once per lead, and alert the founder once, only on
+ * the sweep that first notes a lead, so the 15-minute sweeps do not repeat it.
+ * Returns how many leads were newly noted.
+ */
+export async function holdForNoApprovedEngine(leads: ClientRecord[], deps: HoldDeps = { updateClient, notifyFounder, log: console.log }): Promise<number> {
+  const fresh = leads.filter((c) => !c.fields.Notes?.includes(NO_APPROVED_ENGINE_NOTE));
+  for (const c of fresh) {
+    const Notes = appendNote(c.fields.Notes, NO_APPROVED_ENGINE_NOTE);
+    await deps.updateClient(c.id, { Notes });
+    c.fields.Notes = Notes;
+  }
+  deps.log(`   holding ${leads.length} audit(s), not run: ${NO_APPROVED_ENGINE_NOTE} (${fresh.length} newly noted)`);
+  if (fresh.length) {
+    await deps.notifyFounder(
+      "[GrowVera] Audits waiting: no approved answer engine",
+      `${fresh.length} newly queued audit(s) (${leads.length} waiting in all) are held and were not run: no engine is both configured (key + model in GitHub Actions) and listed in PUBLIC_ENGINES. Set PUBLIC_ENGINES to the engines that have passed QA. The leads stay queued and run on the next sweep after that.`,
+    );
+  }
+  return fresh.length;
+}
+
 function appendNote(existing: string | undefined, note: string): string {
   return `${existing ? `${existing}\n` : ""}[${new Date().toISOString().slice(0, 16)}] ${note}`.slice(-5000);
 }
@@ -149,17 +199,17 @@ async function main() {
     return;
   }
   const one = arg("lead");
-  const queue = one ? [await getClient(one)].filter((x): x is ClientRecord => !!x) : await listByStatus(Object.keys(QUEUE_STATUSES));
+  let queue = one ? [await getClient(one)].filter((x): x is ClientRecord => !!x) : await listByStatus(Object.keys(QUEUE_STATUSES));
   // Paid work first, then free checks; oldest first within each.
   const paidFirst = (c: ClientRecord) => (QUEUE_STATUSES[c.fields.Status ?? ""] === "full" ? -1 : 0);
   queue.sort((a, b) => paidFirst(a) - paidFirst(b) || (a.createdTime ?? "").localeCompare(b.createdTime ?? ""));
   console.log(`\n📦 Delivery runner: ${queue.length} in queue`);
-  if (queue.length && enginesFor("full").length === 0 && process.env.AEO_ALLOW_SIMULATED !== "1") {
-    console.log("   no live AI engines configured (see .env.example: OPENAI_/XAI_/PERPLEXITY_/GEMINI_ keys + models)");
-    if (await alertDue("no_engines", 6)) {
-      await notifyFounder("[GrowVera] Audits waiting: no AI engines configured", `${queue.length} audit(s) are queued but no engine keys/models are set in GitHub Actions secrets.`);
-    }
-    return;
+  if (queue.length && approvedEngines().length === 0 && process.env.AEO_ALLOW_SIMULATED !== "1") {
+    console.log(`   ${noApprovedEngineReason()}`);
+    const plan = planSweep(queue, 0);
+    await holdForNoApprovedEngine(plan.hold);
+    queue = plan.run; // stored reports whose email did not go out can still be resent: no engine is called
+    if (!queue.length) return;
   }
 
   let spent = await spentToday();

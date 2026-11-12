@@ -66,7 +66,9 @@ function fixture() {
   // Method facts stated on the page.
   assert.equal(FREE_CHECK_METHOD.questions, mini.length, "free check question count");
   const allKeys = Object.fromEntries(ENGINE_ENV.map((key) => [key, "set"]));
-  assert.equal(withEnv(allKeys, () => enginesFor("mini").length), FREE_CHECK_METHOD.maxAssistants, "free check assistant cap");
+  const allPublic = { ...allKeys, PUBLIC_ENGINES: ANSWER_ENGINES.join(",") };
+  assert.equal(withEnv(allPublic, () => enginesFor("mini").length), FREE_CHECK_METHOD.maxAssistants, "free check assistant cap");
+  assert.equal(withEnv({ ...allKeys, PUBLIC_ENGINES: "" }, () => enginesFor("mini").length), 0, "free check asks only engines in PUBLIC_ENGINES");
   assert.ok(s.assistantsAsked <= FREE_CHECK_METHOD.maxAssistants);
   const audit = readFileSync(join(root, "pipeline/aeo/audit.ts"), "utf8");
   assert.ok(/tier === "full" && !simulated \? 2 : 1/.test(audit) && FREE_CHECK_METHOD.runsPerQuestion === 1, "free check runs each question once");

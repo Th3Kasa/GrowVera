@@ -74,8 +74,20 @@ For each engine you want: an API key (GitHub **secret**) and a model id that
 supports web search (GitHub **variable**, so it can change without code):
 `OPENAI_API_KEY`/`OPENAI_SEARCH_MODEL`, `XAI_API_KEY`/`XAI_SEARCH_MODEL`,
 `PERPLEXITY_API_KEY`/`PERPLEXITY_MODEL`, `GEMINI_API_KEY`/`GEMINI_MODEL`.
-Mini checks use up to 3 engines (ChatGPT, Grok, Perplexity first); full audits use all configured. With none set,
-audits run on a simulated engine and are **never** emailed or pitched.
+Free checks and full audits call only **approved** engines: those with both a key
+and a model **and** listed in `PUBLIC_ENGINES` (the engines that have passed QA and
+may be named publicly; GitHub Actions **variable**, and the same value on Vercel).
+A key on its own is not enough. Free (mini) checks use up to 3 approved engines
+(in the order ChatGPT, Grok, Perplexity, Gemini); full audits use every approved
+engine. The cell runner applies the same rule (`approvedEngines` in
+`pipeline/aeo/engines.ts`).
+
+If no engine is approved (for example `PUBLIC_ENGINES` is unset), the delivery
+runner does not run queued audits: each waiting lead gets one note ("No approved
+answer engine configured; set PUBLIC_ENGINES") and stays queued, and the founder
+gets one alert when a lead is first held. They run on the first sweep after
+`PUBLIC_ENGINES` is set. `npm run preflight` fails in this state. Audits never
+email a simulated result.
 
 First live test (local, nothing stored or sent):
 

@@ -21,7 +21,8 @@ import type { GbpFacts, SiteFacts } from "../pipeline/aeo/types";
  * Method facts the page states about a free check (the "mini" tier). They are
  * copied from the code, not from a plan: buildPrompts(…, "mini") in
  * pipeline/aeo/prompts.ts (questions), enginesFor("mini") in
- * pipeline/aeo/engines.ts (assistants) and runAudit in pipeline/aeo/audit.ts
+ * pipeline/aeo/engines.ts (up to three approved assistants: configured AND in
+ * PUBLIC_ENGINES) and runAudit in pipeline/aeo/audit.ts
  * (one run per question). `npm run seo:check` fails if the code changes and
  * these do not.
  */
