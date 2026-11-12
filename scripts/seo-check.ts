@@ -10,6 +10,7 @@ import { findBannedClaims } from "../lib/claims";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 import { checkClaims } from "./claims-check";
+import { checkHowWeCheck } from "./how-we-check-check";
 
 const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
@@ -78,13 +79,17 @@ assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
 const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
 assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
 const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
-for (const path of ["/", "/audit", "/privacy", "/terms", "/disclaimer"]) {
+for (const path of ["/", "/audit", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
   assert.equal(disallowed.includes(path), false, path);
 }
 
 const urls = sitemap().map((entry) => entry.url);
 assert.deepEqual(urls, INDEXABLE_ROUTES.map((route) => absoluteUrl(route.path)));
 assert.ok(sitemap().every((entry) => entry.lastModified === undefined));
+assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap lists /how-we-check");
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
+
+checkHowWeCheck();
 
 checkClaims()
   .then(() => console.log("seo check passed"))
