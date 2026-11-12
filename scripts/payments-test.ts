@@ -150,7 +150,7 @@ async function main() {
     checkout(new NextRequest("https://www.growvera.com.au/api/checkout", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));
   const buyReq = (offer: string, query = "") => buy(new NextRequest(`https://www.growvera.com.au/buy/${offer}${query}`), { params: Promise.resolve({ offer }) });
   const location = (r: Response) => new URL(r.headers.get("location") ?? "/", "https://www.growvera.com.au");
-  const auditBody = { offer: "audit", email: "owner@example.test", website: "example.com.au", trade: "Plumber", suburb: "Cronulla NSW" };
+  const auditBody = { offer: "audit", email: "owner@example.test", business: "Cronulla Rapid Plumbing", website: "example.com.au", trade: "Plumber", suburb: "Cronulla NSW" };
   const offerPrices = (paid: boolean) =>
     ((structuredData(paid)["@graph"] as { "@type": string; offers?: { price: string }[] }[]).find((n) => n["@type"] === "Service")?.offers ?? []).map((o) => o.price);
 
