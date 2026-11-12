@@ -1,6 +1,7 @@
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
+import HowWeHelp from "@/components/HowWeHelp";
 import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
 import { formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
@@ -29,8 +30,8 @@ export default function AuditPage() {
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <section style={{ background: "var(--color-bg-section)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-14 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-          <ScrollReveal>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-x-14 lg:gap-y-0 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
+          <ScrollReveal className="lg:self-end">
             <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>
               Free audit
             </p>
@@ -38,7 +39,7 @@ export default function AuditPage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "30rem", marginBottom: "1.4rem" }}>
-              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your trade, suburb, website and email. Sending the form records a request. It is not a finished report, and there is no promised turnaround.{paidLine}
+              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your business name, trade, suburb and email (website if you have one), and answer a few quick questions. Sending the form records a request. It is not a finished report, and there is no promised turnaround.{paidLine}
             </p>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {intended.map((x) => (
@@ -49,8 +50,12 @@ export default function AuditPage() {
               ))}
             </ul>
           </ScrollReveal>
-          <ScrollReveal delay={0.08}>
+          {/* Form second on mobile, right-hand column on desktop; the services block follows it on mobile. */}
+          <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <LeadForm id="check" paidAudit={paidAudit} />
+          </ScrollReveal>
+          <ScrollReveal className="lg:col-start-1 lg:row-start-2 self-start">
+            <HowWeHelp />
           </ScrollReveal>
         </div>
       </section>

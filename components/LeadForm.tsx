@@ -1,33 +1,125 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CalendarCheck, CheckCircle } from "@phosphor-icons/react";
 import { formatAud, getOffer } from "@/lib/tiers";
 import { readFirstTouch } from "@/lib/attribution";
 import { CONSENT_V1, CONSENT_VERSION } from "@/lib/consent";
+import { isAuPhone } from "@/lib/intake";
+import { normalizeWebsite } from "@/lib/website";
+import { SITE } from "@/lib/site";
+import { bookingLink, pushBooking, QUESTIONS, validateQualification, type Choice, type Qualification } from "@/lib/qualify";
+import { PREFILL_EVENT, type PrefillDetail } from "@/lib/stakes";
 
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
+type Answers = Partial<Record<keyof Qualification, string>>;
+interface Sent {
+  who: { name: string; email: string; business: string; trade: string; suburb: string };
+  q: Qualification;
+}
 
 /**
- * Public audit entry: a free request or the paid full audit. Both need trade,
- * suburb, email and website (business name optional); the API rejects a blank
- * trade or suburb, and delivery refuses to run without them.
- * Free posts to /api/lead. Paid posts to /api/checkout for the full audit,
- * and that button exists only when the server passes paidAudit
+ * Public audit entry: a two-step free-check request on one card, or the paid
+ * full audit.
+ *
+ * Step 1 is the business (name, trade, suburb, the visitor's name, email;
+ * mobile and website optional). Step 2 is five quick qualification questions
+ * (lib/qualify.ts) and the two consent boxes. The API re-validates all of it.
+ *
+ * Without JavaScript the card is one long form that posts to /api/lead and
+ * lands on /audit/received. With JavaScript, step 2 is hidden from first paint
+ * (CSS `scripting` media query, so there is no layout jump), each step is
+ * checked with the browser's own validation messages, and focus moves to the
+ * step heading. After a request the card pushes a booking with the founder,
+ * prefilled through Cal.com URL parameters.
+ *
+ * Free posts to /api/lead. Paid posts to /api/checkout for the full audit, and
+ * that button exists only when the server passes paidAudit
  * (PAID_AUDIT_ENABLED). No other paid offer is sold here.
  */
 export default function LeadForm({ id = "check", paidAudit = false }: { id?: string; paidAudit?: boolean }) {
+  const [hydrated, setHydrated] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
+  const [prefilled, setPrefilled] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(null);
+  const step1Ref = useRef<HTMLDivElement>(null);
+  const step2Ref = useRef<HTMLDivElement>(null);
+  const step2Heading = useRef<HTMLParagraphElement>(null);
+  const step1Heading = useRef<HTMLParagraphElement>(null);
+  const doneHeading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   const fullAudit = getOffer("audit")!;
   const fullAuditPrice = formatAud(fullAudit.price);
+  const founder = SITE.founderFirstName;
+
+  useEffect(() => setHydrated(true), []);
+
+  // The estimator's "Check whether assistants name you" button prefills the job value and capacity bands.
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const d = (e as CustomEvent<PrefillDetail>).detail;
+      if (!d) return;
+      setAnswers((a) => ({ ...a, jobValue: d.jobValue, capacity: d.capacity }));
+      setPrefilled(true);
+    };
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
+  }, []);
+
+  useEffect(() => {
+    if (!moved.current) return;
+    (step === 2 ? step2Heading : step1Heading).current?.focus();
+  }, [step]);
+
+  useEffect(() => {
+    if (status === "done") doneHeading.current?.focus();
+  }, [status]);
+
+  /** Browser validation for one step, with the extra website and phone checks. Shows the first problem. */
+  function stepValid(root: HTMLElement | null): boolean {
+    if (!root) return true;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>("input")];
+    for (const el of inputs) {
+      if (el.name === "website") el.setCustomValidity(el.value.trim() && !normalizeWebsite(el.value) ? "Please enter a website address like yourbusiness.com.au, or leave it blank." : "");
+      if (el.name === "phone") el.setCustomValidity(el.value.trim() && !isAuPhone(el.value) ? "Please enter an Australian number like 0412 345 678, or leave it blank." : "");
+    }
+    const bad = inputs.find((el) => !el.checkValidity());
+    if (bad) {
+      bad.reportValidity();
+      return false;
+    }
+    return true;
+  }
+
+  function goTo(next: 1 | 2) {
+    if (next === 2 && !stepValid(step1Ref.current)) return;
+    moved.current = true;
+    setError(null);
+    setStep(next);
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (step === 1) return goTo(2); // Enter in a step-1 field moves on
+    if (!stepValid(step1Ref.current)) {
+      setStep(1);
+      return;
+    }
+    if (!stepValid(step2Ref.current)) return;
     setError(null);
-    setStatus("submitting");
     const form = new FormData(e.currentTarget);
-    const { consentResult, consentMarketing, ...data } = Object.fromEntries(form.entries());
+    const { consentResult, consentMarketing, consentVersion: _v, ...data } = Object.fromEntries(form.entries()) as Record<string, string>;
+    void _v;
+    const q = validateQualification(data);
+    if (!q.ok) {
+      setError(q.error);
+      setStatus("error");
+      return;
+    }
+    setStatus("submitting");
     let attribution = {};
     try {
       attribution = readFirstTouch(window.localStorage);
@@ -44,10 +136,11 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       if (body.queued === false) {
         if (body.reason === "recent_request") {
-          throw new Error("We already have a recent request for this email address, so we have not started another. If you need help with it, email help@growvera.com.au.");
+          throw new Error(`We already have a recent request for this email address, so we have not started another. If you need help with it, email ${SITE.email}.`);
         }
-        throw new Error("We couldn't store your request just now. Please try again, or email help@growvera.com.au with your trade, suburb and website.");
+        throw new Error(`We couldn't store your request just now. Please try again, or email ${SITE.email} with your business name, trade and suburb.`);
       }
+      setSent({ who: { name: data.name ?? "", email: data.email ?? "", business: data.business ?? "", trade: data.trade ?? "", suburb: data.suburb ?? "" }, q: q.value });
       setStatus("done");
     } catch (err) {
       setError((err as Error).message);
@@ -58,7 +151,7 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
   async function onBuy(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     const form = e.currentTarget.form;
-    if (!form || !form.reportValidity()) return;
+    if (!form || !stepValid(step1Ref.current) || !form.reportValidity()) return;
     const data = Object.fromEntries(new FormData(form).entries());
     if (String(data.company_url ?? "").trim()) return;
     setError(null);
@@ -67,7 +160,7 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ offer: "audit", email: data.email, website: data.website, business: data.business, trade: data.trade, suburb: data.suburb }),
+        body: JSON.stringify({ offer: "audit", email: data.email, website: data.website, business: data.business, trade: data.trade, suburb: data.suburb, name: data.name, phone: data.phone }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; url?: string };
       if (!res.ok || !body.url) throw new Error(body.error || "Could not start checkout.");
@@ -88,87 +181,166 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
     fontSize: "0.95rem",
   };
   const label: React.CSSProperties = { fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: "0.3rem", display: "block" };
+  const faint: React.CSSProperties = { color: "var(--color-text-faint)" };
+  const stepTitle: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.15rem", outline: "none" };
+  const stepMeta: React.CSSProperties = { fontSize: "0.75rem", color: "var(--color-text-faint)", marginBottom: "0.85rem" };
+  const primary: React.CSSProperties = { width: "100%", padding: "0.95rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", cursor: "pointer" };
   const fid = (k: string) => `${id}-${k}`;
   const busy = status === "submitting" || status === "buying";
+  const card: React.CSSProperties = { background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" };
 
-  if (status === "done") {
+  if (status === "done" && sent) {
+    const strong = pushBooking(sent.q);
+    const href = bookingLink(SITE.bookingUrl, sent.who, sent.q);
     return (
-      <div id={id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-accent-border)", borderRadius: "1.25rem", padding: "2.25rem", textAlign: "center", scrollMarginTop: "6rem" }}>
-        <CheckCircle size={40} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "1rem" }} />
-        <h3 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>Request received.</h3>
-        <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.6 }}>
-          This confirmation only means the form was accepted. It is not a finished check, and it is not a promise of an emailed report or a turnaround time.
+      <div data-lead-form="">
+      <div id={id} style={{ ...card, border: "1px solid var(--color-accent-border)" }} data-booking={strong ? "primary" : "soft"}>
+        <CheckCircle size={36} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "0.75rem" }} />
+        <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem", outline: "none" }}>
+          Request received.
+        </h3>
+        <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
+          If the check is completed, the result is sent to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.
         </p>
+        <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)" }}>
+          {strong ? (
+            <>
+              <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: book a call with {founder}.</p>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "1rem" }}>
+                Go through what the check covers for {sent.who.business || "your business"}, and whether done-for-you work on how assistants describe you makes sense. The call is free and there is no obligation.
+              </p>
+              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2" style={{ ...primary, textDecoration: "none", fontSize: "1rem", padding: "1.05rem 1.25rem" }}>
+                <CalendarCheck size={18} weight="bold" /> Book a call with {founder}
+              </a>
+            </>
+          ) : (
+            <>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "0.75rem" }}>
+                Would you rather talk it through? You can book a call with {founder}. It is optional.
+              </p>
+              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2" style={{ ...primary, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", textDecoration: "none" }}>
+                <CalendarCheck size={17} weight="bold" /> Book a call with {founder}
+              </a>
+            </>
+          )}
+          <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", textAlign: "center", marginTop: "0.6rem" }}>Opens Cal.com in a new tab with your details filled in.</p>
+        </div>
+      </div>
       </div>
     );
   }
 
+  const choices = (q: (typeof QUESTIONS)[number]) => (
+    <fieldset key={q.key} style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}>
+      <legend style={{ ...label, color: "var(--color-text)", fontWeight: 600, fontSize: "0.85rem", marginBottom: "0.45rem", padding: 0 }}>{q.question}</legend>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+        {(q.options as readonly Choice[]).map((o) => (
+          <label key={o.value} className="gv-choice" style={q.key === "interest" ? { width: "100%" } : undefined}>
+            <input type="radio" name={q.key} value={o.value} required checked={answers[q.key] === o.value} onChange={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))} />
+            <span style={q.key === "interest" ? { width: "100%", borderRadius: "0.75rem" } : undefined}>{o.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   return (
-    <form id={id} onSubmit={onSubmit} aria-label="Free audit" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" }}>
-      <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.85rem" }}>Free audit</p>
-      <div style={{ display: "grid", gap: "0.85rem" }}>
-        <div>
-          <label style={label} htmlFor={fid("business")}>Business name <span style={{ color: "var(--color-text-faint)" }}>(optional)</span></label>
-          <input style={field} id={fid("business")} name="business" type="text" autoComplete="organization" maxLength={300} />
-        </div>
-        <div>
-          <label style={label} htmlFor={fid("trade")}>Trade</label>
-          <input style={field} id={fid("trade")} name="trade" type="text" required maxLength={300} placeholder="e.g. Plumber" />
-        </div>
-        <div>
-          <label style={label} htmlFor={fid("suburb")}>Suburb</label>
-          <input style={field} id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" />
-        </div>
-        <div>
-          <label style={label} htmlFor={fid("email")}>Email</label>
-          <input style={field} id={fid("email")} name="email" type="email" required autoComplete="email" />
-        </div>
-        <div>
-          <label style={label} htmlFor={fid("website")}>Website</label>
-          <input style={field} id={fid("website")} name="website" type="text" inputMode="url" required autoComplete="url" spellCheck={false} placeholder="yourbusiness.com.au" />
-        </div>
-      </div>
-      <div style={{ display: "grid", gap: "0.6rem", marginTop: "1rem" }}>
-        <label htmlFor={fid("consent-result")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)", lineHeight: 1.45 }}>
-          <input id={fid("consent-result")} name="consentResult" type="checkbox" required defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
-          <span>{CONSENT_V1.result}</span>
-        </label>
-        <label htmlFor={fid("consent-marketing")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
-          <input id={fid("consent-marketing")} name="consentMarketing" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
-          <span>{CONSENT_V1.marketing}</span>
-        </label>
-      </div>
-      <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+    <div data-lead-form="">
+    <form id={id} method="post" action="/api/lead" noValidate={hydrated} onSubmit={onSubmit} aria-label="Free AI visibility check" style={card}>
+      <input type="hidden" name="consentVersion" value={CONSENT_VERSION} />
 
-      {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "0.85rem" }}>{error}</p>}
-
-      <button
-        type="submit"
-        disabled={busy}
-        className="inline-flex items-center justify-center gap-2"
-        style={{ width: "100%", marginTop: "1.1rem", padding: "0.95rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", cursor: busy ? "wait" : "pointer" }}
-      >
-        {status === "submitting" ? "Sending…" : <>Get my free audit <ArrowRight size={15} weight="bold" /></>}
-      </button>
-      {paidAudit && (
-        <button
-          id="full-audit"
-          type="button"
-          onClick={onBuy}
-          disabled={busy}
-          className="inline-flex items-center justify-center gap-2"
-          style={{ width: "100%", marginTop: "0.65rem", padding: "0.9rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", cursor: busy ? "wait" : "pointer", scrollMarginTop: "6rem" }}
-        >
-          {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
+      <div ref={step1Ref} hidden={hydrated && step !== 1}>
+        <p ref={step1Heading} tabIndex={-1} style={stepTitle}>Free AI visibility check</p>
+        <p style={stepMeta}>
+          <span className="gv-js-only">Step 1 of 2 · </span>Your business
+        </p>
+        <div style={{ display: "grid", gap: "0.85rem" }}>
+          <div>
+            <label style={label} htmlFor={fid("business")}>Business name</label>
+            <input style={field} id={fid("business")} name="business" type="text" required autoComplete="organization" maxLength={300} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))", gap: "0.85rem" }}>
+            <div>
+              <label style={label} htmlFor={fid("trade")}>Trade</label>
+              <input style={field} id={fid("trade")} name="trade" type="text" required maxLength={300} placeholder="e.g. Plumber" />
+            </div>
+            <div>
+              <label style={label} htmlFor={fid("suburb")}>Suburb</label>
+              <input style={field} id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" />
+            </div>
+            <div>
+              <label style={label} htmlFor={fid("name")}>Your name</label>
+              <input style={field} id={fid("name")} name="name" type="text" required autoComplete="name" maxLength={300} />
+            </div>
+            <div>
+              <label style={label} htmlFor={fid("email")}>Email</label>
+              <input style={field} id={fid("email")} name="email" type="email" required autoComplete="email" maxLength={300} />
+            </div>
+            <div>
+              <label style={label} htmlFor={fid("phone")}>Mobile <span style={faint}>(optional, recommended)</span></label>
+              <input style={field} id={fid("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} placeholder="0412 345 678" />
+            </div>
+            <div>
+              <label style={label} htmlFor={fid("website")}>Website <span style={faint}>(optional)</span></label>
+              <input style={field} id={fid("website")} name="website" type="text" inputMode="url" autoComplete="url" spellCheck={false} maxLength={300} placeholder="yourbusiness.com.au" />
+            </div>
+          </div>
+        </div>
+        <button type="button" onClick={() => goTo(2)} className="gv-js-only inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem" }}>
+          Continue <ArrowRight size={15} weight="bold" />
         </button>
-      )}
-      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.75rem" }}>
-        Free check · No call · No logins · Request only.{paidAudit ? <> The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
+      </div>
+
+      <div ref={step2Ref} className={hydrated ? undefined : "gv-js-later"} hidden={hydrated && step !== 2} style={{ marginTop: hydrated ? 0 : "1.5rem" }}>
+        <p ref={step2Heading} tabIndex={-1} style={stepTitle}>A few quick questions</p>
+        <p style={stepMeta}>
+          <span className="gv-js-only">Step 2 of 2 · </span>So the check and any call are about your business
+          {prefilled ? ". Two answers were filled in from your estimate; change them if they are not right." : null}
+        </p>
+        <div style={{ display: "grid", gap: "1rem" }}>{QUESTIONS.map(choices)}</div>
+
+        <div style={{ display: "grid", gap: "0.6rem", marginTop: "1.1rem" }}>
+          <label htmlFor={fid("consent-result")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)", lineHeight: 1.45 }}>
+            <input id={fid("consent-result")} name="consentResult" type="checkbox" required defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
+            <span>{CONSENT_V1.result}</span>
+          </label>
+          <label htmlFor={fid("consent-marketing")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+            <input id={fid("consent-marketing")} name="consentMarketing" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
+            <span>{CONSENT_V1.marketing}</span>
+          </label>
+        </div>
+        <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+
+        {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "0.85rem" }}>{error}</p>}
+
+        <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem", cursor: busy ? "wait" : "pointer" }}>
+          {status === "submitting" ? "Sending…" : <>Get my free audit <ArrowRight size={15} weight="bold" /></>}
+        </button>
+        {paidAudit && (
+          <button
+            id="full-audit"
+            type="button"
+            onClick={onBuy}
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-2"
+            style={{ width: "100%", marginTop: "0.65rem", padding: "0.9rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", cursor: busy ? "wait" : "pointer", scrollMarginTop: "6rem" }}
+          >
+            {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
+          </button>
+        )}
+        <button type="button" onClick={() => goTo(1)} className="gv-js-only inline-flex items-center gap-1" style={{ marginTop: "0.75rem", background: "none", border: "none", padding: 0, color: "var(--color-text-muted)", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer" }}>
+          <ArrowLeft size={13} weight="bold" /> Back to your business details
+        </button>
+      </div>
+
+      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.85rem" }}>
+        Free check · No logins · Optional call{paidAudit ? <> · The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
       </p>
-      <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.85rem" }}>
-        <a href="https://cal.com/growvera/book-audit" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a review</a>
-        <span style={{ color: "var(--color-text-faint)" }}> if you would rather talk it through. No call length is promised here.</span>
+      <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.5rem" }}>
+        <span style={{ color: "var(--color-text-faint)" }}>Rather talk first? </span>
+        <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a call with {founder}</a>
       </p>
     </form>
+    </div>
   );
 }

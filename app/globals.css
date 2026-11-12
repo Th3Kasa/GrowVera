@@ -225,3 +225,32 @@ body::before {
   text-underline-offset: 3px;
 }
 .legal-doc a:hover { color: var(--color-accent-hover); }
+
+/* Free-check form (components/LeadForm.tsx). Without JavaScript the card is
+   one long form: step-only controls are hidden. With JavaScript, step 2 is
+   hidden from first paint until React shows it, so the hero does not jump. */
+@media (scripting: enabled) { .gv-js-later { display: none; } }
+@media (scripting: none) { .gv-js-only { display: none !important; } }
+
+/* Quick-choice pills: a real radio input over the label, so keyboard (arrow
+   keys), screen readers and browser validation all work as usual. */
+.gv-choice { position: relative; display: inline-flex; }
+.gv-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.gv-choice span {
+  display: inline-block;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-bg-section);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.gv-choice:hover span { border-color: var(--color-accent-border-vivid); }
+.gv-choice input:checked + span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
+.gv-choice input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* "What's at stake" estimator sliders. */
+.gv-range { width: 100%; accent-color: var(--color-accent); height: 1.75rem; cursor: pointer; }
+.gv-range:disabled { opacity: 0.45; cursor: not-allowed; }

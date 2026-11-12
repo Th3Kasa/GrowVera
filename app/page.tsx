@@ -1,6 +1,8 @@
 import { ArrowRight, Storefront, ChatCircleText, EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
 import ScrollReveal from "@/components/ScrollReveal";
 import LeadForm from "@/components/LeadForm";
+import HowWeHelp from "@/components/HowWeHelp";
+import StakeEstimator from "@/components/StakeEstimator";
 import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata, SITE } from "@/lib/site";
 import { FAQS, formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
@@ -12,7 +14,7 @@ const paidAudit = paidAuditEnabled();
 const fullAuditPrice = formatAud(getOffer("audit")!.price);
 
 const steps = [
-  { icon: Storefront, title: "Tell us your business", desc: "Trade, suburb, website and email. Business name if you like. No logins." },
+  { icon: Storefront, title: "Tell us your business", desc: "Business name, trade, suburb and email, then a few quick questions. Website and mobile if you have them. No logins." },
   { icon: ChatCircleText, title: "We look at public answers", desc: `A finished check reads how ${engines} answer questions about your trade and suburb. Sending the form does not run that check by itself.` },
   { icon: EnvelopeSimple, title: "A request is not a report", desc: "Sending the form does not promise an emailed report, a turnaround time, or that an assistant will name your business." },
 ];
@@ -26,8 +28,8 @@ export default function HomePage() {
       {/* HERO: headline + form above the fold */}
       <section className="relative overflow-hidden">
         <div aria-hidden="true" style={{ position: "absolute", top: "-20%", right: "-10%", width: "60vw", height: "60vw", maxWidth: 760, maxHeight: 760, background: "radial-gradient(circle, var(--color-accent-tint) 0%, transparent 60%)", pointerEvents: "none" }} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-14 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-          <ScrollReveal>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-x-14 lg:gap-y-0 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
+          <ScrollReveal className="lg:self-end">
             <p style={eyebrow}>Free audit</p>
             <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.6rem, 5.2vw, 4rem)", fontWeight: 900, lineHeight: 1, letterSpacing: "-0.04em", marginBottom: "1.25rem", color: "var(--color-text)" }}>
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
@@ -36,32 +38,41 @@ export default function HomePage() {
               See how {engines} answer questions customers ask about a trade and suburb. Use the form to request a free check. A request is not a finished report, and there is no promised turnaround.{paidAudit ? ` The full audit is ${fullAuditPrice}.` : null}
             </p>
           </ScrollReveal>
-          <ScrollReveal delay={0.08}>
+          {/* Form second on mobile, right-hand column on desktop; the services block follows it on mobile. */}
+          <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <LeadForm id="check" paidAudit={paidAudit} />
+          </ScrollReveal>
+          <ScrollReveal className="lg:col-start-1 lg:row-start-2 self-start">
+            <HowWeHelp />
           </ScrollReveal>
         </div>
       </section>
 
-      {/* WHY IT MATTERS */}
-      <section style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      {/* WHAT'S AT STAKE: the visitor's own numbers, an illustrative estimate (lib/stakes.ts) */}
+      <section id="whats-at-stake" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "4rem" }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p style={eyebrow}>Why it matters</p>
+            <p style={eyebrow}>What&apos;s at stake</p>
             <h2 style={h2}>AI answers often name a short list.</h2>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "30rem" }}>
-              A finished check would record that public answer for one trade and suburb. This page does not run that check.
+            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem" }}>
+              If an assistant names three other businesses, that customer starts with them. Put in your own numbers to see what the jobs that start with an AI question could be worth to you. A finished check records who the assistants actually name for your trade and suburb. This page does not run that check.
             </p>
           </ScrollReveal>
-          <ScrollReveal delay={0.06}>
-            <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)" }}>
-              <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-text-faint)", fontWeight: 700, marginBottom: "0.6rem" }}>Example of a customer question</p>
-              <p style={{ fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>&ldquo;Who&apos;s a good plumber in Cronulla?&rdquo;</p>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.7 }}>
-                Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>&hellip;
-              </p>
-              <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", fontWeight: 700, marginTop: "0.9rem" }}>An example only. It is not a result from your business.</p>
-            </div>
-          </ScrollReveal>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 lg:gap-8 items-start" style={{ marginTop: "1.75rem" }}>
+            <ScrollReveal>
+              <StakeEstimator formId="check" />
+            </ScrollReveal>
+            <ScrollReveal delay={0.06}>
+              <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)" }}>
+                <p style={{ fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--color-text-faint)", fontWeight: 700, marginBottom: "0.6rem" }}>Example of a customer question</p>
+                <p style={{ fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>&ldquo;Who&apos;s a good plumber in Cronulla?&rdquo;</p>
+                <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.7 }}>
+                  Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>&hellip;
+                </p>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", fontWeight: 700, marginTop: "0.9rem" }}>An example only. It is not a result from your business.</p>
+              </div>
+            </ScrollReveal>
+          </div>
         </div>
       </section>
 
