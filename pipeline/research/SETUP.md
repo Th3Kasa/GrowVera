@@ -48,7 +48,7 @@ Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_
 `Key`, `Value`. Keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `founding_free_audits_used`, `last_alert_*`.
 
 ### `Suppression` (do-not-contact list)
-`Email`. Checked before every send.
+`Email`. Checked before every send: a suppressed address gets no marketing and no agent-written email, only automated mail it asked for (the requested check result, a payment receipt). `/api/unsubscribe` adds a row (once per address) when someone uses the signed link in a marketing email, and alerts the founder.
 
 ### `Outreach` (optional until outreach is switched on)
 `LeadId`, `Business`, `Channel` (single select), `Variant`, `Email`, `SentAt` (date/time, ISO). One row per outbound message.
@@ -88,7 +88,7 @@ changed. Fix the adapter in `pipeline/aeo/engines.ts`.
 ## 4. Env vars
 
 See `.env.example` for the full list. The curated list with where each one must be set (and whether it is required) is `lib/envSpec.ts`; `npm run preflight` checks it and `npm run env:check` fails CI if the code reads a variable that is not listed. Where each one goes:
-- **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`.
+- **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `UNSUBSCRIBE_SECRET` (needed before any marketing email: `openssl rand -base64 32`; never rotate it away, see `lib/unsubscribe.ts`).
 - **GitHub Actions secrets**: Airtable, `OPENROUTER_API_KEY`, `GOOGLE_PLACES_API_KEY`, engine keys, `STRIPE_SECRET_KEY`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, `OUTREACH_ENABLED`, `DAILY_OUTREACH_CAP`.
 - **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `AGENT_PERSONA_NAME`.
 
@@ -97,14 +97,15 @@ See `.env.example` for the full list. The curated list with where each one must 
 | Workflow | When | Does |
 |---|---|---|
 | `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
-| `lead-engine.yml` | every 6 h | prospects a suburb × trade, mini-audits each, drafts pitches, guarded outreach |
-| `optimizer.yml` | weekly | pauses losing outreach variants |
+| `lead-engine.yml` | by hand or agent API only (no timer) | prospects a suburb × trade, mini-audits each, drafts pitches; its cold-email step is **frozen** |
+| `optimizer.yml` | by hand only (no timer) | pauses losing outreach variants (there is no outreach data while the engine is frozen) |
 | `ci.yml` | every PR | typecheck + AEO smoke, payments and lead tests + build; auto-merge requires it |
 
 ## 6. Safety
 
 - Marketing consent (Spam Act 2003; owner decision 11 Nov 2026: no cold email): `sendClientEmail` (the only sender) refuses every `kind: "marketing"` email unless the recipient's Leads row has `ConsentMarketing` = true (default deny; no row or a failed lookup also blocks). The form's optional second box sets it. Consent given on a call or in a reply is recorded by the founder: tick `ConsentMarketing`, set `ConsentAt`, and put the date, channel and the person's words in `ConsentText` (e.g. `phone 2026-11-20: "yes, email me the result and follow-ups"`). `ConsentResult` (required on the form) covers only the requested result email. Any new marketing send must go through `sendClientEmail` so the guard applies; agents cannot send marketing (`email.send` allows only reply/transactional).
-- Outreach is OFF until `outreach_enabled` is true. It goes only to real business emails, includes a compliance footer and opt-out, skips the `Suppression` list, and stays under the daily cap (Spam Act 2003).
+- **The legacy cold-email engine is frozen** (owner decision 11 Nov 2026: no cold email to tradies). `pipeline/outreach.ts` sends nothing unless `OUTREACH_ENGINE_V2=1`, which no workflow passes, and `lead-engine.yml` and `optimize.yml` have no schedule. First contact is a posted letter or a Do-Not-Call-washed permission call; email follows only express consent. Drafts are written to the templates in `ops/drafts/README.md` and must pass `npm run outreach:lint -- <batch> --crm` before they go out.
+- Every marketing email carries a signed unsubscribe link and `List-Unsubscribe` + `List-Unsubscribe-Post` (one-click) headers, added by `sendClientEmail`. Without `UNSUBSCRIBE_SECRET` every marketing send is refused. The link opens `/unsubscribe`, a confirmation page; only its button (or a mail client's one-click POST) unsubscribes, so link scanners cannot. Replies saying STOP are handled by hand: add the address to `Suppression` within 2 business days.
 - One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle (marketing and agent-written mail; the automated payment welcome and report email skip it), 6 per recipient per day, logged to `Messages`.
 - Audit spend is capped at `AEO_DAILY_BUDGET_USD` per rolling 24 h.
 - Kill switches: `outreach_enabled` and `agents_enabled` in Settings (dashboard + CEO bot), or the env fallbacks.

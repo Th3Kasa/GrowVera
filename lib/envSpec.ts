@@ -106,6 +106,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("OPENROUTER_API_KEY", [S], false, "LLM key for the lead engine and optimizer"),
   e("GOOGLE_PLACES_API_KEY", [S], false, "prospect search for the lead engine"),
   e("OUTREACH_ENABLED", [S], false, "env fallback for the outreach kill switch (off unless true)"),
+  e("OUTREACH_ENGINE_V2", [L], false, "legacy cold-email engine freeze: pipeline/outreach.ts sends nothing unless this is exactly 1. No workflow passes it, on purpose; unfreezing is an owner decision"),
   e("DAILY_OUTREACH_CAP", [S], false, "max outbound emails per day"),
   e("REGION", [L], false, "lead engine run input"),
   e("CATEGORY", [L], false, "lead engine run input"),

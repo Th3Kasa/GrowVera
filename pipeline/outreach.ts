@@ -4,6 +4,14 @@ import { isOutreachEnabled } from "../lib/settings";
 import type { Lead, LeadStore } from "./types";
 
 /**
+ * FROZEN (owner decision 11 Nov 2026: no cold email to tradies). This legacy
+ * engine emailed public-listing prospects who never gave consent. It now sends
+ * nothing unless OUTREACH_ENGINE_V2=1, which no workflow sets; first contact is
+ * a posted letter or a Do-Not-Call-washed permission call, and email follows
+ * only express consent (see ops/drafts/README.md). Even with the flag, every
+ * send still goes through lib/clientMail.ts, which refuses marketing without
+ * ConsentMarketing = true and without UNSUBSCRIBE_SECRET.
+ *
  * Autonomous outreach — with hard guardrails. Sends the drafted pitch for
  * "ready" leads, but ONLY when:
  *   - the kill switch is on (Airtable Settings outreach_enabled, or env
@@ -76,8 +84,20 @@ export interface OutreachResult {
   reason?: string;
 }
 
+export const FROZEN_REASON = "legacy cold-email engine is frozen (set OUTREACH_ENGINE_V2=1 to run it; owner decision 11 Nov 2026: no cold email)";
+
+/** True only when the owner has deliberately unfrozen the engine. */
+export function outreachEngineV2(raw: string | undefined = process.env.OUTREACH_ENGINE_V2): boolean {
+  return raw === "1";
+}
+
 /** Run a capped, compliant outreach pass over the CRM's ready leads. */
 export async function runOutreach(crm: LeadStore): Promise<OutreachResult> {
+  // Hard stop before any CRM, Settings or SMTP call.
+  if (!outreachEngineV2()) {
+    console.log(`[outreach] ${FROZEN_REASON}. Nothing sent.`);
+    return { sent: 0, queued: 0, skipped: 0, reason: FROZEN_REASON };
+  }
   if (!(await isOutreachEnabled())) {
     return { sent: 0, queued: 0, skipped: 0, reason: "outreach disabled (kill switch / OUTREACH_ENABLED)" };
   }

@@ -1,9 +1,10 @@
 name: Lead Engine
 
+# FROZEN for cold email (owner decision 11 Nov 2026: no cold email to tradies).
+# No timer: it runs only when started by hand or by the agent API
+# (leadengine.run). pipeline/outreach.ts sends nothing unless
+# OUTREACH_ENGINE_V2=1, which this workflow deliberately does not pass.
 on:
-  schedule:
-    # Every 6 hours — finds a fresh Sydney suburb × trade, runs a mini-audit per prospect, queues outreach.
-    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       region:
