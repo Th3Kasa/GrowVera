@@ -20,6 +20,7 @@
     "cell:test": "tsx pipeline/cells/test.ts",
     "payments:test": "tsx scripts/payments-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
+    "stakes:test": "tsx scripts/stakes-test.ts",
     "seo:check": "tsx scripts/seo-check.ts",
     "env:check": "tsx scripts/env-check.ts",
     "preflight": "tsx scripts/preflight.ts",

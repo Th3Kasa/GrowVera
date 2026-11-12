@@ -28,6 +28,8 @@ jobs:
         run: npm run payments:test
       - name: Lead capture regression (offline, fake Airtable and SMTP)
         run: npm run lead:test
+      - name: What's-at-stake estimator maths (offline)
+        run: npm run stakes:test
       - name: Outreach drafts, unsubscribe and cold-email freeze (offline, fake Airtable and SMTP)
         run: npm run outreach:test
       - name: Cell runner (offline, mocked engines, no network)
