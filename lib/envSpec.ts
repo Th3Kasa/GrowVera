@@ -99,6 +99,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AEO_COST_XAI", [G], false, "cost per query override for budgeting"),
   e("AEO_COST_PERPLEXITY", [G], false, "cost per query override for budgeting"),
   e("AEO_COST_GEMINI", [G], false, "cost per query override for budgeting"),
+  e("CELL_MAX_COST_USD", [L], false, "cell runner: refuse a run whose estimated spend is over this many USD (default 2)"),
   e("AEO_ALLOW_SIMULATED", [L], false, "1 lets simulated audits be emailed; leave unset in production"),
   e("AGENT_PERSONA_NAME", [G], false, "name used in agent-written email"),
 

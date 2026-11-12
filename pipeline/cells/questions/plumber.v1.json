@@ -1,0 +1,12 @@
+{
+  "trade": "plumber",
+  "version": "v1",
+  "status": "sample — replace with TM-2",
+  "questions": [
+    "Who is the best plumber in {suburb}?",
+    "Can you recommend a plumber near {suburb} for a blocked drain?",
+    "I need an emergency plumber in {suburb} today. Who should I call?",
+    "Which plumbers in {suburb} have the best reviews?",
+    "Who can replace a hot water system in {suburb}?"
+  ]
+}
