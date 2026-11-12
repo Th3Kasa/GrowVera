@@ -32,7 +32,8 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
 
   // The bar points at the free-check form; hide it while that form is on screen.
   useEffect(() => {
-    const form = document.getElementById("check");
+    // LeadForm swaps the form for its success card; the wrapper stays, so watch that.
+    const form = document.querySelector("[data-lead-form]") ?? document.getElementById("check");
     if (!form) return;
     const observer = new IntersectionObserver(([entry]) => setFormVisible(entry.isIntersecting), { threshold: 0 });
     observer.observe(form);

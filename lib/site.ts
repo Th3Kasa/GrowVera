@@ -39,6 +39,10 @@ export const SITE = {
   email: "help@growvera.com.au",
   abn: "50 329 139 726",
   title: "Does AI recommend your business?",
+  /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(). */
+  bookingUrl: "https://cal.com/growvera/book-audit",
+  /** The founder's first name, as on "Book a call with …" (owner decision, 12 Nov 2026). */
+  founderFirstName: "Basem",
   get description(): string {
     return siteDescription();
   },

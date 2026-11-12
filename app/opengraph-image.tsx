@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 92, fontWeight: 900, letterSpacing: -3, lineHeight: 1 }}>Does AI recommend you?</div>
           <div style={{ fontSize: 34, color: "#BFE8D3", marginTop: 24 }}>Request a free check. A request is not a finished report.</div>
         </div>
-        <div style={{ fontSize: 26, color: "#7FD8AE" }}>Free · No call · No promised turnaround</div>
+        <div style={{ fontSize: 26, color: "#7FD8AE" }}>Free · No logins · No promised turnaround</div>
       </div>
     ),
     { ...size },

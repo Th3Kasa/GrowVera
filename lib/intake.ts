@@ -4,7 +4,7 @@
  * without them is rejected here and refused again by the delivery runner.
  * There are no defaults: an audit must never run for a guessed trade or suburb.
  */
-import { normalizeWebsite, websiteLabel } from "./website";
+import { normalizeWebsite } from "./website";
 
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -29,23 +29,45 @@ export function missingMessage(missing: readonly string[]): string {
 }
 
 /**
- * Validate a request body. Trade, suburb and either a website or a business
- * name are required. Email is required unless `emailOptional` (Stripe Checkout
- * collects it for a paid audit).
+ * An Australian phone number: 10 digits starting 02, 03, 04, 07 or 08, written
+ * with or without +61 / 61, spaces, dashes, dots or brackets.
  */
-export function validateIntake(body: Record<string, unknown>, opts: { emailOptional?: boolean } = {}): IntakeResult {
+export function isAuPhone(raw: string): boolean {
+  const digits = raw.trim().replace(/[\s\-.()]/g, "");
+  if (!/^\+?\d+$/.test(digits)) return false;
+  const local = digits.replace(/^\+?61/, "0");
+  return /^0[23478]\d{8}$/.test(local);
+}
+
+/** An Australian number from isAuPhone() in international form (+61…), for booking-page prefill. "" if not valid. */
+export function auPhoneE164(raw: string): string {
+  if (!isAuPhone(raw)) return "";
+  const local = raw.trim().replace(/[\s\-.()]/g, "").replace(/^\+?61/, "0");
+  return `+61${local.slice(1)}`;
+}
+
+/**
+ * Validate a request body. Business name, trade and suburb are required (the
+ * result email and the founder use the business name). Website is optional:
+ * many tradies have none, so it is checked only when given. Phone is optional
+ * and checked as an Australian number when given. Email is required unless
+ * `emailOptional` (Stripe Checkout collects it for a paid audit). The person's
+ * name is required only with `requireName` (the free-check request; the paid
+ * checkout leaves it to Stripe).
+ */
+export function validateIntake(body: Record<string, unknown>, opts: { emailOptional?: boolean; requireName?: boolean } = {}): IntakeResult {
   const v = Object.fromEntries(INTAKE_FIELDS.map((k) => [k, clean(body[k])])) as Intake;
 
+  if (!v.business) return { ok: false, error: "Please add your business name." };
   const missing = missingTradeSuburb(v.trade, v.suburb);
   if (missing.length) return { ok: false, error: missingMessage(missing) };
+  if (opts.requireName && !v.name) return { ok: false, error: "Please add your name." };
 
   if (v.email ? !EMAIL_RE.test(v.email) : !opts.emailOptional) return { ok: false, error: "Please add a valid email." };
 
   const site = v.website ? normalizeWebsite(v.website) : null;
-  if (v.website && !site) return { ok: false, error: "Please add a valid website URL." };
-  if (!site && !v.business) return { ok: false, error: "Please add your website URL, or your business name." };
+  if (v.website && !site) return { ok: false, error: "Please add a valid website address, or leave it blank." };
   if (site) v.website = site;
-  // Result emails use the business name. A website-only request keeps the hostname so the subject stays specific.
-  if (!v.business && site) v.business = websiteLabel(site);
+  if (v.phone && !isAuPhone(v.phone)) return { ok: false, error: "Please add a valid Australian phone number, or leave it blank." };
   return { ok: true, value: v };
 }

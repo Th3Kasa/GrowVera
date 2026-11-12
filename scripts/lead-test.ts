@@ -35,6 +35,8 @@ const tables = new Map<string, Row[]>();
 const rows = (t: string) => tables.get(t) ?? tables.set(t, []).get(t)!;
 let failing = false;
 let failPatch = false;
+/** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
+let missingFields = new Set<string>();
 let dispatches = 0;
 let nextId = 1;
 
@@ -60,6 +62,9 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     return Response.json({ records: max ? found.slice(0, max) : found });
   }
   const body = JSON.parse(String(init?.body ?? "{}")) as { records: { id?: string; fields: Record<string, unknown> }[] };
+  if (body.records.some((r) => Object.keys(r.fields).some((k) => missingFields.has(k)))) {
+    return new Response(JSON.stringify({ error: { type: "UNKNOWN_FIELD_NAME" } }), { status: 422 });
+  }
   if (method === "POST") {
     const created = body.records.map((r) => ({ id: `rec${nextId++}`, createdTime: new Date().toISOString(), fields: { ...r.fields } }));
     rows(table).push(...created);
@@ -74,17 +79,27 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
 }) as typeof fetch;
 
 const leads = () => rows("Leads");
+const postForm = async (route: (r: NextRequest) => Promise<Response>, form: Record<string, string>) => {
+  const res = await route(new NextRequest("https://www.growvera.com.au/api/lead", { method: "POST", body: new URLSearchParams(form).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
+  return { status: res.status, location: res.headers.get("location") ?? "" };
+};
 const post = async (route: (r: NextRequest) => Promise<Response>, body: unknown) => {
   const res = await route(new NextRequest("https://www.growvera.com.au/api/lead", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 };
 
 const base = (email: string, extra: Record<string, unknown> = {}) => ({
+  name: "Sam Owner",
   business: "Cronulla Rapid Plumbing",
   trade: "Plumber",
   suburb: "Cronulla NSW",
   email,
   website: "example.com.au",
+  teamSize: "2-5",
+  jobValue: "500-2000",
+  capacity: "5-15",
+  findsVia: "referrals",
+  interest: "check",
   consentVersion: "consent-v1",
   consentResult: true,
   consentMarketing: false,
@@ -97,10 +112,13 @@ async function main() {
   const { findBannedClaims } = await import("../lib/claims");
   const { cleanAttribution, sourceFor, recordFirstTouch, readFirstTouch, touchFromLocation, sanitiseCode } = await import("../lib/attribution");
   const { sendClientEmail } = await import("../lib/clientMail");
+  const { fitScore, fitReason, bookingLink, pushBooking, QUESTIONS, INTERESTS } = await import("../lib/qualify");
+  const { SITE } = await import("../lib/site");
   const reset = () => {
     mails.length = 0;
     tables.clear();
     dispatches = 0;
+    missingFields = new Set();
   };
 
   // ===== 1. accepted request: one founder alert, row carries attribution and consent
@@ -126,7 +144,14 @@ async function main() {
     assert.equal(founderMails().length, 1, "one founder alert");
     const t = founderMails()[0].text;
     for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v1", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
-    console.log("✓ accepted: 1 row with attribution + consent, 1 founder alert, 1 dispatch");
+    assert.deepEqual(
+      [f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore],
+      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free check", "B"],
+      "qualification answers stored as labels, with the FitScore",
+    );
+    assert.equal(founderMails()[0].subject, "[B] New free check request: Cronulla Rapid Plumbing (Plumber, Cronulla NSW)");
+    assert.ok(t.startsWith("Fit: B (neither A nor C rule matched)\n  Team size: 2–5\n  Typical job: A$500–2,000\n"), "fit and answers lead the alert");
+    console.log("✓ accepted: 1 row with attribution + consent + qualification, 1 [B] founder alert, 1 dispatch");
   }
 
   // ===== 2. ?utm_source=x and c=K7Q2 via the same helper the browser uses
@@ -284,7 +309,7 @@ async function main() {
     failPatch = false;
     assert.deepEqual([r.status, r.json.queued], [502, false], "rejected update → 502, not queued");
     assert.equal(dispatches, 0, "no delivery dispatched");
-    assert.ok(founderMails().some((m) => m.subject.startsWith("Lead NOT stored")), "founder told it was not stored");
+    assert.ok(founderMails().some((m) => m.subject.startsWith("[B] Lead NOT stored")), "founder told it was not stored");
     console.log("✓ rejected update on an existing lead: 502 and a not-stored alert");
   }
 
@@ -304,6 +329,142 @@ async function main() {
     assert.equal((await send("stranger@example.test")).ok, false, "an address with no Leads row is blocked");
     assert.ok((await sendClientEmail({ to: "optout@example.test", subject: "Report", text: "x", kind: "transactional", automated: true, sender: "delivery" })).ok, "the requested result still sends");
     console.log("✓ marketing send: default deny; allowed only with ConsentMarketing; result email unaffected");
+  }
+
+
+  // ===== 11. business name required, website optional, phone checked
+  {
+    reset();
+    for (const business of ["", "   ", undefined]) {
+      const r = await post(POST, base("nobiz@example.test", { business }));
+      assert.deepEqual([r.status, r.json.error], [400, "Please add your business name."], `business ${JSON.stringify(business)}`);
+    }
+    for (const name of ["", "  ", undefined]) {
+      const r = await post(POST, base("noname@example.test", { name }));
+      assert.deepEqual([r.status, r.json.error], [400, "Please add your name."], `name ${JSON.stringify(name)}`);
+    }
+    const { validateIntake } = await import("../lib/intake");
+    assert.ok(validateIntake({ business: "B", trade: "Plumber", suburb: "Cronulla NSW", email: "" }, { emailOptional: true }).ok, "the paid checkout path still accepts no name");
+    assert.equal((await post(POST, base("nobiz@example.test", { website: "not a website" }))).status, 400, "a given website is still validated");
+    assert.equal((await post(POST, base("nobiz@example.test", { phone: "12345" }))).status, 400, "a given phone must be Australian");
+    assert.equal(leads().length, 0);
+    assert.equal(founderMails().length, 0);
+    const r = await post(POST, base("nosite@example.test", { website: "", phone: "+61 412 345 678" }));
+    assert.deepEqual([r.status, r.json.queued], [200, true], "no website is fine");
+    assert.equal(leads()[0].fields.Website, undefined);
+    assert.equal(leads()[0].fields.Business, "Cronulla Rapid Plumbing");
+    assert.equal(leads()[0].fields.Phone, "+61 412 345 678");
+    console.log("✓ business name and your name required (400; checkout unaffected); website optional; phone checked when given");
+  }
+
+  // ===== 12. every qualification answer must be one of the listed values
+  {
+    reset();
+    const bad: Record<string, unknown>[] = [
+      ...QUESTIONS.map((q) => ({ [q.key]: undefined })),
+      ...QUESTIONS.map((q) => ({ [q.key]: "something-else" })),
+      { teamSize: "Just me" }, // a label, not a value
+      { jobValue: ["2000-10000"] },
+      { interest: { value: "call" } },
+      { capacity: "5-15 " + "x".repeat(300) },
+    ];
+    for (const extra of bad) {
+      const r = await post(POST, base("q@example.test", extra));
+      assert.equal(r.status, 400, JSON.stringify(extra).slice(0, 80));
+      assert.match(String(r.json.error), /^Please (answer|choose an answer from the list for) "/);
+    }
+    assert.equal(leads().length, 0, "nothing stored");
+    assert.equal(founderMails().length, 0);
+    console.log(`✓ invalid or missing qualification answers → 400 (${bad.length} cases), nothing stored`);
+  }
+
+  // ===== 13. FitScore rules and the alert prefix
+  {
+    const q = (o: Record<string, string>) => ({ teamSize: "2-5", jobValue: "500-2000", capacity: "5-15", findsVia: "google", interest: "check", ...o }) as Parameters<typeof fitScore>[0];
+    const cases: [Record<string, string>, string][] = [
+      [{ interest: "call" }, "A"],
+      [{ teamSize: "solo", jobValue: "under-500", capacity: "under-5", interest: "call" }, "A"],
+      [{ jobValue: "2000-10000", capacity: "5-15" }, "A"],
+      [{ jobValue: "over-10000", capacity: "40+" }, "A"],
+      [{ teamSize: "6-15", jobValue: "under-500", capacity: "15-40" }, "A"],
+      [{ teamSize: "16+", capacity: "5-15" }, "A"],
+      [{ jobValue: "over-10000", capacity: "under-5" }, "B"],
+      [{ teamSize: "16+", capacity: "under-5" }, "B"],
+      [{}, "B"],
+      [{ teamSize: "solo", jobValue: "under-500", capacity: "5-15" }, "B"],
+      [{ teamSize: "solo", jobValue: "under-500", capacity: "under-5" }, "C"],
+    ];
+    for (const [o, want] of cases) assert.equal(fitScore(q(o)), want, JSON.stringify(o));
+    assert.equal(fitReason(q({ interest: "call" })), "asked for a call");
+    assert.equal(pushBooking(q({ teamSize: "solo", jobValue: "under-500", capacity: "under-5" })), false, "C without a call ask gets the softer booking");
+    assert.equal(pushBooking(q({})), true);
+
+    reset();
+    await post(POST, base("a@example.test", { interest: "call" }));
+    await post(POST, base("c@example.test", { teamSize: "solo", jobValue: "under-500", capacity: "under-5" }));
+    assert.deepEqual(founderMails().map((m) => m.subject.slice(0, 4)), ["[A] ", "[C] "]);
+    assert.deepEqual(leads().map((l) => [l.fields.FitScore, l.fields.Interest]), [["A", INTERESTS[1].label], ["C", "Just the free check"]]);
+    assert.ok(founderMails()[0].text.startsWith("Fit: A (asked for a call)"));
+    console.log(`✓ FitScore A/B/C (${cases.length} cases); subject prefixed [A]/[B]/[C]`);
+  }
+
+  // ===== 14. qualification fields missing in Airtable: stored without them, founder told
+  {
+    reset();
+    missingFields = new Set(["TeamSize", "FitScore"]);
+    const r = await post(POST, base("nofields@example.test", { interest: "call" }));
+    assert.deepEqual([r.status, r.json.queued], [200, true], "the request is not lost");
+    assert.equal(leads().length, 1);
+    assert.equal(leads()[0].fields.FitScore, undefined);
+    assert.equal(leads()[0].fields.Interest, undefined, "all qualification fields dropped together");
+    assert.equal(leads()[0].fields.Email, "nofields@example.test");
+    assert.equal(dispatches, 1);
+    const t = founderMails()[0].text;
+    assert.match(founderMails()[0].subject, /^\[A\] New free check request/);
+    assert.ok(t.includes("NOT stored on the row") && t.includes("TeamSize, JobValueBand, CapacityBand, FindsCustomersVia, Interest, FitScore"), "alert names the fields to create");
+    assert.ok(t.includes("Wants: The check, then a call"), "answers are in the alert");
+    console.log("✓ Leads without the qualification fields: lead stored without them, alert says so");
+  }
+
+  // ===== 15. the form without JavaScript: urlencoded post → 303 to /audit/received
+  {
+    reset();
+    const form = { ...(base("nojs@example.test") as Record<string, unknown>), consentResult: "on", consentMarketing: "on", website: "" } as Record<string, string>;
+    delete (form as Record<string, unknown>).attribution;
+    const ok = await postForm(POST, form);
+    assert.equal(ok.status, 303);
+    assert.equal(new URL(ok.location).pathname + new URL(ok.location).search, "/audit/received?s=ok");
+    assert.deepEqual([leads()[0].fields.ConsentResult, leads()[0].fields.ConsentMarketing, leads()[0].fields.FitScore], [true, true, "B"]);
+    const again = await postForm(POST, form);
+    assert.ok(again.location.endsWith("/audit/received?s=recent"));
+    const { consentResult: _c, ...noConsent } = form;
+    void _c;
+    assert.ok((await postForm(POST, { ...noConsent, email: "nojs2@example.test" })).location.endsWith("/audit/received?s=invalid"), "no result consent");
+    assert.ok((await postForm(POST, { ...form, email: "nojs3@example.test", teamSize: "lots" })).location.endsWith("/audit/received?s=invalid"));
+    failing = true;
+    assert.ok((await postForm(POST, { ...form, email: "nojs4@example.test" })).location.endsWith("/audit/received?s=error"));
+    failing = false;
+    const bot = await postForm(POST, { ...form, email: "bot2@example.test", company_url: "x" });
+    assert.ok(bot.location.endsWith("/audit/received?s=ok"));
+    assert.equal(leads().length, 1, "only the first form post stored a row");
+    console.log("✓ no-JS form post: 303 to /audit/received?s=ok|recent|invalid|error");
+  }
+
+  // ===== 16. booking link: Cal.com prefill (name, email, notes)
+  {
+    const link = new URL(bookingLink(SITE.bookingUrl, { name: "Pat Owner", email: "pat@example.test", phone: "0412 345 678", business: "Cronulla Rapid Plumbing", trade: "Plumber", suburb: "Cronulla NSW" }, { teamSize: "6-15", jobValue: "2000-10000", capacity: "5-15", findsVia: "directories", interest: "call" }));
+    assert.equal(link.origin + link.pathname, "https://cal.com/growvera/book-audit");
+    assert.equal(link.searchParams.get("name"), "Pat Owner");
+    assert.equal(link.searchParams.get("email"), "pat@example.test");
+    assert.equal(link.searchParams.get("phone"), "+61412345678", "phone prefilled in international form");
+    for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("phone"), false, `no phone param for ${JSON.stringify(phone)}`);
+    assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("phone"), "+61291234567");
+    const notes = link.searchParams.get("notes") ?? "";
+    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+    assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
+    assert.equal(SITE.founderFirstName, "Basem", "founder first name is the owner's decision");
+    assert.ok(!findBannedClaims(QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]).join("\n")).length, "question copy passes the claims guard");
+    console.log("✓ booking link prefills name, email, phone (only when given) and a notes summary");
   }
 
   console.log("Lead test passed.");

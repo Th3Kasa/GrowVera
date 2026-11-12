@@ -36,19 +36,23 @@ async function main() {
   assert.ok(sameBusiness("Rapid Plumbing Cronulla", "Cronulla Rapid Plumbing"));
   assert.deepEqual(locateSubject("Cronulla Rapid Plumbing", null, "x", [], ["A Co", "Cronulla Rapid Plumbing"]), { mentioned: true, position: 2 });
 
-  // Intake: trade and suburb are required, never defaulted
-  const form = { email: "owner@example.com", website: "example.com.au", trade: "Plumber", suburb: "Cronulla NSW" };
+  // Intake: business name, trade and suburb are required, never defaulted; website and phone are optional but checked
+  const form = { business: "Cronulla Rapid Plumbing", email: "owner@example.com", website: "example.com.au", trade: "Plumber", suburb: "Cronulla NSW" };
   const okIntake = validateIntake(form);
-  assert.ok(okIntake.ok && okIntake.value.website === "https://example.com.au/" && okIntake.value.business === "example.com.au");
+  assert.ok(okIntake.ok && okIntake.value.website === "https://example.com.au/" && okIntake.value.business === "Cronulla Rapid Plumbing");
   for (const blank of ["trade", "suburb"] as const) {
     const r = validateIntake({ ...form, [blank]: "   " });
     assert.ok(!r.ok && r.error === `Please add your ${blank}.`, `blank ${blank} rejected`);
   }
-  const both = validateIntake({ email: "owner@example.com", website: "example.com.au" });
+  const both = validateIntake({ business: "X", email: "owner@example.com", website: "example.com.au" });
   assert.ok(!both.ok && both.error === "Please add your trade and suburb.");
+  const noBusiness = validateIntake({ ...form, business: " " });
+  assert.ok(!noBusiness.ok && noBusiness.error === "Please add your business name.", "business name is required even with a website");
   assert.ok(!validateIntake({ ...form, email: "nope" }).ok, "bad email rejected");
-  assert.ok(!validateIntake({ ...form, website: "" }).ok, "needs a website or business name");
-  assert.ok(validateIntake({ ...form, website: "", business: "Cronulla Rapid Plumbing" }).ok, "business name instead of website");
+  assert.ok(validateIntake({ ...form, website: "" }).ok, "website is optional");
+  assert.ok(!validateIntake({ ...form, website: "not a site" }).ok, "a given website must be valid");
+  for (const phone of ["0412 345 678", "+61 412 345 678", "(02) 9123 4567", "61-3-9123-4567"]) assert.ok(validateIntake({ ...form, phone }).ok, `phone ${phone} accepted`);
+  for (const phone of ["12345", "0412 345 67", "0512 345 678", "call me"]) assert.ok(!validateIntake({ ...form, phone }).ok, `phone ${phone} rejected`);
   assert.ok(validateIntake({ ...form, email: "" }, { emailOptional: true }).ok, "checkout may leave email to Stripe");
   const record = (fields: Record<string, string>) => ({ id: "rec1", fields: { LeadId: "L1", Email: "a@b.co", ...fields } }) as unknown as ClientRecord;
   assert.equal(subjectOf(record({ Business: "X", Category: "", Region: "Cronulla" })), null, "no trade → no audit");
