@@ -55,6 +55,12 @@ export default async function ReceivedPage({ searchParams }: { searchParams: Pro
           <>
             <h1 style={heading}>We already have your request.</h1>
             <p style={para}>We already have a recent request for this email address, so we have not started another. If you need help with it, email {mail}.</p>
+            <p style={para}>You can still book a call with {SITE.founderFirstName} to go through the check and what done-for-you work could look like for your business.</p>
+            <p style={{ marginBottom: "1.25rem" }}>
+              <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: "var(--color-accent)", color: "var(--color-on-accent)", fontWeight: 700, padding: "0.9rem 1.6rem", borderRadius: 999, textDecoration: "none" }}>
+                Book a call with {SITE.founderFirstName}
+              </a>
+            </p>
           </>
         )}
         {state === "invalid" && (

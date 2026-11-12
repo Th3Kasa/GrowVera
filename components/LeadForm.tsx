@@ -14,8 +14,10 @@ import { PREFILL_EVENT, type PrefillDetail } from "@/lib/stakes";
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
 type Answers = Partial<Record<keyof Qualification, string>>;
 interface Sent {
-  who: { name: string; email: string; business: string; trade: string; suburb: string };
+  who: { name: string; email: string; phone: string; business: string; trade: string; suburb: string };
   q: Qualification;
+  /** The server already had a recent request for this email: nothing new was started. */
+  recent: boolean;
 }
 
 /**
@@ -134,13 +136,12 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean; reason?: string };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
-      if (body.queued === false) {
-        if (body.reason === "recent_request") {
-          throw new Error(`We already have a recent request for this email address, so we have not started another. If you need help with it, email ${SITE.email}.`);
-        }
+      const recent = body.queued === false && body.reason === "recent_request";
+      if (body.queued === false && !recent) {
         throw new Error(`We couldn't store your request just now. Please try again, or email ${SITE.email} with your business name, trade and suburb.`);
       }
-      setSent({ who: { name: data.name ?? "", email: data.email ?? "", business: data.business ?? "", trade: data.trade ?? "", suburb: data.suburb ?? "" }, q: q.value });
+      // A recent request is already on file: nothing new is started, but the booking is still offered.
+      setSent({ who: { name: data.name ?? "", email: data.email ?? "", phone: data.phone ?? "", business: data.business ?? "", trade: data.trade ?? "", suburb: data.suburb ?? "" }, q: q.value, recent });
       setStatus("done");
     } catch (err) {
       setError((err as Error).message);
@@ -190,18 +191,24 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
   const card: React.CSSProperties = { background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" };
 
   if (status === "done" && sent) {
-    const strong = pushBooking(sent.q);
+    const strong = sent.recent || pushBooking(sent.q);
     const href = bookingLink(SITE.bookingUrl, sent.who, sent.q);
     return (
       <div data-lead-form="">
-      <div id={id} style={{ ...card, border: "1px solid var(--color-accent-border)" }} data-booking={strong ? "primary" : "soft"}>
+      <div id={id} style={{ ...card, border: "1px solid var(--color-accent-border)" }} data-booking={strong ? "primary" : "soft"} data-state={sent.recent ? "recent" : "received"}>
         <CheckCircle size={36} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "0.75rem" }} />
         <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem", outline: "none" }}>
-          Request received.
+          {sent.recent ? "We already have your request." : "Request received."}
         </h3>
-        <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-          If the check is completed, the result is sent to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.
-        </p>
+        {sent.recent ? (
+          <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
+            We already have a recent request for <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>, so we have not started another. If that check is completed, the result is sent to that address. No turnaround is promised. If you need help with it, email {SITE.email}.
+          </p>
+        ) : (
+          <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
+            If the check is completed, the result is sent to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.
+          </p>
+        )}
         <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)" }}>
           {strong ? (
             <>

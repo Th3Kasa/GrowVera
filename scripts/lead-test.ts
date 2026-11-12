@@ -89,6 +89,7 @@ const post = async (route: (r: NextRequest) => Promise<Response>, body: unknown)
 };
 
 const base = (email: string, extra: Record<string, unknown> = {}) => ({
+  name: "Sam Owner",
   business: "Cronulla Rapid Plumbing",
   trade: "Plumber",
   suburb: "Cronulla NSW",
@@ -338,6 +339,12 @@ async function main() {
       const r = await post(POST, base("nobiz@example.test", { business }));
       assert.deepEqual([r.status, r.json.error], [400, "Please add your business name."], `business ${JSON.stringify(business)}`);
     }
+    for (const name of ["", "  ", undefined]) {
+      const r = await post(POST, base("noname@example.test", { name }));
+      assert.deepEqual([r.status, r.json.error], [400, "Please add your name."], `name ${JSON.stringify(name)}`);
+    }
+    const { validateIntake } = await import("../lib/intake");
+    assert.ok(validateIntake({ business: "B", trade: "Plumber", suburb: "Cronulla NSW", email: "" }, { emailOptional: true }).ok, "the paid checkout path still accepts no name");
     assert.equal((await post(POST, base("nobiz@example.test", { website: "not a website" }))).status, 400, "a given website is still validated");
     assert.equal((await post(POST, base("nobiz@example.test", { phone: "12345" }))).status, 400, "a given phone must be Australian");
     assert.equal(leads().length, 0);
@@ -347,7 +354,7 @@ async function main() {
     assert.equal(leads()[0].fields.Website, undefined);
     assert.equal(leads()[0].fields.Business, "Cronulla Rapid Plumbing");
     assert.equal(leads()[0].fields.Phone, "+61 412 345 678");
-    console.log("✓ business name required (400); website optional; phone checked when given");
+    console.log("✓ business name and your name required (400; checkout unaffected); website optional; phone checked when given");
   }
 
   // ===== 12. every qualification answer must be one of the listed values
@@ -445,16 +452,19 @@ async function main() {
 
   // ===== 16. booking link: Cal.com prefill (name, email, notes)
   {
-    const link = new URL(bookingLink(SITE.bookingUrl, { name: "Pat Owner", email: "pat@example.test", business: "Cronulla Rapid Plumbing", trade: "Plumber", suburb: "Cronulla NSW" }, { teamSize: "6-15", jobValue: "2000-10000", capacity: "5-15", findsVia: "directories", interest: "call" }));
+    const link = new URL(bookingLink(SITE.bookingUrl, { name: "Pat Owner", email: "pat@example.test", phone: "0412 345 678", business: "Cronulla Rapid Plumbing", trade: "Plumber", suburb: "Cronulla NSW" }, { teamSize: "6-15", jobValue: "2000-10000", capacity: "5-15", findsVia: "directories", interest: "call" }));
     assert.equal(link.origin + link.pathname, "https://cal.com/growvera/book-audit");
     assert.equal(link.searchParams.get("name"), "Pat Owner");
     assert.equal(link.searchParams.get("email"), "pat@example.test");
+    assert.equal(link.searchParams.get("phone"), "+61412345678", "phone prefilled in international form");
+    for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("phone"), false, `no phone param for ${JSON.stringify(phone)}`);
+    assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("phone"), "+61291234567");
     const notes = link.searchParams.get("notes") ?? "";
     for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
     assert.equal(SITE.founderFirstName, "Basem", "founder first name is the owner's decision");
     assert.ok(!findBannedClaims(QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]).join("\n")).length, "question copy passes the claims guard");
-    console.log("✓ booking link prefills name, email and a notes summary");
+    console.log("✓ booking link prefills name, email, phone (only when given) and a notes summary");
   }
 
   console.log("Lead test passed.");

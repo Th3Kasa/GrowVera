@@ -119,32 +119,43 @@ async function answerStep2(page, a = {}) {
   assert.equal(href.origin + href.pathname, "https://cal.com/growvera/book-audit");
   assert.equal(href.searchParams.get("name"), "Pat Owner");
   assert.equal(href.searchParams.get("email"), "owner@example.test");
+  assert.equal(href.searchParams.get("phone"), "+61412345678", "mobile prefilled in international form");
   const notes = href.searchParams.get("notes");
   for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 2–5", "Typical job: A$2,000–10,000", "Room for new jobs a month: 5–15", "Customers find them via: Referrals", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
   assert.match(await card.textContent(), /the result is sent to owner@example\.test/);
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Request received.", "focus moves to the confirmation");
   console.log("✓ two steps, attribution, payload values, booking link prefilled");
 
-  // repeat reply and store failure give truthful, different messages; marketing tick is sent
-  for (const [r, expect] of [
-    [{ status: 200, body: { queued: false, reason: "recent_request" } }, /already have a recent request/],
-    [{ status: 502, body: { error: "We couldn't store your request just now. Please try again in a little while.", queued: false } }, /couldn't store/],
-  ]) {
-    state.reply = r;
+  // A recent request on file: honest copy, and the prefilled booking is still pushed (even for a C fit). No mobile, no phone param.
+  const resend = async (step1 = {}, step2 = {}) => {
     await page.goto(`${base}/audit`);
     await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
-    await fillStep1(page);
+    await fillStep1(page, step1);
     await page.getByRole("button", { name: "Continue" }).click();
-    await answerStep2(page);
+    await answerStep2(page, step2);
     await page.check("#check-consent-result");
     await page.check("#check-consent-marketing");
     await page.click("button[type=submit]");
-    await page.waitForSelector("form#check [role=alert]");
-    assert.match(await page.textContent("form#check [role=alert]"), expect);
-    assert.equal(state.posts.at(-1).consentMarketing, true);
-    assert.equal(state.posts.at(-1).attribution.code, "K7Q2");
-  }
-  console.log("✓ repeat and store-failure messages");
+  };
+  state.reply = { status: 200, body: { queued: false, reason: "recent_request" } };
+  await resend({ phone: "" }, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5" });
+  await page.waitForSelector("text=We already have your request.");
+  assert.equal(await page.locator("#check").getAttribute("data-state"), "recent");
+  assert.equal(await page.locator("#check").getAttribute("data-booking"), "primary", "a returning lead gets the primary booking push");
+  assert.match(await page.locator("#check").textContent(), /already have a recent request for owner@example\.test, so we have not started another/);
+  const again = new URL(await page.locator("#check-book").getAttribute("href"));
+  assert.deepEqual([again.searchParams.get("name"), again.searchParams.get("email"), again.searchParams.has("phone")], ["Pat Owner", "owner@example.test", false], "prefilled; no phone param when the mobile is blank");
+  assert.match(await page.locator("#check-book").textContent(), /Book a call with Basem/);
+  assert.equal(state.posts.at(-1).consentMarketing, true);
+  assert.equal(state.posts.at(-1).attribution.code, "K7Q2");
+  console.log("✓ recent request: honest copy and the prefilled booking push");
+
+  // store failure: truthful error, form stays
+  state.reply = { status: 502, body: { error: "We couldn't store your request just now. Please try again in a little while.", queued: false } };
+  await resend();
+  await page.waitForSelector("form#check [role=alert]");
+  assert.match(await page.textContent("form#check [role=alert]"), /couldn't store/);
+  console.log("✓ store-failure message");
 
   // C fit: the booking is offered, but softer
   state.reply = { status: 200, body: { queued: true } };

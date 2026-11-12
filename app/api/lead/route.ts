@@ -14,7 +14,7 @@ export const runtime = "nodejs";
  * Free audit request → CRM lead with Status mini_requested → deliver.yml runs
  * the mini-audit (dispatched now, and picked up by the scheduled sweep).
  *
- * Required: business name, trade, suburb, a valid email, the five step-2
+ * Required: business name, trade, suburb, the person's name, a valid email, the five step-2
  * qualification answers (each one of the values in lib/qualify.ts), and the
  * "email me the result" consent (the check is delivered by email). Website and
  * phone are optional and validated when given. The marketing box is optional
@@ -79,7 +79,7 @@ type Outcome = { status: number; json: Record<string, unknown> };
 async function handle(body: Record<string, unknown>): Promise<Outcome> {
   if (String(body.company_url ?? "").trim()) return { status: 200, json: { queued: true } }; // honeypot: no row, no alert
 
-  const checked = validateIntake(body);
+  const checked = validateIntake(body, { requireName: true });
   if (!checked.ok) return { status: 400, json: { error: checked.error } };
   const v = checked.value;
   const qualified = validateQualification(body);

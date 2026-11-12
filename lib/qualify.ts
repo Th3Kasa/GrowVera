@@ -13,6 +13,7 @@
  *   B  everyone else
  * It is a triage hint for the founder, not a judgement shown to the visitor.
  */
+import { auPhoneE164 } from "./intake";
 
 export interface Choice<V extends string = string> {
   value: V;
@@ -141,12 +142,16 @@ export function pushBooking(q: Qualification): boolean {
 /**
  * Cal.com booking link prefilled through URL parameters. Cal.com prefills a
  * booking field whose slug matches a query key; `name`, `email` and `notes`
- * are the default fields' slugs.
+ * are the default fields' slugs. `phone` (international form) shows only once
+ * the event type has a booking question with the slug `phone`; it is left out
+ * when no valid Australian number was given.
  */
-export function bookingLink(base: string, who: { name?: string; email?: string; business?: string; trade?: string; suburb?: string }, q?: Qualification): string {
+export function bookingLink(base: string, who: { name?: string; email?: string; phone?: string; business?: string; trade?: string; suburb?: string }, q?: Qualification): string {
   const url = new URL(base);
   if (who.name?.trim()) url.searchParams.set("name", who.name.trim());
   if (who.email?.trim()) url.searchParams.set("email", who.email.trim());
+  const phone = auPhoneE164(who.phone ?? "");
+  if (phone) url.searchParams.set("phone", phone);
   const notes = [
     who.business?.trim() && `Business: ${who.business.trim()}`,
     who.trade?.trim() && `Trade: ${who.trade.trim()}`,

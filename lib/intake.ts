@@ -39,19 +39,29 @@ export function isAuPhone(raw: string): boolean {
   return /^0[23478]\d{8}$/.test(local);
 }
 
+/** An Australian number from isAuPhone() in international form (+61…), for booking-page prefill. "" if not valid. */
+export function auPhoneE164(raw: string): string {
+  if (!isAuPhone(raw)) return "";
+  const local = raw.trim().replace(/[\s\-.()]/g, "").replace(/^\+?61/, "0");
+  return `+61${local.slice(1)}`;
+}
+
 /**
  * Validate a request body. Business name, trade and suburb are required (the
  * result email and the founder use the business name). Website is optional:
  * many tradies have none, so it is checked only when given. Phone is optional
  * and checked as an Australian number when given. Email is required unless
- * `emailOptional` (Stripe Checkout collects it for a paid audit).
+ * `emailOptional` (Stripe Checkout collects it for a paid audit). The person's
+ * name is required only with `requireName` (the free-check request; the paid
+ * checkout leaves it to Stripe).
  */
-export function validateIntake(body: Record<string, unknown>, opts: { emailOptional?: boolean } = {}): IntakeResult {
+export function validateIntake(body: Record<string, unknown>, opts: { emailOptional?: boolean; requireName?: boolean } = {}): IntakeResult {
   const v = Object.fromEntries(INTAKE_FIELDS.map((k) => [k, clean(body[k])])) as Intake;
 
   if (!v.business) return { ok: false, error: "Please add your business name." };
   const missing = missingTradeSuburb(v.trade, v.suburb);
   if (missing.length) return { ok: false, error: missingMessage(missing) };
+  if (opts.requireName && !v.name) return { ok: false, error: "Please add your name." };
 
   if (v.email ? !EMAIL_RE.test(v.email) : !opts.emailOptional) return { ok: false, error: "Please add a valid email." };
 
