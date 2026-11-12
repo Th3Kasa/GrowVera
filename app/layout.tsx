@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -8,18 +8,30 @@ import AttributionCapture from "@/components/AttributionCapture";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
 
-const cabinet = Outfit({
-  subsets: ["latin"],
+// Self-hosted (latin subset, SIL OFL 1.1; see app/fonts/LICENSE-*.txt) so builds
+// never fetch fonts from Google. Files come from @fontsource/outfit and @fontsource/dm-sans.
+const cabinet = localFont({
+  src: [
+    { path: "./fonts/outfit-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/outfit-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/outfit-latin-800-normal.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/outfit-latin-900-normal.woff2", weight: "900", style: "normal" },
+  ],
   variable: "--font-cabinet",
   display: "swap",
-  weight: ["600", "700", "800", "900"],
+  fallback: ["sans-serif"],
 });
 
-const satoshi = DM_Sans({
-  subsets: ["latin"],
+const satoshi = localFont({
+  src: [
+    { path: "./fonts/dm-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/dm-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/dm-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/dm-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-satoshi",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  fallback: ["sans-serif"],
 });
 
 export const metadata: Metadata = {

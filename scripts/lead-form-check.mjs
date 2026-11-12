@@ -179,7 +179,7 @@ async function answerStep2(page, a = {}) {
   await page.goto(`${base}/`);
   await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
   const out = (k) => page.locator(`[data-out="${k}"]`).textContent();
-  assert.equal(await out("headline"), "Room for 4 more jobs a month is worth about A$3,200 a month (A$38,400 a year).");
+  assert.equal(await out("headline"), "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).");
   assert.equal(await out("ai-line"), "At your guess, about 1 in 10 new customers start by asking an AI assistant, so roughly A$320 a month of that extra work would come from customers who asked one first.");
   const est = page.locator("[data-estimator]");
   const jobValue = est.getByLabel("What's a typical job worth to you?");
@@ -188,7 +188,7 @@ async function answerStep2(page, a = {}) {
   await jobValue.fill("2500");
   await moreJobs.fill("6");
   await aiInTen.fill("3");
-  assert.equal(await out("headline"), "Room for 6 more jobs a month is worth about A$15,000 a month (A$180,000 a year).");
+  assert.equal(await out("headline"), "6 more jobs a month would be worth about A$15,000 a month (A$180,000 a year).");
   assert.equal(await out("ai-line"), "At your guess, about 3 in 10 new customers start by asking an AI assistant, so roughly A$4,500 a month of that extra work would come from customers who asked one first.");
   // Keyboard: the sliders move with the arrow keys.
   await aiInTen.focus();
@@ -199,7 +199,7 @@ async function answerStep2(page, a = {}) {
   assert.equal(await out("ai-in-ten"), "1 in 10");
   // A blank job value uses the default and says so.
   await jobValue.fill("");
-  assert.match(await out("headline"), /^Room for 6 more jobs a month is worth about A\$4,800 a month/);
+  assert.match(await out("headline"), /^6 more jobs a month would be worth about A\$4,800 a month/);
   assert.match(await est.textContent(), /Using A\$800\./);
   assert.match(await est.textContent(), /Illustrative estimate from the numbers you enter\. Not a prediction and not a result for your business\./);
   await jobValue.fill("800");
@@ -219,7 +219,7 @@ async function answerStep2(page, a = {}) {
 {
   const { context, page } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/`);
-  assert.equal(await page.locator('[data-out="headline"]').textContent(), "Room for 4 more jobs a month is worth about A$3,200 a month (A$38,400 a year).");
+  assert.equal(await page.locator('[data-out="headline"]').textContent(), "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).");
   assert.equal(await page.locator('[data-out="more-jobs"]').textContent(), "4");
   assert.equal(await page.locator('[data-out="ai-in-ten"]').textContent(), "1 in 10");
   console.log("✓ estimator without JavaScript: server-rendered defaults");

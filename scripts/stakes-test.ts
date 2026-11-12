@@ -17,7 +17,7 @@ assert.deepEqual([STAKE_LIMITS.moreJobs.min, STAKE_LIMITS.moreJobs.max], [1, 40]
 assert.deepEqual([STAKE_LIMITS.aiInTen.min, STAKE_LIMITS.aiInTen.max], [0, 10]);
 assert.deepEqual(estimateStakes(STAKE_DEFAULTS), { valuePerMonth: 3200, valuePerYear: 38400, aiValuePerMonth: 320 });
 assert.deepEqual(stakeSentences(STAKE_DEFAULTS), {
-  headline: "Room for 4 more jobs a month is worth about A$3,200 a month (A$38,400 a year).",
+  headline: "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).",
   aiLine: "At your guess, about 1 in 10 new customers start by asking an AI assistant, so roughly A$320 a month of that extra work would come from customers who asked one first.",
 });
 
@@ -32,10 +32,10 @@ assert.ok(!/A\$/.test(none.aiLine), "k = 0 omits the AI dollar figure");
 
 // k = 10 and the largest inputs.
 assert.deepEqual(estimateStakes({ jobValue: 20000, moreJobs: 40, aiInTen: 10 }), { valuePerMonth: 800000, valuePerYear: 9600000, aiValuePerMonth: 800000 });
-assert.equal(stakeSentences({ jobValue: 20000, moreJobs: 40, aiInTen: 10 }).headline, "Room for 40 more jobs a month is worth about A$800,000 a month (A$9,600,000 a year).");
+assert.equal(stakeSentences({ jobValue: 20000, moreJobs: 40, aiInTen: 10 }).headline, "40 more jobs a month would be worth about A$800,000 a month (A$9,600,000 a year).");
 
 // One job reads "1 more job", never "1 more jobs".
-assert.equal(stakeSentences({ ...STAKE_DEFAULTS, moreJobs: 1 }).headline, "Room for 1 more job a month is worth about A$800 a month (A$9,600 a year).");
+assert.equal(stakeSentences({ ...STAKE_DEFAULTS, moreJobs: 1 }).headline, "1 more job a month would be worth about A$800 a month (A$9,600 a year).");
 
 // Untrusted input (strings from inputs, blanks, NaN, out of range, fractions) is clamped, rounded or defaulted, never NaN.
 assert.deepEqual(cleanStakeInputs({ jobValue: "", moreJobs: "", aiInTen: "" }), STAKE_DEFAULTS, "blank inputs use the defaults");

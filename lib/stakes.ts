@@ -87,7 +87,7 @@ export function formatMoreJobs(jobs: number): string {
 export function stakeSentences(raw: Partial<Record<keyof StakeInputs, unknown>>): { headline: string; aiLine: string } {
   const i = cleanStakeInputs(raw);
   const e = estimateStakes(i);
-  const headline = `Room for ${formatMoreJobs(i.moreJobs)} a month is worth about ${formatAudWhole(e.valuePerMonth)} a month (${formatAudWhole(e.valuePerYear)} a year).`;
+  const headline = `${formatMoreJobs(i.moreJobs)} a month would be worth about ${formatAudWhole(e.valuePerMonth)} a month (${formatAudWhole(e.valuePerYear)} a year).`;
   const aiLine =
     i.aiInTen === 0
       ? "At your guess, none of your new customers start with an AI assistant."
