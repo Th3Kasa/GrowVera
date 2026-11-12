@@ -13,11 +13,16 @@ function sender(): string {
   return process.env.ZOHO_SMTP_USER || process.env.NOTIFY_FROM || "admin@growvera.com.au";
 }
 
+export interface SendOptions {
+  /** Extra message headers, e.g. List-Unsubscribe on marketing mail. */
+  headers?: Record<string, string>;
+}
+
 /**
  * Send an email via Zoho SMTP. Returns true if actually sent. No-ops (returns
  * false) when ZOHO_SMTP_PASS isn't set so flows never crash in dev.
  */
-export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
+export async function sendEmail(to: string, subject: string, text: string, opts: SendOptions = {}): Promise<boolean> {
   const pass = process.env.ZOHO_SMTP_PASS;
   const user = sender();
 
@@ -33,7 +38,7 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
       secure: true,
       auth: { user, pass },
     });
-    await transport.sendMail({ from: `GrowVera <${user}>`, to, subject, text });
+    await transport.sendMail({ from: `GrowVera <${user}>`, to, subject, text, ...(opts.headers ? { headers: opts.headers } : {}) });
     return true;
   } catch (err) {
     console.error("[notify] send failed:", err);
@@ -41,8 +46,8 @@ export async function sendEmail(to: string, subject: string, text: string): Prom
   }
 }
 
-/** Notify the founder (internal alerts: bookings, run summaries). */
-export async function notifyFounder(subject: string, text: string): Promise<void> {
+/** Notify the founder (internal alerts: bookings, run summaries). Returns true if it was sent. */
+export async function notifyFounder(subject: string, text: string): Promise<boolean> {
   const to = process.env.NOTIFY_TO || "help@growvera.com.au";
-  await sendEmail(to, subject, text);
+  return sendEmail(to, subject, text);
 }

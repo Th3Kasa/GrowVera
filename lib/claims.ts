@@ -46,6 +46,9 @@ export const ALLOWED_PHRASES: RegExp[] = [
   /\b(?:does|do|did)n(?:'|’)t\s+guarantee\b/gi,
   /\bno\s+guarantee(?:d)?\b/gi,
   /\bnot\s+guaranteed\b/gi,
+  // Spam Act unsubscribe commitment (the Act allows 5 business days; the owner promises 2).
+  /\bremove(?:d)?\s+(?:you|your\s+address|it)\s+within\s+2\s+business\s+days\b/gi,
+  /\bremovals?\s+(?:are|is)\s+(?:actioned|processed|honoured)\s+within\s+2\s+business\s+days\b/gi,
   // The playbook file name, when another playbook points to it.
   /\brefunds-guarantee\.md\b/gi,
 ];

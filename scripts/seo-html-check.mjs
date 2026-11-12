@@ -158,10 +158,23 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
-  if (!html.includes("Last updated: 11 November 2026")) fail(`${path} missing last updated date`);
+  if (!html.includes("Last updated: 12 November 2026")) fail(`${path} missing last updated date`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
   }
+}
+
+// Unsubscribe: confirmation page is noindex and truthful; a GET never unsubscribes (it redirects to the page).
+{
+  const { response, body } = await text("/unsubscribe?t=not-a-real-token");
+  if (response.status !== 200) fail(`/unsubscribe status ${response.status}`);
+  const tokens = directives(robotsTags(body)[0] || "");
+  if (!tokens.includes("noindex")) fail(`/unsubscribe robots ${JSON.stringify(robotsTags(body))}`);
+  if (!/link is not valid|links are not working/i.test(body)) fail("/unsubscribe does not explain a bad link");
+  if (!body.includes("no-referrer")) fail("/unsubscribe missing referrer policy");
+  claims("/unsubscribe", body);
+  const api = await fetch(`${base}/api/unsubscribe?t=abc`, { redirect: "manual" });
+  if (api.status !== 303 || !(api.headers.get("location") || "").includes("/unsubscribe?t=abc")) fail(`GET /api/unsubscribe ${api.status} ${api.headers.get("location")}`);
 }
 
 const missing = await text("/this-page-does-not-exist-seo");

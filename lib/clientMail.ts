@@ -2,13 +2,20 @@
  * The ONE path for emailing a client or prospect. Code, not agent memory,
  * enforces the rules that keep an autonomous business looking professional:
  *
- *  - suppression list checked on every send (Spam Act 2003)
+ *  - suppression list checked on every send (Spam Act 2003). A suppressed
+ *    address gets nothing except automated transactional mail it asked for
+ *    (the requested check result, a payment receipt): unsubscribing stops
+ *    marketing and agent-written mail, not the result someone requested
  *  - at most one email per recipient per 30 minutes, unless it's a direct reply
  *    or automated transactional mail (a payment receipt, the report itself)
  *  - hard ceiling of 6 emails per recipient per day, whatever the kind
- *  - marketing mail always carries sender identity + opt-out
+ *  - marketing mail always carries sender identity + opt-out: a signed
+ *    unsubscribe link in the footer and List-Unsubscribe / List-Unsubscribe-Post
+ *    (RFC 8058 one-click) headers; refused outright when UNSUBSCRIBE_SECRET is
+ *    unset (fail closed), see lib/unsubscribe.ts
  *  - marketing mail only goes to people with ConsentMarketing = true on their
  *    Leads row (default deny); see marketingBlocked
+ *  - marketing text with an unfilled placeholder ([...] or {{...}}) is refused
  *  - every send logged to the Messages table
  *
  * Used by the delivery runner, the Stripe webhook and the agent API
@@ -17,12 +24,42 @@
 import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
 import { sendEmail } from "./notify";
 import { findClientByEmail } from "./clients";
+import { SITE } from "./site";
+import { createUnsubscribeToken, listUnsubscribeHeaders, unsubscribeConfigured, unsubscribePageUrl } from "./unsubscribe";
 
 export type MailKind = "transactional" | "reply" | "marketing";
 
+/** Sender identity and opt-out line on every marketing email (the unsubscribe link is added per recipient). */
 export const COMPLIANCE_FOOTER =
-  "\n\n—\nGrowVera · Sydney, Australia · ABN 50 329 139 726\n" +
-  "If you'd rather not hear from us, reply STOP and we'll remove you immediately.";
+  `\n\n—\nGrowVera · Sydney, Australia · ABN ${SITE.abn} · ${SITE.email}\n` +
+  "Reply STOP and we'll remove you within 2 business days, or use the unsubscribe link below.";
+
+/**
+ * The one placeholder a drafted marketing email may carry: sendClientEmail
+ * replaces it with the recipient's signed unsubscribe link. A draft that has
+ * it brings its own sender block and opt-out line (see ops/drafts/README.md),
+ * so no second footer is appended.
+ */
+export const UNSUBSCRIBE_TOKEN = "{{unsubscribe_url}}";
+
+export const UNSUBSCRIBE_NOT_CONFIGURED = "UNSUBSCRIBE_SECRET is not set, so marketing email cannot carry a working unsubscribe link (refused)";
+
+/** Unfilled [placeholder] or {{placeholder}} (Markdown links "[text](url)" and the unsubscribe token are fine). */
+export function unfilledPlaceholders(text: string): string[] {
+  const square = [...text.matchAll(/\[[^\]\n]*\](?!\()/g)].map((m) => m[0]).filter((m) => !/^\[[ xX]?\]$/.test(m));
+  const curly = [...text.matchAll(/\{\{[^}\n]*\}\}/g)].map((m) => m[0]).filter((m) => m !== UNSUBSCRIBE_TOKEN);
+  return [...square, ...curly];
+}
+
+/** Body and headers for one marketing email to one recipient. Needs UNSUBSCRIBE_SECRET. */
+export function buildMarketingMessage(to: string, text: string, footer?: string): { text: string; headers: Record<string, string>; unsubscribeUrl: string } {
+  const token = createUnsubscribeToken(to);
+  const unsubscribeUrl = unsubscribePageUrl(token);
+  // A linted draft carries the token and its own sender block (with the ABN). Anything else gets the standard footer.
+  const ownBlock = text.includes(UNSUBSCRIBE_TOKEN) && new RegExp(`ABN\\W*${SITE.abn.replace(/ /g, "\\s*")}`).test(text);
+  const body = ownBlock ? text.split(UNSUBSCRIBE_TOKEN).join(unsubscribeUrl) : `${text.split(UNSUBSCRIBE_TOKEN).join(unsubscribeUrl)}${footer ?? COMPLIANCE_FOOTER}\nUnsubscribe: ${unsubscribeUrl}`;
+  return { text: body, headers: listUnsubscribeHeaders(token, SITE.email), unsubscribeUrl };
+}
 
 const THROTTLE_MINUTES = 30;
 const DAILY_PER_RECIPIENT = 6;
@@ -85,9 +122,15 @@ export async function marketingBlocked(email: string): Promise<boolean> {
 export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   const to = mail.to.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, reason: "invalid recipient" };
-  if (await isSuppressed(to)) return { ok: false, reason: "recipient is on the suppression list" };
+  const requestedResult = mail.kind === "transactional" && mail.automated === true;
+  if (!requestedResult && (await isSuppressed(to))) return { ok: false, reason: "recipient is on the suppression list" };
 
-  if (mail.kind === "marketing" && (await marketingBlocked(to))) return { ok: false, reason: "no marketing consent from this person" };
+  if (mail.kind === "marketing") {
+    if (!unsubscribeConfigured()) return { ok: false, reason: UNSUBSCRIBE_NOT_CONFIGURED };
+    const left = unfilledPlaceholders(`${mail.subject}\n${mail.text}`);
+    if (left.length) return { ok: false, reason: `unfilled placeholder in marketing email: ${left.slice(0, 3).join(", ")}` };
+    if (await marketingBlocked(to)) return { ok: false, reason: "no marketing consent from this person" };
+  }
 
   const { lastAt, today } = await recentSends(to);
   if (today >= DAILY_PER_RECIPIENT) return { ok: false, reason: `daily limit (${DAILY_PER_RECIPIENT}) reached for this recipient` };
@@ -96,8 +139,9 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
     return { ok: false, reason: `already emailed within ${THROTTLE_MINUTES} minutes; batch it into one message` };
   }
 
-  const text = mail.kind === "marketing" ? mail.text + (mail.footer ?? COMPLIANCE_FOOTER) : mail.text;
-  const sent = await sendEmail(to, mail.subject, text);
+  const marketing = mail.kind === "marketing" ? buildMarketingMessage(to, mail.text, mail.footer) : null;
+  const text = marketing ? marketing.text : mail.text;
+  const sent = await sendEmail(to, mail.subject, text, marketing ? { headers: marketing.headers } : {});
   if (!sent) return { ok: false, reason: "SMTP not configured or send failed" };
 
   if (isConfigured()) {

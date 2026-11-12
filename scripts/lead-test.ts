@@ -14,7 +14,7 @@ import nodemailer from "nodemailer";
 import { NextRequest } from "next/server";
 
 const AIRTABLE_ENV = { AIRTABLE_API_KEY: "pat_fake", AIRTABLE_BASE_ID: "appFake" };
-Object.assign(process.env, { ...AIRTABLE_ENV, ZOHO_SMTP_PASS: "fake", NOTIFY_TO: "founder@example.test", GITHUB_DISPATCH_TOKEN: "ghp_fake" });
+Object.assign(process.env, { ...AIRTABLE_ENV, ZOHO_SMTP_PASS: "fake", NOTIFY_TO: "founder@example.test", GITHUB_DISPATCH_TOKEN: "ghp_fake", UNSUBSCRIBE_SECRET: "lead-test-secret" });
 
 interface SentMail {
   to: string;

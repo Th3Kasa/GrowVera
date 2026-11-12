@@ -64,6 +64,12 @@ export const ENV_SPEC: EnvSpec[] = [
   e("ZOHO_SMTP_PORT", [V], false, "SMTP port override"),
   e("NOTIFY_FROM", [V], false, "sender fallback when ZOHO_SMTP_USER is unset"),
   e("NOTIFY_TO", [V, S], true, "founder inbox for lead and payment alerts"),
+  e(
+    "UNSUBSCRIBE_SECRET",
+    [V],
+    false,
+    "required for marketing email: signs unsubscribe links (lib/unsubscribe.ts). Unset = every marketing send is refused and /api/unsubscribe answers 503. Comma-separate to rotate (first signs, all verify; keep old ones). Also a GitHub Actions secret if a workflow ever sends marketing (none does: the lead engine is frozen)",
+  ),
 
   // --- Stripe
   e("STRIPE_SECRET_KEY", [V], false, "checkout and refunds; needed to sell the Full Audit"),
