@@ -11,7 +11,10 @@
  *   Gemini      GEMINI_API_KEY + GEMINI_MODEL              generativelanguage.googleapis.com
  *
  * Which of these the site, emails and reports may NAME is a separate setting:
- * PUBLIC_ENGINES (see `publicEngines`). The engine keys live in GitHub Actions,
+ * PUBLIC_ENGINES (see `publicEngines`), the engines that have passed QA. It is
+ * also the list checks may CALL: the free check, the full audit and the cell
+ * runner use only engines that are configured AND public (`approvedEngines` in
+ * pipeline/aeo/engines.ts). The engine keys live in GitHub Actions,
  * not on the website host, so the site cannot see which engines a check really
  * uses. Naming an engine is therefore an explicit owner decision, and the
  * default is to name none ("AI assistants").

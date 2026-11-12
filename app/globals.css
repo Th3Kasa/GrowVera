@@ -254,3 +254,11 @@ body::before {
 /* "What's at stake" estimator sliders. */
 .gv-range { width: 100%; accent-color: var(--color-accent); height: 1.75rem; cursor: pointer; }
 .gv-range:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* /how-we-check sample table: all three columns fit a phone; it scrolls inside the card, never the page, only if it can't. */
+.hwc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 639px) {
+  .hwc-table { font-size: 0.8rem !important; }
+  .hwc-table th, .hwc-table td { padding: 0.55rem 0.35rem !important; overflow-wrap: break-word; }
+  .hwc-table thead th { letter-spacing: 0.02em; }
+}

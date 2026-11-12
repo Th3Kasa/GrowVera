@@ -1,0 +1,120 @@
+/**
+ * /how-we-check regressions, run by `npm run seo:check`:
+ *
+ *   - the worked example's tally equals its table
+ *   - the example questions are worded exactly as a free check words them
+ *   - the method facts on the page still match the pipeline code
+ *   - each "thing to look at" is a check the real report runs
+ *   - the server-rendered page carries "Made-up example" inside the sample,
+ *     names no engine with PUBLIC_ENGINES unset (and only the allowed ones when
+ *     set), links to /#check and passes the truthful-claims guard
+ *
+ * The rendered-HTML version against `next start` is in scripts/seo-html-check.mjs.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../lib/sampleCheck";
+import { ANSWER_ENGINES } from "../lib/answerEngines";
+import { findBannedClaims, formatClaimHits } from "../lib/claims";
+import { buildPrompts } from "../pipeline/aeo/prompts";
+import { enginesFor } from "../pipeline/aeo/engines";
+import HowWeCheckPage from "../app/how-we-check/page";
+
+const root = join(__dirname, "..");
+const ENGINE_ENV = ["OPENAI_API_KEY", "OPENAI_SEARCH_MODEL", "XAI_API_KEY", "XAI_SEARCH_MODEL", "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL"];
+
+function withEnv<T>(values: Record<string, string | undefined>, fn: () => T): T {
+  const saved = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  try {
+    return fn();
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+}
+
+function fixture() {
+  const s = SAMPLE_CHECK;
+
+  // The tally is the table, counted the way score.ts counts share of answer.
+  const tally = tallySample();
+  assert.equal(tally.named, s.namedAnswers, "namedAnswers must equal the cells that name the business");
+  assert.equal(tally.received, s.answersReceived, "answersReceived must equal the number of cells");
+  assert.equal(s.answersReceived, s.rows.length * s.assistantsAsked);
+  for (const row of s.rows) assert.equal(row.named.length, s.assistantsAsked, row.question);
+
+  // Only made-up names appear in the example.
+  const names = new Set(s.rows.flatMap((row) => row.named.flat()));
+  for (const name of names) assert.ok(name === SAMPLE_BUSINESS || /^Business [A-Z]$/.test(name), `unexpected name in the sample: ${name}`);
+  const json = JSON.stringify(s);
+  for (const engine of ANSWER_ENGINES) assert.ok(!new RegExp(`\\b${engine}\\b`, "i").test(json), `the sample names ${engine}`);
+  assert.deepEqual(findBannedClaims(json, { publicEnginesRaw: "" }), []);
+
+  // Questions are the free check's, for the made-up trade and suburb (not plumber.v1.json).
+  const mini = buildPrompts({ leadId: "sample", business: s.business, trade: s.trade, suburb: s.suburb }, "mini").map((p) => p.text);
+  assert.deepEqual(s.rows.map((row) => row.question), mini, "sample questions drifted from buildPrompts(…, \"mini\")");
+
+  // Method facts stated on the page.
+  assert.equal(FREE_CHECK_METHOD.questions, mini.length, "free check question count");
+  const allKeys = Object.fromEntries(ENGINE_ENV.map((key) => [key, "set"]));
+  const allPublic = { ...allKeys, PUBLIC_ENGINES: ANSWER_ENGINES.join(",") };
+  assert.equal(withEnv(allPublic, () => enginesFor("mini").length), FREE_CHECK_METHOD.maxAssistants, "free check assistant cap");
+  assert.equal(withEnv({ ...allKeys, PUBLIC_ENGINES: "" }, () => enginesFor("mini").length), 0, "free check asks only engines in PUBLIC_ENGINES");
+  assert.ok(s.assistantsAsked <= FREE_CHECK_METHOD.maxAssistants);
+  const audit = readFileSync(join(root, "pipeline/aeo/audit.ts"), "utf8");
+  assert.ok(/tier === "full" && !simulated \? 2 : 1/.test(audit) && FREE_CHECK_METHOD.runsPerQuestion === 1, "free check runs each question once");
+  const score = readFileSync(join(root, "pipeline/aeo/score.ts"), "utf8");
+  assert.ok(score.includes("ok.filter((a) => a.mentioned).length / ok.length"), "share is named answers over answers received");
+
+  // Every "thing to look at" is a check the real report runs and turns into a fix.
+  const fixes = readFileSync(join(root, "pipeline/aeo/fixes.ts"), "utf8");
+  for (const item of s.thingsToLookAt) {
+    const field = item.check.split(".")[1];
+    assert.ok(fixes.includes(`.${field}`), `${item.check} is not used by pipeline/aeo/fixes.ts`);
+  }
+}
+
+function render(publicEnginesRaw: string | undefined): string {
+  return withEnv({ PUBLIC_ENGINES: publicEnginesRaw }, () => renderToStaticMarkup(createElement(HowWeCheckPage)));
+}
+
+function rendered() {
+  for (const raw of [undefined, "", "ChatGPT,Perplexity"]) {
+    const label = `/how-we-check (PUBLIC_ENGINES=${raw ?? "unset"})`;
+    const html = render(raw);
+    const hits = findBannedClaims(html, { publicEnginesRaw: raw });
+    assert.deepEqual(hits, [], formatClaimHits(label, hits).join("\n"));
+
+    const card = html.match(/<div data-sample-check[\s\S]*?<\/table>/)?.[0] ?? "";
+    assert.ok(card.includes("Made-up example"), `${label}: sample card is not labelled "Made-up example"`);
+    assert.ok(/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card), `${label}: ribbon is not the first text in the card`);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, `${label}: one h1`);
+    assert.ok(/<caption\b/.test(html) && /<th scope="col"/.test(html) && /<th scope="row"/.test(html), `${label}: table caption and header cells`);
+    assert.ok(html.includes('href="/#check"'), `${label}: links to the form at /#check`);
+    assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);
+    assert.ok(html.includes("What a check can&#x27;t tell you") || html.includes("What a check can't tell you"), `${label}: limits list`);
+    assert.ok(/do not guarantee/.test(html) && /don(?:&#x27;|')t promise a turnaround time/.test(html), `${label}: limits wording`);
+
+    const named = raw ? ["ChatGPT", "Perplexity"] : [];
+    for (const engine of ANSWER_ENGINES) {
+      const shown = new RegExp(`\\b${engine}\\b`).test(html);
+      assert.equal(shown, named.includes(engine), `${label}: ${engine} ${shown ? "named" : "not named"}`);
+    }
+    if (!raw) assert.ok(html.includes("AI assistants"), `${label}: generic wording`);
+  }
+}
+
+export function checkHowWeCheck(): void {
+  fixture();
+  rendered();
+  console.log("how-we-check check passed");
+}

@@ -1,12 +1,13 @@
 /**
  * Offline smoke test for the AEO engine (runs in CI, no keys, no network
  * beyond a failed site fetch): prompts, simulated engine, analysis, scoring,
- * fixes, report rendering and storage encoding round-trip.
+ * fixes, report rendering and storage encoding round-trip, and that checks
+ * call only approved engines (configured AND in PUBLIC_ENGINES).
  *
  *   npm run aeo:smoke
  */
 import assert from "node:assert/strict";
-import { ALL_ENGINES } from "./engines";
+import { ALL_ENGINES, approvedEngines, enginesFor } from "./engines";
 import { ANSWER_ENGINES } from "../../lib/answerEngines";
 import { runAudit } from "./audit";
 import { renderReport } from "./report";
@@ -14,9 +15,9 @@ import { buildPrompts } from "./prompts";
 import { parseRobots } from "./technical";
 import { sameBusiness, locateSubject } from "./analyze";
 import { encodeAudit, decodeAudit } from "../../lib/auditStore";
-import { subjectOf } from "./deliver";
+import { holdForNoApprovedEngine, NO_APPROVED_ENGINE_NOTE, planSweep, subjectOf } from "./deliver";
 import { validateIntake } from "../../lib/intake";
-import type { ClientRecord } from "../../lib/clients";
+import { UNSENT_STATUS, type ClientRecord } from "../../lib/clients";
 
 async function main() {
   // Pure units
@@ -77,7 +78,93 @@ async function main() {
     assert.equal(back?.score.overall, r.score.overall);
     console.log(`✓ ${tier}: ${r.prompts.length} questions · share ${Math.round(r.score.shareOfAnswer * 100)}% · score ${r.score.overall} · ${r.fixes.length} fixes · ${html.length} bytes`);
   }
+  await approvedEnginesOnly(subject);
   console.log("AEO smoke test passed.");
+}
+
+/**
+ * The free check and the full audit call only engines that are configured AND
+ * listed in PUBLIC_ENGINES. Every adapter's ask() is replaced with a recorder,
+ * so nothing here touches the network.
+ */
+async function approvedEnginesOnly(subject: { leadId: string; business: string; suburb: string; trade: string; website: null }) {
+  const ENGINE_ENV = ["OPENAI_API_KEY", "OPENAI_SEARCH_MODEL", "XAI_API_KEY", "XAI_SEARCH_MODEL", "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL", "PUBLIC_ENGINES"];
+  const savedEnv = Object.fromEntries(ENGINE_ENV.map((k) => [k, process.env[k]]));
+  const savedAsk = ALL_ENGINES.map((e) => e.ask);
+  const calls: string[] = [];
+  ALL_ENGINES.forEach((e) => {
+    e.ask = async () => {
+      calls.push(e.label);
+      return { text: "1. **Harbourside Plumbing & Gas**: well reviewed.\n2. **Southern Cross Trades**: fast call-outs.", citations: [] };
+    };
+  });
+  try {
+    // Every engine has a key and a model; only Perplexity has passed QA.
+    for (const k of ENGINE_ENV) process.env[k] = "test-not-real";
+    process.env.PUBLIC_ENGINES = "Perplexity";
+    assert.deepEqual(approvedEngines().map((e) => e.label), ["Perplexity"]);
+    assert.deepEqual(enginesFor("mini").map((e) => e.label), ["Perplexity"], "free check: configured AND public only");
+    assert.deepEqual(enginesFor("full").map((e) => e.label), ["Perplexity"], "full audit: configured AND public only");
+    for (const tier of ["mini", "full"] as const) {
+      calls.length = 0;
+      const r = await runAudit(subject, tier);
+      assert.equal(r.simulated, false);
+      assert.deepEqual(r.engines, ["Perplexity"]);
+      assert.ok(calls.length > 0 && calls.every((label) => label === "Perplexity"), `${tier}: an engine with a key but not in PUBLIC_ENGINES was called: ${[...new Set(calls)].join(", ")}`);
+    }
+
+    // A public engine without a key is not called either; the free check still caps at three.
+    process.env.PUBLIC_ENGINES = "ChatGPT,Grok,Perplexity,Gemini";
+    assert.deepEqual(enginesFor("mini").map((e) => e.label), ["ChatGPT", "Grok", "Perplexity"]);
+    assert.deepEqual(enginesFor("full").map((e) => e.label), ["ChatGPT", "Grok", "Perplexity", "Gemini"]);
+    process.env.GEMINI_API_KEY = "";
+    process.env.PUBLIC_ENGINES = "Gemini,Grok";
+    assert.deepEqual(enginesFor("mini").map((e) => e.label), ["Grok"]);
+
+    // PUBLIC_ENGINES unset: keys alone approve nothing, and runAudit calls no engine.
+    delete process.env.PUBLIC_ENGINES;
+    assert.deepEqual(enginesFor("mini"), []);
+    calls.length = 0;
+    const fallback = await runAudit(subject, "mini");
+    assert.equal(fallback.simulated, true, "no approved engine: never a live call");
+    assert.deepEqual(calls, []);
+
+    // Delivery runner with no approved engine: fresh audits are held (not run), each lead gets one note,
+    // the founder gets one alert across repeated sweeps, and the status is left queued.
+    const lead = (id: string, fields: Record<string, string>) =>
+      ({ id, fields: { LeadId: id, Email: "a@b.co", Business: "X", Category: "Plumber", Region: "Cronulla", ...fields } }) as unknown as ClientRecord;
+    const stored = await runAudit(subject, "mini", { simulate: true });
+    const queue = [
+      lead("rec1", { Status: "mini_requested" }),
+      lead("rec2", { Status: "audit_paid" }),
+      lead("rec3", { Status: UNSENT_STATUS.mini, AuditData: encodeAudit(stored), ReportUrl: "https://example.test/r" }),
+    ];
+    assert.deepEqual(planSweep(queue, 1).run.length, 3, "with an approved engine everything runs");
+    const plan = planSweep(queue, 0);
+    assert.deepEqual(plan.hold.map((c) => c.id), ["rec1", "rec2"], "fresh audits are held");
+    assert.deepEqual(plan.run.map((c) => c.id), ["rec3"], "a stored report can still be resent: no engine call");
+    const updates: { id: string; fields: Record<string, unknown> }[] = [];
+    const alerts: string[] = [];
+    const deps = { updateClient: async (id: string, fields: Record<string, unknown>) => void updates.push({ id, fields }), notifyFounder: async (subject: string) => void alerts.push(subject), log: () => {} };
+    assert.equal(await holdForNoApprovedEngine(plan.hold, deps), 2);
+    assert.equal(await holdForNoApprovedEngine(planSweep(queue, 0).hold, deps), 0, "second sweep: nothing new");
+    assert.equal(updates.length, 2, "one note per lead");
+    for (const u of updates) {
+      assert.deepEqual(Object.keys(u.fields), ["Notes"], "status untouched: not delivered, not failed");
+      assert.equal(String(u.fields.Notes).split(NO_APPROVED_ENGINE_NOTE).length - 1, 1);
+    }
+    assert.equal(alerts.length, 1, "one founder alert, not one per sweep");
+    queue.push(lead("rec4", { Status: "mini_requested" }));
+    assert.equal(await holdForNoApprovedEngine(planSweep(queue, 0).hold, deps), 1);
+    assert.equal(alerts.length, 2, "a newly queued lead alerts once more");
+    console.log("✓ checks call only approved engines; none approved → held, one note, one alert");
+  } finally {
+    ALL_ENGINES.forEach((e, i) => (e.ask = savedAsk[i]));
+    for (const [k, v] of Object.entries(savedEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
 }
 
 main().catch((err) => {

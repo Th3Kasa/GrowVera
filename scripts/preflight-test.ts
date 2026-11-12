@@ -183,6 +183,25 @@ async function main() {
     for (const k of ["OPENAI_API_KEY", "XAI_API_KEY", "PERPLEXITY_API_KEY", "GEMINI_API_KEY"]) delete noEngines[k];
     const r2 = await runPreflight({ env: noEngines, fetchImpl: impl, workflow: wfOk });
     assert.equal(item(r2, "engines.live").status, "fail");
+    assert.equal(item(r2, "engines.approved").status, "fail");
+
+    // Free checks call only engines that are configured AND in PUBLIC_ENGINES: none approved fails preflight.
+    const r4 = await runPreflight({ env: fullEnv(), fetchImpl: impl, workflow: wfOk });
+    assert.equal(item(r4, "engines.approved").status, "pass");
+    assert.match(item(r4, "engines.approved").title, /2 approved engines: ChatGPT, Perplexity/);
+    const unset = fullEnv();
+    delete unset.PUBLIC_ENGINES;
+    const r5 = await runPreflight({ env: unset, fetchImpl: impl, workflow: wfOk });
+    assert.equal(item(r5, "engines.live").status, "pass", "keys alone are live");
+    assert.equal(item(r5, "engines.approved").status, "fail", "keys alone are not enough without PUBLIC_ENGINES");
+    assert.match(item(r5, "engines.approved").title, /free checks and audits cannot run until PUBLIC_ENGINES is set/);
+    assert.equal(r5.ok, false, "preflight fails, not just warns");
+    const notLive = fullEnv();
+    notLive.PUBLIC_ENGINES = "Grok";
+    delete notLive.XAI_API_KEY;
+    const r6 = await runPreflight({ env: notLive, fetchImpl: impl, workflow: wfOk });
+    assert.equal(item(r6, "engines.approved").status, "fail", "a public engine with no key does not count");
+    assert.equal(r6.ok, false);
 
     const off = fullEnv();
     delete off.PAID_AUDIT_ENABLED;

@@ -1,5 +1,5 @@
 import { buildPrompts } from "./prompts";
-import { enginesFor, simulatedEngine, type Engine } from "./engines";
+import { enginesFor, noApprovedEngineReason, simulatedEngine, type Engine } from "./engines";
 import { extractRecommended, locateSubject, sameBusiness, domainOf } from "./analyze";
 import { checkSite, lookupPlace } from "./technical";
 import { scoreAudit } from "./score";
@@ -10,8 +10,8 @@ import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts
 /**
  * Run one AI visibility audit end to end.
  *
- *   mini: 5 questions × up to 3 engines × 1 run   (< A$1, the free lead magnet)
- *   full: 20+ questions × every engine × 2 runs   (the A$149 product, ~US$5 data)
+ *   mini: 5 questions × up to 3 approved engines × 1 run   (< A$1, the free lead magnet)
+ *   full: 20+ questions × every approved engine × 2 runs   (the A$149 product, ~US$5 data)
  *
  * Each question runs twice in a full audit because AI answers vary between
  * runs; share-of-answer over many answers is stable enough to guarantee on.
@@ -46,8 +46,10 @@ async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): P
 export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: AuditOptions = {}): Promise<AuditResult> {
   const log = opts.log ?? (() => {});
   const prompts = opts.prompts ?? buildPrompts(subject, tier);
+  // Only approved engines (configured AND in PUBLIC_ENGINES); see approvedEngines in engines.ts.
   let engines: Engine[] = opts.simulate ? [] : enginesFor(tier);
   const simulated = engines.length === 0;
+  if (simulated && !opts.simulate) log(`${noApprovedEngineReason()} Falling back to the simulated engine; a simulated audit is never emailed.`);
   if (simulated) engines = [simulatedEngine(subject.business, SAMPLE_COMPETITORS)];
   const runs = opts.runs ?? (tier === "full" && !simulated ? 2 : 1);
   log(`audit ${tier}: ${prompts.length} questions × ${engines.map((e) => e.label).join(", ")} × ${runs} run(s)${simulated ? " [SIMULATED]" : ""}`);

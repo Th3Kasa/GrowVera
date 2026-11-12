@@ -12,6 +12,7 @@
  */
 import { findBannedClaims, formatClaimHits } from "../lib/claims.ts";
 import { paidAuditEnabled } from "../lib/tiers.ts";
+import { ANSWER_ENGINES, publicEngines } from "../lib/answerEngines.ts";
 
 const paidAudit = paidAuditEnabled();
 
@@ -151,7 +152,31 @@ const disclaimer = await expectIndexable("/disclaimer", "https://www.growvera.co
 if ((privacy.match(/<main\b/gi) || []).length !== 1) fail("privacy nested main");
 if ((terms.match(/<main\b/gi) || []).length !== 1) fail("terms nested main");
 if ((disclaimer.match(/<main\b/gi) || []).length !== 1) fail("disclaimer nested main");
-for (const [path, html] of [["/", home], ["/audit", audit], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+// /how-we-check: the open method with a worked example on a made-up business.
+const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.com.au/how-we-check");
+{
+  const card = howWeCheck.match(/<div data-sample-check[\s\S]*?<\/table>/)?.[0] ?? "";
+  if (!card) fail("/how-we-check has no sample card");
+  if (!/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card)) fail('/how-we-check sample card does not open with the "Made-up example" ribbon');
+  if ((howWeCheck.match(/<h1\b/gi) || []).length !== 1) fail("/how-we-check h1 count");
+  if ((howWeCheck.match(/<main\b/gi) || []).length !== 1) fail("/how-we-check main count");
+  if (!/<caption\b/.test(howWeCheck) || !/<th scope="row"/.test(howWeCheck)) fail("/how-we-check table caption or row headers missing");
+  if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");
+  if (!/What a check can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
+  const allowed = publicEngines();
+  const visible = howWeCheck.replace(/<script[\s\S]*?<\/script>/gi, " ");
+  for (const engine of ANSWER_ENGINES) {
+    const shown = new RegExp(`\\b${engine}\\b`).test(visible);
+    if (shown && !allowed.includes(engine)) fail(`/how-we-check names ${engine} while PUBLIC_ENGINES does not allow it`);
+  }
+  if (!allowed.length && !howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
+  if (!paidAudit && /Full Audit ·|#full-audit/.test(howWeCheck)) fail("/how-we-check links to the Full Audit while PAID_AUDIT_ENABLED is off");
+}
+if (!/<nav[\s\S]*?href="\/how-we-check"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing How we check");
+if (!/<footer[\s\S]*?href="\/how-we-check"[\s\S]*?<\/footer>/.test(home)) fail("footer missing How we check");
+if (!/id="how-it-works"[\s\S]*?href="\/how-we-check"[\s\S]*?id="faq"/.test(home)) fail('home "How it works" missing the link to /how-we-check');
+
+for (const [path, html] of [["/", home], ["/audit", audit], ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
   claims(path, html);
   if (/admin session|Manage billing/i.test(html)) fail(`${path} contains an internal billing note`);
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
@@ -201,6 +226,7 @@ if (sitemap.response.status !== 200 || !sitemap.response.headers.get("content-ty
 for (const url of [
   "https://www.growvera.com.au",
   "https://www.growvera.com.au/audit",
+  "https://www.growvera.com.au/how-we-check",
   "https://www.growvera.com.au/privacy",
   "https://www.growvera.com.au/terms",
   "https://www.growvera.com.au/disclaimer",

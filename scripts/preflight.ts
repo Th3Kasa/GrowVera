@@ -11,7 +11,8 @@
  *   1. Airtable: tables, fields and field types against lib/schema.ts, through
  *      the metadata endpoint (needs the schema.bases:read scope).
  *   2. Environment variables from lib/envSpec.ts, by name, in this process only.
- *   3. Answer engines that have a key and a model, against PUBLIC_ENGINES.
+ *   3. Answer engines that have a key and a model, against PUBLIC_ENGINES. Fails
+ *      unless at least one engine is both, since checks call only those.
  *   4. The delivery workflows on the default branch.
  *   5. Payment safety when PAID_AUDIT_ENABLED is on.
  *
@@ -245,6 +246,19 @@ function checkEngines(env: EnvMap, only: Options["only"]): Item[] {
         : { section: "engines", id: `engines.public.${label}`, status: "warn", title: `PUBLIC_ENGINES names ${label} but it has no key and model here; public copy would claim an engine the audit cannot call` },
     );
   }
+  // Free checks and full audits call only engines that are live AND in PUBLIC_ENGINES (approvedEngines in pipeline/aeo/engines.ts).
+  const approved = live.filter((label) => named.includes(label));
+  items.push(
+    approved.length
+      ? { section: "engines", id: "engines.approved", status: "pass", title: `Free checks and audits will use ${approved.length} approved engine${approved.length === 1 ? "" : "s"}: ${approved.join(", ")}` }
+      : {
+          section: "engines",
+          id: "engines.approved",
+          status: "fail",
+          title: "No engine is both configured (key and model) and listed in PUBLIC_ENGINES, so free checks and audits cannot run until PUBLIC_ENGINES is set",
+          details: [`Live: ${live.join(", ") || "none"}. PUBLIC_ENGINES: ${named.join(", ") || "empty"}.`, "Queued audits are held with a note on the lead and one alert to the founder."],
+        },
+  );
   return items;
 }
 

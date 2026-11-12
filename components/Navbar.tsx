@@ -10,6 +10,7 @@ import { formatAud, getOffer } from "@/lib/tiers";
 export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
   const navLinks = [
     { label: "How it works", href: "/#how-it-works" },
+    { label: "How we check", href: "/how-we-check" },
     { label: "FAQ", href: "/#faq" },
     ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
   ];

@@ -179,33 +179,50 @@ async function answerStep2(page, a = {}) {
   await page.goto(`${base}/`);
   await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
   const out = (k) => page.locator(`[data-out="${k}"]`).textContent();
-  assert.equal(await out("ai-jobs"), "1");
-  assert.match(await out("elsewhere-value"), /^A\$640 a month$/);
+  assert.equal(await out("headline"), "Room for 4 more jobs a month is worth about A$3,200 a month (A$38,400 a year).");
+  assert.equal(await out("ai-line"), "At your guess, about 1 in 10 new customers start by asking an AI assistant, so roughly A$320 a month of that extra work would come from customers who asked one first.");
   const est = page.locator("[data-estimator]");
-  await est.getByLabel("Typical job value (A$)").fill("2500");
-  await est.getByLabel("New jobs a month").fill("30");
-  await est.getByLabel("New customers who start by asking an AI assistant").fill("25");
-  assert.equal(await est.getByLabel("Of those answers, how many name you").isDisabled(), true, "named share uses the not-sure default");
-  await est.getByLabel(/Not sure/).uncheck();
-  await est.getByLabel("Of those answers, how many name you").fill("40");
-  assert.equal(await out("ai-jobs"), "7.5");
-  assert.match(await out("ai-value"), /^A\$18,750 a month$/);
-  assert.equal(await out("ai-year"), "A$225,000 a year");
-  assert.match(await out("elsewhere-value"), /^A\$11,250 a month$/);
-  assert.equal(await out("elsewhere-year"), "A$135,000 a year");
+  const jobValue = est.getByLabel("What's a typical job worth to you?");
+  const moreJobs = est.getByLabel("How many more jobs a month could you take on?");
+  const aiInTen = est.getByLabel("Out of every 10 new customers, how many do you think ask an AI assistant first?");
+  await jobValue.fill("2500");
+  await moreJobs.fill("6");
+  await aiInTen.fill("3");
+  assert.equal(await out("headline"), "Room for 6 more jobs a month is worth about A$15,000 a month (A$180,000 a year).");
+  assert.equal(await out("ai-line"), "At your guess, about 3 in 10 new customers start by asking an AI assistant, so roughly A$4,500 a month of that extra work would come from customers who asked one first.");
+  // Keyboard: the sliders move with the arrow keys.
+  await aiInTen.focus();
+  await page.keyboard.press("Home");
+  assert.equal(await out("ai-line"), "At your guess, none of your new customers start with an AI assistant.");
+  assert.equal(await out("ai-in-ten"), "0 in 10");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await out("ai-in-ten"), "1 in 10");
+  // A blank job value uses the default and says so.
+  await jobValue.fill("");
+  assert.match(await out("headline"), /^Room for 6 more jobs a month is worth about A\$4,800 a month/);
+  assert.match(await est.textContent(), /Using A\$800\./);
   assert.match(await est.textContent(), /Illustrative estimate from the numbers you enter\. Not a prediction and not a result for your business\./);
-  await est.getByLabel(/Not sure/).check();
-  await est.getByLabel("Typical job value (A$)").fill("800");
-  await est.getByLabel("New jobs a month").fill("10");
-  await est.getByLabel("New customers who start by asking an AI assistant").fill("10");
+  await jobValue.fill("800");
+  await moreJobs.fill("10");
   await page.getByRole("link", { name: "Check whether assistants name you" }).click();
   await page.waitForFunction(() => location.hash === "#check");
   await fillStep1(page);
   await page.getByRole("button", { name: "Continue" }).click();
   assert.equal(await page.isChecked('input[name="jobValue"][value="500-2000"]'), true, "job value band prefilled from A$800");
-  assert.equal(await page.isChecked('input[name="capacity"][value="5-15"]'), true, "capacity band prefilled from 10 a month");
+  assert.equal(await page.isChecked('input[name="capacity"][value="5-15"]'), true, "capacity band prefilled from room for 10 more");
   assert.match(await page.locator("form#check").textContent(), /filled in from your estimate/);
-  console.log("✓ estimator: live maths, not-sure default, prefill of two step-2 bands");
+  console.log("✓ estimator: live maths, k = 0, keyboard, blank default, prefill of two step-2 bands");
+  await context.close();
+}
+
+// ---------------------------------------------------------------- 2b. estimator without JavaScript: the defaults read as a sentence
+{
+  const { context, page } = await openPage({ javaScriptEnabled: false });
+  await page.goto(`${base}/`);
+  assert.equal(await page.locator('[data-out="headline"]').textContent(), "Room for 4 more jobs a month is worth about A$3,200 a month (A$38,400 a year).");
+  assert.equal(await page.locator('[data-out="more-jobs"]').textContent(), "4");
+  assert.equal(await page.locator('[data-out="ai-in-ten"]').textContent(), "1 in 10");
+  console.log("✓ estimator without JavaScript: server-rendered defaults");
   await context.close();
 }
 

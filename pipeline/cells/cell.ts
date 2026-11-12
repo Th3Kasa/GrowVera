@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANSWER_ENGINES, publicEngines } from "../../lib/answerEngines";
 import { extractRecommended } from "../aeo/analyze";
-import { ALL_ENGINES, type Engine } from "../aeo/engines";
+import { ALL_ENGINES, approvedEngines, noApprovedEngineReason, type Engine } from "../aeo/engines";
 import { matchProspect } from "./match";
 import { assignCodes, type Prospect } from "./prospects";
 import { resolveQuestions, suburbShort, type QuestionSet } from "./questions";
@@ -39,18 +39,15 @@ export interface SelectOptions {
   publicRaw?: string;
 }
 
-/** Default: configured AND public. --engines narrows; an engine with no key, or not public, is refused. */
+/** Default: approvedEngines() (configured AND public, the same rule as the free check). --engines narrows; an engine with no key, or not public, is refused. */
 export function selectEngines(opts: SelectOptions = {}): Engine[] {
   const all = opts.all ?? ALL_ENGINES;
   const shown = publicEngines(opts.publicRaw ?? process.env.PUBLIC_ENGINES).map((l) => l.toLowerCase());
   const isPublic = (e: Engine) => shown.includes(e.label.toLowerCase());
   if (!opts.requested) {
-    const picked = all.filter((e) => e.available() && isPublic(e));
-    if (!picked.length) {
-      throw new Error(
-        `no engine is both configured (key + model env) and listed in PUBLIC_ENGINES. Configured: ${all.filter((e) => e.available()).map((e) => e.label).join(", ") || "none"}. PUBLIC_ENGINES: ${shown.join(", ") || "empty"}.`,
-      );
-    }
+    const approved = { all, publicRaw: opts.publicRaw ?? process.env.PUBLIC_ENGINES };
+    const picked = approvedEngines(approved);
+    if (!picked.length) throw new Error(noApprovedEngineReason(approved));
     return picked;
   }
   const out: Engine[] = [];
