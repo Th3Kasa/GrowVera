@@ -81,7 +81,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("GITHUB_REPO", [V], false, "owner/repo for dispatch (default th3kasa/growvera)"),
   e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch"),
   ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot`, true)),
-  e("CAL_WEBHOOK_SECRET", [V], false, "Cal.com booking webhook signing secret"),
+  e("CAL_WEBHOOK_SECRET", [V], true, "Cal.com booking webhook signing secret (unset = bookings are refused)"),
   e("SUPABASE_URL", [V], false, "entitlement persistence (optional)"),
   e("SUPABASE_SERVICE_ROLE_KEY", [V], false, "entitlement persistence (optional)"),
 
