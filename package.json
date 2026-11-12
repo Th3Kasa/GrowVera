@@ -19,7 +19,9 @@
     "seo:check": "tsx scripts/seo-check.ts",
     "env:check": "tsx scripts/env-check.ts",
     "preflight": "tsx scripts/preflight.ts",
-    "preflight:test": "tsx scripts/preflight-test.ts"
+    "preflight:test": "tsx scripts/preflight-test.ts",
+    "outreach:lint": "tsx scripts/outreach-lint.ts",
+    "outreach:test": "tsx scripts/outreach-test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

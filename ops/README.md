@@ -17,7 +17,7 @@ the bots work. Everything in it is versioned. A bot changes it only through
 |---|---|
 | Payment → CRM stage → welcome email → delivery, and a founder alert for any payment it cannot match (`/api/stripe-webhook`) | Replying to clients, handling objections |
 | Running and emailing every queued audit (`deliver.yml`, every 15 min) | Reviewing report quality, improving the audit SOP |
-| Prospect → mini-audit → pitch → capped, compliant outreach (`lead-engine.yml`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target, what to post on X |
+| Prospect → mini-audit → draft (`lead-engine.yml`, by hand or agent API; its cold-email step is frozen). Every letter, call card and consented email passes `npm run outreach:lint` (`ops/drafts/README.md`); marketing email gets a signed unsubscribe link (`lib/clientMail.ts`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target, what to post on X |
 | Email throttle, suppression, refund ceiling, kill switch (`lib/agentTools.ts`) | Content and research |
 
 **Hard rule for every bot:** anything that touches a client, money, or
@@ -68,7 +68,7 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 5. **Special APIs** (optional, both used in the demo): give `@aeo_expert` and `@acquisition` DataForSEO (SEO/AEO data) and Virlo (viral-content research) as connectors or API tools.
 6. **Cloud coding agents.** `@website` delegates code to a cloud coding agent (for example a Cursor cloud agent running a strong coding model). The agent opens a PR; `ci.yml` must pass before `auto-merge.yml` merges it.
 7. **Smoke test with real tools.** Ask `@ceo`: "Run a free check on <a business you know> and walk me through what each bot did." Then check the `AgentLog` and `Messages` tables.
-8. **Go live.** Ask `@ceo` to set `outreach_enabled=true`, and have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`).
+8. **Go live.** Have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`). Outbound is letters and permission calls drafted to `ops/drafts/README.md`, not the frozen cold-email engine: `outreach_enabled` alone sends nothing.
 
 ## Routines at a glance
 

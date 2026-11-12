@@ -249,7 +249,7 @@ function checkEngines(env: EnvMap, only: Options["only"]): Item[] {
 
 const WORKFLOWS: { path: string; required: boolean; mustContain: string[]; why: string }[] = [
   { path: ".github/workflows/deliver.yml", required: true, mustContain: ["repository_dispatch", "deliver"], why: "runs queued free checks and paid audits, and emails the reports" },
-  { path: ".github/workflows/lead-engine.yml", required: false, mustContain: ["workflow_dispatch"], why: "started by the agent API and every 6 hours" },
+  { path: ".github/workflows/lead-engine.yml", required: false, mustContain: ["workflow_dispatch"], why: "started by hand or by the agent API (no timer; cold email is frozen)" },
 ];
 
 export function gitWorkflowLookup(path: string): WorkflowLookup {

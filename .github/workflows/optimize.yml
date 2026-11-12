@@ -1,9 +1,9 @@
 name: Optimizer
 
+# Reviews outreach data and pauses losing channel/variants. No timer while the
+# legacy cold-email engine is frozen (there is no outreach data to optimise);
+# start it by hand if needed.
 on:
-  schedule:
-    # Every Sunday at 6am AEST — reviews outreach data, pauses losing channel/variants.
-    - cron: "0 20 * * 0"
   workflow_dispatch:
 
 jobs:

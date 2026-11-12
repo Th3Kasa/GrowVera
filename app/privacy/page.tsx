@@ -153,16 +153,16 @@ export default function PrivacyPage() {
 
       <LegalSection title="9. Direct marketing and the Spam Act">
         <P>
-          We send marketing email only to people who have asked for it: by ticking the optional box on our form, or by agreeing on a call or in a reply. Marketing mail sent through the shared mail function adds a footer with GrowVera, Sydney, Australia, ABN 50 329 139 726, and the words that a person can reply STOP to be removed. The send path refuses an address that is already on the suppression list, limits how often we email one address, and logs the send.
+          We send marketing email only to people who have asked for it: by ticking the optional box on our form, or by agreeing on a call or in a reply. Marketing mail sent through the shared mail function identifies GrowVera (ABN 50 329 139 726), says that a person can reply STOP to be removed, and carries an unsubscribe link made for that address. The send path refuses a marketing email when it cannot add that link, refuses an address that is already on the suppression list, limits how often we email one address, and logs the send.
         </P>
         <P>
-          Replying STOP does not, by itself, update the suppression list. Email help@growvera.com.au or admin@growvera.com.au and ask us to stop. We will add the address to that list.
+          The unsubscribe link opens a page on this site with a button. Pressing it (or your mail program&apos;s own unsubscribe button) adds the address to the suppression list and tells our founder. Opening the page alone changes nothing. The page sets no cookie and stores nothing in your browser. Replying STOP does not, by itself, update the suppression list: a person reads the reply and adds the address. You can also email help@growvera.com.au or admin@growvera.com.au and ask us to stop. We remove you within 2 business days.
         </P>
         <P>
           If you use the free-check form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone without a recorded consent. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
         </P>
         <P>
-          The free-check result and other service emails are sent as transactional mail. You can ask us to stop emailing you at any time.
+          The free-check result and other service emails are sent as transactional mail. An address on the suppression list still gets a result or receipt it asked for, and nothing else. You can ask us to stop emailing you at any time.
         </P>
         <P>You can opt out at any time by emailing admin@growvera.com.au or help@growvera.com.au and asking us to stop. We do not use personal information for an unrelated marketing list.</P>
       </LegalSection>
@@ -245,7 +245,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="17. Changes">
         <P>
-          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 11 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
+          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 12 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
         </P>
       </LegalSection>
 

@@ -1,5 +1,17 @@
 # GrowVera Pipeline
 
+> **The cold-email step is frozen.** Owner decision 11 Nov 2026: no cold email
+> to tradies. Emailing public-listing prospects who never asked to hear from
+> us does not meet the express-consent standard we hold ourselves to under the
+> Spam Act 2003. `outreach.ts` returns without reading the CRM or sending
+> anything unless `OUTREACH_ENGINE_V2=1`, which no
+> workflow sets, and `lead-engine.yml` / `optimize.yml` no longer run on a
+> timer (start them by hand if needed). Even with the flag, `lib/clientMail.ts`
+> refuses marketing without `ConsentMarketing` and without `UNSUBSCRIBE_SECRET`.
+> First contact is now a posted letter or a Do-Not-Call-washed permission
+> call, written to `ops/drafts/README.md` and checked with
+> `npm run outreach:lint`. The description below is the legacy design.
+
 The autonomous acquisition engine for the AEO business. Each run finds local
 businesses in a suburb × trade, runs a real **mini-audit** of how AI assistants
 answer their customers' questions (`aeo/`), stores a private report, drafts a
@@ -74,6 +86,7 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 
 - Swap `deployer.ts` for a real Vercel/Cloudflare Pages deploy (free subdomains).
 - Point `crm.ts` at Supabase (reuse the REST pattern in `lib/subscriptions.ts`).
-- Send pitches via the Zoho transporter (see `app/api/audit/route.ts`) or an
-  outreach tool; run the 5-touch sequence on a schedule.
+- (Frozen) Cold pitches by email and the scheduled 5-touch sequence are
+  retired. Consented email follows the templates in `ops/drafts/README.md`:
+  one email, then at most two follow-ups (day +3, day +8).
 - Gate runs behind an active subscription (the `subscriptions` entitlement store).

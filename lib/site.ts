@@ -45,6 +45,21 @@ export const SITE = {
 } as const;
 
 /**
+ * Who is writing, for letters and marketing email (Spam Act 2003: accurate
+ * sender identification). The draft linter (`npm run outreach:lint`) requires
+ * an exact match for every field set here. legalName, phone and postalAddress
+ * are not recorded in the code yet: until the owner fills them in, the linter
+ * checks the draft's values for shape only and warns.
+ */
+export const SENDER: Readonly<{ abn: string; email: string; legalName: string; phone: string; postalAddress: string }> = {
+  abn: SITE.abn,
+  email: SITE.email,
+  legalName: "",
+  phone: "",
+  postalAddress: "",
+};
+
+/**
  * Indexing for public pages.
  * Preview deployments are noindex. Production, development and local builds
  * stay indexable. Never key this off the request host: www must not be noindexed.

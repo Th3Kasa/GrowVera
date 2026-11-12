@@ -6,7 +6,7 @@ import { CANONICAL_HOST, SITE_URL } from "@/lib/site";
  * Private and transactional paths stay out of the index. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/report/", "/buy/", "/demo/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/report/", "/buy/", "/demo/", "/unsubscribe"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: CANONICAL_HOST,
   };
