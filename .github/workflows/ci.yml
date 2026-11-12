@@ -30,6 +30,8 @@ jobs:
         run: npm run lead:test
       - name: Outreach drafts, unsubscribe and cold-email freeze (offline, fake Airtable and SMTP)
         run: npm run outreach:test
+      - name: Cell runner (offline, mocked engines, no network)
+        run: npm run cell:test
       - name: SEO metadata regression
         run: npm run seo:check
       - name: Env var list matches the code (drift guard)
