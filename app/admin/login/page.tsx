@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 
 export default function AdminLogin() {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -38,14 +40,31 @@ export default function AdminLogin() {
       <form onSubmit={submit} style={{ width: "100%", maxWidth: "22rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "2rem" }}>
         <p style={{ fontFamily: "var(--font-cabinet)", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.4rem" }}>GrowVera Admin</p>
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>Enter your password to continue.</p>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          autoFocus
-          style={{ width: "100%", padding: "0.75rem 1rem", borderRadius: "0.75rem", background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", color: "var(--color-text)", fontSize: "0.9rem", marginBottom: "0.85rem" }}
-        />
+        <div style={{ position: "relative", marginBottom: "0.85rem" }}>
+          <input
+            type={show ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            aria-label="Password"
+            autoComplete="current-password"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            autoFocus
+            style={{ width: "100%", padding: "0.75rem 3rem 0.75rem 1rem", borderRadius: "0.75rem", background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", color: "var(--color-text)", fontSize: "0.9rem" }}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-label={show ? "Hide password" : "Show password"}
+            aria-pressed={show}
+            title={show ? "Hide password" : "Show password"}
+            style={{ position: "absolute", right: "0.4rem", top: "50%", transform: "translateY(-50%)", display: "flex", alignItems: "center", justifyContent: "center", width: "2.25rem", height: "2.25rem", borderRadius: "0.5rem", background: "transparent", border: "none", color: "var(--color-text-muted)", cursor: "pointer" }}
+          >
+            {show ? <EyeSlash size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+          </button>
+        </div>
         {error && <p style={{ fontSize: "0.8rem", color: "var(--color-danger)", marginBottom: "0.85rem" }}>{error}</p>}
         <button
           type="submit"
