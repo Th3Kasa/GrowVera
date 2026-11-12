@@ -16,7 +16,10 @@
     "aeo:smoke": "tsx pipeline/aeo/smoke.ts",
     "payments:test": "tsx scripts/payments-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
-    "seo:check": "tsx scripts/seo-check.ts"
+    "seo:check": "tsx scripts/seo-check.ts",
+    "env:check": "tsx scripts/env-check.ts",
+    "preflight": "tsx scripts/preflight.ts",
+    "preflight:test": "tsx scripts/preflight-test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

@@ -1,0 +1,127 @@
+/**
+ * Curated list of every environment variable the app and pipeline read, and
+ * where each one has to be set. `npm run preflight` checks presence (names
+ * only, never values) and `npm run env:check` fails CI if code reads a name
+ * that is not listed here, or a workflow passes one that is missing or filed
+ * under the wrong place.
+ *
+ * Places:
+ *   vercel-runtime  Vercel project env, read by the running site (all environments)
+ *   vercel-build    Vercel project env that must be present at BUILD time too:
+ *                   public pages are rendered during the build, so a change needs a redeploy
+ *   gh-secret       GitHub Actions repository secret
+ *   gh-variable     GitHub Actions repository variable
+ *   local           only read when running a pipeline command by hand
+ *   system          set by the platform
+ */
+import { ROLES } from "./agentAuth";
+
+export type EnvPlace = "vercel-runtime" | "vercel-build" | "gh-secret" | "gh-variable" | "local" | "system";
+
+export interface EnvSpec {
+  name: string;
+  places: EnvPlace[];
+  /** true = the site or delivery pipeline does not work without it. */
+  required: boolean;
+  note: string;
+  /** Built at runtime (for example per agent role), so the source scan cannot see the literal name. */
+  dynamic?: boolean;
+}
+
+const V = "vercel-runtime" as const;
+const B = "vercel-build" as const;
+const S = "gh-secret" as const;
+const G = "gh-variable" as const;
+const L = "local" as const;
+
+const e = (name: string, places: EnvPlace[], required: boolean, note: string, dynamic = false): EnvSpec => ({ name, places, required, note, dynamic });
+
+export const ENV_SPEC: EnvSpec[] = [
+  // --- Airtable
+  e("AIRTABLE_API_KEY", [V, S], true, "personal access token; scopes data.records:read/write and schema.bases:read"),
+  e("AIRTABLE_BASE_ID", [V, S], true, "the base id (app...)"),
+  e("AIRTABLE_LEADS_TABLE", [V], false, "table name override (default Leads)"),
+  e("AIRTABLE_MESSAGES_TABLE", [V], false, "table name override (default Messages)"),
+  e("AIRTABLE_AGENTLOG_TABLE", [V], false, "table name override (default AgentLog)"),
+  e("AIRTABLE_SETTINGS_TABLE", [V], false, "table name override (default Settings)"),
+  e("AIRTABLE_SUPPRESSION_TABLE", [V], false, "table name override (default Suppression)"),
+  e("AIRTABLE_STRIPE_EVENTS_TABLE", [V], false, "table name override (default StripeEvents)"),
+  e("AIRTABLE_OUTREACH_TABLE", [V], false, "table name override (default Outreach)"),
+  e("AIRTABLE_EXPERIMENTS_TABLE", [V], false, "table name override (default Experiments)"),
+  e("CRM_BACKEND", [L], false, "force the pipeline CRM backend (auto when Airtable keys are present)"),
+
+  // --- Site
+  e("NEXT_PUBLIC_SITE_URL", [B, V], false, "canonical origin; defaults to https://www.growvera.com.au"),
+  e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
+  e("PUBLIC_ENGINES", [B, G], false, "answer engines public copy may name; empty names none. Needs a rebuild on Vercel"),
+  e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild on Vercel"),
+  e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing"),
+
+  // --- Email and alerts
+  e("ZOHO_SMTP_PASS", [V, S], true, "SMTP password; every client email and founder alert"),
+  e("ZOHO_SMTP_USER", [V], false, "SMTP user / sender address"),
+  e("ZOHO_SMTP_HOST", [V], false, "SMTP host override"),
+  e("ZOHO_SMTP_PORT", [V], false, "SMTP port override"),
+  e("NOTIFY_FROM", [V], false, "sender fallback when ZOHO_SMTP_USER is unset"),
+  e("NOTIFY_TO", [V, S], true, "founder inbox for lead and payment alerts"),
+
+  // --- Stripe
+  e("STRIPE_SECRET_KEY", [V], false, "checkout and refunds; needed to sell the Full Audit"),
+  e("STRIPE_WEBHOOK_SECRET", [V], false, "signing secret for /api/stripe-webhook; without it the endpoint answers 503"),
+  e("STRIPE_PRICE_ID_AUDIT", [V], false, "optional dashboard price instead of the inline price"),
+
+  // --- GitHub dispatch and agents
+  e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the 15-minute sweep delivers"),
+  e("GITHUB_REPO", [V], false, "owner/repo for dispatch (default th3kasa/growvera)"),
+  e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch"),
+  ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot`, true)),
+  e("CAL_WEBHOOK_SECRET", [V], false, "Cal.com booking webhook signing secret"),
+  e("SUPABASE_URL", [V], false, "entitlement persistence (optional)"),
+  e("SUPABASE_SERVICE_ROLE_KEY", [V], false, "entitlement persistence (optional)"),
+
+  // --- Answer engines (delivery runs in GitHub Actions)
+  e("OPENAI_API_KEY", [S], false, "ChatGPT engine key"),
+  e("OPENAI_SEARCH_MODEL", [G], false, "ChatGPT model id with web search"),
+  e("XAI_API_KEY", [S], false, "Grok engine key"),
+  e("XAI_SEARCH_MODEL", [G], false, "Grok model id with web search"),
+  e("PERPLEXITY_API_KEY", [S], false, "Perplexity engine key"),
+  e("PERPLEXITY_MODEL", [G], false, "Perplexity model id"),
+  e("GEMINI_API_KEY", [S], false, "Gemini engine key"),
+  e("GEMINI_MODEL", [G], false, "Gemini model id"),
+  e("AEO_DAILY_BUDGET_USD", [G], false, "rolling 24 h audit spend cap"),
+  e("AEO_COST_OPENAI", [G], false, "cost per query override for budgeting"),
+  e("AEO_COST_XAI", [G], false, "cost per query override for budgeting"),
+  e("AEO_COST_PERPLEXITY", [G], false, "cost per query override for budgeting"),
+  e("AEO_COST_GEMINI", [G], false, "cost per query override for budgeting"),
+  e("AEO_ALLOW_SIMULATED", [L], false, "1 lets simulated audits be emailed; leave unset in production"),
+  e("AGENT_PERSONA_NAME", [G], false, "name used in agent-written email"),
+
+  // --- Lead engine and optimizer (GitHub Actions)
+  e("OPENROUTER_API_KEY", [S], false, "LLM key for the lead engine and optimizer"),
+  e("GOOGLE_PLACES_API_KEY", [S], false, "prospect search for the lead engine"),
+  e("OUTREACH_ENABLED", [S], false, "env fallback for the outreach kill switch (off unless true)"),
+  e("DAILY_OUTREACH_CAP", [S], false, "max outbound emails per day"),
+  e("REGION", [L], false, "lead engine run input"),
+  e("CATEGORY", [L], false, "lead engine run input"),
+  e("LIMIT", [L], false, "lead engine run input"),
+  e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
+  e("CHROMIUM_PATH", [L], false, "browser path for the form check script"),
+  e("USE_FRONTIER", [L], false, "pipeline model routing"),
+  e("ANTHROPIC_API_KEY", [L], false, "pipeline model routing (OpenRouter is the default)"),
+  e("OPENROUTER_MODEL_BUILD", [L], false, "model override"),
+  e("OPENROUTER_MODEL_CHEAP", [L], false, "model override"),
+  e("OPENROUTER_MODEL_REVIEW", [L], false, "model override"),
+  e("OPTIMIZER_MIN_SAMPLE", [L], false, "optimizer threshold"),
+  e("OPTIMIZER_MIN_BOOKING_RATE", [L], false, "optimizer threshold"),
+];
+
+export const ENV_BY_NAME = new Map(ENV_SPEC.map((s) => [s.name, s]));
+
+export const PLACE_LABELS: Record<EnvPlace, string> = {
+  "vercel-runtime": "Vercel runtime",
+  "vercel-build": "Vercel build",
+  "gh-secret": "GitHub Actions secret",
+  "gh-variable": "GitHub Actions variable",
+  local: "Local / manual runs",
+  system: "Set by the platform",
+};

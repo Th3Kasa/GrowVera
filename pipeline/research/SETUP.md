@@ -9,12 +9,18 @@ Field names must match exactly (case-sensitive). Single-line text unless noted.
 `typecast` is on, so single-select options are created on first write. **Fields
 must exist before the first write**, so add them all now.
 
+The tables and fields below are defined once in `lib/schema.ts`. Run
+`npm run preflight` (section 7) to compare a live base with it: it lists
+missing tables, missing fields and type mismatches, read-only. Fields marked
+*outbound* are used only by the lead engine and are not required for the
+free-check and paid-audit path.
+
 ### `Leads` (the CRM; inbound, outbound and clients all live here)
-- Identity: `LeadId`, `Business`, `Name`, `Category` (trade), `Region` (suburb), `Address`, `Phone`, `Email`, `Website`
-- Pipeline: `Status` (single select, see lifecycle below), `Source` (single select), `Score` (number), `Signal` (long text), `Notes` (long text), `UpdatedAt`, `Touches` (number)
-- Outreach: `Pitch` (long text), `OfferUrl`, `Channel` (single select), `Variant`, `SentAt`, `RepliedAt`, `BookedAt`, `LastEmailAt`
-- Prospect demo sites: `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
-- Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt`, `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt`
+- Identity: `LeadId`, `Business`, `Name`, `Category` (trade), `Region` (suburb), `Phone`, `Email`, `Website`; *outbound*: `Address`
+- Pipeline: `Status` (single select, see lifecycle below), `Source` (single select), `Notes` (long text), `UpdatedAt` (date/time, ISO); *outbound*: `Score` (number), `Signal` (long text), `Touches` (number)
+- Outreach (*outbound*): `Pitch` (long text), `OfferUrl`, `Channel` (single select), `Variant`, `SentAt`, `RepliedAt`, `BookedAt` (also set by the Cal booking webhook). Required: `LastEmailAt` (date/time)
+- Prospect demo sites (*outbound*): `DemoUrl`, `DemoSlug`, `DemoHtml` (long text), `Rating` (number), `ReviewsCount` (number)
+- Audit: `AuditData` (long text, gzip JSON), `ReportKey`, `ReportUrl`, `AuditTier`, `AuditAt` (date/time), `AuditCostUsd` (number), `AeoScore` (number), `ShareOfAnswer` (number), `CurrentShare` (number), `LastMeasuredAt` (date/time)
 - Baseline: `PromptSet` (long text), `BaselineShare` (number)
 - Attribution (free-check form, first touch; all single-line text unless noted): `Code` (the per-prospect code from `?c=`, upper-case, max 16), `UtmSource`, `UtmMedium`, `UtmCampaign`, `UtmTerm`, `UtmContent` (max 100 each), `Referrer` (origin + path, max 300), `LandingPath` (max 200), `FirstSeenAt` (date/time, ISO)
 - Consent (free-check form): `ConsentResult` (checkbox, the visitor asked for the result by email; the form cannot send without it), `ConsentMarketing` (checkbox, optional second box), `ConsentAt` (date/time, ISO, set by the server), `ConsentText` (single-line text: the wording version id, e.g. `consent-v1`; the exact labels for each id are in `lib/consent.ts` and must never be edited in place, add a new id). No IP address is stored.
@@ -38,9 +44,21 @@ Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_
 ### `StripeEvents` (webhook idempotency)
 `EventId`, `Type`, `ObjectId`, `ReceivedAt` (date/time, ISO). One row per processed Stripe event, so a replayed event does nothing. If the table is missing or Airtable is down, the webhook logs it and still records the payment and alerts the founder. Override the name with `AIRTABLE_STRIPE_EVENTS_TABLE`.
 
-### Existing tables (unchanged)
-`Outreach`, `Experiments`, `Suppression` (`Email`), `Settings` (`Key`, `Value`).
-Settings keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `founding_free_audits_used`, `last_alert_*`.
+### `Settings` (runtime kill switches and counters)
+`Key`, `Value`. Keys used: `outreach_enabled`, `agents_enabled`, `target_index`, `founding_free_audits_used`, `last_alert_*`.
+
+### `Suppression` (do-not-contact list)
+`Email`. Checked before every send.
+
+### `Outreach` (optional until outreach is switched on)
+`LeadId`, `Business`, `Channel` (single select), `Variant`, `Email`, `SentAt` (date/time, ISO). One row per outbound message.
+
+### `Experiments` (optional; written by the weekly optimizer)
+`Key`, `Channel` (single select), `Variant`, `Sent` (number), `Replied` (number), `Booked` (number), `ReplyRate` (number), `BookingRate` (number), `Active` (checkbox), `UpdatedAt` (date/time, ISO).
+
+Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE` and `AIRTABLE_EXPERIMENTS_TABLE`; preflight follows the overrides.
+
+**Token scopes** (personal access token, with the base added): `data.records:read`, `data.records:write` and `schema.bases:read` (preflight needs the last one).
 
 ## 2. Stripe
 
@@ -69,7 +87,7 @@ changed. Fix the adapter in `pipeline/aeo/engines.ts`.
 
 ## 4. Env vars
 
-See `.env.example` for the full list. Where each one goes:
+See `.env.example` for the full list. The curated list with where each one must be set (and whether it is required) is `lib/envSpec.ts`; `npm run preflight` checks it and `npm run env:check` fails CI if the code reads a variable that is not listed. Where each one goes:
 - **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`.
 - **GitHub Actions secrets**: Airtable, `OPENROUTER_API_KEY`, `GOOGLE_PLACES_API_KEY`, engine keys, `STRIPE_SECRET_KEY`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, `OUTREACH_ENABLED`, `DAILY_OUTREACH_CAP`.
 - **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `AGENT_PERSONA_NAME`.
@@ -90,3 +108,17 @@ See `.env.example` for the full list. Where each one goes:
 - One guarded sender (`lib/clientMail.ts`) for every client email: suppression check, 30-minute throttle (marketing and agent-written mail; the automated payment welcome and report email skip it), 6 per recipient per day, logged to `Messages`.
 - Audit spend is capped at `AEO_DAILY_BUDGET_USD` per rolling 24 h.
 - Kill switches: `outreach_enabled` and `agents_enabled` in Settings (dashboard + CEO bot), or the env fallbacks.
+
+## 7. Preflight (read-only readiness check)
+
+Run it before the first deploy and after any Airtable, Vercel or GitHub settings change:
+
+```bash
+vercel env pull .env.preflight.local        # Vercel variables, written to a git-ignored local file (.env*.local); delete it when done
+set -a; . ./.env.preflight.local; set +a
+npm run preflight                      # checklist, exit 0 only if every required item passes
+npm run preflight -- --json            # machine output
+npm run preflight -- --only vercel     # skip GitHub-Actions-only variables (secrets cannot be read back from GitHub)
+```
+
+It checks the Airtable schema above (tables, fields, types) through the metadata endpoint, the variables in `lib/envSpec.ts` by name only, which answer engines have a key and a model compared with `PUBLIC_ENGINES`, that `deliver.yml` is on `origin/main`, and the payment safety rules (`PAID_AUDIT_ENABLED` on needs `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` and `NOTIFY_TO`). It makes only read requests, never prints a value, and `✗` items make it exit non-zero; `!` items are warnings. `npm run preflight:test` covers it offline in CI.

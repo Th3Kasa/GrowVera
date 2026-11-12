@@ -30,6 +30,10 @@ jobs:
         run: npm run lead:test
       - name: SEO metadata regression
         run: npm run seo:check
+      - name: Env var list matches the code (drift guard)
+        run: npm run env:check
+      - name: Preflight readiness check (offline, fake Airtable)
+        run: npm run preflight:test
       - name: Build
         env:
           # Production indexing is what www must serve. Preview noindex is
