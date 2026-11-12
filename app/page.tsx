@@ -53,9 +53,9 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <p style={eyebrow}>What&apos;s at stake</p>
-            <h2 style={h2}>AI answers often name a short list.</h2>
+            <h2 style={h2}>What could more work be worth?</h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem" }}>
-              If an assistant names three other businesses, that customer starts with them. Put in your own numbers to see what the jobs that start with an AI question could be worth to you. A finished check records who the assistants actually name for your trade and suburb. This page does not run that check.
+              Put in your own numbers. Nothing you type here is sent anywhere.
             </p>
           </ScrollReveal>
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 lg:gap-8 items-start" style={{ marginTop: "1.75rem" }}>
