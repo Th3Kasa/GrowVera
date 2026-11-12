@@ -28,6 +28,8 @@ jobs:
         run: npm run payments:test
       - name: Lead capture regression (offline, fake Airtable and SMTP)
         run: npm run lead:test
+      - name: Outreach drafts, unsubscribe and cold-email freeze (offline, fake Airtable and SMTP)
+        run: npm run outreach:test
       - name: SEO metadata regression
         run: npm run seo:check
       - name: Env var list matches the code (drift guard)
