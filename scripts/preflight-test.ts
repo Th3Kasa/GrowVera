@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, runPreflight, scrub, type EnvMap, type Report, type WorkflowLookup } from "./preflight";
-import { CC3_LEAD_FIELDS, SCHEMA, tableName, type ExpectedType } from "../lib/schema";
+import { CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, SCHEMA, tableName, type ExpectedType } from "../lib/schema";
 import { ENV_SPEC } from "../lib/envSpec";
 
 const ROOT = join(__dirname, "..");
@@ -105,6 +105,19 @@ async function main() {
     assert.ok(!(leads.details ?? []).some((d) => d.startsWith("Missing fields:")), "only the CC-3 fields are reported");
     assert.equal(report.ok, false);
     for (const spec of SCHEMA.filter((s) => s.key !== "leads")) assert.equal(item(report, `airtable.table.${tableName(spec)}`).status, "pass");
+  }
+
+  // (c2) Leads without the free-check qualification fields: listed on their own line.
+  {
+    const qual = new Set(QUALIFY_LEAD_FIELDS.map((f) => f.name));
+    const base = completeBase((t) => (t.name === "Leads" ? { ...t, fields: t.fields.filter((f) => !qual.has(f.name)) } : t));
+    const { impl } = fakeFetch(() => ({ status: 200, body: { tables: base } }));
+    const report = await runPreflight({ env: fullEnv(), fetchImpl: impl, workflow: wfOk });
+    const leads = item(report, "airtable.table.Leads");
+    assert.equal(leads.status, "fail");
+    assert.deepEqual([...(leads.data?.missingFields as string[])].sort(), [...qual].sort());
+    assert.ok((leads.details ?? []).some((d) => d.startsWith("Missing free-check qualification fields (single select): TeamSize, JobValueBand")));
+    assert.ok(!(leads.details ?? []).some((d) => d.startsWith("Missing fields:") || d.startsWith("Missing CC-3")), "only the qualification fields are reported");
   }
 
   // Type mismatch is a warning, optional table missing is a warning, not a failure.

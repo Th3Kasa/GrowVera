@@ -84,6 +84,13 @@ export interface ClientFields {
   ConsentMarketing?: boolean;
   ConsentAt?: string;
   ConsentText?: string;
+  /** Free-check step 2 answers and the FitScore, see lib/qualify.ts */
+  TeamSize?: string;
+  JobValueBand?: string;
+  CapacityBand?: string;
+  FindsCustomersVia?: string;
+  Interest?: string;
+  FitScore?: string;
 }
 
 export type ClientRecord = AirtableRecord<ClientFields>;

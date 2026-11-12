@@ -4,7 +4,7 @@
  * and pipeline/research/SETUP.md describes the same tables for humans.
  *
  * Derived from what the code reads and writes:
- *   Leads        lib/clients.ts ClientFields, lib/attribution.ts, lib/consent.ts,
+ *   Leads        lib/clients.ts ClientFields, lib/attribution.ts, lib/consent.ts, lib/qualify.ts,
  *                pipeline/airtableCrm.ts (outbound rows), lib/leads.ts
  *   Messages     lib/clientMail.ts, lib/agentTools.ts
  *   AgentLog     lib/agentTools.ts
@@ -74,6 +74,21 @@ export const CC3_LEAD_FIELDS: FieldSpec[] = [
   f("ConsentText"),
 ];
 
+/**
+ * Step-2 qualification answers and the FitScore from the free-check form
+ * (lib/qualify.ts). Single selects, written with typecast, so new options are
+ * created on first use. If they are missing, /api/lead still stores the lead
+ * without them and says so in the founder alert.
+ */
+export const QUALIFY_LEAD_FIELDS: FieldSpec[] = [
+  f("TeamSize", "select"),
+  f("JobValueBand", "select"),
+  f("CapacityBand", "select"),
+  f("FindsCustomersVia", "select"),
+  f("Interest", "select"),
+  f("FitScore", "select"),
+];
+
 export const SCHEMA: TableSpec[] = [
   {
     key: "leads",
@@ -110,6 +125,7 @@ export const SCHEMA: TableSpec[] = [
       f("AuditPaid", "number"),
       f("StripeCustomer"),
       ...CC3_LEAD_FIELDS,
+      ...QUALIFY_LEAD_FIELDS,
       opt("Address", "text", "outbound lead engine"),
       opt("Score", "number", "outbound lead engine"),
       opt("Signal", "longText", "outbound lead engine"),

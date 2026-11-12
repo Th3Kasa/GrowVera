@@ -6,6 +6,7 @@ import { INTAKE_FIELDS, validateIntake, type Intake } from "@/lib/intake";
 import { attributionFields, cleanAttribution, sourceFor, type Attribution } from "@/lib/attribution";
 import { validateConsent, type ConsentRecord } from "@/lib/consent";
 import { notifyFounder } from "@/lib/notify";
+import { fitReason, fitScore, qualificationFields, qualificationLines, QUALIFY_COLUMNS, validateQualification, type Qualification } from "@/lib/qualify";
 
 export const runtime = "nodejs";
 
@@ -13,17 +14,27 @@ export const runtime = "nodejs";
  * Free audit request → CRM lead with Status mini_requested → deliver.yml runs
  * the mini-audit (dispatched now, and picked up by the scheduled sweep).
  *
- * Required: trade, suburb, a valid email, a website or a business name, and the
- * "email me the result" consent (the check is delivered by email). The
- * marketing box is optional and stored as given. Attribution (utm_*, code,
- * referrer, landing path) is re-validated and length-limited here.
+ * Required: business name, trade, suburb, a valid email, the five step-2
+ * qualification answers (each one of the values in lib/qualify.ts), and the
+ * "email me the result" consent (the check is delivered by email). Website and
+ * phone are optional and validated when given. The marketing box is optional
+ * and stored as given. Attribution (utm_*, code, referrer, landing path) is
+ * re-validated and length-limited here. The answers and a FitScore (A/B/C)
+ * are stored on the row and lead the founder alert, whose subject starts
+ * with [A], [B] or [C].
  *
- * Responses:
+ * If Airtable rejects the write (for example the qualification fields have not
+ * been created yet), it is retried once without them, and the alert says so.
+ *
+ * JSON responses:
  *   200 {queued:true}                                stored; founder alerted
  *   200 {queued:false, reason:"recent_request"}      same email asked within 7 days (or is queued); nothing new started
  *   400 {error}                                      invalid input or no result consent
  *   502 {error, queued:false}                        CRM store failed; founder alerted with the full payload
  * The honeypot (company_url) answers 200 {queued:true} with no row and no alert.
+ *
+ * A plain HTML form post (the form without JavaScript) gets the same handling
+ * and a 303 redirect to /audit/received?s=ok|recent|invalid|error.
  *
  * Abuse limits (each check costs real API spend): honeypot field, one check
  * per email per 7 days, and the delivery runner's daily budget cap.
@@ -40,8 +51,11 @@ const COLUMN: Record<(typeof INTAKE_FIELDS)[number], string> = {
 
 const STORE_ERROR = "We couldn't store your request just now. Please try again in a little while, or email help@growvera.com.au with your trade, suburb and website.";
 
-function alertBody(v: Intake, a: Attribution, c: ConsentRecord, source: string, extra: string[]): string {
+function alertBody(v: Intake, q: Qualification, a: Attribution, c: ConsentRecord, source: string, extra: string[]): string {
   const lines = [
+    `Fit: ${fitScore(q)} (${fitReason(q)})`,
+    ...qualificationLines(q).map((l) => `  ${l}`),
+    "",
     ...extra,
     "",
     "Submitted",
@@ -60,36 +74,40 @@ function alertBody(v: Intake, a: Attribution, c: ConsentRecord, source: string, 
   return lines.join("\n");
 }
 
-export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  }
-  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  if (String(body.company_url ?? "").trim()) return NextResponse.json({ queued: true }); // honeypot: no row, no alert
+type Outcome = { status: number; json: Record<string, unknown> };
+
+async function handle(body: Record<string, unknown>): Promise<Outcome> {
+  if (String(body.company_url ?? "").trim()) return { status: 200, json: { queued: true } }; // honeypot: no row, no alert
 
   const checked = validateIntake(body);
-  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+  if (!checked.ok) return { status: 400, json: { error: checked.error } };
   const v = checked.value;
+  const qualified = validateQualification(body);
+  if (!qualified.ok) return { status: 400, json: { error: qualified.error } };
+  const q = qualified.value;
   const consent = validateConsent(body);
-  if (!consent.ok) return NextResponse.json({ error: consent.error }, { status: 400 });
+  if (!consent.ok) return { status: 400, json: { error: consent.error } };
   const c = consent.value;
 
   const attribution = cleanAttribution(body.attribution);
   const source = sourceFor(attribution);
+  const fit = fitScore(q);
 
-  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c };
+  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c, ...qualificationFields(q) };
   for (const k of INTAKE_FIELDS) if (v[k]) fields[COLUMN[k] as keyof ClientFields] = v[k] as never;
+  const withoutQualification = (): ClientFields => {
+    const rest: Record<string, unknown> = { ...fields };
+    for (const col of QUALIFY_COLUMNS) delete rest[col];
+    return rest as ClientFields;
+  };
 
-  const failed = async (why: string) => {
-    console.error("[lead] store failed:", why, JSON.stringify({ ...v, ...attribution, ...c }));
+  const failed = async (why: string): Promise<Outcome> => {
+    console.error("[lead] store failed:", why, JSON.stringify({ ...v, ...q, ...attribution, ...c }));
     await notifyFounder(
-      `Lead NOT stored: ${v.business} (${v.email})`,
-      alertBody(v, attribution, c, source, ["A free-check request could not be stored in the CRM. Nothing was queued; contact this person by hand.", `Reason: ${why}`]),
+      `[${fit}] Lead NOT stored: ${v.business} (${v.email})`,
+      alertBody(v, q, attribution, c, source, ["A free-check request could not be stored in the CRM. Nothing was queued; contact this person by hand.", `Reason: ${why}`]),
     );
-    return NextResponse.json({ error: STORE_ERROR, queued: false }, { status: 502 });
+    return { status: 502, json: { error: STORE_ERROR, queued: false } };
   };
 
   if (!isConfigured()) return failed("Airtable is not configured");
@@ -97,25 +115,69 @@ export async function POST(request: NextRequest) {
   try {
     const existing = await findClientByEmail(v.email);
     let leadId: string | undefined;
+    let qualificationStored = true;
     if (existing) {
       const last = Date.parse(existing.fields.AuditAt ?? existing.fields.UpdatedAt ?? "");
       const recent = !Number.isNaN(last) && Date.now() - last < 7 * 86_400_000;
       const busy = ["mini_requested", "mini_unsent", "audit_paid", "audit_unsent", "paid_unmatched"].includes(existing.fields.Status ?? "");
-      if (recent || busy) return NextResponse.json({ queued: false, reason: "recent_request" });
-      if (!(await updateClient(existing.id, fields))) return failed("Airtable rejected the update to the existing lead");
+      if (recent || busy) return { status: 200, json: { queued: false, reason: "recent_request" } };
+      if (!(await updateClient(existing.id, fields))) {
+        qualificationStored = false;
+        if (!(await updateClient(existing.id, withoutQualification()))) return failed("Airtable rejected the update to the existing lead");
+      }
       leadId = existing.fields.LeadId;
     } else {
-      const rec = await createClient({ ...fields, LeadId: newLeadId() });
+      const id = newLeadId();
+      let rec = await createClient({ ...fields, LeadId: id });
+      if (!rec) {
+        qualificationStored = false;
+        rec = await createClient({ ...withoutQualification(), LeadId: id });
+      }
       if (!rec) return failed("Airtable returned no record");
       leadId = rec.fields.LeadId;
     }
     const dispatched = await dispatchDelivery(leadId);
     await notifyFounder(
-      `New free check request: ${v.business} (${v.trade}, ${v.suburb})`,
-      alertBody(v, attribution, c, source, [`Lead ${leadId ?? "?"} stored as mini_requested.`, `Delivery run dispatched: ${dispatched ? "yes" : "no (the scheduled sweep will pick it up)"}`]),
+      `[${fit}] New free check request: ${v.business} (${v.trade}, ${v.suburb})`,
+      alertBody(v, q, attribution, c, source, [
+        `Lead ${leadId ?? "?"} stored as mini_requested.`,
+        ...(qualificationStored ? [] : [`The answers above were NOT stored on the row: Airtable rejected the write with them, so it was stored without them. Create the Leads fields ${QUALIFY_COLUMNS.join(", ")} (see pipeline/research/SETUP.md).`]),
+        `Delivery run dispatched: ${dispatched ? "yes" : "no (the scheduled sweep will pick it up)"}`,
+      ]),
     );
-    return NextResponse.json({ queued: true });
+    return { status: 200, json: { queued: true } };
   } catch (err) {
     return failed(String((err as Error)?.message ?? err));
   }
+}
+
+const isFormPost = (request: NextRequest) => /application\/x-www-form-urlencoded|multipart\/form-data/i.test(request.headers.get("content-type") ?? "");
+
+/** Where a no-JavaScript form post lands. */
+function receivedPath(o: Outcome): string {
+  if (o.status === 200) return o.json.queued === false ? "/audit/received?s=recent" : "/audit/received?s=ok";
+  return o.status === 400 ? "/audit/received?s=invalid" : "/audit/received?s=error";
+}
+
+export async function POST(request: NextRequest) {
+  if (isFormPost(request)) {
+    let body: Record<string, unknown>;
+    try {
+      body = Object.fromEntries([...(await request.formData()).entries()].map(([k, val]) => [k, typeof val === "string" ? val : ""]));
+    } catch {
+      return NextResponse.redirect(new URL("/audit/received?s=invalid", request.url), 303);
+    }
+    const outcome = await handle(body);
+    return NextResponse.redirect(new URL(receivedPath(outcome), request.url), 303);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const outcome = await handle(body);
+  return NextResponse.json(outcome.json, { status: outcome.status });
 }

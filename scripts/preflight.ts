@@ -19,7 +19,7 @@
  * network request below is a plain read.
  */
 import { execFileSync } from "node:child_process";
-import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, tableName, typeMatches } from "../lib/schema";
+import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, tableName, typeMatches } from "../lib/schema";
 import { ENV_SPEC, PLACE_LABELS, type EnvPlace, type EnvSpec } from "../lib/envSpec";
 import { ANSWER_ENGINE_LABELS, publicEngines, type AnswerEngineLabel } from "../lib/answerEngines";
 import { paidAuditEnabled } from "../lib/tiers";
@@ -144,11 +144,14 @@ async function checkAirtable(o: Required<Pick<Options, "env" | "fetchImpl">>): P
     const mismatches = spec.fields.filter((f) => have.has(f.name) && !typeMatches(f.type, have.get(f.name) as string));
     const details: string[] = [];
     const cc3 = new Set(CC3_LEAD_FIELDS.map((f) => f.name));
+    const qual = new Set(QUALIFY_LEAD_FIELDS.map((f) => f.name));
     if (spec.key === "leads") {
       const c = missingRequired.filter((f) => cc3.has(f.name));
-      const rest = missingRequired.filter((f) => !cc3.has(f.name));
+      const q = missingRequired.filter((f) => qual.has(f.name));
+      const rest = missingRequired.filter((f) => !cc3.has(f.name) && !qual.has(f.name));
       if (rest.length) details.push(`Missing fields: ${rest.map((f) => f.name).join(", ")}`);
       if (c.length) details.push(`Missing CC-3 attribution and consent fields: ${c.map((f) => f.name).join(", ")}`);
+      if (q.length) details.push(`Missing free-check qualification fields (single select): ${q.map((f) => f.name).join(", ")}`);
     } else if (missingRequired.length) {
       details.push(`Missing fields: ${missingRequired.map((f) => f.name).join(", ")}`);
     }
