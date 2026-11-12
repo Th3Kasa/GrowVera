@@ -139,7 +139,7 @@ async function main() {
   const { POST: webhook } = await import("../app/api/stripe-webhook/route");
   const { POST: checkout } = await import("../app/api/checkout/route");
   const { GET: buy } = await import("../app/buy/[offer]/route");
-  const { structuredData } = await import("../lib/site");
+  const { structuredData, SITE } = await import("../lib/site");
   const { getStripe } = await import("../lib/stripe");
   const { sendClientEmail } = await import("../lib/clientMail");
   const { storedUnsentReport } = await import("../pipeline/aeo/deliver");
@@ -188,6 +188,17 @@ async function main() {
     assert.equal(((await ok.json()) as { url?: string }).url, "https://checkout.stripe.test/c/fixture");
     const item = created[0].line_items![0].price_data!;
     assert.deepEqual([created[0].mode, item.currency, item.unit_amount, created[0].metadata?.offer], ["payment", "aud", 14900, "audit"]);
+    // Business buyers: optional business name and ABN, a paid invoice PDF in their name, never a tax invoice.
+    assert.deepEqual(created[0].name_collection, { business: { enabled: true, optional: true } }, "business name offered, optional");
+    assert.deepEqual(created[0].tax_id_collection, { enabled: true, required: "never" }, "ABN offered, optional");
+    assert.equal(created[0].billing_address_collection, "required", "billing address on every invoice");
+    const inv = created[0].invoice_creation!;
+    assert.equal(inv.enabled, true, "every payment gets an invoice");
+    assert.match(inv.invoice_data!.footer!, /Not a tax invoice/, "invoice says it is not a tax invoice");
+    assert.match(inv.invoice_data!.footer!, /not registered for GST/);
+    assert.deepEqual(inv.invoice_data!.custom_fields, [{ name: "Supplier ABN", value: SITE.abn }], "supplier ABN on the invoice");
+    assert.equal(inv.invoice_data!.metadata?.offer, "audit", "invoice carries the offer metadata");
+    assert.equal(created[0].automatic_tax, undefined, "no automatic tax (not GST-registered)");
 
     leads().push({ id: "recLead", createdTime: "", fields: { LeadId: "web-lead", Email: "owner@example.test", Business: "Cronulla Rapid Plumbing", Category: "Plumber", Region: "Cronulla NSW" } });
     const linked = await buyReq("audit", "?lead=web-lead");

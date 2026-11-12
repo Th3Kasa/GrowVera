@@ -456,9 +456,9 @@ async function main() {
     assert.equal(link.origin + link.pathname, "https://cal.com/growvera/book-audit");
     assert.equal(link.searchParams.get("name"), "Pat Owner");
     assert.equal(link.searchParams.get("email"), "pat@example.test");
-    assert.equal(link.searchParams.get("phone"), "+61412345678", "phone prefilled in international form");
-    for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("phone"), false, `no phone param for ${JSON.stringify(phone)}`);
-    assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("phone"), "+61291234567");
+    assert.equal(link.searchParams.get("attendeePhoneNumber"), "+61412345678", "phone prefilled in international form");
+    for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("attendeePhoneNumber"), false, `no phone param for ${JSON.stringify(phone)}`);
+    assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("attendeePhoneNumber"), "+61291234567");
     const notes = link.searchParams.get("notes") ?? "";
     for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
