@@ -114,6 +114,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("LIMIT", [L], false, "lead engine run input"),
   e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
   e("CHROMIUM_PATH", [L], false, "browser path for the form check script"),
+  e("SHOTS_DIR", [L], false, "form check script: also save desktop and iPhone screenshots of the form and estimator to this folder"),
   e("USE_FRONTIER", [L], false, "pipeline model routing"),
   e("ANTHROPIC_API_KEY", [L], false, "pipeline model routing (OpenRouter is the default)"),
   e("OPENROUTER_MODEL_BUILD", [L], false, "model override"),
