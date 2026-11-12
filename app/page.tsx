@@ -102,6 +102,13 @@ export default function HomePage() {
               );
             })}
           </div>
+          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", marginTop: "1.25rem" }}>
+            Want the detail first?{" "}
+            <a href="/how-we-check" style={{ color: "var(--color-accent)", fontWeight: 700, textUnderlineOffset: "3px" }}>
+              See how we check, with a worked example
+            </a>
+            .
+          </p>
         </div>
       </section>
 
