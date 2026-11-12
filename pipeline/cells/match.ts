@@ -30,6 +30,16 @@ export interface MatchInput {
   otherBusinesses?: string[];
 }
 
+/**
+ * True when the text mentions the domain itself (optionally as a subdomain such
+ * as www.), not as the tail of a longer name: "bestplumbing.com.au" must not
+ * count as naming "plumbing.com.au".
+ */
+export function mentionsDomain(text: string, dom: string): boolean {
+  const escaped = dom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9-])${escaped}(?![a-z0-9-]|\\.[a-z0-9])`, "i").test(text);
+}
+
 export function matchProspect(p: MatchInput, answer: { text: string; citations: string[]; recommended: string[] }): MatchResult {
   const mine = normalise(p.business);
   const dom = domainOf(p.website);
@@ -46,7 +56,7 @@ export function matchProspect(p: MatchInput, answer: { text: string; citations: 
       ambiguousNames.push(r);
     }
   }
-  if (!method && dom && dom.includes(".") && answer.text.toLowerCase().includes(dom) && ambiguousNames.length === 0) method = "domain";
+  if (!method && dom && dom.includes(".") && mentionsDomain(answer.text, dom) && ambiguousNames.length === 0) method = "domain";
 
   const cited = !!dom && answer.citations.some((c) => domainOf(c) === dom || domainOf(c).endsWith(`.${dom}`));
   const named = method !== null;

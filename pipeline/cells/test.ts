@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { ANSWER_ENGINE_LABELS } from "../../lib/answerEngines";
 import type { Engine } from "../aeo/engines";
 import { runCell, selectEngines } from "./cell";
+import { mentionsDomain } from "./match";
 import { CODE_ALPHABET, CODE_RE, assignCodes, parseProspects, prospectsForCell } from "./prospects";
 import { applyQa } from "./qa";
 import { parseQuestionSet, loadQuestionSet } from "./questions";
@@ -167,6 +168,12 @@ async function main() {
   assert.ok(page.includes("not a ranking"));
   assert.ok(page.includes("DRAFT – NOT QA&#39;D"), "watermark while QA pending");
   ok("full run: files written, per-prospect counts correct, ambiguous not counted, domain match, page wording");
+  // Domain matching needs a boundary: a longer domain that ends the same way is a different business.
+  assert.equal(mentionsDomain("Try bestplumbing.com.au for blocked drains.", "plumbing.com.au"), false, "suffix of a longer domain is not a mention");
+  assert.equal(mentionsDomain("See plumbing.com.au.example.net", "plumbing.com.au"), false, "prefix of a longer host is not a mention");
+  assert.equal(mentionsDomain("Call them via www.plumbing.com.au/contact.", "plumbing.com.au"), true, "www. and a path still count");
+  assert.equal(mentionsDomain("Their site is Plumbing.com.au.", "plumbing.com.au"), true, "case-insensitive, sentence full stop allowed");
+  ok("domain mention needs a boundary (no suffix or prefix false positives)");
 
   // --- PUBLIC_ENGINES respected
   for (const f of readdirSync(join(res.dir, "pages"))) {
