@@ -47,3 +47,6 @@ next-env.d.ts
 
 # outreach batches carry names and email addresses
 /ops/drafts/batches/
+
+# cell runner output: raw answers and findings carry business names and phone numbers
+/runs/
