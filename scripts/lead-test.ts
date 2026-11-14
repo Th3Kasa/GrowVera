@@ -467,6 +467,97 @@ async function main() {
     console.log("✓ booking link prefills name, email, phone (only when given) and a notes summary");
   }
 
+  // ===== 17. Cal.com webhook: signed only, records the booking, never changes Status
+  {
+    reset();
+    const { POST: CAL } = await import("../app/api/cal-webhook/route");
+    const crypto = await import("node:crypto");
+    const secret = "cal-test-secret";
+    const call = async (body: unknown, opts: { sign?: string | null; secretSet?: boolean } = {}) => {
+      const raw = JSON.stringify(body);
+      const prev = process.env.CAL_WEBHOOK_SECRET;
+      if (opts.secretSet === false) delete process.env.CAL_WEBHOOK_SECRET;
+      else process.env.CAL_WEBHOOK_SECRET = secret;
+      const sig = opts.sign === undefined ? crypto.createHmac("sha256", secret).update(raw).digest("hex") : opts.sign;
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (sig) headers["x-cal-signature-256"] = sig;
+      try {
+        const res = await CAL(new NextRequest("https://www.growvera.com.au/api/cal-webhook", { method: "POST", body: raw, headers }));
+        return { status: res.status, json: (await res.json()) as Record<string, unknown> };
+      } finally {
+        if (prev === undefined) delete process.env.CAL_WEBHOOK_SECRET;
+        else process.env.CAL_WEBHOOK_SECRET = prev;
+      }
+    };
+    const booking = (triggerEvent: string, extra: Record<string, unknown> = {}) => ({
+      triggerEvent,
+      payload: { startTime: "2026-11-13T01:00:00Z", attendees: [{ email: "Owner17@Example.test", name: "Pat Owner", phoneNumber: "+61412345678" }], metadata: {}, ...extra },
+    });
+
+    // a waiting free check
+    const r = await post(POST, base("owner17@example.test"));
+    assert.equal(r.status, 200);
+    const row = () => leads().find((l) => l.fields.Email === "owner17@example.test")!;
+    assert.equal(row().fields.Status, "mini_requested");
+    mails.length = 0;
+
+    // refused: no secret configured, no signature, wrong signature
+    assert.equal((await call(booking("BOOKING_CREATED"), { secretSet: false })).status, 503, "no secret → 503");
+    assert.equal((await call(booking("BOOKING_CREATED"), { sign: null })).status, 401, "unsigned → 401");
+    assert.equal((await call(booking("BOOKING_CREATED"), { sign: "00".repeat(32) })).status, 401, "bad signature → 401");
+    assert.equal(row().fields.BookedAt, undefined, "refused requests change nothing");
+    assert.equal(founderMails().length, 0, "refused requests alert nobody");
+
+    // booked: BookedAt + CallAt + note; Status untouched so the check is still delivered
+    const created = await call(booking("BOOKING_CREATED"));
+    assert.deepEqual([created.status, created.json.matched, created.json.stored], [200, true, true]);
+    assert.equal(row().fields.Status, "mini_requested", "booking never changes Status");
+    const { QUEUE_STATUSES } = await import("../lib/clients");
+    assert.ok(QUEUE_STATUSES[String(row().fields.Status)], "lead is still in the delivery queue after booking");
+    assert.ok(row().fields.BookedAt, "BookedAt set");
+    assert.equal(row().fields.CallAt, "2026-11-13T01:00:00.000Z");
+    assert.match(String(row().fields.Notes), /Call booked for 13 Nov 2026, 12:00\s?pm Sydney time\./i);
+    assert.equal(founderMails().length, 1);
+    assert.match(founderMails()[0].subject, /Call booked: Cronulla Rapid Plumbing/);
+    assert.match(founderMails()[0].text, /Mobile: \+61412345678/);
+    assert.ok(!/saw pricing/i.test(founderMails()[0].text), "no unverified claim about what they saw");
+
+    // rescheduled: CallAt moves, BookedAt kept
+    const bookedAt = row().fields.BookedAt;
+    await call(booking("BOOKING_RESCHEDULED", { startTime: "2026-11-14T03:30:00Z" }));
+    assert.equal(row().fields.CallAt, "2026-11-14T03:30:00.000Z");
+    assert.equal(row().fields.BookedAt, bookedAt);
+    assert.match(String(row().fields.Notes), /Call moved for 14 Nov 2026, 2:30\s?pm Sydney time\./i);
+
+    // cancelled: both cleared, reason noted, Status still untouched
+    await call(booking("BOOKING_CANCELLED", { cancellationReason: "Away on a job" }));
+    assert.equal(row().fields.BookedAt, null);
+    assert.equal(row().fields.CallAt, null);
+    assert.match(String(row().fields.Notes), /Call cancelled \(Away on a job\)\./);
+    assert.equal(row().fields.Status, "mini_requested");
+    assert.equal(founderMails().length, 3, "one alert per booking event");
+
+    // unknown attendee: alert says so, nothing written
+    const before = leads().length;
+    const stranger = await call({ triggerEvent: "BOOKING_CREATED", payload: { startTime: "2026-11-13T01:00:00Z", attendees: [{ email: "nobody@example.test", name: "Nobody" }] } });
+    assert.deepEqual([stranger.status, stranger.json.matched], [200, false]);
+    assert.equal(leads().length, before);
+    assert.match(founderMails().at(-1)!.text, /No matching lead/);
+
+    // Airtable refuses the update: founder warned, still 200 (no retry storm)
+    await call(booking("BOOKING_CREATED"));
+    missingFields = new Set(["CallAt"]);
+    const refused = await call(booking("BOOKING_CREATED"));
+    assert.deepEqual([refused.status, refused.json.stored], [200, false]);
+    assert.match(founderMails().at(-1)!.text, /Airtable refused the booking update/);
+    missingFields = new Set();
+
+    // other events are acknowledged and ignored
+    const ping = await call({ triggerEvent: "PING", payload: {} });
+    assert.deepEqual([ping.status, ping.json.ignored], [200, "PING"]);
+    console.log("✓ Cal.com webhook: signed only; booked/moved/cancelled recorded without touching Status");
+  }
+
   console.log("Lead test passed.");
 }
 

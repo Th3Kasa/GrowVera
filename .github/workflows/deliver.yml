@@ -2,13 +2,14 @@ name: Deliver audits
 
 # The code half of the Delivery agent. Runs the queue of waiting audits
 # (free checks + paid audits): on dispatch from the website (Stripe payment,
-# check form, agent API) for speed, and every 15 minutes as a sweep so nothing
-# is ever lost if a dispatch fails.
+# check form, agent API) for speed, and hourly as a sweep so nothing is ever
+# lost if a dispatch fails. Hourly, not every 15 minutes: each run bills at
+# least one Actions minute, and dispatch already makes delivery prompt.
 on:
   repository_dispatch:
     types: [deliver]
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       lead:

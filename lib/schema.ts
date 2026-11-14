@@ -124,6 +124,8 @@ export const SCHEMA: TableSpec[] = [
       f("AuditPaymentIntent"),
       f("AuditPaid", "number"),
       f("StripeCustomer"),
+      f("BookedAt", "dateTime"),
+      f("CallAt", "dateTime"),
       ...CC3_LEAD_FIELDS,
       ...QUALIFY_LEAD_FIELDS,
       opt("Address", "text", "outbound lead engine"),
@@ -141,7 +143,6 @@ export const SCHEMA: TableSpec[] = [
       opt("Variant", "text", "outbound lead engine"),
       opt("SentAt", "dateTime", "outbound lead engine"),
       opt("RepliedAt", "dateTime", "outbound lead engine"),
-      opt("BookedAt", "dateTime", "Cal booking webhook and outbound lead engine"),
     ],
   },
   {
