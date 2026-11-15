@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 /**
  * "What happens next": the free check, an optional call, then done-for-you
  * work scoped in a written proposal. Shown beside the free-check form so a
- * visitor knows what we sell before they ask. No prices here (CC-6 adds them).
+ * visitor knows what we sell before they ask. Prices are on the plans strip and /pricing.
  */
 const STEPS = [
   {
@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Done-for-you work",
-    desc: "If it suits your business, we scope the work on the public information assistants draw on (your Google Business Profile, website, reviews and listings) in a written proposal, as a monthly plan. The aim is to be named more often. We do not guarantee that an assistant will name you.",
+    desc: "If it suits your business, we scope work on the public information assistants draw on (your Google Business Profile, website, reviews and listings) in a written proposal, as a monthly plan. We do not guarantee that an assistant will name you.",
   },
 ];
 

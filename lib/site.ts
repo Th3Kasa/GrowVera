@@ -33,11 +33,28 @@ export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 
+/**
+ * Public legal identity from ABN Lookup for 50 329 139 726, viewed 16 Nov 2026.
+ * Entity name MORKOS, BASEM EZZAT. Individual/Sole Trader. ABN active from
+ * 17 Aug 2026. Not currently registered for GST. The record listed no business
+ * name. Main business location on that record was a postcode only (NSW 2170);
+ * it is not published, and no street address is published.
+ */
+export const LEGAL_IDENTITY = {
+  tradingName: "GrowVera",
+  entityName: "MORKOS, BASEM EZZAT",
+  entityTypeLabel: "Sole trader",
+  abn: "50 329 139 726",
+  gstRegistered: false,
+  businessNameNote: "[Business name registration not confirmed on ABN Lookup]",
+  onlineOnly: "Online only. No street address is published.",
+} as const;
+
 export const SITE = {
   name: "GrowVera",
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
-  abn: "50 329 139 726",
+  abn: LEGAL_IDENTITY.abn,
   title: "Does AI recommend your business?",
   /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(). */
   bookingUrl: "https://cal.com/growvera/book-audit",
@@ -83,6 +100,7 @@ export function absoluteUrl(path: string): string {
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
@@ -147,6 +165,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         url: SITE_URL,
         logo: `${SITE_URL}/icon.svg`,
         email: SITE.email,
+        legalName: LEGAL_IDENTITY.entityName,
         identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
         areaServed: { "@type": "Country", name: "Australia" },
       },

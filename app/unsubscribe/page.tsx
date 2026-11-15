@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LegalIdentity from "@/components/LegalIdentity";
 import { SITE } from "@/lib/site";
 import { maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
 
@@ -37,8 +38,9 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
         <h1 style={heading}>{title}</h1>
         {children}
         <p style={{ ...para, fontSize: "0.8rem", marginBottom: 0 }}>
-          {SITE.name} · ABN {SITE.abn} · Sydney, Australia · {mail}
+          {SITE.name} · {mail}
         </p>
+        <LegalIdentity tone="light" />
       </div>
     </div>
   );

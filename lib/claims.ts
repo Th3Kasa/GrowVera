@@ -27,6 +27,7 @@ export const BANNED_CLAIMS: ClaimRule[] = [
   { id: "no questions", pattern: /no\s+questions/i },
   { id: "every cent", pattern: /every\s+cent/i },
   { id: "doubling", pattern: /doubl/i },
+  { id: "fix sprint", pattern: /\bfix\s+sprint\b/i },
   { id: "result promise", pattern: /get(?:s|ting)?\s+(?:you|local\s+businesses|businesses|your\s+business)\s+recommended/i },
   { id: "emailed results promise", pattern: /results\s+by\s+email|we(?:'|’)ll\s+email\s+your\s+results/i },
   { id: "engine: Google's AI", pattern: /google(?:'|’)?s\s+ai\b/i },
@@ -118,4 +119,30 @@ export function findBannedClaims(raw: string, options: ClaimOptions = {}): Claim
 
 export function formatClaimHits(label: string, hits: ClaimHit[]): string[] {
   return hits.map((hit) => `${label}: [${hit.rule}] "${hit.match}" in "…${hit.context}…"`);
+}
+
+/**
+ * Phrases the rendered-page check must fail on, even if a broader rule is
+ * later loosened. No allowlist: none of these is a lawful way to describe the offer.
+ */
+export const NAMED_BANNED_PHRASES: ClaimRule[] = [
+  { id: "15 minutes", pattern: /\b(?:15|fifteen)[\s-]*minutes?\b/i },
+  { id: "in minutes", pattern: /\bin\s+minutes\b/i },
+  { id: "doubling", pattern: /\bdoubl/i },
+  { id: "full refund", pattern: /\bfull\s+refund\b/i },
+  { id: "money-back", pattern: /\bmoney[\s-]+back\b/i },
+  { id: "fix sprint", pattern: /\bfix\s+sprint\b/i },
+];
+
+export function findNamedBannedPhrases(raw: string): ClaimHit[] {
+  const text = visibleText(raw);
+  const hits: ClaimHit[] = [];
+  for (const rule of NAMED_BANNED_PHRASES) {
+    const global = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`);
+    for (const m of text.matchAll(global)) {
+      const at = m.index ?? 0;
+      hits.push({ rule: rule.id, match: m[0], context: text.slice(Math.max(0, at - 50), at + m[0].length + 50).trim() });
+    }
+  }
+  return hits;
 }

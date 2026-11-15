@@ -2,6 +2,7 @@ import { ArrowRight, Storefront, ChatCircleText, EnvelopeSimple } from "@phospho
 import ScrollReveal from "@/components/ScrollReveal";
 import LeadForm from "@/components/LeadForm";
 import HowWeHelp from "@/components/HowWeHelp";
+import PriceStrip from "@/components/PriceStrip";
 import StakeEstimator from "@/components/StakeEstimator";
 import { formatEngineList } from "@/lib/answerEngines";
 import { pageMetadata, SITE } from "@/lib/site";
@@ -111,6 +112,8 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+
+      <PriceStrip />
 
       {/* FAQ */}
       <section id="faq" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "4rem" }}>

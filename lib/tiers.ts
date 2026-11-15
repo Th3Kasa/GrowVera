@@ -57,6 +57,27 @@ export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 /** Founding offer: first N full audits free via a 100% Stripe promo code. */
 export const FOUNDING_FREE_AUDITS = 10;
 
+/**
+ * 13 Nov 2026 proposal ladder, in AUD. Display only.
+ * These numbers are not offers in OFFERS, so checkout cannot sell them.
+ * Yearly prices are Phase B and are intentionally not listed here.
+ */
+export const PLAN_AMOUNTS = {
+  monitorMonthly: 79,
+  monitorQuestions: 10,
+  buildMonthly: 249,
+  buildQuestions: 25,
+  buildPiecesPerMonth: 4,
+  buildLocations: 2,
+  managedMonthly: 790,
+  managedFoundingMonthly: 590,
+  managedFoundingClients: 3,
+  managedFoundingMonths: 3,
+  managedPiecesPerMonth: 8,
+  managedClientCap: 8,
+  auditCreditDays: 30,
+} as const;
+
 export const OFFERS: Offer[] = [
   {
     id: "mini",

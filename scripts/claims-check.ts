@@ -16,9 +16,10 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { findBannedClaims, formatClaimHits, type ClaimOptions } from "../lib/claims";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
 import { FAQS, OFFERS } from "../lib/tiers";
+import { publicLadderText, pricingStructuredData } from "../lib/plans";
 import { SITE, siteDescription, structuredData } from "../lib/site";
 import { COMPLIANCE_FOOTER } from "../lib/clientMail";
 
@@ -68,8 +69,12 @@ function selfTest() {
     "You are losing jobs to the plumber down the road.",
     "Act now: only 3 spots left.",
     "Plumber One is better than you.",
+    "The Fix Sprint is closed.",
   ];
   for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
+  for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint."]) {
+    assert.ok(findNamedBannedPhrases(text).length > 0, `named guard missed: ${text}`);
+  }
   const allowed = [
     "Our services come with guarantees that cannot be excluded under the Australian Consumer Law.",
     "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",
@@ -139,6 +144,12 @@ export async function checkClaims(): Promise<void> {
     scan(`structuredData (paid audit ${paid ? "on" : "off"})`, JSON.stringify(structuredData(paid)));
   }
   scan("FAQS", FAQS.map((item) => `${item.q}\n${item.a}`).join("\n"));
+  scan("public ladder", publicLadderText());
+  scan("pricing structured data", JSON.stringify(pricingStructuredData()));
+  const pricingLd = JSON.stringify(pricingStructuredData());
+  assert.equal(pricingLd.includes("Offer"), false);
+  assert.equal(pricingLd.includes("AggregateRating"), false);
+  assert.equal(pricingLd.includes("Review"), false);
   for (const offer of OFFERS) {
     scan(`offer ${offer.id}`, [offer.name, offer.outcome, offer.desc, ...offer.includes, offer.turnaround, offer.guarantee, offer.priceNote].join("\n"));
   }

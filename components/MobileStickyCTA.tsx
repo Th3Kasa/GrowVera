@@ -40,7 +40,8 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
     return () => observer.disconnect();
   }, [pathname]);
 
-  if (pathname?.startsWith("/audit")) return null;
+  // /audit is the form. /pricing has its own plan buttons, which this bar would cover.
+  if (pathname?.startsWith("/audit") || pathname === "/pricing") return null;
   const hidden = footerVisible || formVisible;
 
   return (
