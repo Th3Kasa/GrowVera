@@ -144,6 +144,11 @@ for (const amount of ["A$79 a month", "A$249 a month", "A$790 a month", "A$590 a
   if (!pricing.includes(amount)) fail(`pricing page missing ${amount}`);
 }
 if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
+const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
+for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
+  if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
+}
+if (!pricing.includes("Book a call with Basem")) fail("pricing page missing the Basem booking call");
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");

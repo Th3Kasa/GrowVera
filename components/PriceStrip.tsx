@@ -27,7 +27,7 @@ export default function PriceStrip() {
         </div>
         <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "1.25rem" }}>{GST_LINE}</p>
         <p style={{ marginTop: "0.75rem" }}>
-          <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See what each plan includes</a>
+          <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See how the plans are measured</a>
         </p>
       </div>
     </section>

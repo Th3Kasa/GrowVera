@@ -21,10 +21,10 @@ export const metadata = pageMetadata({
 
 /** Intended contents of a finished check. Not a count or a promise that this form runs one. */
 const intended = [
-  "A finished check is meant to cover customer-style questions for your trade and suburb",
-  "Whether you were named in those answers, and who was named instead",
-  "A snapshot of public business-profile and website information",
-  "Fixes we would look at first, with no fixed count",
+  "A finished check, if one is later prepared, is meant to cover 5 customer-style questions for one trade and suburb, on up to 3 engines, each question asked once",
+  "It is meant to record whether you were named, and who was named instead",
+  "It is meant to note whether the public site could be fetched, and whether a sitemap and structured data were observed",
+  "It is meant to list fixes to look at first, with no fixed count",
 ];
 
 /** Dedicated landing page for the free check (target for ads and outreach links). */
@@ -41,7 +41,7 @@ export default function AuditPage() {
               Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "30rem", marginBottom: "1.4rem" }}>
-              Request a free check of how {engines} answer questions about your trade and suburb. Tell us your business name, trade, suburb and email (website if you have one), and answer a few quick questions. Sending the form records a request. It is not a finished report, and there is no promised turnaround.{paidLine}
+              Request a free check. Tell us your business name, trade, suburb and email (website if you have one), and answer a few quick questions. Sending the form records a request. It does not query an assistant by itself, it is not a finished report, and there is no promised turnaround.{paidLine}
             </p>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               {intended.map((x) => (
@@ -70,7 +70,7 @@ export default function AuditPage() {
           <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7, marginTop: "0.75rem" }}>{priceLine}</p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.75rem" }}>{GST_LINE}</p>
           <p style={{ marginTop: "0.85rem" }}>
-            <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See what each plan includes</a>
+            <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See how the plans are measured</a>
           </p>
           <p style={{ fontSize: "1rem", color: "var(--color-text)", marginTop: "1.25rem" }}>{ACL_LINE}</p>
         </div>

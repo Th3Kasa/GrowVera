@@ -16,7 +16,7 @@ const fullAuditPrice = formatAud(getOffer("audit")!.price);
 
 const steps = [
   { icon: Storefront, title: "Tell us your business", desc: "Business name, trade, suburb and email, then a few quick questions. Website and mobile if you have them. No logins." },
-  { icon: ChatCircleText, title: "We look at public answers", desc: `A finished check reads how ${engines} answer questions about your trade and suburb. Sending the form does not run that check by itself.` },
+  { icon: ChatCircleText, title: "We look at public answers", desc: `A finished check, if one is later prepared, is meant to record how ${engines} answer questions about your trade and suburb. Sending the form does not run that check by itself.` },
   { icon: EnvelopeSimple, title: "A request is not a report", desc: "Sending the form does not promise an emailed report, a turnaround time, or that an assistant will name your business." },
 ];
 

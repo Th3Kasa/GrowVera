@@ -67,12 +67,14 @@ export const PLAN_AMOUNTS = {
   monitorQuestions: 10,
   buildMonthly: 249,
   buildQuestions: 25,
+  /** Planned only (SOP status c). Not shown on the site. */
   buildPiecesPerMonth: 4,
   buildLocations: 2,
   managedMonthly: 790,
   managedFoundingMonthly: 590,
   managedFoundingClients: 3,
   managedFoundingMonths: 3,
+  /** Planned only (SOP status c). Not shown on the site. */
   managedPiecesPerMonth: 8,
   managedClientCap: 8,
   auditCreditDays: 30,

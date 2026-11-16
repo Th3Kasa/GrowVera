@@ -97,12 +97,12 @@ export default function PricingPage() {
       <section style={{ paddingBottom: "clamp(2rem, 5vw, 3.5rem)" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.5rem", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.8rem" }}>
-            What is included
+            What a report is meant to cover
           </h2>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "44rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}>
               <caption style={{ captionSide: "bottom", textAlign: "left", fontSize: "0.8rem", color: "var(--color-text-faint)", padding: "0.6rem 0" }}>
-                What each plan includes. The same list is in the cards above.
+                What a finished report is meant to cover. The same list is in the cards above. It is not a statement that a report has been produced.
               </caption>
               <thead>
                 <tr>
@@ -129,7 +129,7 @@ export default function PricingPage() {
                   ))}
                 </tr>
                 <tr>
-                  <th scope="row" style={{ textAlign: "left", padding: "0.75rem", verticalAlign: "top" }}>Included</th>
+                  <th scope="row" style={{ textAlign: "left", padding: "0.75rem", verticalAlign: "top" }}>Meant to cover</th>
                   {PUBLIC_PLANS.map((plan) => (
                     <td key={plan.id} style={{ padding: "0.75rem", verticalAlign: "top", fontSize: "0.9rem" }}>{plan.includes.join("; ")}</td>
                   ))}

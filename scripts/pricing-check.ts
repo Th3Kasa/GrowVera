@@ -74,7 +74,10 @@ export function checkPricing(): void {
   assert.match(pricing, /Free AI Check/);
   assert.match(pricing, /https:\/\/cal\.com\/growvera\/book-audit/);
   assert.match(pricing, /Book a call with Basem/);
+  assert.match(pricing, /up to 2 engines/);
+  assert.match(pricing, /25 questions on up to 3 engines/);
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
+  assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);
   assert.doesNotMatch(pricing, /refund/i);
   assert.equal((pricing.match(/<h1\b/g) || []).length, 1);
@@ -87,6 +90,7 @@ export function checkPricing(): void {
   assert.match(audit, /A\$149/);
   assert.match(audit, /A\$79 a month/);
   assert.doesNotMatch(audit, /buy\.stripe\.com|Buy now|id="full-audit"/);
+  assert.doesNotMatch(audit, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack/i);
 
   const footer = renderToStaticMarkup(createElement(Footer, { paidAudit: false }));
   assertClean("footer", footer);

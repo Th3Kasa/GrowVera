@@ -44,6 +44,15 @@ export function managedFoundingLabel(): string {
   return `Founding price ${formatAud(PLAN_AMOUNTS.managedFoundingMonthly)} a month for the first ${PLAN_AMOUNTS.managedFoundingClients} clients, for their first ${PLAN_AMOUNTS.managedFoundingMonths} months.`;
 }
 
+/** Measurement shape from the draft SOPs. Conditional on the page: nothing here is running today. */
+const FREE_QUESTIONS = 5;
+const FREE_ENGINES = 3;
+const AUDIT_QUESTIONS = 20;
+const AUDIT_RUNS = 2;
+const AUDIT_ENGINES = 3;
+const MONITOR_ENGINES = 2;
+const WIDER_ENGINES = 3;
+
 export const PUBLIC_PLANS: readonly PublicPlan[] = [
   {
     id: "free",
@@ -52,14 +61,14 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     cadence: null,
     priceNote: null,
     who: "Anyone",
-    summary: "Customer-style questions for one trade and suburb",
+    summary: "A request only. The form does not query an assistant.",
     includes: [
-      "Customer-style questions for one trade and suburb",
-      "Who was named",
-      "A snapshot of public profile and site information",
-      "First fixes to look at",
+      `A finished check, if one is later prepared, is meant to cover ${FREE_QUESTIONS} customer-style questions for one trade and suburb, on up to ${FREE_ENGINES} engines, each question asked once.`,
+      "It is meant to record whether you were named, and who was named instead.",
+      "It is meant to note whether the public site could be fetched, and whether a sitemap and structured data were observed.",
+      "It is meant to list fixes to look at first, with no fixed count.",
     ],
-    limits: "One per business. A re-run is on request, at our discretion. Sending the form records a request. It is not a finished report, and there is no promised turnaround.",
+    limits: "One request per business. Another run, if one is made, is at our discretion. Sending the form records a request. It does not query an assistant by itself, and there is no promised turnaround.",
     cta: "free-check",
   },
   {
@@ -69,13 +78,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     cadence: "month",
     priceNote: null,
     who: "DIY owners, marketing-aware SMEs, web designers",
-    summary: `${PLAN_AMOUNTS.monitorQuestions} local questions tracked weekly on approved engines`,
+    summary: `${PLAN_AMOUNTS.monitorQuestions} questions on up to ${MONITOR_ENGINES} engines, if a report is prepared.`,
     includes: [
-      `${PLAN_AMOUNTS.monitorQuestions} local questions tracked weekly on approved engines`,
-      'A monthly "what changed" report',
-      "An AI-readiness scan each month",
-      "A ranked fix list with instructions",
-      "The full audit as the opening baseline",
+      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.monitorQuestions} questions on up to ${MONITOR_ENGINES} engines.`,
+      "A monthly report is meant to record who was named, and who was named instead. It does not treat a difference as a proven change.",
+      "A finished report is meant to include a ranked list of fixes to look at.",
+      "If a full audit has been prepared, it is meant to be the opening baseline.",
     ],
     limits: "1 business, 1 location, 1 website.",
     cta: "free-check",
@@ -86,19 +94,13 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     amount: PLAN_AMOUNTS.buildMonthly,
     cadence: "month",
     priceNote: null,
-    who: "Owners who want the work drafted and published",
-    summary: `${PLAN_AMOUNTS.buildPiecesPerMonth} pieces a month drafted from your confirmed facts, approved by you`,
+    who: "A wider question set than Monitor.",
+    summary: `${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines, if a report is prepared.`,
     includes: [
-      "Everything in Monitor",
-      `${PLAN_AMOUNTS.buildQuestions} questions`,
-      "Scan weekly",
-      "A monthly content plan",
-      `${PLAN_AMOUNTS.buildPiecesPerMonth} pieces a month drafted from your confirmed facts, approved by you, published to WordPress or delivered ready to paste`,
-      "A monthly Google Business Profile post and Q&A pack",
-      "Schema snippets",
-      "Email support",
+      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines.`,
+      "The report is meant to record the same kind of naming notes as Monitor.",
     ],
-    limits: `1 business, up to ${PLAN_AMOUNTS.buildLocations} locations. ${PLAN_AMOUNTS.buildPiecesPerMonth} pieces a month. Unused pieces do not roll over.`,
+    limits: `1 business, up to ${PLAN_AMOUNTS.buildLocations} locations.`,
     cta: "book",
   },
   {
@@ -107,17 +109,14 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     amount: PLAN_AMOUNTS.managedMonthly,
     cadence: "month",
     priceNote: managedFoundingLabel(),
-    who: "Owners who want it handled",
-    summary: "We implement the fixes where you give access",
+    who: "The wider measurement, including a second pass of the audit questions.",
+    summary: `${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines, plus a second pass of the ${AUDIT_QUESTIONS} audit questions, if a report is prepared.`,
     includes: [
-      "Everything in Build",
-      `${PLAN_AMOUNTS.managedPiecesPerMonth} pieces a month`,
-      "We implement the fixes where you give access (profile, schema, pages, listings)",
-      "Listings clean-up",
-      `A monthly call with ${SITE.founderFirstName}`,
-      "A quarterly review",
+      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines.`,
+      `It is also meant to include a second pass of the ${AUDIT_QUESTIONS} audit questions, ${AUDIT_RUNS} runs of each.`,
+      "The report is meant to record the same kind of naming notes as Monitor.",
     ],
-    limits: `By application after a call. Capped at about ${PLAN_AMOUNTS.managedClientCap} clients while ${SITE.founderFirstName} delivers alone.`,
+    limits: "By application after a call.",
     cta: "book",
   },
 ];
@@ -137,18 +136,18 @@ export function fullAuditPrice(): string {
 export function fullAuditSummary(): string {
   const price = fullAuditPrice();
   return [
-    `The Full Audit is ${price}, one-off, for someone who will not subscribe.`,
-    "It is not on sale from this website.",
+    `The Full Audit is ${price}, one-off. It is not on sale from this website.`,
+    `A finished audit, if one is prepared, is meant to cover ${AUDIT_QUESTIONS} questions on up to ${AUDIT_ENGINES} engines, with ${AUDIT_RUNS} runs of each question on each engine.`,
     `The first ${FOUNDING_FREE_AUDITS} audits are free.`,
-    "It is the opening baseline inside Monitor, Build and Managed, so a subscriber does not pay for it separately.",
-    `If the audit is bought and a subscription starts within ${PLAN_AMOUNTS.auditCreditDays} days, ${price} comes off the first month.`,
+    "If a plan is later agreed, that audit is meant to be its opening baseline, so it is not charged again.",
+    `If an audit is later bought and a subscription starts within ${PLAN_AMOUNTS.auditCreditDays} days, ${price} comes off the first month.`,
   ].join(" ");
 }
 
 export const BILLING_NOTES: readonly string[] = [
-  "There is no timed trial. The free AI check is the way to start.",
-  `Month to month. Cancel any time by email at ${SITE.email}. Access runs to the end of the paid period. No lock-in and no exit fee.`,
-  "Each plan lists what is delivered each month.",
+  "There is no timed trial. The form is the way to start.",
+  `Month to month. You can cancel by email at ${SITE.email}. There is no lock-in and no exit fee.`,
+  "The lists below say what a finished report is meant to cover. They are not a statement that a report has been produced.",
   `${NO_OUTCOME_LINE} A request is not a finished report, and there is no promised turnaround.`,
   GST_LINE,
   "Australian Consumer Law rights apply.",
