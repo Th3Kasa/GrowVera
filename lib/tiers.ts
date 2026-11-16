@@ -124,13 +124,41 @@ export const OFFERS: Offer[] = [
   },
 ];
 
-/** Public FAQ rendered on the homepage. Visible text only — no FAQPage JSON-LD. */
+/**
+ * Public FAQ. The first VISIBLE_FAQ_COUNT answers are the ones marked up as
+ * FAQPage. The rest stay in the HTML behind "Show more" and are not in JSON-LD.
+ * No assistant is named.
+ */
+export const VISIBLE_FAQ_COUNT = 5;
+
 export const FAQS: Faq[] = [
-  { q: "What is AEO?", a: `Answer Engine Optimisation (AEO) is work on the public information ${formatEngineList()} may use when someone asks who to call. We do not promise that an assistant will name your business.` },
-  { q: "How do you check it?", a: "A finished check looks at questions such as \"best plumber in Cronulla\" and records the public answers at that time. A request on this website is only a request until a check is actually completed." },
-  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and a few quick questions about your business. Everything we check is public." },
-  { q: "Who does the work?", a: "GrowVera is run by AI agents and supervised by its founder. If a check is later completed and shows gaps, paid work on public information can be discussed separately. We do not promise that an assistant will name your business." },
+  { q: "What is AEO?", a: "Answer engine optimisation is the name for work on the public information assistants may use when someone asks who to call. We do not promise that an assistant will name your business. This form does not produce that work." },
+  { q: "How do you check it?", a: "The form stores a request. It does not query an assistant by itself, and it does not produce a result. A finished check, if one is later prepared, is meant to cover 5 customer-style questions for one trade and suburb, on up to 3 engines, each question asked once. There is no promised turnaround." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and a few quick questions about your business. It does not ask for a password." },
+  { q: "Who does the work?", a: "The form stores a request. GrowVera is supervised by its founder. A finished check or audit follows a defined method, and this form does not produce one. We do not promise that an assistant will name your business." },
+  { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records. It does not ask an assistant, and it does not produce a check, an audit or a monthly report. There is no promised turnaround." },
+  { q: "Do you build links?", a: "No. We do not swap links or pay for links." },
+  { q: "Can I cancel?", a: "No paid plan is sold on this website, so there is nothing to cancel here. A plan agreed in writing has no lock-in and no exit fee. End it by email at help@growvera.com.au." },
+  { q: "Do you charge GST?", a: "GrowVera is not registered for GST, so no GST is added. The price shown is the total price." },
+  { q: "Do you write articles or posts for me?", a: "No. This website does not draft or publish articles, profile posts or photos for a business." },
 ];
+
+export function visibleFaqs(faqs: readonly Faq[] = FAQS): Faq[] {
+  return faqs.slice(0, VISIBLE_FAQ_COUNT);
+}
+
+/** FAQPage for the visible questions only. No rating and no review. */
+export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
 
 /**
  * Whether the A$149 Full Audit is on sale. Only the exact strings "1" or

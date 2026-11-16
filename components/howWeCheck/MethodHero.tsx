@@ -10,10 +10,10 @@ export default function MethodHero() {
           id="hwc-title"
           style={{ fontFamily: display, fontSize: "clamp(2.3rem, 5vw, 3.6rem)", fontWeight: 900, lineHeight: 1.02, letterSpacing: "-0.04em", color: "var(--color-text)", marginBottom: "1.25rem" }}
         >
-          See what a check looks like before you ask for one.
+          The defined method, and a made-up example.
         </h1>
         <p style={{ fontSize: "1.125rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem" }}>
-          No black box. This page shows the questions we ask, how we record the answers and what the write-up looks like. The example further down uses a made-up business, so you can see the format without anyone&apos;s real name in it.
+          This page states how a free check is defined, and shows the format on a business that does not exist. Sending a request does not produce this write-up.
         </p>
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-faint)", marginTop: "1rem" }}>
           Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.

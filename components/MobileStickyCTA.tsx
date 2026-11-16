@@ -67,7 +67,7 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
           boxShadow: "0 8px 28px var(--color-accent-border-soft)",
         }}
       >
-        Get my free audit
+        Free check
         <ArrowRight size={15} weight="bold" />
       </a>
       {paidAudit && (

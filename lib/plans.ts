@@ -125,7 +125,7 @@ export function planCta(plan: PublicPlan): { href: string; label: string; extern
   if (plan.cta === "book") {
     return { href: SITE.bookingUrl, label: `Book a call with ${SITE.founderFirstName}`, external: true };
   }
-  return { href: "/audit#check", label: "Free AI Check", external: false };
+  return { href: "/audit#check", label: "Run my free check", external: false };
 }
 
 export function fullAuditPrice(): string {

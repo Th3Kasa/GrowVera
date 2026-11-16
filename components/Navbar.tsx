@@ -77,7 +77,7 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
               className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
               style={{ background: "var(--color-accent)", color: "var(--color-on-accent)" }}
             >
-              Free audit
+              Free check
             </a>
           </div>
 
@@ -101,13 +101,13 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
           style={{ background: "var(--color-bg)" }}
         >
           <div className="flex flex-col items-center justify-center flex-1 gap-2">
-            {[...navLinks, { label: "Free audit", href: "/#check" }].map((link) => (
+            {[...navLinks, { label: "Free check", href: "/#check" }].map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 className="text-4xl font-bold py-3 px-6 rounded-2xl transition-colors"
-                style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free audit" ? "var(--color-accent)" : "var(--color-text)", textAlign: "center" }}
+                style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", color: link.label === "Free check" ? "var(--color-accent)" : "var(--color-text)", textAlign: "center" }}
               >{link.label}</a>
             ))}
           </div>

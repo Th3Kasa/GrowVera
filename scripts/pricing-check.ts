@@ -20,6 +20,7 @@ import {
 import PricingPage from "../app/pricing/page";
 import AuditPage from "../app/audit/page";
 import Footer from "../components/Footer";
+import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
 
 function assertClean(label: string, html: string) {
   const banned = findBannedClaims(html, { engines: false });
@@ -77,7 +78,7 @@ export function checkPricing(): void {
   assert.match(pricing, /up to 2 engines/);
   assert.match(pricing, /25 questions on up to 3 engines/);
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
-  assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler/i);
+  assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler|tracked weekly/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);
   assert.doesNotMatch(pricing, /refund/i);
   assert.equal((pricing.match(/<h1\b/g) || []).length, 1);
@@ -105,6 +106,22 @@ export function checkPricing(): void {
   assert.doesNotMatch(footer, /Sydney, Australia/);
   assert.doesNotMatch(footer, /tel:|04\d{2}\s?\d{3}\s?\d{3}/);
   assert.doesNotMatch(footer, /#full-audit|A\$149/);
+
+  for (const [name, node] of [
+    ["ClientLogos", createElement(ClientLogos)],
+    ["CaseStudies", createElement(CaseStudies)],
+    ["Testimonials", createElement(Testimonials)],
+    ["Reviews", createElement(Reviews)],
+    ["Counters", createElement(Counters)],
+    ["VideoSlot", createElement(VideoSlot)],
+    ["LeadMagnet", createElement(LeadMagnet)],
+    ["PartnerBlock", createElement(PartnerBlock)],
+    ["FounderPhoto", createElement(FounderPhoto)],
+    ["FounderBio", createElement(FounderBio)],
+    ["SocialLinks", createElement(SocialLinks)],
+  ] as const) {
+    assert.equal(renderToStaticMarkup(node), "", `${name} must render nothing while proof data is empty`);
+  }
 
   console.log("pricing check passed");
 }

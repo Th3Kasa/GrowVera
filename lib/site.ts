@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { formatEngineList } from "./answerEngines";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 
 /**
@@ -29,7 +28,7 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb.`;
+  const base = "Request a free check of how AI assistants answer questions about your trade and suburb.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 

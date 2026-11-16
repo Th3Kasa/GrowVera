@@ -82,3 +82,49 @@ The free-check paragraph matches the (a) request and the conditional (b) “5 qu
 ## Not a public claim
 
 Admin sign-in, the internal summary used by `/admin`, and code comments that say “dashboard” are not on `/`, `/pricing` or `/audit`. Sitemap `changeFrequency` is a crawl hint, not a product schedule.
+
+## Redesign pages (structure only; same cuts)
+
+The home and pricing layout is a long page in GrowVera’s own colours, type and wordmark. Measurement sentences are the `PUBLIC_PLANS` strings above, not a second copy. No engine is named. Placeholder slots in `components/proof/slots.tsx` read `content/proof.ts` and render nothing while those arrays are empty: ClientLogos, CaseStudies, Testimonials, Reviews, Counters, Video, LeadMagnet, PartnerBlock, FounderPhoto, FounderBio, SocialLinks.
+
+| Exact claim on the redesign | Page | Status | Source |
+| --- | --- | --- | --- |
+| “See a worked example of the check format” | `/` | (a) | Link to `/how-we-check`. The example is fictional (`lib/sampleCheck.ts`) |
+| “Does AI recommend you?” | `/`, `/audit` | n/a | Question heading. Not an outcome promise |
+| “This form stores a request … It does not query an assistant by itself.” | `/` | (a) | [AUD] §20.1; `app/api/lead/route.ts` |
+| “Free. No logins. A request is not a finished report, and there is no promised turnaround.” | `/` | (a) | [AUD] §20.1; [MINI] §0; [TIER] §1 rule 3. `components/LeadForm.tsx` asks for no password |
+| “Book a call with Basem” | `/`, `/pricing`, footer | (a) | `https://cal.com/growvera/book-audit`. Not a monthly-call inclusion |
+| “Australian sole trader · ABN 50 329 139 726”, “Online only”, “Not registered for GST” | `/`, `/pricing` | (a) | `lib/site.ts` `LEGAL_IDENTITY` |
+| Cronulla question card, “Example only — not a result”, stamp “illustration · not a recorded answer” | `/` | n/a | Illustration. Not a stored answer |
+| “Read the method” and “See a worked example” | `/` | (a) | `/how-we-check` |
+| Free-plan “meant to” lines (5 questions, up to 3 engines, once each; who was named; site fetch, sitemap, structured data; fixes to look at first) | `/`, `/how-we-check`, `/audit` | (b); fetches are (a) only inside a gated check | [MINI] §0, §8 step 7, §10; [TIER] §5.1. Same strings as `PUBLIC_PLANS` free `includes` |
+| “Fictional Plumbing Co, Sampleton” and “Example — fictional business”. Electrician and air-conditioning: no separate example | `/` | n/a | `lib/sampleCheck.ts`. Not a client |
+| “What we will not do”: no link swaps or paid links; no fake or incentivised reviews; no photos of jobs that were not done; no promise an assistant will name you; no lock-in on a written plan; the form produces no check, audit or monthly report | `/` | n/a | Restraints. Not a deliverable |
+| “What could more work be worth?” and “Illustrative estimate … Not a prediction” | `/` | (a) tool | `lib/stakes.ts`. The visitor’s arithmetic, not a GrowVera result |
+| Plan cards: A$0, A$79 a month, A$249 a month, A$790 a month, founding A$590. “if a report is prepared”, “up to 2 engines”, “25 questions on up to 3 engines”, “Not sold from this website” on paid rows | `/`, `/pricing` | (b) | [TIER] §5.3–§5.5; `lib/tiers.ts`; `lib/plans.ts` |
+| GST line | `/`, `/pricing`, `/audit` | (a) | Not registered. Price shown is the total |
+| Founder heading “Basem”. “GrowVera is supervised by its founder.” Photo and bio slots render nothing | `/` | (a) for the name and the booking link | Bio and photo are not supplied. Not “run by AI agents” on the page |
+| FAQ, five open, the rest behind “Show more” but in the HTML. FAQPage JSON-LD is only the five open questions | `/` | (a)/(b) | `lib/tiers.ts` `FAQS`, `VISIBLE_FAQ_COUNT` |
+| “Do you build links?” No swaps or paid links | `/` | n/a | Restraint |
+| “Can I cancel?” Nothing is sold here. A written plan has no lock-in. End it by email | `/`, `/pricing` | Billing term | 13 Nov plan. No portal |
+| “Do you charge GST?” Same GST line | `/`, `/pricing` | (a) | `GST_LINE` |
+| “Do you write articles or posts for me?” No | `/`, `/pricing` | (c) cut, stated as a refusal | [TIER] §5.4 content drafting is not offered |
+| Closing band: “Send a request. It is not a finished report.” | `/` | (a) | [AUD] §20.1 |
+| Nav button “Free check” to `/#check`. No log-in | all public pages | (a) | `components/Navbar.tsx`. No client account |
+| Footer blurb: the form stores a request and does not produce a result. Identity lines unchanged. No street address, no phone, no legal name | all public pages | (a) | `components/Footer.tsx`, `components/LegalIdentity.tsx` |
+| `/how-we-check` “The defined method refers to AI assistants. None is named on this page.” Made-up example ribbon. “We do not guarantee that an assistant will name your business.” “we don't promise a turnaround time.” | `/how-we-check` | (b) method; (a) that the form does not run it | [MINI] §0; `pipeline/aeo/prompts.ts` question count; `pipeline/aeo/engines.ts` cap of three. Example is not a result |
+| Pricing comparison table, sticky header, “Meant to cover”, “It is not a statement that a report has been produced.” | `/pricing` | (b) | `lib/plans.ts` |
+| “There is no timed trial. The form is the way to start.” | `/pricing` | n/a | No trial product. The word is a negation |
+| Full Audit block and “ACL rights apply” once on `/audit` | `/pricing`, `/audit` | (b) price terms; ACL is the only refund line | [AUD] §P1, §P2, §14A; [TIER] §5.2 |
+| Partner block | `/pricing` | (c) not shown | `PROOF.partnerApproved` is false |
+
+### Left off the redesign on purpose
+
+| Claim | Status | Why it is not rendered |
+| --- | --- | --- |
+| “Every answer is saved with its date” | REMOVED | Owner instruction. A completed audit can store `AuditAt` (`pipeline/aeo/store.ts`), but no client check can be produced today ([AUD] §P4, §20) |
+| “Checks use engines that passed our own QA” | REMOVED | [AUD] §P4 and [TIER] §2: no engine has passed. The site says “AI assistants” and does not name one |
+| “Run by AI agents” on the home founder block | REMOVED from `/` | The page says the founder supervises GrowVera. `llms.txt` still has the older agents sentence from the pricing branch |
+| Founder bio and photo | Hidden | `PROOF.founderBio` and `PROOF.founderPhoto` are empty |
+| Content drafting, WordPress, profile pack, schema snippets, email support, implementing fixes, listings clean-up, monthly call, readiness-scan checklist | (c) | Same removed table as above. Not restated as features |
+| Yearly prices, strikethrough, “best value”, volume discount, checkout, dashboard, login, real-time tracking | REMOVED | Not sold and not built for clients |

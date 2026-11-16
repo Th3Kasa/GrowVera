@@ -11,8 +11,8 @@
  * checkout 503 are checked against it.
  */
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
-import { paidAuditEnabled } from "../lib/tiers.ts";
-import { ANSWER_ENGINES, publicEngines } from "../lib/answerEngines.ts";
+import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
+import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
 
 const paidAudit = paidAuditEnabled();
 
@@ -94,7 +94,7 @@ if (!nav || /opacity:\s*0/.test(nav[0])) fail("primary nav is hidden with opacit
 if ((home.match(/<main\b/gi) || []).length !== 1) fail("homepage main count");
 if (!home.includes('lang="en-AU"')) fail("lang");
 const jsonLd = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
-if (jsonLd.length !== 1) fail(`jsonld blocks ${jsonLd.length}`);
+if (jsonLd.length !== 2) fail(`jsonld blocks ${jsonLd.length}`);
 if (jsonLd[0] && (jsonLd[0].includes("FAQPage") || jsonLd[0].includes("AggregateRating"))) fail("unexpected schema type");
 try {
   const nodes = JSON.parse(jsonLd[0])["@graph"];
@@ -103,9 +103,20 @@ try {
   const prices = (nodes.find((node) => node["@type"] === "Service")?.offers ?? []).map((offer) => offer.price);
   const expected = paidAudit ? ["0", "149"] : ["0"];
   if (JSON.stringify(prices) !== JSON.stringify(expected)) fail(`jsonld offer prices ${JSON.stringify(prices)}, expected ${JSON.stringify(expected)} (PAID_AUDIT_ENABLED ${paidAudit ? "on" : "off"})`);
+  const faqLd = JSON.parse(jsonLd[1]);
+  if (faqLd["@type"] !== "FAQPage") fail("home FAQ JSON-LD type");
+  const asked = (faqLd.mainEntity ?? []).map((item) => item.name);
+  const visibleQs = FAQS.slice(0, VISIBLE_FAQ_COUNT).map((item) => item.q);
+  if (JSON.stringify(asked) !== JSON.stringify(visibleQs)) fail(`FAQPage questions ${JSON.stringify(asked)}`);
+  for (const item of FAQS.slice(VISIBLE_FAQ_COUNT)) {
+    if (!home.includes(item.q)) fail(`home HTML missing FAQ ${item.q}`);
+    if (jsonLd[1].includes(item.q)) fail(`FAQPage includes collapsed question ${item.q}`);
+  }
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
+if (!nav || !nav[0].includes("Free check")) fail("navbar button is not Free check");
+if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
 const pricing = await expectIndexable("/pricing", "https://www.growvera.com.au/pricing");
@@ -198,13 +209,11 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
   if (!/<caption\b/.test(howWeCheck) || !/<th scope="row"/.test(howWeCheck)) fail("/how-we-check table caption or row headers missing");
   if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");
   if (!/What a check can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
-  const allowed = publicEngines();
   const visible = howWeCheck.replace(/<script[\s\S]*?<\/script>/gi, " ");
   for (const engine of ANSWER_ENGINES) {
-    const shown = new RegExp(`\\b${engine}\\b`).test(visible);
-    if (shown && !allowed.includes(engine)) fail(`/how-we-check names ${engine} while PUBLIC_ENGINES does not allow it`);
+    if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`/how-we-check names ${engine}`);
   }
-  if (!allowed.length && !howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
+  if (!howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
   if (!paidAudit && /Full Audit ·|#full-audit/.test(howWeCheck)) fail("/how-we-check links to the Full Audit while PAID_AUDIT_ENABLED is off");
 }
 if (!/<nav[\s\S]*?href="\/how-we-check"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing How we check");

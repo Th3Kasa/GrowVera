@@ -98,7 +98,7 @@ export default function SampleReport() {
             </ul>
 
             <p style={{ fontSize: "0.88rem", color: "var(--color-text-faint)", lineHeight: 1.6, marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
-              Made-up example. A real check shows the same things for your trade and suburb, using the answers the assistants gave on the day.
+              Made-up example. It is not a result. A finished check, if one is later prepared, is meant to record who was named. This table does not produce one.
             </p>
           </div>
         </div>
