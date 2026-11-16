@@ -1,12 +1,12 @@
-import { LEGAL_IDENTITY } from "@/lib/site";
+import { PUBLIC_IDENTITY_LINE, PUBLIC_STATUS_LINE } from "@/lib/site";
 
-/** Footer and other public identity lines. No phone number and no street address. */
+/** Footer and other public identity lines. Trading name and ABN only. No phone number and no street address. */
 export default function LegalIdentity({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const color = tone === "dark" ? "var(--color-on-dark-25)" : "var(--color-text-faint)";
   const lines = [
-    `ABN ${LEGAL_IDENTITY.abn} · Entity name: ${LEGAL_IDENTITY.entityName} · ${LEGAL_IDENTITY.entityTypeLabel} · Not registered for GST`,
-    LEGAL_IDENTITY.onlineOnly,
-    `Trading name: ${LEGAL_IDENTITY.tradingName} ${LEGAL_IDENTITY.businessNameNote}`,
+    PUBLIC_IDENTITY_LINE,
+    PUBLIC_STATUS_LINE,
+    "No street address is published.",
   ];
   return (
     <div>

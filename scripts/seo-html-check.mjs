@@ -154,11 +154,10 @@ if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fa
 }
 const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
 if (!footer.includes("Australian local service businesses")) fail("footer audience");
-if (!footer.includes("MORKOS, BASEM EZZAT")) fail("footer entity name");
-if (!footer.includes("Sole trader")) fail("footer entity type");
-if (!footer.includes("Not registered for GST")) fail("footer GST");
-if (!footer.includes("Online only. No street address is published.")) fail("footer online only");
-if (!footer.includes("[Business name registration not confirmed on ABN Lookup]")) fail("footer business-name placeholder");
+if (!footer.includes("GrowVera, ABN 50 329 139 726")) fail("footer identity line");
+if (!footer.includes("Sole trader · Not registered for GST · Online only")) fail("footer status line");
+if (!footer.includes("No street address is published.")) fail("footer online only");
+if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
 if (!footer.includes('href="/pricing"')) fail("footer missing pricing");
 if (/Sydney, Australia|tel:/.test(footer)) fail("footer publishes a street-style location or a phone link");
 if (!/<nav[\s\S]*?href="\/pricing"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Pricing");
@@ -266,6 +265,7 @@ for (const url of [
   if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
+claims("/sitemap.xml", sitemap.body);
 
 const services = await fetch(base + "/services", { redirect: "manual" });
 const location = services.headers.get("location") || "";

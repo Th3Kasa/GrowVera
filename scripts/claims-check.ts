@@ -70,11 +70,14 @@ function selfTest() {
     "Act now: only 3 spots left.",
     "Plumber One is better than you.",
     "The Fix Sprint is closed.",
+    "If it is not delivered, we make it good or credit that month.",
+    "MORKOS, BASEM EZZAT",
   ];
   for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
-  for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint."]) {
+  for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "fifteen", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint.", "we make it good", "credit that month", "MORKOS, BASEM EZZAT"]) {
     assert.ok(findNamedBannedPhrases(text).length > 0, `named guard missed: ${text}`);
   }
+  assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. A$149 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
   const allowed = [
     "Our services come with guarantees that cannot be excluded under the Australian Consumer Law.",
     "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",
@@ -82,6 +85,7 @@ function selfTest() {
     "We aim to respond to an access request within 30 days.",
     "Reply STOP and I'll remove you within 2 business days.",
     "Plumber One was named in 3 of the 10 answers.",
+    "Book a call with Basem.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
 

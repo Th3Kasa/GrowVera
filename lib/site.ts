@@ -34,21 +34,18 @@ export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string
 }
 
 /**
- * Public legal identity from ABN Lookup for 50 329 139 726, viewed 16 Nov 2026.
- * Entity name MORKOS, BASEM EZZAT. Individual/Sole Trader. ABN active from
- * 17 Aug 2026. Not currently registered for GST. The record listed no business
- * name. Main business location on that record was a postcode only (NSW 2170);
- * it is not published, and no street address is published.
+ * Public identity is the trading name and ABN only (owner decision on PR #23).
+ * The ABN Lookup entity name is not published. No phone and no street address.
  */
 export const LEGAL_IDENTITY = {
   tradingName: "GrowVera",
-  entityName: "MORKOS, BASEM EZZAT",
   entityTypeLabel: "Sole trader",
   abn: "50 329 139 726",
   gstRegistered: false,
-  businessNameNote: "[Business name registration not confirmed on ABN Lookup]",
-  onlineOnly: "Online only. No street address is published.",
 } as const;
+
+export const PUBLIC_IDENTITY_LINE = `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}`;
+export const PUBLIC_STATUS_LINE = `${LEGAL_IDENTITY.entityTypeLabel} · Not registered for GST · Online only`;
 
 export const SITE = {
   name: "GrowVera",
@@ -165,7 +162,6 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         url: SITE_URL,
         logo: `${SITE_URL}/icon.svg`,
         email: SITE.email,
-        legalName: LEGAL_IDENTITY.entityName,
         identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
         areaServed: { "@type": "Country", name: "Australia" },
       },

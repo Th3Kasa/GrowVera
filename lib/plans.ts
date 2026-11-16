@@ -148,7 +148,7 @@ export function fullAuditSummary(): string {
 export const BILLING_NOTES: readonly string[] = [
   "There is no timed trial. The free AI check is the way to start.",
   `Month to month. Cancel any time by email at ${SITE.email}. Access runs to the end of the paid period. No lock-in and no exit fee.`,
-  "Each plan lists what is delivered each month. If something listed is not delivered, we make it good or credit that month.",
+  "Each plan lists what is delivered each month.",
   `${NO_OUTCOME_LINE} A request is not a finished report, and there is no promised turnaround.`,
   GST_LINE,
   "Australian Consumer Law rights apply.",

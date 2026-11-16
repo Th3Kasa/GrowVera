@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
-import { LEGAL_IDENTITY, SITE } from "../lib/site";
+import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, PUBLIC_STATUS_LINE, SITE } from "../lib/site";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
 import {
   GST_LINE,
@@ -73,6 +73,8 @@ export function checkPricing(): void {
   assert.match(pricing, new RegExp(GST_LINE.replace(/[.]/g, "\\.")));
   assert.match(pricing, /Free AI Check/);
   assert.match(pricing, /https:\/\/cal\.com\/growvera\/book-audit/);
+  assert.match(pricing, /Book a call with Basem/);
+  assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);
   assert.doesNotMatch(pricing, /refund/i);
   assert.equal((pricing.match(/<h1\b/g) || []).length, 1);
@@ -88,12 +90,13 @@ export function checkPricing(): void {
 
   const footer = renderToStaticMarkup(createElement(Footer, { paidAudit: false }));
   assertClean("footer", footer);
+  assert.equal(PUBLIC_IDENTITY_LINE, "GrowVera, ABN 50 329 139 726");
+  assert.equal(PUBLIC_STATUS_LINE, "Sole trader · Not registered for GST · Online only");
   assert.match(footer, /Australian local service businesses/);
-  assert.match(footer, /MORKOS, BASEM EZZAT/);
-  assert.match(footer, /Sole trader/);
-  assert.match(footer, /Not registered for GST/);
-  assert.match(footer, /Online only\. No street address is published\./);
-  assert.match(footer, /\[Business name registration not confirmed on ABN Lookup\]/);
+  assert.match(footer, /GrowVera, ABN 50 329 139 726/);
+  assert.match(footer, /Sole trader · Not registered for GST · Online only/);
+  assert.match(footer, /No street address is published\./);
+  assert.doesNotMatch(footer, /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);
   assert.match(footer, /href="\/pricing"/);
   assert.doesNotMatch(footer, /Sydney, Australia/);
   assert.doesNotMatch(footer, /tel:|04\d{2}\s?\d{3}\s?\d{3}/);

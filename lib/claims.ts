@@ -28,6 +28,9 @@ export const BANNED_CLAIMS: ClaimRule[] = [
   { id: "every cent", pattern: /every\s+cent/i },
   { id: "doubling", pattern: /doubl/i },
   { id: "fix sprint", pattern: /\bfix\s+sprint\b/i },
+  { id: "make it good", pattern: /make(?:[\s-]+it)?[\s-]+good/i },
+  { id: "credit that month", pattern: /credit that month/i },
+  { id: "legal name", pattern: /\bMORKOS\b|BASEM EZZAT/i },
   { id: "result promise", pattern: /get(?:s|ting)?\s+(?:you|local\s+businesses|businesses|your\s+business)\s+recommended/i },
   { id: "emailed results promise", pattern: /results\s+by\s+email|we(?:'|’)ll\s+email\s+your\s+results/i },
   { id: "engine: Google's AI", pattern: /google(?:'|’)?s\s+ai\b/i },
@@ -132,6 +135,10 @@ export const NAMED_BANNED_PHRASES: ClaimRule[] = [
   { id: "full refund", pattern: /\bfull\s+refund\b/i },
   { id: "money-back", pattern: /\bmoney[\s-]+back\b/i },
   { id: "fix sprint", pattern: /\bfix\s+sprint\b/i },
+  { id: "fifteen", pattern: /\bfifteen\b/i },
+  { id: "make it good", pattern: /make(?:[\s-]+it)?[\s-]+good/i },
+  { id: "credit that month", pattern: /credit that month/i },
+  { id: "legal name", pattern: /\bMORKOS\b|BASEM EZZAT/i },
 ];
 
 export function findNamedBannedPhrases(raw: string): ClaimHit[] {
