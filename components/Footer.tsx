@@ -18,7 +18,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
             <SocialLinks />
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-30)" }}>Navigate</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)" }}>Navigate</p>
             <ul className="space-y-3">
               {[{ label: "Free check", href: "/#check" }, { label: "Pricing", href: "/pricing" }, { label: "How we check", href: "/how-we-check" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }, { label: "Book a call with Basem", href: "https://cal.com/growvera/book-audit" }, ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : [])].map((link) => (
                 <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200" {...(link.href.startsWith("http") ? { rel: "noopener noreferrer" } : {})}>{link.label}</a></li>
@@ -26,7 +26,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
             </ul>
           </div>
           <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-30)" }}>Legal</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)" }}>Legal</p>
             <ul className="space-y-3">
               {[{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms of Service", href: "/terms" }, { label: "Disclaimer", href: "/disclaimer" }].map((link) => (
                 <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200">{link.label}</a></li>
@@ -36,7 +36,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
         </div>
         <div className="py-6 border-t flex flex-col md:flex-row items-start md:items-center justify-between gap-3" style={{ borderColor: "var(--color-on-dark-06)" }}>
           <div>
-            <p className="text-xs" style={{ color: "var(--color-on-dark-25)" }}>&copy; {year} GrowVera &middot; <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a></p>
+            <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>&copy; {year} GrowVera &middot; <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a></p>
             <LegalIdentity />
           </div>
         </div>

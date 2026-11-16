@@ -104,7 +104,7 @@ export default function PricingPage() {
               </caption>
               <thead>
                 <tr>
-                  <th scope="col" style={{ ...cell, background: "var(--color-bg-card)" }}> </th>
+                  <th scope="col" style={{ ...cell, background: "var(--color-bg-card)" }}>Item</th>
                   {PUBLIC_PLANS.map((plan) => (
                     <th key={plan.id} scope="col" style={{ ...cell, background: "var(--color-bg-card)", color: "var(--color-text)" }}>{plan.name}</th>
                   ))}

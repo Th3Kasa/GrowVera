@@ -81,7 +81,7 @@ assert.ok(src.includes("A free check looks at whether AI assistants name your bu
 assert.ok(src.includes("Check whether assistants name you"));
 const sentences = [STAKE_DEFAULTS, { ...STAKE_DEFAULTS, aiInTen: 0 }, { ...STAKE_DEFAULTS, moreJobs: 1 }].flatMap((i) => Object.values(stakeSentences(i)));
 assert.deepEqual(findBannedClaims(src + " " + sentences.join(" ")), [], "estimator copy passes the claims guard");
-const home = readFileSync(join(__dirname, "../app/page.tsx"), "utf8");
+const home = readFileSync(join(__dirname, "../app/page.tsx"), "utf8") + readFileSync(join(__dirname, "../components/home/HomeView.tsx"), "utf8");
 assert.ok(home.includes("What could more work be worth?"), "section heading");
 assert.ok(home.includes("An example only. It is not a result from your business."), "example card kept");
 assert.ok(!/\blosing\b|\blost\b/i.test(src + home + sentences.join(" ")), "no loss wording on the estimator or home page");

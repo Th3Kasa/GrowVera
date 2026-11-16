@@ -63,6 +63,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </div>
             <EvidenceCard kicker="Example only — not a result" question="Who's a good plumber in Cronulla?" stamp="illustration · not a recorded answer">
               Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>…
+              An example only. It is not a result from your business.
             </EvidenceCard>
           </div>
         </div>
