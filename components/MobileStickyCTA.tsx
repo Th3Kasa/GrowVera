@@ -45,7 +45,10 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
   const hidden = footerVisible || formVisible;
 
   return (
-    <div
+    <nav
+      aria-label="Free check"
+      aria-hidden={hidden}
+      inert={hidden ? true : undefined}
       className="md:hidden fixed inset-x-0 bottom-0 z-40 px-4"
       style={{
         paddingTop: "1.25rem",
@@ -67,7 +70,7 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
           boxShadow: "0 8px 28px var(--color-accent-border-soft)",
         }}
       >
-        Get my free audit
+        Free check
         <ArrowRight size={15} weight="bold" />
       </a>
       {paidAudit && (
@@ -79,6 +82,6 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
           Full Audit · {formatAud(getOffer("audit")!.price)}
         </a>
       )}
-    </div>
+    </nav>
   );
 }

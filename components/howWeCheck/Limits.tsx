@@ -1,11 +1,12 @@
 import { eyebrow, h2, section } from "./styles";
 
 export const LIMITS = [
-  "Answers change. A check records what the assistants said on the day we asked. Ask again and the names can differ.",
+  "The form stores a request. It does not ask an assistant, and it does not produce a result.",
+  "A finished check, when one is written, records what the assistants said when they were asked. Ask again and the names can differ.",
   "It shows who was named. It doesn't show why a customer chose anyone, or what any answer was worth to any business.",
   "Being named isn't the same as getting the job.",
-  "We can work on the public information assistants draw on. We do not guarantee that an assistant will name your business.",
-  "Sending the form is a request. It is not an instant report, and we don't promise a turnaround time.",
+  "We do not guarantee that an assistant will name your business.",
+  "Sending the form is a request. It is not a finished report, and we don't promise a turnaround time.",
 ];
 
 export default function Limits() {
