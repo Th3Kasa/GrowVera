@@ -321,7 +321,7 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
         {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "0.85rem" }}>{error}</p>}
 
         <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem", cursor: busy ? "wait" : "pointer" }}>
-          {status === "submitting" ? "Sending…" : <>Get my free audit <ArrowRight size={15} weight="bold" /></>}
+          {status === "submitting" ? "Sending…" : <>Send my request <ArrowRight size={15} weight="bold" /></>}
         </button>
         {paidAudit && (
           <button

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { formatEngineList } from "./answerEngines";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 
 /**
@@ -29,15 +28,29 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = `Request a free check of how ${formatEngineList()} answer questions about your trade and suburb.`;
+  const base = "Request a free check of how AI assistants answer questions about your trade and suburb.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
+
+/**
+ * Public identity is the trading name and ABN only (owner decision on PR #23).
+ * The ABN Lookup entity name is not published. No phone and no street address.
+ */
+export const LEGAL_IDENTITY = {
+  tradingName: "GrowVera",
+  entityTypeLabel: "Sole trader",
+  abn: "50 329 139 726",
+  gstRegistered: false,
+} as const;
+
+export const PUBLIC_IDENTITY_LINE = `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}`;
+export const PUBLIC_STATUS_LINE = `${LEGAL_IDENTITY.entityTypeLabel} · Not registered for GST · Online only`;
 
 export const SITE = {
   name: "GrowVera",
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
-  abn: "50 329 139 726",
+  abn: LEGAL_IDENTITY.abn,
   title: "Does AI recommend your business?",
   /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(). */
   bookingUrl: "https://cal.com/growvera/book-audit",
@@ -83,6 +96,7 @@ export function absoluteUrl(path: string): string {
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },

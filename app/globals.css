@@ -215,7 +215,7 @@ body::before {
 
 /* Used only inside the dark Footer — keep on the on-dark scale, not the
    light-theme text tokens. */
-.footer-link { color: var(--color-on-dark-text-faint); text-decoration: none; transition: color 0.2s ease; }
+.footer-link { color: var(--color-on-dark-text-muted); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease; }
 .footer-link:hover { color: #ffffff; }
 
 .legal-doc a {
@@ -254,6 +254,14 @@ body::before {
 /* "What's at stake" estimator sliders. */
 .gv-range { width: 100%; accent-color: var(--color-accent); height: 1.75rem; cursor: pointer; }
 .gv-range:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.gv-compare { overflow-x: auto; }
+.gv-compare thead th { position: sticky; top: 4.75rem; z-index: 1; }
+@media (max-width: 767px) {
+  .gv-compare thead th { position: static; }
+  .home-pad { padding-bottom: 5.5rem; }
+}
+#check, #how-it-works, #faq, #plans, #whats-at-stake, #what-we-wont-do { scroll-margin-top: 5.5rem; }
 
 /* /how-we-check sample table: all three columns fit a phone; it scrolls inside the card, never the page, only if it can't. */
 .hwc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }

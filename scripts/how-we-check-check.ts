@@ -104,12 +104,10 @@ function rendered() {
     assert.ok(html.includes("What a check can&#x27;t tell you") || html.includes("What a check can't tell you"), `${label}: limits list`);
     assert.ok(/do not guarantee/.test(html) && /don(?:&#x27;|')t promise a turnaround time/.test(html), `${label}: limits wording`);
 
-    const named = raw ? ["ChatGPT", "Perplexity"] : [];
     for (const engine of ANSWER_ENGINES) {
-      const shown = new RegExp(`\\b${engine}\\b`).test(html);
-      assert.equal(shown, named.includes(engine), `${label}: ${engine} ${shown ? "named" : "not named"}`);
+      assert.equal(new RegExp(`\\b${engine}\\b`).test(html), false, `${label}: ${engine} must not be named`);
     }
-    if (!raw) assert.ok(html.includes("AI assistants"), `${label}: generic wording`);
+    assert.ok(html.includes("AI assistants"), `${label}: generic wording`);
   }
 }
 

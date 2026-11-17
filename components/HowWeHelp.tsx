@@ -1,22 +1,22 @@
 import { SITE } from "@/lib/site";
 
 /**
- * "What happens next": the free check, an optional call, then done-for-you
- * work scoped in a written proposal. Shown beside the free-check form so a
- * visitor knows what we sell before they ask. No prices here (CC-6 adds them).
+ * "What happens next": the form stores a request, a call is optional, and
+ * anything beyond a report is only what is agreed in writing. Prices are on
+ * the plans strip and /pricing.
  */
 const STEPS = [
   {
     title: "Free AI visibility check",
-    desc: "You send a request. When the check is run, we put customer-style questions for your trade and suburb to AI assistants and record which businesses they name. It is a request, not an instant report.",
+    desc: "You send a request. The form stores it. It does not query an assistant by itself. A finished check, if one is later prepared, is meant to record which businesses were named.",
   },
   {
     title: "A call to go through it",
-    desc: `Optional. Book a time with ${SITE.founderFirstName} to go through the check, your questions and what could be improved.`,
+    desc: `Optional. You can book a call with ${SITE.founderFirstName}.`,
   },
   {
-    title: "Done-for-you work",
-    desc: "If it suits your business, we scope the work on the public information assistants draw on (your Google Business Profile, website, reviews and listings) in a written proposal, as a monthly plan. The aim is to be named more often. We do not guarantee that an assistant will name you.",
+    title: "Anything further",
+    desc: "Anything beyond a report is only what is agreed in writing. We do not guarantee that an assistant will name you.",
   },
 ];
 

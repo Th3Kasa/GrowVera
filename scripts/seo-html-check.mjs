@@ -10,9 +10,9 @@
  * started with: the Full Audit button, price, JSON-LD offer, /buy redirect and
  * checkout 503 are checked against it.
  */
-import { findBannedClaims, formatClaimHits } from "../lib/claims.ts";
-import { paidAuditEnabled } from "../lib/tiers.ts";
-import { ANSWER_ENGINES, publicEngines } from "../lib/answerEngines.ts";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
+import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
+import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
 
 const paidAudit = paidAuditEnabled();
 
@@ -94,7 +94,7 @@ if (!nav || /opacity:\s*0/.test(nav[0])) fail("primary nav is hidden with opacit
 if ((home.match(/<main\b/gi) || []).length !== 1) fail("homepage main count");
 if (!home.includes('lang="en-AU"')) fail("lang");
 const jsonLd = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
-if (jsonLd.length !== 1) fail(`jsonld blocks ${jsonLd.length}`);
+if (jsonLd.length !== 2) fail(`jsonld blocks ${jsonLd.length}`);
 if (jsonLd[0] && (jsonLd[0].includes("FAQPage") || jsonLd[0].includes("AggregateRating"))) fail("unexpected schema type");
 try {
   const nodes = JSON.parse(jsonLd[0])["@graph"];
@@ -103,13 +103,26 @@ try {
   const prices = (nodes.find((node) => node["@type"] === "Service")?.offers ?? []).map((offer) => offer.price);
   const expected = paidAudit ? ["0", "149"] : ["0"];
   if (JSON.stringify(prices) !== JSON.stringify(expected)) fail(`jsonld offer prices ${JSON.stringify(prices)}, expected ${JSON.stringify(expected)} (PAID_AUDIT_ENABLED ${paidAudit ? "on" : "off"})`);
+  const faqLd = JSON.parse(jsonLd[1]);
+  if (faqLd["@type"] !== "FAQPage") fail("home FAQ JSON-LD type");
+  const asked = (faqLd.mainEntity ?? []).map((item) => item.name);
+  const visibleQs = FAQS.slice(0, VISIBLE_FAQ_COUNT).map((item) => item.q);
+  if (JSON.stringify(asked) !== JSON.stringify(visibleQs)) fail(`FAQPage questions ${JSON.stringify(asked)}`);
+  for (const item of FAQS.slice(VISIBLE_FAQ_COUNT)) {
+    if (!home.includes(item.q)) fail(`home HTML missing FAQ ${item.q}`);
+    if (jsonLd[1].includes(item.q)) fail(`FAQPage includes collapsed question ${item.q}`);
+  }
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
+if (!nav || !nav[0].includes("Free check")) fail("navbar button is not Free check");
+if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
+const pricing = await expectIndexable("/pricing", "https://www.growvera.com.au/pricing");
 function claims(name, body) {
   for (const line of formatClaimHits(name, findBannedClaims(body))) fail(line);
+  for (const line of formatClaimHits(name, findNamedBannedPhrases(body))) fail(line);
 }
 for (const [name, html] of [["home", home], ["audit", audit]]) {
   if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
@@ -124,13 +137,46 @@ for (const [name, html] of [["home", home], ["audit", audit]]) {
   if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
   const hasButton = html.includes('id="full-audit"');
   if (paidAudit && !hasButton) fail(`${name} missing the Full Audit button while PAID_AUDIT_ENABLED is on`);
-  if (!paidAudit && (hasButton || /Full Audit|A\$149|\$149/.test(html))) fail(`${name} shows the Full Audit or its price while PAID_AUDIT_ENABLED is off`);
+  if (!paidAudit && hasButton) fail(`${name} shows the Full Audit checkout control while PAID_AUDIT_ENABLED is off`);
+  if (!paidAudit && /#full-audit|\/buy\/audit|\/api\/checkout/.test(html)) fail(`${name} links to checkout while PAID_AUDIT_ENABLED is off`);
 }
 for (const path of ["/privacy", "/terms", "/disclaimer"]) {
   const { body } = await text(path);
   if (!paidAudit && /Full Audit ·|#full-audit/.test(body)) fail(`${path} links to the Full Audit while PAID_AUDIT_ENABLED is off`);
 }
-if (/fix sprint|\/buy\/sprint/i.test(home + audit)) fail("public pages mention the Fix Sprint");
+if (/fix sprint|\/buy\/sprint/i.test(home + audit + pricing)) fail("public pages mention the Fix Sprint");
+if (!/>ACL rights apply</.test(audit)) fail("audit page missing the ACL line");
+if (/refund/i.test(audit)) fail("audit page says more than ACL rights apply about refunds");
+const gstLine = "GrowVera is not registered for GST, so no GST is added.";
+if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
+if (!audit.includes(gstLine)) fail("audit page missing the GST line");
+if (!home.includes(gstLine)) fail("home page missing the GST line");
+for (const amount of ["A$79 a month", "A$249 a month", "A$790 a month", "A$590 a month"]) {
+  if (!pricing.includes(amount)) fail(`pricing page missing ${amount}`);
+}
+if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
+const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
+for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
+  if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
+}
+if (!pricing.includes("Book a call with Basem")) fail("pricing page missing the Basem booking call");
+{
+  const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  if (blocks.length < 1) fail("pricing page missing jsonld");
+  for (const block of blocks) {
+    if (/AggregateRating|Review|"price":"(?:79|149|249|590|790)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
+  }
+  if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
+}
+const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+if (!footer.includes("Australian local service businesses")) fail("footer audience");
+if (!footer.includes("GrowVera, ABN 50 329 139 726")) fail("footer identity line");
+if (!footer.includes("Sole trader · Not registered for GST · Online only")) fail("footer status line");
+if (!footer.includes("No street address is published.")) fail("footer online only");
+if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
+if (!footer.includes('href="/pricing"')) fail("footer missing pricing");
+if (/Sydney, Australia|tel:/.test(footer)) fail("footer publishes a street-style location or a phone link");
+if (!/<nav[\s\S]*?href="\/pricing"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Pricing");
 
 // Payment gate on the live routes.
 const buy = await fetch(base + "/buy/audit", { redirect: "manual" });
@@ -163,20 +209,18 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
   if (!/<caption\b/.test(howWeCheck) || !/<th scope="row"/.test(howWeCheck)) fail("/how-we-check table caption or row headers missing");
   if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");
   if (!/What a check can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
-  const allowed = publicEngines();
   const visible = howWeCheck.replace(/<script[\s\S]*?<\/script>/gi, " ");
   for (const engine of ANSWER_ENGINES) {
-    const shown = new RegExp(`\\b${engine}\\b`).test(visible);
-    if (shown && !allowed.includes(engine)) fail(`/how-we-check names ${engine} while PUBLIC_ENGINES does not allow it`);
+    if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`/how-we-check names ${engine}`);
   }
-  if (!allowed.length && !howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
+  if (!howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
   if (!paidAudit && /Full Audit ·|#full-audit/.test(howWeCheck)) fail("/how-we-check links to the Full Audit while PAID_AUDIT_ENABLED is off");
 }
 if (!/<nav[\s\S]*?href="\/how-we-check"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing How we check");
 if (!/<footer[\s\S]*?href="\/how-we-check"[\s\S]*?<\/footer>/.test(home)) fail("footer missing How we check");
 if (!/id="how-it-works"[\s\S]*?href="\/how-we-check"[\s\S]*?id="faq"/.test(home)) fail('home "How it works" missing the link to /how-we-check');
 
-for (const [path, html] of [["/", home], ["/audit", audit], ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing], ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
   claims(path, html);
   if (/admin session|Manage billing/i.test(html)) fail(`${path} contains an internal billing note`);
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
@@ -226,6 +270,7 @@ if (sitemap.response.status !== 200 || !sitemap.response.headers.get("content-ty
 for (const url of [
   "https://www.growvera.com.au",
   "https://www.growvera.com.au/audit",
+  "https://www.growvera.com.au/pricing",
   "https://www.growvera.com.au/how-we-check",
   "https://www.growvera.com.au/privacy",
   "https://www.growvera.com.au/terms",
@@ -234,6 +279,7 @@ for (const url of [
   if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
+claims("/sitemap.xml", sitemap.body);
 
 const services = await fetch(base + "/services", { redirect: "manual" });
 const location = services.headers.get("location") || "";
