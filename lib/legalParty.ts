@@ -9,7 +9,8 @@
  * this exact line through only when a caller passes { allowLegalParty: true },
  * and only the /terms render does that.
  *
- * TO OWNER: confirm LEGAL_PARTY_NAME matches the ABN Lookup entity name.
+ * LEGAL_PARTY_NAME matches the ABN Lookup entity name "MORKOS, BASEM EZZAT"
+ * (confirmed by the owner from ABN Lookup, record extracted 18 Nov 2026).
  */
-export const LEGAL_PARTY_NAME = "Basem Morkos";
+export const LEGAL_PARTY_NAME = "Basem Ezzat Morkos";
 export const LEGAL_PARTY_LINE = `${LEGAL_PARTY_NAME}, trading as GrowVera`;
