@@ -84,7 +84,7 @@ function note(c: ClientRecord | null, text: string): string {
   return `${prev ? `${prev}\n` : ""}[${new Date().toISOString().slice(0, 16)}] ${text}`.slice(-5000);
 }
 
-/** Minor units → "149.00 AUD". Stripe amounts are in the currency's smallest unit. */
+/** Minor units → "250.00 AUD". Stripe amounts are in the currency's smallest unit. */
 function money(minor: number | null | undefined, currency: string | null | undefined): string {
   return `${((minor ?? 0) / 100).toFixed(2)} ${(currency ?? "unknown").toUpperCase()}`;
 }

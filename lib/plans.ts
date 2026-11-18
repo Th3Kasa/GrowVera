@@ -1,166 +1,178 @@
 /**
- * Public wording for the 13 Nov 2026 proposal ladder.
- * Prices come from lib/tiers.ts. Nothing here is sold: there is no checkout
- * id, no Stripe price, and no yearly amount (yearly is Phase B and is omitted).
+ * Public wording for the price ladder (owner decision 18 Nov 2026):
+ * Free AI Check A$0 · Full AI Visibility Audit A$250 one-off · Managed, custom price.
+ *
+ * Amounts come from lib/tiers.ts. Nothing here is sold: there is no checkout id
+ * and no Stripe price. The paid audit is sold only through the existing /audit
+ * button, and only while PAID_AUDIT_ENABLED is on. Managed has no public price
+ * and no approved written scope, so this file lists no Managed deliverable.
  */
 import { SITE, SITE_URL } from "./site";
-import { FOUNDING_FREE_AUDITS, PLAN_AMOUNTS, formatAud, getOffer } from "./tiers";
+import { PLAN_AMOUNTS, formatAud, getOffer, paidAuditEnabled, type Faq } from "./tiers";
 
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing";
 export const PRICING_DESCRIPTION =
-  "Plan prices for Australian local service businesses: free AI check, Monitor, Build, Managed, and the one-off Full Audit.";
+  "Prices for a free AI check, a one-off Full AI Visibility Audit and custom-priced Managed work, for Australian local service businesses.";
 
 export const GST_LINE = "GrowVera is not registered for GST, so no GST is added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
 export const NO_OUTCOME_LINE = "We do not guarantee that an assistant will name your business.";
 
-export type PlanId = "free" | "monitor" | "build" | "managed";
-export type PlanCta = "free-check" | "book";
+export type PlanId = "free" | "audit" | "managed";
+export type PlanCta = "free-check" | "audit" | "book";
+export type PlanPrice = { kind: "free" } | { kind: "one_off"; amount: number } | { kind: "custom" };
 
 export interface PublicPlan {
   id: PlanId;
   name: string;
-  amount: number;
-  cadence: "month" | null;
-  priceNote: string | null;
+  price: PlanPrice;
+  /** One line: who the plan is for. */
   who: string;
-  /** One quoted line for the home strip. */
+  /** One line for the home strip. */
   summary: string;
+  /** "What you get": true today, no conditional hedging. */
   includes: readonly string[];
-  limits: string;
+  /** "How it works": how the plan is bought or arranged. */
+  how: readonly string[];
   cta: PlanCta;
 }
 
-export function perMonth(amount: number): string {
-  return `${formatAud(amount)} a month`;
-}
-
-export function planPriceLabel(plan: PublicPlan): string {
-  return plan.cadence === "month" ? perMonth(plan.amount) : formatAud(plan.amount);
-}
-
-export function managedFoundingLabel(): string {
-  return `Founding price ${formatAud(PLAN_AMOUNTS.managedFoundingMonthly)} a month for the first ${PLAN_AMOUNTS.managedFoundingClients} clients, for their first ${PLAN_AMOUNTS.managedFoundingMonths} months.`;
-}
-
-/** Measurement shape from the draft SOPs. Conditional on the page: nothing here is running today. */
-const FREE_QUESTIONS = 5;
-const FREE_ENGINES = 3;
-const AUDIT_QUESTIONS = 20;
-const AUDIT_RUNS = 2;
-const AUDIT_ENGINES = 3;
-const MONITOR_ENGINES = 2;
-const WIDER_ENGINES = 3;
+const audit = getOffer("audit")!;
 
 export const PUBLIC_PLANS: readonly PublicPlan[] = [
   {
     id: "free",
     name: "Free AI Check",
-    amount: 0,
-    cadence: null,
-    priceNote: null,
-    who: "Anyone",
-    summary: "A request only. The form does not query an assistant.",
-    includes: [
-      `A finished check, if one is later prepared, is meant to cover ${FREE_QUESTIONS} customer-style questions for one trade and suburb, on up to ${FREE_ENGINES} engines, each question asked once.`,
-      "It is meant to record whether you were named, and who was named instead.",
-      "It is meant to note whether the public site could be fetched, and whether a sitemap and structured data were observed.",
-      "It is meant to list fixes to look at first, with no fixed count.",
-    ],
-    limits: "One request per business. Another run, if one is made, is at our discretion. Sending the form records a request. It does not query an assistant by itself, and there is no promised turnaround.",
+    price: { kind: "free" },
+    who: "For any owner who wants to ask for a first look.",
+    summary: "Send your trade and suburb. We follow up by email. No set turnaround.",
+    includes: ["Sending the form records your request", "GrowVera follows up by email"],
+    how: ["Send your trade and suburb", "No logins", "No set turnaround"],
     cta: "free-check",
   },
   {
-    id: "monitor",
-    name: "Monitor",
-    amount: PLAN_AMOUNTS.monitorMonthly,
-    cadence: "month",
-    priceNote: null,
-    who: "DIY owners, marketing-aware SMEs, web designers",
-    summary: `${PLAN_AMOUNTS.monitorQuestions} questions on up to ${MONITOR_ENGINES} engines, if a report is prepared.`,
+    id: "audit",
+    name: audit.name,
+    price: { kind: "one_off", amount: audit.price },
+    who: "For an owner who wants to see the answers for their own business.",
+    summary: "10 customer-style questions, asked by hand in 3 AI assistants, 3 times each.",
     includes: [
-      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.monitorQuestions} questions on up to ${MONITOR_ENGINES} engines.`,
-      "A monthly report is meant to record who was named, and who was named instead. It does not treat a difference as a proven change.",
-      "A finished report is meant to include a ranked list of fixes to look at.",
-      "If a full audit has been prepared, it is meant to be the opening baseline.",
+      "Whether you were named, and who was named instead",
+      "What the answers get wrong about your business",
+      "Which sources the answers cite",
+      "A ranked list of fixes",
     ],
-    limits: "1 business, 1 location, 1 website.",
-    cta: "free-check",
-  },
-  {
-    id: "build",
-    name: "Build",
-    amount: PLAN_AMOUNTS.buildMonthly,
-    cadence: "month",
-    priceNote: null,
-    who: "A wider question set than Monitor.",
-    summary: `${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines, if a report is prepared.`,
-    includes: [
-      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines.`,
-      "The report is meant to record the same kind of naming notes as Monitor.",
+    how: [
+      "10 customer-style questions about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
+      "Each question asked by hand in 3 AI assistants, 3 times each: 90 recorded answers",
+      "Results presented on a short video call",
     ],
-    limits: `1 business, up to ${PLAN_AMOUNTS.buildLocations} locations.`,
-    cta: "book",
+    cta: "audit",
   },
   {
     id: "managed",
     name: "Managed",
-    amount: PLAN_AMOUNTS.managedMonthly,
-    cadence: "month",
-    priceNote: managedFoundingLabel(),
-    who: "The wider measurement, including a second pass of the audit questions.",
-    summary: `${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines, plus a second pass of the ${AUDIT_QUESTIONS} audit questions, if a report is prepared.`,
+    price: { kind: "custom" },
+    who: "For owners who have had an audit results call.",
+    summary: "By application after an audit results call. Scope and price agreed in writing.",
     includes: [
-      `If a report is prepared, it is meant to cover ${PLAN_AMOUNTS.buildQuestions} questions on up to ${WIDER_ENGINES} engines.`,
-      `It is also meant to include a second pass of the ${AUDIT_QUESTIONS} audit questions, ${AUDIT_RUNS} runs of each.`,
-      "The report is meant to record the same kind of naming notes as Monitor.",
+      "Work scoped in writing for your business after your audit results call",
+      // Terms clause 3: nothing is published or sent without the client's written approval of the exact wording.
+      "Nothing published for your business until you approve the exact wording in writing",
     ],
-    limits: "By application after a call.",
+    how: [
+      "By application after an audit results call",
+      "Scope and price agreed in writing before any work starts",
+      `If you paid for the Full Audit and join within ${PLAN_AMOUNTS.auditCreditDays} days, the ${formatAud(audit.price)} comes off your first Managed month`,
+    ],
     cta: "book",
   },
 ];
 
-export function planCta(plan: PublicPlan): { href: string; label: string; external: boolean } {
-  if (plan.cta === "book") {
-    return { href: SITE.bookingUrl, label: `Book a call with ${SITE.founderFirstName}`, external: true };
-  }
+/** "A$0", "A$250" or "Custom price". */
+export function planPriceLabel(plan: PublicPlan): string {
+  if (plan.price.kind === "custom") return "Custom price";
+  if (plan.price.kind === "free") return formatAud(0);
+  return formatAud(plan.price.amount);
+}
+
+/** The small word next to the big price: "Free", "one-off" or "by application". */
+export function planPriceNote(plan: PublicPlan): string {
+  if (plan.price.kind === "custom") return "by application";
+  if (plan.price.kind === "free") return "Free";
+  return "one-off";
+}
+
+/** "A$0", "A$250 one-off", "Custom price": the price in one label, for tables and strips. */
+export function planPriceLong(plan: PublicPlan): string {
+  return plan.price.kind === "one_off" ? `${planPriceLabel(plan)} one-off` : planPriceLabel(plan);
+}
+
+/**
+ * Free check → the form. Managed → the booking link. The audit → the booking
+ * link while the paid audit is off, or the existing paid button at /audit#check
+ * while it is on. Never a checkout control on its own.
+ */
+export function planCta(plan: PublicPlan, paidAudit: boolean = paidAuditEnabled()): { href: string; label: string; external: boolean } {
+  const book = { href: SITE.bookingUrl, label: `Book a call with ${SITE.founderFirstName}`, external: true };
+  if (plan.cta === "book") return book;
+  if (plan.cta === "audit") return paidAudit ? { href: "/audit#check", label: `Get the Full Audit · ${planPriceLabel(plan)}`, external: false } : book;
   return { href: "/audit#check", label: "Run my free check", external: false };
 }
 
 export function fullAuditPrice(): string {
-  return formatAud(getOffer("audit")!.price);
+  return formatAud(audit.price);
 }
 
-/** What the page may say about the one-off audit. It is not a buy button. */
-export function fullAuditSummary(): string {
+/** What /audit may say about the one-off audit. It is not a buy button. */
+export function fullAuditSummary(paidAudit: boolean = paidAuditEnabled()): string {
   const price = fullAuditPrice();
   return [
-    `The Full Audit is ${price}, one-off. It is not on sale from this website.`,
-    `A finished audit, if one is prepared, is meant to cover ${AUDIT_QUESTIONS} questions on up to ${AUDIT_ENGINES} engines, with ${AUDIT_RUNS} runs of each question on each engine.`,
-    `The first ${FOUNDING_FREE_AUDITS} audits are free.`,
-    "If a plan is later agreed, that audit is meant to be its opening baseline, so it is not charged again.",
-    `If an audit is later bought and a subscription starts within ${PLAN_AMOUNTS.auditCreditDays} days, ${price} comes off the first month.`,
+    `The ${audit.name} is ${price}, one-off.`,
+    paidAudit ? "It is paid at Stripe Checkout from the button on this page." : `It is not on sale from this website. Book a call with ${SITE.founderFirstName} to ask about it.`,
+    "It covers 10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each, and the results are presented on a short video call.",
+    `If you paid for the Full Audit and join Managed within ${PLAN_AMOUNTS.auditCreditDays} days, the ${price} comes off your first Managed month.`,
   ].join(" ");
 }
 
+/** One line on the Managed price, for /audit and the home strip. */
+export const MANAGED_PRICE_LINE = "Managed is custom-priced, by application after an audit results call. Scope and price are agreed in writing before any work starts.";
+
+/** What we do not promise. Rendered as one /pricing FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
-  "There is no timed trial. The form is the way to start.",
-  `Month to month. You can cancel by email at ${SITE.email}. There is no lock-in and no exit fee.`,
-  "The lists below say what a finished report is meant to cover. They are not a statement that a report has been produced.",
-  `${NO_OUTCOME_LINE} A request is not a finished report, and there is no promised turnaround.`,
-  GST_LINE,
+  NO_OUTCOME_LINE,
+  "A free check request is not a finished report.",
+  "No turnaround is promised for the free check or the audit.",
   "Australian Consumer Law rights apply.",
 ];
 
-export function publicLadderText(): string {
+export const PRICING_FAQS: readonly Faq[] = [
+  {
+    q: "Which should I start with?",
+    a: `If you want a first look, send the Free AI Check request. If you want the answers for your own business, start with the ${audit.name}. Managed is only offered after an audit results call.`,
+  },
+  {
+    q: "Why is Managed custom-priced?",
+    a: "There is no set Managed package. Managed is by application after an audit results call, and the scope and price are agreed in writing before any work starts.",
+  },
+  {
+    q: "Is the audit cost credited if I join Managed?",
+    a: `Yes. If you paid for the ${audit.name} and join Managed within ${PLAN_AMOUNTS.auditCreditDays} days, the ${fullAuditPrice()} comes off your first Managed month.`,
+  },
+  { q: "Do you charge GST?", a: GST_LINE },
+  { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
+];
+
+export function publicLadderText(paidAudit: boolean = paidAuditEnabled()): string {
   const plans = PUBLIC_PLANS.map((plan) =>
-    [plan.name, planPriceLabel(plan), plan.priceNote ?? "", plan.who, plan.summary, ...plan.includes, plan.limits, planCta(plan).label].join("\n"),
+    [plan.name, planPriceLong(plan), planPriceNote(plan), plan.who, plan.summary, ...plan.includes, ...plan.how, planCta(plan, paidAudit).label].join("\n"),
   );
-  return [PRICING_DESCRIPTION, GST_LINE, fullAuditSummary(), ...BILLING_NOTES, ...plans].join("\n");
+  const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
+  return [PRICING_DESCRIPTION, GST_LINE, fullAuditSummary(paidAudit), MANAGED_PRICE_LINE, ...plans, ...faqs].join("\n");
 }
 
-/** A page description only. No Offer, review or rating: the plans are not on sale. */
+/** A page description only. No Offer, price, review or rating. */
 export function pricingStructuredData() {
   return {
     "@context": "https://schema.org",

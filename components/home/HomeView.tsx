@@ -2,14 +2,14 @@ import LeadForm from "@/components/LeadForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import TrustRow from "@/components/TrustRow";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, Reviews, Testimonials, VideoSlot } from "@/components/proof/slots";
-import { GST_LINE, PUBLIC_PLANS, planPriceLabel } from "@/lib/plans";
+import { GST_LINE, PUBLIC_PLANS, planPriceLong } from "@/lib/plans";
 import PlanLink from "@/components/PlanLink";
+import { FREE_CHECK_METHOD } from "@/lib/freeCheck";
 import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
 import { SITE } from "@/lib/site";
 import { faqStructuredData, visibleFaqs, FAQS, VISIBLE_FAQ_COUNT } from "@/lib/tiers";
 import { EvidenceCard, RunCheck, display, eyebrow, h2, muted, textLink } from "./ui";
 
-const freePlan = PUBLIC_PLANS.find((plan) => plan.id === "free")!;
 const REQUEST_LINE = "The form stores a request. It does not query an assistant by itself.";
 
 const wont = [
@@ -102,7 +102,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem" }}>
               <p style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>02</p>
               <h3 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, margin: "0.35rem 0" }}>If a check is later prepared</h3>
-              <p style={muted}>{freePlan.includes[0]}</p>
+              <p style={muted}>{FREE_CHECK_METHOD[0]}</p>
               <div style={{ marginTop: "0.8rem" }}>
                 <EvidenceCard kicker="Example — fictional business" question={firstRow.question} stamp={exampleStamp}>
                   Assistant 1 named {firstRow.named[0].join(", ")}. Assistant 2 named {firstRow.named[1].join(", ")}.
@@ -113,7 +113,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <p style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>03</p>
               <h3 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, margin: "0.35rem 0" }}>What it is meant to record</h3>
               <ul style={{ margin: 0, paddingLeft: "1.1rem", display: "grid", gap: "0.4rem" }}>
-                {freePlan.includes.slice(1).map((item) => (
+                {FREE_CHECK_METHOD.slice(1).map((item) => (
                   <li key={item} style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>{item}</li>
                 ))}
               </ul>
@@ -167,7 +167,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <h2 id="outline-title" style={h2}>What a finished check is meant to cover</h2>
           <p style={muted}>These lines are the defined measurement. They are not a statement that a check has been produced.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginTop: "1.25rem" }}>
-            {freePlan.includes.map((item) => (
+            {FREE_CHECK_METHOD.map((item) => (
               <article key={item} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.15rem" }}>
                 <p style={{ fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.55 }}>{item}</p>
               </article>
@@ -211,16 +211,15 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <p style={eyebrow}>Plans</p>
           <h2 style={h2}>Prices</h2>
-          <p style={muted}>The free path is a request. The monthly prices are not sold from this website.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" style={{ marginTop: "1.25rem" }}>
+          <p style={muted}>{paidAudit ? "The free path is a request. Managed is not sold from this website." : "The free path is a request. The audit and Managed are not sold from this website."}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "1.25rem" }}>
             {PUBLIC_PLANS.map((plan) => (
               <article key={plan.id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.15rem", display: "flex", flexDirection: "column" }}>
                 <h3 style={{ fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent-deep)" }}>{plan.name}</h3>
-                <p style={{ fontFamily: display, fontSize: "1.55rem", fontWeight: 800, margin: "0.35rem 0" }}>{planPriceLabel(plan)}</p>
-                {plan.priceNote ? <p style={{ fontSize: "0.85rem", color: "var(--color-text)", lineHeight: 1.45, marginBottom: "0.4rem" }}>{plan.priceNote}</p> : null}
+                <p style={{ fontFamily: display, fontSize: "1.55rem", fontWeight: 800, margin: "0.35rem 0" }}>{planPriceLong(plan)}</p>
                 <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{plan.summary}</p>
                 <div style={{ marginTop: "auto", paddingTop: "0.9rem" }}>
-                  <PlanLink plan={plan} style={{ color: "var(--color-accent-deep)", fontWeight: 700 }} />
+                  <PlanLink plan={plan} paidAudit={paidAudit} style={{ color: "var(--color-accent-deep)", fontWeight: 700 }} />
                 </div>
               </article>
             ))}

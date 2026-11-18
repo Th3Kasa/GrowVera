@@ -101,7 +101,7 @@ try {
   const graph = nodes.map((node) => node["@type"]).sort();
   if (JSON.stringify(graph) !== JSON.stringify(["Organization", "Service", "WebSite"])) fail(`schema types ${graph}`);
   const prices = (nodes.find((node) => node["@type"] === "Service")?.offers ?? []).map((offer) => offer.price);
-  const expected = paidAudit ? ["0", "149"] : ["0"];
+  const expected = paidAudit ? ["0", "250"] : ["0"];
   if (JSON.stringify(prices) !== JSON.stringify(expected)) fail(`jsonld offer prices ${JSON.stringify(prices)}, expected ${JSON.stringify(expected)} (PAID_AUDIT_ENABLED ${paidAudit ? "on" : "off"})`);
   const faqLd = JSON.parse(jsonLd[1]);
   if (faqLd["@type"] !== "FAQPage") fail("home FAQ JSON-LD type");
@@ -153,8 +153,15 @@ const gstLine = "GrowVera is not registered for GST, so no GST is added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!audit.includes(gstLine)) fail("audit page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-for (const amount of ["A$79 a month", "A$249 a month", "A$790 a month", "A$590 a month"]) {
-  if (!pricing.includes(amount)) fail(`pricing page missing ${amount}`);
+// Owner decision 18 Nov 2026: Free A$0 · Full Audit A$250 one-off · Managed custom price.
+for (const text of ["A$250", "Custom price"]) {
+  if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
+}
+for (const [name, html] of [["pricing", pricing], ["home", home]]) {
+  for (const old of ["A$79", "A$249", "A$790", "A$590"]) {
+    if (html.includes(old)) fail(`${name} page still shows the old price ${old}`);
+  }
+  if (/\bMonitor\b|\bBuild\b/.test(html.replace(/<script[\s\S]*?<\/script>/gi, " "))) fail(`${name} page still names the Monitor or Build plan`);
 }
 if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
 const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
@@ -166,7 +173,7 @@ if (!pricing.includes("Book a call with Basem")) fail("pricing page missing the 
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
   for (const block of blocks) {
-    if (/AggregateRating|Review|"price":"(?:79|149|249|590|790)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
+    if (/AggregateRating|Review|"price":"(?:79|149|249|250|590|790)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
   }
   if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }

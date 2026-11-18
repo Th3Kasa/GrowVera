@@ -4,7 +4,7 @@
 
 - Who it's for: Australian local service businesses. Trades are the first examples, including plumbers, electricians, builders, roofers, solar installers, cleaners and similar local services.
 - Free AI Visibility Check: request a check by providing your business name, trade, suburb and email (website and mobile optional) and answering a few quick questions about the business. No logins are required, and a call with the founder is optional. Sending the form records a request. It does not query an assistant by itself and does not promise an emailed report or a turnaround. A finished check, if one is later prepared, is meant to cover 5 customer-style questions on up to 3 engines and to record who was named. It is not a promise that an assistant will name the business.
-- Plans: the pricing page describes what a finished report is meant to cover for Monitor, Build, Managed and the one-off Full Audit. Nothing on that page takes a payment. GrowVera is not registered for GST, so no GST is added.
+- Prices: Free AI Check, A$0. Full AI Visibility Audit, A$250 one-off: 10 customer-style questions about the business's services and suburb, each asked by hand in 3 AI assistants, 3 times each, with the results presented on a short video call. It is on sale from the website only when the /audit page shows its button. Managed: custom price, by application after an audit results call, with scope and price agreed in writing before any work starts. Nothing on the pricing page takes a payment. GrowVera is not registered for GST, so no GST is added.
 - Anything beyond a report is only what is agreed in writing. Scope and terms are as agreed in writing and on the live Terms page.
 - GrowVera, ABN 50 329 139 726. Sole trader. Not registered for GST. Online only; no street address is published. Contact: help@growvera.com.au
 - GrowVera is run by AI agents supervised by its founder.
@@ -12,7 +12,7 @@
 ## Key pages
 
 - [Free AI Visibility Check](https://www.growvera.com.au/audit): request a free check
-- [Pricing](https://www.growvera.com.au/pricing): plan prices
+- [Pricing](https://www.growvera.com.au/pricing): prices for the free check, the Full Audit and Managed
 - [How we check](https://www.growvera.com.au/how-we-check): the method behind a free check, with a worked example on a made-up business
 - [Book a review](https://cal.com/growvera/book-audit)
 - [Home](https://www.growvera.com.au/)

@@ -113,7 +113,7 @@ function sessionEvent(id: string, session: Partial<Stripe.Checkout.Session>): St
         mode: "payment",
         payment_status: "paid",
         currency: "aud",
-        amount_total: 14900,
+        amount_total: 25000,
         customer: "cus_fixture",
         customer_details: { email: "owner@example.test", name: "Pat Owner", phone: null } as Stripe.Checkout.Session["customer_details"],
         metadata: {},
@@ -168,7 +168,7 @@ async function main() {
     console.log("✓ switch off: checkout 503, /buy/* → /audit, JSON-LD free offer only");
   }
 
-  // ===== 2. Payment gate: switch ON restores the A$149 checkout
+  // ===== 2. Payment gate: switch ON restores the A$250 checkout
   {
     process.env.PAID_AUDIT_ENABLED = "1";
     const blank = await checkoutReq({ ...auditBody, trade: " " });
@@ -187,7 +187,7 @@ async function main() {
     assert.equal(ok.status, 200);
     assert.equal(((await ok.json()) as { url?: string }).url, "https://checkout.stripe.test/c/fixture");
     const item = created[0].line_items![0].price_data!;
-    assert.deepEqual([created[0].mode, item.currency, item.unit_amount, created[0].metadata?.offer], ["payment", "aud", 14900, "audit"]);
+    assert.deepEqual([created[0].mode, item.currency, item.unit_amount, created[0].metadata?.offer], ["payment", "aud", 25000, "audit"]);
     // Business buyers: optional business name and ABN, a paid invoice PDF in their name, never a tax invoice.
     assert.deepEqual(created[0].name_collection, { business: { enabled: true, optional: true } }, "business name offered, optional");
     assert.deepEqual(created[0].tax_id_collection, { enabled: true, required: "never" }, "ABN offered, optional");
@@ -204,7 +204,7 @@ async function main() {
     const linked = await buyReq("audit", "?lead=web-lead");
     assert.equal(linked.headers.get("location"), "https://checkout.stripe.test/c/fixture", "on: /buy/audit goes to Checkout");
     assert.equal(location(await buyReq("sprint", "?lead=web-lead")).pathname, "/audit", "the Sprint is gone even when on");
-    assert.deepEqual(offerPrices(true), ["0", "149"]);
+    assert.deepEqual(offerPrices(true), ["0", "250"]);
     for (const raw of ["0", "false", "yes", "TRUE", ""]) {
       process.env.PAID_AUDIT_ENABLED = raw;
       assert.equal((await checkoutReq(auditBody)).status, 503, `PAID_AUDIT_ENABLED=${JSON.stringify(raw)} stays off`);
@@ -214,7 +214,7 @@ async function main() {
     delete process.env.PAID_AUDIT_ENABLED;
     delete process.env.STRIPE_SECRET_KEY;
     leads().length = 0;
-    console.log("✓ switch on: A$149 AUD checkout, /buy/audit → Checkout, JSON-LD lists the paid Offer; only \"1\"/\"true\" enable");
+    console.log("✓ switch on: A$250 AUD checkout, /buy/audit → Checkout, JSON-LD lists the paid Offer; only \"1\"/\"true\" enable");
   }
 
   // ===== 3. Webhook: configuration and signatures
@@ -239,7 +239,7 @@ async function main() {
     assert.equal(leads()[0].fields.Email, "owner@example.test");
     assert.equal(founderMails().length, 1, "one founder alert");
     const alert = founderMails()[0];
-    for (const needle of ["cs_link_1", "149.00 AUD", "Currency: AUD", "owner@example.test", "plink_fixture"]) assert.ok(alert.text.includes(needle) || alert.subject.includes(needle), `alert includes ${needle}`);
+    for (const needle of ["cs_link_1", "250.00 AUD", "Currency: AUD", "owner@example.test", "plink_fixture"]) assert.ok(alert.text.includes(needle) || alert.subject.includes(needle), `alert includes ${needle}`);
     assert.equal(customerMails().length, 0, "nothing sent to the customer");
     assert.equal(dispatches, 0, "no delivery dispatched");
     assert.equal(events().length, 1, "event id stored");

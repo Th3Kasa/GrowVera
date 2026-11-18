@@ -78,7 +78,7 @@ function selfTest() {
   for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "fifteen", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint.", "we make it good", "credit that month", "MORKOS, BASEM EZZAT"]) {
     assert.ok(findNamedBannedPhrases(text).length > 0, `named guard missed: ${text}`);
   }
-  assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. A$149 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
+  assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. A$250 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
   // Legal party (owner decision 18 Nov 2026): the exact line passes only with allowLegalParty, which only /terms uses.
   const party = `These Terms are between you and ${LEGAL_PARTY_LINE} (ABN 50 329 139 726).`;
   assert.ok(findBannedClaims(party, { engines: false }).length > 0, "legal party must fail without the /terms allowance");

@@ -1,4 +1,3 @@
-import { formatEngineList } from "../../lib/answerEngines";
 import { OFFERS, formatAud, paidAuditEnabled } from "../../lib/tiers";
 import type { AuditResult } from "./types";
 
@@ -30,7 +29,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   const a = offer("audit");
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
   const upsell = paidAudit
-    ? `The full audit asks 20+ questions across the AI assistants we have configured, compares you with the competitors AI names, and gives you a ranked 30/60/90-day plan. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}`
+    ? `The full audit asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}`
     : `If anything in the report is unclear, just reply to this email.\n${acl()}`;
   return {
     subject: `Your free AI visibility check: ${r.subject.business}`,
@@ -61,7 +60,7 @@ export function auditPaidWelcome(business: string): Mail {
     subject: `Thanks: your AI Visibility Audit for ${business} is underway`,
     text:
       `Hi,\n\nThanks for ordering the full AI Visibility Audit for ${business}. I'm ${persona()}, and I'll be your point of contact.\n\n` +
-      `What happens next: we put 20+ real customer questions to ${formatEngineList()}, check your website and Google profile, and email you the report.\n\n${acl()}\n\n` +
+      `What happens next: we ask 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each, and present the results to you on a short video call.\n\n${acl()}\n\n` +
       `You don't need to do anything. If there's something we should know (a second location, a service you want to be known for), just reply.` +
       signoff(),
   };

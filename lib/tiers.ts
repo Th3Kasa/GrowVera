@@ -58,25 +58,13 @@ export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 export const FOUNDING_FREE_AUDITS = 10;
 
 /**
- * 13 Nov 2026 proposal ladder, in AUD. Display only.
- * These numbers are not offers in OFFERS, so checkout cannot sell them.
- * Yearly prices are Phase B and are intentionally not listed here.
+ * Price ladder amounts that are not checkout offers, in AUD. Display only.
+ * Owner decision 18 Nov 2026: Free AI Check A$0, Full AI Visibility Audit
+ * (OFFERS "audit"), Managed at a custom price agreed in writing. No monthly
+ * plan amount is published, so none is stored here.
  */
 export const PLAN_AMOUNTS = {
-  monitorMonthly: 79,
-  monitorQuestions: 10,
-  buildMonthly: 249,
-  buildQuestions: 25,
-  /** Planned only (SOP status c). Not shown on the site. */
-  buildPiecesPerMonth: 4,
-  buildLocations: 2,
-  managedMonthly: 790,
-  managedFoundingMonthly: 590,
-  managedFoundingClients: 3,
-  managedFoundingMonths: 3,
-  /** Planned only (SOP status c). Not shown on the site. */
-  managedPiecesPerMonth: 8,
-  managedClientCap: 8,
+  /** A paid audit's price comes off the first Managed month if Managed starts within this many days. */
   auditCreditDays: 30,
 } as const;
 
@@ -102,20 +90,21 @@ export const OFFERS: Offer[] = [
   {
     id: "audit",
     name: "Full AI Visibility Audit",
-    price: 149,
+    price: 250,
     billing: "one_off",
-    outcome: "The full picture of how AI search sees your business, and a ranked plan to fix it.",
-    desc: "Twenty-plus customer questions across the AI assistants we have configured, run more than once, plus a technical and reputation review against your local competitors.",
+    outcome: "Whether AI assistants name your business for 10 customer-style questions, who they name instead, and a ranked list of fixes.",
+    desc: "10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
     includes: [
-      `20+ customer questions across ${formatEngineList()}`,
-      "Your AEO score and share of AI answers: the baseline we measure against",
-      "Competitor leaderboard: who AI recommends in your suburb, and why",
-      "The websites AI cites when it answers, and whether you're on them",
-      "Website, schema, crawler-access and Google Business Profile checks",
-      "A prioritised 30/60/90-day fix plan you can hand to anyone",
+      "10 customer-style questions about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
+      "Each question asked by hand in 3 AI assistants, 3 times each: 90 recorded answers",
+      "Whether you were named, and who was named instead",
+      "What the answers get wrong about your business",
+      "Which sources the answers cite",
+      "A ranked list of fixes",
+      "Results presented on a short video call",
     ],
-    // Owner decision: a delivery promise is drafted but NOT published until audits are timed and a lawyer has reviewed it.
-    turnaround: "The report is sent by email. No turnaround is promised.",
+    // Owner decision: no delivery promise is published until audits are timed and a lawyer has reviewed it.
+    turnaround: "No turnaround is promised.",
     // TO CONFIRM by owner and lawyer
     guarantee: "A written report of how the assistants currently describe your business.",
     // TO CONFIRM by owner and lawyer
@@ -161,7 +150,7 @@ export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
 }
 
 /**
- * Whether the A$149 Full Audit is on sale. Only the exact strings "1" or
+ * Whether the A$250 Full Audit is on sale. Only the exact strings "1" or
  * "true" turn it on; anything else, including unset, is off. Off means: no
  * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
  * emails or outreach, /buy/audit redirects to /audit and /api/checkout
@@ -175,7 +164,7 @@ export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);
 }
 
-/** Unambiguous AUD label. en-AU currency formatting often emits "$149", so the site says "A$149". */
+/** Unambiguous AUD label. en-AU currency formatting often emits "$250", so the site says "A$250". */
 export function formatAud(amount: number): string {
   const formatted = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
   return formatted.includes("A$") ? formatted : formatted.replace("$", "A$");

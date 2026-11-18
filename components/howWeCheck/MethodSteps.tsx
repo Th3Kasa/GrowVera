@@ -1,10 +1,8 @@
-import { PUBLIC_PLANS } from "@/lib/plans";
+import { FREE_CHECK_METHOD } from "@/lib/freeCheck";
 import { card, display, eyebrow, h2, section } from "./styles";
 
-const free = PUBLIC_PLANS.find((plan) => plan.id === "free")!;
-
 /**
- * The free-check method, in the same conditional wording as /pricing.
+ * The free-check method, in the same conditional wording as the home page.
  * No assistant is named. The form does not run a check.
  */
 const steps = [
@@ -12,7 +10,7 @@ const steps = [
     title: "The form stores a request.",
     desc: "You send a request. The form stores it. It does not query an assistant by itself. No logins.",
   },
-  ...free.includes.map((desc) => ({ title: "If a check is later prepared", desc })),
+  ...FREE_CHECK_METHOD.map((desc) => ({ title: "If a check is later prepared", desc })),
 ];
 
 export default function MethodSteps() {

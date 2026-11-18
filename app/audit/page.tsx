@@ -2,13 +2,12 @@ import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
 import HowWeHelp from "@/components/HowWeHelp";
 import { pageMetadata } from "@/lib/site";
-import { ACL_LINE, GST_LINE, fullAuditSummary, managedFoundingLabel, perMonth } from "@/lib/plans";
-import { PLAN_AMOUNTS, formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
+import { ACL_LINE, GST_LINE, MANAGED_PRICE_LINE, fullAuditSummary } from "@/lib/plans";
+import { formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
 
 const paid = getOffer("audit")!;
 const paidAudit = paidAuditEnabled();
 const paidLine = paidAudit ? ` The ${paid.name} is ${formatAud(paid.price)}.` : "";
-const priceLine = `Monitor is ${perMonth(PLAN_AMOUNTS.monitorMonthly)}. Build is ${perMonth(PLAN_AMOUNTS.buildMonthly)}. Managed is ${perMonth(PLAN_AMOUNTS.managedMonthly)}. ${managedFoundingLabel()}`;
 
 export const metadata = pageMetadata({
   path: "/audit",
@@ -60,11 +59,11 @@ export default function AuditPage() {
           <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.5rem", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.75rem" }}>
             Prices
           </h2>
-          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7 }}>{fullAuditSummary()}</p>
-          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7, marginTop: "0.75rem" }}>{priceLine}</p>
+          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7 }}>{fullAuditSummary(paidAudit)}</p>
+          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7, marginTop: "0.75rem" }}>{MANAGED_PRICE_LINE}</p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.75rem" }}>{GST_LINE}</p>
           <p style={{ marginTop: "0.85rem" }}>
-            <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See how the plans are measured</a>
+            <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Compare plans</a>
           </p>
           <p style={{ fontSize: "1rem", color: "var(--color-text)", marginTop: "1.25rem" }}>{ACL_LINE}</p>
         </div>
