@@ -38,6 +38,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
           <div>
             <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>&copy; {year} GrowVera &middot; <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a></p>
             <LegalIdentity />
+            <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", marginTop: "0.35rem" }}>GrowVera is independent and not affiliated with any AI assistant provider.</p>
           </div>
         </div>
       </div>

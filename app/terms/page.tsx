@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatEngineList, publicEngines } from "@/lib/answerEngines";
 import { pageMetadata } from "@/lib/site";
 import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
+import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
 
 export const metadata = pageMetadata({
   path: "/terms",
@@ -14,15 +15,16 @@ export default function TermsPage() {
   const assistants = named.length ? `${formatEngineList(named)} or any other AI assistant` : "any AI assistant";
   return (
     <LegalDocument
+      page="terms"
       title="Terms of Service"
       lede="These Terms cover the free AI Visibility Check and the paid Full AI Visibility Audit. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
     >
       <LegalSection title="1. Parties">
         <P>
-          These Terms are between you and GrowVera, ABN 50 329 139 726, trading from Sydney, New South Wales, Australia (&quot;GrowVera&quot;, &quot;we&quot;, &quot;us&quot;). The footer describes GrowVera as a trading name.
+          These Terms are between you and {LEGAL_PARTY_LINE} (ABN 50 329 139 726), a sole trader based in Sydney, New South Wales, Australia (&quot;GrowVera&quot;, &quot;we&quot;, &quot;us&quot;). GrowVera is a trading name, not a separate company.
         </P>
         <P>
-          &quot;You&quot; means the person or business that requests a check or pays for a service. If you accept for a business, you confirm you have authority to bind it.
+          &quot;You&quot; means the person or business that requests a check or pays for a service. Our services are for businesses. You must be 18 or older and acting for a business, not for personal, domestic or household use. If you accept for a business, you confirm you have authority to bind it.
         </P>
         <P>
           Contact for these Terms: <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Privacy requests can also be sent to <a href="mailto:admin@growvera.com.au">admin@growvera.com.au</a>.
@@ -31,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you submit the free-audit form, pay at Stripe Checkout, or ask us to start a paid audit. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from the website.
+          You accept these Terms when you send the free-check form, pay at Stripe Checkout, or ask us to start a paid audit. The free-check form links these Terms and the Privacy Policy next to its send button. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from every page of the website.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -50,6 +52,9 @@ export default function TermsPage() {
           There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
         </P>
         <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree. It is not sold through Checkout.</P>
+        <P>
+          We publish nothing on your website, listings or profiles, and send nothing to your customers, unless you have approved the exact wording in writing first. You remain the advertiser of your own business, including under any industry advertising rules that apply to you.
+        </P>
       </LegalSection>
 
       <LegalSection title="4. No guaranteed ranking or AI placement">
@@ -155,18 +160,21 @@ export default function TermsPage() {
       <LegalSection title="13. Limitation of liability">
         <P>To the extent the law allows, and subject always to clause 12:</P>
         <Ul>
-          <li>our total liability for a claim about a service is limited to the fees you paid us for that service;</li>
-          <li>we are not liable for indirect or consequential loss, including loss of profit, revenue, goodwill or data, or business interruption;</li>
-          <li>we are not liable for loss caused by a change made by an AI assistant, search engine, directory or review platform, by a third-party outage, by you withholding the access in clause 6, or by a business decision you make from a report.</li>
+          <li>each party&apos;s total liability to the other for a claim about a service is limited to the fees paid for that service;</li>
+          <li>neither party is liable for indirect or consequential loss, including loss of profit, revenue, goodwill or data, or business interruption;</li>
+          <li>we are not liable for loss caused by a change made by an AI assistant, search engine, directory or review platform, by a third-party outage, by you withholding information we asked for under clause 7, or by a business decision you make from a report.</li>
         </Ul>
         <P>
           If a court finds a limit in this clause unenforceable, the limit is read down or severed to the minimum extent needed, and the rest stands. The limit never applies to liability the Australian Consumer Law, or any other law, says we cannot limit.
         </P>
       </LegalSection>
 
-      <LegalSection title="14. Your responsibility for what you give us">
+      <LegalSection title="14. Responsibility for third-party claims">
         <P>
-          You will be responsible for loss we suffer from a third-party claim to the extent it is caused by information or customer data you gave us without the right to share it, by content you instructed us to publish that infringes someone else&apos;s rights, or by your own marketing claims. This does not make you responsible for our negligence, our breach of these Terms, or our breach of the Australian Consumer Law.
+          You will be responsible for loss we suffer from a third-party claim to the extent it is caused by information or customer data you gave us without the right to share it, or by content you instructed us to publish that infringes someone else&apos;s rights. This does not make you responsible for our negligence, our breach of these Terms, or our breach of the Australian Consumer Law.
+        </P>
+        <P>
+          We will be responsible for loss you suffer from a third-party claim to the extent it is caused by material we supplied that infringes someone else&apos;s rights, or by our mishandling of personal information you gave us. This does not make us responsible for your negligence, your breach of these Terms, or content you approved after we told you about a problem with it.
         </P>
       </LegalSection>
 

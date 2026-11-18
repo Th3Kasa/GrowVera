@@ -175,7 +175,7 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
   const field: React.CSSProperties = {
     width: "100%",
     background: "var(--color-bg-section)",
-    border: "1px solid var(--color-border-strong)",
+    border: "1px solid var(--color-border-input)",
     borderRadius: "0.75rem",
     padding: "0.75rem 0.95rem",
     color: "var(--color-text)",
@@ -323,6 +323,11 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
         <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem", cursor: busy ? "wait" : "pointer" }}>
           {status === "submitting" ? "Sending…" : <>Send my request <ArrowRight size={15} weight="bold" /></>}
         </button>
+        <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", lineHeight: 1.45, marginTop: "0.6rem" }}>
+          By sending, you confirm you are 18 or older and asking for a business. We use your details to run the check and reply, as set out in our{" "}
+          <a href="/privacy" style={{ color: "var(--color-accent-hover)", textDecoration: "underline" }}>Privacy Policy</a> and{" "}
+          <a href="/terms" style={{ color: "var(--color-accent-hover)", textDecoration: "underline" }}>Terms</a>.
+        </p>
         {paidAudit && (
           <button
             id="full-audit"

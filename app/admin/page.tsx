@@ -3,6 +3,8 @@ import { getSummary } from "@/lib/dashboard";
 import { listRecords, isConfigured, AIRTABLE } from "@/lib/airtable";
 import { formatAud } from "@/lib/tiers";
 import AdminControls from "./AdminControls";
+import { redirect } from "next/navigation";
+import { isAdminRequest } from "@/lib/adminGuard";
 
 export const metadata: Metadata = { title: "Dashboard — GrowVera", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -71,6 +73,7 @@ async function recentLeads(): Promise<RecentLead[]> {
 }
 
 export default async function AdminDashboard() {
+  if (!(await isAdminRequest())) redirect("/admin/login");
   const [s, leads, queue] = await Promise.all([getSummary(), recentLeads(), actionQueue()]);
 
   const rank = (st: string) => {

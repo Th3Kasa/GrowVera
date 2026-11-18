@@ -9,6 +9,7 @@
  * scripts, so both checks stay in step.
  */
 import { hiddenEngines } from "./answerEngines";
+import { LEGAL_PARTY_LINE } from "./legalParty";
 
 export interface ClaimRule {
   id: string;
@@ -98,6 +99,20 @@ export interface ClaimOptions {
   engines?: boolean;
   /** PUBLIC_ENGINES value to check against (default: the environment). */
   publicEnginesRaw?: string;
+  /**
+   * Let the exact LEGAL_PARTY_LINE through (lib/legalParty.ts). Only the /terms
+   * render may pass this. Any other use of the surname still fails.
+   */
+  allowLegalParty?: boolean;
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Remove the one permitted legal-party line, when the caller is allowed it. */
+function stripLegalParty(text: string, options: { allowLegalParty?: boolean }): string {
+  return options.allowLegalParty ? text.replace(new RegExp(escapeRegExp(LEGAL_PARTY_LINE), "g"), " ") : text;
 }
 
 function engineRules(raw: string | undefined): ClaimRule[] {
@@ -105,7 +120,7 @@ function engineRules(raw: string | undefined): ClaimRule[] {
 }
 
 export function findBannedClaims(raw: string, options: ClaimOptions = {}): ClaimHit[] {
-  let text = visibleText(raw);
+  let text = stripLegalParty(visibleText(raw), options);
   for (const allowed of ALLOWED_PHRASES) text = text.replace(allowed, " ");
   const raw2 = "publicEnginesRaw" in options ? options.publicEnginesRaw : process.env.PUBLIC_ENGINES;
   const rules = options.engines === false ? BANNED_CLAIMS : [...BANNED_CLAIMS, ...engineRules(raw2)];
@@ -141,8 +156,8 @@ export const NAMED_BANNED_PHRASES: ClaimRule[] = [
   { id: "legal name", pattern: /\bMORKOS\b|BASEM EZZAT/i },
 ];
 
-export function findNamedBannedPhrases(raw: string): ClaimHit[] {
-  const text = visibleText(raw);
+export function findNamedBannedPhrases(raw: string, options: { allowLegalParty?: boolean } = {}): ClaimHit[] {
+  const text = stripLegalParty(visibleText(raw), options);
   const hits: ClaimHit[] = [];
   for (const rule of NAMED_BANNED_PHRASES) {
     const global = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`);

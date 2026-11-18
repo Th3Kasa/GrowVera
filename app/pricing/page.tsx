@@ -97,7 +97,7 @@ export default function PricingPage() {
           <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.5rem", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.8rem" }}>
             What a report is meant to cover
           </h2>
-          <div className="gv-compare">
+          <div className="gv-compare" tabIndex={0} role="region" aria-label="Report coverage table, scrolls sideways on small screens">
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "44rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}>
               <caption style={{ captionSide: "bottom", textAlign: "left", fontSize: "0.8rem", color: "var(--color-text-faint)", padding: "0.6rem 0" }}>
                 What a finished report is meant to cover. The same list is in the cards above. It is not a statement that a report has been produced.

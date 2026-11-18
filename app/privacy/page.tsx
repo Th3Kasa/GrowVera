@@ -22,6 +22,7 @@ export default function PrivacyPage() {
   const engineCompanies = named.map((engine) => ENGINE_RECIPIENT[engine].company);
   return (
     <LegalDocument
+      page="privacy"
       title="Privacy Policy"
       lede="This policy explains how GrowVera handles personal information. It is written for the Privacy Act 1988 (Cth) and the Australian Privacy Principles (APPs). It describes what this website and its delivery code actually do."
     >
@@ -48,18 +49,20 @@ export default function PrivacyPage() {
         <P>(a) Free AI Visibility Check. The public form asks for your business name, trade, suburb, your name and email, and optionally a mobile number and website. It also asks a few quick questions about the business (team size, typical job value, how many new jobs a month you could take on, where most new customers find you now, and whether you would like a call). We store those answers and a simple fit grade we work out from them, so the founder can prepare for any call.</P>
         <P>(b) Paid audit. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
         <P>(c) Business details used to run a check. Trade, suburb, business name, website and, if we have it, a public phone number. We use these to build customer-style questions, read the public website, and look up a public Google Business Profile.</P>
-        <P>(d) Prospects. We may collect publicly available business details (business name, address, phone, website and a published email) from Google Places listings, business websites and similar public sources, to contact a business about its AI visibility.</P>
+        <P>(d) Earlier prospect records. We previously collected publicly available business details (business name, address, phone, website and a published email) from Google Places listings and business websites. We have stopped collecting prospect details, and we do not email those businesses. The outreach sender is off by default in code. The remaining records are not used to contact anyone and are kept only until we delete them.</P>
         <P>(e) Records we create. AI answers about the trade and suburb, whether the business was named, scores, a report, email subject and body, and notes on the lead.</P>
         <P>(f) A call booking, if one is made through Cal.com. The webhook can receive the attendee&apos;s name, email and booking time. After you send the free-check form, the &quot;Book a call&quot; button opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the quick questions) already filled in, in the page address. Nothing is sent to Cal.com unless you open that link.</P>
         <P>(g) How you found us and what you agreed to. When you first visit, the site saves in your browser (local storage, for 90 days) the campaign tags in the link you used (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the page that referred you (address without its query string), the first page you landed on, the time, and the short code on a letter or call if you used one (for example ?c=K7Q2). If you send the free-check form, we store these with your request so we can see which letter, call or link led to it. We also store whether you ticked each of the two consent boxes, when, and the version of the wording you saw. We do not store your IP address in the lead record.</P>
         <P>(h) Technical data. The site code does not run a web analytics product. The host (Vercel) can still log a request, which may include IP address, user agent, the page URL and a limited referrer. See clause 10.</P>
         <P>We do not ask for sensitive information as defined in the Privacy Act (such as health, racial or ethnic origin, or political opinion). Please do not send it. If you do, contact us and we will delete it unless the law requires us to keep it.</P>
+        <P>Health and allied-health businesses: we work only from public information about your business and from what you tell us about it. We do not ask for, receive or hold patient information.</P>
+        <P>Our services are for businesses. The free-check form is for people 18 or older who are asking for a business.</P>
       </LegalSection>
 
       <LegalSection title="4. How we collect it">
         <Ul>
           <li>Directly from you, on the free-check form, at Stripe Checkout, or by email.</li>
-          <li>From public sources, for prospecting and for the audit (your public website and Google Business Profile).</li>
+          <li>From public sources, for the check or audit you asked for (your public website and Google Business Profile).</li>
           <li>From AI assistants, as their answers to questions built from trade and suburb.</li>
           <li>From Stripe, as payment status and the contact details above.</li>
           <li>From Cal.com, if a booking webhook is sent.</li>
@@ -77,14 +80,13 @@ export default function PrivacyPage() {
           <li>run the free check or the paid audit and email you the report;</li>
           <li>take payment, keep a tax record, and refund you through Stripe when a refund is due;</li>
           <li>reply to you, and send service messages about a check or engagement you asked for;</li>
-          <li>contact a business at a published business email about its AI visibility, as in clause 9;</li>
-          <li>keep a suppression list so we stop emailing an address that has opted out;</li>
+                    <li>keep a suppression list so we stop emailing an address that has opted out;</li>
           <li>log agent and system actions that touch a client record;</li>
           <li>meet legal duties, including tax and the Notifiable Data Breaches scheme.</li>
         </Ul>
         <P>We do not sell, rent or trade personal information.</P>
         <P>
-          If you send us your customers&apos; names and contact details so we can ask them for reviews, we use those details only to contact genuine customers on your instructions. We do not post fake reviews.
+          We do not ask for your customers&apos; or patients&apos; names or contact details, and we do not run review requests from our own systems. If you ask for review-request templates, you send them from your own systems to your own customers. We do not post or write reviews.
         </P>
       </LegalSection>
 
@@ -220,6 +222,9 @@ export default function PrivacyPage() {
         <P>
           We will delete information you ask us to delete when we are not required to keep it and we do not still need it to deliver a service you have paid for. Some payment and tax records have to be kept.
         </P>
+        <P>
+          When we delete a record, we remove the lead and its audit from Airtable, delete our emails with you from the GrowVera mailbox, and add your address to the suppression list (which keeps only the address, so we never email it again). Stripe keeps its own payment records under its terms and the law, and we cannot delete those. Hosting logs at Vercel and GitHub expire under those providers&apos; own settings. We aim to finish a deletion within 30 days and will tell you when it is done.
+        </P>
       </LegalSection>
 
       <LegalSection title="15. Complaints">
@@ -245,7 +250,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="17. Changes">
         <P>
-          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 12 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
+          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 18 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
         </P>
       </LegalSection>
 

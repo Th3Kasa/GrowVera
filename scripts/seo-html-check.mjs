@@ -121,8 +121,10 @@ if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
 const pricing = await expectIndexable("/pricing", "https://www.growvera.com.au/pricing");
 function claims(name, body) {
-  for (const line of formatClaimHits(name, findBannedClaims(body))) fail(line);
-  for (const line of formatClaimHits(name, findNamedBannedPhrases(body))) fail(line);
+  // Only /terms may name the legal party (lib/legalParty.ts, owner decision 18 Nov 2026).
+  const allowLegalParty = name === "/terms";
+  for (const line of formatClaimHits(name, findBannedClaims(body, { allowLegalParty }))) fail(line);
+  for (const line of formatClaimHits(name, findNamedBannedPhrases(body, { allowLegalParty }))) fail(line);
 }
 for (const [name, html] of [["home", home], ["audit", audit]]) {
   if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
@@ -226,8 +228,9 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
-for (const [path, html] of [["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
-  if (!html.includes("Last updated: 12 November 2026")) fail(`${path} missing last updated date`);
+// Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
+for (const [path, html, date] of [["/privacy", privacy, "18 November 2026"], ["/terms", terms, "18 November 2026"], ["/disclaimer", disclaimer, "12 November 2026"]]) {
+  if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
   }

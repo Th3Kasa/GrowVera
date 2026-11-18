@@ -22,6 +22,7 @@ import { FAQS, OFFERS } from "../lib/tiers";
 import { publicLadderText, pricingStructuredData } from "../lib/plans";
 import { SITE, siteDescription, structuredData } from "../lib/site";
 import { COMPLIANCE_FOOTER } from "../lib/clientMail";
+import { LEGAL_PARTY_LINE } from "../lib/legalParty";
 
 const root = join(__dirname, "..");
 
@@ -78,6 +79,16 @@ function selfTest() {
     assert.ok(findNamedBannedPhrases(text).length > 0, `named guard missed: ${text}`);
   }
   assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. A$149 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
+  // Legal party (owner decision 18 Nov 2026): the exact line passes only with allowLegalParty, which only /terms uses.
+  const party = `These Terms are between you and ${LEGAL_PARTY_LINE} (ABN 50 329 139 726).`;
+  assert.ok(findBannedClaims(party, { engines: false }).length > 0, "legal party must fail without the /terms allowance");
+  assert.ok(findNamedBannedPhrases(party).length > 0, "legal party must fail the named guard without the /terms allowance");
+  assert.deepEqual(findBannedClaims(party, { engines: false, allowLegalParty: true }), [], "legal party line must pass on /terms");
+  assert.deepEqual(findNamedBannedPhrases(party, { allowLegalParty: true }), [], "legal party line must pass the named guard on /terms");
+  for (const loose of ["Contact Basem Morkos directly.", "MORKOS, BASEM EZZAT", `${LEGAL_PARTY_LINE}. Also Morkos again.`]) {
+    assert.ok(findBannedClaims(loose, { engines: false, allowLegalParty: true }).length > 0, `allowance must not cover: ${loose}`);
+    assert.ok(findNamedBannedPhrases(loose, { allowLegalParty: true }).length > 0, `named allowance must not cover: ${loose}`);
+  }
   const allowed = [
     "Our services come with guarantees that cannot be excluded under the Australian Consumer Law.",
     "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",

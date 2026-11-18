@@ -85,7 +85,7 @@ export default function NotFound() {
             border: "1px solid var(--color-overlay-strong)",
           }}
         >
-          Get a free AI audit
+          Get your free AI check
         </Link>
       </div>
     </section>

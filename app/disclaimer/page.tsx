@@ -14,6 +14,7 @@ export default function DisclaimerPage() {
   const assistants = named.length ? `${named.join(", ")}, Google, or any other assistant` : "Google or any AI assistant";
   return (
     <LegalDocument
+      page="disclaimer"
       title="Disclaimer"
       lede="Read this with the Terms of Service and the Privacy Policy. It explains the limits of a check and an audit. It does not take away a right the Australian Consumer Law requires us to give you."
     >

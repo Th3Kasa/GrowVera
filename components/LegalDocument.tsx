@@ -1,8 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Shown on every public legal page. Australian date order. */
-export const LEGAL_UPDATED = "12 November 2026";
+/**
+ * "Last updated" date per public legal page, Australian date order.
+ * Change a page's date only when that page's wording changes.
+ * scripts/seo-html-check.mjs checks each rendered page against this map.
+ */
+export const LEGAL_UPDATED = {
+  privacy: "18 November 2026",
+  terms: "18 November 2026",
+  disclaimer: "12 November 2026",
+} as const;
+export type LegalPage = keyof typeof LEGAL_UPDATED;
 
 const copy: React.CSSProperties = {
   color: "var(--color-text-dim)",
@@ -12,10 +21,12 @@ const copy: React.CSSProperties = {
 };
 
 export function LegalDocument({
+  page,
   title,
   lede,
   children,
 }: {
+  page: LegalPage;
   title: string;
   lede: string;
   children: ReactNode;
@@ -39,7 +50,7 @@ export function LegalDocument({
           {title}
         </h1>
         <p style={{ color: "var(--color-text-muted-alt)", fontSize: "14px", marginBottom: "8px" }}>
-          {`Last updated: ${LEGAL_UPDATED}`}
+          {`Last updated: ${LEGAL_UPDATED[page]}`}
         </p>
         <p style={{ ...copy, marginBottom: "36px", maxWidth: "40rem" }}>{lede}</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "36px" }}>{children}</div>

@@ -8,13 +8,15 @@
   --color-bg-card:       #FFFFFF;
   --color-text:          #15181A;
   --color-text-muted:    #5A5F5C;
-  --color-text-faint:    #6C716D;
-  --color-accent:        #0A8555;
+  --color-text-faint:    #666B67;  /* ≥4.5:1 on every light background, incl. --color-bg-subtle */
+  --color-accent:        #097F51;  /* was #0A8555 (4.46:1 on --color-bg); now ≥4.5:1 */
   --color-accent-hover:  #076B43;
   --color-accent-deep:   #1A5C3A;
   --color-accent-soft:   rgba(15,169,104,0.09);
   --color-border:        rgba(21,24,26,0.10);
   --color-border-strong: rgba(21,24,26,0.16);
+  /* Form-control outlines: ≥3:1 against the field and card backgrounds (WCAG 2.2 SC 1.4.11). */
+  --color-border-input:  #7D827E;
 
   /* extended tokens (gate 1 tokenize, re-lit for gate 2) */
   /* neutral text ramp */
@@ -239,7 +241,7 @@ body::before {
 .gv-choice span {
   display: inline-block;
   padding: 0.5rem 0.85rem;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-input);
   border-radius: 999px;
   background: var(--color-bg-section);
   color: var(--color-text);
@@ -270,3 +272,6 @@ body::before {
   .hwc-table th, .hwc-table td { padding: 0.55rem 0.35rem !important; overflow-wrap: break-word; }
   .hwc-table thead th { letter-spacing: 0.02em; }
 }
+
+/* Placeholder text: ≥4.5:1 on the field background (WCAG 2.2 SC 1.4.3). */
+input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: 1; }
