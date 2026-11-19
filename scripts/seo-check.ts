@@ -12,6 +12,9 @@ import sitemap from "../app/sitemap";
 import { checkClaims } from "./claims-check";
 import { checkHowWeCheck } from "./how-we-check-check";
 import { checkPricing } from "./pricing-check";
+import { checkLanding } from "./landing-check";
+import { INDUSTRIES, INDUSTRIES_PATH, industryPath } from "../lib/landing/industries";
+import { INDUSTRIES_DESCRIPTION, INDUSTRIES_TITLE, industriesStructuredData, industryStructuredData } from "../lib/landing/schema";
 
 const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
@@ -91,8 +94,38 @@ assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap li
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
 
+// Industry pages (lib/landing/industries.ts): the index and one page per industry, after the 7 core routes.
+assert.equal(urls.length, 7 + 1 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
+assert.equal(INDUSTRIES.length, 20);
+assert.ok(urls.includes("https://www.growvera.com.au/ai-visibility/industries"), "sitemap lists /ai-visibility/industries");
+for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au/ai-visibility/for/${industry.slug}`), `sitemap lists ${industry.slug}`);
+for (const path of [INDUSTRIES_PATH, ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
+  assert.equal(disallowed.some((rule) => path.startsWith(rule)), false, `robots blocks ${path}`);
+}
+assert.ok(INDUSTRIES_TITLE.length <= 60 && INDUSTRIES_DESCRIPTION.length <= 160);
+assert.equal(forbidden.test(`${INDUSTRIES_TITLE} ${INDUSTRIES_DESCRIPTION}`), false);
+{
+  const indexLd = JSON.stringify(industriesStructuredData());
+  assert.doesNotMatch(indexLd, /AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress|https:\/\/growvera\.com\.au/);
+  for (const industry of INDUSTRIES) {
+    const ld = industryStructuredData(industry);
+    const nodes = ld["@graph"] as { "@type": string; "@id"?: string; serviceType?: string; provider?: { "@id": string }; areaServed?: { name: string } }[];
+    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "ProfessionalService", "Service", "BreadcrumbList"], industry.slug);
+    assert.equal(nodes[0]["@id"], "https://www.growvera.com.au/#organization", "industry pages reference the site Organization @id");
+    assert.equal(nodes[2].serviceType, `AI visibility / answer engine optimisation for ${industry.audience}`);
+    assert.equal(nodes[2].provider?.["@id"], "https://www.growvera.com.au/#organization");
+    assert.equal(nodes[1].areaServed?.name, "Australia");
+    const text = JSON.stringify(ld);
+    assert.doesNotMatch(text, /AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress|"address"|https:\/\/growvera\.com\.au/, industry.slug);
+    assert.equal(forbidden.test(text), false, `${industry.slug} JSON-LD claims`);
+    const page = pageMetadata({ path: industryPath(industry.slug), title: industry.title, description: industry.metaDescription, vercelEnv: "production" });
+    assert.equal(page.alternates && "canonical" in page.alternates ? page.alternates.canonical : null, `/ai-visibility/for/${industry.slug}`);
+  }
+}
+
 checkHowWeCheck();
 checkPricing();
+checkLanding();
 
 checkClaims()
   .then(() => console.log("seo check passed"))

@@ -1,10 +1,10 @@
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
-import { SEARCH_SAMPLE } from "@/lib/samplePreview";
+import { SEARCH_SAMPLE, type SearchSample } from "@/lib/samplePreview";
 import SampleLabel, { mockCard, mono } from "./SampleLabel";
 
 /** A generic list of search results with made-up businesses. No search engine's branding. */
-export default function SearchResultsMock() {
-  const s = SEARCH_SAMPLE;
+export default function SearchResultsMock({ data }: { /** Made-up data for another industry (lib/landing/industries.ts). */ data?: SearchSample } = {}) {
+  const s = data ?? SEARCH_SAMPLE;
   return (
     <figure style={mockCard} aria-label="Search results style list. Example only, made-up data.">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap", padding: "0.8rem 1rem", borderBottom: "1px solid var(--color-border)", background: "var(--color-bg-section)" }}>

@@ -12,6 +12,7 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
     { label: "How it works", href: "/#how-it-works" },
     { label: "SEO vs AI", href: "/#seo-aeo-geo" },
     { label: "Why us", href: "/#why-growvera" },
+    { label: "Industries", href: "/ai-visibility/industries" },
     { label: "How we check", href: "/how-we-check" },
     { label: "Pricing", href: "/pricing" },
     { label: "FAQ", href: "/#faq" },

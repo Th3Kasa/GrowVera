@@ -13,6 +13,11 @@
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
 import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
 import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
+import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
+import { INDUSTRIES_TITLE } from "../lib/landing/schema.ts";
+import { findClinicIssues } from "../lib/clinicRules.ts";
+import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
+import { visibleText } from "../lib/claims.ts";
 
 const paidAudit = paidAuditEnabled();
 
@@ -288,6 +293,10 @@ for (const url of [
 ]) {
   if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
 }
+for (const url of ["https://www.growvera.com.au/ai-visibility/industries", ...INDUSTRIES.map((i) => `https://www.growvera.com.au/ai-visibility/for/${i.slug}`)]) {
+  if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
+}
+if ((sitemap.body.match(/<loc>/g) || []).length !== 7 + 1 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
@@ -309,6 +318,106 @@ if (og) {
   const image = await fetch(localImage);
   const imageType = image.headers.get("content-type") || "";
   if (image.status !== 200 || !imageType.includes("image/")) fail(`og:image ${image.status} ${imageType} ${localImage}`);
+}
+
+// Industry pages (lib/landing/industries.ts): the index and three industry pages, one per group.
+{
+  if (!/<nav[\s\S]*?href="\/ai-visibility\/industries"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Industries");
+  for (const href of ["/ai-visibility/industries", "/ai-visibility/for/plumbers", "/ai-visibility/for/accountants", "/ai-visibility/for/dentists"]) {
+    if (!footer.includes(`href="${href}"`)) fail(`footer missing ${href}`);
+  }
+  const jsonLdBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const withoutScripts = (html) => html.replace(/<script[\s\S]*?<\/script>/gi, " ");
+  const common = (path, html, expectedTitle) => {
+    if ((html.match(/<h1\b/gi) || []).length !== 1) fail(`${path} h1 count`);
+    if ((html.match(/<main\b/gi) || []).length !== 1) fail(`${path} main count`);
+    if (title(html).replace(/&amp;/g, "&") !== expectedTitle) fail(`${path} title ${title(html)}`);
+    claims(path, html);
+    for (const block of jsonLdBlocks(html)) {
+      if (/AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress/.test(block)) fail(`${path} JSON-LD has a rating, review, FAQ or street address`);
+      try {
+        JSON.parse(block);
+      } catch (error) {
+        fail(`${path} JSON-LD parse ${error}`);
+      }
+    }
+    // Every in-page link has a target on the page.
+    for (const m of html.matchAll(/href="#([^"]+)"/g)) {
+      if (m[1] !== "content" && !html.includes(`id="${m[1]}"`)) fail(`${path} links to #${m[1]}, which is not on the page`);
+    }
+    if (!paidAudit && /Full Audit ·|#full-audit|\/buy\/audit|\/api\/checkout/.test(html)) fail(`${path} links to checkout while PAID_AUDIT_ENABLED is off`);
+  };
+
+  const index = await expectIndexable("/ai-visibility/industries", "https://www.growvera.com.au/ai-visibility/industries");
+  common("/ai-visibility/industries", index, INDUSTRIES_TITLE);
+  if (!/<h1[^>]*>\s*AI visibility for Australian local businesses, by industry\s*<\/h1>/.test(index)) fail("/ai-visibility/industries H1");
+  for (const label of ["Trades", "Professional services", "Health and beauty"]) {
+    if (!new RegExp(`<h2[^>]*>${label}</h2>`).test(index)) fail(`/ai-visibility/industries missing group ${label}`);
+  }
+  for (const industry of INDUSTRIES) {
+    if (!index.includes(`href="/ai-visibility/for/${industry.slug}"`)) fail(`/ai-visibility/industries missing a link to ${industry.slug}`);
+  }
+  if ((index.match(/>View page</g) || []).length !== INDUSTRIES.length) fail("/ai-visibility/industries View page button count");
+  if (!index.includes('href="/#check"')) fail("/ai-visibility/industries closing CTA does not go to the form at /#check");
+  {
+    const blocks = jsonLdBlocks(index).map((b) => JSON.parse(b));
+    const types = blocks.flatMap((b) => (b["@graph"] ?? [b]).map((n) => n["@type"]));
+    if (!types.includes("BreadcrumbList")) fail("/ai-visibility/industries JSON-LD missing BreadcrumbList");
+  }
+
+  for (const slug of ["plumbers", "dentists", "financial-advisers"]) {
+    const industry = getIndustry(slug);
+    const path = `/ai-visibility/for/${slug}`;
+    const html = await expectIndexable(path, `https://www.growvera.com.au${path}`);
+    common(path, html, industry.title);
+    const visible = visibleText(withoutScripts(html));
+    // Without JavaScript the H1 is one plain sentence with the first rotating word.
+    const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
+    if (h1 !== `Do ${industry.h1Words[0]} recommend your ${industry.noun}?`) fail(`${path} H1 reads "${h1}"`);
+    if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
+    // Two step-1 forms, both handing over to the homepage form at /#check with the trade.
+    const forms = [...html.matchAll(/<form[^>]*data-hero-check[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
+    if (forms.length !== 2) fail(`${path} has ${forms.length} free-check forms, expected 2`);
+    for (const form of forms) {
+      if (!/action="\/#check"/.test(form)) fail(`${path} form does not hand over to /#check`);
+      if (!form.includes(`name="gv_trade" value="${industry.trade}"`)) fail(`${path} form does not carry the trade`);
+      if (!/name="gv_business"[^>]*required|required[^>]*name="gv_business"/.test(form)) fail(`${path} business field is not required`);
+    }
+    if (html.includes('id="check"')) fail(`${path} has its own #check form; it should hand over to the homepage`);
+    if (!visible.includes(`Find out what AI says about your ${industry.noun}`)) fail(`${path} missing the second form heading`);
+    for (const prompt of industry.prompts) if (!visible.includes(prompt)) fail(`${path} missing prompt "${prompt}"`);
+    if (!visible.includes(`What customers ask AI about ${industry.topic}`)) fail(`${path} missing the customer questions heading`);
+    if (!visible.includes(`What we check for ${industry.audience}`)) fail(`${path} missing the checks heading`);
+    for (const faq of industry.faqs) if (!visible.includes(faq.q)) fail(`${path} missing FAQ "${faq.q}"`);
+    // The mocks carry the made-up-data label, unblurred.
+    const labels = (html.match(new RegExp(SAMPLE_LABEL, "g")) || []).length;
+    if (labels < 3) fail(`${path} has ${labels} "${SAMPLE_LABEL}" labels, expected the section label and one per mock`);
+    for (const name of [...industry.shift.answer.names.map((n) => n.name)]) if (!visible.includes(name)) fail(`${path} mock missing ${name}`);
+    if (industry.rules) {
+      if (!visible.includes(RULES_SENTENCE)) fail(`${path} missing the advertising rules sentence`);
+    } else if (html.includes('id="advertising-rules"')) fail(`${path} has a rules block it should not have`);
+    const relatedLinks = (html.match(/class="gv-industry-link"/g) || []).length;
+    if (relatedLinks !== 8) fail(`${path} has ${relatedLinks} related industry links, expected 8`);
+    if (!/href="\/ai-visibility\/industries"[^>]*>View all industries</.test(html)) fail(`${path} missing View all industries`);
+    if (!html.includes("A$537") || !html.includes("Contact us")) fail(`${path} pricing summary missing A$537 or Contact us`);
+    for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
+    if (html.includes("FAQPage")) fail(`${path} has FAQ rich-result markup`);
+    for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);
+    const ld = jsonLdBlocks(html).map((b) => JSON.parse(b));
+    const page = ld.find((b) => (b["@graph"] ?? []).some((n) => n["@type"] === "Service" && String(n.serviceType).includes(industry.audience)));
+    if (!page) fail(`${path} JSON-LD missing the industry Service`);
+    else {
+      const types = page["@graph"].map((n) => n["@type"]);
+      if (JSON.stringify(types) !== JSON.stringify(["Organization", "ProfessionalService", "Service", "BreadcrumbList"])) fail(`${path} JSON-LD types ${types}`);
+      const crumbs = page["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement.map((i) => i.name);
+      if (JSON.stringify(crumbs) !== JSON.stringify(["Home", "Industries", industry.name])) fail(`${path} breadcrumbs ${crumbs}`);
+    }
+    if (slug === "dentists") {
+      for (const hit of findClinicIssues(visible)) fail(`${path} clinic rule [${hit.rule}] "${hit.match}"`);
+    }
+  }
+  const unknown = await text("/ai-visibility/for/not-an-industry");
+  if (unknown.response.status !== 404) fail(`/ai-visibility/for/not-an-industry status ${unknown.response.status}`);
 }
 
 if (failures.length) {

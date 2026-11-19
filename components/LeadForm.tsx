@@ -47,7 +47,8 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [prefilled, setPrefilled] = useState(false);
-  const [heroFilled, setHeroFilled] = useState(false);
+  /** "trade" when an industry page also handed over the trade. */
+  const [heroFilled, setHeroFilled] = useState<false | "business" | "trade">(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const step1Ref = useRef<HTMLDivElement>(null);
@@ -74,18 +75,18 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
     return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
   }, []);
 
-  // The homepage hero hands over business name, website and suburb (lib/heroPrefill.ts).
+  // The homepage hero hands over business name, website and suburb; an industry page also hands over the trade (lib/heroPrefill.ts).
   useEffect(() => {
     const apply = (v: HeroPrefill | null) => {
       const form = formRef.current;
       if (!v || !form) return;
-      for (const key of ["business", "website", "suburb"] as const) {
+      for (const key of ["business", "website", "suburb", "trade"] as const) {
         const input = form.querySelector<HTMLInputElement>(`input[name="${key}"]`);
         if (input && v[key]) input.value = v[key];
       }
       moved.current = false;
       setStep(1);
-      setHeroFilled(true);
+      setHeroFilled(v.trade ? "trade" : "business");
     };
     let stored: HeroPrefill | null = null;
     try {
@@ -295,7 +296,7 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
           <span className="gv-js-only">Step 1 of 2 · </span>Your business
         </p>
         <p role="status" style={heroFilled ? { ...stepMeta, color: "var(--color-accent-deep)", fontWeight: 600, marginTop: "-0.5rem" } : { margin: 0 }}>
-          {heroFilled ? "We filled in the business details you gave us. Check them, then add your trade, your name and your email." : ""}
+          {heroFilled === "trade" ? "We filled in the business details you gave us and your trade. Check them, then add your name and your email." : heroFilled ? "We filled in the business details you gave us. Check them, then add your trade, your name and your email." : ""}
         </p>
         <div style={{ display: "grid", gap: "0.85rem" }}>
           <div>

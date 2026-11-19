@@ -34,8 +34,10 @@ function Column({ title, links, children }: { title: string; links?: FooterLink[
 }
 
 /**
- * Dark footer. Columns: Navigate · Legal · Contact, then the legal row.
- * Industries and Locations columns come with the pages they would link to.
+ * Dark footer. Columns: Navigate · Industries · Legal · Contact, then the legal row.
+ * Industries: the index and one featured page per group (spec:
+ * growvera-kit/docs/seo/industry-keywords.md). The Locations column comes with
+ * the city pages it would link to.
  * No street address, no phone number and no refund wording (it renders on /pricing and /audit).
  */
 export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
@@ -49,6 +51,12 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
     { label: `Book a call with ${SITE.founderFirstName}`, href: SITE.bookingUrl },
     ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
   ];
+  const industries: FooterLink[] = [
+    { label: "All industries", href: "/ai-visibility/industries" },
+    { label: "Plumbers", href: "/ai-visibility/for/plumbers" },
+    { label: "Accountants", href: "/ai-visibility/for/accountants" },
+    { label: "Dentists", href: "/ai-visibility/for/dentists" },
+  ];
   const legal: FooterLink[] = [
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
@@ -57,13 +65,14 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
   return (
     <footer className="relative" style={{ background: "#050506", color: "#fff", borderTop: "1px solid var(--color-on-dark-06)" }}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
+        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-10">
           <div>
             <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>{intro}</p>
             <SocialLinks />
           </div>
           <Column title="Navigate" links={navigate} />
+          <Column title="Industries" links={industries} />
           <Column title="Legal" links={legal} />
           <Column title="Contact">
             <ul className="space-y-3">

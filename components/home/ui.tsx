@@ -71,10 +71,10 @@ export function BookLink({ label = `Book a call with ${SITE.founderFirstName}` }
 }
 
 /** The repeated primary action, with the secondary booking link beside it. */
-export function CtaRow({ center = false }: { center?: boolean }) {
+export function CtaRow({ center = false, href }: { center?: boolean; href?: string }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", justifyContent: center ? "center" : "flex-start", marginTop: "2rem" }}>
-      <RunCheck />
+      <RunCheck href={href} />
       <BookLink />
     </div>
   );
