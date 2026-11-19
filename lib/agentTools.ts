@@ -68,7 +68,7 @@ const SETTABLE: Record<string, RegExp> = { outreach_enabled: /^(true|false)$/, a
 const REPO_PATHS: Partial<Record<Role, RegExp[]>> = {
   ceo: [/^ops\//, /^lib\/tiers\.ts$/, /^pipeline\/targets\.json$/],
   sop: [/^ops\//],
-  aeo_expert: [/^ops\/skills\//, /^pipeline\/aeo\/prompts\.ts$/],
+  aeo_expert: [/^ops\/skills\//, /^ops\/knowledge\//, /^pipeline\/aeo\/prompts\.ts$/],
   writing: [/^ops\/skills\/writing\//, /^ops\/skills\/client-comms\.md$/],
   website: [/^app\/(?!api\/)[\w\-/[\].]+\.(tsx|ts|css)$/, /^components\/[\w\-/]+\.tsx$/, /^public\/[\w\-/.]+$/],
   acquisition: [/^pipeline\/targets\.json$/, /^pipeline\/pitcher\.ts$/, /^pipeline\/research\/[\w\-.]+\.(md|json)$/],

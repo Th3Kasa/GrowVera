@@ -50,3 +50,6 @@ next-env.d.ts
 
 # cell runner output: raw answers and findings carry business names and phone numbers
 /runs/
+
+# client engagement working files (client data never goes in git)
+/engagements/
