@@ -1,5 +1,7 @@
 # Deliverable check (16 Nov 2026)
 
+> **Owner decision 18 Nov 2026: audit A$537.** The Full AI Visibility Audit is now A$537 one-off (it was A$250, and A$149 before that), and the Managed price label is “Contact us” (it was “Custom price”), with the “Contact us” button going to the existing Cal.com booking link. Every A$250 and “Custom price” below now reads A$537 and “Contact us” on the site; the rows are otherwise unchanged. The audit credit (the audit price comes off the first Managed month within 30 days) is unchanged at the new price.
+
 > **Prices changed by owner decision 18 Nov 2026: Free / Full Audit A$250 / Managed custom.** Monitor (A$79 a month), Build (A$249 a month) and the public Managed A$790 / founding A$590 prices are removed from the public site. The Full Audit is described by the owner's hand-run method: 10 customer-style questions (4 discovery, 2 comparison, 2 trust, 2 logistics), each asked by hand in 3 AI assistants, 3 times each (90 recorded answers), presented on a short video call. Managed lists no deliverable: by application after an audit results call, scope and price agreed in writing before any work starts. The rows below that cite the old prices are updated; the rest of this record is unchanged.
 
 Owner rule, 16 Nov 2026, 3:03 pm: the site may claim only what GrowVera delivers today. Classification is from the read-only SOP extract (Baseline Audit SOP v0.4, Subscription tiers spec v0.4, Mini Check SOP v0.1 with the v0.2 alignment note). None of those SOPs is owner-approved as method.

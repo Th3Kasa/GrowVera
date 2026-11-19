@@ -18,6 +18,8 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
   const pathname = usePathname();
   const [footerVisible, setFooterVisible] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
+  // Starts hidden on the homepage, where the hero form is on screen at load (no flash of the bar).
+  const [heroVisible, setHeroVisible] = useState(pathname === "/");
 
   useEffect(() => {
     const footer = document.querySelector("footer");
@@ -40,9 +42,21 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
     return () => observer.disconnect();
   }, [pathname]);
 
+  // The homepage hero has its own step-1 form and button; hide the bar while it is on screen.
+  useEffect(() => {
+    const hero = document.querySelector("[data-hero-check]");
+    if (!hero) {
+      setHeroVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), { threshold: 0 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   // /audit is the form. /pricing has its own plan buttons, which this bar would cover.
   if (pathname?.startsWith("/audit") || pathname === "/pricing") return null;
-  const hidden = footerVisible || formVisible;
+  const hidden = footerVisible || formVisible || heroVisible;
 
   return (
     <nav

@@ -1,18 +1,25 @@
+import type { CSSProperties } from "react";
 import LeadForm from "@/components/LeadForm";
 import StakeEstimator from "@/components/StakeEstimator";
-import TrustRow from "@/components/TrustRow";
-import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, Reviews, Testimonials, VideoSlot } from "@/components/proof/slots";
-import { GST_LINE, PUBLIC_PLANS, planPriceLong } from "@/lib/plans";
 import PlanLink from "@/components/PlanLink";
-import { FREE_CHECK_METHOD } from "@/lib/freeCheck";
-import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
-import { SITE } from "@/lib/site";
-import { faqStructuredData, visibleFaqs, FAQS, VISIBLE_FAQ_COUNT } from "@/lib/tiers";
-import { EvidenceCard, RunCheck, display, eyebrow, h2, muted, textLink } from "./ui";
+import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
+import SearchResultsMock from "@/components/visuals/SearchResultsMock";
+import DashboardSample from "@/components/visuals/DashboardSample";
+import ScoreCard from "@/components/visuals/ScoreCard";
+import { GST_LINE, PUBLIC_PLANS, planPriceLong, planPriceNote } from "@/lib/plans";
+import { PUBLIC_STATS, PUBLIC_STATS_NOTE } from "@/lib/publicStats";
+import { LEGAL_IDENTITY, SITE } from "@/lib/site";
+import { FAQS, PLAN_AMOUNTS, VISIBLE_FAQ_COUNT, faqStructuredData, formatAud, getOffer, visibleFaqs } from "@/lib/tiers";
+import HeroCheck from "./HeroCheck";
+import Tabs from "./Tabs";
+import ExitIntent from "./ExitIntent";
+import { BookLink, CtaRow, Section, card, display, eyebrow, h2, mono, muted, textLink } from "./ui";
 
-const REQUEST_LINE = "The form stores a request. It does not query an assistant by itself.";
+const auditPlan = PUBLIC_PLANS.find((p) => p.id === "audit")!;
+const auditPrice = formatAud(getOffer("audit")!.price);
 
-const wont = [
+/** Restraints. Not a deliverable. */
+const WONT = [
   "No link swaps or paid links.",
   "No fake or incentivised reviews.",
   "No photos presented as jobs that were not done.",
@@ -21,273 +28,366 @@ const wont = [
   "No check, audit or monthly report is produced by the form.",
 ];
 
-const exampleStamp = `example · ${formatSampleDate(SAMPLE_CHECK.updated)} · fictional`;
-const firstRow = SAMPLE_CHECK.rows[0];
+const PILLARS = [
+  { tag: "01 · Website", title: "Your website", text: "Clear pages for each service and area you cover, with your contact details, in plain words." },
+  { tag: "02 · Entities", title: "Your business details", text: "Your name, services, hours and contact details, matching across your website, map listing and directories." },
+  { tag: "03 · Authority", title: "What others say", text: "Reviews, local news, industry bodies and directories that mention your business." },
+  { tag: "04 · Coverage", title: "Answers to real questions", text: "Your own pages answering the questions customers ask an assistant before they call." },
+];
+
+const COMPARE = [
+  { name: "SEO", long: "Search engine optimisation", aim: "Help your pages rank in a list of search results.", where: "Links and map listings on a search results page." },
+  { name: "AEO", long: "Answer engine optimisation", aim: "Make your business a clear, accurate answer to a direct question.", where: "Direct answers from AI assistants and answer boxes." },
+  { name: "GEO", long: "Generative engine optimisation", aim: "Have your business described accurately, and cited, in AI-written answers.", where: "Answers that AI assistants write from many sources." },
+];
+
+const tile: CSSProperties = { ...card, height: "100%" };
+const tag: CSSProperties = { fontFamily: mono, fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent-deep)", margin: 0 };
+const h3: CSSProperties = { fontFamily: display, fontSize: "1.2rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.2, margin: "0.5rem 0 0.4rem" };
+const body: CSSProperties = { fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, margin: 0 };
+
+function List({ items }: { items: readonly string[] }) {
+  return (
+    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.6rem" }}>
+      {items.map((item) => (
+        <li key={item} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.98rem", color: "var(--color-text)", lineHeight: 1.55 }}>
+          <span aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.5rem", width: "0.5rem", height: "0.5rem", borderRadius: 999, background: "var(--color-accent)" }} />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Panel({ title, intro, items }: { title: string; intro: string; items: readonly string[] }) {
+  return (
+    <div style={{ ...card, display: "grid", gap: "1rem" }}>
+      <div>
+        <h3 style={{ ...h3, marginTop: 0 }}>{title}</h3>
+        <p style={body}>{intro}</p>
+      </div>
+      <List items={items} />
+    </div>
+  );
+}
 
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const visible = visibleFaqs();
   const more = FAQS.slice(VISIBLE_FAQ_COUNT);
+
+  const method = [
+    { title: "Request a free check", text: "Send your business name, trade and area through the form. It stores a request, and we follow up by email. No logins." },
+    { title: `Talk it through with ${SITE.founderFirstName}`, text: "Optional. Book a free call to ask what the Full Audit covers for your business." },
+    {
+      title: `The Full AI Visibility Audit · ${auditPrice} one-off`,
+      text: `10 customer-style questions about your services and area, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers.${paidAudit ? "" : " It is not on sale from this website: book a call to ask about it."}`,
+    },
+    { title: "Your results call", text: "The findings are presented on a short video call: whether you were named, who was named instead, what the answers get wrong, and a ranked list of fixes." },
+    {
+      title: "Managed, only if it makes sense",
+      text: `Done-for-you work, by application after your results call. Scope and price are agreed in writing, and nothing is published without your written approval. If you paid for the audit and join within ${PLAN_AMOUNTS.auditCreditDays} days, the ${auditPrice} comes off your first Managed month.`,
+    },
+  ];
+
+  const why = [
+    { title: "Health businesses covered properly", text: "For registered health practitioners, we follow Australian health-advertising rules: no testimonials and no prescription-medicine terms in anything we publish for them." },
+    { title: "Nothing published without your OK", text: "We publish nothing on your website, listings or profiles unless you have approved the exact wording in writing first.", link: { href: "/terms", label: "Read the Terms" } },
+    { title: "An open method", text: "How a check is defined is written down, with a worked example on a made-up business.", link: { href: "/how-we-check", label: "Read how we check" } },
+    { title: "A real Sydney sole trader", text: `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}, is a sole trader based in Sydney. You talk to ${SITE.founderFirstName}, the founder.` },
+    { title: "No lock-in on the audit", text: "The Full Audit is a one-off price. There is no subscription and no lock-in." },
+    { title: "Plain English", text: "Findings in plain words, and what to fix first, talked through on a short video call." },
+  ];
+
   return (
     <div className="home-pad" style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(visible)) }} />
 
-      <section id="hero" aria-labelledby="home-title" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2.5rem, 6vw, 4.5rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={{ marginBottom: "1.25rem" }}>
-            <a href="/how-we-check" style={{ display: "inline-flex", alignItems: "center", border: "1px solid var(--color-accent-border)", background: "var(--color-accent-card)", color: "var(--color-accent-deepest)", borderRadius: 999, padding: "0.4rem 0.85rem", fontSize: "0.85rem", fontWeight: 700, textDecoration: "none" }}>
-              See a worked example of the check format
-            </a>
-          </p>
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-x-14 items-start">
-            <div>
-              <h1 id="home-title" style={{ fontFamily: display, fontSize: "clamp(2.6rem, 5.2vw, 4rem)", fontWeight: 900, lineHeight: 1, letterSpacing: "-0.04em", marginBottom: "1.1rem", color: "var(--color-text)" }}>
-                Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> you?
-              </h1>
-              <p style={{ ...muted, fontSize: "1.125rem", marginBottom: "1.1rem" }}>
-                Asking an assistant who to call can return a few names. This form stores a request for your service and suburb. It does not query an assistant by itself.
+      {/* Hero: question, one-line sub, step 1 of the free check */}
+      <section id="hero" aria-labelledby="home-title" style={{ paddingTop: "clamp(6.5rem, 12vw, 8.5rem)", paddingBottom: "clamp(3rem, 7vw, 5.5rem)", background: "radial-gradient(ellipse 80% 60% at 85% 10%, var(--color-accent-soft) 0%, transparent 70%), var(--color-bg)" }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-center">
+          <div>
+            <p style={eyebrow}>AI visibility for Australian local businesses</p>
+            <h1 id="home-title" style={{ fontFamily: display, fontSize: "clamp(2.5rem, 6vw, 4.4rem)", fontWeight: 900, lineHeight: 1.02, letterSpacing: "-0.045em", color: "var(--color-text)", margin: "0 0 1.1rem" }}>
+              Does AI <span style={{ color: "var(--color-accent)" }}>recommend</span> your business?
+            </h1>
+            <p style={{ ...muted, fontSize: "1.15rem", marginBottom: "1.6rem" }}>
+              Ask an AI assistant for a plumber, an accountant, a dentist or a salon, and it can name just a few businesses. Request a free check of how AI assistants answer for your business and area.
+            </p>
+            <HeroCheck />
+            <p style={{ marginTop: "1rem", fontSize: "0.95rem", color: "var(--color-text-muted)" }}>
+              Rather talk first? <BookLink />
+            </p>
+          </div>
+          <div style={{ display: "grid", gap: "1rem", maxWidth: "28rem", width: "100%", justifySelf: "center" }}>
+            <ChatAnswerMock sample="accountant" caption="An AI-style answer" />
+            <div style={{ marginLeft: "clamp(0rem, 6vw, 3rem)" }}>
+              <ScoreCard />
+            </div>
+            <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", margin: 0 }}>An example only. It is not a result from your business.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Why this matters: sourced figures */}
+      <Section id="why-this-matters" labelledBy="why-title" tint>
+        <p style={eyebrow}>Why this matters</p>
+        <h2 id="why-title" style={h2}>More people ask AI assistants who to call</h2>
+        <p style={muted}>A few published figures on how AI assistants handle local businesses. Each one links to its source.</p>
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ listStyle: "none", padding: 0, margin: "2rem 0 0" }}>
+          {PUBLIC_STATS.map((s) => (
+            <li key={s.figure} style={{ ...tile, display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              <p style={{ fontFamily: display, fontSize: "clamp(2.4rem, 5vw, 3.2rem)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--color-accent)", margin: 0 }}>{s.figure}</p>
+              <p style={{ ...body, color: "var(--color-text)" }}>{s.text}</p>
+              <p style={{ marginTop: "auto", paddingTop: "0.6rem", borderTop: "1px solid var(--color-hairline)", fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+                Source:{" "}
+                <a href={s.url} target="_blank" rel="noopener noreferrer" style={textLink}>
+                  {s.source}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                , {s.date}
               </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center" }}>
-                <RunCheck />
-                <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={textLink}>
+            </li>
+          ))}
+        </ul>
+        <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>{PUBLIC_STATS_NOTE}</p>
+        <CtaRow />
+      </Section>
+
+      {/* The shift: search results vs an AI answer */}
+      <Section id="the-shift" labelledBy="shift-title">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 items-center">
+          <div>
+            <p style={eyebrow}>The shift</p>
+            <h2 id="shift-title" style={h2}>From a page of links to a short answer</h2>
+            <p style={muted}>
+              Search shows a page of links, and people compare them. An AI assistant can reply with one short answer that names only a few businesses. Clear, consistent public information can improve your chances of being one of them. Nobody can promise it.
+            </p>
+            <CtaRow />
+          </div>
+          <Tabs
+            label="Search results compared with an AI answer"
+            variant="slides"
+            items={[
+              { id: "shift-search", label: "Search results", content: <SearchResultsMock /> },
+              { id: "shift-ai", label: "AI answer", content: <ChatAnswerMock sample="salon" caption="An AI-style answer" /> },
+            ]}
+          />
+        </div>
+      </Section>
+
+      {/* How it works: tabbed panel and the four signal pillars */}
+      <Section id="how-it-works" labelledBy="how-title" tint>
+        <p style={eyebrow}>How it works</p>
+        <h2 id="how-title" style={h2}>What we look at, and how</h2>
+        <p style={{ ...muted, marginBottom: "1.75rem" }}>The free check starts as a request. The Full AI Visibility Audit is where the questions are asked and the answers recorded.</p>
+        <Tabs
+          label="How it works"
+          items={[
+            {
+              id: "how-do",
+              label: "What we do",
+              content: <Panel title="What we do" intro={`The ${auditPlan.name} looks at how AI assistants answer the questions your customers ask.`} items={["Whether you are named, and who is named instead", "What the answers get wrong about your business", "Which sources the answers cite", "A ranked list of what to fix first"]} />,
+            },
+            {
+              id: "how-work",
+              label: "How we work",
+              content: <Panel title="How we work" intro="By hand, in plain English, with your approval before anything is published." items={[...auditPlan.how, "Nothing is published for your business until you approve the exact wording in writing", "No logins are needed to request the free check"]} />,
+            },
+            {
+              id: "how-get",
+              label: "What you get",
+              content: <Panel title="What you get" intro={`From the ${auditPlan.name} (${auditPrice} one-off):`} items={[...auditPlan.includes, "Results presented on a short video call"]} />,
+            },
+            {
+              id: "how-not",
+              label: "What you don't get",
+              content: <Panel title="What you don't get" intro="Some things we will not do, and one thing nobody can promise." items={WONT} />,
+            },
+          ]}
+        />
+        <h3 style={{ ...h3, fontSize: "1.35rem", marginTop: "3rem" }}>Four kinds of public information AI assistants may use</h3>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{ listStyle: "none", padding: 0, margin: "1rem 0 0" }}>
+          {PILLARS.map((p) => (
+            <li key={p.tag} style={tile}>
+              <p style={tag}>{p.tag}</p>
+              <h4 style={{ ...h3, fontSize: "1.1rem" }}>{p.title}</h4>
+              <p style={body}>{p.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p style={{ ...muted, marginTop: "1.5rem" }}>
+          <a href="/how-we-check" style={textLink}>Read how we check, with a worked example</a>
+        </p>
+      </Section>
+
+      {/* SEO vs AEO vs GEO */}
+      <Section id="seo-aeo-geo" labelledBy="compare-title">
+        <p style={eyebrow}>SEO vs AI search</p>
+        <h2 id="compare-title" style={h2}>SEO, AEO and GEO: what&apos;s the difference?</h2>
+        <p style={muted}>Three names for related work. The words are used loosely, and they overlap.</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "2rem" }}>
+          {COMPARE.map((c, i) => (
+            <article key={c.name} style={{ ...tile, border: i === 0 ? tile.border : "1.5px solid var(--color-accent-border-vivid)", background: i === 0 ? tile.background : "var(--gradient-card-featured)" }}>
+              <p style={tag}>{c.long}</p>
+              <h3 style={{ ...h3, fontSize: "2rem" }}>{c.name}</h3>
+              <dl style={{ margin: 0, display: "grid", gap: "0.75rem" }}>
+                <div>
+                  <dt style={{ fontWeight: 700, color: "var(--color-text)", fontSize: "0.92rem" }}>Aims to</dt>
+                  <dd style={{ ...body, margin: 0 }}>{c.aim}</dd>
+                </div>
+                <div>
+                  <dt style={{ fontWeight: 700, color: "var(--color-text)", fontSize: "0.92rem" }}>Shows up in</dt>
+                  <dd style={{ ...body, margin: 0 }}>{c.where}</dd>
+                </div>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <p style={{ ...muted, marginTop: "1.5rem" }}>AEO and GEO build on the same public information as SEO. GrowVera works on the AEO and GEO side.</p>
+      </Section>
+
+      {/* Our method: five numbered steps */}
+      <Section id="our-method" labelledBy="method-title" tint>
+        <p style={eyebrow}>Our method</p>
+        <h2 id="method-title" style={h2}>Five steps, in order</h2>
+        <ol style={{ listStyle: "none", padding: 0, margin: "2rem 0 0", display: "grid", gap: "0.9rem" }}>
+          {method.map((step, i) => (
+            <li key={step.title} style={{ ...card, display: "flex", gap: "1.1rem", alignItems: "flex-start" }}>
+              <span aria-hidden="true" style={{ flexShrink: 0, fontFamily: mono, fontWeight: 700, fontSize: "0.95rem", color: "var(--color-on-accent)", background: "var(--color-accent)", borderRadius: 999, width: "2.5rem", height: "2.5rem", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 style={{ ...h3, marginTop: "0.2rem" }}>
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {step.title}
+                </h3>
+                <p style={body}>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <CtaRow />
+      </Section>
+
+      {/* Why GrowVera: six tiles */}
+      <Section id="why-growvera" labelledBy="whyus-title">
+        <p style={eyebrow}>Why GrowVera</p>
+        <h2 id="whyus-title" style={h2}>Plain dealing, written down</h2>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" style={{ listStyle: "none", padding: 0, margin: "2rem 0 0" }}>
+          {why.map((w, i) => (
+            <li key={w.title} style={{ ...tile, display: "flex", flexDirection: "column" }}>
+              <p style={tag}>{String(i + 1).padStart(2, "0")}</p>
+              <h3 style={h3}>{w.title}</h3>
+              <p style={body}>{w.text}</p>
+              {w.link ? (
+                <p style={{ marginTop: "auto", paddingTop: "0.8rem" }}>
+                  <a href={w.link.href} style={textLink}>{w.link.label}</a>
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Pricing summary */}
+      <Section id="plans" labelledBy="plans-title" tint>
+        <p style={eyebrow}>Pricing</p>
+        <h2 id="plans-title" style={h2}>Three steps, priced plainly</h2>
+        <p style={muted}>{paidAudit ? "The free path is a request. Managed is not sold from this website." : "The free path is a request. The audit and Managed are not sold from this website."}</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "2rem" }}>
+          {PUBLIC_PLANS.map((plan) => (
+            <article key={plan.id} style={{ ...tile, display: "flex", flexDirection: "column", border: plan.id === "audit" ? "1.5px solid var(--color-accent-border-vivid)" : tile.border }}>
+              <h3 style={tag}>{plan.name}</h3>
+              <p style={{ fontFamily: display, fontSize: "2.2rem", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.05, color: "var(--color-text)", margin: "0.6rem 0 0.2rem" }}>{planPriceLong(plan)}</p>
+              <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", margin: "0 0 0.8rem" }}>{planPriceNote(plan)}</p>
+              <p style={body}>{plan.summary}</p>
+              <div style={{ marginTop: "auto", paddingTop: "1.2rem" }}>
+                <PlanLink plan={plan} paidAudit={paidAudit} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: "2.9rem", padding: "0.75rem 1rem", borderRadius: 999, fontWeight: 700, textDecoration: "none", background: plan.id === "audit" ? "var(--color-accent)" : "transparent", color: plan.id === "audit" ? "var(--color-on-accent)" : "var(--color-accent-deep)", border: "1.5px solid var(--color-accent)" }} />
+              </div>
+            </article>
+          ))}
+        </div>
+        <p style={{ ...muted, marginTop: "1.25rem" }}>{GST_LINE}</p>
+        <p style={{ marginTop: "0.6rem" }}>
+          <a href="/pricing" style={textLink}>Compare plans</a>
+        </p>
+      </Section>
+
+      {/* Your own numbers (the visitor's arithmetic, not a prediction) */}
+      <Section id="whats-at-stake" labelledBy="stake-title" narrow>
+        <p style={eyebrow}>Your own numbers</p>
+        <h2 id="stake-title" style={h2}>What could more work be worth?</h2>
+        <p style={muted}>Put in your own numbers. Nothing you type here is sent anywhere. The figure is illustrative, not a prediction.</p>
+        <div style={{ marginTop: "1.5rem" }}>
+          <StakeEstimator formId="check" />
+        </div>
+      </Section>
+
+      {/* Sample findings view */}
+      <Section id="sample-dashboard" labelledBy="sample-title" tint>
+        <p style={eyebrow}>Sample findings</p>
+        <h2 id="sample-title" style={h2}>What audit findings can look like</h2>
+        <p style={{ ...muted, marginBottom: "2rem" }}>A made-up salon, laid out on one screen. Every name and number below is invented.</p>
+        <DashboardSample />
+        <CtaRow />
+      </Section>
+
+      {/* Closing band with the full free-check form */}
+      <section id="free-check" aria-labelledby="close-title" style={{ paddingTop: "clamp(3.5rem, 8vw, 6rem)", paddingBottom: "clamp(3.5rem, 8vw, 6rem)" }}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] gap-8 lg:gap-12 items-center" style={{ background: "var(--color-accent-deepest)", borderRadius: "2rem", padding: "clamp(1.25rem, 5vw, 3.5rem)" }}>
+            <div>
+              <p style={{ ...eyebrow, color: "var(--color-on-dark-80)" }}>Free AI visibility check</p>
+              <h2 id="close-title" style={{ ...h2, color: "#fff" }}>Send a request. We follow up by email.</h2>
+              <p style={{ fontSize: "1.05rem", color: "var(--color-on-dark-92)", lineHeight: 1.65, maxWidth: "32rem" }}>
+                It is free and needs no logins. A request is not a finished report, and there is no promised turnaround.
+              </p>
+              <p style={{ marginTop: "1.25rem", fontSize: "0.98rem", color: "var(--color-on-dark-92)" }}>
+                Rather talk first?{" "}
+                <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#fff", fontWeight: 700, textUnderlineOffset: "3px" }}>
                   Book a call with {SITE.founderFirstName}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
-              </div>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.55, marginTop: "0.9rem" }}>
-                Free. No logins. A request is not a finished report, and there is no promised turnaround.
               </p>
-              <TrustRow />
             </div>
-            <div className="lg:row-span-2">
-              <LeadForm id="check" paidAudit={paidAudit} />
-            </div>
-            <EvidenceCard kicker="Example only — not a result" question="Who's a good plumber in Cronulla?" stamp="illustration · not a recorded answer">
-              Here are a few well-reviewed options: <b>[Competitor A]</b>, known for fast call-outs; <b>[Competitor B]</b>, a family business with strong reviews; <b>[Competitor C]</b>…
-              An example only. It is not a result from your business.
-            </EvidenceCard>
+            <LeadForm id="check" paidAudit={paidAudit} />
           </div>
         </div>
       </section>
 
-      <VideoSlot />
-
-      <section aria-labelledby="method-links" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="method-links" style={h2}>The method is written down</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginTop: "1rem" }}>
-            <a href="/how-we-check" style={{ display: "block", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem", textDecoration: "none" }}>
-              <p style={{ fontWeight: 800, color: "var(--color-text)", marginBottom: "0.35rem" }}>Read the method</p>
-              <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.55 }}>What a finished free check is defined to contain, and a made-up example.</p>
-            </a>
-            <a href="/how-we-check#hwc-example" style={{ display: "block", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem", textDecoration: "none" }}>
-              <p style={{ fontWeight: 800, color: "var(--color-text)", marginBottom: "0.35rem" }}>See a worked example</p>
-              <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.55 }}>Fictional Plumbing Co, Sampleton. It is not a result for any business.</p>
-            </a>
-          </div>
-          <ClientLogos />
-          <Counters />
-        </div>
-      </section>
-
-      <section id="how-it-works" aria-labelledby="how-title" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>How it works</p>
-          <h2 id="how-title" style={h2}>Three steps.</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "1.25rem" }}>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem" }}>
-              <p style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>01</p>
-              <h3 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, margin: "0.35rem 0" }}>We take a request</h3>
-              <p style={muted}>{REQUEST_LINE} No logins.</p>
-            </article>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem" }}>
-              <p style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>02</p>
-              <h3 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, margin: "0.35rem 0" }}>If a check is later prepared</h3>
-              <p style={muted}>{FREE_CHECK_METHOD[0]}</p>
-              <div style={{ marginTop: "0.8rem" }}>
-                <EvidenceCard kicker="Example — fictional business" question={firstRow.question} stamp={exampleStamp}>
-                  Assistant 1 named {firstRow.named[0].join(", ")}. Assistant 2 named {firstRow.named[1].join(", ")}.
-                </EvidenceCard>
-              </div>
-            </article>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.2rem" }}>
-              <p style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>03</p>
-              <h3 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, margin: "0.35rem 0" }}>What it is meant to record</h3>
-              <ul style={{ margin: 0, paddingLeft: "1.1rem", display: "grid", gap: "0.4rem" }}>
-                {FREE_CHECK_METHOD.slice(1).map((item) => (
-                  <li key={item} style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          </div>
-          <p style={{ marginTop: "1.25rem" }}>
-            <RunCheck />
-          </p>
-          <p style={{ ...muted, marginTop: "0.9rem" }}>
-            <a href="/how-we-check" style={textLink}>Read the method, with a worked example</a>
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="mid-cta" style={{ background: "var(--color-bg-subtle)", paddingTop: "clamp(1.5rem, 4vw, 2.5rem)", paddingBottom: "clamp(1.5rem, 4vw, 2.5rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center", justifyContent: "space-between" }}>
-          <h2 id="mid-cta" style={{ ...h2, marginBottom: 0, fontSize: "clamp(1.25rem, 2.5vw, 1.7rem)" }}>Business name, service and suburb. No logins.</h2>
-          <RunCheck />
-        </div>
-      </section>
-
-      <section aria-labelledby="sample-title" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>Worked example</p>
-          <h2 id="sample-title" style={h2}>One fictional plumber. No other example is published.</h2>
-          <p style={muted}>Every card is an example. None of them is a result for a real business.</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "1.25rem" }}>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.1rem" }}>
-              <h3 style={{ fontFamily: display, fontSize: "1.05rem", fontWeight: 800 }}>Plumber</h3>
-              <p style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--color-accent-deep)", margin: "0.35rem 0 0.6rem" }}>Example — fictional business</p>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.55 }}>{SAMPLE_CHECK.business}, {SAMPLE_CHECK.suburb}. {firstRow.question}</p>
-              <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "0.45rem" }}>{exampleStamp}</p>
-            </article>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.1rem" }}>
-              <h3 style={{ fontFamily: display, fontSize: "1.05rem", fontWeight: 800 }}>Electrician</h3>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginTop: "0.6rem" }}>No separate worked example is published for this trade. The published example is the fictional plumber.</p>
-            </article>
-            <article style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.1rem" }}>
-              <h3 style={{ fontFamily: display, fontSize: "1.05rem", fontWeight: 800 }}>Air-conditioning</h3>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginTop: "0.6rem" }}>No separate worked example is published for this trade. The published example is the fictional plumber.</p>
-            </article>
-          </div>
-          <p style={{ marginTop: "1.1rem" }}><a href="/how-we-check" style={textLink}>See the worked example</a></p>
-          <CaseStudies />
-        </div>
-      </section>
-
-      <section aria-labelledby="outline-title" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>If a check is later prepared</p>
-          <h2 id="outline-title" style={h2}>What a finished check is meant to cover</h2>
-          <p style={muted}>These lines are the defined measurement. They are not a statement that a check has been produced.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginTop: "1.25rem" }}>
-            {FREE_CHECK_METHOD.map((item) => (
-              <article key={item} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.15rem" }}>
-                <p style={{ fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.55 }}>{item}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="what-we-wont-do" aria-labelledby="wont-title" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>Limits</p>
-          <h2 id="wont-title" style={h2}>What we will not do</h2>
-          <ul style={{ listStyle: "disc", paddingLeft: "1.2rem", margin: 0, display: "grid", gap: "0.45rem" }}>
-            {wont.map((line) => (
-              <li key={line} style={{ color: "var(--color-text)", lineHeight: 1.55 }}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="free-band" style={{ background: "var(--color-accent-card)", paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="free-band" style={h2}>Which names would a finished check record?</h2>
-          <p style={muted}>AI assistants are not named here. {REQUEST_LINE}</p>
-          <p style={{ marginTop: "1rem" }}><RunCheck /></p>
-        </div>
-      </section>
-
-      <section id="whats-at-stake" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>Your own numbers</p>
-          <h2 style={h2}>What could more work be worth?</h2>
-          <p style={muted}>Put in your own numbers. Nothing you type here is sent anywhere. The figure is illustrative, not a prediction.</p>
-          <div style={{ marginTop: "1.25rem" }}>
-            <StakeEstimator formId="check" />
-          </div>
-        </div>
-      </section>
-
-      <section id="plans" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>Plans</p>
-          <h2 style={h2}>Prices</h2>
-          <p style={muted}>{paidAudit ? "The free path is a request. Managed is not sold from this website." : "The free path is a request. The audit and Managed are not sold from this website."}</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ marginTop: "1.25rem" }}>
-            {PUBLIC_PLANS.map((plan) => (
-              <article key={plan.id} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.15rem", display: "flex", flexDirection: "column" }}>
-                <h3 style={{ fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent-deep)" }}>{plan.name}</h3>
-                <p style={{ fontFamily: display, fontSize: "1.55rem", fontWeight: 800, margin: "0.35rem 0" }}>{planPriceLong(plan)}</p>
-                <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{plan.summary}</p>
-                <div style={{ marginTop: "auto", paddingTop: "0.9rem" }}>
-                  <PlanLink plan={plan} paidAudit={paidAudit} style={{ color: "var(--color-accent-deep)", fontWeight: 700 }} />
-                </div>
-              </article>
-            ))}
-          </div>
-          <p style={{ ...muted, marginTop: "1rem" }}>{GST_LINE}</p>
-          <p style={{ marginTop: "0.6rem" }}><a href="/pricing" style={textLink}>Compare plans</a></p>
-        </div>
-      </section>
-
-      <section aria-labelledby="founder-title" style={{ paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p style={eyebrow}>Founder</p>
-          <h2 id="founder-title" style={h2}>{SITE.founderFirstName}</h2>
-          <FounderPhoto />
-          <FounderBio />
-          <p style={muted}>GrowVera is supervised by its founder.</p>
-          <p style={{ marginTop: "1rem" }}>
-            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={textLink}>
-              Book a call with {SITE.founderFirstName}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </p>
-          <Testimonials />
-          <Reviews />
-        </div>
-      </section>
-
-      <LeadMagnet />
-
-      <section id="faq" aria-labelledby="faq-title" style={{ background: "var(--color-bg-section)", paddingTop: "clamp(3rem, 7vw, 6rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-8">
+      {/* FAQ accordion */}
+      <Section id="faq" labelledBy="faq-title" tint>
+        <div className="grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-8">
           <div>
-            <p style={eyebrow}>Questions</p>
-            <h2 id="faq-title" style={h2}>Straight answers.</h2>
-            <p style={muted}>Haven&apos;t found it? Email <a href={`mailto:${SITE.email}`} style={textLink}>{SITE.email}</a></p>
+            <p style={eyebrow}>FAQ</p>
+            <h2 id="faq-title" style={h2}>Straight answers</h2>
+            <p style={{ ...muted, fontSize: "0.98rem" }}>
+              Haven&apos;t found it? Email <a href={`mailto:${SITE.email}`} style={textLink}>{SITE.email}</a>
+            </p>
           </div>
-          <div>
-            {visible.map((item) => (
-              <details key={item.q} open style={{ borderTop: "1px solid var(--color-border)", padding: "0.85rem 0" }}>
-                <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--color-text)" }}>{item.q}</summary>
-                <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.65, marginTop: "0.55rem" }}>{item.a}</p>
+          <div style={{ display: "grid", gap: "0.6rem" }}>
+            {visible.map((item, i) => (
+              <details key={item.q} open={i === 0} className="gv-faq">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
               </details>
             ))}
-            <details style={{ borderTop: "1px solid var(--color-border)", padding: "0.85rem 0" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--color-accent-deep)" }}>Show more</summary>
-              {more.map((item) => (
-                <details key={item.q} style={{ padding: "0.75rem 0 0" }}>
-                  <summary style={{ cursor: "pointer", fontWeight: 700 }}>{item.q}</summary>
-                  <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.65, marginTop: "0.45rem" }}>{item.a}</p>
-                </details>
-              ))}
+            <details className="gv-faq">
+              <summary style={{ color: "var(--color-accent-deep)" }}>Show more questions</summary>
+              <div style={{ display: "grid", gap: "0.4rem", paddingBottom: "0.6rem" }}>
+                {more.map((item) => (
+                  <details key={item.q} className="gv-faq gv-faq-inner">
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
             </details>
           </div>
         </div>
-      </section>
+      </Section>
 
-      <section aria-labelledby="close-title" style={{ paddingTop: "clamp(2rem, 5vw, 3.5rem)", paddingBottom: "clamp(4rem, 9vw, 6rem)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ background: "var(--gradient-cta)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "flex", flexWrap: "wrap", gap: "1.25rem", alignItems: "center", justifyContent: "space-between" }}>
-            <h2 id="close-title" style={{ fontFamily: display, fontSize: "clamp(1.75rem, 4vw, 2.6rem)", fontWeight: 900, color: "#fff", letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-              Send a request.<br />It is not a finished report.
-            </h2>
-            <a href="#check" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", background: "#fff", color: "var(--color-accent-deepest)", fontWeight: 800, textDecoration: "none", borderRadius: 999, padding: "1rem 1.5rem" }}>
-              Run my free check
-            </a>
-          </div>
-        </div>
-      </section>
+      <ExitIntent />
     </div>
   );
 }

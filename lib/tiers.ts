@@ -60,7 +60,7 @@ export const FOUNDING_FREE_AUDITS = 10;
 /**
  * Price ladder amounts that are not checkout offers, in AUD. Display only.
  * Owner decision 18 Nov 2026: Free AI Check A$0, Full AI Visibility Audit
- * (OFFERS "audit"), Managed at a custom price agreed in writing. No monthly
+ * (OFFERS "audit", A$537 one-off), Managed by contact, priced in writing. No monthly
  * plan amount is published, so none is stored here.
  */
 export const PLAN_AMOUNTS = {
@@ -90,7 +90,7 @@ export const OFFERS: Offer[] = [
   {
     id: "audit",
     name: "Full AI Visibility Audit",
-    price: 250,
+    price: 537,
     billing: "one_off",
     outcome: "Whether AI assistants name your business for 10 customer-style questions, who they name instead, and a ranked list of fixes.",
     desc: "10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
@@ -150,7 +150,7 @@ export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
 }
 
 /**
- * Whether the A$250 Full Audit is on sale. Only the exact strings "1" or
+ * Whether the A$537 Full Audit is on sale. Only the exact strings "1" or
  * "true" turn it on; anything else, including unset, is off. Off means: no
  * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
  * emails or outreach, /buy/audit redirects to /audit and /api/checkout
@@ -164,7 +164,7 @@ export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);
 }
 
-/** Unambiguous AUD label. en-AU currency formatting often emits "$250", so the site says "A$250". */
+/** Unambiguous AUD label. en-AU currency formatting often emits "$537", so the site says "A$537". */
 export function formatAud(amount: number): string {
   const formatted = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
   return formatted.includes("A$") ? formatted : formatted.replace("$", "A$");

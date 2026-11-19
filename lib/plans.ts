@@ -1,6 +1,7 @@
 /**
  * Public wording for the price ladder (owner decision 18 Nov 2026):
- * Free AI Check A$0 · Full AI Visibility Audit A$250 one-off · Managed, custom price.
+ * Free AI Check A$0 · Full AI Visibility Audit A$537 one-off · Managed, "Contact us"
+ * (no public price; quoted in a written proposal).
  *
  * Amounts come from lib/tiers.ts. Nothing here is sold: there is no checkout id
  * and no Stripe price. The paid audit is sold only through the existing /audit
@@ -13,14 +14,14 @@ import { PLAN_AMOUNTS, formatAud, getOffer, paidAuditEnabled, type Faq } from ".
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing";
 export const PRICING_DESCRIPTION =
-  "Prices for a free AI check, a one-off Full AI Visibility Audit and custom-priced Managed work, for Australian local service businesses.";
+  "Prices for a free AI check, a one-off Full AI Visibility Audit and Managed work quoted in writing, for Australian local service businesses.";
 
 export const GST_LINE = "GrowVera is not registered for GST, so no GST is added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
 export const NO_OUTCOME_LINE = "We do not guarantee that an assistant will name your business.";
 
 export type PlanId = "free" | "audit" | "managed";
-export type PlanCta = "free-check" | "audit" | "book";
+export type PlanCta = "free-check" | "audit" | "book" | "contact";
 export type PlanPrice = { kind: "free" } | { kind: "one_off"; amount: number } | { kind: "custom" };
 
 export interface PublicPlan {
@@ -86,13 +87,13 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
       "Scope and price agreed in writing before any work starts",
       `If you paid for the Full Audit and join within ${PLAN_AMOUNTS.auditCreditDays} days, the ${formatAud(audit.price)} comes off your first Managed month`,
     ],
-    cta: "book",
+    cta: "contact",
   },
 ];
 
-/** "A$0", "A$250" or "Custom price". */
+/** "A$0", "A$537" or "Contact us". */
 export function planPriceLabel(plan: PublicPlan): string {
-  if (plan.price.kind === "custom") return "Custom price";
+  if (plan.price.kind === "custom") return "Contact us";
   if (plan.price.kind === "free") return formatAud(0);
   return formatAud(plan.price.amount);
 }
@@ -104,19 +105,20 @@ export function planPriceNote(plan: PublicPlan): string {
   return "one-off";
 }
 
-/** "A$0", "A$250 one-off", "Custom price": the price in one label, for tables and strips. */
+/** "A$0", "A$537 one-off", "Contact us": the price in one label, for tables and strips. */
 export function planPriceLong(plan: PublicPlan): string {
   return plan.price.kind === "one_off" ? `${planPriceLabel(plan)} one-off` : planPriceLabel(plan);
 }
 
 /**
- * Free check → the form. Managed → the booking link. The audit → the booking
+ * Free check → the form. Managed → "Contact us", the booking link. The audit → the booking
  * link while the paid audit is off, or the existing paid button at /audit#check
  * while it is on. Never a checkout control on its own.
  */
 export function planCta(plan: PublicPlan, paidAudit: boolean = paidAuditEnabled()): { href: string; label: string; external: boolean } {
   const book = { href: SITE.bookingUrl, label: `Book a call with ${SITE.founderFirstName}`, external: true };
   if (plan.cta === "book") return book;
+  if (plan.cta === "contact") return { href: SITE.bookingUrl, label: "Contact us", external: true };
   if (plan.cta === "audit") return paidAudit ? { href: "/audit#check", label: `Get the Full Audit · ${planPriceLabel(plan)}`, external: false } : book;
   return { href: "/audit#check", label: "Run my free check", external: false };
 }
@@ -137,7 +139,7 @@ export function fullAuditSummary(paidAudit: boolean = paidAuditEnabled()): strin
 }
 
 /** One line on the Managed price, for /audit and the home strip. */
-export const MANAGED_PRICE_LINE = "Managed is custom-priced, by application after an audit results call. Scope and price are agreed in writing before any work starts.";
+export const MANAGED_PRICE_LINE = "Managed has no public price: contact us. It is by application after an audit results call, and scope and price are agreed in writing before any work starts.";
 
 /** What we do not promise. Rendered as one /pricing FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
@@ -153,7 +155,7 @@ export const PRICING_FAQS: readonly Faq[] = [
     a: `If you want a first look, send the Free AI Check request. If you want the answers for your own business, start with the ${audit.name}. Managed is only offered after an audit results call.`,
   },
   {
-    q: "Why is Managed custom-priced?",
+    q: "Why is there no Managed price on the site?",
     a: "There is no set Managed package. Managed is by application after an audit results call, and the scope and price are agreed in writing before any work starts.",
   },
   {

@@ -27,13 +27,13 @@ assert.ok(SITE.description.length <= 160, `description is ${SITE.description.len
 for (const raw of ["", "0", "false", "TRUE", "yes", " 1", "on"]) assert.equal(paidAuditEnabled(raw), false, `PAID_AUDIT_ENABLED=${raw}`);
 for (const raw of ["1", "true"]) assert.equal(paidAuditEnabled(raw), true, `PAID_AUDIT_ENABLED=${raw}`);
 assert.equal(SITE.description, siteDescription(paidAuditEnabled()));
-assert.ok(!/149|250|full audit/i.test(siteDescription(false)), "description names no paid audit while it is off");
-assert.ok(siteDescription(true).includes("$250 AUD") && siteDescription(true).length <= 160);
+assert.ok(!/149|250|537|full audit/i.test(siteDescription(false)), "description names no paid audit while it is off");
+assert.ok(siteDescription(true).includes("$537 AUD") && siteDescription(true).length <= 160);
 const offersOf = (paid: boolean) =>
   ((structuredData(paid)["@graph"] as { "@type": string; offers?: { name: string; price: string }[] }[]).find((node) => node["@type"] === "Service")?.offers ?? []).map((o) => `${o.name}:${o.price}`);
 assert.deepEqual(offersOf(false), ["Free AI Visibility Check:0"], "JSON-LD omits the paid Offer while it is off");
-assert.deepEqual(offersOf(true), ["Free AI Visibility Check:0", "Full AI Visibility Audit:250"]);
-assert.ok(!JSON.stringify(structuredData(false)).includes("250"));
+assert.deepEqual(offersOf(true), ["Free AI Visibility Check:0", "Full AI Visibility Audit:537"]);
+assert.ok(!JSON.stringify(structuredData(false)).includes("537"));
 assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
 assert.equal(forbidden.test(SITE.description), false, SITE.description);
 assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);

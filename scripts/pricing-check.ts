@@ -22,6 +22,8 @@ import PricingPage from "../app/pricing/page";
 import AuditPage from "../app/audit/page";
 import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
+import { CHAT_SAMPLES, DASHBOARD_SAMPLE, SAMPLE_BUSINESSES, SAMPLE_LABEL, SEARCH_SAMPLE, dashboardTotals } from "../lib/samplePreview";
+import { PUBLIC_STATS } from "../lib/publicStats";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
 
 function assertClean(label: string, html: string) {
@@ -36,24 +38,24 @@ export function checkPricing(): void {
   assert.equal(getOffer("monitor"), undefined);
   assert.equal(getOffer("build"), undefined);
   assert.equal(getOffer("managed"), undefined);
-  // Owner decision 18 Nov 2026: Free A$0 · Full Audit A$250 one-off · Managed custom price.
-  assert.equal(getOffer("audit")?.price, 250);
+  // Owner decisions 18 Nov 2026: Free A$0 · Full Audit A$537 one-off · Managed "Contact us" (no public price).
+  assert.equal(getOffer("audit")?.price, 537);
   assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "audit", "managed"]);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["A$0", "A$250", "Custom price"]);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["A$0", "A$537", "Contact us"]);
   assert.equal(PLAN_AMOUNTS.auditCreditDays, 30);
   assert.equal(FOUNDING_FREE_AUDITS, 10);
   assert.equal("yearly" in PLAN_AMOUNTS, false);
   assert.ok(PRICING_DESCRIPTION.length > 0 && PRICING_DESCRIPTION.length <= 160);
   assert.notEqual(PRICING_DESCRIPTION, SITE.description);
-  assert.ok(PUBLIC_PLANS.every((plan) => plan.cta === "free-check" || plan.cta === "book" || plan.cta === "audit"));
+  assert.ok(PUBLIC_PLANS.every((plan) => plan.cta === "free-check" || plan.cta === "book" || plan.cta === "audit" || plan.cta === "contact"));
   assert.equal(LEGAL_IDENTITY.gstRegistered, false);
   assert.equal(LEGAL_IDENTITY.abn, SITE.abn);
 
   const ladder = publicLadderText();
-  assert.match(ladder, /A\$250/);
-  assert.match(ladder, /Custom price/);
-  assert.doesNotMatch(ladder, /A\$79|A\$249|A\$790|A\$590|\bMonitor\b|\bBuild\b/);
-  assert.match(fullAuditSummary(), /A\$250/);
+  assert.match(ladder, /A\$537/);
+  assert.match(ladder, /Contact us/);
+  assert.doesNotMatch(ladder, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
+  assert.match(fullAuditSummary(), /A\$537/);
   assert.doesNotMatch(ladder, /A\$2,?490|A\$790 a year|yearly/i);
   assert.doesNotMatch(ladder, /refund|buy now|stripe|checkout/i);
   assertClean("ladder text", ladder);
@@ -61,13 +63,13 @@ export function checkPricing(): void {
   const ld = JSON.stringify(pricingStructuredData());
   assert.equal(ld.includes('"@type":"Offer"'), false);
   assert.equal(ld.includes("AggregateRating"), false);
-  assert.doesNotMatch(ld, /79|149|249|250|590|790/);
+  assert.doesNotMatch(ld, /79|149|249|250|537|590|790/);
 
   const pricing = renderToStaticMarkup(createElement(PricingPage));
   assertClean("pricing page", pricing);
-  assert.match(pricing, /A\$250/);
-  assert.match(pricing, /Custom price/);
-  assert.doesNotMatch(pricing, /A\$79|A\$249|A\$790|A\$590|\bMonitor\b|\bBuild\b/);
+  assert.match(pricing, /A\$537/);
+  assert.match(pricing, /Contact us/);
+  assert.doesNotMatch(pricing, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
   assert.match(pricing, /10 customer-style questions/);
   assert.match(pricing, /3 AI assistants, 3 times each/);
   assert.match(pricing, />90</);
@@ -76,9 +78,39 @@ export function checkPricing(): void {
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
 
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
-  assert.match(home, /A\$250/);
-  assert.match(home, /Custom price/);
-  assert.doesNotMatch(home, /A\$79|A\$249|A\$790|A\$590|\bMonitor\b|\bBuild\b/);
+  assert.match(home, /A\$537/);
+  assert.match(home, /Contact us/);
+  assert.doesNotMatch(home, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
+  // Homepage mocks (lib/samplePreview.ts): made-up names only, labelled, and the numbers follow the audit's shape.
+  const sampleNames = [
+    ...Object.values(SAMPLE_BUSINESSES),
+    ...Object.values(CHAT_SAMPLES).flatMap((c) => c.names.map((n) => n.name)),
+    ...SEARCH_SAMPLE.results.map((r) => r.title.split(/ [|—] /).find((part) => /^(?:Sample|Example)\b/.test(part)) ?? r.title),
+    ...DASHBOARD_SAMPLE.named.map((n) => n.name),
+  ];
+  for (const name of sampleNames) assert.match(name, /^(?:Sample|Example)\b/, `sample name must read as made up: ${name}`);
+  assert.ok(SEARCH_SAMPLE.results.every((r) => r.url.endsWith(".example")), "sample URLs use the reserved .example domain");
+  const d = DASHBOARD_SAMPLE;
+  assert.equal(d.questions.length, 10);
+  assert.deepEqual(["Discovery", "Comparison", "Trust", "Logistics"].map((k) => d.questions.filter((q) => q.kind === k).length), [4, 2, 2, 2]);
+  assert.equal(d.totalAnswers, 90);
+  assert.equal(d.answersPerRun * d.namedPerRun.length, d.totalAnswers);
+  const totals = dashboardTotals(d);
+  assert.equal(d.questions.reduce((sum, q) => sum + q.named, 0), totals.named, "question coverage must add up to the named total");
+  assert.equal(d.named.find((n) => n.isSubject)?.answers, totals.named, "the subject's bar must equal the named total");
+  assert.ok(d.questions.every((q) => q.named <= d.totalAnswers / d.questions.length));
+  assertClean("sample preview data", JSON.stringify({ SAMPLE_BUSINESSES, CHAT_SAMPLES, SEARCH_SAMPLE, DASHBOARD_SAMPLE }));
+  // Homepage figures (lib/publicStats.ts): each has a source, a date and a link, and the page shows all three.
+  assert.ok(PUBLIC_STATS.length >= 1 && PUBLIC_STATS.length <= 4);
+  for (const stat of PUBLIC_STATS) {
+    assert.ok(stat.source && stat.date && /^https:\/\//.test(stat.url), `figure ${stat.figure} needs a source, date and link`);
+    assert.ok(home.includes(`href="${stat.url}"`) && home.includes(stat.date), `home must show the source link and date for ${stat.figure}`);
+  }
+  assertClean("public stats", JSON.stringify(PUBLIC_STATS));
+  assertClean("home", home);
+  assert.ok((home.match(new RegExp(SAMPLE_LABEL, "g")) || []).length >= 4, "every homepage mock carries the made-up-data label");
+  assert.doesNotMatch(home, /refund/i);
+  assert.equal((home.match(/<h1\b/g) || []).length, 1);
   assert.match(pricing, new RegExp(GST_LINE.replace(/[.]/g, "\\.")));
   assert.match(pricing, /Free AI Check/);
   assert.match(pricing, /https:\/\/cal\.com\/growvera\/book-audit/);
@@ -94,9 +126,9 @@ export function checkPricing(): void {
   assert.match(audit, />ACL rights apply</);
   assert.equal((audit.match(/ACL rights apply/g) || []).length, 1);
   assert.doesNotMatch(audit, /refund/i);
-  assert.match(audit, /A\$250/);
-  assert.match(audit, /Managed is custom-priced/);
-  assert.doesNotMatch(audit, /A\$79|A\$249|A\$790|A\$590|\bMonitor\b|\bBuild\b/);
+  assert.match(audit, /A\$537/);
+  assert.match(audit, /Managed has no public price: contact us\./);
+  assert.doesNotMatch(audit, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
   assert.doesNotMatch(audit, /buy\.stripe\.com|Buy now|id="full-audit"/);
   assert.doesNotMatch(audit, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack/i);
 
@@ -112,7 +144,7 @@ export function checkPricing(): void {
   assert.match(footer, /href="\/pricing"/);
   assert.doesNotMatch(footer, /Sydney, Australia/);
   assert.doesNotMatch(footer, /tel:|04\d{2}\s?\d{3}\s?\d{3}/);
-  assert.doesNotMatch(footer, /#full-audit|A\$149|A\$250/);
+  assert.doesNotMatch(footer, /#full-audit|A\$149|A\$250|A\$537/);
 
   for (const [name, node] of [
     ["ClientLogos", createElement(ClientLogos)],

@@ -4,42 +4,78 @@ import { SocialLinks } from "@/components/proof/slots";
 import { SITE } from "@/lib/site";
 import { formatAud, getOffer } from "@/lib/tiers";
 
+interface FooterLink {
+  label: string;
+  href: string;
+}
+
+function Column({ title, links, children }: { title: string; links?: FooterLink[]; children?: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{title}</h2>
+      {links ? (
+        <ul className="space-y-3">
+          {links.map((link) => {
+            const external = link.href.startsWith("http");
+            return (
+              <li key={link.label}>
+                <a href={link.href} className="footer-link text-sm transition-colors duration-200" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {link.label}
+                  {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Dark footer. Columns: Navigate · Legal · Contact, then the legal row.
+ * Industries and Locations columns come with the pages they would link to.
+ * No street address, no phone number and no refund wording (it renders on /pricing and /audit).
+ */
 export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
   const year = new Date().getFullYear();
   const intro = "AI search visibility for Australian local service businesses. The form stores a request about how AI assistants answer questions for a service and suburb. It does not ask an assistant, and it does not produce a result.";
+  const navigate: FooterLink[] = [
+    { label: "How it works", href: "/#how-it-works" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "How we check", href: "/how-we-check" },
+    { label: "FAQ", href: "/#faq" },
+    { label: `Book a call with ${SITE.founderFirstName}`, href: SITE.bookingUrl },
+    ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
+  ];
+  const legal: FooterLink[] = [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Service", href: "/terms" },
+    { label: "Disclaimer", href: "/disclaimer" },
+  ];
   return (
     <footer className="relative" style={{ background: "#050506", color: "#fff", borderTop: "1px solid var(--color-on-dark-06)" }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div className="md:col-span-1">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
+          <div>
             <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>{intro}</p>
-            <div className="mt-6"><a href="mailto:help@growvera.com.au" className="footer-link text-sm font-medium transition-colors">help@growvera.com.au</a></div>
             <SocialLinks />
           </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)" }}>Navigate</p>
+          <Column title="Navigate" links={navigate} />
+          <Column title="Legal" links={legal} />
+          <Column title="Contact">
             <ul className="space-y-3">
-              {[{ label: "Free check", href: "/#check" }, { label: "Pricing", href: "/pricing" }, { label: "How we check", href: "/how-we-check" }, { label: "How it works", href: "/#how-it-works" }, { label: "FAQ", href: "/#faq" }, { label: "Book a call with Basem", href: "https://cal.com/growvera/book-audit" }, ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : [])].map((link) => (
-                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200" {...(link.href.startsWith("http") ? { rel: "noopener noreferrer" } : {})}>{link.label}</a></li>
-              ))}
+              <li><a href={`mailto:${SITE.email}`} className="footer-link text-sm font-medium">{SITE.email}</a></li>
+              <li className="text-sm" style={{ color: "var(--color-on-dark-text-muted)" }}>Australia · online only</li>
             </ul>
-          </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)" }}>Legal</p>
-            <ul className="space-y-3">
-              {[{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms of Service", href: "/terms" }, { label: "Disclaimer", href: "/disclaimer" }].map((link) => (
-                <li key={link.label}><a href={link.href} className="footer-link text-sm transition-colors duration-200">{link.label}</a></li>
-              ))}
-            </ul>
-          </div>
+          </Column>
         </div>
-        <div className="py-6 border-t flex flex-col md:flex-row items-start md:items-center justify-between gap-3" style={{ borderColor: "var(--color-on-dark-06)" }}>
-          <div>
-            <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>&copy; {year} GrowVera &middot; <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a></p>
-            <LegalIdentity />
-            <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", marginTop: "0.35rem" }}>GrowVera is independent and not affiliated with any AI assistant provider.</p>
-          </div>
+        <div className="py-6 border-t" style={{ borderColor: "var(--color-on-dark-06)" }}>
+          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>&copy; {year} GrowVera &middot; <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a></p>
+          <LegalIdentity />
+          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", marginTop: "0.35rem" }}>GrowVera is independent and not affiliated with any AI assistant provider.</p>
         </div>
       </div>
     </footer>

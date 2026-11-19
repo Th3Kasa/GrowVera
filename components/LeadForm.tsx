@@ -10,6 +10,7 @@ import { normalizeWebsite } from "@/lib/website";
 import { SITE } from "@/lib/site";
 import { bookingLink, pushBooking, QUESTIONS, validateQualification, type Choice, type Qualification } from "@/lib/qualify";
 import { PREFILL_EVENT, type PrefillDetail } from "@/lib/stakes";
+import { HERO_PREFILL_EVENT, HERO_PREFILL_KEY, prefillFromSearch, readStoredPrefill, type HeroPrefill } from "@/lib/heroPrefill";
 
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
 type Answers = Partial<Record<keyof Qualification, string>>;
@@ -46,6 +47,8 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [prefilled, setPrefilled] = useState(false);
+  const [heroFilled, setHeroFilled] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const step1Ref = useRef<HTMLDivElement>(null);
   const step2Ref = useRef<HTMLDivElement>(null);
@@ -69,6 +72,31 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
     };
     window.addEventListener(PREFILL_EVENT, onPrefill);
     return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
+  }, []);
+
+  // The homepage hero hands over business name, website and suburb (lib/heroPrefill.ts).
+  useEffect(() => {
+    const apply = (v: HeroPrefill | null) => {
+      const form = formRef.current;
+      if (!v || !form) return;
+      for (const key of ["business", "website", "suburb"] as const) {
+        const input = form.querySelector<HTMLInputElement>(`input[name="${key}"]`);
+        if (input && v[key]) input.value = v[key];
+      }
+      moved.current = false;
+      setStep(1);
+      setHeroFilled(true);
+    };
+    let stored: HeroPrefill | null = null;
+    try {
+      stored = readStoredPrefill(window.sessionStorage);
+    } catch {
+      /* storage blocked */
+    }
+    apply(prefillFromSearch(window.location.search) ?? stored);
+    const onHero = (e: Event) => apply((e as CustomEvent<HeroPrefill>).detail ?? null);
+    window.addEventListener(HERO_PREFILL_EVENT, onHero);
+    return () => window.removeEventListener(HERO_PREFILL_EVENT, onHero);
   }, []);
 
   useEffect(() => {
@@ -141,6 +169,11 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
         throw new Error(`We couldn't store your request just now. Please try again, or email ${SITE.email} with your business name, trade and suburb.`);
       }
       // A recent request is already on file: nothing new is started, but the booking is still offered.
+      try {
+        window.sessionStorage.removeItem(HERO_PREFILL_KEY);
+      } catch {
+        /* storage blocked */
+      }
       setSent({ who: { name: data.name ?? "", email: data.email ?? "", phone: data.phone ?? "", business: data.business ?? "", trade: data.trade ?? "", suburb: data.suburb ?? "" }, q: q.value, recent });
       setStatus("done");
     } catch (err) {
@@ -253,13 +286,16 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
 
   return (
     <div data-lead-form="">
-    <form id={id} method="post" action="/api/lead" noValidate={hydrated} onSubmit={onSubmit} aria-label="Free AI visibility check" style={card}>
+    <form ref={formRef} id={id} method="post" action="/api/lead" noValidate={hydrated} onSubmit={onSubmit} aria-label="Free AI visibility check" style={card}>
       <input type="hidden" name="consentVersion" value={CONSENT_VERSION} />
 
       <div ref={step1Ref} hidden={hydrated && step !== 1}>
         <p ref={step1Heading} tabIndex={-1} style={stepTitle}>Free AI visibility check</p>
         <p style={stepMeta}>
           <span className="gv-js-only">Step 1 of 2 · </span>Your business
+        </p>
+        <p role="status" style={heroFilled ? { ...stepMeta, color: "var(--color-accent-deep)", fontWeight: 600, marginTop: "-0.5rem" } : { margin: 0 }}>
+          {heroFilled ? "We filled in the business details you gave us. Check them, then add your trade, your name and your email." : ""}
         </p>
         <div style={{ display: "grid", gap: "0.85rem" }}>
           <div>
