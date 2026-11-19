@@ -87,7 +87,7 @@ export default function SeoVsAiSearchPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-4">
             <h2 id="pillars-title" style={h2}>Four kinds of public information AI assistants may use</h2>
-            <p style={muted}>None of these is a switch. Clear, consistent information across all four is what the audit checks.</p>
+            <p style={muted}>None of these is a switch. Clear, consistent information across all four is what we check and work on.</p>
           </div>
           <ul className="lg:col-span-7 lg:col-start-6" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {PILLARS.map((p) => (
@@ -102,7 +102,7 @@ export default function SeoVsAiSearchPage() {
 
       <Section id="next" labelledBy="next-title" width="wide">
         <h2 id="next-title" style={h2}>See where your business stands</h2>
-        <p style={muted}>The free request is the first step. The audit is where the questions are asked and the answers recorded.</p>
+        <p style={muted}>The free check is the first step. With Top 3 Work, you pay only once a dated screenshot shows you in the first 3 businesses named.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
           <RunCheck href="/#check">{CTA.hero}</RunCheck>
           <BookLink />

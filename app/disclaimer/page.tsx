@@ -20,7 +20,7 @@ export default function DisclaimerPage() {
     >
       <LegalSection title="1. What this disclaimer is">
         <P>
-          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes AI visibility checks and, where you buy one, a full audit. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
+          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes AI visibility checks and offers Top 3 Work, which is paid only once an agreed result is shown. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
         </P>
       </LegalSection>
 
@@ -35,7 +35,10 @@ export default function DisclaimerPage() {
           There is no guarantee that {assistants} will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise or reach any percentage.
         </P>
         <P>
-          Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.
+          Top 3 Work is paid only once a dated screenshot shows your business among the first 3 businesses an agreed AI assistant names for an agreed question (clause 3(c) of the <Link href="/terms">Terms</Link>). That sets when you pay. It is not a promise that your business will reach the top 3, or that it will stay there after the screenshot. A screenshot records one answer at one moment.
+        </P>
+        <P>
+          Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and no GST is added. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.
         </P>
       </LegalSection>
 
@@ -44,7 +47,7 @@ export default function DisclaimerPage() {
           We ask customer-style questions, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
         </P>
         <P>
-          The free check is a short run. A paid audit asks more questions, and may ask them more than once. Neither run is every question a customer might ask. These pages do not promise a delivery time.
+          The free check is a short run. Neither it nor a Top 3 screenshot is a full picture. No run covers every question a customer might ask. These pages do not promise a delivery time.
         </P>
         <P>
           Names extracted from an answer can be wrong. A model does that extraction, with a simple fallback if no model is configured. You should read the quoted answers, not only the score.
@@ -53,7 +56,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="5. What the work can and cannot do">
         <P>
-          Work on your public information happens only if we agree it in a written proposal. Doing that work can make public information more consistent. It cannot force an assistant to recommend you, and it is not a promise that a share of answers will change. It is not a promise of a refund if a measurement changes or stays the same.
+          Work on your public information happens only if we agree it in writing, as Top 3 Work or under a written proposal. Doing that work can make public information more consistent. It cannot force an assistant to recommend you, and it is not a promise that a share of answers will change. It is not a promise of a refund if a measurement changes or stays the same.
         </P>
         <P>
           Review generation, if it is agreed, will only contact genuine customers using details you are allowed to share. We will not post fake reviews.

@@ -159,9 +159,12 @@ const gstLine = "GrowVera is not registered for GST, so no GST is added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!audit.includes(gstLine)) fail("audit page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-// Owner decisions 18 Nov 2026: Free A$0 · Full Audit A$537 one-off · Managed "Contact us" (no public price).
-for (const text of ["A$537", "Contact us"]) {
+// Owner decision 19 Nov 2026: Free A$0 · Top 3 Work, A$0 upfront, paid only once a dated screenshot shows the top 3.
+for (const text of ["Top 3 Work", "dated screenshot"]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
+}
+for (const [name, html] of [["home", home], ["pricing", pricing], ["audit", audit]]) {
+  if (/A\$537|\bManaged\b/.test(html.replace(/<script[\s\S]*?<\/script>/gi, " "))) fail(`${name} page still sells the retired audit or Managed`);
 }
 for (const [name, html] of [["pricing", pricing], ["home", home]]) {
   for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) {
@@ -174,7 +177,7 @@ const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|p
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
-if (!pricing.includes("Ask Basem about the audit")) fail("pricing page missing the Basem booking call");
+if (!pricing.includes("Talk to Basem about Top 3 Work")) fail("pricing page missing the Basem booking call");
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
@@ -401,7 +404,8 @@ if (og) {
     const relatedLinks = (html.match(/data-related-industry=""/g) || []).length;
     if (relatedLinks !== 8) fail(`${path} has ${relatedLinks} related industry links, expected 8`);
     if (!/href="\/ai-visibility\/industries"[^>]*>View all industries</.test(html)) fail(`${path} missing View all industries`);
-    if (!html.includes("A$537") || !html.includes("Contact us")) fail(`${path} pricing summary missing A$537 or Contact us`);
+    if (!html.includes("Top 3 Work") || !html.includes("dated screenshot")) fail(`${path} offer summary missing Top 3 Work or the dated screenshot`);
+    if (/A\$537|\bManaged\b/.test(withoutScripts(html))) fail(`${path} still sells the retired audit or Managed`);
     for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
     if (html.includes("FAQPage")) fail(`${path} has FAQ rich-result markup`);
     for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);

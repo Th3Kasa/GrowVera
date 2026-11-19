@@ -5,8 +5,12 @@
  * the homepage, /audit, /terms and in reports/emails. The agents (see ops/)
  * read prices from here too, so a price change is one edit.
  *
- * Ladder: free AI Visibility Check → paid full audit. Any other paid work is by
- * written proposal only and is never sold through checkout. Prices are AUD,
+ * Public ladder (owner decision 19 Nov 2026): free AI Visibility Check → Top 3
+ * Work, paid only once a dated screenshot shows the client in the top 3, at a
+ * price set in writing (lib/topThree.ts, lib/plans.ts). The "audit" offer below
+ * is retired from public pages; its checkout code stays behind
+ * PAID_AUDIT_ENABLED, which must stay off. Nothing paid is sold through
+ * checkout while it is off. Prices are AUD,
  * GST-free (GrowVera is not GST-registered). They are starting hypotheses; the
  * CEO agent proposes changes via PR, CI gates them.
  *
@@ -20,6 +24,7 @@
 
 import { formatEngineList } from "./answerEngines";
 import { freeCheckLive } from "./freeCheck";
+import { TOP3_LIMITS, TOP3_NO_RESULT, TOP3_PRICE_LINE, TOP3_TEST } from "./topThree";
 
 export type OfferId = "mini" | "audit";
 export type Billing = "free" | "one_off";
@@ -57,17 +62,6 @@ export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 
 /** Founding offer: first N full audits free via a 100% Stripe promo code. */
 export const FOUNDING_FREE_AUDITS = 10;
-
-/**
- * Price ladder amounts that are not checkout offers, in AUD. Display only.
- * Owner decision 18 Nov 2026: Free AI Check A$0, Full AI Visibility Audit
- * (OFFERS "audit", A$537 one-off), Managed by contact, priced in writing. No monthly
- * plan amount is published, so none is stored here.
- */
-export const PLAN_AMOUNTS = {
-  /** A paid audit's price comes off the first Managed month if Managed starts within this many days. */
-  auditCreditDays: 30,
-} as const;
 
 export const OFFERS: Offer[] = [
   {
@@ -123,15 +117,17 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What do I get from the free check?", a: "We put 5 customer-style questions for your trade and suburb to AI assistants, once each, and email you a link to a short report: whether you were named, who was named instead, and fixes to look at first. There is no promised turnaround, and it is not the full audit." }
-    : { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records, and we follow up by email. It does not ask an assistant by itself, and it does not produce a check, an audit or a monthly report. There is no promised turnaround." },
-  { q: "What does the A$537 audit cover?", a: "10 customer-style questions about your services and suburb (4 discovery, 2 comparison, 2 trust, 2 logistics), each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers. You see whether you were named, who was named instead, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call." },
-  { q: "Can you promise an AI assistant will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. The audit shows where you stand today and what to fix first." },
+    ? { q: "What do I get from the free check?", a: "We put 5 customer-style questions for your trade and suburb to AI assistants, once each, and email you a link to a short report: whether you were named, who was named instead, and fixes to look at first. There is no promised turnaround." }
+    : { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records, and we follow up by email. It does not ask an assistant by itself, and it does not produce a check or a report. There is no promised turnaround." },
+  { q: "How does \"pay once you're in the top 3\" work?", a: `Before any work starts, we agree in writing the questions, the AI assistants, the price and the period. We work on the public information about your business. When a dated screenshot shows you in the first 3 businesses named, we send it to you with the invoice. ${TOP3_NO_RESULT}` },
+  { q: "Can you promise an AI assistant will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. What we do instead is tie our fee to it. You pay for Top 3 Work only once a dated screenshot shows you in the top 3." },
+  { q: "What counts as being in the top 3?", a: `${TOP3_TEST} ${TOP3_LIMITS}` },
   { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and five short multiple-choice questions about your business. It does not ask for a password." },
-  { q: "Who does the work?", a: "Basem, GrowVera's founder. Audit questions are asked by hand and the answers are recorded. Nothing is published for your business without your written approval of the exact wording." },
+  { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
+  { q: "How much does Top 3 Work cost?", a: TOP3_PRICE_LINE },
   { q: "What is AEO?", a: "Answer engine optimisation is the name for work on the public information AI assistants may use when someone asks who to call. The page on SEO and AI search explains how it differs from SEO." },
   { q: "Do you build links?", a: "No. We do not swap links or pay for links." },
-  { q: "Can I cancel?", a: "No paid plan is sold on this website, so there is nothing to cancel here. A plan agreed in writing has no lock-in and no exit fee. End it by email at help@growvera.com.au." },
+  { q: "Can I cancel?", a: "Nothing is sold on this website, so there is nothing to cancel here. Top 3 Work agreed in writing has no lock-in and no exit fee. End it by email at help@growvera.com.au." },
   { q: "Do you charge GST?", a: "GrowVera is not registered for GST, so no GST is added. The price shown is the total price." },
   { q: "Do you write articles or posts for me?", a: "No. This website does not draft or publish articles, profile posts or photos for a business." },
 ];

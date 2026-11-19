@@ -12,9 +12,10 @@ import { HowItWorksSection, OfferSection } from "./sections";
 import { BookLink, CTA, CtaRow, RunCheck, Section, body, display, h1, h2, lead, muted } from "./ui";
 
 /**
- * Homepage, in conversion order: the question and the form, the problem in
- * Australian figures, the visitor's own numbers, what the findings look like,
- * how it works, the offer with its risk reversal, the full form, then FAQ.
+ * Homepage, in conversion order: the offer (pay once you're in the top 3) and
+ * the free-check form, the problem in Australian figures, the visitor's own
+ * numbers, what the findings look like, how it works, the offer with its risk
+ * reversal, the full form, then FAQ.
  */
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const visible = visibleFaqs();
@@ -30,10 +31,10 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-7" style={{ marginBottom: "calc(-1 * var(--space-5))" }}>
             <h1 id="home-title" style={h1}>
-              When someone asks an AI for a plumber in your suburb, are you <span className="gv-mark">in the answer</span>?
+              Be one of the first 3 businesses AI names in your suburb. <span className="gv-mark">Pay only once you are.</span>
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              {SITE.name} asks AI assistants your customers&apos; questions for your trade and suburb, and records which businesses they name. Free to start.
+              Ask an AI assistant for a plumber nearby and it names a few businesses. {SITE.name} works on getting yours into the first 3, and you pay the agreed price once a dated screenshot shows you there. Nothing upfront. Start with a free check of where you stand today.
             </p>
             <HeroCheck cta={CTA.hero} live={freeCheckLive()} />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
@@ -76,7 +77,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="lg:col-span-4">
             <h3 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h3>
             <p style={muted}>
-              A search shows a page of links to compare. An AI assistant can reply with one answer that names only a few businesses. Nobody can promise yours will be one of them. The audit shows whether it is today.
+              A search shows a page of links to compare. An AI assistant can reply with one answer that names only a few businesses. Nobody can promise yours will be one of them, which is why you pay for Top 3 Work only once it is. The free check shows where you stand today.
             </p>
             <CtaRow href="#check" label={CTA.problem} book={false} />
           </div>
@@ -102,10 +103,10 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </Section>
 
-      {/* 4. Sample findings: what the audit hands over, with made-up data. */}
+      {/* 4. Sample findings: the kind of measurement behind the work, with made-up data. */}
       <Section id="sample-dashboard" labelledBy="sample-title" tint width="wide">
         <div style={{ maxWidth: "40rem", marginBottom: "var(--space-4)" }}>
-          <h2 id="sample-title" style={h2}>What audit findings look like</h2>
+          <h2 id="sample-title" style={h2}>What the findings look like</h2>
           <p style={muted}>A made-up salon, laid out on one screen. Every name and number below is invented.</p>
         </div>
         <DashboardSample />

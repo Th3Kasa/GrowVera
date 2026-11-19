@@ -15,7 +15,8 @@ import {
   pricingStructuredData,
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
-import { paidAuditEnabled } from "@/lib/tiers";
+import { freeCheckLive } from "@/lib/freeCheck";
+import { TOP3_LIMITS, TOP3_TEST } from "@/lib/topThree";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -27,8 +28,7 @@ const display = "var(--font-display), system-ui, sans-serif";
 
 const plan = (id: PublicPlan["id"]) => PUBLIC_PLANS.find((p) => p.id === id)!;
 const free = plan("free");
-const audit = plan("audit");
-const managed = plan("managed");
+const top3 = plan("top3");
 
 const h2: CSSProperties = {
   fontFamily: display,
@@ -87,7 +87,7 @@ function TickList({ items }: { items: readonly string[] }) {
   );
 }
 
-function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[]; paidAudit: boolean }) {
+function PlanCard({ p, highlight, footnotes }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[] }) {
   const subHead: CSSProperties = { fontSize: "var(--step-2)", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.65rem" };
   return (
     <article
@@ -113,7 +113,7 @@ function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highl
         <span style={{ fontFamily: display, fontSize: "var(--step-6)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1, color: "var(--color-text)" }}>{planPriceLabel(p)}</span>
         <span style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", fontWeight: 600 }}>{planPriceNote(p)}</span>
       </p>
-      <PlanLink plan={p} paidAudit={paidAudit} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
+      <PlanLink plan={p} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
       {footnotes.map((line) => (
         <p key={line} style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45, textAlign: "center", marginTop: "0.5rem" }}>{line}</p>
       ))}
@@ -136,37 +136,36 @@ type Value = "tick" | "dash" | string;
 interface Row {
   label: string;
   free: Value;
-  audit: Value;
-  managed: Value;
+  top3: Value;
 }
 
 const AGREED = "Agreed in writing";
+const live = freeCheckLive();
 
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
+    title: "What you pay",
+    rows: [
+      { label: "Upfront", free: "A$0", top3: "A$0" },
+      { label: "When you pay", free: "Never", top3: "Once you're in the top 3" },
+      { label: "Price", free: "Free", top3: AGREED },
+    ],
+  },
+  {
     title: "Measurement",
     rows: [
-      { label: "Customer-style questions", free: "Request", audit: "10", managed: AGREED },
-      { label: "AI assistants asked", free: "dash", audit: "3", managed: "dash" },
-      { label: "Times each question is asked in each assistant", free: "dash", audit: "3", managed: "dash" },
-      { label: "Recorded answers", free: "dash", audit: "90", managed: "dash" },
+      { label: "Customer-style questions", free: live ? "5" : "Request", top3: AGREED },
+      { label: "AI assistants", free: live ? "Up to 3" : "dash", top3: AGREED },
+      { label: "Whether you were named, and who was named instead", free: live ? "tick" : "dash", top3: "tick" },
+      { label: "Dated screenshot of the result", free: "dash", top3: "tick" },
     ],
   },
   {
-    title: "What you learn",
+    title: "The work",
     rows: [
-      { label: "Whether you were named", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Who was named instead", free: "dash", audit: "tick", managed: "dash" },
-      { label: "What the answers get wrong about you", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Which sources the answers cite", free: "dash", audit: "tick", managed: "dash" },
-    ],
-  },
-  {
-    title: "What happens next",
-    rows: [
-      { label: "Ranked list of fixes", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Results presented on a short video call", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Ongoing work", free: "dash", audit: "dash", managed: AGREED },
+      { label: "Work on your website, listings and profiles", free: "dash", top3: "tick" },
+      { label: "Your written approval before anything is published", free: "dash", top3: "tick" },
+      { label: "Period of work", free: "dash", top3: AGREED },
     ],
   },
 ];
@@ -188,7 +187,6 @@ function ColumnHead({ p, label, highlight }: { p: PublicPlan; label: string; hig
 }
 
 export default function PricingPage() {
-  const paidAudit = paidAuditEnabled();
   const jsonLd = pricingStructuredData();
 
   return (
@@ -204,10 +202,10 @@ export default function PricingPage() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 style={{ fontFamily: display, fontSize: "var(--h1)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "var(--color-text)" }}>
-            Pricing: A$0 to start, {planPriceLabel(audit)} for the audit
+            Pricing: nothing upfront. You pay once you&apos;re in the top 3.
           </h1>
           <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-            Three steps for Australian local service businesses: a free check request, a one-off audit, and Managed by application.
+            Two steps for Australian local service businesses: a free check of where you stand, then {top3.name} at a price agreed in writing, paid only once a dated screenshot shows you in the first 3 businesses an AI assistant names.
           </p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
         </div>
@@ -216,30 +214,20 @@ export default function PricingPage() {
       {/* 2. Plan cards */}
       <section aria-label="Plans" style={{ paddingBottom: "clamp(1.5rem, 4vw, 2rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          <PlanCard
-            p={audit}
-            highlight
-            footnotes={[
-              `${planPriceLabel(audit)} total · no GST added · ACL rights apply`,
-              paidAudit ? "Paid by card at Stripe Checkout from the audit page." : `Not on sale from this website. Talk to ${SITE.founderFirstName} to arrange it.`,
-            ]}
-            paidAudit={paidAudit}
-          />
-          <PlanCard p={managed} highlight={false} footnotes={["Price agreed in writing · no GST added"]} paidAudit={paidAudit} />
+          <PlanCard p={top3} highlight footnotes={["Price agreed in writing · no GST added · ACL rights apply", `Arranged with ${SITE.founderFirstName}. Not sold from this website.`]} />
+          <PlanCard p={free} highlight={false} footnotes={["Free · no logins · no obligation"]} />
         </div>
       </section>
 
-      {/* 3. Free strip and facts */}
-      <section id="free" style={{ paddingBottom: "clamp(2.5rem, 6vw, 4rem)", scrollMarginTop: "5.5rem" }}>
+      {/* 3. What counts */}
+      <section id="what-counts" style={{ paddingBottom: "clamp(2.5rem, 6vw, 4rem)", scrollMarginTop: "5.5rem" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.1rem, 3vw, 1.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-            <div style={{ flex: "1 1 20rem" }}>
-              <h2 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.3 }}>
-                Not ready for an audit? Start with the {free.name}, {planPriceLabel(free)}
-              </h2>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" }}>{free.summary}</p>
-            </div>
-            <PlanLink plan={free} paidAudit={paidAudit} className="gv-btn" />
+          <div style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.1rem, 3vw, 1.5rem)" }}>
+            <h2 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.3 }}>
+              What counts as &ldquo;in the top 3&rdquo;
+            </h2>
+            <p style={{ fontSize: "0.95rem", color: "var(--color-text)", lineHeight: 1.6, marginTop: "0.4rem" }}>{TOP3_TEST}</p>
+            <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginTop: "0.4rem" }}>{TOP3_LIMITS}</p>
           </div>
           <div style={{ display: "flex", justifyContent: "center" }}>
             <TrustRow />
@@ -249,31 +237,29 @@ export default function PricingPage() {
 
       <PartnerBlock />
 
-      {/* 5. Comparison table */}
+      {/* 4. Comparison table */}
       <section style={{ paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={h2}>The three side by side</h2>
+          <h2 style={h2}>The two side by side</h2>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "36rem", margin: "0.6rem 0 1.5rem" }}>
-            The free check is a request, so its column is mostly empty. Managed has no set package: its scope and price are agreed in writing.
+            The free check shows where you stand. {top3.name} has no set package: the questions, the assistants, the price and the period are agreed in writing.
           </p>
-          <p className="md:hidden" style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", marginBottom: "0.6rem" }}>Swipe the table sideways to see every column.</p>
           <div tabIndex={0} role="region" aria-label="Plan comparison table, scrolls sideways on small screens" style={{ position: "relative", overflowX: "auto", WebkitOverflowScrolling: "touch", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem" }}>
-            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: "36rem" }}>
+            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: "28rem" }}>
               <caption className="sr-only">What each step includes. A dash means it is not included in that column.</caption>
               <thead>
                 <tr>
                   <th scope="col" style={{ ...cell, textAlign: "left", background: "var(--color-bg-card)", borderTopLeftRadius: "1rem" }}>
                     <span className="sr-only">Item</span>
                   </th>
-                  <ColumnHead p={free} label="Free" />
-                  <ColumnHead p={audit} label="Full Audit" highlight />
-                  <ColumnHead p={managed} label="Managed" />
+                  <ColumnHead p={free} label="Free check" />
+                  <ColumnHead p={top3} label={top3.name} highlight />
                 </tr>
               </thead>
               {GROUPS.map((group) => (
                 <tbody key={group.title}>
                   <tr>
-                    <th scope="rowgroup" colSpan={4} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
+                    <th scope="rowgroup" colSpan={3} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
                       {group.title}
                     </th>
                   </tr>
@@ -281,8 +267,7 @@ export default function PricingPage() {
                     <tr key={row.label}>
                       <th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 500 }}>{row.label}</th>
                       <Cell value={row.free} />
-                      <Cell value={row.audit} highlight />
-                      <Cell value={row.managed} />
+                      <Cell value={row.top3} highlight />
                     </tr>
                   ))}
                 </tbody>
@@ -292,7 +277,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 6. FAQ */}
+      {/* 5. FAQ */}
       <section style={{ background: "var(--color-bg-section)", paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(3rem, 7vw, 5rem)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-6 md:gap-10">
           <div>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const GROUP_INTRO: Record<(typeof GROUP_ORDER)[number], string> = {
-  trades: "Home and property trades. The audit checks licence details, the suburbs you cover and your review profile.",
+  trades: "Home and property trades. The check looks at licence details, the suburbs you cover and your review profile.",
   professional: "Advice and services, several of them licensed or regulated. Your industry's advertising rules are checked with you first.",
   "health-beauty": "Clinics, salons and vets. For registered health practitioners, advertising rules are checked with you first.",
 };
@@ -35,7 +35,7 @@ export default function IndustriesPage() {
             AI visibility for Australian local businesses, by industry
           </h1>
           <p style={lead}>
-            Customers ask AI assistants different questions for a plumber, an accountant or a dentist. Each page shows the questions the audit asks for that industry and what it checks. Pick yours, or request a free check for any local business.
+            Customers ask AI assistants different questions for a plumber, an accountant or a dentist. Each page shows the questions we ask for that industry and what we check. Pick yours, or request a free check for any local business.
           </p>
         </div>
       </section>

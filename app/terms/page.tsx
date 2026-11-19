@@ -7,7 +7,7 @@ import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
 export const metadata = pageMetadata({
   path: "/terms",
   title: "Terms of Service",
-  description: "Terms for GrowVera checks and audits, including refunds, Stripe payments and Australian Consumer Law.",
+  description: "Terms for the GrowVera free check and Top 3 Work, paid only on a result, including payments and Australian Consumer Law.",
 });
 
 export default function TermsPage() {
@@ -17,7 +17,7 @@ export default function TermsPage() {
     <LegalDocument
       page="terms"
       title="Terms of Service"
-      lede="These Terms cover the free AI Visibility Check and the paid Full AI Visibility Audit. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
+      lede="These Terms cover the free AI Visibility Check and Top 3 Work, which is paid only once an agreed result is shown. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and no GST is added."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -49,9 +49,20 @@ export default function TermsPage() {
           (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
         </P>
         <P>
-          There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
+          The Full AI Visibility Audit is not currently offered on the website. Clause 3(b) applies only to an audit you have already paid for.
         </P>
-        <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree. It is not sold through Checkout.</P>
+        <P>
+          (c) Top 3 Work. Work on the public information about your business, such as your website, listings and profiles, under a written agreement that we both accept before any work starts. The written agreement sets out: the customer-style questions and the AI assistants that count; the price, in AUD; and the period of the work. It is not sold through Checkout.
+        </P>
+        <P>
+          The result that triggers payment is a dated screenshot showing your business among the first 3 businesses named in an answer from an agreed AI assistant to an agreed question, made during the agreed period (the &quot;Top 3 result&quot;). When we have a Top 3 result, we send you the screenshot with our invoice. If there is no Top 3 result within the agreed period, you owe us nothing for that work, unless the written agreement says otherwise for a cost you approved in advance in writing.
+        </P>
+        <P>
+          A screenshot records one answer at one moment. The same question can get a different answer later, on another device or in another account. The price is earned by the Top 3 result shown in the screenshot. It does not depend on the answer staying the same afterwards, unless the written agreement says otherwise.
+        </P>
+        <P>
+          There is no ongoing retainer unless a written agreement sets one. Other work is provided only under a separate written proposal that we both agree.
+        </P>
         <P>
           We publish nothing on your website, listings or profiles, and send nothing to your customers, unless you have approved the exact wording in writing first. You remain the advertiser of your own business, including under any industry advertising rules that apply to you.
         </P>
@@ -63,6 +74,9 @@ export default function TermsPage() {
         </P>
         <P>
           AI answers change between runs and over time. A report is a dated snapshot of answers we recorded. You are responsible for the business decisions you make from it. Read the <Link href="/disclaimer">Disclaimer</Link>.
+        </P>
+        <P>
+          For Top 3 Work, payment depends on a Top 3 result (clause 3(c)). That is a term about when you pay. It is not a promise that a Top 3 result will happen, or that it will last.
         </P>
         <P>
           A sentence on the website, in an email, or in a report does not add a refund or a result that these Terms do not promise.
@@ -80,6 +94,9 @@ export default function TermsPage() {
           A promotion code entered at Checkout can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund. A code works only if Stripe accepts it at the time you pay.
         </P>
         <P>We may change prices for new purchases. A change does not change the AUD price of a service you have already paid for. Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
+        <P>
+          Top 3 Work is invoiced, not paid at Checkout. Nothing is payable for it before a Top 3 result. The invoice states the agreed AUD price and the payment terms set in the written agreement. A price agreed in writing for Top 3 Work does not change during the agreed period.
+        </P>
       </LegalSection>
 
       <LegalSection title="6. Refunds and cancellation">
@@ -98,6 +115,9 @@ export default function TermsPage() {
         </P>
         <P>
           (d) Retainers. No ongoing retainer is currently offered.
+        </P>
+        <P>
+          (e) Top 3 Work. You can end Top 3 Work by email at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> at any time, with no exit fee. If you end it before a Top 3 result, you owe us nothing for that work. If a Top 3 result was made before you ended it, the agreed price for that result is still payable.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.

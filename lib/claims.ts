@@ -34,6 +34,11 @@ export const BANNED_CLAIMS: ClaimRule[] = [
   { id: "legal name", pattern: /\bMORKOS\b|BASEM EZZAT/i },
   { id: "result promise", pattern: /get(?:s|ting)?\s+(?:you|local\s+businesses|businesses|your\s+business)\s+recommended/i },
   { id: "emailed results promise", pattern: /results\s+by\s+email|we(?:'|’)ll\s+email\s+your\s+results/i },
+  // Top 3 Work (owner decision 19 Nov 2026): payment is conditional on the result; the result is never promised.
+  {
+    id: "top 3 promise",
+    pattern: /\b(?:we(?:'|’)ll|we\s+will|we\s+can|we)\s+(?:get|put|place)\s+(?:you|your\s+business)\s+(?:in|into|on|onto|to)\b|\byou(?:'|’)ll\s+(?:be|rank|appear)\s+(?:in\s+)?(?:the\s+)?top\s*(?:3|three)\b|\byou\s+will\s+(?:be|rank|appear)\s+(?:in\s+)?(?:the\s+)?top\s*(?:3|three)\b/i,
+  },
   { id: "engine: Google's AI", pattern: /google(?:'|’)?s\s+ai\b/i },
   { id: "unsupported coverage", pattern: /every\s+major\s+(?:ai\s+)?assistant|top\s+3\s+fixes|5\s+real\s+customer/i },
   // Outreach rules (owner decisions 11 Nov 2026). A snapshot of AI answers shows who was named, not what it cost anyone.
