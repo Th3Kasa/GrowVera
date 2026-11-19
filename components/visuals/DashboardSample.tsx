@@ -3,7 +3,7 @@ import { DASHBOARD_SAMPLE, dashboardTotals } from "@/lib/samplePreview";
 import SampleLabel, { mockCard, mono } from "./SampleLabel";
 
 const panel: CSSProperties = { background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.75rem", padding: "1rem", minWidth: 0 };
-const panelTitle: CSSProperties = { margin: "0 0 0.7rem", fontFamily: mono, fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-text-muted)" };
+const panelTitle: CSSProperties = { margin: "0 0 0.7rem", fontFamily: mono, fontSize: "var(--step-1)", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-text-muted)" };
 
 function Panel({ title, children, style, className }: { title: string; children: ReactNode; style?: CSSProperties; className?: string }) {
   return (
@@ -84,7 +84,7 @@ export default function DashboardSample() {
               <li key={q.question} style={{ display: "grid", gap: "0.25rem" }}>
                 <span style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "0.85rem", color: "var(--color-text)" }}>
                   <span>
-                    <span style={{ fontFamily: mono, fontSize: "0.7rem", color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: "0.04em" }}>{q.kind}</span> {q.question}
+                    <span style={{ fontFamily: mono, fontSize: "var(--step-1)", color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: "0.04em" }}>{q.kind}</span> {q.question}
                   </span>
                   <span style={{ fontFamily: mono, fontSize: "0.8rem", whiteSpace: "nowrap" }}>{q.named} of {perQuestion}</span>
                 </span>

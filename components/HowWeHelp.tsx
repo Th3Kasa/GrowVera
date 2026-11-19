@@ -26,7 +26,7 @@ const STEPS = [
 export default function HowWeHelp({ heading = "What happens next" }: { heading?: string }) {
   return (
     <div style={{ marginTop: "1.5rem", maxWidth: "32rem" }}>
-      <p style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.16em", fontWeight: 700, color: "var(--color-text-faint)", marginBottom: "0.7rem" }}>{heading}</p>
+      <p style={{ fontSize: "var(--step-1)", textTransform: "uppercase", letterSpacing: "0.16em", fontWeight: 700, color: "var(--color-text-faint)", marginBottom: "0.7rem" }}>{heading}</p>
       <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.8rem" }}>
         {STEPS.map((s, i) => (
           <li key={s.title} style={{ display: "grid", gridTemplateColumns: "1.9rem 1fr", gap: "0.7rem", alignItems: "start" }}>

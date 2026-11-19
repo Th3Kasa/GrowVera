@@ -205,6 +205,11 @@ p { text-wrap: pretty; }
 .gv-btn--light:active { background: var(--accent-200); border-color: var(--accent-200); }
 .gv-on-dark :focus-visible { outline-color: var(--accent-300); }
 
+/* Icon-only buttons (the mobile menu toggle). */
+.gv-icon-btn { color: var(--color-text); background: var(--color-bg-card); border: 1px solid var(--color-border-strong); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.gv-icon-btn:hover { background: var(--paper-300); border-color: var(--color-border-input); }
+.gv-icon-btn:active { background: var(--paper-400); }
+
 /* Text links. */
 .gv-link { color: var(--color-accent-deep); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s ease; }
 .gv-link:hover { color: var(--accent-800); text-decoration-thickness: 2px; }

@@ -26,7 +26,7 @@ export default function NotFound() {
     >
       <p
         style={{
-          fontSize: "11px",
+          fontSize: "var(--step-1)",
           textTransform: "uppercase",
           letterSpacing: "0.2em",
           fontWeight: 600,

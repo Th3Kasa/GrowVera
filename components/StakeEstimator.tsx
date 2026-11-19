@@ -41,7 +41,7 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
   const value: React.CSSProperties = { fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.05rem", color: "var(--color-accent-deep)", whiteSpace: "nowrap" };
   const hint: React.CSSProperties = { fontSize: "0.8rem", color: "var(--color-text-faint)", lineHeight: 1.5, marginTop: "0.3rem" };
   const number: React.CSSProperties = { maxWidth: "14rem" };
-  const scale: React.CSSProperties = { display: "flex", justifyContent: "space-between", fontSize: "0.72rem", color: "var(--color-text-faint)" };
+  const scale: React.CSSProperties = { display: "flex", justifyContent: "space-between", fontSize: "var(--step-1)", color: "var(--color-text-faint)" };
 
   function prefill() {
     const detail: PrefillDetail = { jobValue: jobValueBand(inputs.jobValue), capacity: capacityBand(inputs.moreJobs) };

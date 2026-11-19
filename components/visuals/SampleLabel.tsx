@@ -28,7 +28,7 @@ export default function SampleLabel({ extra }: { extra?: string }) {
         border: "1px solid var(--ink-300)",
         color: "var(--ink-800)",
         fontFamily: mono,
-        fontSize: "0.72rem",
+        fontSize: "var(--step-1)",
         fontWeight: 700,
         letterSpacing: "0.04em",
         lineHeight: 1.3,

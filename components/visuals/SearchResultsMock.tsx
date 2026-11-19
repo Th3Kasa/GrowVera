@@ -17,7 +17,7 @@ export default function SearchResultsMock({ data }: { /** Made-up data for anoth
       <ol style={{ listStyle: "none", margin: 0, padding: "0.6rem 1rem 0.2rem", display: "grid" }}>
         {s.results.map((r) => (
           <li key={r.url} style={{ padding: "0.6rem 0", borderBottom: "1px solid var(--color-hairline-strong)" }}>
-            <p style={{ margin: 0, fontFamily: mono, fontSize: "0.72rem", color: "var(--color-text-muted)" }}>{r.url}</p>
+            <p style={{ margin: 0, fontFamily: mono, fontSize: "var(--step-1)", color: "var(--color-text-muted)" }}>{r.url}</p>
             <p style={{ margin: "0.15rem 0 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--ink-800)", lineHeight: 1.35 }}>{r.title}</p>
             <p style={{ margin: "0.15rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.4 }}>{r.snippet}</p>
           </li>
