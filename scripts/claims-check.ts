@@ -35,6 +35,7 @@ export const CUSTOMER_FACING_PLAYBOOKS = [
   "ops/agents/acquisition.md",
   "ops/agents/client_relations.md",
   "ops/agents/ceo.md",
+  "ops/agents/seo_geo_expert.md",
   "ops/drafts/README.md",
 ];
 

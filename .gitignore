@@ -38,8 +38,9 @@ yarn-error.log*
 # vercel
 .vercel
 
-# claude code
-.claude/
+# claude code (local settings ignored; shared agent definitions tracked)
+.claude/*
+!.claude/agents/
 
 # typescript
 *.tsbuildinfo
@@ -50,3 +51,6 @@ next-env.d.ts
 
 # cell runner output: raw answers and findings carry business names and phone numbers
 /runs/
+
+# client engagement working files (client data never goes in git)
+/engagements/

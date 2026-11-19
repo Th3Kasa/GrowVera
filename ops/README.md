@@ -34,6 +34,8 @@ Native connectors are for *reading and research*.
                     @ceo (head bot)
    ┌───────┬───────────┬─┴──────────┬──────────┬─────────┬──────┬────────┐
 @aeo_expert @acquisition @client_relations @delivery @website @sop @writing
+
+Outside Grokbot: @seo_geo_expert (a Claude Code agent the founder opens per client)
 ```
 
 The CEO is the single point of contact, as in the "engineering head with eight
@@ -45,13 +47,14 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 | Bot | Charter | Owns | Agent API tools |
 |---|---|---|---|
 | `@ceo` | `agents/ceo.md` | strategy, pricing, conflicts, daily brief | everything read-only, `settings.*`, `audit.queue`, `refund.issue`, `leadengine.run`, `repo.propose` (ops/, tiers) |
-| `@aeo_expert` | `agents/aeo_expert.md` | audit method, prompt sets, report quality | read, `audit.queue`, `repo.propose` (ops/skills, prompts.ts) |
+| `@aeo_expert` | `agents/aeo_expert.md` | audit method, prompt sets, report quality | read, `audit.queue`, `repo.propose` (ops/skills, ops/knowledge, prompts.ts) |
 | `@acquisition` | `agents/acquisition.md` | X posts, targets, outreach variants | read, `leadengine.run`, `repo.propose` (targets, pitcher, research) |
 | `@client_relations` | `agents/client_relations.md` | **the only bot that emails clients**; CRM stages | read, `email.send`, `crm.update`, `audit.queue` (mini), `refund.issue` |
 | `@delivery` | `agents/delivery.md` | paid-audit QA | read, `audit.queue`, `crm.update` |
 | `@website` | `agents/website.md` | growvera.com.au | read, `repo.propose` (app/, components/, public/) + cloud coding agents |
 | `@sop` | `agents/sop.md` | this folder | read, `log.read`, `repo.propose` (ops/) |
 | `@writing` | `agents/writing.md` | founder voice on all public copy | read, `repo.propose` (ops/skills/writing) |
+| `@seo_geo_expert` | `agents/seo_geo_expert.md` | client SEO/AEO/GEO diagnosis, fix plans and in-scope drafts; knowledge base in `knowledge/seo-geo/` | none (runs in Claude Code, not Grokbot; hands client text to `@client_relations`) |
 
 ## Setup, in order (about 2 hours)
 
@@ -69,6 +72,10 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 6. **Cloud coding agents.** `@website` delegates code to a cloud coding agent (for example a Cursor cloud agent running a strong coding model). The agent opens a PR; `ci.yml` must pass before `auto-merge.yml` merges it.
 7. **Smoke test with real tools.** Ask `@ceo`: "Run a free check on <a business you know> and walk me through what each bot did." Then check the `AgentLog` and `Messages` tables.
 8. **Go live.** Have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`). Outbound is letters and permission calls drafted to `ops/drafts/README.md`, not the frozen cold-email engine: `outreach_enabled` alone sends nothing.
+
+## The SEO/AEO/GEO expert (Claude Code)
+
+When a lead or client needs expert work, open Claude Code in this repo and ask it to use the `seo-geo-expert` agent, for example: "Use the seo-geo-expert agent: full audit client Acme Plumbing, Cronulla NSW, acmeplumbing.com.au, Shopify no." The agent runs on Opus, reads its charter (`agents/seo_geo_expert.md`) and the knowledge base (`knowledge/seo-geo/`), and writes its working files to `engagements/<client-slug>/`, which git ignores. It drafts; it never contacts clients.
 
 ## Routines at a glance
 

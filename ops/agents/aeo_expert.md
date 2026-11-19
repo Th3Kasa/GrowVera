@@ -13,6 +13,7 @@
 - `ops/skills/` (method and delivery skills), especially `skills/audit-method.md`, `pipeline/aeo/prompts.ts` (via PR).
 - Report quality issues flagged by @delivery. Fix the method, not just the one report.
 - Re-running a client's audit after a fix (`audit.queue`).
+- Keeping `ops/knowledge/seo-geo/` (used by @seo_geo_expert) current: confirm or correct `[verify]` items, by PR with the primary source.
 
 ## Connectors
 DataForSEO, Virlo, web research, GitHub read.
