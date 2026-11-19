@@ -5,15 +5,14 @@ import { List, body, display, h1, h2, h3, lead, muted } from "@/components/home/
 import { PUBLIC_PLANS, planPriceLabel, planPriceNote } from "@/lib/plans";
 import { PUBLIC_STATS, PUBLIC_STATS_NOTE, PUBLIC_STATS_SOURCE } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
-import { PLAN_AMOUNTS, formatAud, getOffer } from "@/lib/tiers";
+import { TOP3_NAME, TOP3_NO_RESULT } from "@/lib/topThree";
 
 const founder = SITE.founderFirstName;
-const auditPrice = formatAud(getOffer("audit")!.price);
 
 export const metadata: Metadata = pageMetadata({
   path: SITE.bookPath,
   title: `Talk to ${founder}`,
-  description: `Book a free call with ${founder}, GrowVera's founder, about whether AI assistants name your business and what the ${auditPrice} audit would check.`,
+  description: `Book a free call with ${founder}, GrowVera's founder, about whether AI assistants name your business and how Top 3 Work, paid only once you're in the top 3, would work for you.`,
 });
 
 const BUILT_FOR = [
@@ -23,7 +22,7 @@ const BUILT_FOR = [
 ];
 
 const NOT_FOR = [
-  "Anyone who wants a promise of being named by an AI assistant. Nobody can honestly give one",
+  "Anyone who wants a promise of being named by an AI assistant. Nobody can honestly give one, which is why you pay only once you are in the top 3",
   "Paid links, link swaps or fake reviews",
   "Articles, posts or photos written for you",
 ];
@@ -31,15 +30,15 @@ const NOT_FOR = [
 const ON_THE_CALL = [
   "Your business, your trade and the suburbs you serve",
   "The questions your customers would ask an AI assistant",
-  `What the ${auditPrice} audit would check for you, and whether it is worth it for your business`,
+  `Which questions and AI assistants ${TOP3_NAME} would aim at for you, and the price you would pay once you're in the top 3`,
   "Your questions. The call is free and there is no obligation",
 ];
 
 const FAQ = [
-  { q: "Will I be pushed to buy something?", a: `No. The call is free and there is no obligation. The only thing for sale is the ${auditPrice} one-off audit, and Managed work only after an audit, by application.` },
+  { q: "Will I be pushed to buy something?", a: `No. The call is free and there is no obligation. The only paid work is ${TOP3_NAME}, at a price agreed in writing and paid only once a dated screenshot shows you in the top 3.` },
   { q: "Do I need to prepare anything?", a: "No logins. Have your website address, if you have one, and the suburbs you serve." },
   { q: "I only want the free check. Do I need a call?", a: "No. Send the free request instead and we follow up by email. The call is optional." },
-  { q: "Can you promise AI assistants will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. The audit shows where you stand today and what to fix first." },
+  { q: "Can you promise AI assistants will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. What we can do is tie our fee to it: you pay for Top 3 Work only once a dated screenshot shows you in the top 3." },
 ];
 
 /**
@@ -58,7 +57,7 @@ export default function BookPage() {
               Talk to {founder} about whether AI assistants <span className="gv-mark">name your business</span>
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              A free, short video call with {SITE.name}&apos;s founder about your business, your suburb and what the audit would check.
+              A free, short video call with {SITE.name}&apos;s founder about your business, your suburb and how Top 3 Work would work for you.
             </p>
 
             <h2 style={{ ...h3, fontWeight: 700 }}>On the call</h2>
@@ -115,7 +114,7 @@ export default function BookPage() {
           </div>
           <ul className="lg:col-span-6 lg:col-start-7" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {PUBLIC_PLANS.map((plan) => (
-              <li key={plan.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: "0.25rem 1rem", padding: "var(--space-2) 0", borderTop: plan.id === "audit" ? "2px solid var(--color-text)" : "1px solid var(--color-border-strong)" }}>
+              <li key={plan.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: "0.25rem 1rem", padding: "var(--space-2) 0", borderTop: plan.id === "top3" ? "2px solid var(--color-text)" : "1px solid var(--color-border-strong)" }}>
                 <p style={{ fontWeight: 700, margin: 0 }}>{plan.name}</p>
                 <p style={{ fontFamily: display, fontWeight: 700, margin: 0, textAlign: "right" }}>
                   {planPriceLabel(plan)} <span style={{ fontFamily: "inherit", fontWeight: 500, fontSize: "0.9rem", color: "var(--color-text-muted)" }}>{planPriceNote(plan)}</span>
@@ -125,7 +124,7 @@ export default function BookPage() {
             ))}
             <li style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)" }}>
               <p style={body}>
-                No lock-in and no exit fee. If you pay for the audit and join Managed within {PLAN_AMOUNTS.auditCreditDays} days, the {auditPrice} comes off your first Managed month.
+                No lock-in and no exit fee. {TOP3_NO_RESULT}
               </p>
             </li>
           </ul>

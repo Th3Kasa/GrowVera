@@ -73,6 +73,9 @@ function selfTest() {
     "The Fix Sprint is closed.",
     "If it is not delivered, we make it good or credit that month.",
     "MORKOS, BASEM EZZAT",
+    "We will get you on the top 3 search results in AI search engines.",
+    "We'll get you into the first 3 names.",
+    "You will be in the top 3 within weeks.",
   ];
   for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
   for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "fifteen", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint.", "we make it good", "credit that month", "MORKOS, BASEM EZZAT"]) {
@@ -97,6 +100,8 @@ function selfTest() {
     "Reply STOP and I'll remove you within 2 business days.",
     "Plumber One was named in 3 of the 10 answers.",
     "Book a call with Basem.",
+    "You pay once a dated screenshot shows you in the top 3.",
+    "We work on getting your business into the first 3 businesses AI assistants name.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
 

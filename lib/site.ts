@@ -30,7 +30,7 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = "Request a free check of how AI assistants answer questions about your trade and suburb.";
+  const base = "Get into the first 3 businesses AI assistants name for your trade and suburb. Nothing upfront: pay once you're there. Free check to start.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 

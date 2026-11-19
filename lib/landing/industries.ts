@@ -7,7 +7,7 @@
  *     and names the industry, the free check and "improve your chances".
  *   - Exactly 5 customer prompts, each a conversational question set in a real
  *     Australian suburb. Written fresh for GrowVera, not copied from anyone.
- *   - "What we check" lists only what a GrowVera audit really looks at: whether the
+ *   - "What we check" lists only what a GrowVera check really looks at: whether the
  *     business is named for these questions, who is named instead, which sources
  *     the answers cite, whether licence or registration and service and suburb
  *     details are clear, the review profile, and the directories the industry's
@@ -160,7 +160,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Accountants | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian accountants and tax agents. See whether AI assistants name your firm, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for help with tax, BAS or a first return as a sole trader, is your firm in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When someone asks an AI assistant for help with tax, BAS or a first return as a sole trader, is your firm in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I've just gone out on my own as a sole trader in Parramatta. Which accountant can help me set up and do my first tax return?",
       "I own two rental units in Chermside and my records are a mess. Is there an accountant nearby who specialises in property investors?",
@@ -199,7 +199,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a client would really type: a tax agent for a first return as a sole trader, accounting for property investors, BAS and bookkeeping help, weekend appointments, and comparisons between local firms. Each is tied to a real suburb you serve.",
       agency: "Usually, yes. An SEO agency works on where your pages sit in a list of search results. We look at the short answers AI assistants give, which firms they name, and which sources they lean on, such as directories and review sites. The two overlap, and we can work alongside your agency.",
       seo: "Some of it can. Clear service pages, consistent firm details across listings and plain answers to common tax questions are useful for ordinary search as well. We don't promise any search position.",
-      promise: "No. We cannot guarantee that any AI assistant will name your firm, and nobody honestly can: answers change from one run to the next. What we can do is show you where you stand today and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee that any AI assistant will name your firm, and nobody honestly can: answers change from one run to the next. What we can do is show you where you stand today and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There is no set timeframe. Assistants refresh what they know at different times, and some fixes, like updating directory profiles, depend on other sites. We re-ask the same questions so you can compare like with like.",
       extra: [
         { q: "Do you mention tax outcomes in anything you write for us?", a: "No. We don't write promises about tax savings or what a client will get back. Your registered agent details are shown exactly as registered, and nothing is published until you approve the wording in writing." },
@@ -219,7 +219,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Builders | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian builders. See whether AI assistants name your building business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant for a builder for an extension or a new home, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner asks an AI assistant for a builder for an extension or a new home, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We want to add a second storey to our weatherboard in Castle Hill. Which licensed builders take on that kind of extension?",
       "I'm looking for a granny flat builder in Liverpool who handles the council approval as well. Who should I call?",
@@ -258,7 +258,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions about the work you want: second-storey additions, granny flats with approvals, bathroom renovations, custom homes and smaller jobs like decks. We set them in the suburbs you build in.",
       agency: "An SEO agency mostly works on your position in search results. We look at the answers AI assistants write, which builders they name and what they say about licences, reviews and the kind of work each one does. You can keep your agency; the work fits alongside.",
       seo: "Often, yes. Project pages that name the suburb and the type of build, and listings that match your website, help ordinary search too. We still don't promise a position on any results page.",
-      promise: "No. We cannot guarantee that an AI assistant will name your building business. Answers vary between runs and between assistants. The audit shows where you stand and which fixes may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee that an AI assistant will name your building business. Answers vary between runs and between assistants. The free check shows where you stand and which fixes may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Some changes are on your own website, and others rely on directories or review sites updating. We repeat the same questions later so you can see what has moved, if anything.",
       extra: [
         { q: "Should my builder's licence number be on my website?", a: "Where your state requires it in advertising, yes, and it helps in any case: a licence number is a clear, checkable fact. We check whether it appears on your site and listings, using only the details you give us." },
@@ -278,7 +278,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Chiropractors | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for chiropractic clinics in Australia. See whether AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for a chiropractor near them for back or neck pain, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
+    sub: "When someone asks an AI assistant for a chiropractor near them for back or neck pain, is your clinic in the answer? The free check records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I sit at a desk all day in North Sydney and my lower back aches by Friday. Is there a chiropractor nearby I could see after work?",
       "Which chiropractic clinics around Chermside are open on Saturday mornings?",
@@ -317,7 +317,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a new patient might ask: finding a clinic near work, Saturday hours, what happens at a first visit, health fund claims, and seeing a chiropractor during pregnancy. Each is set in the suburbs you serve.",
       agency: "An SEO agency works on where your pages appear in search results. We look at the short answers AI assistants give, which clinics they name, and the health directories and booking sites those answers cite. Both can run side by side.",
       seo: "Some of it. Clear pages for each service and location, and matching details on your listings, are useful for search as well. We don't promise any position in search results.",
-      promise: "No, we cannot guarantee that. Assistants give different answers on different days. We show you where your clinic stands, and what may improve your chances of being recommended, within your advertising rules.",
+      promise: "No, we cannot guarantee that. Assistants give different answers on different days. We show you where your clinic stands, and what may improve your chances of being recommended, within your advertising rules. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. Some fixes are on your own site; others depend on directories and listings updating on their own schedule. We repeat the same questions to compare.",
       extra: [
         { q: "Will anything you write make claims about treatment results?", a: "No. We don't write claims about what treatment will achieve, and we don't quote patients. We check your profession's advertising rules with you, and nothing goes live until you approve it in writing." },
@@ -338,7 +338,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Cleaning Businesses | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian cleaning businesses. See if AI assistants name you for local cleaning jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a tenant or an office manager asks an AI assistant for an end-of-lease or regular commercial clean, is your cleaning business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a tenant or an office manager asks an AI assistant for an end-of-lease or regular commercial clean, is your cleaning business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My lease in Bondi ends soon and the agent wants a professional end of lease clean. Who does it properly so I get my bond back?",
       "We run a small office in Southbank and need cleaners three nights a week. Which companies look after offices this size?",
@@ -377,7 +377,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for each kind of job you do: end of lease and bond cleans, office contracts, regular house cleaning, carpet and upholstery, and eco-friendly cleaning. They use the suburbs you actually cover.",
       agency: "Mostly. SEO work aims at your place in a list of search results. We look at the answers assistants write, which cleaners they name, and where those answers get their information, like directories and booking sites. Your agency can keep doing its part.",
       seo: "Some of it can help. A clear page for each service and area, and matching business details everywhere, also suit ordinary search. We don't promise a ranking.",
-      promise: "No. We cannot guarantee that an AI assistant will name your business, and we would be wary of anyone who did. We show you how answers look now and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee that an AI assistant will name your business, and we would be wary of anyone who did. We show you how answers look now and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There is no set timeframe. Website changes can be quick to make, but assistants and directories update on their own schedules. We re-run the same questions later so you can compare.",
       extra: [
         { q: "Can you write that our bond cleans always pass inspection?", a: "No. Whether a bond comes back is up to the agent and the landlord, so we don't write that kind of promise. We can help you describe what your clean includes, clearly and accurately, and you approve the wording first." },
@@ -397,7 +397,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Dentists | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for dental practices in Australia. See if AI assistants name your practice for local patients, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for a dentist near them for a check-up or a broken tooth, is your practice in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
+    sub: "When someone asks an AI assistant for a dentist near them for a check-up or a broken tooth, is your practice in the answer? The free check records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I cracked a tooth at dinner in Chatswood. Is there a dentist nearby who takes emergency appointments on a weekend?",
       "Which dentists in Box Hill accept my health fund and process the claim at the front desk?",
@@ -436,7 +436,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a patient would ask: weekend emergency appointments, health fund claims, a family dentist for children, help for nervous patients, and treatment costs and payment plans. They are set in the suburbs you serve.",
       agency: "Yes, in focus. SEO work is about where your pages appear in search results. We look at the answers AI assistants give, which practices they name, and the directories and booking sites they cite. The two can work together.",
       seo: "Some of it overlaps. Clear treatment and location pages, and consistent details across listings, are useful for search as well. We don't promise any position on a results page.",
-      promise: "No. We cannot guarantee that any assistant will name your practice; answers change between runs. The audit shows where you stand today, and what may improve your chances of being recommended, within the advertising rules for your profession.",
+      promise: "No. We cannot guarantee that any assistant will name your practice; answers change between runs. The free check shows where you stand today, and what may improve your chances of being recommended, within the advertising rules for your profession. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Some fixes are changes to your own site; others wait on directories, booking platforms and the assistants themselves. We ask the same questions again later so you can compare.",
       extra: [
         { q: "Will you quote patients or show treatment photos?", a: "No. Anything we draft for a dental practice leaves out patient quotes and treatment photos, and makes no claims about results. We check the advertising rules with you, and nothing is published until you approve it in writing." },
@@ -457,7 +457,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Electricians | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian electricians. See if AI assistants name your electrical business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner or landlord asks an AI assistant for an electrician for a switchboard upgrade or new power points, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner or landlord asks an AI assistant for an electrician for a switchboard upgrade or new power points, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Half the power in our Cronulla house just went off and the safety switch won't reset. Who's an electrician that does after-hours call-outs?",
       "We're thinking about solar and a home battery in Frankston. Which local installers are accredited and do the whole job?",
@@ -496,7 +496,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the jobs you want: power faults out of hours, solar and batteries, switchboard upgrades, smoke alarm compliance for rentals, and EV chargers. Each uses a suburb you cover.",
       agency: "In focus, yes. SEO is mostly about where your pages show in search results. We look at the short answers AI assistants write, which electricians they name, and the directories and review sites they cite.",
       seo: "Often. Service pages that name the job and the suburb, and listings that match your website, help ordinary search as well. We don't promise any position.",
-      promise: "No. We cannot guarantee any assistant will name your business, because answers change from one run to the next. We show where you stand, and which fixes may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your business, because answers change from one run to the next. We show where you stand, and which fixes may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Your own website can change straight away, but directories and assistants update on their own schedules. We repeat the questions later so you can compare.",
       extra: [
         { q: "Why does my licence number matter here?", a: "Customers often ask for a licensed electrician specifically, and a licence number is a clear, checkable fact. We check whether it appears on your site and listings, using only the details you give us. We never invent or guess one." },
@@ -516,7 +516,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Financial Advisers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for financial advisers in Australia. See whether AI assistants name your practice, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for a financial adviser to help with retirement planning or super, is your practice in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When someone asks an AI assistant for a financial adviser to help with retirement planning or super, is your practice in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I'm 58, living in Kew, and want to work out when I can afford to retire. Which financial advisers specialise in retirement planning?",
       "I'd rather pay a flat fee than commissions. Is there a fee-only financial planner around North Sydney?",
@@ -555,7 +555,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a prospective client would ask: retirement timing, fee-only advice, consolidating super, advice for business owners, and insurance for young families. They use suburbs you serve.",
       agency: "Mostly, yes. SEO aims at your position in search results. We look at the answers AI assistants write, which advisers they name, and the registers, directories and articles those answers cite.",
       seo: "Some of it. Clear pages about who you advise and how you charge, and consistent details across listings, help ordinary search too. We don't promise a ranking.",
-      promise: "No. We cannot guarantee an assistant will name your practice; the answers shift between runs. We show where you stand and what may improve your chances of being recommended, and nothing is published without your written approval.",
+      promise: "No. We cannot guarantee an assistant will name your practice; the answers shift between runs. We show where you stand and what may improve your chances of being recommended, and nothing is published without your written approval. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. Some changes are on your own website; others depend on directories and the assistants updating. We repeat the same questions later so you can compare.",
       extra: [
         { q: "Will you write about investment returns?", a: "No. We don't write return or performance claims. Your licence details are shown as you give them to us, and every piece of wording goes to you for written approval before anything is published, so you or your licensee can check it." },
@@ -579,7 +579,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Hair Salons | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for hair salons in Australia. See if AI assistants name your salon for local clients, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a client asks an AI assistant where to get balayage or a curly cut, is your salon in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a client asks an AI assistant where to get balayage or a curly cut, is your salon in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I want a soft blonde balayage and I'm nervous about brassy tones. Which salons in Paddington are known for colour?",
       "My hair is very curly and most hairdressers just thin it out. Is there a curly hair specialist around Brunswick?",
@@ -618,10 +618,10 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions about the services you want more of: colour and balayage, curly hair, late appointments, men's cuts and colour, and bridal hair. They're set in suburbs near your salon.",
       agency: "Usually. SEO focuses on where your pages show in search results. We look at the answers AI assistants give, which salons they name, and which booking sites, directories and reviews they lean on.",
       seo: "Partly. Clear service pages and matching details on your map listing and booking page help search too. We don't promise any position.",
-      promise: "No. We cannot guarantee any assistant will name your salon, since answers change from run to run. We show you where you stand today and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your salon, since answers change from run to run. We show you where you stand today and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Your own pages can change quickly; booking sites, directories and assistants update when they update. We re-ask the questions later so you can compare.",
       extra: [
-        { q: "Most of my bookings come through Instagram. Does that count?", a: "We don't assume which sources an assistant reads. The audit records which sources the answers actually cite, and checks whether your salon's name, services and booking link match across your website, map listing and social profiles." },
+        { q: "Most of my bookings come through Instagram. Does that count?", a: "We don't assume which sources an assistant reads. The check records which sources the answers actually cite, and checks whether your salon's name, services and booking link match across your website, map listing and social profiles." },
       ],
     }),
     related: ["med-spas", "physiotherapists", "dentists", "chiropractors", "vets", "accountants", "cleaners", "real-estate-agents"],
@@ -638,7 +638,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for HVAC Businesses | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian HVAC and air conditioning businesses. See if AI assistants name you, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a household asks an AI assistant who can install or service a split-system air conditioner, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a household asks an AI assistant who can install or service a split-system air conditioner, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My split system in Blacktown is blowing warm air on a 38-degree day. Is it a regas or a new unit, and who can come out quickly?",
       "We want ducted air con in a two-storey house in Mernda. Which installers do zoned ducted systems?",
@@ -677,7 +677,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the work you want: urgent repairs and regas, ducted installs, servicing and duct cleaning, which system suits a room, and small installs for landlords. Each is set in a suburb you cover.",
       agency: "In focus, yes. SEO targets your position in search results. We look at the answers assistants write, which installers they name, and the sources those answers cite, which can include directories, review sites and brand dealer lists.",
       seo: "Some of it. Pages for each system type and suburb, and listings that match your site, are useful for ordinary search too. We don't promise any search position.",
-      promise: "No. We cannot guarantee any assistant will name your business, since answers move from one run to the next. We show where you stand and which fixes may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your business, since answers move from one run to the next. We show where you stand and which fixes may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Some changes are yours to make straight away; others wait on directories and assistants refreshing. We repeat the same questions later so you can compare.",
       extra: [
         { q: "Should I list the brands I install?", a: "If you install or service particular brands, saying so plainly helps a customer who asks about them. We check whether your brand and system details are clear and consistent, using only what you tell us is true, and we never claim a dealer status you don't hold." },
@@ -697,7 +697,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Landscapers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian landscapers. See if AI assistants name your landscaping business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant who can design a garden or build a retaining wall, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner asks an AI assistant who can design a garden or build a retaining wall, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Our backyard in Marrickville is tiny and mostly concrete. Which landscapers are good with small courtyard gardens?",
       "We need a garden designer in Doncaster who can draw up a plan before anything gets built. Who does design as well as construction?",
@@ -736,7 +736,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the work you want: small courtyard gardens, design before build, retaining walls, regular maintenance and native planting. Each one uses a suburb you work in.",
       agency: "Mostly. SEO looks at where your pages show in search results. We look at the answers AI assistants write, which landscapers they name, and the directories and review sites they cite.",
       seo: "Some of it can. Project and service pages that name the suburb, and matching listing details, help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee that an assistant will name your business. Answers change between runs and between assistants. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee that an assistant will name your business. Answers change between runs and between assistants. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Website changes are up to you, while directories and assistants refresh on their own schedules. We ask the same questions again later so you can compare.",
       extra: [
         { q: "I do both design and maintenance. Should I describe them separately?", a: "Usually it helps to describe each one clearly, on its own page, with the areas you cover, so a question about garden design and a question about weekly upkeep each have something specific to match. We check how clearly each is described today." },
@@ -756,7 +756,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Law Firms | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian law firms. See whether AI assistants name your firm for local legal questions, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for a lawyer for a separation, a will or a house purchase, is your firm in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When someone asks an AI assistant for a lawyer for a separation, a will or a house purchase, is your firm in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My partner and I are separating and we have two kids. Which family lawyers in Parramatta offer a fixed-fee first meeting?",
       "We've just signed a contract on a unit in Carlton. Who's a conveyancer or property lawyer that can act for us?",
@@ -795,7 +795,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a client would really ask: a separation with children, buying a property, wills and powers of attorney, unfair dismissal, and a traffic charge. They use the suburbs you serve.",
       agency: "Usually, yes. SEO aims at your position in search results. We look at the answers AI assistants write, which firms they name, and the legal directories, law society listings and articles they cite.",
       seo: "Some of it. Clear pages for each practice area and office, and matching details across directories, help ordinary search too. We don't promise any ranking.",
-      promise: "No. We cannot guarantee an assistant will name your firm, and answers vary between runs. We show where you stand and what may improve your chances of being recommended, within your profession's rules.",
+      promise: "No. We cannot guarantee an assistant will name your firm, and answers vary between runs. We show where you stand and what may improve your chances of being recommended, within your profession's rules. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. Your own website can change when you approve the wording; directories and assistants update on their own schedules. We repeat the questions later so you can compare.",
       extra: [
         { q: "Can you write about our results in past cases?", a: "No. We don't write claims about case outcomes or success rates. We can help you describe your practice areas and how clients reach you, accurately, and you approve every word in writing before anything is published." },
@@ -819,7 +819,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Mechanics | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian mechanics. See if AI assistants name your workshop for local car repairs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a driver asks an AI assistant for a mechanic for a logbook service or a warning light, is your workshop in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a driver asks an AI assistant for a mechanic for a logbook service or a warning light, is your workshop in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "A warning light came on in my car in Moorabbin and I don't want to be ripped off. Which mechanics nearby are known for being upfront?",
       "My car is due for its logbook service in Kogarah. Can an independent mechanic do it without affecting the new-car warranty?",
@@ -858,7 +858,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the work you want: warning lights, logbook servicing, European cars, mobile call-outs and safety inspections for rego. Each uses a suburb near your workshop.",
       agency: "Mostly, yes. SEO is about where your pages show in search results. We look at the answers AI assistants write, which workshops they name, and the booking sites, directories and reviews they cite.",
       seo: "Partly. A page per service, the makes you work on, and listings that match your website also help ordinary search. We don't promise any search position.",
-      promise: "No. We cannot guarantee that an assistant will name your workshop. Answers change between runs. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee that an assistant will name your workshop. Answers change between runs. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Your own website can change quickly; booking sites and assistants update in their own time. We re-ask the same questions later so you can compare.",
       extra: [
         { q: "We do rego safety inspections. Should that be on our site?", a: "If you hold that authorisation, stating it plainly, with the inspections you do, gives a driver who asks about rego inspections a clear fact to find. We check whether it is shown and consistent, and only use details you confirm." },
@@ -878,7 +878,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Med Spas | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for med spas and skin clinics in Australia. See if AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a client asks an AI assistant where to go for laser hair removal, pigmentation or a facial, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
+    sub: "When a client asks an AI assistant where to go for laser hair removal, pigmentation or a facial, is your clinic in the answer? The free check records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I'm tired of shaving every day. Which clinics around Bondi Junction do laser hair removal, and who does a patch test first?",
       "I've got pigmentation on my cheeks from years in the sun. Is there a skin clinic in South Yarra that treats it?",
@@ -917,7 +917,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions about treatments you offer: laser hair removal, pigmentation, acne scarring, skin consultations and facials for sensitive skin. Each is set in a suburb near your clinic.",
       agency: "In focus. SEO aims at where your pages show in search results. We look at the answers AI assistants write, which clinics they name, and the booking platforms and directories those answers cite.",
       seo: "Some of it. Clear treatment pages and consistent details across listings help ordinary search too. We don't promise any position on a results page.",
-      promise: "No. We cannot guarantee an assistant will name your clinic; answers change between runs. We show where you stand and what may improve your chances of being recommended, within your advertising rules.",
+      promise: "No. We cannot guarantee an assistant will name your clinic; answers change between runs. We show where you stand and what may improve your chances of being recommended, within your advertising rules. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. Some fixes are on your own website; booking platforms, directories and assistants update on their own schedules. We repeat the questions later so you can compare.",
       extra: [
         { q: "Which treatments will you write about?", a: "Only treatments you offer that may be advertised, described plainly, such as laser hair removal, skin treatments for pigmentation and facials. We don't name prescription medicines, quote clients or use treatment photos, and you approve every word in writing first." },
@@ -941,7 +941,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Mortgage Brokers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for mortgage brokers in Australia. See if AI assistants name your broking business, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a home buyer asks an AI assistant for a mortgage broker for a first home or a refinance, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a home buyer asks an AI assistant for a mortgage broker for a first home or a refinance, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We're first home buyers looking around Werrington with a small deposit. Which brokers help with the first home buyer schemes?",
       "I'm self-employed with two years of tax returns. Is there a broker in Maroochydore who works with self-employed borrowers?",
@@ -980,7 +980,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a borrower would ask: first home buyer help, self-employed loans, refinancing at the end of a fixed rate, lender choice, and investment loans. They use suburbs you serve.",
       agency: "Largely. SEO aims at your position in search results. We look at the answers assistants write, which brokers they name, and the directories, association lists and reviews those answers cite.",
       seo: "Partly. Clear pages for who you help, and consistent details across listings, help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee an assistant will name your business, since answers change from run to run. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee an assistant will name your business, since answers change from run to run. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Your own pages can change once you approve the wording; directories and assistants refresh on their own schedules. We repeat the questions later so you can compare.",
       extra: [
         { q: "Will you mention interest rates or approval odds?", a: "No. We don't write rate, saving or approval claims. Your credit licence or representative details are shown exactly as you give them, and nothing is published until you approve the wording in writing." },
@@ -1004,7 +1004,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Painters | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian painters. See if AI assistants name your painting business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner or property manager asks an AI assistant for a painter for interior walls or an exterior repaint, is your painting business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner or property manager asks an AI assistant for a painter for interior walls or an exterior repaint, is your painting business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "The weatherboards on our place in Sandgate are peeling. Which exterior painters do the prep properly before they paint?",
       "We're selling our apartment in Randwick and want the inside freshened up before it goes on the market. Who paints a two-bedroom unit?",
@@ -1043,10 +1043,10 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the jobs you want: exterior repaints, interiors before a sale, commercial jobs around trading hours, rental touch-ups and roof painting. Each uses a suburb you cover.",
       agency: "Mostly. SEO targets where your pages show in search results. We look at the short answers AI assistants write, which painters they name, and the directories and review sites they cite.",
       seo: "Some of it. Pages for each type of job and area, and listings that match your website, help ordinary search too. We don't promise a ranking.",
-      promise: "No. We cannot guarantee any assistant will name your business, as answers change between runs. We show where you stand and which fixes may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your business, as answers change between runs. We show where you stand and which fixes may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Your website can change when you like; directories and assistants update in their own time. We ask the same questions again later so you can compare.",
       extra: [
-        { q: "I do mostly strata and commercial work. Is this still for me?", a: "Yes. We set the audit questions around the work you want, such as strata repaints or shop fit-outs, rather than generic house painting, and use the areas you actually work in." },
+        { q: "I do mostly strata and commercial work. Is this still for me?", a: "Yes. We set the check questions around the work you want, such as strata repaints or shop fit-outs, rather than generic house painting, and use the areas you actually work in." },
       ],
     }),
     related: ["builders", "roofers", "cleaners", "landscapers", "electricians", "plumbers", "real-estate-agents", "hvac"],
@@ -1063,7 +1063,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Physiotherapists | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for physiotherapy clinics in Australia. See if AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When someone asks an AI assistant for a physio for a sore knee or a sports injury, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
+    sub: "When someone asks an AI assistant for a physio for a sore knee or a sports injury, is your clinic in the answer? The free check records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "My knee has been sore since I started running along the coast at Coogee. Is there a physio nearby who sees a lot of runners?",
       "I play netball on weekends in Mitcham and rolled my ankle. Which sports physios can see me on a Saturday?",
@@ -1102,7 +1102,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a patient would ask: physio for runners, weekend sports appointments, rehab after surgery with hydrotherapy, evening and Sunday hours, and dry needling. Each uses a suburb you serve.",
       agency: "In focus, yes. SEO aims at your position in search results. We look at the answers AI assistants write, which clinics they name, and the health directories and booking sites they cite.",
       seo: "Some of it. Clear service and location pages, and matching details across listings, help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee an assistant will name your clinic, as answers vary between runs. We show where you stand and what may improve your chances of being recommended, within your advertising rules.",
+      promise: "No. We cannot guarantee an assistant will name your clinic, as answers vary between runs. We show where you stand and what may improve your chances of being recommended, within your advertising rules. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Some fixes are on your own site; directories, booking platforms and assistants refresh on their own schedules. We repeat the same questions later to compare.",
       extra: [
         { q: "Do you write about how quickly patients recover?", a: "No. We don't write recovery or results claims, and we don't quote patients. We describe your services, hours and practitioners plainly, check your profession's advertising rules with you, and publish nothing without your written approval." },
@@ -1123,7 +1123,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Plumbers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian plumbers. See if AI assistants name your plumbing business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant for a plumber for a burst pipe or a failed hot water system, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner asks an AI assistant for a plumber for a burst pipe or a failed hot water system, is your business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Water is coming through the ceiling of our place in Cronulla. Which plumbers nearby do emergency call-outs at night?",
       "The kitchen drain in our Strathfield house keeps blocking. Is there a plumber with a drain camera who can find the cause?",
@@ -1162,10 +1162,10 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the work you want: night-time emergencies, recurring blocked drains, choosing and installing hot water, gas fitting, and fixed pricing. Each is set in a suburb you cover.",
       agency: "Mostly, yes. SEO aims at where your pages appear in search results. We look at the answers AI assistants write, which plumbers they name, and the trade directories and review sites those answers cite.",
       seo: "Often. A page per service and suburb, and listings that match your website, help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee any assistant will name your business; answers change between runs. We show where you stand and which fixes may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your business; answers change between runs. We show where you stand and which fixes may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. You can change your own website straight away, but directories and assistants refresh in their own time. We re-run the same questions later so you can compare.",
       extra: [
-        { q: "Do I need separate pages for plumbing and gas fitting?", a: "It usually helps a customer to see each service described on its own, with the licence that covers it and the areas you serve. In the audit we check how clearly each one is described today, and suggest what to fix first." },
+        { q: "Do I need separate pages for plumbing and gas fitting?", a: "It usually helps a customer to see each service described on its own, with the licence that covers it and the areas you serve. In the check we look at how clearly each one is described today, and suggest what to fix first." },
       ],
     }),
     related: ["electricians", "hvac", "roofers", "builders", "painters", "cleaners", "landscapers", "mechanics"],
@@ -1182,7 +1182,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Real Estate Agents | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for real estate agents in Australia. See if AI assistants name your agency for sales and rentals, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a seller or landlord asks an AI assistant for an agent who knows their suburb, is your agency in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a seller or landlord asks an AI assistant for an agent who knows their suburb, is your agency in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We're thinking of selling our three-bedroom house in Ashgrove next year. Which agents know the local market best?",
       "I own an apartment in Docklands and my property manager is hard to reach. Which agencies are good at property management?",
@@ -1221,7 +1221,7 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions sellers and landlords really ask: who knows the local market, property management, fees and marketing costs, selling a long-held family home, and agents for a type of property. They use suburbs you cover.",
       agency: "In focus, yes. SEO aims at your position in search results. We look at the answers AI assistants write, which agencies they name, and the portals, comparison sites and reviews they cite.",
       seo: "Partly. Suburb pages, agent profiles and matching details across listings help ordinary search too. We don't promise a ranking.",
-      promise: "No. We cannot guarantee an assistant will name your agency; the answers change between runs. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee an assistant will name your agency; the answers change between runs. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no set timeframe. Your own site can change when you approve it; portals, directories and assistants update on their own schedules. We repeat the questions later so you can compare.",
       extra: [
         { q: "Will you write about sale prices or results?", a: "No. We don't write claims about prices achieved, days on market or how fast a home will sell. We help describe your services, agents and areas accurately, and nothing is published until you approve it in writing." },
@@ -1241,7 +1241,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Roofers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian roofers. See if AI assistants name your roofing business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant who can fix a leak or replace a tired roof, is your roofing business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner asks an AI assistant who can fix a leak or replace a tired roof, is your roofing business in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "After last night's storm there's a damp patch on our ceiling in Engadine. Which roofers can find and fix the leak?",
       "Our terracotta tile roof in Camberwell is about 40 years old. Is restoration enough, or do we need a new roof? Who can assess it?",
@@ -1280,10 +1280,10 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions for the work you want: leaks after a storm, restoration or replacement, metal re-roofs, gutters and downpipes, and insurance work. Each uses a suburb you cover.",
       agency: "Mostly. SEO targets where your pages show in search results. We look at the answers assistants write, which roofers they name, and the directories and review sites those answers draw on.",
       seo: "Some of it can. Service and suburb pages, and listings that match your website, help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee an assistant will name your business, because answers change from one run to the next. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee an assistant will name your business, because answers change from one run to the next. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no promised timeframe. Website fixes are in your hands; directories and assistants update in their own time. We repeat the questions later so you can compare.",
       extra: [
-        { q: "Most of my work comes through insurers. Is this still for me?", a: "It can be, for the jobs homeowners find for themselves. We set the audit questions around the work you want more of, such as direct re-roofs or gutter jobs, so the findings fit your business." },
+        { q: "Most of my work comes through insurers. Is this still for me?", a: "It can be, for the jobs homeowners find for themselves. We set the check questions around the work you want more of, such as direct re-roofs or gutter jobs, so the findings fit your business." },
       ],
     }),
     related: ["builders", "painters", "plumbers", "electricians", "hvac", "landscapers", "cleaners", "mechanics"],
@@ -1300,7 +1300,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Vets | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for vet clinics in Australia. See if AI assistants name your clinic for local pet owners, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a pet owner asks an AI assistant for a vet nearby, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a pet owner asks an AI assistant for a vet nearby, is your clinic in the answer? The free check records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My dog ate something from the bin and keeps vomiting. Which vets near Ryde are open after hours?",
       "My cat hates the vet. Is there a cat-friendly clinic in Ivanhoe with a quiet waiting area?",
@@ -1339,10 +1339,10 @@ export const INDUSTRIES: readonly Industry[] = [
       tested: "Questions a pet owner would ask: after-hours care, cat-friendly clinics, exotic pets, desexing costs and house calls for older pets. Each is set in a suburb near your clinic.",
       agency: "Usually. SEO focuses on where your pages show in search results. We look at the answers AI assistants write, which clinics they name, and the directories and reviews they cite.",
       seo: "Partly. Clear service pages and correct hours across listings help ordinary search too. We don't promise any position.",
-      promise: "No. We cannot guarantee any assistant will name your clinic; answers change between runs. We show where you stand and what may improve your chances of being recommended.",
+      promise: "No. We cannot guarantee any assistant will name your clinic; answers change between runs. We show where you stand and what may improve your chances of being recommended. You pay for Top 3 Work only once a dated screenshot shows you in the top 3.",
       timing: "There's no fixed timeframe. Website changes can be made when you approve them; directories and assistants refresh on their own schedules. We repeat the questions later so you can compare.",
       extra: [
-        { q: "Our after-hours care is through a partner hospital. How should that read?", a: "Plainly, and the same everywhere: your own hours, who handles after-hours care, and how to reach them. In the audit we check whether your site and listings say this consistently, because pet owners often ask about it." },
+        { q: "Our after-hours care is through a partner hospital. How should that read?", a: "Plainly, and the same everywhere: your own hours, who handles after-hours care, and how to reach them. In the check we look at whether your site and listings say this consistently, because pet owners often ask about it." },
       ],
     }),
     rules: {

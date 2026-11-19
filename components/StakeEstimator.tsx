@@ -127,7 +127,7 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
         </p>
       </div>
       <p style={{ fontSize: "0.95rem", color: "var(--color-text)", lineHeight: 1.6, marginTop: "1rem" }}>
-        The audit records whether AI assistants name your business. The free request is where it starts.
+        The free check records whether AI assistants name your business. With Top 3 Work you pay only once you&apos;re in the first 3 names.
       </p>
 
       <a href={`#${formId}`} onClick={prefill} className="gv-btn gv-btn--block" style={{ marginTop: "1rem" }}>

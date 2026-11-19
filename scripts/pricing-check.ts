@@ -8,12 +8,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, PUBLIC_STATUS_LINE, SITE } from "../lib/site";
-import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
+import { FAQS, FOUNDING_FREE_AUDITS, OFFERS, getOffer } from "../lib/tiers";
 import {
   GST_LINE,
   PRICING_DESCRIPTION,
   PUBLIC_PLANS,
-  fullAuditSummary,
+  planCta,
   planPriceLabel,
   pricingStructuredData,
   publicLadderText,
@@ -22,6 +22,8 @@ import PricingPage from "../app/pricing/page";
 import AuditPage from "../app/audit/page";
 import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
+import BookPage from "../app/book/page";
+import { TOP3_LIMITS, TOP3_NAME, TOP3_TEST } from "../lib/topThree";
 import { CHAT_SAMPLES, DASHBOARD_SAMPLE, SAMPLE_BUSINESSES, SAMPLE_LABEL, SEARCH_SAMPLE, dashboardTotals } from "../lib/samplePreview";
 import { PUBLIC_STATS, PUBLIC_STATS_SOURCE } from "../lib/publicStats";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
@@ -38,24 +40,27 @@ export function checkPricing(): void {
   assert.equal(getOffer("monitor"), undefined);
   assert.equal(getOffer("build"), undefined);
   assert.equal(getOffer("managed"), undefined);
-  // Owner decisions 18 Nov 2026: Free A$0 · Full Audit A$537 one-off · Managed "Contact us" (no public price).
+  // Owner decision 19 Nov 2026: Free A$0 · Top 3 Work, A$0 upfront, a price set in writing, paid only once
+  // a dated screenshot shows the client in the top 3. The A$537 audit stays in OFFERS for checkout code only.
   assert.equal(getOffer("audit")?.price, 537);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "audit", "managed"]);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["A$0", "A$537", "Contact us"]);
-  assert.equal(PLAN_AMOUNTS.auditCreditDays, 30);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "top3"]);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["A$0", "A$0"]);
+  assert.equal(planCta(PUBLIC_PLANS[1]).href, "/book");
   assert.equal(FOUNDING_FREE_AUDITS, 10);
-  assert.equal("yearly" in PLAN_AMOUNTS, false);
+  // Payment is conditional on the result, and the limits always travel with the test.
+  assert.match(TOP3_TEST, /dated screenshot/);
+  assert.match(TOP3_LIMITS, /cannot promise/);
+  for (const faq of FAQS) assert.doesNotMatch(`${faq.q} ${faq.a}`, /A\$537|Full (?:AI Visibility )?Audit|Managed/, `home FAQ still sells the retired audit: ${faq.q}`);
   assert.ok(PRICING_DESCRIPTION.length > 0 && PRICING_DESCRIPTION.length <= 160);
   assert.notEqual(PRICING_DESCRIPTION, SITE.description);
-  assert.ok(PUBLIC_PLANS.every((plan) => plan.cta === "free-check" || plan.cta === "book" || plan.cta === "audit" || plan.cta === "contact"));
+  assert.ok(PUBLIC_PLANS.every((plan) => plan.cta === "free-check" || plan.cta === "book"));
   assert.equal(LEGAL_IDENTITY.gstRegistered, false);
   assert.equal(LEGAL_IDENTITY.abn, SITE.abn);
 
   const ladder = publicLadderText();
-  assert.match(ladder, /A\$537/);
-  assert.match(ladder, /Contact us/);
-  assert.doesNotMatch(ladder, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
-  assert.match(fullAuditSummary(), /A\$537/);
+  assert.match(ladder, new RegExp(TOP3_NAME));
+  assert.match(ladder, /top 3/);
+  assert.doesNotMatch(ladder, /A\$537|A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bManaged\b|\bMonitor\b|\bBuild\b/);
   assert.doesNotMatch(ladder, /A\$2,?490|A\$790 a year|yearly/i);
   assert.doesNotMatch(ladder, /refund|buy now|stripe|checkout/i);
   assertClean("ladder text", ladder);
@@ -67,20 +72,19 @@ export function checkPricing(): void {
 
   const pricing = renderToStaticMarkup(createElement(PricingPage));
   assertClean("pricing page", pricing);
-  assert.match(pricing, /A\$537/);
-  assert.match(pricing, /Contact us/);
-  assert.doesNotMatch(pricing, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
-  assert.match(pricing, /10 customer-style questions/);
-  assert.match(pricing, /3 AI assistants, 3 times each/);
-  assert.match(pricing, />90</);
-  assert.match(pricing, /Start with the free request/);
+  assert.match(pricing, /Top 3 Work/);
+  assert.match(pricing, /dated screenshot/);
+  assert.match(pricing, /cannot promise/);
+  assert.doesNotMatch(pricing, /A\$537|A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bManaged\b|Full Audit|\bMonitor\b|\bBuild\b/);
+  assert.match(pricing, /Start with the free check/);
   assert.match(pricing, /href="\/audit#check"/);
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
 
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
-  assert.match(home, /A\$537/);
-  assert.match(home, /Contact us/);
-  assert.doesNotMatch(home, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
+  assert.match(home, /Top 3 Work/);
+  assert.match(home, /Pay only once you are\./);
+  assert.match(home, /dated screenshot/);
+  assert.doesNotMatch(home, /A\$537|A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bManaged\b|Full (?:AI Visibility )?Audit|\bMonitor\b|\bBuild\b/);
   // Homepage mocks (lib/samplePreview.ts): made-up names only, labelled, and the numbers follow the audit's shape.
   const sampleNames = [
     ...Object.values(SAMPLE_BUSINESSES),
@@ -115,7 +119,7 @@ export function checkPricing(): void {
   assert.match(pricing, /Free AI Check/);
   // Booking goes through the on-site /book page (Cal.com loads there on click).
   assert.match(pricing, /href="\/book"/);
-  assert.match(pricing, /Ask Basem about the audit/);
+  assert.match(pricing, /Talk to Basem about Top 3 Work/);
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
   assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler|tracked weekly/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);
@@ -127,9 +131,13 @@ export function checkPricing(): void {
   assert.match(audit, />ACL rights apply</);
   assert.equal((audit.match(/ACL rights apply/g) || []).length, 1);
   assert.doesNotMatch(audit, /refund/i);
-  assert.match(audit, /A\$537/);
-  assert.match(audit, /Managed has no public price: contact us\./);
-  assert.doesNotMatch(audit, /A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bMonitor\b|\bBuild\b/);
+  assert.match(audit, /Top 3 Work has no public price\./);
+  assert.doesNotMatch(audit, /A\$537|A\$79|A\$249|A\$250|A\$790|A\$590|Custom price|\bManaged\b|full audit|\bMonitor\b|\bBuild\b/i);
+
+  const book = renderToStaticMarkup(createElement(BookPage));
+  assertClean("book page", book);
+  assert.doesNotMatch(book, /A\$537|\bManaged\b|full audit|the audit/i);
+  assert.match(book, /Top 3 Work/);
   assert.doesNotMatch(audit, /buy\.stripe\.com|Buy now|id="full-audit"/);
   assert.doesNotMatch(audit, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack/i);
 

@@ -18,8 +18,8 @@ const STEPS = [
     desc: `Optional. You can book a call with ${SITE.founderFirstName}.`,
   },
   {
-    title: "Anything further",
-    desc: "Anything beyond a report is only what is agreed in writing. We do not guarantee that an assistant will name you.",
+    title: "Top 3 Work, if you want it",
+    desc: "Top 3 Work is agreed in writing, and you pay only once a dated screenshot shows you in the top 3. We do not guarantee that an assistant will name you.",
   },
 ];
 

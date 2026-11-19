@@ -36,7 +36,7 @@ function Bar({ value, max, strong }: { value: number; max: number; strong?: bool
 }
 
 /**
- * A sample one-screen view of audit-style findings, with made-up data. It is
+ * A sample one-screen view of findings, with made-up data. It is
  * not a client dashboard (GrowVera does not offer one) and tells no outcome
  * story: the fixes are neutral sample actions.
  */
@@ -102,7 +102,7 @@ export default function DashboardSample() {
         </Panel>
       </div>
       <figcaption style={{ marginTop: "0.9rem", fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-        A mock-up with made-up data, to show the kind of findings the Full AI Visibility Audit covers. It is not a client screen: audit findings are talked through on a short video call, and GrowVera does not offer a client dashboard.
+        A mock-up with made-up data, to show the kind of findings we look at: who is named, how often, and who is named instead. It is not a client screen, and GrowVera does not offer a client dashboard.
       </figcaption>
     </figure>
   );

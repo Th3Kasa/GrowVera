@@ -54,7 +54,10 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <h1 id="industry-title" style={h1}>
               Do {industry.h1Words[0]} <span className="gv-mark">recommend</span> your {industry.noun}?
             </h1>
-            <p style={{ ...lead, marginBottom: "var(--space-4)" }}>{industry.sub}</p>
+            <p style={{ ...lead, marginBottom: "var(--space-2)" }}>{industry.sub}</p>
+            <p style={{ ...body, color: "var(--color-text)", fontWeight: 600, marginBottom: "var(--space-4)" }}>
+              Then, if you want to be in the first 3 names: nothing upfront, and you pay the agreed price once a dated screenshot shows you there.
+            </p>
             <HeroCheck trade={industry.trade} cta={CTA.industry(industry.noun)} live={freeCheckLive()} />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
               Rather talk first? <BookLink label={CTA.talkShort} />
@@ -71,7 +74,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-5">
             <h2 id="asks-title" style={h2}>What customers ask AI about {industry.topic}</h2>
-            <p style={muted}>Examples of the kind of question the audit asks for {industry.audience}, written by {SITE.name}. Each is tied to a real suburb.</p>
+            <p style={muted}>Examples of the kind of question we ask AI assistants for {industry.audience}, written by {SITE.name}. Each is tied to a real suburb.</p>
           </div>
           <blockquote className="lg:col-span-7" style={{ margin: 0, paddingLeft: "var(--space-3)", borderLeft: "3px solid var(--color-accent)" }}>
             <p style={{ fontFamily: display, fontSize: "var(--step-4)", fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.015em", color: "var(--color-text)", margin: 0 }}>&ldquo;{firstPrompt}&rdquo;</p>
@@ -89,7 +92,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       {/* 3. What we check: the two that decide it, then the rest. */}
       <Section id="what-we-check" labelledBy="checks-title" width="wide">
         <h2 id="checks-title" style={h2}>What we check for {industry.audience}</h2>
-        <p style={muted}>The Full AI Visibility Audit looks at these for your business. The free request is where it starts.</p>
+        <p style={muted}>We look at these for your business. The free check is where it starts.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6" style={{ marginTop: "var(--space-4)" }}>
           {mainChecks.map((check) => (
             <div key={check.title} style={{ padding: "var(--space-3) 0", borderTop: "2px solid var(--color-text)" }}>
@@ -112,7 +115,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-4">
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
-            <p style={muted}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
+            <p style={muted}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them, which is why you pay for Top 3 Work only once it is.</p>
             <div style={{ marginTop: "var(--space-3)" }}>
               <SampleLabel extra="the businesses, links and answer here are invented" />
             </div>

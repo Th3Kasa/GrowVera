@@ -77,7 +77,7 @@ assert.ok(src.includes("What&apos;s a typical job worth to you?"));
 assert.ok(src.includes("How many more jobs a month could you take on?"));
 assert.ok(src.includes("Out of every 10 new customers, how many do you think ask an AI assistant first?"));
 assert.ok(src.includes("Your guess. There&apos;s no reliable figure for this yet."));
-assert.ok(src.includes("The audit records whether AI assistants name your business. The free request is where it starts."));
+assert.ok(src.includes("The free check records whether AI assistants name your business. With Top 3 Work you pay only once you&apos;re in the first 3 names."));
 assert.ok(src.includes("Use these numbers in my request"));
 const sentences = [STAKE_DEFAULTS, { ...STAKE_DEFAULTS, aiInTen: 0 }, { ...STAKE_DEFAULTS, moreJobs: 1 }].flatMap((i) => Object.values(stakeSentences(i)));
 assert.deepEqual(findBannedClaims(src + " " + sentences.join(" ")), [], "estimator copy passes the claims guard");

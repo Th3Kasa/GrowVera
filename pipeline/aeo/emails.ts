@@ -1,4 +1,5 @@
-import { OFFERS, PLAN_AMOUNTS, formatAud, paidAuditEnabled } from "../../lib/tiers";
+import { paidAuditEnabled } from "../../lib/tiers";
+import { TOP3_LIMITS, TOP3_NAME, TOP3_NO_RESULT, TOP3_PRICE_LINE } from "../../lib/topThree";
 import type { AuditResult } from "./types";
 
 /**
@@ -9,7 +10,6 @@ import type { AuditResult } from "./types";
 
 const persona = () => process.env.AGENT_PERSONA_NAME || "Vera";
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://www.growvera.com.au").replace(/\/$/, "");
-const offer = (id: string) => OFFERS.find((o) => o.id === id)!;
 
 function signoff(): string {
   return `\n\n${persona()}\nGrowVera · AI search visibility for Australian local businesses\n(GrowVera is run by AI agents and supervised by its founder. Just reply to reach us.)`;
@@ -26,19 +26,16 @@ export interface Mail {
 
 /**
  * The free-check email: the report link, the top fixes, then the next steps:
- * a free call with the founder (/book), the full audit and Managed. The
- * checkout link appears only while PAID_AUDIT_ENABLED is on.
+ * Top 3 Work (paid only once a dated screenshot shows the business in the top
+ * 3, lib/topThree.ts) and a free call with the founder (/book). The retired
+ * full audit is not offered. `paidAudit` is kept for callers and ignored.
  */
 export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string, paidAudit: boolean = paidAuditEnabled()): Mail {
-  const a = offer("audit");
-  const price = formatAud(a.price);
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
   const next =
     `What this free check cannot show you: it asked each question once, and AI answers change from one run to the next.\n\n` +
-    `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` +
-    `Managed is done-for-you work on those fixes, by application after an audit results call. Scope and price are agreed in writing first, and if you join within ${PLAN_AMOUNTS.auditCreditDays} days of the audit the ${price} comes off your first Managed month.\n\n` +
-    `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +
-    (paidAudit ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +
+    `${TOP3_NAME}: we work on the public information about your business (your website, listings and profiles), and you pay only once a dated screenshot shows you among the first 3 businesses an agreed AI assistant names for an agreed question. Nothing upfront. ${TOP3_NO_RESULT} ${TOP3_PRICE_LINE} ${TOP3_LIMITS}\n\n` +
+    `Book a free call with Basem, GrowVera's founder, to go through your report and talk about ${TOP3_NAME}:\n${site()}/book\n` +
     `\n${acl()}`;
   return {
     subject: `Your free AI visibility check: ${r.subject.business}`,

@@ -3,19 +3,18 @@ import LeadForm from "@/components/LeadForm";
 import ScrollReveal from "@/components/ScrollReveal";
 import HowWeHelp from "@/components/HowWeHelp";
 import { pageMetadata } from "@/lib/site";
-import { ACL_LINE, GST_LINE, MANAGED_PRICE_LINE, fullAuditSummary } from "@/lib/plans";
-import { formatAud, getOffer, paidAuditEnabled } from "@/lib/tiers";
+import { ACL_LINE, GST_LINE } from "@/lib/plans";
+import { paidAuditEnabled } from "@/lib/tiers";
+import { TOP3_ONE_LINE, TOP3_PRICE_LINE } from "@/lib/topThree";
 
-const paid = getOffer("audit")!;
 const paidAudit = paidAuditEnabled();
-const paidLine = paidAudit ? ` The ${paid.name} is ${formatAud(paid.price)}.` : "";
 
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free AI Visibility Check",
   description: freeCheckLive()
-    ? `We put 5 customer-style questions to AI assistants and email you a link to a short report.${paidLine}`
-    : `The form stores a request. It does not query an assistant by itself, and it does not produce a result.${paidLine}`,
+    ? "We put 5 customer-style questions to AI assistants and email you a link to a short report. Then you pay only once you are in the top 3."
+    : "The form stores a request. It does not query an assistant by itself, and it does not produce a result.",
 });
 
 /** Intended contents of a finished check. Not a count or a promise that this form runs one. */
@@ -45,8 +44,8 @@ export default function AuditPage() {
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1rem" }}>
               Request a free check. Tell us your business name, trade, suburb and email (website if you have one), and answer a few quick questions. {live
-                ? "Sending the form starts a free check: we put 5 customer-style questions to AI assistants and email you a link to a short report. It is not the full audit, and there is no promised turnaround."
-                : "Sending the form records a request. It does not query an assistant by itself, it is not a finished report, and there is no promised turnaround."}{paidLine}
+                ? "Sending the form starts a free check: we put 5 customer-style questions to AI assistants and email you a link to a short report. There is no promised turnaround."
+                : "Sending the form records a request. It does not query an assistant by itself, it is not a finished report, and there is no promised turnaround."}
             </p>
             <ul style={{ listStyle: "disc", paddingLeft: "1.15rem", margin: 0, display: "grid", gap: "0.45rem" }}>
               {intended.map((line) => (
@@ -68,8 +67,8 @@ export default function AuditPage() {
           <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.5rem", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.75rem" }}>
             Prices
           </h2>
-          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7 }}>{fullAuditSummary(paidAudit)}</p>
-          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7, marginTop: "0.75rem" }}>{MANAGED_PRICE_LINE}</p>
+          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7 }}>The free check is free. {TOP3_ONE_LINE}</p>
+          <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.7, marginTop: "0.75rem" }}>{TOP3_PRICE_LINE}</p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.75rem" }}>{GST_LINE}</p>
           <p style={{ marginTop: "0.85rem" }}>
             <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Compare plans</a>

@@ -5,7 +5,7 @@
 2. **Speed.** Reply to every inbound promptly during 06:00–22:00 AEST, and to overnight messages first thing in the morning. Never tell a client how fast a check or report will arrive.
 3. **Batch.** The tool refuses a second email to the same person inside its throttle window (`lib/clientMail.ts`) unless `kind: "reply"` (a direct answer to their message). If you have two things to say, say them in one email.
 4. **Honest about AI.** If asked, say plainly: GrowVera is run by AI agents supervised by its founder, and the founder reads every escalation.
-5. **Never promise** a result (being named, a share of answers, leads), a delivery time, or a refund. Never quote a price that isn't in `lib/tiers.ts`. Do not offer the Full Audit, or send a `/buy/` link, unless the founder has turned on `PAID_AUDIT_ENABLED`. Do not offer any other paid work: it is by written proposal from the founder only.
+5. **Never promise** a result (being named, a share of answers, leads), a delivery time, or a refund. Never quote a price that isn't in `lib/tiers.ts`. The Full Audit is retired: do not offer it or send a `/buy/` link. You may say what the website says about Top 3 Work (nothing upfront; paid only once a dated screenshot shows the client in the top 3) and point to /book. Never quote its price, agree its terms, or promise the top 3 result itself (only that payment waits for it): the founder agrees it in writing.
 6. **STOP means stop.** Unsubscribe → `crm.update status=suppressed` and add them to `Suppression` immediately. Confirm once ("Done, you won't hear from us again."), then never write again.
 7. **Voice.** Use the founder-voice skill. Short paragraphs, direct, warm, no filler. Sign off with the persona name.
 

@@ -3,7 +3,7 @@ import { h2, section } from "./styles";
 
 export const LIMITS = [
   freeCheckLive()
-    ? "A free check asks each question once, so it is one run, not a trend. It is not the full audit."
+    ? "A free check asks each question once, so it is one run, not a trend."
     : "The form stores a request. It does not ask an assistant, and it does not produce a result.",
   freeCheckLive()
     ? "A check records what the assistants said when they were asked. Ask again and the names can differ."

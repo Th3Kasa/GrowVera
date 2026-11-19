@@ -1,5 +1,5 @@
 import type { AuditResult } from "./types";
-import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../lib/tiers";
+import { TOP3_LIMITS, TOP3_NAME, TOP3_NO_RESULT, TOP3_PRICE_LINE } from "../../lib/topThree";
 import { describeEnginesUsed } from "../../lib/answerEngines";
 
 /**
@@ -28,7 +28,7 @@ function dial(value: number, label: string): string {
 }
 
 export interface ReportLinks {
-  /** Checkout URL for the full audit (only while PAID_AUDIT_ENABLED is on). */
+  /** Retired with the full audit. Accepted and ignored. */
   upgradeUrl?: string;
   /** The /book page: a free call with the founder. Every free-check report carries it. */
   bookUrl?: string;
@@ -41,7 +41,6 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const s = r.subject;
   const date = new Date(r.createdAt).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
   const okAnswers = r.answers.filter((a) => !a.error);
-  const audit = OFFERS.find((o) => o.id === "audit")!;
 
   const engineRows = Object.entries(r.score.perEngine)
     .map(
@@ -124,18 +123,17 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
     : "<li>No sources were cited.</li>";
 
   const acl = "Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.";
-  // Free check → the next steps: a call with the founder, the full audit, Managed. Prices from lib/tiers.ts.
-  const auditPrice = formatAud(audit.price);
+  // Free check → the next step: Top 3 Work (lib/topThree.ts) and a call with the founder.
   const upsell =
     r.tier === "mini"
       ? `<div class="next"><h2>What this free check cannot show you</h2>
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
-<h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
-<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
-<h3>Managed</h3>
-<p>Done-for-you work on the fixes, by application after an audit results call. Scope and price are agreed in writing first, nothing is published for your business without your written approval, and if you join within ${PLAN_AMOUNTS.auditCreditDays} days of the audit the ${auditPrice} comes off your first Managed month.</p>
+<h3>${TOP3_NAME} · nothing upfront</h3>
+<p>We work on the public information about your business: your website, listings and profiles. Nothing is published for your business without your written approval. You pay only once a dated screenshot shows you among the first 3 businesses an agreed AI assistant names for an agreed question. ${esc(TOP3_NO_RESULT)}</p>
+<p>${esc(TOP3_PRICE_LINE)} No GST is added.</p>
+<p class="small">${esc(TOP3_LIMITS)}</p>
 <p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
-<p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
+<p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}</p>
 <p class="small">${acl}</p></div>`
       : "";
 

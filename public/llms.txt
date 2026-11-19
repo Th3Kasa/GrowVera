@@ -1,18 +1,18 @@
 # GrowVera
 
-> GrowVera is an Australian business that works on AI search visibility (Answer Engine Optimisation, also called GEO) for Australian local service businesses. A free AI visibility check can be requested on the website.
+> GrowVera is an Australian business that works on AI search visibility (Answer Engine Optimisation, also called GEO) for Australian local service businesses. A free AI visibility check can be requested on the website. Paid work (Top 3 Work) is paid only once the business is shown in the top 3.
 
 - Who it's for: Australian local service businesses, across trades (for example plumbers, electricians and builders), professional services (for example accountants, law firms, real estate agents and brokers) and health and beauty (for example dentists, physios and salons).
 - Free AI Visibility Check: request a check by providing your business name, trade, suburb and email (website and mobile optional) and answering a few quick questions about the business. No logins are required, and a call with the founder is optional. Sending the form records a request. It does not query an assistant by itself and does not promise an emailed report or a turnaround. A finished check, if one is later prepared, is meant to cover 5 customer-style questions on up to 3 engines and to record who was named. It is not a promise that an assistant will name the business.
-- Prices: Free AI Check, A$0. Full AI Visibility Audit, A$537 one-off: 10 customer-style questions about the business's services and suburb, each asked by hand in 3 AI assistants, 3 times each, with the results presented on a short video call. It is on sale from the website only when the /audit page shows its button. Managed: no public price (contact us), by application after an audit results call, with scope and price agreed in writing before any work starts. Nothing on the pricing page takes a payment. GrowVera is not registered for GST, so no GST is added.
-- Anything beyond a report is only what is agreed in writing. Scope and terms are as agreed in writing and on the live Terms page.
+- Top 3 Work: GrowVera works on the public information about a business (website, listings and profiles) and is paid only once a dated screenshot shows the business among the first 3 businesses an agreed AI assistant names for an agreed customer-style question. The questions, the assistants, the price and the period are agreed in writing before any work starts. If that does not happen within the agreed period, the business owes nothing for that work. Nothing is published for the business without its written approval of the exact wording. A screenshot shows one answer at one moment, and GrowVera does not guarantee that an assistant will put a business in the top 3, or keep it there.
+- Prices: Free AI Check, A$0. Top 3 Work, A$0 upfront, then a price set in writing for each business, paid only once the business is in the top 3. There is no public price. Nothing on the website takes a payment. GrowVera is not registered for GST, so no GST is added.
 - GrowVera, ABN 50 329 139 726. Sole trader. Not registered for GST. Online only; no street address is published. Contact: help@growvera.com.au
 - GrowVera is run by AI agents supervised by its founder.
 
 ## Key pages
 
 - [Free AI Visibility Check](https://www.growvera.com.au/audit): request a free check
-- [Pricing](https://www.growvera.com.au/pricing): prices for the free check, the Full Audit and Managed
+- [Pricing](https://www.growvera.com.au/pricing): prices for the free check and Top 3 Work
 - [How we check](https://www.growvera.com.au/how-we-check): the method behind a free check, with a worked example on a made-up business
 - [Talk to Basem](https://www.growvera.com.au/book): book a free call with the founder
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO, AEO and GEO explained
