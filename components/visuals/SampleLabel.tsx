@@ -6,9 +6,8 @@ export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const mockCard: CSSProperties = {
   margin: 0,
   background: "var(--color-bg-card)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "1.25rem",
-  boxShadow: "0 18px 48px -24px rgba(21,24,26,0.22)",
+  border: "1px solid var(--color-border-strong)",
+  borderRadius: "var(--radius-1)",
   overflow: "hidden",
 };
 
@@ -24,10 +23,10 @@ export default function SampleLabel({ extra }: { extra?: string }) {
         gap: "0 0.4rem",
         margin: 0,
         padding: "0.3rem 0.65rem",
-        borderRadius: "0.9rem",
-        background: "var(--color-accent-card)",
-        border: "1px solid var(--color-accent-border)",
-        color: "var(--color-accent-deepest)",
+        borderRadius: "0.4rem",
+        background: "var(--paper-300)",
+        border: "1px solid var(--ink-300)",
+        color: "var(--ink-800)",
         fontFamily: mono,
         fontSize: "0.72rem",
         fontWeight: 700,

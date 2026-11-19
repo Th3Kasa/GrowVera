@@ -2,7 +2,7 @@
  * Drift guard for lib/envSpec.ts (CI runs it: npm run env:check).
  *
  * Fails when:
- *  - code under app/ lib/ pipeline/ scripts/ components/ (plus middleware.ts and
+ *  - code under app/ lib/ pipeline/ scripts/ components/ (plus proxy.ts and
  *    next.config.ts) reads process.env.NAME or process.env["NAME"] and NAME is
  *    not in the curated list;
  *  - a workflow passes secrets.NAME / vars.NAME that is missing from the list
@@ -15,7 +15,7 @@ import { ENV_BY_NAME, ENV_SPEC } from "../lib/envSpec";
 
 const ROOT = join(__dirname, "..");
 const DIRS = ["app", "lib", "pipeline", "scripts", "components"];
-const FILES = ["middleware.ts", "next.config.ts"];
+const FILES = ["proxy.ts", "next.config.ts"];
 const EXT = /\.(ts|tsx|mjs|js)$/;
 const SELF = new Set(["lib/envSpec.ts", "scripts/env-check.ts"]);
 

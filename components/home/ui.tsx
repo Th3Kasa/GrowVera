@@ -2,89 +2,119 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { SITE } from "@/lib/site";
 
-export const display = "var(--font-cabinet), Outfit, sans-serif";
+export const display = "var(--font-display), system-ui, sans-serif";
 export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+/** Type scale (app/globals.css --step-*). Size is the last lever: weight, colour and spacing first. */
+export const h1: CSSProperties = {
+  fontFamily: display,
+  fontSize: "var(--h1)",
+  fontWeight: 800,
+  letterSpacing: "-0.03em",
+  lineHeight: 1.05,
+  color: "var(--color-text)",
+  margin: "0 0 var(--space-3)",
+};
 
 export const h2: CSSProperties = {
   fontFamily: display,
-  fontSize: "clamp(1.8rem, 3.8vw, 2.75rem)",
-  fontWeight: 800,
+  fontSize: "var(--h2)",
+  fontWeight: 700,
   color: "var(--color-text)",
-  letterSpacing: "-0.03em",
-  lineHeight: 1.08,
-  marginBottom: "0.85rem",
+  letterSpacing: "-0.025em",
+  lineHeight: 1.1,
+  margin: "0 0 var(--space-2)",
 };
 
-/** Small mono uppercase label above a heading. */
-export const eyebrow: CSSProperties = {
-  fontFamily: mono,
-  fontSize: "0.75rem",
-  textTransform: "uppercase",
-  letterSpacing: "0.12em",
-  fontWeight: 700,
-  color: "var(--color-accent-deep)",
-  marginBottom: "0.85rem",
+export const h3: CSSProperties = {
+  fontFamily: display,
+  fontSize: "var(--step-3)",
+  fontWeight: 650,
+  letterSpacing: "-0.005em",
+  color: "var(--color-text)",
+  lineHeight: 1.3,
+  margin: "0 0 0.35rem",
 };
 
-export const muted: CSSProperties = { fontSize: "1.0625rem", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "42rem" };
+/** Small label for table heads, form labels and captions. Not a heading kicker. */
+export const label: CSSProperties = { fontSize: "var(--step-1)", fontWeight: 600, color: "var(--color-text-muted)", letterSpacing: "0.01em", margin: 0 };
 
-export const card: CSSProperties = {
-  background: "var(--color-bg-card)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "1.5rem",
-  padding: "clamp(1.2rem, 3vw, 1.6rem)",
-  boxShadow: "0 14px 40px -28px rgba(21,24,26,0.28)",
-};
+export const muted: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "40rem", margin: 0 };
+export const lead: CSSProperties = { fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "36rem", margin: 0 };
+export const body: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.6, margin: 0 };
 
-export const primaryLink: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "0.45rem",
-  padding: "0.95rem 1.45rem",
-  borderRadius: 999,
-  background: "var(--color-accent)",
-  color: "var(--color-on-accent)",
-  fontWeight: 700,
-  fontSize: "0.98rem",
-  textDecoration: "none",
-};
+/**
+ * CTA labels by reader state, so no two positions repeat the same words.
+ * The free form records a request; nothing here says it produces a result.
+ */
+export const CTA = {
+  /** Hero: just arrived. */
+  hero: "Request my free check",
+  /** After the stats: mid-evaluation, testing the claim on their own business. */
+  problem: "Test my own business",
+  /** After the sample findings. */
+  sample: "See how the check works",
+  /** How it works: convinced of the method. */
+  method: "Request one for my business",
+  /** Industry pages: names the trade. */
+  industry: (noun: string) => `Request a free check for my ${noun}`,
+  /** Hesitating: would rather speak to a person. Goes to /book. */
+  talk: `Talk to ${SITE.founderFirstName} first`,
+  talkShort: `Talk to ${SITE.founderFirstName}`,
+  /** Nav pill and mobile bar. */
+  nav: "Request a check",
+  sticky: "Check my business",
+} as const;
 
-export const textLink: CSSProperties = { color: "var(--color-accent-deep)", fontWeight: 700, textUnderlineOffset: "3px" };
-
-export const CTA_LABEL = "Run my free AI visibility check";
-
-export function RunCheck({ href = "#check", children = CTA_LABEL }: { href?: string; children?: ReactNode }) {
+export function RunCheck({ href = "#check", children = CTA.method, variant = "primary" }: { href?: string; children?: ReactNode; variant?: "primary" | "ghost" | "light" }) {
+  const cls = variant === "primary" ? "gv-btn" : variant === "ghost" ? "gv-btn gv-btn--ghost" : "gv-btn gv-btn--light";
   return (
-    <a href={href} style={primaryLink}>
+    <a href={href} className={cls}>
       {children} <ArrowRight size={15} weight="bold" aria-hidden="true" />
     </a>
   );
 }
 
-export function BookLink({ label = `Book a call with ${SITE.founderFirstName}` }: { label?: string }) {
+/** "Talk to Basem first": the on-site /book page, never a new tab. */
+export function BookLink({ label = CTA.talk, light = false }: { label?: string; light?: boolean }) {
   return (
-    <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={textLink}>
+    <a href={SITE.bookPath} className={light ? "gv-link gv-link--light" : "gv-link"}>
       {label}
-      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
 
-/** The repeated primary action, with the secondary booking link beside it. */
-export function CtaRow({ center = false, href }: { center?: boolean; href?: string }) {
+/** A primary action with the secondary "talk first" link beside it. */
+export function CtaRow({ href = "#check", label = CTA.method, book = true }: { href?: string; label?: ReactNode; book?: boolean }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", justifyContent: center ? "center" : "flex-start", marginTop: "2rem" }}>
-      <RunCheck href={href} />
-      <BookLink />
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
+      <RunCheck href={href}>{label}</RunCheck>
+      {book ? <BookLink /> : null}
     </div>
   );
 }
 
-/** Section wrapper: consistent spacing, an optional tinted background and a centred container. */
-export function Section({ id, labelledBy, tint = false, children, narrow = false }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode; narrow?: boolean }) {
+const WIDTH = { narrow: "max-w-4xl", base: "max-w-6xl", wide: "max-w-7xl" } as const;
+
+/** Section wrapper: one vertical rhythm, an optional paper-200 band and a container width. */
+export function Section({ id, labelledBy, tint = false, children, width = "base", style }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode; width?: keyof typeof WIDTH; style?: CSSProperties }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} style={{ background: tint ? "var(--color-bg-section)" : undefined, paddingTop: "clamp(3.5rem, 8vw, 6.5rem)", paddingBottom: "clamp(3.5rem, 8vw, 6.5rem)" }}>
-      <div className={`${narrow ? "max-w-4xl" : "max-w-6xl"} mx-auto px-4 sm:px-6 lg:px-8`}>{children}</div>
+    <section id={id} aria-labelledby={labelledBy} style={{ background: tint ? "var(--color-bg-section)" : undefined, paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)", ...style }}>
+      <div className={`${WIDTH[width]} mx-auto px-4 sm:px-6 lg:px-8`}>{children}</div>
     </section>
+  );
+}
+
+/** Bulleted list with a small square marker in ink, not a green dot. */
+export function List({ items, dense = false }: { items: readonly string[]; dense?: boolean }) {
+  return (
+    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: dense ? "0.45rem" : "0.65rem" }}>
+      {items.map((item) => (
+        <li key={item} style={{ display: "flex", gap: "0.65rem", alignItems: "flex-start", fontSize: "var(--step-2)", color: "var(--color-text)", lineHeight: 1.55 }}>
+          <span aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.6rem", width: "0.4rem", height: "0.4rem", background: "var(--ink-700)" }} />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

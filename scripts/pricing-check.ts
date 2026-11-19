@@ -23,7 +23,7 @@ import AuditPage from "../app/audit/page";
 import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
 import { CHAT_SAMPLES, DASHBOARD_SAMPLE, SAMPLE_BUSINESSES, SAMPLE_LABEL, SEARCH_SAMPLE, dashboardTotals } from "../lib/samplePreview";
-import { PUBLIC_STATS } from "../lib/publicStats";
+import { PUBLIC_STATS, PUBLIC_STATS_SOURCE } from "../lib/publicStats";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
 
 function assertClean(label: string, html: string) {
@@ -73,7 +73,7 @@ export function checkPricing(): void {
   assert.match(pricing, /10 customer-style questions/);
   assert.match(pricing, /3 AI assistants, 3 times each/);
   assert.match(pricing, />90</);
-  assert.match(pricing, /Run my free check/);
+  assert.match(pricing, /Start with the free request/);
   assert.match(pricing, /href="\/audit#check"/);
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
 
@@ -102,10 +102,10 @@ export function checkPricing(): void {
   assertClean("sample preview data", JSON.stringify({ SAMPLE_BUSINESSES, CHAT_SAMPLES, SEARCH_SAMPLE, DASHBOARD_SAMPLE }));
   // Homepage figures (lib/publicStats.ts): each has a source, a date and a link, and the page shows all three.
   assert.ok(PUBLIC_STATS.length >= 1 && PUBLIC_STATS.length <= 4);
-  for (const stat of PUBLIC_STATS) {
-    assert.ok(stat.source && stat.date && /^https:\/\//.test(stat.url), `figure ${stat.figure} needs a source, date and link`);
-    assert.ok(home.includes(`href="${stat.url}"`) && home.includes(stat.date), `home must show the source link and date for ${stat.figure}`);
-  }
+  // One source covers every figure (lib/publicStats.ts): named, dated, linked, and shown on the page.
+  assert.ok(PUBLIC_STATS_SOURCE.name && PUBLIC_STATS_SOURCE.date && /^https:\/\//.test(PUBLIC_STATS_SOURCE.url), "the figures need a source, date and link");
+  assert.ok(home.includes(`href="${PUBLIC_STATS_SOURCE.url}"`) && home.includes(PUBLIC_STATS_SOURCE.date), "home must show the source link and date");
+  for (const stat of PUBLIC_STATS) assert.ok(home.includes(stat.figure), `home must show ${stat.figure}`);
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
   assert.ok((home.match(new RegExp(SAMPLE_LABEL, "g")) || []).length >= 4, "every homepage mock carries the made-up-data label");
@@ -113,8 +113,9 @@ export function checkPricing(): void {
   assert.equal((home.match(/<h1\b/g) || []).length, 1);
   assert.match(pricing, new RegExp(GST_LINE.replace(/[.]/g, "\\.")));
   assert.match(pricing, /Free AI Check/);
-  assert.match(pricing, /https:\/\/cal\.com\/growvera\/book-audit/);
-  assert.match(pricing, /Book a call with Basem/);
+  // Booking goes through the on-site /book page (Cal.com loads there on click).
+  assert.match(pricing, /href="\/book"/);
+  assert.match(pricing, /Ask Basem about the audit/);
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
   assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler|tracked weekly/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);

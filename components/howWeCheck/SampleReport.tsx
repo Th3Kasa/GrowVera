@@ -1,5 +1,6 @@
+import { freeCheckLive } from "@/lib/freeCheck";
 import { SAMPLE_CHECK } from "@/lib/sampleCheck";
-import { display, eyebrow, h2, section } from "./styles";
+import { display, h2, section } from "./styles";
 
 /** The permanent label. Plain text, never dismissible, first thing inside the card. */
 export const SAMPLE_RIBBON = "Made-up example.";
@@ -17,7 +18,6 @@ export default function SampleReport() {
   return (
     <section aria-labelledby="hwc-example-intro" style={section()}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p style={eyebrow}>A worked example</p>
         <h2 id="hwc-example-intro" style={h2}>What a write-up looks like.</h2>
         <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "1.75rem" }}>
           This is the format, shown on a business that doesn&apos;t exist. A real check fills it in from the answers the assistants actually gave.
@@ -98,7 +98,9 @@ export default function SampleReport() {
             </ul>
 
             <p style={{ fontSize: "0.88rem", color: "var(--color-text-faint)", lineHeight: 1.6, marginTop: "1.5rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
-              Made-up example. It is not a result. A finished check, if one is later prepared, is meant to record who was named. This table does not produce one.
+              {freeCheckLive()
+                ? "Made-up example. It is not a result. A free check records who was named for your own trade and suburb. This table is not one."
+                : "Made-up example. It is not a result. A finished check, if one is later prepared, is meant to record who was named. This table does not produce one."}
             </p>
           </div>
         </div>

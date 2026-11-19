@@ -1,3 +1,4 @@
+import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 import { INDUSTRIES, INDUSTRIES_PATH, industryPath } from "./landing/industries";
@@ -53,8 +54,10 @@ export const SITE = {
   email: "help@growvera.com.au",
   abn: LEGAL_IDENTITY.abn,
   title: "Does AI recommend your business?",
-  /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(). */
+  /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(), embedded on /book after a click. */
   bookingUrl: "https://cal.com/growvera/book-audit",
+  /** The on-site booking page every "talk to Basem" link points to. */
+  bookPath: "/book",
   /** The founder's first name, as on "Book a call with …" (owner decision, 12 Nov 2026). */
   founderFirstName: "Basem",
   get description(): string {
@@ -99,6 +102,8 @@ export const INDEXABLE_ROUTES = [
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/book", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
@@ -120,7 +125,7 @@ export function pageMetadata(opts: {
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: "GrowVera: request a free AI visibility check. A request is not a finished report.",
+    alt: freeCheckLive() ? "GrowVera: request a free AI visibility check. We email you a short report." : "GrowVera: request a free AI visibility check. A request is not a finished report.",
   };
   const openGraph: Metadata["openGraph"] = {
     title: heading,

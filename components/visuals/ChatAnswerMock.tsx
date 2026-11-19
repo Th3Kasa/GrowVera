@@ -9,12 +9,12 @@ export default function ChatAnswerMock({ sample = "accountant", data, caption = 
     <figure style={mockCard} aria-label={`${caption}. Example only, made-up data.`}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap", padding: "0.8rem 1rem", borderBottom: "1px solid var(--color-border)", background: "var(--color-bg-section)" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontFamily: mono, fontSize: "0.75rem", fontWeight: 700, color: "var(--color-text)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-          <Sparkle size={15} weight="fill" aria-hidden="true" style={{ color: "var(--color-accent)" }} /> AI assistant
+          <Sparkle size={15} weight="fill" aria-hidden="true" style={{ color: "var(--ink-700)" }} /> AI assistant
         </span>
         <SampleLabel />
       </div>
       <div style={{ padding: "1rem", display: "grid", gap: "0.8rem" }}>
-        <p style={{ justifySelf: "end", maxWidth: "85%", margin: 0, background: "var(--color-accent)", color: "var(--color-on-accent)", borderRadius: "1rem 1rem 0.25rem 1rem", padding: "0.6rem 0.85rem", fontSize: "0.9rem", lineHeight: 1.45 }}>
+        <p style={{ justifySelf: "end", maxWidth: "85%", margin: 0, background: "var(--ink-800)", color: "#fff", borderRadius: "1rem 1rem 0.25rem 1rem", padding: "0.6rem 0.85rem", fontSize: "0.9rem", lineHeight: 1.45 }}>
           {s.question}
         </p>
         <div style={{ maxWidth: "92%", background: "var(--color-bg-section)", borderRadius: "1rem 1rem 1rem 0.25rem", padding: "0.75rem 0.9rem" }}>

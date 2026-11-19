@@ -39,7 +39,7 @@ export function LegalDocument({
       >
         <h1
           style={{
-            fontFamily: "var(--font-cabinet)",
+            fontFamily: "var(--font-display)",
             fontWeight: 800,
             fontSize: "clamp(2rem, 5vw, 3rem)",
             letterSpacing: "-0.03em",
@@ -65,7 +65,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
     <section>
       <h2
         style={{
-          fontFamily: "var(--font-cabinet)",
+          fontFamily: "var(--font-display)",
           fontWeight: 700,
           fontSize: "18px",
           color: "var(--color-text-on-light)",

@@ -1,5 +1,5 @@
 import type { AuditResult } from "./types";
-import { OFFERS, formatAud } from "../../lib/tiers";
+import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../lib/tiers";
 import { describeEnginesUsed } from "../../lib/answerEngines";
 
 /**
@@ -28,9 +28,14 @@ function dial(value: number, label: string): string {
 }
 
 export interface ReportLinks {
-  /** Checkout URL for the full audit. Only a free check carries an upsell. */
+  /** Checkout URL for the full audit (only while PAID_AUDIT_ENABLED is on). */
   upgradeUrl?: string;
+  /** The /book page: a free call with the founder. Every free-check report carries it. */
+  bookUrl?: string;
 }
+
+/** The founder's first name, as on the site's "Talk to …" links (lib/site.ts). */
+const FOUNDER = "Basem";
 
 export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const s = r.subject;
@@ -119,10 +124,19 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
     : "<li>No sources were cited.</li>";
 
   const acl = "Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.";
+  // Free check → the next steps: a call with the founder, the full audit, Managed. Prices from lib/tiers.ts.
+  const auditPrice = formatAud(audit.price);
   const upsell =
-    r.tier === "mini" && links.upgradeUrl
-      ? `<div class="next"><h2>Want the full picture?</h2>
-<p>${esc(audit.desc)} ${esc(audit.guarantee)} ${acl}</p><a class="btn" href="${esc(links.upgradeUrl)}">Get the full audit · ${formatAud(audit.price)}</a></div>`
+    r.tier === "mini"
+      ? `<div class="next"><h2>What this free check cannot show you</h2>
+<p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
+<h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
+<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
+<h3>Managed</h3>
+<p>Done-for-you work on the fixes, by application after an audit results call. Scope and price are agreed in writing first, nothing is published for your business without your written approval, and if you join within ${PLAN_AMOUNTS.auditCreditDays} days of the audit the ${auditPrice} comes off your first Managed month.</p>
+<p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
+<p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
+<p class="small">${acl}</p></div>`
       : "";
 
   return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
@@ -148,7 +162,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;gap:12px}summary span{color:var(--faint);font-weight:500;white-space:nowrap}
 .ans{padding:0 16px 14px}.ans .meta{font-size:13px;margin:8px 0 4px;color:var(--muted)}blockquote{margin:0;padding:10px 14px;background:var(--sec);border-radius:10px;font-size:14px;color:#2A2E2C;max-height:260px;overflow:auto}.cites{font-size:12px;color:var(--faint)}.cites a{color:var(--accent)}
 ul.cited{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}ul.cited li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}ul.cited span{color:var(--faint);font-size:13px}
-.next{background:var(--deep);color:#fff;border-radius:22px;padding:32px;margin:40px 0}.next h2{color:#fff}.next p{color:rgba(255,255,255,.8)}.btn{display:inline-block;background:#fff;color:var(--deep);padding:14px 26px;border-radius:99px;font-weight:800;text-decoration:none;margin-top:10px}
+.next{background:var(--deep);color:#fff;border-radius:22px;padding:32px;margin:40px 0}.next h2{color:#fff}.next p{color:rgba(255,255,255,.8)}.next h3{color:#fff;margin:22px 0 6px}.next .small{font-size:13px}.ctas{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-block;background:#fff;color:var(--deep);padding:14px 26px;border-radius:99px;font-weight:800;text-decoration:none;margin-top:10px}.btn:hover{background:#DDF8E8}.btn-ghost{background:transparent;color:#fff;border:1.5px solid #fff}.btn-ghost:hover{background:rgba(255,255,255,.12)}.btn:focus-visible{outline:2px solid #98E3B9;outline-offset:3px}
 .foot{color:var(--faint);font-size:13px;padding:28px 0 60px}
 @media print{details{break-inside:avoid}details>*{display:block}.btn{display:none}}
 </style></head><body>

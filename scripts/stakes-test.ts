@@ -77,13 +77,13 @@ assert.ok(src.includes("What&apos;s a typical job worth to you?"));
 assert.ok(src.includes("How many more jobs a month could you take on?"));
 assert.ok(src.includes("Out of every 10 new customers, how many do you think ask an AI assistant first?"));
 assert.ok(src.includes("Your guess. There&apos;s no reliable figure for this yet."));
-assert.ok(src.includes("A free check looks at whether AI assistants name your business."));
-assert.ok(src.includes("Check whether assistants name you"));
+assert.ok(src.includes("The audit records whether AI assistants name your business. The free request is where it starts."));
+assert.ok(src.includes("Use these numbers in my request"));
 const sentences = [STAKE_DEFAULTS, { ...STAKE_DEFAULTS, aiInTen: 0 }, { ...STAKE_DEFAULTS, moreJobs: 1 }].flatMap((i) => Object.values(stakeSentences(i)));
 assert.deepEqual(findBannedClaims(src + " " + sentences.join(" ")), [], "estimator copy passes the claims guard");
 const home = readFileSync(join(__dirname, "../app/page.tsx"), "utf8") + readFileSync(join(__dirname, "../components/home/HomeView.tsx"), "utf8");
-assert.ok(home.includes("What could more work be worth?"), "section heading");
-assert.ok(home.includes("An example only. It is not a result from your business."), "example card kept");
+assert.ok(home.includes("What could more work be worth to you?"), "section heading");
+assert.ok(home.includes("The figure is illustrative, not a prediction."), "estimator caveat kept");
 assert.ok(!/\blosing\b|\blost\b/i.test(src + home + sentences.join(" ")), "no loss wording on the estimator or home page");
 
 console.log("Stakes test passed.");

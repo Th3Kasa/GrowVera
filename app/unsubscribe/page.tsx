@@ -21,7 +21,7 @@ const card: React.CSSProperties = {
   padding: "clamp(2rem, 5vw, 3.5rem)",
 };
 const heading: React.CSSProperties = {
-  fontFamily: "var(--font-cabinet), Outfit, sans-serif",
+  fontFamily: "var(--font-display), system-ui, sans-serif",
   fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
   fontWeight: 900,
   color: "var(--color-text)",

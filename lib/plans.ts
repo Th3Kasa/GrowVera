@@ -10,6 +10,9 @@
  */
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, getOffer, paidAuditEnabled, type Faq } from "./tiers";
+import { freeCheckLive } from "./freeCheck";
+
+const live = freeCheckLive();
 
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing";
@@ -47,8 +50,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     name: "Free AI Check",
     price: { kind: "free" },
     who: "For any owner who wants to ask for a first look.",
-    summary: "Send your trade and suburb. We follow up by email. No set turnaround.",
-    includes: ["Sending the form records your request", "GrowVera follows up by email"],
+    summary: live
+      ? "Send your trade and suburb. We email you a link to a short report from 5 questions. No set turnaround."
+      : "Send your trade and suburb. We follow up by email. No set turnaround.",
+    includes: live
+      ? ["5 customer-style questions for your trade and suburb, asked once each", "Whether you were named, who was named instead, and fixes to look at first"]
+      : ["Sending the form records your request", "GrowVera follows up by email"],
     how: ["Send your trade and suburb", "No logins", "No set turnaround"],
     cta: "free-check",
   },
@@ -116,11 +123,11 @@ export function planPriceLong(plan: PublicPlan): string {
  * while it is on. Never a checkout control on its own.
  */
 export function planCta(plan: PublicPlan, paidAudit: boolean = paidAuditEnabled()): { href: string; label: string; external: boolean } {
-  const book = { href: SITE.bookingUrl, label: `Book a call with ${SITE.founderFirstName}`, external: true };
+  const book = { href: SITE.bookPath, label: `Ask ${SITE.founderFirstName} about the audit`, external: false };
   if (plan.cta === "book") return book;
-  if (plan.cta === "contact") return { href: SITE.bookingUrl, label: "Contact us", external: true };
+  if (plan.cta === "contact") return { href: SITE.bookPath, label: "Apply for Managed", external: false };
   if (plan.cta === "audit") return paidAudit ? { href: "/audit#check", label: `Get the Full Audit · ${planPriceLabel(plan)}`, external: false } : book;
-  return { href: "/audit#check", label: "Run my free check", external: false };
+  return { href: "/audit#check", label: "Start with the free request", external: false };
 }
 
 export function fullAuditPrice(): string {
@@ -132,7 +139,7 @@ export function fullAuditSummary(paidAudit: boolean = paidAuditEnabled()): strin
   const price = fullAuditPrice();
   return [
     `The ${audit.name} is ${price}, one-off.`,
-    paidAudit ? "It is paid at Stripe Checkout from the button on this page." : `It is not on sale from this website. Book a call with ${SITE.founderFirstName} to ask about it.`,
+    paidAudit ? "It is paid at Stripe Checkout from the button on this page." : `It is not on sale from this website. Talk to ${SITE.founderFirstName} to ask about it.`,
     "It covers 10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each, and the results are presented on a short video call.",
     `If you paid for the Full Audit and join Managed within ${PLAN_AMOUNTS.auditCreditDays} days, the ${price} comes off your first Managed month.`,
   ].join(" ");
@@ -144,7 +151,7 @@ export const MANAGED_PRICE_LINE = "Managed has no public price: contact us. It i
 /** What we do not promise. Rendered as one /pricing FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
-  "A free check request is not a finished report.",
+  freeCheckLive() ? "A free check is a short report from one run, not the full audit." : "A free check request is not a finished report.",
   "No turnaround is promised for the free check or the audit.",
   "Australian Consumer Law rights apply.",
 ];

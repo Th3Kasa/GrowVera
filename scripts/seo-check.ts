@@ -94,8 +94,11 @@ assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap li
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
 
-// Industry pages (lib/landing/industries.ts): the index and one page per industry, after the 7 core routes.
-assert.equal(urls.length, 7 + 1 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
+// Industry pages (lib/landing/industries.ts): the index and one page per industry, after the 9 core routes
+// (the 7 original ones plus /book and /seo-vs-ai-search).
+assert.equal(urls.length, 9 + 1 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
+assert.ok(urls.includes("https://www.growvera.com.au/book"), "sitemap lists /book");
+assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
 assert.equal(INDUSTRIES.length, 20);
 assert.ok(urls.includes("https://www.growvera.com.au/ai-visibility/industries"), "sitemap lists /ai-visibility/industries");
 for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au/ai-visibility/for/${industry.slug}`), `sitemap lists ${industry.slug}`);

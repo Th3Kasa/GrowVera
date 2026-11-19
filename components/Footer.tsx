@@ -1,3 +1,4 @@
+import { freeCheckLive } from "@/lib/freeCheck";
 import Logo from "./Logo";
 import LegalIdentity from "./LegalIdentity";
 import { SocialLinks } from "@/components/proof/slots";
@@ -12,7 +13,7 @@ interface FooterLink {
 function Column({ title, links, children }: { title: string; links?: FooterLink[]; children?: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold mb-5" style={{ color: "var(--color-on-dark-text-muted)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{title}</h2>
+      <h2 className="text-sm font-semibold mb-4" style={{ color: "#fff" }}>{title}</h2>
       {links ? (
         <ul className="space-y-3">
           {links.map((link) => {
@@ -42,13 +43,17 @@ function Column({ title, links, children }: { title: string; links?: FooterLink[
  */
 export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
   const year = new Date().getFullYear();
-  const intro = "AI search visibility for Australian local service businesses. The form stores a request about how AI assistants answer questions for a service and suburb. It does not ask an assistant, and it does not produce a result.";
+  const intro = freeCheckLive()
+    ? "AI search visibility for Australian local service businesses. We put customer-style questions for a service and suburb to AI assistants and email you a link to a short report."
+    : "AI search visibility for Australian local service businesses. The form stores a request about how AI assistants answer questions for a service and suburb. It does not ask an assistant, and it does not produce a result.";
   const navigate: FooterLink[] = [
+    { label: "Not sure yet? Request the free check", href: "/#check" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "Pricing", href: "/pricing" },
     { label: "How we check", href: "/how-we-check" },
+    { label: "SEO vs AI search", href: "/seo-vs-ai-search" },
     { label: "FAQ", href: "/#faq" },
-    { label: `Book a call with ${SITE.founderFirstName}`, href: SITE.bookingUrl },
+    { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
     ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
   ];
   const industries: FooterLink[] = [
@@ -63,8 +68,8 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
     { label: "Disclaimer", href: "/disclaimer" },
   ];
   return (
-    <footer className="relative" style={{ background: "#050506", color: "#fff", borderTop: "1px solid var(--color-on-dark-06)" }}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="relative" style={{ background: "var(--ink-900)", color: "#fff" }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-10">
           <div>
             <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>

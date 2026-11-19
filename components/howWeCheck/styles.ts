@@ -1,31 +1,23 @@
 import type { CSSProperties } from "react";
 
-/** The home page's section heading, eyebrow and card styles, shared by the /how-we-check blocks. */
-export const display = "var(--font-cabinet), Outfit, sans-serif";
+/** The home page's section heading and card styles, shared by the /how-we-check blocks. */
+export const display = "var(--font-display), system-ui, sans-serif";
 
 export const h2: CSSProperties = {
   fontFamily: display,
-  fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)",
-  fontWeight: 800,
+  fontSize: "var(--h2)",
+  fontWeight: 700,
   color: "var(--color-text)",
-  letterSpacing: "-0.03em",
+  letterSpacing: "-0.025em",
   lineHeight: 1.1,
   marginBottom: "1rem",
 };
 
-export const eyebrow: CSSProperties = {
-  fontSize: "11px",
-  textTransform: "uppercase",
-  letterSpacing: "0.2em",
-  fontWeight: 600,
-  color: "var(--color-accent)",
-  marginBottom: "0.75rem",
-};
 
 export const card: CSSProperties = {
   background: "var(--color-bg-card)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "1rem",
+  border: "1px solid var(--color-border-strong)",
+  borderRadius: "var(--radius-1)",
   padding: "1.4rem",
 };
 
@@ -33,6 +25,6 @@ export const muted: CSSProperties = { fontSize: "0.95rem", color: "var(--color-t
 
 export const section = (background?: string): CSSProperties => ({
   background,
-  paddingTop: "clamp(3rem, 7vw, 6rem)",
-  paddingBottom: "clamp(3rem, 7vw, 6rem)",
+  paddingTop: "var(--space-section)",
+  paddingBottom: "var(--space-section)",
 });

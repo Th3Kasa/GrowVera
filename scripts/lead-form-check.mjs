@@ -68,11 +68,11 @@ async function answerStep2(page, a = {}) {
   assert.equal(await page.locator("#check-business").getAttribute("required"), "", "business name is required");
   assert.equal(await page.locator("#check-website").getAttribute("required"), null, "website is optional");
 
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
   assert.equal(await visible(page, "label.gv-choice"), false, "empty step 1 does not continue");
 
   await fillStep1(page, { phone: "12345" });
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
   assert.equal(await visible(page, "label.gv-choice"), false, "bad phone does not continue");
   await page.fill("#check-phone", "0412 345 678");
   await page.fill("#check-website", "");
@@ -80,12 +80,12 @@ async function answerStep2(page, a = {}) {
   await page.waitForSelector('input[name="teamSize"]', { state: "attached" });
   assert.equal(await visible(page, "label.gv-choice"), true, "step 2 visible");
   assert.equal(await visible(page, "#check-business"), false, "step 1 hidden on step 2");
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "A few quick questions", "focus moves to the step 2 heading");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Five short questions", "focus moves to the step 2 heading");
   await page.getByRole("button", { name: /Back to your business details/ }).click();
   assert.equal(await visible(page, "#check-business"), true, "back to step 1 keeps the details");
   assert.equal(await page.inputValue("#check-business"), "Cronulla Rapid Plumbing");
   await page.fill("#check-website", "example.com.au");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
 
   assert.equal(await page.isChecked("#check-consent-result"), false, "result box starts unticked");
   assert.equal(await page.isChecked("#check-consent-marketing"), false, "marketing box starts unticked");
@@ -112,17 +112,17 @@ async function answerStep2(page, a = {}) {
   const card = page.locator("#check");
   assert.equal(await card.getAttribute("data-booking"), "primary", "asked for a call → primary booking button");
   const book = page.locator("#check-book");
-  assert.match(await book.textContent(), /Book a call with Basem/);
+  assert.match(await book.textContent(), /Pick a time with Basem/);
   assert.equal(await book.getAttribute("target"), "_blank");
   assert.match(await book.getAttribute("rel"), /noopener/);
   const href = new URL(await book.getAttribute("href"));
   assert.equal(href.origin + href.pathname, "https://cal.com/growvera/book-audit");
   assert.equal(href.searchParams.get("name"), "Pat Owner");
   assert.equal(href.searchParams.get("email"), "owner@example.test");
-  assert.equal(href.searchParams.get("phone"), "+61412345678", "mobile prefilled in international form");
+  assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile prefilled in international form");
   const notes = href.searchParams.get("notes");
   for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 2–5", "Typical job: A$2,000–10,000", "Room for new jobs a month: 5–15", "Customers find them via: Referrals", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
-  assert.match(await card.textContent(), /the result is sent to owner@example\.test/);
+  assert.match(await card.textContent(), /We follow up by email at owner@example\.test/);
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Request received.", "focus moves to the confirmation");
   console.log("✓ two steps, attribution, payload values, booking link prefilled");
 
@@ -131,7 +131,7 @@ async function answerStep2(page, a = {}) {
     await page.goto(`${base}/audit`);
     await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
     await fillStep1(page, step1);
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue to 5 questions" }).click();
     await answerStep2(page, step2);
     await page.check("#check-consent-result");
     await page.check("#check-consent-marketing");
@@ -145,7 +145,7 @@ async function answerStep2(page, a = {}) {
   assert.match(await page.locator("#check").textContent(), /already have a recent request for owner@example\.test, so we have not started another/);
   const again = new URL(await page.locator("#check-book").getAttribute("href"));
   assert.deepEqual([again.searchParams.get("name"), again.searchParams.get("email"), again.searchParams.has("phone")], ["Pat Owner", "owner@example.test", false], "prefilled; no phone param when the mobile is blank");
-  assert.match(await page.locator("#check-book").textContent(), /Book a call with Basem/);
+  assert.match(await page.locator("#check-book").textContent(), /Pick a time with Basem/);
   assert.equal(state.posts.at(-1).consentMarketing, true);
   assert.equal(state.posts.at(-1).attribution.code, "K7Q2");
   console.log("✓ recent request: honest copy and the prefilled booking push");
@@ -162,7 +162,7 @@ async function answerStep2(page, a = {}) {
   await page.goto(`${base}/audit`);
   await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
   await fillStep1(page);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
   await answerStep2(page, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5" });
   await page.check("#check-consent-result");
   await page.click("button[type=submit]");
@@ -204,10 +204,10 @@ async function answerStep2(page, a = {}) {
   assert.match(await est.textContent(), /Illustrative estimate from the numbers you enter\. Not a prediction and not a result for your business\./);
   await jobValue.fill("800");
   await moreJobs.fill("10");
-  await page.getByRole("link", { name: "Check whether assistants name you" }).click();
+  await page.getByRole("link", { name: "Use these numbers in my request" }).click();
   await page.waitForFunction(() => location.hash === "#check");
   await fillStep1(page);
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
   assert.equal(await page.isChecked('input[name="jobValue"][value="500-2000"]'), true, "job value band prefilled from A$800");
   assert.equal(await page.isChecked('input[name="capacity"][value="5-15"]'), true, "capacity band prefilled from room for 10 more");
   assert.match(await page.locator("form#check").textContent(), /filled in from your estimate/);
@@ -231,7 +231,7 @@ async function answerStep2(page, a = {}) {
   const { context, page, state } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/audit`);
   assert.equal(await visible(page, 'label.gv-choice'), true, "step 2 is shown without JavaScript");
-  assert.equal(await visible(page, "text=Continue"), false, "no Continue button without JavaScript");
+  assert.equal(await visible(page, "text=Continue to 5 questions"), false, "no Continue button without JavaScript");
   assert.equal(await visible(page, "text=Step 1 of 2"), false);
   await fillStep1(page);
   await answerStep2(page);
@@ -239,7 +239,7 @@ async function answerStep2(page, a = {}) {
   await page.click("button[type=submit]");
   await page.waitForURL(/\/audit\/received\?s=ok/);
   assert.match(await page.textContent("h1"), /Request received/);
-  assert.equal(await page.locator('a[href="https://cal.com/growvera/book-audit"]').count() > 0, true);
+  assert.equal(await page.locator('a[href="/book"]').count() > 0, true);
   const p = state.posts[0];
   assert.deepEqual([p.business, p.teamSize, p.interest, p.consentResult, p.consentVersion], ["Cronulla Rapid Plumbing", "2-5", "check", "on", "consent-v1"]);
   console.log("✓ without JavaScript: long form posts natively and lands on /audit/received");
@@ -266,7 +266,7 @@ if (shots) {
     saved.push(file);
 
     await fillStep1(page);
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue to 5 questions" }).click();
     await answerStep2(page, { interest: "The check, then a call" });
     await page.check("#check-consent-result");
     await page.locator("form#check").scrollIntoViewIfNeeded();

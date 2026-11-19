@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react";
 import { formatAud, getOffer } from "@/lib/tiers";
+import { isFocusPath } from "./ChromeGate";
 
 /**
  * Persistent mobile-only audit bar. The desktop nav already
@@ -20,6 +21,11 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
   const [formVisible, setFormVisible] = useState(false);
   // Starts hidden on the homepage, where the hero form is on screen at load (no flash of the bar).
   const [heroVisible, setHeroVisible] = useState(pathname === "/");
+  /** The form on this page (#check) when there is one, so the bar never leaves the page. */
+  const [checkHref, setCheckHref] = useState("/#check");
+  useEffect(() => {
+    setCheckHref(document.getElementById("check") ? "#check" : "/#check");
+  }, [pathname]);
 
   useEffect(() => {
     const footer = document.querySelector("footer");
@@ -55,7 +61,7 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
   }, [pathname]);
 
   // /audit is the form. /pricing has its own plan buttons, which this bar would cover.
-  if (pathname?.startsWith("/audit") || pathname === "/pricing") return null;
+  if (pathname?.startsWith("/audit") || pathname === "/pricing" || isFocusPath(pathname)) return null;
   const hidden = footerVisible || formVisible || heroVisible;
 
   return (
@@ -65,28 +71,25 @@ export default function MobileStickyCTA({ paidAudit = false }: { paidAudit?: boo
       inert={hidden ? true : undefined}
       className="md:hidden fixed inset-x-0 bottom-0 z-40 px-4"
       style={{
-        paddingTop: "1.25rem",
+        paddingTop: "0.75rem",
         paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.85rem)",
-        background: "linear-gradient(to top, var(--color-bg) 60%, transparent)",
+        background: "var(--color-glass-strong)",
+        borderTop: "1px solid var(--color-border-strong)",
         opacity: hidden ? 0 : 1,
         transform: hidden ? "translateY(100%)" : "translateY(0)",
         transition: "opacity 0.25s ease, transform 0.25s ease",
         pointerEvents: hidden ? "none" : "auto",
       }}
     >
-      <a
-        href="/#check"
-        className="flex items-center justify-center gap-2 w-full rounded-full text-sm font-bold"
-        style={{
-          background: "var(--color-accent)",
-          color: "var(--color-on-accent)",
-          padding: "0.95rem 1.5rem",
-          boxShadow: "0 8px 28px var(--color-accent-border-soft)",
-        }}
-      >
-        Free check
-        <ArrowRight size={15} weight="bold" />
-      </a>
+      <div style={{ display: "flex", gap: "0.5rem" }}>
+        <a href={checkHref} className="gv-btn" style={{ flex: "2 1 0" }}>
+          Check my business
+          <ArrowRight size={15} weight="bold" aria-hidden="true" />
+        </a>
+        <a href="/book" className="gv-btn gv-btn--ghost" style={{ flex: "1 1 0", background: "var(--color-bg-card)" }}>
+          Talk first
+        </a>
+      </div>
       {paidAudit && (
         <a
           href="/#full-audit"

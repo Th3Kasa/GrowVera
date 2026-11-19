@@ -1,4 +1,4 @@
-import { OFFERS, formatAud, paidAuditEnabled } from "../../lib/tiers";
+import { OFFERS, PLAN_AMOUNTS, formatAud, paidAuditEnabled } from "../../lib/tiers";
 import type { AuditResult } from "./types";
 
 /**
@@ -8,7 +8,7 @@ import type { AuditResult } from "./types";
  */
 
 const persona = () => process.env.AGENT_PERSONA_NAME || "Vera";
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://growvera.com.au").replace(/\/$/, "");
+const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://www.growvera.com.au").replace(/\/$/, "");
 const offer = (id: string) => OFFERS.find((o) => o.id === id)!;
 
 function signoff(): string {
@@ -24,19 +24,28 @@ export interface Mail {
   text: string;
 }
 
-/** The full-audit upsell appears only while PAID_AUDIT_ENABLED is on. */
+/**
+ * The free-check email: the report link, the top fixes, then the next steps:
+ * a free call with the founder (/book), the full audit and Managed. The
+ * checkout link appears only while PAID_AUDIT_ENABLED is on.
+ */
 export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string, paidAudit: boolean = paidAuditEnabled()): Mail {
   const a = offer("audit");
+  const price = formatAud(a.price);
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
-  const upsell = paidAudit
-    ? `The full audit asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call. It's ${formatAud(a.price)}.\n${acl()}\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}`
-    : `If anything in the report is unclear, just reply to this email.\n${acl()}`;
+  const next =
+    `What this free check cannot show you: it asked each question once, and AI answers change from one run to the next.\n\n` +
+    `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` +
+    `Managed is done-for-you work on those fixes, by application after an audit results call. Scope and price are agreed in writing first, and if you join within ${PLAN_AMOUNTS.auditCreditDays} days of the audit the ${price} comes off your first Managed month.\n\n` +
+    `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +
+    (paidAudit ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +
+    `\n${acl()}`;
   return {
     subject: `Your free AI visibility check: ${r.subject.business}`,
     text:
       `Hi,\n\nYour free AI visibility check for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       (top ? `Your top fixes:\n${top}\n\n` : "") +
-      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s). ${upsell}` +
+      `This check put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s).\n\n${next}` +
       signoff(),
   };
 }

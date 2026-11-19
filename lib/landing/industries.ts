@@ -160,7 +160,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Accountants | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian accountants and tax agents. See whether AI assistants name your firm, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Business owners now ask AI assistants which accountant to trust with their tax and BAS. We check whether your firm is named, who is named instead, and what to improve.",
+    sub: "When someone asks an AI assistant for help with tax, BAS or a first return as a sole trader, is your firm in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I've just gone out on my own as a sole trader in Parramatta. Which accountant can help me set up and do my first tax return?",
       "I own two rental units in Chermside and my records are a mess. Is there an accountant nearby who specialises in property investors?",
@@ -219,7 +219,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Builders | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian builders. See whether AI assistants name your building business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners ask AI assistants which builder to trust with an extension or a new home. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner asks an AI assistant for a builder for an extension or a new home, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We want to add a second storey to our weatherboard in Castle Hill. Which licensed builders take on that kind of extension?",
       "I'm looking for a granny flat builder in Liverpool who handles the council approval as well. Who should I call?",
@@ -278,7 +278,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Chiropractors | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for chiropractic clinics in Australia. See whether AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "People ask AI assistants which chiropractor to see near them. We check whether your clinic is named, who is named instead, and what to improve, with your profession's advertising rules in mind.",
+    sub: "When someone asks an AI assistant for a chiropractor near them for back or neck pain, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I sit at a desk all day in North Sydney and my lower back aches by Friday. Is there a chiropractor nearby I could see after work?",
       "Which chiropractic clinics around Chermside are open on Saturday mornings?",
@@ -338,7 +338,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Cleaning Businesses | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian cleaning businesses. See if AI assistants name you for local cleaning jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Tenants, homeowners and offices ask AI assistants who to call for a clean. We check whether your cleaning business is named, who is named instead, and what to improve.",
+    sub: "When a tenant or an office manager asks an AI assistant for an end-of-lease or regular commercial clean, is your cleaning business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My lease in Bondi ends soon and the agent wants a professional end of lease clean. Who does it properly so I get my bond back?",
       "We run a small office in Southbank and need cleaners three nights a week. Which companies look after offices this size?",
@@ -397,7 +397,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Dentists | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for dental practices in Australia. See if AI assistants name your practice for local patients, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Patients ask AI assistants which dentist to book, often late at night with a sore tooth. We check whether your practice is named, who is named instead, and what to improve.",
+    sub: "When someone asks an AI assistant for a dentist near them for a check-up or a broken tooth, is your practice in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I cracked a tooth at dinner in Chatswood. Is there a dentist nearby who takes emergency appointments on a weekend?",
       "Which dentists in Box Hill accept my health fund and process the claim at the front desk?",
@@ -457,7 +457,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Electricians | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian electricians. See if AI assistants name your electrical business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners and landlords ask AI assistants which electrician to call. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner or landlord asks an AI assistant for an electrician for a switchboard upgrade or new power points, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Half the power in our Cronulla house just went off and the safety switch won't reset. Who's an electrician that does after-hours call-outs?",
       "We're thinking about solar and a home battery in Frankston. Which local installers are accredited and do the whole job?",
@@ -516,7 +516,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Financial Advisers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for financial advisers in Australia. See whether AI assistants name your practice, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "People ask AI assistants which financial adviser to trust with their retirement or super. We check whether your practice is named, who is named instead, and what to improve.",
+    sub: "When someone asks an AI assistant for a financial adviser to help with retirement planning or super, is your practice in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I'm 58, living in Kew, and want to work out when I can afford to retire. Which financial advisers specialise in retirement planning?",
       "I'd rather pay a flat fee than commissions. Is there a fee-only financial planner around North Sydney?",
@@ -579,7 +579,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Hair Salons | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for hair salons in Australia. See if AI assistants name your salon for local clients, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Clients ask AI assistants where to get balayage, a curly cut or a late appointment. We check whether your salon is named, who is named instead, and what to improve.",
+    sub: "When a client asks an AI assistant where to get balayage or a curly cut, is your salon in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "I want a soft blonde balayage and I'm nervous about brassy tones. Which salons in Paddington are known for colour?",
       "My hair is very curly and most hairdressers just thin it out. Is there a curly hair specialist around Brunswick?",
@@ -638,7 +638,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for HVAC Businesses | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian HVAC and air conditioning businesses. See if AI assistants name you, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Households ask AI assistants who should install or fix their air conditioning. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a household asks an AI assistant who can install or service a split-system air conditioner, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My split system in Blacktown is blowing warm air on a 38-degree day. Is it a regas or a new unit, and who can come out quickly?",
       "We want ducted air con in a two-storey house in Mernda. Which installers do zoned ducted systems?",
@@ -697,7 +697,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Landscapers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian landscapers. See if AI assistants name your landscaping business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners ask AI assistants who can design a garden or build a retaining wall. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner asks an AI assistant who can design a garden or build a retaining wall, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Our backyard in Marrickville is tiny and mostly concrete. Which landscapers are good with small courtyard gardens?",
       "We need a garden designer in Doncaster who can draw up a plan before anything gets built. Who does design as well as construction?",
@@ -756,7 +756,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Law Firms | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian law firms. See whether AI assistants name your firm for local legal questions, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "People ask AI assistants which lawyer to call about a separation, a will or a house purchase. We check whether your firm is named, who is named instead, and what to improve.",
+    sub: "When someone asks an AI assistant for a lawyer for a separation, a will or a house purchase, is your firm in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My partner and I are separating and we have two kids. Which family lawyers in Parramatta offer a fixed-fee first meeting?",
       "We've just signed a contract on a unit in Carlton. Who's a conveyancer or property lawyer that can act for us?",
@@ -819,7 +819,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Mechanics | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian mechanics. See if AI assistants name your workshop for local car repairs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Drivers ask AI assistants which mechanic they can trust with a service or a warning light. We check whether your workshop is named, who is named instead, and what to improve.",
+    sub: "When a driver asks an AI assistant for a mechanic for a logbook service or a warning light, is your workshop in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "A warning light came on in my car in Moorabbin and I don't want to be ripped off. Which mechanics nearby are known for being upfront?",
       "My car is due for its logbook service in Kogarah. Can an independent mechanic do it without affecting the new-car warranty?",
@@ -878,7 +878,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Med Spas | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for med spas and skin clinics in Australia. See if AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Clients ask AI assistants where to go for laser hair removal, pigmentation or a facial. We check whether your clinic is named, who is named instead, and what to improve, within your advertising rules.",
+    sub: "When a client asks an AI assistant where to go for laser hair removal, pigmentation or a facial, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "I'm tired of shaving every day. Which clinics around Bondi Junction do laser hair removal, and who does a patch test first?",
       "I've got pigmentation on my cheeks from years in the sun. Is there a skin clinic in South Yarra that treats it?",
@@ -941,7 +941,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Mortgage Brokers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for mortgage brokers in Australia. See if AI assistants name your broking business, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Home buyers ask AI assistants which mortgage broker to use for a first home or a refinance. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a home buyer asks an AI assistant for a mortgage broker for a first home or a refinance, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We're first home buyers looking around Werrington with a small deposit. Which brokers help with the first home buyer schemes?",
       "I'm self-employed with two years of tax returns. Is there a broker in Maroochydore who works with self-employed borrowers?",
@@ -1004,7 +1004,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Painters | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian painters. See if AI assistants name your painting business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners and property managers ask AI assistants which painter to hire. We check whether your painting business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner or property manager asks an AI assistant for a painter for interior walls or an exterior repaint, is your painting business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "The weatherboards on our place in Sandgate are peeling. Which exterior painters do the prep properly before they paint?",
       "We're selling our apartment in Randwick and want the inside freshened up before it goes on the market. Who paints a two-bedroom unit?",
@@ -1063,7 +1063,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Physiotherapists | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for physiotherapy clinics in Australia. See if AI assistants name your clinic, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "People ask AI assistants which physio to see for a sore knee or a sports injury. We check whether your clinic is named, who is named instead, and what to improve, within your advertising rules.",
+    sub: "When someone asks an AI assistant for a physio for a sore knee or a sports injury, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first, within your profession's advertising rules.",
     prompts: [
       "My knee has been sore since I started running along the coast at Coogee. Is there a physio nearby who sees a lot of runners?",
       "I play netball on weekends in Mitcham and rolled my ankle. Which sports physios can see me on a Saturday?",
@@ -1123,7 +1123,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Plumbers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian plumbers. See if AI assistants name your plumbing business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners ask AI assistants which plumber to call when a pipe bursts or the hot water dies. We check whether your business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner asks an AI assistant for a plumber for a burst pipe or a failed hot water system, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "Water is coming through the ceiling of our place in Cronulla. Which plumbers nearby do emergency call-outs at night?",
       "The kitchen drain in our Strathfield house keeps blocking. Is there a plumber with a drain camera who can find the cause?",
@@ -1182,7 +1182,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Real Estate Agents | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for real estate agents in Australia. See if AI assistants name your agency for sales and rentals, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Sellers and landlords ask AI assistants which agent knows their suburb. We check whether your agency is named, who is named instead, and what to improve.",
+    sub: "When a seller or landlord asks an AI assistant for an agent who knows their suburb, is your agency in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "We're thinking of selling our three-bedroom house in Ashgrove next year. Which agents know the local market best?",
       "I own an apartment in Docklands and my property manager is hard to reach. Which agencies are good at property management?",
@@ -1241,7 +1241,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Roofers | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for Australian roofers. See if AI assistants name your roofing business for local jobs, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Homeowners ask AI assistants who can fix a leak or replace a tired roof. We check whether your roofing business is named, who is named instead, and what to improve.",
+    sub: "When a homeowner asks an AI assistant who can fix a leak or replace a tired roof, is your roofing business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "After last night's storm there's a damp patch on our ceiling in Engadine. Which roofers can find and fix the leak?",
       "Our terracotta tile roof in Camberwell is about 40 years old. Is restoration enough, or do we need a new roof? Who can assess it?",
@@ -1300,7 +1300,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Vets | AEO & GEO | GrowVera",
     metaDescription: "Free AI visibility check for vet clinics in Australia. See if AI assistants name your clinic for local pet owners, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "Pet owners ask AI assistants which vet to call, often at night when their pet is unwell. We check whether your clinic is named, who is named instead, and what to improve.",
+    sub: "When a pet owner asks an AI assistant for a vet nearby, is your clinic in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
     prompts: [
       "My dog ate something from the bin and keeps vomiting. Which vets near Ryde are open after hours?",
       "My cat hates the vet. Is there a cat-friendly clinic in Ivanhoe with a quiet waiting area?",

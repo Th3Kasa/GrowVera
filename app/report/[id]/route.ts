@@ -5,6 +5,7 @@ import { decodeAudit } from "@/lib/auditStore";
 import { siteUrl } from "@/lib/stripe";
 import { renderReport } from "@/pipeline/aeo/report";
 import { paidAuditEnabled } from "@/lib/tiers";
+import { SITE } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,8 +41,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!result) return new NextResponse("Report unavailable.", { status: 500, headers: HEADERS });
 
   const base = siteUrl(request.nextUrl.origin);
-  const upsell = result.tier === "mini" && paidAuditEnabled();
-  const html = renderReport(result, upsell ? { upgradeUrl: `${base}/buy/audit?lead=${encodeURIComponent(id)}` } : {});
+  // Every free-check report offers a call with the founder; the checkout link only while the audit is on sale.
+  const mini = result.tier === "mini";
+  const html = renderReport(result, mini ? { bookUrl: `${base}${SITE.bookPath}`, ...(paidAuditEnabled() ? { upgradeUrl: `${base}/buy/audit?lead=${encodeURIComponent(id)}` } : {}) } : {});
 
   return new NextResponse(html, { status: 200, headers: { ...HEADERS, "Content-Type": "text/html; charset=utf-8" } });
 }

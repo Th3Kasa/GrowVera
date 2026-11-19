@@ -37,7 +37,7 @@ export default async function SuccessPage({
         <div style={{ display: "inline-flex", marginBottom: "1.5rem" }}>
           <CheckCircle size={48} weight="fill" style={{ color: "var(--color-accent)" }} />
         </div>
-        <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(1.75rem, 4vw, 2.5rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.75rem" }}>
+        <h1 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "clamp(1.75rem, 4vw, 2.5rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", marginBottom: "0.75rem" }}>
           Payment received.
         </h1>
         <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "2rem" }}>

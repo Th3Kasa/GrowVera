@@ -55,6 +55,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
   e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild on Vercel"),
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild on Vercel"),
+  e("FREE_CHECK_LIVE", [B], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild on Vercel"),
   e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing"),
 
   // --- Email and alerts
@@ -118,7 +119,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("USE_FRONTIER", [L], false, "pipeline model routing"),
   e("ANTHROPIC_API_KEY", [L], false, "pipeline model routing (OpenRouter is the default)"),
   e("OPENROUTER_MODEL_BUILD", [L], false, "model override"),
-  e("OPENROUTER_MODEL_CHEAP", [L], false, "model override"),
+  e("OPENROUTER_MODEL_CHEAP", [L, G], false, "model override; in deliver.yml, the model that reads each answer for the businesses named"),
   e("OPENROUTER_MODEL_REVIEW", [L], false, "model override"),
   e("OPTIMIZER_MIN_SAMPLE", [L], false, "optimizer threshold"),
   e("OPTIMIZER_MIN_BOOKING_RATE", [L], false, "optimizer threshold"),

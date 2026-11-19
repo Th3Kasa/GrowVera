@@ -38,9 +38,9 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
 
   const field: React.CSSProperties = { paddingBottom: "1rem", marginBottom: "1rem", borderBottom: "1px solid var(--color-border)" };
   const label: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "0.75rem", alignItems: "baseline", fontSize: "0.95rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.4, marginBottom: "0.45rem" };
-  const value: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "1.05rem", color: "var(--color-accent-deep)", whiteSpace: "nowrap" };
+  const value: React.CSSProperties = { fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.05rem", color: "var(--color-accent-deep)", whiteSpace: "nowrap" };
   const hint: React.CSSProperties = { fontSize: "0.8rem", color: "var(--color-text-faint)", lineHeight: 1.5, marginTop: "0.3rem" };
-  const number: React.CSSProperties = { width: "100%", maxWidth: "14rem", background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "0.75rem", padding: "0.65rem 0.85rem", color: "var(--color-text)", fontSize: "1rem" };
+  const number: React.CSSProperties = { maxWidth: "14rem" };
   const scale: React.CSSProperties = { display: "flex", justifyContent: "space-between", fontSize: "0.72rem", color: "var(--color-text-faint)" };
 
   function prefill() {
@@ -49,14 +49,16 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
   }
 
   return (
-    <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)" }} data-estimator="">
+    <div className="gv-e1" style={{ padding: "clamp(1.25rem, 3vw, 1.75rem)" }} data-estimator="">
       <div style={field}>
         <label htmlFor={fid("job")} style={label}>What&apos;s a typical job worth to you?</label>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <span aria-hidden="true" style={{ fontWeight: 700, color: "var(--color-text-muted)" }}>A$</span>
           <input
             id={fid("job")}
+            className="gv-field"
             style={number}
+            aria-invalid={jobValueAdjusted || undefined}
             type="number"
             inputMode="numeric"
             min={STAKE_LIMITS.jobValue.min}
@@ -113,23 +115,23 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
         <p id={fid("ai-hint")} style={hint}>Your guess. There&apos;s no reliable figure for this yet.</p>
       </div>
 
-      <div aria-live="polite" style={{ background: "var(--color-accent-card)", borderRadius: "1rem", padding: "clamp(1rem, 2.5vw, 1.35rem)" }}>
-        <p data-out="headline" style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "clamp(1.2rem, 2.6vw, 1.45rem)", color: "var(--color-text)", letterSpacing: "-0.01em", lineHeight: 1.3 }}>
+      <div aria-live="polite" style={{ background: "var(--paper-200)", borderLeft: "3px solid var(--color-accent)", borderRadius: "0.25rem", padding: "clamp(1rem, 2.5vw, 1.35rem)" }}>
+        <p data-out="headline" style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-4)", color: "var(--color-text)", letterSpacing: "-0.015em", lineHeight: 1.3 }}>
           {headline}
         </p>
         <p data-out="ai-line" style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.6rem" }}>
           {aiLine}
         </p>
-        <p style={{ fontSize: "0.78rem", color: "var(--color-accent-deep)", fontWeight: 700, lineHeight: 1.5, marginTop: "0.75rem" }}>
+        <p style={{ fontSize: "var(--step-1)", color: "var(--ink-700)", fontWeight: 600, lineHeight: 1.5, marginTop: "0.75rem" }}>
           Illustrative estimate from the numbers you enter. Not a prediction and not a result for your business.
         </p>
       </div>
       <p style={{ fontSize: "0.95rem", color: "var(--color-text)", lineHeight: 1.6, marginTop: "1rem" }}>
-        A free check looks at whether AI assistants name your business.
+        The audit records whether AI assistants name your business. The free request is where it starts.
       </p>
 
-      <a href={`/#${formId}`} onClick={prefill} className="inline-flex items-center justify-center gap-2" style={{ marginTop: "1rem", width: "100%", padding: "0.95rem 0.9rem", borderRadius: 999, fontSize: "0.92rem", textAlign: "center", fontWeight: 700, background: "var(--color-accent)", color: "var(--color-on-accent)", textDecoration: "none" }}>
-        Check whether assistants name you <ArrowRight size={15} weight="bold" />
+      <a href={`#${formId}`} onClick={prefill} className="gv-btn gv-btn--block" style={{ marginTop: "1rem" }}>
+        Use these numbers in my request <ArrowRight size={15} weight="bold" aria-hidden="true" />
       </a>
     </div>
   );

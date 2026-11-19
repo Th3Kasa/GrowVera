@@ -39,7 +39,7 @@ export default function NotFound() {
 
       <h1
         style={{
-          fontFamily: "var(--font-cabinet)",
+          fontFamily: "var(--font-display)",
           fontWeight: 800,
           fontSize: "clamp(2.2rem, 5vw, 3.6rem)",
           letterSpacing: "-0.035em",
@@ -71,7 +71,6 @@ export default function NotFound() {
           style={{
             background: "var(--color-accent)",
             color: "var(--color-on-accent)",
-            boxShadow: "0 4px 24px var(--color-accent-border-soft)",
           }}
         >
           Back to home

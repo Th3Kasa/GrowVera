@@ -19,6 +19,7 @@
  */
 
 import { formatEngineList } from "./answerEngines";
+import { freeCheckLive } from "./freeCheck";
 
 export type OfferId = "mini" | "audit";
 export type Billing = "free" | "one_off";
@@ -121,11 +122,14 @@ export const OFFERS: Offer[] = [
 export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
-  { q: "What is AEO?", a: "Answer engine optimisation is the name for work on the public information assistants may use when someone asks who to call. We do not promise that an assistant will name your business. This form does not produce that work." },
-  { q: "How do you check it?", a: "The form stores a request. It does not query an assistant by itself, and it does not produce a result. A finished check, if one is later prepared, is meant to cover 5 customer-style questions for one trade and suburb, on up to 3 engines, each question asked once. There is no promised turnaround." },
-  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and a few quick questions about your business. It does not ask for a password." },
-  { q: "Who does the work?", a: "The form stores a request. GrowVera is supervised by its founder. A finished check or audit follows a defined method, and this form does not produce one. We do not promise that an assistant will name your business." },
-  { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records. It does not ask an assistant, and it does not produce a check, an audit or a monthly report. There is no promised turnaround." },
+  freeCheckLive()
+    ? { q: "What do I get from the free check?", a: "We put 5 customer-style questions for your trade and suburb to AI assistants, once each, and email you a link to a short report: whether you were named, who was named instead, and fixes to look at first. There is no promised turnaround, and it is not the full audit." }
+    : { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records, and we follow up by email. It does not ask an assistant by itself, and it does not produce a check, an audit or a monthly report. There is no promised turnaround." },
+  { q: "What does the A$537 audit cover?", a: "10 customer-style questions about your services and suburb (4 discovery, 2 comparison, 2 trust, 2 logistics), each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers. You see whether you were named, who was named instead, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call." },
+  { q: "Can you promise an AI assistant will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. The audit shows where you stand today and what to fix first." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and five short multiple-choice questions about your business. It does not ask for a password." },
+  { q: "Who does the work?", a: "Basem, GrowVera's founder. Audit questions are asked by hand and the answers are recorded. Nothing is published for your business without your written approval of the exact wording." },
+  { q: "What is AEO?", a: "Answer engine optimisation is the name for work on the public information AI assistants may use when someone asks who to call. The page on SEO and AI search explains how it differs from SEO." },
   { q: "Do you build links?", a: "No. We do not swap links or pay for links." },
   { q: "Can I cancel?", a: "No paid plan is sold on this website, so there is nothing to cancel here. A plan agreed in writing has no lock-in and no exit fee. End it by email at help@growvera.com.au." },
   { q: "Do you charge GST?", a: "GrowVera is not registered for GST, so no GST is added. The price shown is the total price." },

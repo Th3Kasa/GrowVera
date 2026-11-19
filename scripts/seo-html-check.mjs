@@ -120,7 +120,8 @@ try {
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
-if (!nav || !nav[0].includes("Free check")) fail("navbar button is not Free check");
+if (!nav || !nav[0].includes("Request a check")) fail("navbar button is not Request a check");
+if (!nav || !nav[0].includes('href="/book"')) fail("navbar missing the Talk to Basem link to /book");
 if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
@@ -140,7 +141,7 @@ for (const [name, html] of [["home", home], ["audit", audit]]) {
     const input = html.match(new RegExp(`<input[^>]*name="${field}"[^>]*>`))?.[0] ?? "";
     if (!/\brequired\b/.test(input)) fail(`${name} ${field} input is not required`);
   }
-  if (!html.includes("https://cal.com/growvera/book-audit")) fail(`${name} missing book-a-review link`);
+  if (!html.includes('href="/book"')) fail(`${name} missing the /book link`);
   if (/buy\.stripe\.com|Buy now/i.test(html)) fail(`${name} has a payment link`);
   const hasButton = html.includes('id="full-audit"');
   if (paidAudit && !hasButton) fail(`${name} missing the Full Audit button while PAID_AUDIT_ENABLED is on`);
@@ -173,7 +174,7 @@ const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|p
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
-if (!pricing.includes("Book a call with Basem")) fail("pricing page missing the Basem booking call");
+if (!pricing.includes("Ask Basem about the audit")) fail("pricing page missing the Basem booking call");
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
@@ -296,7 +297,7 @@ for (const url of [
 for (const url of ["https://www.growvera.com.au/ai-visibility/industries", ...INDUSTRIES.map((i) => `https://www.growvera.com.au/ai-visibility/for/${i.slug}`)]) {
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
-if ((sitemap.body.match(/<loc>/g) || []).length !== 7 + 1 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + 1 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
@@ -357,7 +358,7 @@ if (og) {
   for (const industry of INDUSTRIES) {
     if (!index.includes(`href="/ai-visibility/for/${industry.slug}"`)) fail(`/ai-visibility/industries missing a link to ${industry.slug}`);
   }
-  if ((index.match(/>View page</g) || []).length !== INDUSTRIES.length) fail("/ai-visibility/industries View page button count");
+  if ((index.match(/class="gv-row-link"/g) || []).length !== INDUSTRIES.length) fail("/ai-visibility/industries industry row count");
   if (!index.includes('href="/#check"')) fail("/ai-visibility/industries closing CTA does not go to the form at /#check");
   {
     const blocks = jsonLdBlocks(index).map((b) => JSON.parse(b));
@@ -375,15 +376,16 @@ if (og) {
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
     if (h1 !== `Do ${industry.h1Words[0]} recommend your ${industry.noun}?`) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
-    // Two step-1 forms, both handing over to the homepage form at /#check with the trade.
+    // One step-1 form in the hero, handing over to this page's own full form at #check with the trade filled in.
     const forms = [...html.matchAll(/<form[^>]*data-hero-check[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
-    if (forms.length !== 2) fail(`${path} has ${forms.length} free-check forms, expected 2`);
+    if (forms.length !== 1) fail(`${path} has ${forms.length} step-1 forms, expected 1`);
     for (const form of forms) {
-      if (!/action="\/#check"/.test(form)) fail(`${path} form does not hand over to /#check`);
+      if (!/action="\/#check"/.test(form)) fail(`${path} step-1 form has no no-JavaScript fallback to /#check`);
       if (!form.includes(`name="gv_trade" value="${industry.trade}"`)) fail(`${path} form does not carry the trade`);
       if (!/name="gv_business"[^>]*required|required[^>]*name="gv_business"/.test(form)) fail(`${path} business field is not required`);
     }
-    if (html.includes('id="check"')) fail(`${path} has its own #check form; it should hand over to the homepage`);
+    if (!html.includes('id="check"')) fail(`${path} has no on-page #check form`);
+    if (!new RegExp(`name="trade"[^>]*value="${industry.trade}"|value="${industry.trade}"[^>]*name="trade"`).test(html)) fail(`${path} full form does not prefill the trade`);
     if (!visible.includes(`Find out what AI says about your ${industry.noun}`)) fail(`${path} missing the second form heading`);
     for (const prompt of industry.prompts) if (!visible.includes(prompt)) fail(`${path} missing prompt "${prompt}"`);
     if (!visible.includes(`What customers ask AI about ${industry.topic}`)) fail(`${path} missing the customer questions heading`);
@@ -396,7 +398,7 @@ if (og) {
     if (industry.rules) {
       if (!visible.includes(RULES_SENTENCE)) fail(`${path} missing the advertising rules sentence`);
     } else if (html.includes('id="advertising-rules"')) fail(`${path} has a rules block it should not have`);
-    const relatedLinks = (html.match(/class="gv-industry-link"/g) || []).length;
+    const relatedLinks = (html.match(/data-related-industry=""/g) || []).length;
     if (relatedLinks !== 8) fail(`${path} has ${relatedLinks} related industry links, expected 8`);
     if (!/href="\/ai-visibility\/industries"[^>]*>View all industries</.test(html)) fail(`${path} missing View all industries`);
     if (!html.includes("A$537") || !html.includes("Contact us")) fail(`${path} pricing summary missing A$537 or Contact us`);

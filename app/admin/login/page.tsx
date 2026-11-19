@@ -38,7 +38,7 @@ export default function AdminLogin() {
   return (
     <div style={{ background: "var(--color-bg)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}>
       <form onSubmit={submit} style={{ width: "100%", maxWidth: "22rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "2rem" }}>
-        <p style={{ fontFamily: "var(--font-cabinet)", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.4rem" }}>GrowVera Admin</p>
+        <p style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.4rem" }}>GrowVera Admin</p>
         <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>Enter your password to continue.</p>
         <div style={{ position: "relative", marginBottom: "0.85rem" }}>
           <input
@@ -65,7 +65,7 @@ export default function AdminLogin() {
             {show ? <EyeSlash size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
           </button>
         </div>
-        {error && <p style={{ fontSize: "0.8rem", color: "var(--color-danger)", marginBottom: "0.85rem" }}>{error}</p>}
+        {error && <p role="alert" style={{ fontSize: "0.85rem", color: "var(--color-danger-light)", marginBottom: "0.85rem" }}>{error}</p>}
         <button
           type="submit"
           disabled={busy}

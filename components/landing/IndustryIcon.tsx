@@ -47,15 +47,8 @@ const ICONS: Record<IndustryIconName, ComponentType<IconProps>> = {
   Wrench,
 };
 
-/** The industry's icon in an accent tile. Decorative: the industry name is always next to it. */
-export default function IndustryIcon({ name, size = 48 }: { name: IndustryIconName; size?: number }) {
+/** The industry's icon, a bare glyph in ink (no tile). Decorative: the industry name is always next to it. */
+export default function IndustryIcon({ name, size = 24 }: { name: IndustryIconName; size?: number }) {
   const Icon = ICONS[name];
-  return (
-    <span
-      aria-hidden="true"
-      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: size, height: size, borderRadius: size * 0.3, background: "var(--color-accent-card)", border: "1px solid var(--color-accent-border)", color: "var(--color-accent-deep)" }}
-    >
-      <Icon size={Math.round(size * 0.5)} weight="duotone" />
-    </span>
-  );
+  return <Icon size={size} weight="regular" aria-hidden="true" style={{ flexShrink: 0, color: "var(--ink-700)" }} />;
 }

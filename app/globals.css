@@ -1,142 +1,123 @@
 @import "tailwindcss";
 
+/*
+ * GrowVera design tokens. Light mode only: there is no dark theme, and
+ * `color-scheme: only light` asks browsers not to auto-darken the page.
+ *
+ * Palette: one accent (green, 600 = the brand anchor #097F51) and two
+ * neutrals (ink for text and dark surfaces, paper for light surfaces).
+ * Contrast (WCAG 2.2, computed): ink-900 on paper-100 16.87:1; ink-600 on
+ * paper-100 5.68:1 and on paper-300 4.97:1; accent-700 on paper-100 6.64:1;
+ * white on accent-600 5.04:1, on accent-700 6.95:1; ink-500 control borders
+ * 3.74:1 on paper-100. Rejected: ink-500 as text (3.74), accent-500 as text
+ * (3.02), accent-600 text on paper-300 (4.22) or accent-100 (4.48), any green
+ * text on ink-900, white on accent-500 (3.16).
+ */
 :root {
-  /* Light premium base (Gate 2) */
-  --color-bg:            #FAFAF7;
-  --color-bg-section:    #F1F2EE;
-  --color-bg-subtle:     #ECEEE9;
-  --color-bg-card:       #FFFFFF;
-  --color-text:          #15181A;
-  --color-text-muted:    #5A5F5C;
-  --color-text-faint:    #666B67;  /* ≥4.5:1 on every light background, incl. --color-bg-subtle */
-  --color-accent:        #097F51;  /* was #0A8555 (4.46:1 on --color-bg); now ≥4.5:1 */
-  --color-accent-hover:  #076B43;
-  --color-accent-deep:   #1A5C3A;
-  --color-accent-soft:   rgba(15,169,104,0.09);
-  --color-border:        rgba(21,24,26,0.10);
-  --color-border-strong: rgba(21,24,26,0.16);
-  /* Form-control outlines: ≥3:1 against the field and card backgrounds (WCAG 2.2 SC 1.4.11). */
-  --color-border-input:  #7D827E;
+  color-scheme: only light;
 
-  /* extended tokens (gate 1 tokenize, re-lit for gate 2) */
-  /* neutral text ramp */
-  --color-text-bright:     #2A2E2B;
-  --color-text-brightest:  #0D0F0E;
-  --color-text-soft:       #454A47;
-  --color-text-muted-alt:  #6A6F6B;
-  --color-text-dim:        #6E736F;
-  --color-text-on-light:   #0D0D0B;
+  --accent-50:  #EEFCF3;
+  --accent-100: #DDF8E8;
+  --accent-200: #BFF1D3;
+  --accent-300: #98E3B9;
+  --accent-400: #61C994;
+  --accent-500: #1DA56C;
+  --accent-600: #097F51;
+  --accent-700: #056741;
+  --accent-800: #064E30;
+  --accent-900: #083420;
 
-  /* accent family */
-  --color-accent-muted:         #3F6B56;
-  --color-on-accent:            #FFFFFF;
-  --color-accent-card:          #EAF7F0;
-  --color-accent-deepest:       #0D2A1B;
-  --color-accent-tint:          rgba(15,169,104,0.14);
-  --color-accent-glow:          rgba(15,169,104,0.20);
-  --color-accent-ring:          rgba(15,169,104,0.25);
-  --color-accent-border-soft:   rgba(15,169,104,0.30);
-  --color-accent-border:        rgba(15,169,104,0.35);
-  --color-accent-border-strong: rgba(15,169,104,0.40);
-  --color-accent-border-vivid:  rgba(15,169,104,0.45);
+  --ink-50:  #F4F8F6;
+  --ink-100: #E9EEEC;
+  --ink-200: #D7DEDC;
+  --ink-300: #C1C9C7;
+  --ink-400: #9DA7A4;
+  --ink-500: #798380;
+  --ink-600: #5C6663;
+  --ink-700: #414A47;
+  --ink-800: #28302D;
+  --ink-900: #141A18;
 
-  /* light neutral overlays — dark-on-light hairlines/fills for the light UI.
-     Most weights reuse --color-border / --color-border-strong; these four
-     fill the gaps that need a distinct weight. */
-  --color-fill-subtle:     rgba(21,24,26,0.05);
-  --color-hairline:        rgba(21,24,26,0.06);
-  --color-hairline-strong: rgba(21,24,26,0.07);
-  --color-overlay-strong:  rgba(21,24,26,0.18);
+  --paper-50:  #FFFFFF;
+  --paper-100: #FAFAF7;
+  --paper-200: #F4F4EF;
+  --paper-300: #ECEBE5;
+  --paper-400: #E1E0D8;
 
-  /* navbar glass (light) */
-  --color-glass-strong: rgba(255,255,255,0.88);
-  --color-glass:        rgba(255,255,255,0.72);
+  /* Semantic roles. Components use these, never a raw ramp step for meaning. */
+  --color-bg:            var(--paper-100);
+  --color-bg-section:    var(--paper-200);
+  --color-bg-subtle:     var(--paper-300);
+  --color-bg-card:       var(--paper-50);
+  --color-text:          var(--ink-900);
+  --color-text-muted:    var(--ink-600);
+  --color-text-faint:    var(--ink-600);
+  --color-text-dim:      var(--ink-600);
+  --color-text-muted-alt: var(--ink-600);
+  --color-text-on-light: var(--ink-900);
+  --color-text-brightest: var(--ink-900);
+  --color-border:        var(--ink-200);
+  --color-border-strong: var(--ink-300);
+  --color-border-input:  var(--ink-500);
+  --color-hairline:      var(--ink-200);
+  --color-hairline-strong: var(--ink-200);
+  --color-fill-subtle:   var(--paper-300);
+  --color-overlay-strong: var(--ink-300);
 
-  /* danger — rebased for light (WithWithout, form errors, admin warnings) */
-  --color-danger:               #DC2626;
-  --color-danger-light:         #B91C1C;
-  --color-danger-soft:          rgba(220,38,38,0.08);
-  --color-danger-border:        rgba(220,38,38,0.20);
-  --color-danger-icon-bg:       rgba(220,38,38,0.12);
-  --color-danger-border-strong: rgba(220,38,38,0.25);
+  /* Accent: fill = primary action and selected state only. Text on light = 700. */
+  --color-accent:        var(--accent-600);
+  --color-accent-hover:  var(--accent-700);
+  --color-accent-pressed: var(--accent-800);
+  --color-accent-deep:   var(--accent-700);
+  --color-accent-deepest: var(--accent-900);
+  --color-accent-muted:  var(--accent-800);
+  --color-accent-soft:   var(--accent-50);
+  --color-accent-card:   var(--accent-50);
+  --color-accent-tint:   var(--accent-100);
+  --color-accent-border-soft:   var(--accent-200);
+  --color-accent-border:        var(--accent-300);
+  --color-accent-border-vivid:  var(--accent-400);
+  --color-accent-glow:   var(--accent-200);
+  --color-on-accent:     #FFFFFF;
 
-  /* on-dark tokens — scoped strictly to the two deliberate dark anchors:
-     the Footer and the final CTA band. Do not use these outside those
-     contexts. */
-  --color-on-dark-92: rgba(255,255,255,0.92);
-  --color-on-dark-80: rgba(255,255,255,0.80);
-  --color-on-dark-60: rgba(255,255,255,0.60);
-  --color-on-dark-30: rgba(255,255,255,0.30);
-  --color-on-dark-25: rgba(255,255,255,0.25);
-  --color-on-dark-20: rgba(255,255,255,0.20);
-  --color-on-dark-18: rgba(255,255,255,0.18);
-  --color-on-dark-12: rgba(255,255,255,0.12);
-  --color-on-dark-10: rgba(255,255,255,0.10);
-  --color-on-dark-07: rgba(255,255,255,0.07);
-  --color-on-dark-06: rgba(255,255,255,0.06);
-  --color-on-dark-05: rgba(255,255,255,0.05);
-  --color-on-dark-text:          #F4F4F1;
-  --color-on-dark-text-muted:    #A2A2A0;
-  --color-on-dark-text-faint:    #6E6E72;
-  --color-on-dark-text-bright:   #E4E4E1;
-  --color-on-dark-danger:        #F87171;
-  --color-on-dark-danger-soft:   rgba(248,113,113,0.10);
-  --color-on-dark-danger-border: rgba(248,113,113,0.35);
-  --color-on-dark-danger-text:   #F4C7C7;
+  --color-danger:        #D92D20;
+  --color-danger-light:  #B42318;
+  --color-danger-soft:   #FEF3F2;
+  --color-danger-border-strong: #F04438;
 
-  /* dark phone-frame anchors (interactive demos) — the phone UIs are
-     deliberate dark surfaces on the light page, pairing with the on-dark
-     text/border family above. Solid fills + shadows are tokenised here so the
-     demo components stay strictly colour-token-only. */
-  --color-phone-shell:       #0B0B0E;
-  --color-phone-screen:      #121217;
-  --color-phone-bubble:      #1C1C22;
-  --color-phone-shadow:      rgba(0,0,0,0.45);
-  --color-phone-shadow-soft: rgba(0,0,0,0.30);
-  --color-phone-notch:       #000000;
+  /* On the two dark surfaces (accent-900 closing band, ink-900 footer). */
+  --color-on-dark-92:  rgba(255,255,255,0.92);
+  --color-on-dark-80:  rgba(255,255,255,0.80);
+  --color-on-dark-06:  rgba(255,255,255,0.08);
+  --color-on-dark-text-muted: var(--ink-300);
 
-  /* demo device chrome — smartphone call pills + desktop/browser window dots.
-     Scoped to the interactive demo frames alongside the phone-shell family. */
-  --color-call-accept:        #16A34A;
-  --color-call-accept-hover:  #128A3E;
-  --color-call-decline:       #E5484D;
-  --color-call-decline-hover: #CE3B40;
-  --color-win-close:          #FF5F57;
-  --color-win-min:            #FEBC2E;
-  --color-win-max:            #28C840;
+  --color-glass-strong: rgba(250,250,247,0.94);
+  --color-glass:        rgba(250,250,247,0.80);
 
-  /* gradients */
-  --gradient-cta:           linear-gradient(135deg, #16A34A 0%, #1A5C3A 100%);
-  --gradient-card-featured: linear-gradient(180deg, #EAF7F0 0%, #FFFFFF 100%);
+  /* Type: major third (1.25) from 16px. */
+  --step-1: 0.8rem;
+  --step-2: 1rem;
+  --step-3: 1.25rem;
+  --step-4: 1.563rem;
+  --step-5: 1.953rem;
+  --step-6: 2.441rem;
+  --step-7: 3.052rem;
+  --h1: clamp(2.441rem, 2.19rem + 1.08vw, 3.052rem);
+  --h2: clamp(1.953rem, 1.75rem + 0.863vw, 2.441rem);
 
-  --background:    var(--color-bg);
-  --foreground:    var(--color-text);
-  --accent:        var(--color-accent);
-  --accent-soft:   var(--color-accent-soft);
-  --muted:         var(--color-text-muted);
-  --border:        var(--color-border);
+  /* Space: grouping scale. Inside a block < between blocks < between sections. */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-section: clamp(4rem, 3rem + 4vw, 7rem);
+
+  /* Elevation: E0 flat, E1 defined (border, no shadow), E2 lifted (one per view). */
+  --shadow-e2: 0 24px 48px -32px rgba(20,26,24,0.35);
+  --radius-1: 1rem;
+  --radius-2: 1.25rem;
 }
-
-@theme {
-  --color-gv-bg:           #FAFAF7;
-  --color-gv-bg-section:   #F1F2EE;
-  --color-gv-bg-subtle:    #ECEEE9;
-  --color-gv-bg-card:      #FFFFFF;
-  --color-gv-text:         #15181A;
-  --color-gv-muted:        #5A5F5C;
-  --color-gv-faint:        #6C716D;
-  --color-gv-accent:       #0A8555;
-  --color-gv-accent-hover: #076B43;
-  --color-gv-accent-deep:  #1A5C3A;
-  --color-gv-border:       rgba(21,24,26,0.10);
-  --color-gv-border-strong:rgba(21,24,26,0.16);
-
-  --font-family-cabinet: var(--font-cabinet), Outfit, sans-serif;
-  --font-family-satoshi:  var(--font-satoshi), 'DM Sans', sans-serif;
-}
-
-.font-cabinet { font-family: var(--font-cabinet), Outfit, sans-serif; }
-.font-satoshi  { font-family: var(--font-satoshi), 'DM Sans', sans-serif; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -144,41 +125,19 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-satoshi), 'DM Sans', system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--step-2);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-cabinet), Outfit, system-ui, sans-serif;
+  font-family: var(--font-display), system-ui, sans-serif;
+  text-wrap: balance;
 }
-
-/* Fine film-grain over the base — dialled back for the light theme so it
-   reads as texture, not noise, on near-white backgrounds. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.02;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-  background-size: 128px 128px;
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.animate-marquee { animation: marquee 30s linear infinite; }
-.marquee-container:hover .animate-marquee { animation-play-state: paused; }
-
-@keyframes gv-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50%      { opacity: 1;   transform: scale(1.15); }
-}
-.gv-pulse { animation: gv-pulse 2.4s ease-in-out infinite; }
+p { text-wrap: pretty; }
 
 .skip-link {
   position: absolute;
@@ -194,31 +153,74 @@ body::before {
   text-decoration: none;
   transform: translate(-50%, -200%);
 }
-.skip-link:focus {
-  transform: translate(-50%, 0);
-}
+.skip-link:focus { transform: translate(-50%, 0); }
 
-.nav-shell { transition: transform 0.3s ease; }
-
-/* The primary nav is visible without JavaScript. Reduced motion drops the
-   remaining CSS transitions and loops. */
-@media (prefers-reduced-motion: reduce) {
-  .gv-pulse, .animate-marquee { animation: none !important; }
-  .nav-shell { transition: none; }
-  html { scroll-behavior: auto; }
-}
-
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--color-bg); }
-::-webkit-scrollbar-thumb { background: rgba(21,24,26,0.20); border-radius: 4px; }
+.nav-shell { transition: background 0.2s ease, border-color 0.2s ease; }
 
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
-::selection { background: rgba(15,169,104,0.25); color: var(--color-text-brightest); }
+::selection { background: var(--accent-200); color: var(--ink-900); }
 
-/* Used only inside the dark Footer — keep on the on-dark scale, not the
-   light-theme text tokens. */
-.footer-link { color: var(--color-on-dark-text-muted); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease; }
+/* Headline treatment: a thick underline on one word. No gradient text, no colour change. */
+.gv-mark {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.14em;
+  text-decoration-color: var(--accent-400);
+  text-underline-offset: 0.1em;
+  text-decoration-skip-ink: none;
+}
+
+/* Buttons. Every state is explicit: hover, active, focus-visible, disabled, busy. */
+.gv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  font-size: var(--step-2);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.gv-btn:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+.gv-btn:active { background: var(--color-accent-pressed); border-color: var(--color-accent-pressed); transform: translateY(1px); }
+.gv-btn:disabled, .gv-btn[aria-disabled="true"] { background: var(--ink-300); border-color: var(--ink-300); color: var(--ink-700); cursor: not-allowed; transform: none; }
+.gv-btn[aria-busy="true"] { cursor: wait; }
+.gv-btn--block { width: 100%; }
+.gv-btn--sm { min-height: 2.75rem; padding: 0.55rem 1.05rem; font-size: 0.92rem; }
+
+.gv-btn--ghost { background: transparent; color: var(--color-accent-deep); }
+.gv-btn--ghost:hover { background: var(--accent-50); color: var(--accent-800); border-color: var(--color-accent-hover); }
+.gv-btn--ghost:active { background: var(--accent-100); }
+
+/* On the dark accent-900 band: paper-50 fill, accent-900 text (13.79:1). */
+.gv-btn--light { background: var(--paper-50); border-color: var(--paper-50); color: var(--accent-900); }
+.gv-btn--light:hover { background: var(--accent-100); border-color: var(--accent-100); }
+.gv-btn--light:active { background: var(--accent-200); border-color: var(--accent-200); }
+.gv-on-dark :focus-visible { outline-color: var(--accent-300); }
+
+/* Text links. */
+.gv-link { color: var(--color-accent-deep); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s ease; }
+.gv-link:hover { color: var(--accent-800); text-decoration-thickness: 2px; }
+.gv-link--light { color: #fff; }
+.gv-link--light:hover { color: var(--accent-200); }
+
+/* Cards. E1 = defined edge, no shadow; E2 = lifted, used once per view. */
+.gv-e1 { background: var(--color-bg-card); border: 1px solid var(--color-border-strong); border-radius: var(--radius-1); }
+.gv-e2 { background: var(--color-bg-card); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); box-shadow: var(--shadow-e2); }
+a.gv-e1 { transition: border-color 0.15s ease; }
+a.gv-e1:hover { border-color: var(--color-border-input); }
+
+/* Footer (ink-900). */
+.footer-link { color: var(--ink-300); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease; }
 .footer-link:hover { color: #ffffff; }
+footer :focus-visible { outline-color: var(--accent-300); }
 
 .legal-doc a {
   color: var(--color-accent-deep);
@@ -226,13 +228,28 @@ body::before {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.legal-doc a:hover { color: var(--color-accent-hover); }
+.legal-doc a:hover { color: var(--accent-800); }
 
 /* Free-check form (components/LeadForm.tsx). Without JavaScript the card is
    one long form: step-only controls are hidden. With JavaScript, step 2 is
    hidden from first paint until React shows it, so the hero does not jump. */
 @media (scripting: enabled) { .gv-js-later { display: none; } }
 @media (scripting: none) { .gv-js-only { display: none !important; } }
+
+.gv-field {
+  width: 100%;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-input);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  color: var(--color-text);
+  font-size: var(--step-2);
+  transition: border-color 0.15s ease;
+}
+.gv-field:hover { border-color: var(--ink-700); }
+.gv-field:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: var(--color-accent); border-radius: 0.75rem; }
+.gv-field:disabled { background: var(--paper-300); color: var(--ink-600); cursor: not-allowed; }
+.gv-field[aria-invalid="true"], .gv-field:user-invalid { border-color: var(--color-danger); }
 
 /* Quick-choice pills: a real radio input over the label, so keyboard (arrow
    keys), screen readers and browser validation all work as usual. */
@@ -243,31 +260,28 @@ body::before {
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--color-border-input);
   border-radius: 999px;
-  background: var(--color-bg-section);
+  background: var(--color-bg-card);
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.3;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
-.gv-choice:hover span { border-color: var(--color-accent-border-vivid); }
+.gv-choice:hover span { border-color: var(--ink-700); background: var(--paper-200); }
 .gv-choice input:checked + span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .gv-choice input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-/* "What's at stake" estimator sliders. */
+/* "Your own numbers" estimator sliders. */
 .gv-range { width: 100%; accent-color: var(--color-accent); height: 1.75rem; cursor: pointer; }
 .gv-range:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.gv-compare { overflow-x: auto; }
-.gv-compare thead th { position: sticky; top: 4.75rem; z-index: 1; }
 @media (max-width: 767px) {
-  .gv-compare thead th { position: static; }
   .home-pad { padding-bottom: 5.5rem; }
 }
-#check, #hero, #how-it-works, #faq, #plans, #whats-at-stake, #what-we-wont-do, #why-this-matters, #the-shift, #seo-aeo-geo, #our-method, #why-growvera, #sample-dashboard, #free-check { scroll-margin-top: 5rem; }
+section[id], [id="check"], [id="book-call"] { scroll-margin-top: 5rem; }
 
 /* Header links (components/Navbar.tsx). */
-.gv-navlink { color: var(--color-text-muted); text-decoration: none; transition: color 0.2s ease; }
-.gv-navlink:hover { color: var(--color-text-brightest); }
+.gv-navlink { color: var(--color-text-muted); text-decoration: none; transition: color 0.15s ease; }
+.gv-navlink:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent-400); }
 
 /* Hero step 1 (components/home/HeroCheck.tsx): underline-style inputs. */
 .gv-underline {
@@ -279,48 +293,22 @@ body::before {
   border-radius: 0;
   padding: 0.55rem 0.1rem;
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: var(--step-2);
   transition: border-color 0.15s ease;
 }
+.gv-underline:hover { border-bottom-color: var(--ink-700); }
 .gv-underline:focus { outline: none; border-bottom-color: var(--color-accent); }
 .gv-underline:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
-.gv-underline:disabled { background: var(--color-bg-section); cursor: not-allowed; }
+.gv-underline:disabled { background: var(--paper-200); cursor: not-allowed; }
 
-/* Tabs and the two-slide carousel (components/home/Tabs.tsx). */
-.gv-tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-border-input);
-  background: var(--color-bg-card);
-  color: var(--color-text);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-.gv-tab:hover { border-color: var(--color-accent); }
-.gv-tab[aria-selected="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-.gv-tabpanel:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 1.5rem; }
-.gv-tabpanel:not([hidden]) { animation: gv-fade 0.25s ease; }
-@keyframes gv-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-/* FAQ accordion. */
-.gv-faq { background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 1rem; padding: 0 1.1rem; }
-.gv-faq > summary { cursor: pointer; font-weight: 700; color: var(--color-text); padding: 0.95rem 0; min-height: 2.75rem; list-style-position: outside; }
-.gv-faq > p { font-size: 0.95rem; color: var(--color-text-muted); line-height: 1.65; padding-bottom: 1rem; margin: 0; }
-.gv-faq-inner { border-radius: 0.75rem; background: var(--color-bg-section); }
-
-/* Exit-intent offer (components/home/ExitIntent.tsx). */
-.gv-exit { border: none; border-radius: 1.5rem; padding: 0; background: var(--color-bg-card); color: var(--color-text); box-shadow: 0 24px 64px rgba(0,0,0,0.25); }
-.gv-exit::backdrop { background: rgba(21,24,26,0.45); }
-
-@media (prefers-reduced-motion: reduce) {
-  .gv-tabpanel:not([hidden]) { animation: none; }
-  .gv-tab, .gv-underline, .gv-navlink { transition: none; }
-}
+/* FAQ accordion: flat rows separated by hairlines (E0). */
+.gv-faq { border-bottom: 1px solid var(--color-border-strong); }
+.gv-faq > summary { cursor: pointer; font-weight: 700; color: var(--color-text); padding: 1.05rem 2rem 1.05rem 0; min-height: 2.75rem; list-style: none; position: relative; }
+.gv-faq > summary::-webkit-details-marker { display: none; }
+.gv-faq > summary::after { content: "+"; position: absolute; right: 0.25rem; top: 0.85rem; font-size: 1.4rem; font-weight: 400; color: var(--color-accent-deep); line-height: 1.2; }
+.gv-faq[open] > summary::after { content: "–"; }
+.gv-faq > summary:hover { color: var(--color-accent-deep); }
+.gv-faq > p { font-size: 0.975rem; color: var(--color-text-muted); line-height: 1.65; padding: 0 0 1.1rem; margin: 0; max-width: 44rem; }
 
 /* /how-we-check sample table: all three columns fit a phone; it scrolls inside the card, never the page, only if it can't. */
 .hwc-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -333,42 +321,27 @@ body::before {
 /* Placeholder text: ≥4.5:1 on the field background (WCAG 2.2 SC 1.4.3). */
 input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: 1; }
 
-/* Industry pages (app/ai-visibility). */
-#customer-questions, #what-we-check, #find-out, #industry-faq, #advertising-rules, #other-industries { scroll-margin-top: 5rem; }
-.gv-rotate { display: inline-block; animation: gv-fade 0.3s ease; }
-.gv-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  align-self: flex-start;
-  min-height: 2.75rem;
-  padding: 0.6rem 1.15rem;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 700;
-  font-size: 0.92rem;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-.gv-pill:hover { background: var(--color-accent-deep); }
-.gv-industry-link {
+/* Industry index and "other industries": plain linked rows (E0), not cards. */
+.gv-row-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3.5rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: 1rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-card);
+  min-height: 3.25rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s ease;
+  transition: color 0.15s ease;
 }
-.gv-industry-link:hover { border-color: var(--color-accent); }
+.gv-row-link:hover { color: var(--color-accent-deep); }
+.gv-row-link:hover .gv-row-arrow { transform: translateX(3px); }
+.gv-row-arrow { margin-left: auto; color: var(--color-accent-deep); transition: transform 0.15s ease; }
+
+/* /book: the calendar loads only on click (privacy: nothing is sent to Cal.com before that). */
+.gv-cal-frame { width: 100%; min-height: 44rem; border: 0; border-radius: var(--radius-1); background: var(--paper-50); }
+
 @media (prefers-reduced-motion: reduce) {
-  .gv-rotate { animation: none; }
-  .gv-pill, .gv-industry-link { transition: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

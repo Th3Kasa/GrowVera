@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
   description: PRICING_DESCRIPTION,
 });
 
-const display = "var(--font-cabinet), Outfit, sans-serif";
+const display = "var(--font-display), system-ui, sans-serif";
 
 const plan = (id: PublicPlan["id"]) => PUBLIC_PLANS.find((p) => p.id === id)!;
 const free = plan("free");
@@ -39,21 +39,6 @@ const h2: CSSProperties = {
   color: "var(--color-text)",
 };
 
-const button: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "100%",
-  minHeight: "2.9rem",
-  padding: "0.75rem 1.1rem",
-  borderRadius: "0.75rem",
-  background: "var(--color-accent)",
-  color: "var(--color-on-accent)",
-  fontWeight: 700,
-  fontSize: "0.95rem",
-  textAlign: "center",
-  textDecoration: "none",
-};
 
 const cell: CSSProperties = {
   padding: "0.7rem 0.85rem",
@@ -103,40 +88,36 @@ function TickList({ items }: { items: readonly string[] }) {
 }
 
 function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[]; paidAudit: boolean }) {
-  const subHead: CSSProperties = { fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent-deep)", marginBottom: "0.65rem" };
+  const subHead: CSSProperties = { fontSize: "var(--step-2)", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.65rem" };
   return (
     <article
       id={p.id}
       style={{
         position: "relative",
-        background: highlight ? "var(--color-accent-card)" : "var(--color-bg-card)",
-        border: highlight ? "1.5px solid var(--color-accent-border-vivid)" : "1px solid var(--color-border)",
-        borderRadius: "1.25rem",
+        background: "var(--color-bg-card)",
+        border: highlight ? "2px solid var(--color-text)" : "1px solid var(--color-border-strong)",
+        borderRadius: "var(--radius-2)",
         padding: "clamp(1.25rem, 3vw, 1.75rem)",
         scrollMarginTop: "5.5rem",
         display: "flex",
         flexDirection: "column",
-        boxShadow: highlight ? "0 12px 32px -18px var(--color-accent-glow)" : "none",
+        boxShadow: highlight ? "var(--shadow-e2)" : "none",
       }}
     >
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
         <h2 style={{ fontFamily: display, fontSize: "1.25rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)" }}>{p.name}</h2>
-        {highlight ? (
-          <span style={{ background: "var(--color-accent)", color: "var(--color-on-accent)", borderRadius: 999, padding: "0.3rem 0.7rem", fontSize: "0.75rem", fontWeight: 700, lineHeight: 1.2 }}>
-            Recommended first step
-          </span>
-        ) : null}
+
       </div>
       <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.35rem" }}>{p.who}</p>
       <p style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.45rem", margin: "1.1rem 0 1rem" }}>
-        <span style={{ fontFamily: display, fontSize: "clamp(2.2rem, 6vw, 2.8rem)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1, color: "var(--color-text)" }}>{planPriceLabel(p)}</span>
+        <span style={{ fontFamily: display, fontSize: "var(--step-6)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1, color: "var(--color-text)" }}>{planPriceLabel(p)}</span>
         <span style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", fontWeight: 600 }}>{planPriceNote(p)}</span>
       </p>
-      <PlanLink plan={p} paidAudit={paidAudit} style={button} />
+      <PlanLink plan={p} paidAudit={paidAudit} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
       {footnotes.map((line) => (
         <p key={line} style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45, textAlign: "center", marginTop: "0.5rem" }}>{line}</p>
       ))}
-      <div style={{ marginTop: "1.1rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.9rem", padding: "1.1rem", display: "grid", gap: "1.1rem", flexGrow: 1 }}>
+      <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)", display: "grid", gap: "1.1rem", flexGrow: 1 }}>
         <div>
           <h3 style={subHead}>What you get</h3>
           <TickList items={p.includes} />
@@ -209,11 +190,6 @@ function ColumnHead({ p, label, highlight }: { p: PublicPlan; label: string; hig
 export default function PricingPage() {
   const paidAudit = paidAuditEnabled();
   const jsonLd = pricingStructuredData();
-  const steps = [
-    { p: free, title: free.name, line: "Send your trade and suburb. We follow up by email." },
-    { p: audit, title: audit.name, line: "10 customer-style questions, asked by hand in 3 AI assistants, 3 times each, and presented on a short video call." },
-    { p: managed, title: managed.name, line: "Only if it makes sense after your results call. Scope and price are agreed in writing before any work starts." },
-  ];
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
@@ -222,20 +198,18 @@ export default function PricingPage() {
       {/* 1. Hero */}
       <section
         style={{
-          background: "radial-gradient(ellipse 90% 70% at 50% 0%, var(--color-accent-tint) 0%, var(--color-accent-soft) 40%, transparent 75%), var(--color-bg)",
           paddingTop: "clamp(6.5rem, 12vw, 9rem)",
           paddingBottom: "clamp(2rem, 5vw, 3rem)",
         }}
       >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" style={{ textAlign: "center" }}>
-          <h1 style={{ fontFamily: display, fontSize: "clamp(2.1rem, 5.5vw, 3.6rem)", fontWeight: 900, letterSpacing: "-0.04em", lineHeight: 1.05, color: "var(--color-text)" }}>
-            Find out if AI assistants name your business.{" "}
-            <span style={{ display: "block", color: "var(--color-accent)" }}>Then improve your chances.</span>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 style={{ fontFamily: display, fontSize: "var(--h1)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "var(--color-text)" }}>
+            Pricing: A$0 to start, {planPriceLabel(audit)} for the audit
           </h1>
-          <p style={{ fontSize: "1.0625rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "1.1rem auto 0" }}>
+          <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
             Three steps for Australian local service businesses: a free check request, a one-off audit, and Managed by application.
           </p>
-          <p style={{ fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem auto 0" }}>{GST_LINE}</p>
+          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
         </div>
       </section>
 
@@ -247,7 +221,7 @@ export default function PricingPage() {
             highlight
             footnotes={[
               `${planPriceLabel(audit)} total · no GST added · ACL rights apply`,
-              paidAudit ? "Paid by card at Stripe Checkout from the audit page." : "Not on sale from this website. Book a call to ask about it.",
+              paidAudit ? "Paid by card at Stripe Checkout from the audit page." : `Not on sale from this website. Talk to ${SITE.founderFirstName} to arrange it.`,
             ]}
             paidAudit={paidAudit}
           />
@@ -258,14 +232,14 @@ export default function PricingPage() {
       {/* 3. Free strip and facts */}
       <section id="free" style={{ paddingBottom: "clamp(2.5rem, 6vw, 4rem)", scrollMarginTop: "5.5rem" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ background: "var(--color-accent-soft)", border: "1px solid var(--color-accent-border-soft)", borderRadius: "1.1rem", padding: "clamp(1.1rem, 3vw, 1.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+          <div style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.1rem, 3vw, 1.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
             <div style={{ flex: "1 1 20rem" }}>
               <h2 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.3 }}>
-                Not ready for an audit? Start with the {free.name} — {planPriceLabel(free)}
+                Not ready for an audit? Start with the {free.name}, {planPriceLabel(free)}
               </h2>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" }}>{free.summary}</p>
             </div>
-            <PlanLink plan={free} paidAudit={paidAudit} style={{ ...button, width: "auto", flex: "0 0 auto", minWidth: "12rem" }} />
+            <PlanLink plan={free} paidAudit={paidAudit} className="gv-btn" />
           </div>
           <div style={{ display: "flex", justifyContent: "center" }}>
             <TrustRow />
@@ -275,37 +249,11 @@ export default function PricingPage() {
 
       <PartnerBlock />
 
-      {/* 4. How the steps fit */}
-      <section style={{ background: "linear-gradient(180deg, var(--color-bg-section) 0%, var(--color-bg) 100%)", paddingTop: "clamp(2.5rem, 6vw, 4.5rem)", paddingBottom: "clamp(2.5rem, 6vw, 4.5rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div>
-            <h2 style={h2}>How the three steps fit together</h2>
-            <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginTop: "0.9rem" }}>
-              The {free.name} is a request: you tell us your trade and suburb, and we follow up by email. The {audit.name} is run on your own business, asked by hand and presented on a short video call. Managed is only discussed after that call.
-            </p>
-          </div>
-          <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.75rem" }}>
-            {steps.map((s, i) => (
-              <li key={s.title} style={{ display: "flex", gap: "0.9rem", alignItems: "flex-start", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1rem 1.1rem", boxShadow: "0 6px 20px -16px var(--color-overlay-strong)" }}>
-                <span aria-hidden="true" style={{ flexShrink: 0, width: "2rem", height: "2rem", borderRadius: 999, background: "var(--color-accent-card)", color: "var(--color-accent-deep)", fontWeight: 800, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
-                <div>
-                  <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "var(--color-text)", lineHeight: 1.3 }}>
-                    <span className="sr-only">Step {i + 1}: </span>
-                    {s.title} <span style={{ fontWeight: 600, color: "var(--color-text-muted)" }}>· {planPriceLabel(s.p)}</span>
-                  </h3>
-                  <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.55, marginTop: "0.2rem" }}>{s.line}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* 5. Comparison table */}
       <section style={{ paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={{ ...h2, textAlign: "center" }}>Everything included, in detail</h2>
-          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, textAlign: "center", maxWidth: "36rem", margin: "0.6rem auto 1.5rem" }}>
+          <h2 style={h2}>The three side by side</h2>
+          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "36rem", margin: "0.6rem 0 1.5rem" }}>
             The free check is a request, so its column is mostly empty. Managed has no set package: its scope and price are agreed in writing.
           </p>
           <p className="md:hidden" style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", marginBottom: "0.6rem" }}>Swipe the table sideways to see every column.</p>
@@ -325,7 +273,7 @@ export default function PricingPage() {
               {GROUPS.map((group) => (
                 <tbody key={group.title}>
                   <tr>
-                    <th scope="rowgroup" colSpan={4} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent-deep)" }}>
+                    <th scope="rowgroup" colSpan={4} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
                       {group.title}
                     </th>
                   </tr>
@@ -339,18 +287,6 @@ export default function PricingPage() {
                   ))}
                 </tbody>
               ))}
-              <tfoot>
-                <tr>
-                  <td style={{ ...cell, borderBottom: "none" }} />
-                  <td style={{ ...cell, borderBottom: "none" }} />
-                  <td style={{ ...cell, borderBottom: "none", background: "var(--color-accent-card)", borderBottomLeftRadius: "0.75rem", borderBottomRightRadius: "0.75rem" }}>
-                    <PlanLink plan={audit} paidAudit={paidAudit} style={{ ...button, fontSize: "0.85rem", padding: "0.6rem 0.75rem", minHeight: "2.6rem" }} />
-                  </td>
-                  <td style={{ ...cell, borderBottom: "none" }}>
-                    <PlanLink plan={managed} paidAudit={paidAudit} style={{ ...button, fontSize: "0.85rem", padding: "0.6rem 0.75rem", minHeight: "2.6rem", background: "var(--color-bg-card)", color: "var(--color-accent-deep)", border: "1.5px solid var(--color-accent)" }} />
-                  </td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
@@ -363,14 +299,14 @@ export default function PricingPage() {
             <h2 style={h2}>Pricing questions</h2>
             <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.6rem" }}>
               Haven&apos;t found it? Email{" "}
-              <a href={`mailto:${SITE.email}`} style={{ color: "var(--color-accent-deep)", fontWeight: 700, textDecoration: "underline" }}>{SITE.email}</a>
+              <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
             </p>
           </div>
-          <div style={{ display: "grid", gap: "0.6rem" }}>
+          <div style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {PRICING_FAQS.map((item) => (
-              <details key={item.q} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.9rem", padding: "0.2rem 1rem" }}>
-                <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--color-text)", padding: "0.75rem 0", minHeight: "2.75rem" }}>{item.q}</summary>
-                <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.65, paddingBottom: "0.85rem" }}>{item.a}</p>
+              <details key={item.q} className="gv-faq">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
               </details>
             ))}
           </div>

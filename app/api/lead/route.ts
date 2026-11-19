@@ -102,7 +102,8 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
   };
 
   const failed = async (why: string): Promise<Outcome> => {
-    console.error("[lead] store failed:", why, JSON.stringify({ ...v, ...q, ...attribution, ...c }));
+    // No personal details in logs: the founder alert below carries them, by email only.
+    console.error("[lead] store failed:", why, JSON.stringify({ fit, source, trade: v.trade, suburb: v.suburb }));
     await notifyFounder(
       `[${fit}] Lead NOT stored: ${v.business} (${v.email})`,
       alertBody(v, q, attribution, c, source, ["A free-check request could not be stored in the CRM. Nothing was queued; contact this person by hand.", `Reason: ${why}`]),

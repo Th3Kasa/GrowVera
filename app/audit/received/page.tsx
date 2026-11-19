@@ -22,7 +22,7 @@ const card: React.CSSProperties = {
   padding: "clamp(2rem, 5vw, 3.5rem)",
 };
 const heading: React.CSSProperties = {
-  fontFamily: "var(--font-cabinet), Outfit, sans-serif",
+  fontFamily: "var(--font-display), system-ui, sans-serif",
   fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
   fontWeight: 900,
   color: "var(--color-text)",
@@ -43,10 +43,10 @@ export default async function ReceivedPage({ searchParams }: { searchParams: Pro
           <>
             <h1 style={heading}>Request received.</h1>
             <p style={para}>If the check is completed, the result is sent to the email address you gave. This page only means the form was accepted. It is not a finished check, and no turnaround is promised.</p>
-            <p style={para}>Want to go through it together? Book a call with {SITE.founderFirstName} about your check and what done-for-you work could look like for your business.</p>
+            <p style={para}>Want to go through it together? Talk to {SITE.founderFirstName} about your check and what done-for-you work could look like for your business.</p>
             <p style={{ marginBottom: "1.25rem" }}>
-              <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: "var(--color-accent)", color: "var(--color-on-accent)", fontWeight: 700, padding: "0.9rem 1.6rem", borderRadius: 999, textDecoration: "none" }}>
-                Book a call with {SITE.founderFirstName}
+              <a href={SITE.bookPath} className="gv-btn">
+                Pick a time with {SITE.founderFirstName}
               </a>
             </p>
           </>
@@ -55,10 +55,10 @@ export default async function ReceivedPage({ searchParams }: { searchParams: Pro
           <>
             <h1 style={heading}>We already have your request.</h1>
             <p style={para}>We already have a recent request for this email address, so we have not started another. If you need help with it, email {mail}.</p>
-            <p style={para}>You can still book a call with {SITE.founderFirstName} to go through the check and what done-for-you work could look like for your business.</p>
+            <p style={para}>You can still talk to {SITE.founderFirstName} to go through the check and what done-for-you work could look like for your business.</p>
             <p style={{ marginBottom: "1.25rem" }}>
-              <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: "var(--color-accent)", color: "var(--color-on-accent)", fontWeight: 700, padding: "0.9rem 1.6rem", borderRadius: 999, textDecoration: "none" }}>
-                Book a call with {SITE.founderFirstName}
+              <a href={SITE.bookPath} className="gv-btn">
+                Pick a time with {SITE.founderFirstName}
               </a>
             </p>
           </>

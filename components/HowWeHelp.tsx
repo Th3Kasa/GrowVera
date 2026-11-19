@@ -1,4 +1,5 @@
 import { SITE } from "@/lib/site";
+import { freeCheckLive } from "@/lib/freeCheck";
 
 /**
  * "What happens next": the form stores a request, a call is optional, and
@@ -8,7 +9,9 @@ import { SITE } from "@/lib/site";
 const STEPS = [
   {
     title: "Free AI visibility check",
-    desc: "You send a request. The form stores it. It does not query an assistant by itself. A finished check, if one is later prepared, is meant to record which businesses were named.",
+    desc: freeCheckLive()
+      ? "You send a request. We put 5 customer-style questions to AI assistants and email you a link to a short report of which businesses were named."
+      : "You send a request. The form stores it. It does not query an assistant by itself. A finished check, if one is later prepared, is meant to record which businesses were named.",
   },
   {
     title: "A call to go through it",

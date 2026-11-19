@@ -11,16 +11,23 @@ import { normalizeWebsite } from "@/lib/website";
  * full form at #check with these three values filled in (lib/heroPrefill.ts),
  * where the consent boxes, collection notice and honeypot stay as they are.
  * Without JavaScript it is a plain GET to /#check with the values in the URL.
- * On a page with no #check (the industry pages), the button goes to /#check on
- * the homepage, and the values travel in sessionStorage.
+ * Every page that shows it also has the full form at #check (the homepage and
+ * the industry pages). If one ever does not, the button goes to /#check on the
+ * homepage and the values travel in sessionStorage.
  */
 export default function HeroCheck({
   formId = "check",
   idPrefix = "hero",
-  title = "Start your free AI visibility check",
+  title = "Step 1 of 2: your business",
   trade,
+  cta = "Request my free check",
+  live = false,
 }: {
+  /** FREE_CHECK_LIVE (lib/freeCheck.ts), from the server. */
+  live?: boolean;
   formId?: string;
+  /** Button label. */
+  cta?: string;
   /** Prefix for the field ids, so two copies can sit on one page (the industry pages). */
   idPrefix?: string;
   title?: string;
@@ -64,12 +71,12 @@ export default function HeroCheck({
     }, reduce ? 0 : 450);
   }
 
-  const label: CSSProperties = { display: "block", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-text-muted)" };
-  const optional: CSSProperties = { textTransform: "none", letterSpacing: 0, fontWeight: 500 };
+  const label: CSSProperties = { display: "block", fontSize: "var(--step-1)", fontWeight: 600, color: "var(--ink-700)" };
+  const optional: CSSProperties = { fontWeight: 400, color: "var(--color-text-muted)" };
 
   return (
-    <form ref={formRef} method="get" action={`/#${formId}`} onSubmit={onSubmit} aria-labelledby={`${idPrefix}-check-title`} className="gv-hero-form" data-hero-check="" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.5rem", padding: "clamp(1.1rem, 3vw, 1.6rem)", boxShadow: "0 18px 48px -24px rgba(21,24,26,0.22)" }}>
-      <p id={`${idPrefix}-check-title`} style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", margin: "0 0 0.9rem" }}>
+    <form ref={formRef} method="get" action={`/#${formId}`} onSubmit={onSubmit} aria-labelledby={`${idPrefix}-check-title`} className="gv-hero-form gv-e2" data-hero-check="" style={{ padding: "clamp(1.1rem, 3vw, 1.75rem)" }}>
+      <p id={`${idPrefix}-check-title`} style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-3)", color: "var(--color-text)", margin: "0 0 1rem" }}>
         {title}
       </p>
       {trade ? <input type="hidden" name={HERO_PARAMS.trade} value={trade} /> : null}
@@ -91,11 +98,12 @@ export default function HeroCheck({
         <input id={`${idPrefix}-online`} name={HERO_PARAMS.online} type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} style={{ width: "1.25rem", height: "1.25rem", accentColor: "var(--color-accent)", flexShrink: 0 }} />
         I&apos;m an online or national business
       </label>
-      <button type="submit" className="inline-flex items-center justify-center gap-2" style={{ width: "100%", marginTop: "1rem", padding: "1rem 1.25rem", borderRadius: 999, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", fontWeight: 700, fontSize: "1rem", cursor: "pointer" }}>
-        Run my free AI visibility check <ArrowRight size={16} weight="bold" aria-hidden="true" />
+      <button type="submit" className="gv-btn gv-btn--block" style={{ marginTop: "1rem" }}>
+        {cta} <ArrowRight size={16} weight="bold" aria-hidden="true" />
       </button>
       <p style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.75rem" }}>
-        Free. No logins. Next you add {trade ? "your name" : "your trade, your name"} and your email, and answer a few quick questions. Sending it stores a request: it is not {trade ? "a finished report" : "an instant result"}, and there is no set turnaround.
+        Free. No logins. Next you add {trade ? "your name" : "your trade, your name"} and your email, and answer five short questions.{" "}
+        {live ? "We then email you a link to a short report. There is no set turnaround." : <>Sending it stores a request: it is not {trade ? "a finished report" : "an instant result"}, and there is no set turnaround.</>}
       </p>
     </form>
   );

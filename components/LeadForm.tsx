@@ -40,7 +40,7 @@ interface Sent {
  * that button exists only when the server passes paidAudit
  * (PAID_AUDIT_ENABLED). No other paid offer is sold here.
  */
-export default function LeadForm({ id = "check", paidAudit = false }: { id?: string; paidAudit?: boolean }) {
+export default function LeadForm({ id = "check", paidAudit = false, defaultTrade, live = false }: { id?: string; paidAudit?: boolean; /** Industry pages: the trade, already filled in. */ defaultTrade?: string; /** FREE_CHECK_LIVE (lib/freeCheck.ts), from the server. */ live?: boolean }) {
   const [hydrated, setHydrated] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [status, setStatus] = useState<Status>("idle");
@@ -206,65 +206,55 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
     }
   }
 
-  const field: React.CSSProperties = {
-    width: "100%",
-    background: "var(--color-bg-section)",
-    border: "1px solid var(--color-border-input)",
-    borderRadius: "0.75rem",
-    padding: "0.75rem 0.95rem",
-    color: "var(--color-text)",
-    fontSize: "0.95rem",
-  };
-  const label: React.CSSProperties = { fontSize: "0.78rem", color: "var(--color-text-muted)", marginBottom: "0.3rem", display: "block" };
+  const label: React.CSSProperties = { fontSize: "var(--step-1)", fontWeight: 600, color: "var(--ink-700)", marginBottom: "0.3rem", display: "block" };
   const faint: React.CSSProperties = { color: "var(--color-text-faint)" };
-  const stepTitle: React.CSSProperties = { fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.15rem", outline: "none" };
-  const stepMeta: React.CSSProperties = { fontSize: "0.75rem", color: "var(--color-text-faint)", marginBottom: "0.85rem" };
-  const primary: React.CSSProperties = { width: "100%", padding: "0.95rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, border: "none", background: "var(--color-accent)", color: "var(--color-on-accent)", cursor: "pointer" };
+  const stepTitle: React.CSSProperties = { fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "0.15rem", outline: "none" };
+  const stepMeta: React.CSSProperties = { fontSize: "var(--step-1)", color: "var(--color-text-muted)", marginBottom: "0.85rem" };
   const fid = (k: string) => `${id}-${k}`;
   const busy = status === "submitting" || status === "buying";
-  const card: React.CSSProperties = { background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1.25rem", padding: "clamp(1.25rem, 3vw, 1.75rem)", boxShadow: "0 12px 40px rgba(21,24,26,0.08)", scrollMarginTop: "6rem" };
+  const card: React.CSSProperties = { background: "var(--color-bg-card)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-2)", padding: "clamp(1.25rem, 3vw, 1.75rem)", scrollMarginTop: "6rem", color: "var(--color-text)" };
 
   if (status === "done" && sent) {
     const strong = sent.recent || pushBooking(sent.q);
     const href = bookingLink(SITE.bookingUrl, sent.who, sent.q);
     return (
       <div data-lead-form="">
-      <div id={id} style={{ ...card, border: "1px solid var(--color-accent-border)" }} data-booking={strong ? "primary" : "soft"} data-state={sent.recent ? "recent" : "received"}>
-        <CheckCircle size={36} weight="fill" style={{ color: "var(--color-accent)", marginBottom: "0.75rem" }} />
-        <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem", outline: "none" }}>
+      <div id={id} style={card} data-booking={strong ? "primary" : "soft"} data-state={sent.recent ? "recent" : "received"}>
+        <CheckCircle size={36} weight="fill" aria-hidden="true" style={{ color: "var(--color-accent)", marginBottom: "0.75rem" }} />
+        <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem", outline: "none" }}>
           {sent.recent ? "We already have your request." : "Request received."}
         </h3>
         {sent.recent ? (
           <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            We already have a recent request for <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>, so we have not started another. If that check is completed, the result is sent to that address. No turnaround is promised. If you need help with it, email {SITE.email}.
+            We already have a recent request for <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>, so we have not started another. We follow up at that address. No turnaround is promised. If you need help with it, email {SITE.email}.
           </p>
         ) : (
           <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            If the check is completed, the result is sent to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.
+            {live ? <>We will email a link to your report to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. No turnaround is promised.</> : <>We follow up by email at <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.</>}
           </p>
         )}
         <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)" }}>
           {strong ? (
             <>
-              <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: book a call with {founder}.</p>
+              <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: pick a time with {founder}.</p>
               <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "1rem" }}>
                 Go through what the check covers for {sent.who.business || "your business"}, and whether done-for-you work on how assistants describe you makes sense. The call is free and there is no obligation.
               </p>
-              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2" style={{ ...primary, textDecoration: "none", fontSize: "1rem", padding: "1.05rem 1.25rem" }}>
-                <CalendarCheck size={18} weight="bold" /> Book a call with {founder}
+              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="gv-btn gv-btn--block">
+                <CalendarCheck size={18} weight="bold" aria-hidden="true" /> Pick a time with {founder}<span className="sr-only"> (opens Cal.com in a new tab)</span>
               </a>
             </>
           ) : (
             <>
               <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "0.75rem" }}>
-                Would you rather talk it through? You can book a call with {founder}. It is optional.
+                Would you rather talk it through? You can pick a time with {founder}. It is optional.
               </p>
-              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2" style={{ ...primary, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", textDecoration: "none" }}>
-                <CalendarCheck size={17} weight="bold" /> Book a call with {founder}
+              <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="gv-btn gv-btn--ghost gv-btn--block">
+                <CalendarCheck size={17} weight="bold" aria-hidden="true" /> Pick a time with {founder}<span className="sr-only"> (opens Cal.com in a new tab)</span>
               </a>
             </>
           )}
-          <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", textAlign: "center", marginTop: "0.6rem" }}>Opens Cal.com in a new tab with your details filled in.</p>
+          <p style={{ fontSize: "var(--step-1)", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.6rem" }}>Opens Cal.com in a new tab with your details filled in.</p>
         </div>
       </div>
       </div>
@@ -301,42 +291,42 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
         <div style={{ display: "grid", gap: "0.85rem" }}>
           <div>
             <label style={label} htmlFor={fid("business")}>Business name</label>
-            <input style={field} id={fid("business")} name="business" type="text" required autoComplete="organization" maxLength={300} />
+            <input className="gv-field" id={fid("business")} name="business" type="text" required autoComplete="organization" maxLength={300} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))", gap: "0.85rem" }}>
             <div>
               <label style={label} htmlFor={fid("trade")}>Trade</label>
-              <input style={field} id={fid("trade")} name="trade" type="text" required maxLength={300} placeholder="e.g. Plumber" />
+              <input className="gv-field" id={fid("trade")} name="trade" type="text" required maxLength={300} placeholder="e.g. Plumber" defaultValue={defaultTrade} />
             </div>
             <div>
               <label style={label} htmlFor={fid("suburb")}>Suburb</label>
-              <input style={field} id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" />
+              <input className="gv-field" id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" />
             </div>
             <div>
               <label style={label} htmlFor={fid("name")}>Your name</label>
-              <input style={field} id={fid("name")} name="name" type="text" required autoComplete="name" maxLength={300} />
+              <input className="gv-field" id={fid("name")} name="name" type="text" required autoComplete="name" maxLength={300} />
             </div>
             <div>
               <label style={label} htmlFor={fid("email")}>Email</label>
-              <input style={field} id={fid("email")} name="email" type="email" required autoComplete="email" maxLength={300} />
+              <input className="gv-field" id={fid("email")} name="email" type="email" required autoComplete="email" maxLength={300} />
             </div>
             <div>
               <label style={label} htmlFor={fid("phone")}>Mobile <span style={faint}>(optional, recommended)</span></label>
-              <input style={field} id={fid("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} placeholder="0412 345 678" />
+              <input className="gv-field" id={fid("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} placeholder="0412 345 678" />
             </div>
             <div>
               <label style={label} htmlFor={fid("website")}>Website <span style={faint}>(optional)</span></label>
-              <input style={field} id={fid("website")} name="website" type="text" inputMode="url" autoComplete="url" spellCheck={false} maxLength={300} placeholder="yourbusiness.com.au" />
+              <input className="gv-field" id={fid("website")} name="website" type="text" inputMode="url" autoComplete="url" spellCheck={false} maxLength={300} placeholder="yourbusiness.com.au" />
             </div>
           </div>
         </div>
-        <button type="button" onClick={() => goTo(2)} className="gv-js-only inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem" }}>
-          Continue <ArrowRight size={15} weight="bold" />
+        <button type="button" onClick={() => goTo(2)} className="gv-js-only gv-btn gv-btn--block" style={{ marginTop: "1.1rem" }}>
+          Continue to 5 questions <ArrowRight size={15} weight="bold" aria-hidden="true" />
         </button>
       </div>
 
       <div ref={step2Ref} className={hydrated ? undefined : "gv-js-later"} hidden={hydrated && step !== 2} style={{ marginTop: hydrated ? 0 : "1.5rem" }}>
-        <p ref={step2Heading} tabIndex={-1} style={stepTitle}>A few quick questions</p>
+        <p ref={step2Heading} tabIndex={-1} style={stepTitle}>Five short questions</p>
         <p style={stepMeta}>
           <span className="gv-js-only">Step 2 of 2 · </span>So the check and any call are about your business
           {prefilled ? ". Two answers were filled in from your estimate; change them if they are not right." : null}
@@ -355,15 +345,15 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
         </div>
         <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
-        {error && <p role="alert" style={{ color: "var(--color-danger-light)", fontSize: "0.85rem", marginTop: "0.85rem" }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--color-danger-light)", background: "var(--color-danger-soft)", borderLeft: "3px solid var(--color-danger)", padding: "0.6rem 0.8rem", fontSize: "0.9rem", marginTop: "0.85rem" }}>{error}</p>}
 
-        <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2" style={{ ...primary, marginTop: "1.1rem", cursor: busy ? "wait" : "pointer" }}>
-          {status === "submitting" ? "Sending…" : <>Send my request <ArrowRight size={15} weight="bold" /></>}
+        <button type="submit" disabled={busy} aria-busy={status === "submitting"} className="gv-btn gv-btn--block" style={{ marginTop: "1.1rem" }}>
+          {status === "submitting" ? "Sending…" : <>Send my request <ArrowRight size={15} weight="bold" aria-hidden="true" /></>}
         </button>
         <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", lineHeight: 1.45, marginTop: "0.6rem" }}>
           By sending, you confirm you are 18 or older and asking for a business. We use your details to run the check and reply, as set out in our{" "}
-          <a href="/privacy" style={{ color: "var(--color-accent-hover)", textDecoration: "underline" }}>Privacy Policy</a> and{" "}
-          <a href="/terms" style={{ color: "var(--color-accent-hover)", textDecoration: "underline" }}>Terms</a>.
+          <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a> and{" "}
+          <a href="/terms" className="gv-link" style={{ fontWeight: 600 }}>Terms</a>.
         </p>
         {paidAudit && (
           <button
@@ -371,23 +361,24 @@ export default function LeadForm({ id = "check", paidAudit = false }: { id?: str
             type="button"
             onClick={onBuy}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2"
-            style={{ width: "100%", marginTop: "0.65rem", padding: "0.9rem 1.25rem", borderRadius: 999, fontSize: "0.95rem", fontWeight: 700, background: "transparent", color: "var(--color-accent-deepest)", border: "1px solid var(--color-accent)", cursor: busy ? "wait" : "pointer", scrollMarginTop: "6rem" }}
+            aria-busy={status === "buying"}
+            className="gv-btn gv-btn--ghost gv-btn--block"
+            style={{ marginTop: "0.65rem", scrollMarginTop: "6rem" }}
           >
             {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
           </button>
         )}
-        <button type="button" onClick={() => goTo(1)} className="gv-js-only inline-flex items-center gap-1" style={{ marginTop: "0.75rem", background: "none", border: "none", padding: 0, color: "var(--color-text-muted)", fontSize: "0.82rem", fontWeight: 600, cursor: "pointer" }}>
-          <ArrowLeft size={13} weight="bold" /> Back to your business details
+        <button type="button" onClick={() => goTo(1)} className="gv-js-only gv-link inline-flex items-center gap-1" style={{ marginTop: "0.75rem", background: "none", border: "none", padding: "0.4rem 0", minHeight: "2.75rem", fontSize: "0.9rem", cursor: "pointer" }}>
+          <ArrowLeft size={13} weight="bold" aria-hidden="true" /> Back to your business details
         </button>
       </div>
 
-      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.85rem" }}>
+      <p style={{ fontSize: "var(--step-1)", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.85rem" }}>
         Free check · No logins · Optional call{paidAudit ? <> · The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
       </p>
-      <p style={{ fontSize: "0.8rem", textAlign: "center", marginTop: "0.5rem" }}>
-        <span style={{ color: "var(--color-text-faint)" }}>Rather talk first? </span>
-        <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Book a call with {founder}</a>
+      <p style={{ fontSize: "0.9rem", textAlign: "center", marginTop: "0.5rem" }}>
+        <span style={{ color: "var(--color-text-muted)" }}>Rather talk first? </span>
+        <a href={SITE.bookPath} className="gv-link">Talk to {founder}</a>
       </p>
     </form>
     </div>

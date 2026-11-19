@@ -24,7 +24,7 @@ function Card({ label, value, sub }: { label: string; value: string; sub?: strin
   return (
     <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.25rem" }}>
       <p style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--color-text-faint)", marginBottom: "0.5rem" }}>{label}</p>
-      <p style={{ fontFamily: "var(--font-cabinet)", fontSize: "1.9rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1 }}>{value}</p>
+      <p style={{ fontFamily: "var(--font-display)", fontSize: "1.9rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1 }}>{value}</p>
       {sub && <p style={{ fontSize: "0.78rem", color: "var(--color-accent-muted)", marginTop: "0.4rem" }}>{sub}</p>}
     </div>
   );
@@ -88,7 +88,7 @@ export default async function AdminDashboard() {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "2rem" }}>
           <div>
-            <h1 style={{ fontFamily: "var(--font-cabinet)", fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em" }}>Business summary</h1>
+            <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em" }}>Business summary</h1>
             <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", marginTop: "0.4rem" }}>Your agency at a glance — revenue, pipeline, and the autonomous engine.</p>
           </div>
           <AdminControls initialEnabled={s.outreachEnabled} />
@@ -119,7 +119,7 @@ export default async function AdminDashboard() {
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
               {stages.map((st) => (
                 <div key={st} style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-hairline)", borderRadius: "0.75rem", padding: "0.75rem 1rem", minWidth: "7rem" }}>
-                  <p style={{ fontFamily: "var(--font-cabinet)", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-accent)" }}>{s.leadsByStage[st]}</p>
+                  <p style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 800, color: "var(--color-accent)" }}>{s.leadsByStage[st]}</p>
                   <p style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>{STAGE_LABEL[st] ?? st}</p>
                 </div>
               ))}
