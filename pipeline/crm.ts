@@ -5,8 +5,9 @@ import type { Business, Lead, LeadStatus } from "./types";
 /**
  * Lightweight CRM. Persists leads to a local JSON file so the pipeline runs with
  * zero infrastructure; dedupes by business id so a business is never worked
- * twice. Swap `load`/`save` for Supabase (see lib/subscriptions.ts pattern) when
- * you want a shared, queryable store.
+ * twice. Swap `load`/`save` for Neon Postgres via Drizzle (see lib/db and the
+ * lib/subscriptions.ts pattern; pipeline/README.md) when you want a shared,
+ * queryable store.
  */
 export class Crm {
   private leads = new Map<string, Lead>();

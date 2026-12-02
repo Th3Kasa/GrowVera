@@ -2,13 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { upsertSubscription } from "@/lib/subscriptions";
+import { getTier } from "@/lib/tiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Stripe subscription lifecycle webhook. Keeps entitlement state in Supabase in
- * sync with Stripe. Configure the endpoint in the Stripe dashboard to send:
+ * Stripe subscription lifecycle webhook. Keeps entitlement state in Neon
+ * Postgres (lib/subscriptions.ts) in sync with Stripe. A persistence failure
+ * returns 500 so Stripe retries the event. Configure the endpoint in the Stripe
+ * dashboard to send:
  *   checkout.session.completed,
  *   customer.subscription.created | updated | deleted,
  *   invoice.payment_failed
@@ -28,7 +31,12 @@ export async function POST(request: NextRequest) {
   try {
     event = stripe.webhooks.constructEvent(body, sig ?? "", secret);
   } catch (err) {
-    console.error("[GrowVera] webhook signature verification failed:", err);
+    // Log the message only: the Stripe error object carries the raw payload
+    // (customer email) and the signature header.
+    console.error(
+      "[GrowVera] webhook signature verification failed:",
+      err instanceof Error ? err.message : "unknown error",
+    );
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
   }
 
@@ -45,7 +53,11 @@ export async function POST(request: NextRequest) {
       case "customer.subscription.created":
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
-        const sub = event.data.object as Stripe.Subscription;
+        // Re-read the live subscription instead of trusting the event payload:
+        // Stripe doesn't guarantee delivery order and retries old events, so a
+        // stale "updated: active" must never overwrite a later cancellation.
+        const { id } = event.data.object as Stripe.Subscription;
+        const sub = await stripe.subscriptions.retrieve(id);
         await recordSubscription(sub, null);
         break;
       }
@@ -66,12 +78,16 @@ export async function POST(request: NextRequest) {
 }
 
 async function recordSubscription(sub: Stripe.Subscription, email: string | null) {
-  const periodEnd = (sub as unknown as { current_period_end?: number }).current_period_end;
+  // Since API 2025-03-31 the billing period lives on subscription items.
+  const periodEnd =
+    sub.items?.data.reduce((latest, item) => Math.max(latest, item.current_period_end ?? 0), 0) || null;
+  const tierId = sub.metadata?.tier;
   await upsertSubscription({
     stripe_subscription_id: sub.id,
     stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id ?? null,
     customer_email: email,
-    tier: (sub.metadata?.tier as string) ?? null,
+    // Only persist tiers the site actually sells.
+    tier: tierId ? getTier(tierId)?.id ?? null : null,
     status: sub.status,
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   });

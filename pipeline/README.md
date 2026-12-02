@@ -67,7 +67,10 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 ## Next steps to productionise
 
 - Swap `deployer.ts` for a real Vercel/Cloudflare Pages deploy (free subdomains).
-- Point `crm.ts` at Supabase (reuse the REST pattern in `lib/subscriptions.ts`).
+- Point `crm.ts` at Neon Postgres (add a table to `lib/db/schema.ts` and reuse
+  the Drizzle pattern in `lib/subscriptions.ts`). `lib/db` imports
+  `server-only`, so run pipeline scripts that use it with
+  `tsx --conditions=react-server`.
 - Send pitches via the Zoho transporter (see `app/api/audit/route.ts`) or an
   outreach tool; run the 5-touch sequence on a schedule.
 - Gate runs behind an active subscription (the `subscriptions` entitlement store).
