@@ -111,7 +111,7 @@ export const TIERS: Tier[] = [
     slug: "receptionist",
     name: "24/7 AI Receptionist",
     outcome: "Every call caught. Every job booked. You stay on the tools.",
-    tagline: "The Missed-Call Safety Net — answers only when you can't, so no job slips past.",
+    tagline: "The Missed-Call Safety Net — answers only when you can't, so no job slips past. Team training and your own tracking dashboard come with it.",
     priceMonthly: 1000,
     setupFee: 0,
     setupWaiverNote: "Retainer-only per Kirk model — no setup fee is the trust play; month-one retainer covers the freelancer build",
@@ -128,6 +128,8 @@ export const TIERS: Tier[] = [
       "Hand-back — it texts you the summary and sends the caller your booking link, so you're holding a warm lead, not playing phone tag.",
       "Works after hours, on weekends, and while you're already on another call.",
       "You hear exactly how it sounds and approve it before it goes live.",
+      "Your team, trained — we set up who gets what, and record short walkthrough videos so your staff can run it without ringing us every time.",
+      "Your own dashboard — log in whenever you like and see calls answered, jobs booked, and exactly what it's caught for you.",
     ],
     without:
       "The call rings out, they hang up, ring the next tradie — and you never even knew they called.",
@@ -153,6 +155,8 @@ export const TIERS: Tier[] = [
       "Texts you a summary of every call it takes",
       "You approve the script and voice before go-live",
       "Set up in days — no new phone, no new number",
+      "Team training and handover included — short walkthrough videos, no manual to read",
+      "Your own tracking dashboard — every call answered and job booked, in one place",
     ],
     priceNote: "No setup fee · 3-month minimum, then month to month",
   },
@@ -266,6 +270,8 @@ export const CAPABILITIES: { label: string; tiers: Record<TierId, boolean> }[] =
   { label: "Texts you a summary of every call", tiers: { starter: true, pro: true, agency: false } },
   { label: "Instant quotes from your own price lists", tiers: { starter: false, pro: false, agency: true } },
   { label: "You approve before anything goes live", tiers: { starter: true, pro: true, agency: true } },
+  { label: "Team training and handover included", tiers: { starter: true, pro: false, agency: false } },
+  { label: "Your own tracking dashboard", tiers: { starter: true, pro: false, agency: false } },
 ];
 
 export function getTier(id: string): Tier | undefined {

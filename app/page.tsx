@@ -101,18 +101,18 @@ export default function HomePage() {
                 For Australian trades &amp; local services
               </p>
             </ScrollReveal>
-            <ScrollReveal delay={0.08}>
+            <ScrollReveal delay={0.1}>
               <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.75rem, 6.5vw, 6rem)", fontWeight: 900, lineHeight: 0.94, letterSpacing: "-0.04em", marginBottom: "2rem", color: "var(--color-text)" }}>
                 <span style={{ display: "block" }}>Never miss a call.</span>
                 <span style={{ display: "block", color: "var(--color-accent)" }}>Never lose a job.</span>
               </h1>
             </ScrollReveal>
-            <ScrollReveal delay={0.14}>
+            <ScrollReveal delay={0.2}>
               <p style={{ fontSize: "1.15rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "2rem" }}>
                 You didn&apos;t start your business to be chained to your phone. The Missed-Call Safety Net catches the calls you can&apos;t get to, books the job, and texts you the summary &mdash; so you stay on the tools and still win the work. Your customers never talk to a machine unless you decide they should.
               </p>
             </ScrollReveal>
-            <ScrollReveal delay={0.18}>
+            <ScrollReveal delay={0.3}>
               <div style={{ height: "1px", background: "var(--color-border)", marginBottom: "1.5rem" }} />
               <div className="grid grid-cols-3 gap-8 mb-8" style={{ maxWidth: "36rem" }}>
                 <div>
@@ -121,7 +121,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.5rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>80%</p>
-                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4 }}>of callers who hit voicemail<br />just ring the next tradie</p>
+                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-faint)", lineHeight: 1.4 }}>of callers who hit voicemail<br />hang up without leaving a message</p>
                 </div>
                 <div>
                   <p style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "2.5rem", fontWeight: 900, color: "var(--color-text)", lineHeight: 1, marginBottom: "0.25rem" }}>Free</p>
@@ -129,7 +129,7 @@ export default function HomePage() {
                 </div>
               </div>
             </ScrollReveal>
-            <ScrollReveal delay={0.24}>
+            <ScrollReveal delay={0.4}>
               <HeroButtons />
             </ScrollReveal>
           </div>
@@ -152,15 +152,15 @@ export default function HomePage() {
             <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, maxWidth: "34rem", marginBottom: "1.25rem" }}>
               It&apos;s not your work.<br />It&apos;s the calls you can&apos;t get to.
             </h2>
-            <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "3rem" }}>
+            <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "2.5rem" }}>
               You&apos;re under a sink when the phone rings. Hands full, you let it ring out &mdash; and most people won&apos;t leave a message. They just ring the next tradie. That job was yours &mdash; and you never even knew they called.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.06}>
             <WithWithout
               stat="When a call goes to voicemail, about 80% of people hang up without leaving a message — and 62% of them just ring the next business."
-              without="The call rings out, they hang up, ring the next tradie — and you never even knew they called."
-              withGV="It answers on your behalf, captures the job, books it, and texts you the details — so nothing slips past."
+              without="They ring the next tradie straight away. Whoever picks up first wins the job, and lately that&apos;s not you."
+              withGV="GrowVera answers it, takes the details, books the job, and texts you the summary so nothing slips past. You find out while you&apos;re still on the job, not three days later when they&apos;ve booked someone else."
               sources={[{ label: "AIRA (411 Locals, PATLive, Dialzara data)", url: "https://www.getaira.io/blog/missed-business-calls-statistics" }]}
               packageName="GrowVera"
             />
@@ -177,7 +177,7 @@ export default function HomePage() {
               Don&apos;t take our word for it —<br />press play.
             </h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3.5rem", maxWidth: "38rem" }}>
-              Three working demos, right here in your browser — hear a call answered, watch a callback, build a quote. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
+              Three working demos, right here on the page. Hear a missed call answered, watch a web lead get rung back in about 20 seconds, watch a quote get built. Why 20 seconds? 78% of customers buy from the business that responds first. Reply within an hour and you&apos;re 7× more likely to win the job. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.08}>
@@ -190,12 +190,12 @@ export default function HomePage() {
       <section id="how-it-works" style={{ background: "var(--color-bg)", paddingTop: "clamp(3rem, 7vw, 8rem)", paddingBottom: "clamp(3rem, 7vw, 8rem)", borderTop: "1px solid var(--color-hairline)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>The named mechanism</p>
+            <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.75rem" }}>How it works</p>
             <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.1, maxWidth: "34rem", marginBottom: "1.25rem" }}>
               Meet The Missed-Call Safety Net.
             </h2>
             <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "4rem" }}>
-              It&apos;s not a call centre and it&apos;s not an always-on bot. It stays silent while you handle your own calls, and only ever steps in on the ones that would otherwise ring out. We call that <strong style={{ color: "var(--color-text)" }}>Answers-Only-When-You-Can&apos;t</strong> &mdash; it&apos;s not a replacement for you, it&apos;s the safety net under you.
+              Most AI receptionists answer every call. This one waits. It stays silent while you&apos;re free to pick up, and only steps in on the calls that would otherwise ring out. We call that <strong style={{ color: "var(--color-text)" }}>Answers-Only-When-You-Can&apos;t</strong> &mdash; you never hand over your phone. You put a net under it.
             </p>
           </ScrollReveal>
 
@@ -244,7 +244,8 @@ export default function HomePage() {
                 </p>
                 <a
                   href="/audit"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.9rem 1.9rem", borderRadius: "2rem", fontSize: "0.9rem", fontWeight: 700, textDecoration: "none" }}
+                  className="inline-flex items-center gap-2 rounded-full font-bold transition-colors duration-200 hover:bg-[color:var(--color-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-3"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.9rem 1.9rem", fontSize: "0.9rem", textDecoration: "none" }}
                 >
                   Get my free audit <ArrowRight size={15} weight="bold" />
                 </a>
@@ -258,6 +259,7 @@ export default function HomePage() {
                   {formatAud(15 * 0.4 * 1300 * 52)}
                 </p>
                 <p style={{ fontSize: "0.8rem", color: "var(--color-text-faint)", marginTop: "0.4rem" }}>walking past the phone each year</p>
+                <p style={{ fontSize: "0.8rem", color: "var(--color-text-faint)", marginTop: "0.25rem" }}>Six jobs a week, given away by voicemail.</p>
               </div>
             </div>
           </ScrollReveal>
@@ -275,13 +277,19 @@ export default function HomePage() {
               Every client starts<br />with the phone.
             </h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3rem", maxWidth: "36rem" }}>
-              This is the wedge &mdash; the one thing that has to work before anything else is worth adding. Get the phone handled first.
+              The phone comes first. No point getting quotes out faster if the call that started the job rang out before you knew about it. Handle this one thing, then build on it.
             </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "0.85rem", padding: "0.9rem 1.1rem", marginBottom: "1.5rem" }}>
+              <span style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 900, fontSize: "0.85rem", color: "var(--color-accent)", flexShrink: 0, paddingTop: "0.15rem" }}>You miss calls when you're on a job, on a break, or after hours.</span>
+            </div>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "var(--color-accent)", color: "var(--color-on-accent)", padding: "0.85rem 1.6rem", borderRadius: "2rem", fontSize: "0.88rem", fontWeight: 700 }}>
+              {receptionistTier.outcome} <ArrowRight size={14} weight="bold" />
+            </span>
           </ScrollReveal>
 
           <ScrollReveal delay={0.06}>
-            <Link href="/audit" style={{ display: "block", textDecoration: "none" }}>
-              <div style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-strong)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", alignItems: "center" }}>
+            <Link href="/audit" className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-3" style={{ textDecoration: "none" }}>
+              <div className="gv-card-lift" style={{ background: "var(--gradient-card-featured)", border: "1px solid var(--color-accent-border-strong)", borderRadius: "1.5rem", padding: "clamp(2rem, 5vw, 3.5rem)", display: "grid", gap: "2.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", alignItems: "center" }}>
                 <div>
                   <div style={{ width: 48, height: 48, background: "var(--color-accent-soft)", borderRadius: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
                     <Phone size={24} weight="bold" style={{ color: "var(--color-accent)" }} />
@@ -336,8 +344,8 @@ export default function HomePage() {
               const Icon = item.icon;
               return (
                 <ScrollReveal key={item.key} delay={i * 0.05}>
-                  <Link href={item.href} style={{ display: "block", height: "100%", textDecoration: "none" }}>
-                    <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.25rem", height: "100%", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <Link href={item.href} className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-3" style={{ textDecoration: "none" }}>
+                    <div className="gv-card-lift" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.25rem", height: "100%", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
                       <div style={{ width: 32, height: 32, background: "var(--color-accent-soft)", borderRadius: "0.5rem", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         <Icon size={16} weight="bold" style={{ color: "var(--color-accent)" }} />
                       </div>
@@ -404,6 +412,7 @@ export default function HomePage() {
       <section style={{ background: "var(--color-bg)", paddingTop: "clamp(4rem, 9vw, 9rem)", paddingBottom: "clamp(4rem, 9vw, 9rem)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
+            className="on-dark"
             style={{
               background: "var(--gradient-cta)",
               borderRadius: "1.75rem",
@@ -426,7 +435,7 @@ export default function HomePage() {
                 </p>
                 <a
                   href="/audit"
-                  className="inline-flex items-center gap-2 rounded-full text-sm font-bold transition-all duration-200 hover:shadow-xl"
+                  className="inline-flex items-center gap-2 rounded-full text-sm font-bold transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-3"
                   style={{ background: "#fff", color: "var(--color-accent-deepest)", padding: "1rem 2rem", boxShadow: "0 4px 24px rgba(0,0,0,0.25)" }}
                 >
                   Get my free AI audit &rarr;

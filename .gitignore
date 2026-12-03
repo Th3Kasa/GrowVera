@@ -43,3 +43,56 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Security: Never commit these files
+# Global pattern file — include in project .gitignore:
+#   echo -e "\n# --- Security: Global Patterns ---\n" >> .gitignore
+#   cat .gitignore-global >> .gitignore
+
+# Environment variables (active secrets — never commit)
+.env
+.env.local
+.env.*.local
+.env.*.backup
+.env.example
+*.env
+!.env.example
+
+# Secrets management
+secrets/
+credentials/
+keys/
+*.pem
+*.key
+*.pub
+*.p12
+*.jks
+*.keystore
+*.pfx
+
+# Service accounts
+firebase-*.json
+service-account-*.json
+**/service-account.json
+*.service-account.base64
+
+# Cloud provider credentials
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_SESSION_TOKEN
+cloud-config.json
+*.cred
+*.credentials.json
+
+# Database connection strings
+*.sql
+*.db
+*.sqlite
+database-contract.sql
+
+# API keys (hardcoded anywhere)
+apikey
+api_key
+AKIA*
+```
+
+Now let me check for any other sensitive files I might have missed and provide one more check:<tool_call>Bash<arg_key>command</arg_key><arg_value>find . -maxdepth 3 -type f \( -name "*.sql" -o -name "*.sql.backup" -o -name "*.json.backup" -o -name "*.cred" -o -name "config.js" -o -name "config.json" \) -not -path "./node_modules/*" -not -path "./.next/*" -not -path "./.git/*" 2>/dev/null | head -20

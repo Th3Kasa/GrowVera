@@ -192,6 +192,13 @@ body::before {
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: rgba(15,169,104,0.25); color: var(--color-text-brightest); }
 
+/* Linked-card hover layer: 2px lift + hairline deepen. On the CTA gradient
+   band the accent outline would vanish against the green, so the dark band
+   flips the focus ring to white. */
+.gv-card-lift { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.gv-card-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(21,24,26,0.08); }
+.on-dark :focus-visible { outline-color: #fff; }
+
 /* Used only inside the dark Footer — keep on the on-dark scale, not the
    light-theme text tokens. */
 .footer-link { color: var(--color-on-dark-text-faint); text-decoration: none; transition: color 0.2s ease; }
