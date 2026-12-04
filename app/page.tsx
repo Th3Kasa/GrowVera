@@ -103,13 +103,13 @@ export default function HomePage() {
             </ScrollReveal>
             <ScrollReveal delay={0.1}>
               <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2.75rem, 6.5vw, 6rem)", fontWeight: 900, lineHeight: 0.94, letterSpacing: "-0.04em", marginBottom: "2rem", color: "var(--color-text)" }}>
-                <span style={{ display: "block" }}>Never miss a call.</span>
-                <span style={{ display: "block", color: "var(--color-accent)" }}>Never lose a job.</span>
+                <span style={{ display: "block" }}>Win from every call.</span>
+                <span style={{ display: "block", color: "var(--color-accent)" }}>Rank in Google. Own voice search.</span>
               </h1>
             </ScrollReveal>
             <ScrollReveal delay={0.2}>
               <p style={{ fontSize: "1.15rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "2rem" }}>
-                You didn&apos;t start your business to be chained to your phone. The Missed-Call Safety Net catches the calls you can&apos;t get to, books the job, and texts you the summary, so you stay on the tools and still win the work. Your customers never talk to a machine unless you decide they should.
+                We're Australia's SEO & AEO agency for trades. Capture missed calls with AI, dominate Google Maps with SEO, and win jobs from voice assistants. Free strategic audit shows what you're losing from invisible calls and search traffic.
               </p>
             </ScrollReveal>
             <ScrollReveal delay={0.3}>

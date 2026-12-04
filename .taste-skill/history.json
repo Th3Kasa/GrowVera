@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "swap-pastels"
+ ],
+ "types": [
+  "schibsted"
+ ],
+ "dealt": [
+  "schibsted",
+  "newsreader",
+  "figtree"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-04T06:28:06.136Z",
+   "seed": "dc93e14e"
+  }
+ ]
+}

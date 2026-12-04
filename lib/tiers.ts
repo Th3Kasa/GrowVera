@@ -1,6 +1,5 @@
 /**
- * Product tiers for GrowVera — AI receptionists and instant quoting for
- * Australian trades & local services.
+ * Product tiers for GrowVera — SEO/Aeo/GEO solutions for Australian trades & local services.
  *
  * Single source of truth for: pricing, Stripe wiring, AND the plain-language
  * content rendered on the product landing pages + the audit/pricing surfaces.

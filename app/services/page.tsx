@@ -4,9 +4,9 @@ import { Globe, Megaphone, ChartLineUp, ArrowRight } from "@phosphor-icons/react
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "Marketing add-ons: websites, social & ads | GrowVera",
+  title: "SEO + Voice Marketing for Tradies: Websites, Social & Ads | GrowVera",
   description:
-    "GrowVera builds AI receptionists and in-house quoting for trades, and we're a marketing agency too. Websites, social content and paid ads, as add-ons for our clients. Ask on your free audit call.",
+    "SEO & AEO agency that wins jobs through phone visibility, voice search, and AI answers. We help Australian plumbers, electricians, and tradies capture every call, rank in Google, and win from voice assistants. Free strategic audit available.",
 };
 
 const addOns = [

@@ -6,9 +6,9 @@ import { getTierBySlug } from "@/lib/tiers";
 const tier = getTierBySlug("receptionist")!;
 
 export const metadata: Metadata = {
-  title: "24/7 AI Receptionist for tradies: never miss a call | GrowVera",
+  title: "AI Receptionist for Tradies: Every Call Captured | GrowVera",
   description:
-    "GrowVera's AI receptionist answers every call you can't take, on the tools, after hours, on a break. It only picks up when you don't, captures the job, books it, and texts you a summary. Priced to your business on a free AI audit call.",
+    "SEO & AEO agency that wins jobs through phone visibility, voice search, and AI answers. We help Australian plumbers, electricians, and tradies capture every call, rank in Google, and win from voice assistants. Free strategic audit available.",
 };
 
 export default function ReceptionistPage() {

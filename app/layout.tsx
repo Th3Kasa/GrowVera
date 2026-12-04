@@ -20,11 +20,11 @@ const satoshi = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "GrowVera: Never miss a call. Never lose a job.",
+  title: "GrowVera: SEO, Voice, and AI Solutions for Australian Trades",
   description:
-    "An AI receptionist that only answers when you can't, plus in-house quoting your team runs. For Australian trades and local services. You still pick up first; customers never talk to a machine unless you choose. Priced to your business on a free AI audit call.",
+    "SEO & AEO agency that wins jobs through phone visibility, voice search, and AI answers. We help Australian plumbers, electricians, and tradies capture every call, rank in Google, and win from voice assistants. Free strategic audit available.",
   keywords:
-    "AI receptionist Australia, missed call service for tradies, 24/7 call answering for trades, speed to lead agent, instant quoting tool for trades, AI phone answering Sydney, GrowVera",
+    "SEO for tradies Australia, AEO agency Sydney, voice search optimisation plumbers, missed call recovery for electricians, Google Business Profile SEO, AI call answering for trades, 24/7 lead capture for plumbers, GrowVera SEO agency, local service SEO Australia",
   metadataBase: new URL("https://growvera.com.au"),
   icons: {
     icon: [
@@ -38,9 +38,9 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "GrowVera: Never miss a call. Never lose a job.",
+    title: "GrowVera: SEO & Voice Search Strategy for Australian Trades",
     description:
-      "An AI receptionist that answers the calls you can't, and in-house quoting done in seconds. For Australian trades. You pick up first; customers only meet AI if you choose. Priced to your business on a free audit call.",
+      "We're Australia's SEO & AEO agency for trades. Capture missed calls, dominate Google Maps, and win from voice assistants. Free strategic audit for plumbers, electricians, and local services. We handle phone, web, and voice visibility.",
     url: "https://growvera.com.au",
     siteName: "GrowVera",
     locale: "en_AU",
@@ -48,9 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GrowVera: Never miss a call. Never lose a job.",
+    title: "GrowVera: SEO Agency for Australian Trades",
     description:
-      "An AI receptionist that only answers when you can't, plus in-house instant quoting. For Australian trades and local services.",
+      "SEO, Voice Search & AI solutions that win jobs. We help plumbers and electricians capture calls, rank in Google, and win from voice assistants. Free strategic audit available.",
   },
   robots: {
     index: true,

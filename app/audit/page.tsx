@@ -5,7 +5,7 @@ import BookingChoice from "@/components/BookingChoice";
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "Free AI Audit: see what missed calls are costing you | GrowVera",
+  title: "Free Strategic Audit: See what your SEO and calls are costing you | GrowVera",
   description:
     "See, on the spot, roughly what missed calls and slow quotes cost your trade business each year. An honest estimate from your own numbers. Then book a free 15-minute call, no obligation, and we'll work out the real figure together.",
 };

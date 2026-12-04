@@ -1,7 +1,7 @@
 {
   "name": "GrowVera",
   "short_name": "GrowVera",
-  "description": "An AI receptionist that only answers when you can't, plus in-house quoting your team runs, for Australian trades and local services.",
+  "description": "SEO, Voice, and AI Solutions for Australian Trades - Capture calls, dominate Google Maps, and win from voice assistants.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAFAF7",
@@ -15,6 +15,36 @@
     {
       "src": "/favicon-512x512.png",
       "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png"
     }
   ]

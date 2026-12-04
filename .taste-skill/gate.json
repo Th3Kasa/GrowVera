@@ -1,0 +1,4555 @@
+{
+ "start": "2026-12-04T06:25:33.018Z",
+ "round": 0,
+ "idle": 2,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-04T06:33:21.683Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:33:28.656Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "allow",
+   "reason": "nothing changed since the last block; this stop is allowed once without a round (a question to the user)"
+  },
+  {
+   "at": "2026-12-04T06:33:32.536Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "nothing changed, and 116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:33:39.846Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "nothing changed, and 116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:34:36.069Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:35:20.440Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:38:56.219Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": true,
+   "decision": "block",
+   "reason": "116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T06:59:06.618Z",
+   "mode": "hook",
+   "host": "claude",
+   "status": "fail",
+   "fails": 116,
+   "round": 0,
+   "reused": true,
+   "stopHookActive": false,
+   "decision": "block",
+   "reason": "116 FAILs remain (not a round: the gate has not been run by hand in this build yet):"
+  },
+  {
+   "at": "2026-12-04T07:01:34.210Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "blocked 7 times for this build before the gate was run by hand (7 in 6 hours here); stop allowed",
+   "stopHookActive": true
+  },
+  {
+   "at": "2026-12-04T07:07:04.348Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "blocked 7 times for this build before the gate was run by hand (7 in 6 hours here); stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T07:08:34.329Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "blocked 7 times for this build before the gate was run by hand (7 in 6 hours here); stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T07:09:22.131Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "blocked 7 times for this build before the gate was run by hand (7 in 6 hours here); stop allowed",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T07:11:14.931Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "blocked 7 times for this build before the gate was run by hand (7 in 6 hours here); stop allowed",
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:3000",
+  "root": null,
+  "kind": "service",
+  "category": "SEO, AEO and AI call-capture for Australian tradies",
+  "primary": "Book your free strategic audit",
+  "rounds": 3,
+  "start": "2026-12-04T06:25:33.018Z",
+  "by": "gate.mjs --start"
+ },
+ "roundKey": "a4219d48487565c5:da39a3ee",
+ "roundFree": true,
+ "idleFree": true,
+ "blockKey": "a4219d48487565c5:da39a3ee",
+ "fp": "a4219d48487565c5",
+ "page": "http://localhost:3000",
+ "found": {
+  "fails": [
+   {
+    "check": "nav",
+    "where": "(the first screen)",
+    "msg": "no nav bar across the top of the first screen (a header with the brand, the section links and the main action)",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "(the first screen)"
+    ]
+   },
+   {
+    "check": "nav-covers",
+    "where": "nav.fixed.top-3 \"GrowVera Demos What's next Free Strategi\"",
+    "msg": "sits on top of the text \"When a call goes to voicemail, about 80%\" while the page scrolls: part of the line shows beside it",
+    "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav-covers"
+    ],
+    "wheres": [
+     "nav.fixed.top-3 \"GrowVera Demos What's next Free Strategi\""
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(3) > span.text-sm.font-medium \"Solar Installers\"",
+    "msg": "cut 38px at the left by the overflow of main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(3) > span.text-sm.font-medium \"Solar Installers\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section.relative.flex > div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(5) \"Get my free AI audit See how it works\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section.relative.flex > div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(5) \"Get my free AI audit See how it works\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) \"THE REAL PROBLEM It's not your work. It'\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) \"THE REAL PROBLEM It's not your work. It'\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(2) \"When a call goes to voicemail, about 80%\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(2) \"When a call goes to voicemail, about 80%\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"TRY THEM YOURSELF Don't take our word fo\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"TRY THEM YOURSELF Don't take our word fo\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI Receptionist Hear it pick up an \"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI Receptionist Hear it pick up an \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"HOW IT WORKS Meet The Missed-Call Safety\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"HOW IT WORKS Meet The Missed-Call Safety\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"01 CATCH It answers only the calls you c\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"01 CATCH It answers only the calls you c\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) \"02 CAPTURE It gets the job, the details,\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) \"02 CAPTURE It gets the job, the details,\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(4) \"03 HAND-BACK It texts you the summary an\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(4) \"03 HAND-BACK It texts you the summary an\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div > section:nth-of-type(6) > div.max-w-5xl.mx-auto > div \"FREE AI AUDIT What are missed calls actu\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div > section:nth-of-type(6) > div.max-w-5xl.mx-auto > div \"FREE AI AUDIT What are missed calls actu\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"START HERE Every client starts with the \"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"START HERE Every client starts with the \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI RECEPTIONIST Every call caught. \"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI RECEPTIONIST Every call caught. \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"ONCE YOUR PHONE'S HANDLED And more, once\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"ONCE YOUR PHONE'S HANDLED And more, once\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"Speed-to-Lead Agent Call every web lead \"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"Speed-to-Lead Agent Call every web lead \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) \"AI Quoting Agent Quotes that took 15 min\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) \"AI Quoting Agent Quotes that took 15 min\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(3) \"Google Review Agent After every job it a\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(3) \"Google Review Agent After every job it a\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(4) \"Lead Reactivation Agent Works back throu\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(4) \"Lead Reactivation Agent Works back throu\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "section:nth-of-type(9) > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"NO SMOKE, NO MIRRORS Built so you're nev\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "section:nth-of-type(9) > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"NO SMOKE, NO MIRRORS Built so you're nev\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(1) \"You approve every call recording before \"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(1) \"You approve every call recording before \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(2) \"Forwarding is reversible in 30 seconds I\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(2) \"Forwarding is reversible in 30 seconds I\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(3) \"If our system's ever down, calls fall ba\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(3) \"If our system's ever down, calls fall ba\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(4) \"No lock-in games A three-month minimum s\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(4) \"No lock-in games A three-month minimum s\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) \"START TODAY See what you're losing. Free\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) \"START TODAY See what you're losing. Free\""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(2) \"See what missed calls cost you, on the s\"",
+    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(2) \"See what missed calls cost you, on the s\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main > div > section:nth-of-type(3) \"It's not your work. It's the calls you c\"",
+    "msg": "pictures, effects and mocks cover 9% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main > div > section:nth-of-type(3) \"It's not your work. It's the calls you c\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#demos \"Don't take our word for it. Press play.\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#demos \"Don't take our word for it. Press play.\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#how-it-works \"Meet The Missed-Call Safety Net.\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#how-it-works \"Meet The Missed-Call Safety Net.\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "section#ladder \"And more, once you're set up.\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "section#ladder \"And more, once you're set up.\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main > div > section:nth-of-type(9) \"Built so you're never worse off.\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main > div > section:nth-of-type(9) \"Built so you're never worse off.\""
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "(one screen)",
+    "msg": "5 button styles on one screen: pill, fill #0a8555 (\"Free Strategic Audit\"); soft, fill #ffffff (\"Leaking tap / mixer replacement\"); label and disc, fill #e5484d (\"Decline\"); label and disc, fill #16a34a (\"Answer\"); soft, fill #0a8555 (\"Request my callback\"); the odd ones out: \"Decline\", \"Answer\", \"Request my callback\"",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(one screen)"
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "(the page)",
+    "msg": "6 button styles on the page: pill, fill #0a8555 x3 (\"Free Strategic Audit\"); soft, fill #ffffff x3 (\"Leaking tap / mixer replacement\"); label and disc, fill #e5484d x1 (\"Decline\"); label and disc, fill #16a34a x1 (\"Answer\"); soft, fill #0a8555 x1 (\"Request my callback\"); pill, fill #ffffff x1 (\"Get my free AI audit →\")",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline\"",
+    "msg": "a button pair at two heights: \"Decline\" 56px beside \"Answer\" 60px",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline\""
+    ]
+   },
+   {
+    "check": "cta",
+    "where": "div.max-w-5xl.mx-auto > div > div > div:nth-of-type(2) \"EXAMPLE 15 missed calls a week, 40% you'\"",
+    "msg": "1 priced card with no action in or under it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "cta"
+    ],
+    "wheres": [
+     "div.max-w-5xl.mx-auto > div > div > div:nth-of-type(2) \"EXAMPLE 15 missed calls a week, 40% you'\""
+    ]
+   },
+   {
+    "check": "copy-headings",
+    "where": "div:nth-of-type(3) > div.group.grid > div:nth-of-type(2) > h3 \"It gets the job, the details, and the ur\"",
+    "msg": "\"It gets the job, the details, and the urgency\" names no product, part, place or section (5 headings like it; at most one brand line per page) (and 4 more like it: \"Every client starts with\", \"And more, once you're se\", \"Built so you're never wo\", \"No lock-in games\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headings"
+    ],
+    "wheres": [
+     "div:nth-of-type(3) > div.group.grid > div:nth-of-type(2) > h3 \"It gets the job, the details, and the ur\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\"",
+    "msg": "h2 headings in 4 sizes, 40px (\"What are missed calls ac\") to 64px (x1.60)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "a.block.rounded-3xl > div.gv-card-lift > div:nth-of-type(1) > h3 \"Every call caught. Every job booked. You\"",
+    "msg": "h3 headings in 4 sizes, 16px (\"You approve every call r\") to 33.6px (x2.10)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "a.block.rounded-3xl > div.gv-card-lift > div:nth-of-type(1) > h3 \"Every call caught. Every job booked. You\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\"",
+    "msg": "the figure \"01\" is set at 72px, larger than the section headings (h2 48px); 2 more like it",
+    "fix": "set figures at the h2 size or under: a stat reads as data, not as the heading",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\""
+    ]
+   },
+   {
+    "check": "top-stagger",
+    "where": "section:nth-of-type(6) > div.max-w-5xl.mx-auto > div > div \"FREE AI AUDIT What are missed calls actu\"",
+    "msg": "2 boxes side by side start at different heights (+0, +58px)",
+    "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "top-stagger"
+    ],
+    "wheres": [
+     "section:nth-of-type(6) > div.max-w-5xl.mx-auto > div > div \"FREE AI AUDIT What are missed calls actu\""
+    ]
+   },
+   {
+    "check": "top-stagger",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > a.block.rounded-3xl > div.gv-card-lift \"24/7 AI RECEPTIONIST Every call caught. \"",
+    "msg": "2 boxes side by side start at different heights (+0, +60px)",
+    "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "top-stagger"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div:nth-of-type(2) > a.block.rounded-3xl > div.gv-card-lift \"24/7 AI RECEPTIONIST Every call caught. \""
+    ]
+   },
+   {
+    "check": "top-stagger",
+    "where": "section:nth-of-type(10) > div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 \"START TODAY See what you're losing. Free\"",
+    "msg": "2 boxes side by side start at different heights (+0, +39px)",
+    "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "top-stagger"
+    ],
+    "wheres": [
+     "section:nth-of-type(10) > div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 \"START TODAY See what you're losing. Free\""
+    ]
+   },
+   {
+    "check": "tilt",
+    "where": "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div \"HP\"",
+    "msg": "rotated 2.2°",
+    "fix": "set it straight",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "tilt"
+    ],
+    "wheres": [
+     "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div \"HP\""
+    ]
+   },
+   {
+    "check": "contrast",
+    "where": "div > div:nth-of-type(2) > div > span:nth-of-type(2) \"WITH GROWVERA\"",
+    "msg": "body text over a effect reads at 4.3:1 at its worst tenth (needs 4.5:1) (and 4 more like it: \"24/7 AI RECEPTIONIST\", \"START TODAY\", \"Two minutes with the aud\", \"This is for trades alrea\")",
+    "fix": "put the text on a calm part of the picture, or on a solid panel",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "contrast"
+    ],
+    "wheres": [
+     "div > div:nth-of-type(2) > div > span:nth-of-type(2) \"WITH GROWVERA\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.flex.items-center > a > span > span:nth-of-type(2) \"Vera\"",
+    "msg": "a caption, label or muted line in #0a8555 on #fafaf7 reads 4.46:1 (needs 4.5:1); 8 like it, like \"FOR AUSTRALIAN TRADES \", \"THE REAL PROBLEM\", \"HOW IT WORKS\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.flex.items-center > a > span > span:nth-of-type(2) \"Vera\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(3) > p \"We're Australia's SEO & AEO agency for t\"",
+    "msg": "body text in #5a5f5c on #fafaf7 reads 6.22:1 (needs 7:1); 7 like it, like \"You're under a sink wh\", \"Most AI receptionists \", \"In your business's nam\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(3) > p \"We're Australia's SEO & AEO agency for t\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "main > div > section.overflow-hidden:nth-of-type(2) > p \"BUILT FOR THE TRADES THAT LIVE AND DIE B\"",
+    "msg": "a caption, label or muted line in #6c716d on #f1f2ee reads 4.42:1 (needs 4.5:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "main > div > section.overflow-hidden:nth-of-type(2) > p \"BUILT FOR THE TRADES THAT LIVE AND DIE B\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"TRY THEM YOURSELF\"",
+    "msg": "a caption, label or muted line in #0a8555 on #f1f2ee reads 4.15:1 (needs 4.5:1); 3 like it, like \"ONCE YOUR PHONE'S HAND\", \"NO SMOKE, NO MIRRORS\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"TRY THEM YOURSELF\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.grid.grid-cols-1 > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) \"Hear it pick up an after-hours call, cap\"",
+    "msg": "body text in #5a5f5c on #ffffff reads 6.51:1 (needs 7:1); 4 like it, like \"Drop in a mock enquiry\", \"Step into your team's \", \"Put in your own number\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.grid.grid-cols-1 > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) \"Hear it pick up an after-hours call, cap\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div:nth-of-type(2) > div > div:nth-of-type(3) > p \"Incoming call\"",
+    "msg": "a caption, label or muted line in #6e6e72 on #121217 reads 3.68:1 (needs 4.5:1); 2 like it, like \"mobile · Sydney\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div:nth-of-type(2) > div > div:nth-of-type(3) > p \"Incoming call\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\"",
+    "msg": "a caption, label or muted line in #e3e3e1 on #fafaf7 reads 1.23:1 (needs 3:1); 3 like it, like \"02\", \"03\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \"",
+    "msg": "body text in #0a8555 on #ffffff reads 4.67:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > span \"Every call caught. Every job booked. You\"",
+    "msg": "body text in #ffffff on #0a8555 reads 4.67:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > span \"Every call caught. Every job booked. You\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\"",
+    "msg": "body text in #5a5f5c on #f1f2ee reads 5.79:1 (needs 7:1); 6 like it, like \"We're a small Sydney o\", \"You hear exactly how i\", \"It runs through simple\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"GrowVera · Sydney, Australia · ABN 50 32\"",
+    "msg": "body text in #6c716d on #f1f2ee reads 4.42:1 (needs 7:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"GrowVera · Sydney, Australia · ABN 50 32\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.max-w-7xl.mx-auto > div.py-16.grid > div:nth-of-type(2) > p.uppercase.font-semibold \"NAVIGATE\"",
+    "msg": "a caption, label or muted line in #505051 on #050506 reads 2.53:1 (needs 4.5:1); 2 like it, like \"LEGAL\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.py-16.grid > div:nth-of-type(2) > p.uppercase.font-semibold \"NAVIGATE\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.py-16.grid > div:nth-of-type(1) > div.mt-6 > a.footer-link.text-sm \"contact.basemmorkos@gmail.com\"",
+    "msg": "a caption, label or muted line in #6e6e72 on #050506 reads 4.01:1 (needs 4.5:1); 8 like it, like \"SEO Call Capture\", \"Speed-to-Lead\", \"AI Quoting\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.py-16.grid > div:nth-of-type(1) > div.mt-6 > a.footer-link.text-sm \"contact.basemmorkos@gmail.com\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(1) \"© 2026 GrowVera · contact.basemmorkos@gm\"",
+    "msg": "a caption, label or muted line in #444444 on #050506 reads 2.08:1 (needs 4.5:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(1) \"© 2026 GrowVera · contact.basemmorkos@gm\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(2) \"GrowVera is a trading name. Results may \"",
+    "msg": "a caption, label or muted line in #323233 on #050506 reads 1.59:1 (needs 4.5:1)",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(2) \"GrowVera is a trading name. Results may \""
+    ]
+   },
+   {
+    "check": "effect-kind",
+    "where": "(the page)",
+    "msg": "a service page (--type) moves with the scroll: scroll libraries or timelines (scroll-timeline): effects fit tech, gaming and software pages and a product with a technical subject, never a place, shop or service page (house rule)",
+    "fix": "take the scroll-driven motion off: on a place, shop or service page the page scrolls plainly and the parts sit still",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "effect-kind"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "company-number",
+    "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"ABN 50 329 139 726\"",
+    "msg": "a company register number: \"ABN 50 329 139 726\"; it names a real company, or says one is registered that is not (and 1 more like it: footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t)",
+    "fix": "drop the register, VAT or tax number: the legal row holds the brand, the year, Privacy, Terms and the credits line",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "company-number"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"ABN 50 329 139 726\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#demos \"Don't take our word for it. Press play.\"",
+    "msg": "the section is 1591px tall (1.77 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 2918px) shows 691px of it and 209px of the next section, its heading \"Meet The Missed-Call Safety Ne\" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#demos \"Don't take our word for it. Press play.\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#how-it-works \"Meet The Missed-Call Safety Net.\"",
+    "msg": "the section is 1153px tall (1.28 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 4509px) shows 253px of it and 647px of the next section, its heading \"What are missed calls actually\" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#how-it-works \"Meet The Missed-Call Safety Net.\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\"",
+    "msg": "the section is 660px tall (0.73 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 660px of it and 240px of the next section, its heading \"Every client starts with the p\" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#services \"Every client starts with the phone.\"",
+    "msg": "the section is 989px tall (1.10 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 6322px) shows 89px of it and 475px of the next section, its heading \"And more, once you're set up.\" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#services \"Every client starts with the phone.\""
+    ]
+   },
+   {
+    "check": "section-tile",
+    "where": "section#ladder \"And more, once you're set up.\"",
+    "msg": "the section is 475px tall (0.53 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 475px of it and 425px of the next section, its heading \"Built so you're never worse of\" on screen",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-tile"
+    ],
+    "wheres": [
+     "section#ladder \"And more, once you're set up.\""
+    ]
+   },
+   {
+    "check": "focus-visible",
+    "where": "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\"",
+    "msg": "Tab stop 7, a \"AIRA (411 Locals, PATLive, Dialzara data)\": the focus lands on something you cannot see",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "focus-visible"
+    ],
+    "wheres": [
+     "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\""
+    ]
+   },
+   {
+    "check": "focus-visible",
+    "where": "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline call\"",
+    "msg": "Tab stop 8, button \"Decline call\": the focus lands on something you cannot see",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "focus-visible"
+    ],
+    "wheres": [
+     "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline call\""
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(1) > p \"For Australian trades & local services\"",
+    "msg": "with scripts switched off (a blocked or failed script) 12 lines stay hidden on the first screen, 1.5 s after load (opacity 0): \"Win from every call.\", \"Rank in Google. Own \", \"We're Australia's SE\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(1) > p \"For Australian trades & local services\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"The real problem\"",
+    "msg": "with scripts switched off (a blocked or failed script) 6 lines stay hidden on screen 2, 1.5 s after load (opacity 0): \"It's not your work.I\", \"You're under a sink \", \"When a call goes to \": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"The real problem\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div > div > div:nth-of-type(1) > p \"They ring the next tradie straight away.\"",
+    "msg": "with scripts switched off (a blocked or failed script) 16 lines stay hidden on screen 3, 1.5 s after load (opacity 0): \"GrowVera answers it,\", \"Source: AIRA (411 Lo\", \"AIRA (411 Locals, PA\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div > div > div:nth-of-type(1) > p \"They ring the next tradie straight away.\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div:nth-of-type(1) > div:nth-of-type(2) > div > span \"Loading demo…\"",
+    "msg": "with scripts switched off (a blocked or failed script) 5 lines stay hidden on screen 4, 1.5 s after load (opacity 0): \"Loading demo…\", \"Loading demo…\", \"How it works\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div:nth-of-type(1) > div:nth-of-type(2) > div > span \"Loading demo…\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Most AI receptionists answer every call.\"",
+    "msg": "with scripts switched off (a blocked or failed script) 14 lines stay hidden on screen 5, 1.5 s after load (opacity 0): \"Answers-Only-When-Yo\", \"01\", \"Catch\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Most AI receptionists answer every call.\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div > div:nth-of-type(1) > div > p \"Free AI audit\"",
+    "msg": "with scripts switched off (a blocked or failed script) 11 lines stay hidden on screen 6, 1.5 s after load (opacity 0): \"What are missed call\", \"Put in your own numb\", \"Get my free audit\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div > div:nth-of-type(1) > div > p \"Free AI audit\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"The phone comes first. No point getting \"",
+    "msg": "with scripts switched off (a blocked or failed script) 15 lines stay hidden on screen 7, 1.5 s after load (opacity 0): \"You miss calls when \", \"Every call caught. E\", \"24/7 AI Receptionist\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"The phone comes first. No point getting \""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\"",
+    "msg": "with scripts switched off (a blocked or failed script) 24 lines stay hidden on screen 8, 1.5 s after load (opacity 0): \"Speed-to-Lead Agent\", \"Call every web lead \", \"Ask about it on your\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div:nth-of-type(4) > div > div:nth-of-type(2) > h3 \"No lock-in games\"",
+    "msg": "with scripts switched off (a blocked or failed script) 12 lines stay hidden on screen 9, 1.5 s after load (opacity 0): \"A three-month minimu\", \"Start today\", \"See what you'relosin\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div:nth-of-type(4) > div > div:nth-of-type(2) > h3 \"No lock-in games\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div:nth-of-type(5) > div.flex.flex-wrap > div > a.inline-flex.items-center \"Get my free AI audit\"",
+    "msg": "with reduced motion asked for 2 lines stay hidden on the first screen, 0.7 s after it was scrolled to (opacity 0): \"See how it works\": the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div:nth-of-type(5) > div.flex.flex-wrap > div > a.inline-flex.items-center \"Get my free AI audit\""
+    ]
+   },
+   {
+    "check": "hidden-content",
+    "where": "div:nth-of-type(2) > div > div:nth-of-type(2) > h3 \"Forwarding is reversible in 30 seconds\"",
+    "msg": "with reduced motion asked for it stays hidden on screen 8, 0.7 s after it was scrolled to (opacity 0): the page shows it only when a script reveals it",
+    "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hidden-content"
+    ],
+    "wheres": [
+     "div:nth-of-type(2) > div > div:nth-of-type(2) > h3 \"Forwarding is reversible in 30 seconds\""
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "main > div \"For Australian trades & local servicesWi\"",
+    "msg": "the hero ends at 8452px on a 900px screen, 7552px below the fold: it ends at the fold, 1px either way (SR-1)",
+    "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "main > div \"For Australian trades & local servicesWi\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+    "msg": "the section is 397px tall (0.4 screens), 503px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+    "msg": "the screen at scroll 7949px (the top of section 2) shows 397px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main > div \"For Australian trades & local servicesWi\"",
+    "msg": "a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main > div \"For Australian trades & local servicesWi\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main > div > section.overflow-hidden:nth-of-type(2) \"Built for the trades that live and die b\"",
+    "msg": "a band: a box 100% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main > div > section.overflow-hidden:nth-of-type(2) \"Built for the trades that live and die b\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > div \"You miss calls when you're on a job, on \"",
+    "msg": "a band: a box 84% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > div \"You miss calls when you're on a job, on \""
+    ]
+   },
+   {
+    "check": "one-heading",
+    "where": "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > h2 \"It's not your work.It's the calls you ca\"",
+    "msg": "the hero holds an h2 (7): its heading is the h1, and an h2 opens the next section (SR-5)",
+    "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-heading"
+    ],
+    "wheres": [
+     "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > h2 \"It's not your work.It's the calls you ca\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+    "msg": "the content of section 2 runs 80px from the left and 80px from the right (read from its outermost blocks: no .wrap): the page's container starts at 0px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main > div \"For Australian trades & local servicesWi\"",
+    "msg": "the content of section 1 runs 0px from the left and 11px from the right (read from its outermost blocks: no .wrap): 0 and 11px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main > div \"For Australian trades & local servicesWi\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "nav.fixed.top-3 \"GrowVeraDemosWhat's nextFree Strategic A\"",
+    "msg": "a <nav> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "nav.fixed.top-3 \"GrowVeraDemosWhat's nextFree Strategic A\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main > div > section.relative.flex > div:nth-of-type(1)",
+    "msg": "a box runs 824-1440px, outside the container lines of section 1 at 0-1429px: full width is for background layers and grounds only (and 9 more like it: \"Built for the trades tha\", \"The real problemIt's not\", \"Try them yourselfDon't t\") (SR-6)",
+    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main > div > section.relative.flex > div:nth-of-type(1)"
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main > div > section.overflow-hidden:nth-of-type(2) > p \"Built for the trades that live and die b\"",
+    "msg": "1 text block starts on a left line at x 515, 515px from the container's left: text starts on the container's left, or on one split line (x 606, 727, 848) (and 16 more like it: x 323, x 297, \"What are missed calls ac\") (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main > div > section.overflow-hidden:nth-of-type(2) > p \"Built for the trades that live and die b\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t \"© 2026 GrowVera · contact.basemmorkos@gm\"",
+    "msg": "a box over half the container wide runs 112-1328px, not on the container's lines at 80-1360px (and 9 more like it: \"Built for the trades tha\", \"The real problemIt's not\", \"Try them yourselfDon't t\") (SR-6)",
+    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t \"© 2026 GrowVera · contact.basemmorkos@gm\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(4) > div.grid.grid-cols-3 \"24/7the calls you can't get to,answered \"",
+    "msg": "a row of 3 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 688px, the container's right line at 1429px (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(4) > div.grid.grid-cols-3 \"24/7the calls you can't get to,answered \""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid \"01CatchIt answers only the calls you can\"",
+    "msg": "a row of 2 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 928px, the container's right line at 1429px; its items are 72/135px tall, not one height (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid \"01CatchIt answers only the calls you can\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) > div.group.grid \"02CaptureIt gets the job, the details, a\"",
+    "msg": "a row of 2 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 928px, the container's right line at 1429px; its items are 72/135px tall, not one height (2px either way) (and 7 more like it: \"03Hand-backIt texts you \", \"WithoutThey ring the nex\", \"No smoke, no mirrorsBuil\") (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) > div.group.grid \"02CaptureIt gets the job, the details, a\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden \"Plumbers·Electricians·Solar Installers·L\"",
+    "msg": "a clipped carousel: its window runs 0-1440px, not on the container at 0-1429px; 2 items cut at rest (SR-7)",
+    "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden \"Plumbers·Electricians·Solar Installers·L\""
+    ]
+   },
+   {
+    "check": "nav",
+    "where": "nav.fixed.top-3 > div.flex.items-center",
+    "msg": "the nav bar spans 16-200px but the content spans 16-374px",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "nav.fixed.top-3 > div.flex.items-center"
+    ]
+   },
+   {
+    "check": "nav-covers",
+    "where": "nav.fixed.top-3 \"GrowVera\"",
+    "msg": "sits on top of the text \"When a call goes to voicemail, about 80%\" while the page scrolls: part of the line shows beside it",
+    "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav-covers"
+    ],
+    "wheres": [
+     "nav.fixed.top-3 \"GrowVera\""
+    ]
+   },
+   {
+    "check": "spill",
+    "where": "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+    "msg": "runs 24px past the top edge of the panel it sits on (div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1))",
+    "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "spill"
+    ],
+    "wheres": [
+     "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)"
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "(the page)",
+    "msg": "the page is 426px wide on a 390px screen and scrolls sideways",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(1) > span.text-sm.font-medium \"Plumbers\"",
+    "msg": "cut 39px at the left by the overflow of main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(1) > span.text-sm.font-medium \"Plumbers\""
+    ]
+   },
+   {
+    "check": "cut-text",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \"",
+    "msg": "cut 36px by the right edge of the screen",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cut-text"
+    ],
+    "wheres": [
+     "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \""
+    ]
+   },
+   {
+    "check": "scroll-reveal",
+    "where": "footer.relative \"GrowVera SEO & AEO agency that wins jobs\"",
+    "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on a.footer-link.text-sm",
+    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "scroll-reveal"
+    ],
+    "wheres": [
+     "footer.relative \"GrowVera SEO & AEO agency that wins jobs\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main > div > section.relative.flex \"Win from every call. Rank in Google. Own\"",
+    "msg": "pictures, effects and mocks cover 2% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main > div > section.relative.flex \"Win from every call. Rank in Google. Own\""
+    ]
+   },
+   {
+    "check": "heading-scale",
+    "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(1) > p:nth-of-type(1) \"24/7\"",
+    "msg": "the figure \"24/7\" is set at 40px, larger than the section headings (h2 32px); 4 more like it",
+    "fix": "set figures at the h2 size or under: a stat reads as data, not as the heading",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "heading-scale"
+    ],
+    "wheres": [
+     "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(1) > p:nth-of-type(1) \"24/7\""
+    ]
+   },
+   {
+    "check": "right-edge",
+    "where": "main > div > section.relative.flex > div:nth-of-type(1)",
+    "msg": "its right edge runs 16px past the content's right edge (374px, where 12 boxes end)",
+    "fix": "end it on the content's right edge, like the other blocks of its section",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "right-edge"
+    ],
+    "wheres": [
+     "main > div > section.relative.flex > div:nth-of-type(1)"
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "main > div > section.relative.flex / main > div > section.overflow-hidden:nth-of-type(2)",
+    "msg": "178px between these sections, +82% against the median 98px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "main > div > section.relative.flex / main > div > section.overflow-hidden:nth-of-type(2)"
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "div > div > span \"You miss calls when you're on a job, on \"",
+    "msg": "at 320px wide it runs 106px past the screen's right edge (the page is 426px wide and scrolls sideways)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "div > div > span \"You miss calls when you're on a job, on \""
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "div.md:hidden.fixed > a.flex.items-center \"Get my free AI audit\"",
+    "msg": "at 320px wide it runs 90px past the screen's right edge (the page is 426px wide and scrolls sideways)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "div.md:hidden.fixed > a.flex.items-center \"Get my free AI audit\""
+    ]
+   },
+   {
+    "check": "container",
+    "where": "page",
+    "msg": "no .wrap",
+    "fix": "put the content in one .wrap",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "container"
+    ],
+    "wheres": [
+     "page"
+    ]
+   },
+   {
+    "check": "overflow-x",
+    "where": "page",
+    "msg": "the page scrolls sideways",
+    "fix": "remove what scrolls sideways",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "overflow-x"
+    ],
+    "wheres": [
+     "page"
+    ]
+   },
+   {
+    "check": "copy-two-fragment",
+    "msg": "two-fragment headings \"X. Y.\": 3, budget 1 (a tic, not a device)",
+    "fix": "spend it once where it lands hardest; give the other headings a plain label, a claim or the thing they name (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x3: \"It's not your work. I...\", \"Don't take our word f...\", \"See what yo...",
+    "exact": true,
+    "ids": [
+     "copy-two-fragment"
+    ],
+    "wheres": [
+     "copy x3: \"It's not your work. I...\", \"Don't take our word f...\", \"See what yo..."
+    ]
+   },
+   {
+    "check": "copy-contrast",
+    "msg": "contrast frames (\"X, not Y\", isn't, rather than, instead of, without the): 6, budget 2 (a tic, not a device)",
+    "fix": "state the positive fact on its own; count all the forms together (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x6: \", not t\", \"rather than\", \", not i\", \", not p\", \", not l\", \"isn't\"",
+    "exact": true,
+    "ids": [
+     "copy-contrast"
+    ],
+    "wheres": [
+     "copy x6: \", not t\", \"rather than\", \", not i\", \", not p\", \", not l\", \"isn't\""
+    ]
+   },
+   {
+    "check": "copy-negation",
+    "msg": "negation runs \"No X, no Y\": 4, budget 1 (a tic, not a device)",
+    "fix": "keep one, and only if each item is a refusal a buyer can check (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x4: \"No signup, no catch\", \"No smoke, no mirrors\", \"No fake logos, no in...",
+    "exact": true,
+    "ids": [
+     "copy-negation"
+    ],
+    "wheres": [
+     "copy x4: \"No signup, no catch\", \"No smoke, no mirrors\", \"No fake logos, no in..."
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "cut-text",
+    "where": "div:nth-of-type(1) > div:nth-of-type(1) > div > span:nth-of-type(2) \"Enquiry submitted\"",
+    "msg": "shortened with an ellipsis (and 1 more like it: \"Called back in 20s\")",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\"",
+    "msg": "pictures, effects and mocks cover 15% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(2) > h1 \"Win from every call. Rank in Google. Own\"",
+    "msg": "the h1 has 10 words (2 to 8 read at a glance)",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "div.flex.items-center > div.hidden:nth-of-type(2) > div > a.inline-flex.items-center \"Free Strategic Audit\"",
+    "msg": "\"Free Strategic Audit\" does not start with a verb (book, buy, try, start, get, see...) (and 2 more like it: \"Decline\", \"Answer\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "div.flex.items-center > div.hidden:nth-of-type(2) > div > a.inline-flex.items-center \"Free Strategic Audit\"",
+    "msg": "4 labels for one target /audit: \"Free Strategic Audit\", \"Get my free AI audit\", \"Get my free audit\", \"Get my free AI audit →\"",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "(the page)",
+    "msg": "the main action \"Book your free strategic audit\" does not read word for word the same in the nav or hero and the closing section",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\"",
+    "msg": "figures in 3 sizes, 40, 52, 72px (\"24/7\" at 40px, \"01\" at 72px)",
+    "fix": "set the page's figures (stats, measures, prices) in one or two sizes",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > h2 \"It's not your work. It's the calls you c\"",
+    "msg": "the section's heading starts at 240px, in a block centred on the page with its words on the left, 128px off the page margin (112px), and no other section starts there",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "col-edge",
+    "where": "section:nth-of-type(9) > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) \"You approve every call recording before \"",
+    "msg": "the second column starts at 4 places: 662px (section:nth-of-type(9)), 728px (section:nth-of-type(3)), 736px (section:nth-of-type(6), section#services), 821px (section:nth-of-type(10))",
+    "fix": "start the second column of every split on the same one or two grid columns",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "body-size",
+    "where": "div.grid.grid-cols-1 > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) \"Hear it pick up an after-hours call, cap\"",
+    "msg": "16 of 22 paragraphs of running text are set under 16px (13.6, 14, 14.1, 15.2px)",
+    "fix": "set running text at 16px or more",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main > div > section.overflow-hidden:nth-of-type(2) / main > div > section:nth-of-type(3)",
+    "msg": "151px between these sections, -26% against the median 203px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#services / section#ladder",
+    "msg": "97px between these sections, -52% against the median 203px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main > div > section:nth-of-type(9) / main > div > section:nth-of-type(10)",
+    "msg": "262px between these sections, +29% against the median 203px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main > div > section:nth-of-type(10) / footer.relative",
+    "msg": "uneven space at the edge of a band: 130px outside its edge, 61px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > p \"now\"",
+    "msg": "touches the picture or panel above it (2px)",
+    "fix": "leave 8px or more between a picture and its caption, and more between rows than inside a row",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "link-styles",
+    "where": "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\"",
+    "msg": "text links in 3 looks: no line, regular (9, like \"See how it works\"); underline, regular (1, like \"AIRA (411 Locals, PA\"); no line, bold (3, like \"Get your free AI aud\")",
+    "fix": "give text links one look wherever they sit: one underline, one weight",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "div:nth-of-type(2) > div:nth-of-type(3) > div > button:nth-of-type(1) \"Leaking tap / mixer replacement\"",
+    "msg": "its label sits 27px off-centre (15px of room at the left, 42px at the right) (and 2 more like it: \"Hot water system replace\", \"Blocked drain\")",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "orphan",
+    "where": "div:nth-of-type(1) > div > div:nth-of-type(2) > p \"You hear exactly how it answers your pho\"",
+    "msg": "its last line holds only \"yes.\"",
+    "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-align",
+    "where": "div.max-w-5xl.mx-auto > div:nth-of-type(2) > div > div \"WITHOUT They ring the next tradie straig\"",
+    "msg": "the splits sit two ways: 1 to the top of the taller side (\"WITHOUT They ring the \"); 1 to the middle of the taller side (\"What are missed calls \")",
+    "fix": "set every split one way: the text to the top of its visual, or every one centred on it",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "split-align",
+    "where": "section:nth-of-type(6) > div.max-w-5xl.mx-auto > div > div \"What are missed calls actually costing y\"",
+    "msg": "the picture beside \"What are missed calls actually\" sits centred on a text column 182px taller: its top and bottom line up with nothing",
+    "fix": "set the picture's top on the heading's top (align-items: start), or let it run the column's full height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "one-screen",
+    "where": "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\"",
+    "msg": "2 sections are shorter than the screen, so the next one's heading or picture shows with them: \"What are missed calls actually costing y\" is 660px of the 838px under the nav, and \"Every client starts with the p\" shows below it (\"And more, once you'r\")",
+    "fix": "give each section the screen (min-height: 100svh less the nav, its content centred), or join two short ones into one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-tile",
+    "where": "main > div > section:nth-of-type(9) \"Built so you're never worse off.\"",
+    "msg": "the section is 719px tall (0.80 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 719px of it and only 181px of the next section's ground (\"See what you're losing. Free.\"), none of its content",
+    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "main > div > section.relative.flex \"Win from every call. Rank in Google. Own\"",
+    "msg": "46% of the section is empty: 128px above its first content, 112px under its last (a.inline-flex.items-center), 22% beside content that covers under half the container, in its 981px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "focus-visible",
+    "where": "div.flex.items-center > div.hidden:nth-of-type(2) > div > a.inline-flex.items-center \"Free Strategic Audit\"",
+    "msg": "Tab stop 4, a \"Free Strategic Audit\": its focus ring fades in instead of showing at once",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "focus-visible",
+    "where": "div:nth-of-type(5) > div.flex.flex-wrap > div > a.inline-flex.items-center \"Get my free AI audit\"",
+    "msg": "Tab stop 5, a \"Get my free AI audit\": its focus ring fades in instead of showing at once",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "nav.fixed.top-3 > div.flex.items-center > a \"GrowVera home\"",
+    "msg": "the first Tab stop is \"GrowVera home\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:image, theme-color: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div > form > label:nth-of-type(1) > input",
+    "msg": "the name field lacks autocomplete=\"name\": the phone shows the wrong keyboard and nothing fills it in",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div > form > label:nth-of-type(4) > input",
+    "msg": "the tel field lacks type=\"tel\" and autocomplete=\"tel\": the phone shows the wrong keyboard and nothing fills it in",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "form-fields",
+    "where": "div:nth-of-type(2) > div:nth-of-type(3) > div > form",
+    "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
+    "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "nav.fixed.top-3 > div.flex.items-center > a \"GrowVera\"",
+    "msg": "a 78x24px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "nav.fixed.top-3 > div.flex.items-center > button.flex.items-center",
+    "msg": "a 32x32px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div.max-w-4xl > div:nth-of-type(5) > div.flex.flex-wrap > a.text-sm.font-medium \"See how it works\"",
+    "msg": "a 110x20px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\"",
+    "msg": "a 201x14px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div > div:nth-of-type(3) > div:nth-of-type(2) > button \"Play the call\"",
+    "msg": "a 122x36px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > div > div:nth-of-type(3) > a \"Get your free AI audit\"",
+    "msg": "a 153x19px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div > form > label:nth-of-type(1) > input",
+    "msg": "a 277x40px tap target (and 2 more like it on this screen): under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "form > label:nth-of-type(2) > div > select \"Gutter cleaning Leaking tap Hot water\"",
+    "msg": "a 277x40px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > div:nth-of-type(3) > div > button:nth-of-type(1) \"Leaking tap / mixer replacement\"",
+    "msg": "a 241x40px tap target (and 3 more like it on this screen): under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div.max-w-7xl.mx-auto > div.py-16.grid > div:nth-of-type(1) > a.inline-block.mb-3 \"GrowVera\"",
+    "msg": "a 119x29px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div.py-16.grid > div:nth-of-type(1) > div.mt-6 > a.footer-link.text-sm \"contact.basemmorkos@gmail.com\"",
+    "msg": "a 230x18px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > ul.space-y-3 > li:nth-of-type(1) > a.footer-link.text-sm \"SEO Call Capture\"",
+    "msg": "a 111x18px tap target (and 6 more like it on this screen): under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "main > div > section:nth-of-type(3) \"It's not your work. It's the calls you c\"",
+    "msg": "pictures, effects and mocks cover 23% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\"",
+    "msg": "h2 headings in 3 sizes, 28px (\"What are missed calls ac\") to 36px (x1.29)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "heading-scale",
+    "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(3) > p:nth-of-type(1) \"Free\"",
+    "msg": "1 line of plain text set larger than the section headings (40px against h2 32px)",
+    "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "div > div > div:nth-of-type(1) > h2 \"What are missed calls actually costing y\"",
+    "msg": "the section's heading starts at 49px, in a block centred on the page with its words on the left, 33px off the page margin (16px), and no other section starts there",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "off-grid",
+    "where": "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\"",
+    "msg": "the section's heading starts at 56px, in a block centred on the page with its words on the left, 40px off the page margin (16px), and no other section starts there",
+    "fix": "move it onto the page margin, or the column edge its section uses",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#how-it-works / main > div > section:nth-of-type(6)",
+    "msg": "137px between these sections, +40% against the median 98px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "div:nth-of-type(2) > div:nth-of-type(3) > div > button:nth-of-type(2) \"Hot water system replacement\"",
+    "msg": "its label sits 21px off-centre (15px of room at the left, 36px at the right) (and 1 more like it: \"Blocked drain\")",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(1) > p:nth-of-type(2) \"the calls you can't get to, answered day\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(2) > p:nth-of-type(2) \"of callers who hit voicemail hang up wit\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(3) > p:nth-of-type(2) \"audit shows what you're losing\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div:nth-of-type(2) > div:nth-of-type(3) > div > button:nth-of-type(3) \"Blocked drain\"",
+    "msg": "a 171x40px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-virtue",
+    "msg": "virtue words about the business (honest, calm, quiet, actually, simply...; a quiet room or calm water is literal and not counted): 4, budget 2",
+    "fix": "show it with a fact or a limit from the brief instead of saying it (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x4: \"actually\", \"honest\", \"genuinely\"",
+    "exact": false
+   },
+   {
+    "check": "copy-em-dash",
+    "msg": "6 em dashes in the body (budget 2)",
+    "fix": "use a comma, a colon, parentheses or a full stop where each is natural (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "(the copy)",
+    "exact": false
+   },
+   {
+    "check": "copy-stat-strip",
+    "msg": "stat strip x1",
+    "fix": "a strip only of figures the brief gives (a price, hours, a count); otherwise put each number in the sentence it proves, or leave it out (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x1: \"1 / 2 / 3\"",
+    "exact": false
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 195,
+   "layout": 15
+  }
+ },
+ "open": [
+  {
+   "check": "nav",
+   "where": "(the first screen)",
+   "msg": "no nav bar across the top of the first screen (a header with the brand, the section links and the main action)",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "(the first screen)"
+   ]
+  },
+  {
+   "check": "nav-covers",
+   "where": "nav.fixed.top-3 \"GrowVera Demos What's next Free Strategi\"",
+   "msg": "sits on top of the text \"When a call goes to voicemail, about 80%\" while the page scrolls: part of the line shows beside it",
+   "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav-covers"
+   ],
+   "wheres": [
+    "nav.fixed.top-3 \"GrowVera Demos What's next Free Strategi\""
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(3) > span.text-sm.font-medium \"Solar Installers\"",
+   "msg": "cut 38px at the left by the overflow of main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(3) > span.text-sm.font-medium \"Solar Installers\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section.relative.flex > div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(5) \"Get my free AI audit See how it works\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section.relative.flex > div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(5) \"Get my free AI audit See how it works\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) \"THE REAL PROBLEM It's not your work. It'\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) \"THE REAL PROBLEM It's not your work. It'\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(2) \"When a call goes to voicemail, about 80%\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div > section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(2) \"When a call goes to voicemail, about 80%\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"TRY THEM YOURSELF Don't take our word fo\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"TRY THEM YOURSELF Don't take our word fo\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI Receptionist Hear it pick up an \"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI Receptionist Hear it pick up an \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"HOW IT WORKS Meet The Missed-Call Safety\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"HOW IT WORKS Meet The Missed-Call Safety\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"01 CATCH It answers only the calls you c\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"01 CATCH It answers only the calls you c\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) \"02 CAPTURE It gets the job, the details,\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) \"02 CAPTURE It gets the job, the details,\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(4) \"03 HAND-BACK It texts you the summary an\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(4) \"03 HAND-BACK It texts you the summary an\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div > section:nth-of-type(6) > div.max-w-5xl.mx-auto > div \"FREE AI AUDIT What are missed calls actu\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div > section:nth-of-type(6) > div.max-w-5xl.mx-auto > div \"FREE AI AUDIT What are missed calls actu\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"START HERE Every client starts with the \"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"START HERE Every client starts with the \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI RECEPTIONIST Every call caught. \"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(2) \"24/7 AI RECEPTIONIST Every call caught. \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"ONCE YOUR PHONE'S HANDLED And more, once\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) \"ONCE YOUR PHONE'S HANDLED And more, once\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"Speed-to-Lead Agent Call every web lead \"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"Speed-to-Lead Agent Call every web lead \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) \"AI Quoting Agent Quotes that took 15 min\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) \"AI Quoting Agent Quotes that took 15 min\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(3) \"Google Review Agent After every job it a\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(3) \"Google Review Agent After every job it a\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(4) \"Lead Reactivation Agent Works back throu\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(4) \"Lead Reactivation Agent Works back throu\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "section:nth-of-type(9) > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"NO SMOKE, NO MIRRORS Built so you're nev\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "section:nth-of-type(9) > div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) \"NO SMOKE, NO MIRRORS Built so you're nev\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(1) \"You approve every call recording before \"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(1) \"You approve every call recording before \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(2) \"Forwarding is reversible in 30 seconds I\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(2) \"Forwarding is reversible in 30 seconds I\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(3) \"If our system's ever down, calls fall ba\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(3) \"If our system's ever down, calls fall ba\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(4) \"No lock-in games A three-month minimum s\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(2) > div:nth-of-type(4) \"No lock-in games A three-month minimum s\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) \"START TODAY See what you're losing. Free\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) \"START TODAY See what you're losing. Free\""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(2) \"See what missed calls cost you, on the s\"",
+   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(2) \"See what missed calls cost you, on the s\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main > div > section:nth-of-type(3) \"It's not your work. It's the calls you c\"",
+   "msg": "pictures, effects and mocks cover 9% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main > div > section:nth-of-type(3) \"It's not your work. It's the calls you c\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#demos \"Don't take our word for it. Press play.\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#demos \"Don't take our word for it. Press play.\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#how-it-works \"Meet The Missed-Call Safety Net.\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#how-it-works \"Meet The Missed-Call Safety Net.\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "section#ladder \"And more, once you're set up.\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "section#ladder \"And more, once you're set up.\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main > div > section:nth-of-type(9) \"Built so you're never worse off.\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main > div > section:nth-of-type(9) \"Built so you're never worse off.\""
+   ]
+  },
+  {
+   "check": "button-styles",
+   "where": "(one screen)",
+   "msg": "5 button styles on one screen: pill, fill #0a8555 (\"Free Strategic Audit\"); soft, fill #ffffff (\"Leaking tap / mixer replacement\"); label and disc, fill #e5484d (\"Decline\"); label and disc, fill #16a34a (\"Answer\"); soft, fill #0a8555 (\"Request my callback\"); the odd ones out: \"Decline\", \"Answer\", \"Request my callback\"",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(one screen)"
+   ]
+  },
+  {
+   "check": "button-styles",
+   "where": "(the page)",
+   "msg": "6 button styles on the page: pill, fill #0a8555 x3 (\"Free Strategic Audit\"); soft, fill #ffffff x3 (\"Leaking tap / mixer replacement\"); label and disc, fill #e5484d x1 (\"Decline\"); label and disc, fill #16a34a x1 (\"Answer\"); soft, fill #0a8555 x1 (\"Request my callback\"); pill, fill #ffffff x1 (\"Get my free AI audit →\")",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "button-styles",
+   "where": "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline\"",
+   "msg": "a button pair at two heights: \"Decline\" 56px beside \"Answer\" 60px",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline\""
+   ]
+  },
+  {
+   "check": "cta",
+   "where": "div.max-w-5xl.mx-auto > div > div > div:nth-of-type(2) \"EXAMPLE 15 missed calls a week, 40% you'\"",
+   "msg": "1 priced card with no action in or under it",
+   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "cta"
+   ],
+   "wheres": [
+    "div.max-w-5xl.mx-auto > div > div > div:nth-of-type(2) \"EXAMPLE 15 missed calls a week, 40% you'\""
+   ]
+  },
+  {
+   "check": "copy-headings",
+   "where": "div:nth-of-type(3) > div.group.grid > div:nth-of-type(2) > h3 \"It gets the job, the details, and the ur\"",
+   "msg": "\"It gets the job, the details, and the urgency\" names no product, part, place or section (5 headings like it; at most one brand line per page) (and 4 more like it: \"Every client starts with\", \"And more, once you're se\", \"Built so you're never wo\", \"No lock-in games\")",
+   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headings"
+   ],
+   "wheres": [
+    "div:nth-of-type(3) > div.group.grid > div:nth-of-type(2) > h3 \"It gets the job, the details, and the ur\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\"",
+   "msg": "h2 headings in 4 sizes, 40px (\"What are missed calls ac\") to 64px (x1.60)",
+   "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "div.on-dark > div.grid.grid-cols-1 > div:nth-of-type(1) > h2 \"See what you're losing. Free.\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "a.block.rounded-3xl > div.gv-card-lift > div:nth-of-type(1) > h3 \"Every call caught. Every job booked. You\"",
+   "msg": "h3 headings in 4 sizes, 16px (\"You approve every call r\") to 33.6px (x2.10)",
+   "fix": "size headings by level: the h1 largest, one size per level, each level below the one above",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "a.block.rounded-3xl > div.gv-card-lift > div:nth-of-type(1) > h3 \"Every call caught. Every job booked. You\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\"",
+   "msg": "the figure \"01\" is set at 72px, larger than the section headings (h2 48px); 2 more like it",
+   "fix": "set figures at the h2 size or under: a stat reads as data, not as the heading",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\""
+   ]
+  },
+  {
+   "check": "top-stagger",
+   "where": "section:nth-of-type(6) > div.max-w-5xl.mx-auto > div > div \"FREE AI AUDIT What are missed calls actu\"",
+   "msg": "2 boxes side by side start at different heights (+0, +58px)",
+   "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "top-stagger"
+   ],
+   "wheres": [
+    "section:nth-of-type(6) > div.max-w-5xl.mx-auto > div > div \"FREE AI AUDIT What are missed calls actu\""
+   ]
+  },
+  {
+   "check": "top-stagger",
+   "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > a.block.rounded-3xl > div.gv-card-lift \"24/7 AI RECEPTIONIST Every call caught. \"",
+   "msg": "2 boxes side by side start at different heights (+0, +60px)",
+   "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "top-stagger"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div:nth-of-type(2) > a.block.rounded-3xl > div.gv-card-lift \"24/7 AI RECEPTIONIST Every call caught. \""
+   ]
+  },
+  {
+   "check": "top-stagger",
+   "where": "section:nth-of-type(10) > div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 \"START TODAY See what you're losing. Free\"",
+   "msg": "2 boxes side by side start at different heights (+0, +39px)",
+   "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "top-stagger"
+   ],
+   "wheres": [
+    "section:nth-of-type(10) > div.max-w-7xl.mx-auto > div.on-dark > div.grid.grid-cols-1 \"START TODAY See what you're losing. Free\""
+   ]
+  },
+  {
+   "check": "tilt",
+   "where": "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div \"HP\"",
+   "msg": "rotated 2.2°",
+   "fix": "set it straight",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "tilt"
+   ],
+   "wheres": [
+    "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div \"HP\""
+   ]
+  },
+  {
+   "check": "contrast",
+   "where": "div > div:nth-of-type(2) > div > span:nth-of-type(2) \"WITH GROWVERA\"",
+   "msg": "body text over a effect reads at 4.3:1 at its worst tenth (needs 4.5:1) (and 4 more like it: \"24/7 AI RECEPTIONIST\", \"START TODAY\", \"Two minutes with the aud\", \"This is for trades alrea\")",
+   "fix": "put the text on a calm part of the picture, or on a solid panel",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "contrast"
+   ],
+   "wheres": [
+    "div > div:nth-of-type(2) > div > span:nth-of-type(2) \"WITH GROWVERA\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.flex.items-center > a > span > span:nth-of-type(2) \"Vera\"",
+   "msg": "a caption, label or muted line in #0a8555 on #fafaf7 reads 4.46:1 (needs 4.5:1); 8 like it, like \"FOR AUSTRALIAN TRADES \", \"THE REAL PROBLEM\", \"HOW IT WORKS\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.flex.items-center > a > span > span:nth-of-type(2) \"Vera\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(3) > p \"We're Australia's SEO & AEO agency for t\"",
+   "msg": "body text in #5a5f5c on #fafaf7 reads 6.22:1 (needs 7:1); 7 like it, like \"You're under a sink wh\", \"Most AI receptionists \", \"In your business's nam\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(3) > p \"We're Australia's SEO & AEO agency for t\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "main > div > section.overflow-hidden:nth-of-type(2) > p \"BUILT FOR THE TRADES THAT LIVE AND DIE B\"",
+   "msg": "a caption, label or muted line in #6c716d on #f1f2ee reads 4.42:1 (needs 4.5:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "main > div > section.overflow-hidden:nth-of-type(2) > p \"BUILT FOR THE TRADES THAT LIVE AND DIE B\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"TRY THEM YOURSELF\"",
+   "msg": "a caption, label or muted line in #0a8555 on #f1f2ee reads 4.15:1 (needs 4.5:1); 3 like it, like \"ONCE YOUR PHONE'S HAND\", \"NO SMOKE, NO MIRRORS\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "section#demos > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"TRY THEM YOURSELF\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.grid.grid-cols-1 > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) \"Hear it pick up an after-hours call, cap\"",
+   "msg": "body text in #5a5f5c on #ffffff reads 6.51:1 (needs 7:1); 4 like it, like \"Drop in a mock enquiry\", \"Step into your team's \", \"Put in your own number\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.grid.grid-cols-1 > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1) \"Hear it pick up an after-hours call, cap\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div:nth-of-type(2) > div > div:nth-of-type(3) > p \"Incoming call\"",
+   "msg": "a caption, label or muted line in #6e6e72 on #121217 reads 3.68:1 (needs 4.5:1); 2 like it, like \"mobile · Sydney\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div:nth-of-type(2) > div > div:nth-of-type(3) > p \"Incoming call\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\"",
+   "msg": "a caption, label or muted line in #e3e3e1 on #fafaf7 reads 1.23:1 (needs 3:1); 3 like it, like \"02\", \"03\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid > div:nth-of-type(1) \"01\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \"",
+   "msg": "body text in #0a8555 on #ffffff reads 4.67:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > span \"Every call caught. Every job booked. You\"",
+   "msg": "body text in #ffffff on #0a8555 reads 4.67:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > span \"Every call caught. Every job booked. You\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\"",
+   "msg": "body text in #5a5f5c on #f1f2ee reads 5.79:1 (needs 7:1); 6 like it, like \"We're a small Sydney o\", \"You hear exactly how i\", \"It runs through simple\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"GrowVera · Sydney, Australia · ABN 50 32\"",
+   "msg": "body text in #6c716d on #f1f2ee reads 4.42:1 (needs 7:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"GrowVera · Sydney, Australia · ABN 50 32\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.max-w-7xl.mx-auto > div.py-16.grid > div:nth-of-type(2) > p.uppercase.font-semibold \"NAVIGATE\"",
+   "msg": "a caption, label or muted line in #505051 on #050506 reads 2.53:1 (needs 4.5:1); 2 like it, like \"LEGAL\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.py-16.grid > div:nth-of-type(2) > p.uppercase.font-semibold \"NAVIGATE\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.py-16.grid > div:nth-of-type(1) > div.mt-6 > a.footer-link.text-sm \"contact.basemmorkos@gmail.com\"",
+   "msg": "a caption, label or muted line in #6e6e72 on #050506 reads 4.01:1 (needs 4.5:1); 8 like it, like \"SEO Call Capture\", \"Speed-to-Lead\", \"AI Quoting\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.py-16.grid > div:nth-of-type(1) > div.mt-6 > a.footer-link.text-sm \"contact.basemmorkos@gmail.com\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(1) \"© 2026 GrowVera · contact.basemmorkos@gm\"",
+   "msg": "a caption, label or muted line in #444444 on #050506 reads 2.08:1 (needs 4.5:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(1) \"© 2026 GrowVera · contact.basemmorkos@gm\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(2) \"GrowVera is a trading name. Results may \"",
+   "msg": "a caption, label or muted line in #323233 on #050506 reads 1.59:1 (needs 4.5:1)",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t > p.text-xs:nth-of-type(2) \"GrowVera is a trading name. Results may \""
+   ]
+  },
+  {
+   "check": "effect-kind",
+   "where": "(the page)",
+   "msg": "a service page (--type) moves with the scroll: scroll libraries or timelines (scroll-timeline): effects fit tech, gaming and software pages and a product with a technical subject, never a place, shop or service page (house rule)",
+   "fix": "take the scroll-driven motion off: on a place, shop or service page the page scrolls plainly and the parts sit still",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "effect-kind"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "company-number",
+   "where": "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"ABN 50 329 139 726\"",
+   "msg": "a company register number: \"ABN 50 329 139 726\"; it names a real company, or says one is registered that is not (and 1 more like it: footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t)",
+   "fix": "drop the register, VAT or tax number: the legal row holds the brand, the year, Privacy, Terms and the credits line",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "company-number"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.grid.grid-cols-1 > div:nth-of-type(1) > p:nth-of-type(4) \"ABN 50 329 139 726\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#demos \"Don't take our word for it. Press play.\"",
+   "msg": "the section is 1591px tall (1.77 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 2918px) shows 691px of it and 209px of the next section, its heading \"Meet The Missed-Call Safety Ne\" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#demos \"Don't take our word for it. Press play.\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#how-it-works \"Meet The Missed-Call Safety Net.\"",
+   "msg": "the section is 1153px tall (1.28 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 4509px) shows 253px of it and 647px of the next section, its heading \"What are missed calls actually\" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#how-it-works \"Meet The Missed-Call Safety Net.\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\"",
+   "msg": "the section is 660px tall (0.73 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 660px of it and 240px of the next section, its heading \"Every client starts with the p\" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "main > div > section:nth-of-type(6) \"What are missed calls actually costing y\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#services \"Every client starts with the phone.\"",
+   "msg": "the section is 989px tall (1.10 screens at 1440x900), not one screen or two: the screen one screen on from its top (scroll 6322px) shows 89px of it and 475px of the next section, its heading \"And more, once you're set up.\" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#services \"Every client starts with the phone.\""
+   ]
+  },
+  {
+   "check": "section-tile",
+   "where": "section#ladder \"And more, once you're set up.\"",
+   "msg": "the section is 475px tall (0.53 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 475px of it and 425px of the next section, its heading \"Built so you're never worse of\" on screen",
+   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-tile"
+   ],
+   "wheres": [
+    "section#ladder \"And more, once you're set up.\""
+   ]
+  },
+  {
+   "check": "focus-visible",
+   "where": "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\"",
+   "msg": "Tab stop 7, a \"AIRA (411 Locals, PATLive, Dialzara data)\": the focus lands on something you cannot see",
+   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "focus-visible"
+   ],
+   "wheres": [
+    "div > p:nth-of-type(2) > span > a \"AIRA (411 Locals, PATLive, Dialzara data\""
+   ]
+  },
+  {
+   "check": "focus-visible",
+   "where": "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline call\"",
+   "msg": "Tab stop 8, button \"Decline call\": the focus lands on something you cannot see",
+   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "focus-visible"
+   ],
+   "wheres": [
+    "div:nth-of-type(3) > div:nth-of-type(2) > div > button:nth-of-type(1) \"Decline call\""
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a service page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page service --photo) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(1) > p \"For Australian trades & local services\"",
+   "msg": "with scripts switched off (a blocked or failed script) 12 lines stay hidden on the first screen, 1.5 s after load (opacity 0): \"Win from every call.\", \"Rank in Google. Own \", \"We're Australia's SE\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(1) > p \"For Australian trades & local services\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"The real problem\"",
+   "msg": "with scripts switched off (a blocked or failed script) 6 lines stay hidden on screen 2, 1.5 s after load (opacity 0): \"It's not your work.I\", \"You're under a sink \", \"When a call goes to \": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(1) \"The real problem\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div > div > div:nth-of-type(1) > p \"They ring the next tradie straight away.\"",
+   "msg": "with scripts switched off (a blocked or failed script) 16 lines stay hidden on screen 3, 1.5 s after load (opacity 0): \"GrowVera answers it,\", \"Source: AIRA (411 Lo\", \"AIRA (411 Locals, PA\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div > div > div:nth-of-type(1) > p \"They ring the next tradie straight away.\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div:nth-of-type(1) > div:nth-of-type(2) > div > span \"Loading demo…\"",
+   "msg": "with scripts switched off (a blocked or failed script) 5 lines stay hidden on screen 4, 1.5 s after load (opacity 0): \"Loading demo…\", \"Loading demo…\", \"How it works\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div:nth-of-type(1) > div:nth-of-type(2) > div > span \"Loading demo…\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Most AI receptionists answer every call.\"",
+   "msg": "with scripts switched off (a blocked or failed script) 14 lines stay hidden on screen 5, 1.5 s after load (opacity 0): \"Answers-Only-When-Yo\", \"01\", \"Catch\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Most AI receptionists answer every call.\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div > div:nth-of-type(1) > div > p \"Free AI audit\"",
+   "msg": "with scripts switched off (a blocked or failed script) 11 lines stay hidden on screen 6, 1.5 s after load (opacity 0): \"What are missed call\", \"Put in your own numb\", \"Get my free audit\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div > div:nth-of-type(1) > div > p \"Free AI audit\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"The phone comes first. No point getting \"",
+   "msg": "with scripts switched off (a blocked or failed script) 15 lines stay hidden on screen 7, 1.5 s after load (opacity 0): \"You miss calls when \", \"Every call caught. E\", \"24/7 AI Receptionist\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"The phone comes first. No point getting \""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\"",
+   "msg": "with scripts switched off (a blocked or failed script) 24 lines stay hidden on screen 8, 1.5 s after load (opacity 0): \"Speed-to-Lead Agent\", \"Call every web lead \", \"Ask about it on your\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "section#ladder > div.max-w-7xl.mx-auto > div:nth-of-type(1) > p:nth-of-type(2) \"Add one at a time, whenever you're ready\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div:nth-of-type(4) > div > div:nth-of-type(2) > h3 \"No lock-in games\"",
+   "msg": "with scripts switched off (a blocked or failed script) 12 lines stay hidden on screen 9, 1.5 s after load (opacity 0): \"A three-month minimu\", \"Start today\", \"See what you'relosin\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div:nth-of-type(4) > div > div:nth-of-type(2) > h3 \"No lock-in games\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div:nth-of-type(5) > div.flex.flex-wrap > div > a.inline-flex.items-center \"Get my free AI audit\"",
+   "msg": "with reduced motion asked for 2 lines stay hidden on the first screen, 0.7 s after it was scrolled to (opacity 0): \"See how it works\": the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div:nth-of-type(5) > div.flex.flex-wrap > div > a.inline-flex.items-center \"Get my free AI audit\""
+   ]
+  },
+  {
+   "check": "hidden-content",
+   "where": "div:nth-of-type(2) > div > div:nth-of-type(2) > h3 \"Forwarding is reversible in 30 seconds\"",
+   "msg": "with reduced motion asked for it stays hidden on screen 8, 0.7 s after it was scrolled to (opacity 0): the page shows it only when a script reveals it",
+   "fix": "show the content at rest: the hidden state only under a class the script adds on its live path, never in the plain CSS (prefers-reduced-motion and a script that never runs show the finished page)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hidden-content"
+   ],
+   "wheres": [
+    "div:nth-of-type(2) > div > div:nth-of-type(2) > h3 \"Forwarding is reversible in 30 seconds\""
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "main > div \"For Australian trades & local servicesWi\"",
+   "msg": "the hero ends at 8452px on a 900px screen, 7552px below the fold: it ends at the fold, 1px either way (SR-1)",
+   "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "main > div \"For Australian trades & local servicesWi\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+   "msg": "the section is 397px tall (0.4 screens), 503px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+   "msg": "the screen at scroll 7949px (the top of section 2) shows 397px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main > div \"For Australian trades & local servicesWi\"",
+   "msg": "a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main > div \"For Australian trades & local servicesWi\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main > div > section.overflow-hidden:nth-of-type(2) \"Built for the trades that live and die b\"",
+   "msg": "a band: a box 100% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main > div > section.overflow-hidden:nth-of-type(2) \"Built for the trades that live and die b\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > div \"You miss calls when you're on a job, on \"",
+   "msg": "a band: a box 84% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "section#services > div.max-w-7xl.mx-auto > div:nth-of-type(1) > div \"You miss calls when you're on a job, on \""
+   ]
+  },
+  {
+   "check": "one-heading",
+   "where": "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > h2 \"It's not your work.It's the calls you ca\"",
+   "msg": "the hero holds an h2 (7): its heading is the h1, and an h2 opens the next section (SR-5)",
+   "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-heading"
+   ],
+   "wheres": [
+    "section:nth-of-type(3) > div.max-w-5xl.mx-auto > div:nth-of-type(1) > h2 \"It's not your work.It's the calls you ca\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \"",
+   "msg": "the content of section 2 runs 80px from the left and 80px from the right (read from its outermost blocks: no .wrap): the page's container starts at 0px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer.relative \"GrowVeraSEO & AEO agency that wins jobs \""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main > div \"For Australian trades & local servicesWi\"",
+   "msg": "the content of section 1 runs 0px from the left and 11px from the right (read from its outermost blocks: no .wrap): 0 and 11px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main > div \"For Australian trades & local servicesWi\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "nav.fixed.top-3 \"GrowVeraDemosWhat's nextFree Strategic A\"",
+   "msg": "a <nav> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "nav.fixed.top-3 \"GrowVeraDemosWhat's nextFree Strategic A\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main > div > section.relative.flex > div:nth-of-type(1)",
+   "msg": "a box runs 824-1440px, outside the container lines of section 1 at 0-1429px: full width is for background layers and grounds only (and 9 more like it: \"Built for the trades tha\", \"The real problemIt's not\", \"Try them yourselfDon't t\") (SR-6)",
+   "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main > div > section.relative.flex > div:nth-of-type(1)"
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main > div > section.overflow-hidden:nth-of-type(2) > p \"Built for the trades that live and die b\"",
+   "msg": "1 text block starts on a left line at x 515, 515px from the container's left: text starts on the container's left, or on one split line (x 606, 727, 848) (and 16 more like it: x 323, x 297, \"What are missed calls ac\") (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main > div > section.overflow-hidden:nth-of-type(2) > p \"Built for the trades that live and die b\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t \"© 2026 GrowVera · contact.basemmorkos@gm\"",
+   "msg": "a box over half the container wide runs 112-1328px, not on the container's lines at 80-1360px (and 9 more like it: \"Built for the trades tha\", \"The real problemIt's not\", \"Try them yourselfDon't t\") (SR-6)",
+   "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "footer.relative > div.max-w-7xl.mx-auto > div.py-6.border-t \"© 2026 GrowVera · contact.basemmorkos@gm\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(4) > div.grid.grid-cols-3 \"24/7the calls you can't get to,answered \"",
+   "msg": "a row of 3 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 688px, the container's right line at 1429px (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div.max-w-4xl > div:nth-of-type(4) > div.grid.grid-cols-3 \"24/7the calls you can't get to,answered \""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid \"01CatchIt answers only the calls you can\"",
+   "msg": "a row of 2 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 928px, the container's right line at 1429px; its items are 72/135px tall, not one height (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(2) > div.group.grid \"01CatchIt answers only the calls you can\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) > div.group.grid \"02CaptureIt gets the job, the details, a\"",
+   "msg": "a row of 2 items: its first item starts at 112px, the container's left line at 0px; its last item ends at 928px, the container's right line at 1429px; its items are 72/135px tall, not one height (2px either way) (and 7 more like it: \"03Hand-backIt texts you \", \"WithoutThey ring the nex\", \"No smoke, no mirrorsBuil\") (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#how-it-works > div.max-w-7xl.mx-auto > div:nth-of-type(3) > div.group.grid \"02CaptureIt gets the job, the details, a\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden \"Plumbers·Electricians·Solar Installers·L\"",
+   "msg": "a clipped carousel: its window runs 0-1440px, not on the container at 0-1429px; 2 items cut at rest (SR-7)",
+   "fix": "show every item inside the container, or stack them: no sideways scroller, no half-cut carousel",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden \"Plumbers·Electricians·Solar Installers·L\""
+   ]
+  },
+  {
+   "check": "nav",
+   "where": "nav.fixed.top-3 > div.flex.items-center",
+   "msg": "the nav bar spans 16-200px but the content spans 16-374px",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "nav.fixed.top-3 > div.flex.items-center"
+   ]
+  },
+  {
+   "check": "nav-covers",
+   "where": "nav.fixed.top-3 \"GrowVera\"",
+   "msg": "sits on top of the text \"When a call goes to voicemail, about 80%\" while the page scrolls: part of the line shows beside it",
+   "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav-covers"
+   ],
+   "wheres": [
+    "nav.fixed.top-3 \"GrowVera\""
+   ]
+  },
+  {
+   "check": "spill",
+   "where": "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+   "msg": "runs 24px past the top edge of the panel it sits on (div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1))",
+   "fix": "keep the box inside the panel it starts on: shrink it, or grow the panel to hold it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "spill"
+   ],
+   "wheres": [
+    "div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)"
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "(the page)",
+   "msg": "the page is 426px wide on a 390px screen and scrolls sideways",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(1) > span.text-sm.font-medium \"Plumbers\"",
+   "msg": "cut 39px at the left by the overflow of main > div > section.overflow-hidden:nth-of-type(2) > div.marquee-container.overflow-hidden",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.marquee-container.overflow-hidden > div.animate-marquee.flex > span.flex.items-center:nth-of-type(1) > span.text-sm.font-medium \"Plumbers\""
+   ]
+  },
+  {
+   "check": "cut-text",
+   "where": "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \"",
+   "msg": "cut 36px by the right edge of the screen",
+   "fix": "give the text room: no overflow clipping a line, no line past its box",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cut-text"
+   ],
+   "wheres": [
+    "div.max-w-7xl.mx-auto > div:nth-of-type(1) > div > span \"You miss calls when you're on a job, on \""
+   ]
+  },
+  {
+   "check": "scroll-reveal",
+   "where": "footer.relative \"GrowVera SEO & AEO agency that wins jobs\"",
+   "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on a.footer-link.text-sm",
+   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "scroll-reveal"
+   ],
+   "wheres": [
+    "footer.relative \"GrowVera SEO & AEO agency that wins jobs\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main > div > section.relative.flex \"Win from every call. Rank in Google. Own\"",
+   "msg": "pictures, effects and mocks cover 2% of this section; a feature section needs a visual (about 25% or more)",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main > div > section.relative.flex \"Win from every call. Rank in Google. Own\""
+   ]
+  },
+  {
+   "check": "heading-scale",
+   "where": "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(1) > p:nth-of-type(1) \"24/7\"",
+   "msg": "the figure \"24/7\" is set at 40px, larger than the section headings (h2 32px); 4 more like it",
+   "fix": "set figures at the h2 size or under: a stat reads as data, not as the heading",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "heading-scale"
+   ],
+   "wheres": [
+    "div:nth-of-type(4) > div.grid.grid-cols-3 > div:nth-of-type(1) > p:nth-of-type(1) \"24/7\""
+   ]
+  },
+  {
+   "check": "right-edge",
+   "where": "main > div > section.relative.flex > div:nth-of-type(1)",
+   "msg": "its right edge runs 16px past the content's right edge (374px, where 12 boxes end)",
+   "fix": "end it on the content's right edge, like the other blocks of its section",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "right-edge"
+   ],
+   "wheres": [
+    "main > div > section.relative.flex > div:nth-of-type(1)"
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "main > div > section.relative.flex / main > div > section.overflow-hidden:nth-of-type(2)",
+   "msg": "178px between these sections, +82% against the median 98px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "main > div > section.relative.flex / main > div > section.overflow-hidden:nth-of-type(2)"
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "div > div > span \"You miss calls when you're on a job, on \"",
+   "msg": "at 320px wide it runs 106px past the screen's right edge (the page is 426px wide and scrolls sideways)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "div > div > span \"You miss calls when you're on a job, on \""
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "div.md:hidden.fixed > a.flex.items-center \"Get my free AI audit\"",
+   "msg": "at 320px wide it runs 90px past the screen's right edge (the page is 426px wide and scrolls sideways)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "div.md:hidden.fixed > a.flex.items-center \"Get my free AI audit\""
+   ]
+  },
+  {
+   "check": "container",
+   "where": "page",
+   "msg": "no .wrap",
+   "fix": "put the content in one .wrap",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "container"
+   ],
+   "wheres": [
+    "page"
+   ]
+  },
+  {
+   "check": "overflow-x",
+   "where": "page",
+   "msg": "the page scrolls sideways",
+   "fix": "remove what scrolls sideways",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "overflow-x"
+   ],
+   "wheres": [
+    "page"
+   ]
+  },
+  {
+   "check": "copy-two-fragment",
+   "msg": "two-fragment headings \"X. Y.\": 3, budget 1 (a tic, not a device)",
+   "fix": "spend it once where it lands hardest; give the other headings a plain label, a claim or the thing they name (references/copy-tells.md)",
+   "widths": [],
+   "from": "copy",
+   "where": "copy x3: \"It's not your work. I...\", \"Don't take our word f...\", \"See what yo...",
+   "exact": true,
+   "ids": [
+    "copy-two-fragment"
+   ],
+   "wheres": [
+    "copy x3: \"It's not your work. I...\", \"Don't take our word f...\", \"See what yo..."
+   ]
+  },
+  {
+   "check": "copy-contrast",
+   "msg": "contrast frames (\"X, not Y\", isn't, rather than, instead of, without the): 6, budget 2 (a tic, not a device)",
+   "fix": "state the positive fact on its own; count all the forms together (references/copy-tells.md)",
+   "widths": [],
+   "from": "copy",
+   "where": "copy x6: \", not t\", \"rather than\", \", not i\", \", not p\", \", not l\", \"isn't\"",
+   "exact": true,
+   "ids": [
+    "copy-contrast"
+   ],
+   "wheres": [
+    "copy x6: \", not t\", \"rather than\", \", not i\", \", not p\", \", not l\", \"isn't\""
+   ]
+  },
+  {
+   "check": "copy-negation",
+   "msg": "negation runs \"No X, no Y\": 4, budget 1 (a tic, not a device)",
+   "fix": "keep one, and only if each item is a refusal a buyer can check (references/copy-tells.md)",
+   "widths": [],
+   "from": "copy",
+   "where": "copy x4: \"No signup, no catch\", \"No smoke, no mirrors\", \"No fake logos, no in...",
+   "exact": true,
+   "ids": [
+    "copy-negation"
+   ],
+   "wheres": [
+    "copy x4: \"No signup, no catch\", \"No smoke, no mirrors\", \"No fake logos, no in..."
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 56,
+ "at": "2026-12-04T06:59:06.625Z",
+ "session": "440f76f8-4e1a-4bba-9725-25228f0be594"
+}
