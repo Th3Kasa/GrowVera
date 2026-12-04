@@ -5,7 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import ManageBilling from "@/components/ManageBilling";
 
 export const metadata: Metadata = {
-  title: "You're in — GrowVera",
+  title: "You're in | GrowVera",
   robots: { index: false, follow: false },
 };
 

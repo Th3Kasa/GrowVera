@@ -481,8 +481,8 @@ export default function AdvancedStrataQuotingDemo() {
       {atQuote && (
         <Takeaway>
           {priced
-            ? "An itemised, GST-inclusive quote in seconds — straight from your published rates, no maths, no guessing."
-            : "When there's no set price, it flags the job for you instead of inventing a number — the same guardrail as your phone assistant."}
+            ? "An itemised, GST-inclusive quote in seconds, straight from your published rates, no maths, no guessing."
+            : "When there's no set price, it flags the job for you instead of inventing a number, the same guardrail as your phone assistant."}
         </Takeaway>
       )}
 

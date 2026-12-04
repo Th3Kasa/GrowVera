@@ -29,21 +29,21 @@ const steps = [
     name: "Catch",
     icon: Phone,
     title: "It answers only the calls you can't get to",
-    desc: "In your business's name — while you're on the tools, after hours, or already on another call. You still pick up whenever you're free; this only catches what would otherwise ring out.",
+    desc: "In your business's name: while you're on the tools, after hours, or already on another call. You still pick up whenever you're free; this only catches what would otherwise ring out.",
   },
   {
     step: "02",
     name: "Capture",
     icon: Receipt,
     title: "It gets the job, the details, and the urgency",
-    desc: "It never guesses. If it doesn't know something, it takes a proper message rather than making something up — so what lands on your phone is accurate, not invented.",
+    desc: "It never guesses. If it doesn't know something, it takes a proper message rather than making something up, so what lands on your phone is accurate, not invented.",
   },
   {
     step: "03",
     name: "Hand-back",
     icon: ArrowUUpLeft,
     title: "It texts you the summary and sends them your booking link",
-    desc: "The ball's back in your court with a warm, qualified lead — not phone tag. And if our system's ever down, calls fall straight back to your phone, exactly as today.",
+    desc: "The ball's back in your court with a warm, qualified lead, not phone tag. And if our system's ever down, calls fall straight back to your phone, exactly as today.",
   },
 ];
 
@@ -109,7 +109,7 @@ export default function HomePage() {
             </ScrollReveal>
             <ScrollReveal delay={0.2}>
               <p style={{ fontSize: "1.15rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "2rem" }}>
-                You didn&apos;t start your business to be chained to your phone. The Missed-Call Safety Net catches the calls you can&apos;t get to, books the job, and texts you the summary &mdash; so you stay on the tools and still win the work. Your customers never talk to a machine unless you decide they should.
+                You didn&apos;t start your business to be chained to your phone. The Missed-Call Safety Net catches the calls you can&apos;t get to, books the job, and texts you the summary, so you stay on the tools and still win the work. Your customers never talk to a machine unless you decide they should.
               </p>
             </ScrollReveal>
             <ScrollReveal delay={0.3}>
@@ -153,7 +153,7 @@ export default function HomePage() {
               It&apos;s not your work.<br />It&apos;s the calls you can&apos;t get to.
             </h2>
             <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "2.5rem" }}>
-              You&apos;re under a sink when the phone rings. Hands full, you let it ring out &mdash; and most people won&apos;t leave a message. They just ring the next tradie. That job was yours &mdash; and you never even knew they called.
+              You&apos;re under a sink when the phone rings. Hands full, you let it ring out and most people won&apos;t leave a message. They just ring the next tradie. That job was yours, and you never even knew they called.
             </p>
           </ScrollReveal>
           <ScrollReveal delay={0.06}>
@@ -174,7 +174,7 @@ export default function HomePage() {
           <ScrollReveal>
             <p style={{ fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.2em", fontWeight: 600, color: "var(--color-accent)", marginBottom: "1rem" }}>Try them yourself</p>
             <h2 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontSize: "clamp(2rem, 4vw, 3.25rem)", fontWeight: 900, color: "var(--color-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: "1.25rem" }}>
-              Don&apos;t take our word for it —<br />press play.
+              Don&apos;t take our word for it.<br />Press play.
             </h2>
             <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "3.5rem", maxWidth: "38rem" }}>
               Three working demos, right here on the page. Hear a missed call answered, watch a web lead get rung back in about 20 seconds, watch a quote get built. Why 20 seconds? 78% of customers buy from the business that responds first. Reply within an hour and you&apos;re 7× more likely to win the job. Each one&apos;s a scripted example on a made-up business, but it behaves exactly like the real thing. No signup, no catch.
@@ -195,7 +195,7 @@ export default function HomePage() {
               Meet The Missed-Call Safety Net.
             </h2>
             <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "36rem", marginBottom: "4rem" }}>
-              Most AI receptionists answer every call. This one waits. It stays silent while you&apos;re free to pick up, and only steps in on the calls that would otherwise ring out. We call that <strong style={{ color: "var(--color-text)" }}>Answers-Only-When-You-Can&apos;t</strong> &mdash; you never hand over your phone. You put a net under it.
+              Most AI receptionists answer every call. This one waits. It stays silent while you&apos;re free to pick up, and only steps in on the calls that would otherwise ring out. We call that <strong style={{ color: "var(--color-text)" }}>Answers-Only-When-You-Can&apos;t</strong>. You never hand over your phone. You put a net under it.
             </p>
           </ScrollReveal>
 
@@ -240,7 +240,7 @@ export default function HomePage() {
                   What are missed calls actually costing you?
                 </h2>
                 <p style={{ fontSize: "0.975rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.75rem" }}>
-                  Put in your own numbers and watch the figure land &mdash; no email needed. It&apos;s an honest estimate from what you enter, and we&apos;ll check the real number together on a quick call. How many jobs walked past your phone this year?
+                  Put in your own numbers and watch the figure land. No email needed. It&apos;s an honest estimate from what you enter, and we&apos;ll check the real number together on a quick call. How many jobs walked past your phone this year?
                 </p>
                 <a
                   href="/audit"
@@ -335,7 +335,7 @@ export default function HomePage() {
               And more, once you&apos;re set up.
             </h3>
             <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: "1.75rem", maxWidth: "34rem" }}>
-              Add one at a time, whenever you&apos;re ready — no fifty-grand overhaul, just the next thing that&apos;s costing you the most. Talk it through on your free audit call.
+              Add one at a time, whenever you&apos;re ready. No fifty-grand overhaul, just the next thing that&apos;s costing you the most. Talk it through on your free audit call.
             </p>
           </ScrollReveal>
 
@@ -371,10 +371,10 @@ export default function HomePage() {
                 Built so you&apos;re never worse off.
               </h2>
               <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1.5rem" }}>
-                We&apos;re a small Sydney outfit, and we&apos;d rather earn your trust than dazzle you. Here&apos;s the honest version &mdash; what it costs, what it doesn&apos;t do, and what happens if it ever breaks.
+                We&apos;re a small Sydney outfit, and we&apos;d rather earn your trust than dazzle you. Here&apos;s the honest version: what it costs, what it doesn&apos;t do, and what happens if it ever breaks.
               </p>
               <p style={{ fontSize: "0.95rem", color: "var(--color-text-bright)", lineHeight: 1.7, fontWeight: 600, marginBottom: "1.5rem" }}>
-                You&apos;re one of our first clients and we genuinely need this to work for you &mdash; you&apos;ll get more attention, not less.
+                You&apos;re one of our first clients and we genuinely need this to work for you. You&apos;ll get more attention, not less.
               </p>
               <p style={{ fontSize: "0.85rem", color: "var(--color-text-faint)", lineHeight: 1.7 }}>
                 GrowVera · Sydney, Australia · ABN 50 329 139 726 · contact.basemmorkos@gmail.com
@@ -428,10 +428,10 @@ export default function HomePage() {
                   See what you&apos;re<br />losing. Free.
                 </h2>
                 <p style={{ fontSize: "1.05rem", color: "var(--color-on-dark-80)", lineHeight: 1.7, maxWidth: "30rem", marginBottom: "1.5rem" }}>
-                  Two minutes with the audit shows you the number. A quick call shows you how to stop it. Start with one agent and keep the rest &mdash; no obligation, no jargon.
+                  Two minutes with the audit shows you the number. A quick call shows you how to stop it. Start with one agent and keep the rest. No obligation, no jargon.
                 </p>
                 <p style={{ fontSize: "0.85rem", color: "var(--color-on-dark-60)", lineHeight: 1.6, maxWidth: "28rem", marginBottom: "2.25rem", fontStyle: "italic" }}>
-                  This is for trades already busy enough to be missing calls. If your phone isn&apos;t ringing yet, we&apos;re not your fix &mdash; and we&apos;d tell you.
+                  This is for trades already busy enough to be missing calls. If your phone isn&apos;t ringing yet, we&apos;re not your fix. We&apos;d tell you.
                 </p>
                 <a
                   href="/audit"
@@ -444,10 +444,10 @@ export default function HomePage() {
               <ScrollReveal delay={0.12}>
                 <div>
                   {[
-                    "See what missed calls cost you — on the spot",
-                    "Answers only when you can't — you're first to pick up",
+                    "See what missed calls cost you, on the spot",
+                    "Answers only when you can't, so you're first to pick up",
                     "You approve everything before it goes live",
-                    "Priced to your business — you see the number on your free audit",
+                    "Priced to your business: you see the number on your free audit",
                     "Reversible in 30 seconds, anytime",
                   ].map((item) => (
                     <div key={item} style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "1.25rem 0", borderTop: "1px solid var(--color-on-dark-20)" }}>

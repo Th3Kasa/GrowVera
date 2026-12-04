@@ -92,7 +92,7 @@ export default function PackageLanding({ tier, demo }: { tier: Tier; demo?: Reac
             <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))" }}>
               {[
                 { n: "1", t: "Free AI audit", d: "Tell us your numbers and we show you what missed jobs are costing you." },
-                { n: "2", t: "We build it", d: "We set it up for your business — you approve exactly how it works." },
+                { n: "2", t: "We build it", d: "We set it up for your business, and you approve exactly how it works." },
                 { n: "3", t: "It goes live", d: "It runs quietly in the background. Nothing changes for you until you say go." },
               ].map((s) => (
                 <div key={s.n} style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem", padding: "1.4rem" }}>
@@ -113,9 +113,9 @@ export default function PackageLanding({ tier, demo }: { tier: Tier; demo?: Reac
                 Priced to your business
               </h3>
               <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "34rem", margin: "0 auto 1.5rem" }}>
-                Every business is different, so we price it on your free AI audit call — scaled to what you actually need.{" "}
+                Every business is different, so we price it on your free AI audit call, scaled to what you actually need.{" "}
                 {tier.setupFee > 0
-                  ? "It's a custom build, so we scope it with you on the call — no surprises."
+                  ? "It's a custom build, so we scope it with you on the call, no surprises."
                   : "No setup fee, three-month minimum, then month to month."}
               </p>
               <a
@@ -136,7 +136,7 @@ export default function PackageLanding({ tier, demo }: { tier: Tier; demo?: Reac
                 See it in action
               </h2>
               <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginBottom: "1.5rem", maxWidth: "34rem" }}>
-                A scripted demo on a fictional business — press play and watch it work.
+                A scripted demo on a fictional business. Press play and watch it work.
               </p>
               {demo}
             </section>

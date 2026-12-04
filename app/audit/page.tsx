@@ -5,9 +5,9 @@ import BookingChoice from "@/components/BookingChoice";
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "Free AI Audit — see what missed calls are costing you | GrowVera",
+  title: "Free AI Audit: see what missed calls are costing you | GrowVera",
   description:
-    "See, on the spot, roughly what missed calls and slow quotes cost your trade business each year — an honest estimate from your own numbers. Then book a free 15-minute call, no obligation, and we'll work out the real figure together.",
+    "See, on the spot, roughly what missed calls and slow quotes cost your trade business each year. An honest estimate from your own numbers. Then book a free 15-minute call, no obligation, and we'll work out the real figure together.",
 };
 
 export default function AuditPage() {
@@ -31,7 +31,7 @@ export default function AuditPage() {
               <span style={{ color: "var(--color-accent)" }}>are costing you.</span>
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.7, maxWidth: "480px", margin: "0 auto" }}>
-              Put in a few numbers and see, on the spot, roughly what you&apos;re losing each year. Most owners guess low &mdash; this shows your real number in two minutes. Then book a quick call and we&apos;ll work out the exact figure together.
+              Put in a few numbers and see, on the spot, roughly what you&apos;re losing each year. Most owners guess low. This shows your real number in two minutes. Then book a quick call and we&apos;ll work out the exact figure together.
             </p>
           </ScrollReveal>
         </div>
@@ -66,7 +66,7 @@ export default function AuditPage() {
                 Book your free 15-minute audit.
               </h2>
               <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", maxWidth: "34rem", marginInline: "auto", lineHeight: 1.6 }}>
-                Pick a time that suits, or leave your number and we&apos;ll ring you &mdash; either way, we&apos;ll walk through your real numbers and show you the simplest way to stop losing jobs, with no pressure to buy anything on the call.
+                Pick a time that suits, or leave your number and we&apos;ll ring you. Either way, we&apos;ll walk through your real numbers and show you the simplest way to stop losing jobs, with no pressure to buy anything on the call.
               </p>
             </div>
             <BookingChoice />
@@ -77,8 +77,8 @@ export default function AuditPage() {
               <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "1.5rem" }}>
                 {[
                   "Free, no obligation",
-                  "Answers only when you can't — you're first to pick up",
-                  "No setup fee — priced to your business",
+                  "Answers only when you can't, so you're first to pick up",
+                  "No setup fee. Priced to your business",
                 ].map((item) => (
                   <div key={item} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                     <CheckCircle size={14} weight="fill" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
@@ -100,7 +100,7 @@ export default function AuditPage() {
                 {
                   icon: Calculator,
                   title: "We check your real numbers",
-                  body: "The estimate above is a rough guide from your inputs. On the call we work out what's actually walking past your phone — often more than owners expect.",
+                  body: "The estimate above is a rough guide from your inputs. On the call we work out what's actually walking past your phone. It's often more than owners expect.",
                 },
                 {
                   icon: Phone,
@@ -109,7 +109,7 @@ export default function AuditPage() {
                 },
                 {
                   icon: ShieldCheck,
-                  title: "No obligation — ever",
+                  title: "No obligation, ever",
                   body: "The audit is yours to keep, whether we work together or not. No follow-up unless you ask for it. We comply with the Australian Spam Act 2003.",
                 },
               ].map((point) => {

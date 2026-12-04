@@ -4,16 +4,16 @@ import { Globe, Megaphone, ChartLineUp, ArrowRight } from "@phosphor-icons/react
 import ScrollReveal from "@/components/ScrollReveal";
 
 export const metadata: Metadata = {
-  title: "Marketing add-ons — websites, social & ads | GrowVera",
+  title: "Marketing add-ons: websites, social & ads | GrowVera",
   description:
-    "GrowVera builds AI receptionists and in-house quoting for trades — and we're a marketing agency too. Websites, social content and paid ads, as add-ons for our clients. Ask on your free audit call.",
+    "GrowVera builds AI receptionists and in-house quoting for trades, and we're a marketing agency too. Websites, social content and paid ads, as add-ons for our clients. Ask on your free audit call.",
 };
 
 const addOns = [
   {
     icon: Globe,
     name: "Websites",
-    desc: "A clean, modern website that makes a customer trust you before they've even called. We build it, host it, and when you need a change you message us — it's done.",
+    desc: "A clean, modern website that makes a customer trust you before they've even called. We build it, host it, and when you need a change you message us and it's done.",
   },
   {
     icon: Megaphone,
@@ -23,7 +23,7 @@ const addOns = [
   {
     icon: ChartLineUp,
     name: "Paid ads",
-    desc: "Facebook and Instagram ads that bring in enquiries — which your Speed-to-Lead Agent then rings back in seconds, before they go cold. We run them; you control the budget.",
+    desc: "Facebook and Instagram ads that bring in enquiries, which your Speed-to-Lead Agent then rings back in seconds, before they go cold. We run them; you control the budget.",
   },
 ];
 
@@ -41,10 +41,10 @@ export default function ServicesPage() {
               Marketing add-ons
             </p>
             <h1 style={{ fontFamily: "var(--font-cabinet), Outfit, sans-serif", fontWeight: 800, fontSize: "clamp(2rem, 6vw, 3.5rem)", letterSpacing: "-0.035em", color: "var(--color-text)", lineHeight: 1.05, marginBottom: "16px" }}>
-              We&apos;re a marketing<br />agency too — just ask.
+              We&apos;re a marketing<br />agency too, just ask.
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.7, maxWidth: "540px", margin: "0 auto" }}>
-              Our main job is making sure you never miss a call or lose a job to a slow quote. But if you need a website, social content or ads on top, we handle those too &mdash; as add-ons for our clients. One team, one invoice, no chasing five suppliers.
+              Our main job is making sure you never miss a call or lose a job to a slow quote. But if you need a website, social content or ads on top, we handle those too, as add-ons for our clients. One team, one invoice, no chasing five suppliers.
             </p>
           </ScrollReveal>
         </div>

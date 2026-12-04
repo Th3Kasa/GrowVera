@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Page not found — GrowVera",
+  title: "Page not found | GrowVera",
   description: "The page you were looking for isn't here. Head back home or get a free AI audit.",
 };
 

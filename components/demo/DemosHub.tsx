@@ -32,8 +32,8 @@ const QuotingDemo = dynamic(() => import("./QuotingDemo"), { ssr: false, loading
 
 const CARDS = [
   { name: "24/7 AI Receptionist", instruction: "Press play and hear it answer", pitch: "Hear it pick up an after-hours call, capture the job, and text the owner — the call you'd have lost at 9pm.", Demo: ReceptionistCallDemo },
-  { name: "Speed-to-Lead Agent", instruction: "Type a name, hit submit, watch the callback", pitch: "Drop in a mock enquiry and watch the 20-second callback book the job — before the other quote even sees it.", Demo: SpeedToLeadDemo },
-  { name: "AI Quoting Agent", instruction: "Pick a job — see a priced quote in seconds", pitch: "Step into your team's shoes: pick a job and get an itemised, priced quote in seconds. It's an internal tool — your customers never see it.", Demo: QuotingDemo },
+  { name: "Speed-to-Lead Agent", instruction: "Type a name, hit submit, watch the callback", pitch: "Drop in a mock enquiry and watch the 20-second callback book the job, before the other quote even sees it.", Demo: SpeedToLeadDemo },
+  { name: "AI Quoting Agent", instruction: "Pick a job, see a priced quote in seconds", pitch: "Step into your team's shoes: pick a job and get an itemised, priced quote in seconds. It's an internal tool, your customers never see it.", Demo: QuotingDemo },
 ];
 
 export default function DemosHub() {

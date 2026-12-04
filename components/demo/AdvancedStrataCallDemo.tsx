@@ -272,7 +272,7 @@ export default function AdvancedStrataCallDemo() {
         )}
       </PhoneFrame>
 
-      {ended && <Takeaway>That&apos;s a buyer on a Thursday deadline — captured at 7:40pm instead of ringing the next inspector.</Takeaway>}
+      {ended && <Takeaway>That&apos;s a buyer on a Thursday deadline, captured at 7:40pm instead of ringing the next inspector.</Takeaway>}
 
       {/* Demo disclosure — exact wording per the approved script */}
       <p style={{ textAlign: "center", fontSize: "0.7rem", color: "var(--color-text-faint)", marginTop: "0.9rem", lineHeight: 1.5 }}>

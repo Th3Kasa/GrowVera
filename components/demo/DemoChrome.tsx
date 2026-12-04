@@ -86,7 +86,7 @@ export function FictionLabel({ business }: { business: string }) {
         lineHeight: 1.5,
       }}
     >
-      Demo — &ldquo;{business}&rdquo; is a fictional example business. Scripted conversation.
+      Demo: &ldquo;{business}&rdquo; is a fictional example business. Scripted conversation.
     </p>
   );
 }

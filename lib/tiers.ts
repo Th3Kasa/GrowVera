@@ -91,14 +91,14 @@ export interface Addon {
 export const ADDONS: Addon[] = [
   {
     name: "Google Review Agent",
-    desc: "After every job it asks your happy customers for a review — then pings you the second a low one lands, so you fix it before the suburb sees it.",
+    desc: "After every job it asks your happy customers for a review, then pings you the second a low one lands, so you fix it before the suburb sees it.",
     setupFee: 1000,
     priceMonthly: 500,
     priceNote: "Priced on your free audit call · month to month",
   },
   {
     name: "Lead Reactivation Agent",
-    desc: "Works back through your dead lead list and wakes the ones still worth a job — revenue you already paid to get, sitting there cold.",
+    desc: "Works back through your dead lead list and wakes the ones still worth a job. That's revenue you already paid to get, sitting there cold.",
     setupFee: 0,
     priceMonthly: 1000,
     priceNote: "No setup fee · month to month",
@@ -111,7 +111,7 @@ export const TIERS: Tier[] = [
     slug: "receptionist",
     name: "24/7 AI Receptionist",
     outcome: "Every call caught. Every job booked. You stay on the tools.",
-    tagline: "The Missed-Call Safety Net — answers only when you can't, so no job slips past. Team training and your own tracking dashboard come with it.",
+    tagline: "The Missed-Call Safety Net answers only when you can't, so no job slips past. Team training and your own tracking dashboard come with it.",
     priceMonthly: 1000,
     setupFee: 0,
     setupWaiverNote: "Retainer-only per Kirk model — no setup fee is the trust play; month-one retainer covers the freelancer build",
@@ -132,9 +132,9 @@ export const TIERS: Tier[] = [
       "Your own dashboard — log in whenever you like and see calls answered, jobs booked, and exactly what it's caught for you.",
     ],
     without:
-      "The call rings out, they hang up, ring the next tradie — and you never even knew they called.",
+      "The call rings out, they hang up, ring the next tradie — you never even knew they called.",
     withGV:
-      "Every call gets answered, the job gets captured and booked, and a text lands on your phone — so nothing slips past.",
+      "Every call gets answered, the job gets captured and booked, and a text lands on your phone — nothing slips past.",
     stat: "When a call goes to voicemail, about 80% of people hang up without leaving a message — and 62% of them just ring the next business.",
     sources: [
       { label: "AIRA (411 Locals, PATLive, Dialzara data)", url: "https://www.getaira.io/blog/missed-business-calls-statistics" },
@@ -183,10 +183,10 @@ export const TIERS: Tier[] = [
       "Every enquiry gets chased in seconds — not whenever you next check your phone.",
     ],
     without:
-      "The lead fills in your form, waits, hears nothing — and books the first business that actually rings back.",
+      "The lead fills in your form, waits, hears nothing — and books the first business that rings back.",
     withGV:
-      "You're the first call they get, inside 20 seconds — so you're the one who wins the job.",
-    stat: "78% of customers buy from the business that responds first. Reply within an hour and you're 7× more likely to win the job — yet the average business takes over a day.",
+      "You're the first call they get, inside 20 seconds — so you win the job.",
+    stat: "78% of customers buy from the business that responds first. Reply within an hour and you're 7× more likely to win the job, yet the average business takes over a day.",
     sources: [
       { label: "Harvard Business Review — The Short Life of Online Sales Leads", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
       { label: "LeadResponse — Speed-to-Lead Statistics", url: "https://leadresponse.co/blog/speed-to-lead-statistics" },
@@ -233,9 +233,9 @@ export const TIERS: Tier[] = [
       "Quotes that ate 10–15 minutes each now take moments.",
     ],
     without:
-      "Quotes stack up for the weekend, take days to go out — and the customer's already gone with whoever quoted first.",
+      "Quotes stack up for the weekend, take days to go out — the customer's already gone with whoever quoted first.",
     withGV:
-      "Your team sends a proper, accurate quote the same day — often while you're still standing on the job.",
+      "Your team sends a proper, accurate quote the same day — often while you're still on the job.",
     stat: "35–50% of jobs go to the business that quotes first. When a quote takes days, the fast quote down the road wins the work.",
     sources: [
       { label: "Google / Corporate Executive Board (via Lift AI)", url: "https://www.lift-ai.com/blog/50-percent-of-sales-go-to-the-first-company-to-respond-heres-how-to-beat-them-all" },
