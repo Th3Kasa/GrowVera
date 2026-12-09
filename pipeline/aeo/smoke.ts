@@ -105,7 +105,7 @@ async function main() {
   assert.ok(sections.every((i) => i > 0) && sections.every((i, n) => n === 0 || sections[n - 1] < i), `sections in order: ${sections.join(", ")}`);
   assert.ok(page.includes("The Scorecard does not time how fast you reply to enquiries"), "timing sentence present");
   assert.deepEqual(findBannedClaims(page, { engines: false }), [], "report text passes the claims rules");
-  assert.ok(!page.includes("auditCreditDays") && !page.includes("A$537 comes off"), "no audit-credit wording");
+  assert.ok(!page.includes("Managed month") && !page.includes("comes off your first Managed"), "no old audit-credit wording");
   console.log("✓ scorecard: enquiry facts, nearby fallback, new-gap fixes, section order 1 → 2 → 3");
 
   await approvedEnginesOnly(subject);
