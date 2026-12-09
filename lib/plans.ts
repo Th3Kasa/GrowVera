@@ -38,6 +38,8 @@ export interface PublicPlan {
   who: string;
   /** One line for the home strip. */
   summary: string;
+  /** The four listed deliverables (owner decision 9 Dec 2026, rev 4). Empty for the free Scorecard. */
+  deliverables: readonly string[];
   /** "What you get": true today, no conditional hedging. */
   includes: readonly string[];
   /** "How it works": how the plan is bought or arranged. */
@@ -64,6 +66,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "free",
     name: "Enquiry & Visibility Scorecard",
     price: { kind: "free" },
+    deliverables: [],
     who: "For any Solar & Battery or HVAC installer who wants a first look.",
     summary: live
       ? "Send your business name and suburb. We email you a link to a short Scorecard. No set turnaround."
@@ -82,6 +85,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "overhaul",
     name: "7-Day Overhaul",
     price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
+    deliverables: [
+      "Tap-to-call and mobile quote-path fixes",
+      "Google Business Profile clean-up",
+      "LocalBusiness structured data",
+      "Written priority action summary",
+    ],
     who: "For installers who want the problems in their Scorecard fixed once, before deciding on a monthly plan.",
     summary: `One-off work on the problems your Scorecard found. The work list is agreed in writing before you pay. ${OVERHAUL_CREDIT_LINE}`,
     includes: [SCOPE_LINE, APPROVAL_LINE],
@@ -96,6 +105,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "capture",
     name: "Capture & Rank",
     price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
+    deliverables: [
+      "Enquiry and quote follow-up improvements",
+      "Ongoing Google review request system",
+      "Google Business Profile updates",
+      "Monthly search and AI visibility tracking",
+    ],
     who: "For installers who already buy leads and want more of the quotes they send followed up, and a stronger Google profile.",
     summary: "Monthly work on how web enquiries and sent quotes are followed up, and on your Google profile and reviews. What we do each month is set out in a written scope before you pay.",
     includes: [SCOPE_LINE, APPROVAL_LINE],
@@ -106,6 +121,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "pipeline",
     name: "Full Pipeline",
     price: { kind: "monthly", amount: PLAN_AMOUNTS.pipeline, minMonths },
+    deliverables: [
+      "Everything in Capture & Rank",
+      "Enquiry coverage across lead sources",
+      "Stalled-quote follow-up",
+      "Multi-crew and multi-suburb coverage",
+    ],
     who: "For installers with several crews and more than one lead source.",
     summary: "A wider scope than Capture & Rank: more enquiry channels, and older quotes that never went ahead. What we do each month is set out in a written scope before you pay.",
     includes: [SCOPE_LINE, APPROVAL_LINE],
@@ -140,7 +161,7 @@ export function planPriceLong(plan: PublicPlan): string {
 
 /** Scorecard → the form. Paid plans → the on-site booking page. Never a checkout control. */
 export function planCta(plan: PublicPlan): { href: string; label: string; external: boolean } {
-  if (plan.cta === "book") return { href: SITE.bookPath, label: `Talk to ${SITE.founderFirstName} about ${plan.name}`, external: false };
+  if (plan.cta === "book") return { href: SITE.bookPath, label: `Talk to ${SITE.founderFirstName}`, external: false };
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
 }
 
