@@ -127,7 +127,7 @@ function rendered() {
     assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);
     assert.ok(html.includes("Straight answers before you request one"), `${label}: straight-answers card`);
     assert.ok(/Checked by Basem before it(?:&#x27;|')s sent/.test(html) && html.includes("No logins needed"), `${label}: straight-answers bullets`);
-    assert.ok(html.includes("Honest scope, no guarantees of rankings or installs"), `${label}: honest-scope bullet`);
+    assert.ok(html.includes("Honest scope, no guarantee of rankings or installs"), `${label}: honest-scope bullet`);
     assert.ok(/Get my free Scorecard/.test(html) && /Talk to Basem/.test(html), `${label}: closing band CTAs`);
     for (const banned of ["stores a request", "does not produce a result", "promised turnaround", "Made-up example"]) {
       assert.ok(!html.includes(banned), `${label}: "${banned}" is removed`);

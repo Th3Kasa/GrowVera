@@ -1,7 +1,7 @@
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { h2, section } from "./styles";
 
-export const STRAIGHT_ANSWERS = ["Checked by Basem before it's sent", "No logins needed", "Honest scope, no guarantees of rankings or installs"] as const;
+export const STRAIGHT_ANSWERS = ["Checked by Basem before it's sent", "No logins needed", "Honest scope, no guarantee of rankings or installs"] as const;
 
 export default function Limits() {
   return (
