@@ -1,41 +1,26 @@
 import type { CSSProperties } from "react";
-import { SAMPLE_LABEL } from "@/lib/samplePreview";
+import { SAMPLE_CAPTION } from "@/lib/samplePreview";
 
 export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
+/** Outer wrapper for a mock: the card, then its one caption below the card's edge. */
+export const mockWrap: CSSProperties = { margin: 0, minWidth: 0 };
+
+/** The white card every mock sits on. */
 export const mockCard: CSSProperties = {
   margin: 0,
-  background: "var(--color-bg-card)",
-  border: "1px solid var(--color-border-strong)",
-  borderRadius: "var(--radius-1)",
+  background: "#ffffff",
+  border: "1px solid #e5e5e5",
+  borderRadius: "1rem",
+  boxShadow: "0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 18px rgba(0, 0, 0, 0.05)",
   overflow: "hidden",
 };
 
-/** The visible, unblurred "made-up data" label every mock carries. */
-export default function SampleLabel({ extra }: { extra?: string }) {
+/** The single caption every mock carries, rendered below the card's outer edge. */
+export default function SampleLabel() {
   return (
-    <p
-      data-sample-label=""
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "0 0.4rem",
-        margin: 0,
-        padding: "0.3rem 0.65rem",
-        borderRadius: "0.4rem",
-        background: "var(--paper-300)",
-        border: "1px solid var(--ink-300)",
-        color: "var(--ink-800)",
-        fontFamily: mono,
-        fontSize: "var(--step-1)",
-        fontWeight: 700,
-        letterSpacing: "0.04em",
-        lineHeight: 1.3,
-      }}
-    >
-      {SAMPLE_LABEL}
-      {extra ? <span style={{ fontWeight: 500 }}>· {extra}</span> : null}
-    </p>
+    <figcaption data-sample-label="" style={{ marginTop: "10px", fontSize: "11px", color: "#737373", lineHeight: 1.4 }}>
+      {SAMPLE_CAPTION}
+    </figcaption>
   );
 }

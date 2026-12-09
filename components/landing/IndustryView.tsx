@@ -5,7 +5,6 @@ import { HowItWorksSection, OfferSection } from "@/components/home/sections";
 import { BookLink, CTA, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import SampleLabel from "@/components/visuals/SampleLabel";
 import { SITE } from "@/lib/site";
 import { freeCheckBandLine } from "@/lib/freeCheck";
 import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/industries";
@@ -87,9 +86,6 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           <div className="lg:col-span-4">
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
             <p style={muted}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
-            <div style={{ marginTop: "var(--space-3)" }}>
-              <SampleLabel extra="the businesses, links and answer here are invented" />
-            </div>
           </div>
           <div className="lg:col-span-4 lg:col-start-5">
             <SearchResultsMock data={industry.shift.search} />

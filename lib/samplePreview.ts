@@ -1,18 +1,18 @@
 /**
- * Made-up data for the homepage mock visuals (components/visuals/*). One file,
- * so every fictional name and number is in one place.
+ * Made-up data for the mock visuals (components/visuals/*). One file, so every
+ * fictional name and number is in one place.
  *
  * Nothing here is a result, a client, a recorded AI answer or a real business.
  * Every name starts with "Sample" or "Example" so it reads as fictional. Every
- * mock that uses this data shows SAMPLE_LABEL, unblurred. No engine is named
- * and no outcome is described: the "fixes" are neutral sample actions, with no
- * claim about what they changed.
+ * mock that uses this data shows SAMPLE_CAPTION once, below the card. No engine
+ * is named and no outcome is described: the "fixes" are neutral sample actions,
+ * with no claim about what they changed.
  *
  * The Scorecard sample follows the free Scorecard's own shape: 5 AI questions
  * and three sections in a fixed order.
  */
 
-export const SAMPLE_LABEL = "Example only — made-up data";
+export const SAMPLE_CAPTION = "Illustrative example using fictional businesses.";
 
 /** Solar & Battery and HVAC installers, all fictional. */
 export const SAMPLE_BUSINESSES = {
@@ -34,9 +34,9 @@ export interface ChatSample {
 export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
   solar: {
     question: "Who installs home batteries near Penrith?",
-    intro: "A few installers people often mention for batteries in that area:",
+    intro: "Here are a few local installers homeowners commonly consider around Penrith:",
     names: [
-      { name: SAMPLE_BUSINESSES.solar2, note: "solar and battery installs" },
+      { name: SAMPLE_BUSINESSES.solar2, note: "solar and battery installs for homes" },
       { name: SAMPLE_BUSINESSES.solar3, note: "batteries added to existing solar" },
       { name: "Sample Home Power", note: "solar, batteries and EV chargers" },
     ],
@@ -52,23 +52,53 @@ export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
   },
 };
 
-export interface SearchSample {
-  query: string;
-  results: { title: string; url: string; snippet: string }[];
+export interface SearchSampleResult {
+  title: string;
+  url: string;
+  snippet: string;
+  /** The site's name, shown before the URL. Defaults to the title before its first " | ". */
+  site?: string;
+  /** Shown as a star line when present. */
+  rating?: { score: number; count: number };
 }
 
-/** A generic list of search results (no search engine's branding). */
+export interface SearchSample {
+  query: string;
+  results: SearchSampleResult[];
+}
+
+/** A generic list of search results (no search engine's branding). The mock shows the first three. */
 export const SEARCH_SAMPLE: SearchSample = {
   query: "solar battery installer near me",
   results: [
-    { title: "Sample Solar & Battery Co | Solar and batteries", url: "samplesolar.example", snippet: "Home solar and battery installs. Request a quote online." },
-    { title: "Example Sun Electrical", url: "examplesun.example", snippet: "Family electrical business. Solar, batteries and switchboards." },
-    { title: "Compare 3 solar installers — Sample Quotes Directory", url: "samplequotes.example", snippet: "Get up to three quotes from local installers." },
-    { title: "Sample Rooftop Energy", url: "samplerooftop.example", snippet: "Battery add-ons for existing solar. Book a site visit." },
+    {
+      title: "Sample Solar & Battery Co | Solar and batteries",
+      url: "samplesolar.example",
+      snippet: "Home solar and battery installs. Request a quote online.",
+      site: SAMPLE_BUSINESSES.solar,
+      rating: { score: 4.6, count: 41 },
+    },
+    {
+      title: "Example Sun Electrical",
+      url: "examplesun.example",
+      snippet: "Family electrical business. Solar, batteries and switchboards.",
+      rating: { score: 4.8, count: 212 },
+    },
+    {
+      title: "Compare 3 solar installers: Sample Quotes Directory",
+      url: "samplequotes.example",
+      snippet: "Get up to three quotes from local installers.",
+    },
+    {
+      title: "Sample Rooftop Energy",
+      url: "samplerooftop.example",
+      snippet: "Battery add-ons for existing solar. Book a site visit.",
+      rating: { score: 4.7, count: 158 },
+    },
   ],
 };
 
-export type ScorecardStatus = "ok" | "check" | "missing";
+export type ScorecardStatus = "ok" | "fix" | "missing";
 
 /**
  * A made-up Scorecard, in the order the real one uses: the website's enquiry
@@ -89,7 +119,7 @@ export const SCORECARD_SAMPLE: ScorecardSampleData = {
   enquiry: [
     { label: "Tap-to-call link on the home page", status: "missing", note: "The phone number is shown as text only" },
     { label: "Enquiry form", status: "ok", note: "Found on the contact page" },
-    { label: "A clear way to ask for a quote", status: "check", note: "The quote link sits below three screens of text on mobile" },
+    { label: "A clear way to ask for a quote", status: "fix", note: "The quote link sits below three screens of text on mobile" },
     { label: "Business details in structured data", status: "missing", note: "No LocalBusiness markup found" },
   ],
   google: [
