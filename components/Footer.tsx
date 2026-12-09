@@ -4,6 +4,7 @@ import LegalIdentity from "./LegalIdentity";
 import { SocialLinks } from "@/components/proof/slots";
 import { SITE } from "@/lib/site";
 import { formatAud, getOffer } from "@/lib/tiers";
+import { INDUSTRIES, industryPath } from "@/lib/landing/industries";
 
 interface FooterLink {
   label: string;
@@ -58,9 +59,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
   ];
   const industries: FooterLink[] = [
     { label: "All industries", href: "/ai-visibility/industries" },
-    { label: "Plumbers", href: "/ai-visibility/for/plumbers" },
-    { label: "Accountants", href: "/ai-visibility/for/accountants" },
-    { label: "Dentists", href: "/ai-visibility/for/dentists" },
+    ...INDUSTRIES.map((industry) => ({ label: industry.name, href: industryPath(industry.slug) })),
   ];
   const legal: FooterLink[] = [
     { label: "Privacy Policy", href: "/privacy" },

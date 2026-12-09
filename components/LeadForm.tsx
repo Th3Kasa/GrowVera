@@ -9,7 +9,6 @@ import { isAuPhone } from "@/lib/intake";
 import { normalizeWebsite } from "@/lib/website";
 import { SITE } from "@/lib/site";
 import { bookingLink, pushBooking, QUESTIONS, validateQualification, type Choice, type Qualification } from "@/lib/qualify";
-import { PREFILL_EVENT, type PrefillDetail } from "@/lib/stakes";
 import { HERO_PREFILL_EVENT, HERO_PREFILL_KEY, prefillFromSearch, readStoredPrefill, type HeroPrefill } from "@/lib/heroPrefill";
 
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
@@ -46,7 +45,6 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
-  const [prefilled, setPrefilled] = useState(false);
   /** "trade" when an industry page also handed over the trade. */
   const [heroFilled, setHeroFilled] = useState<false | "business" | "trade">(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -62,18 +60,6 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
   const founder = SITE.founderFirstName;
 
   useEffect(() => setHydrated(true), []);
-
-  // The estimator's "Check whether assistants name you" button prefills the job value and capacity bands.
-  useEffect(() => {
-    const onPrefill = (e: Event) => {
-      const d = (e as CustomEvent<PrefillDetail>).detail;
-      if (!d) return;
-      setAnswers((a) => ({ ...a, jobValue: d.jobValue, capacity: d.capacity }));
-      setPrefilled(true);
-    };
-    window.addEventListener(PREFILL_EVENT, onPrefill);
-    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
-  }, []);
 
   // The homepage hero hands over business name, website and suburb; an industry page also hands over the trade (lib/heroPrefill.ts).
   useEffect(() => {
@@ -329,7 +315,6 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
         <p ref={step2Heading} tabIndex={-1} style={stepTitle}>Five short questions</p>
         <p style={stepMeta}>
           <span className="gv-js-only">Step 2 of 2 · </span>So the Scorecard and any call are about your business
-          {prefilled ? ". Two answers were filled in from your estimate; change them if they are not right." : null}
         </p>
         <div style={{ display: "grid", gap: "1rem" }}>{QUESTIONS.map(choices)}</div>
 

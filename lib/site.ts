@@ -157,7 +157,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
   const orgId = `${SITE_URL}/#organization`;
   const audit = getOffer("audit")!;
   const offers: Record<string, string>[] = [
-    { "@type": "Offer", name: "Free AI Visibility Check", price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` },
+    { "@type": "Offer", name: getOffer("mini")!.name, price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` },
   ];
   if (paidAudit) offers.push({ "@type": "Offer", name: audit.name, price: String(audit.price), priceCurrency: "AUD", url: `${SITE_URL}/#full-audit` });
   return {
@@ -184,7 +184,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
       {
         "@type": "Service",
         "@id": `${SITE_URL}/#service`,
-        name: "Free AI Visibility Check",
+        name: getOffer("mini")!.name,
         serviceType: "Answer engine optimisation",
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },

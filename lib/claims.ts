@@ -39,7 +39,7 @@ export const BANNED_CLAIMS: ClaimRule[] = [
   // Outreach rules (owner decisions 11 Nov 2026). A snapshot of AI answers shows who was named, not what it cost anyone.
   {
     id: "causal/loss claim",
-    pattern: /\b(?:you(?:'|’)re|you\s+are|you(?:'|’)ve\s+been|you\s+have\s+been|you(?:'|’)ll\s+be|you\s+will\s+be|is|are|it(?:'|’)s)\s+(?:already\s+|probably\s+|likely\s+)?(?:losing|missing\s+out\s+on|leaving\s+money|costing\s+you)\b|\b(?:lost|losing|missed)\s+(?:jobs|customers|calls|leads|work|business|sales|revenue)\b|\bcosting\s+you\b|\bgoing\s+to\s+(?:your\s+)?competitors?\b/i,
+    pattern: /\b(?:you(?:'|’)re|you\s+are|you(?:'|’)ve\s+been|you\s+have\s+been|you(?:'|’)ll\s+be|you\s+will\s+be|is|are|it(?:'|’)s)\s+(?:already\s+|probably\s+|likely\s+)?(?:losing|missing\s+out\s+on|leaving\s+money|costing\s+you)\b|\b(?:lost|losing|missed)\s+(?:(?:A?\$\s?\d[\d,]*(?:\.\d+)?k?|\d[\d,]*(?:\.\d+)?k?)\s+(?:of\s+)?)?(?:jobs|customers|calls|leads|work|business|sales|revenue)\b|\bmissing\s+(?:A?\$\s?\d[\d,]*(?:\.\d+)?k?|\d[\d,]*(?:\.\d+)?k?)\s+(?:of\s+)?(?:jobs|customers|calls|leads|work|business|sales|revenue)\b|\bwasting\s+(?:your\s+)?(?:paid\s+)?leads\b|\bcosting\s+you\b|\bgoing\s+to\s+(?:your\s+)?competitors?\b/i,
   },
   {
     id: "urgency",

@@ -94,15 +94,23 @@ function rendered() {
     const hits = findBannedClaims(html, { publicEnginesRaw: raw });
     assert.deepEqual(hits, [], formatClaimHits(label, hits).join("\n"));
 
-    const card = html.match(/<div data-sample-check[\s\S]*?<\/table>/)?.[0] ?? "";
+    // The card is the ribbon plus the Scorecard figure (components/howWeCheck/SampleReport.tsx, components/visuals/ScorecardSample.tsx).
+    const card = html.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
     assert.ok(card.includes("Made-up example"), `${label}: sample card is not labelled "Made-up example"`);
-    assert.ok(/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card), `${label}: ribbon is not the first text in the card`);
+    assert.ok(/^<div data-sample-check[^>]*>\s*<p data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card), `${label}: ribbon is not the first text in the card`);
+    // The three sections of the Scorecard, and the fixes, in the order the real Scorecard uses.
+    let at = -1;
+    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+      const i = card.indexOf(`>${heading}<`);
+      assert.ok(i > at, `${label}: section "${heading}" is missing or out of order`);
+      at = i;
+    }
     assert.equal((html.match(/<h1\b/g) || []).length, 1, `${label}: one h1`);
-    assert.ok(/<caption\b/.test(html) && /<th scope="col"/.test(html) && /<th scope="row"/.test(html), `${label}: table caption and header cells`);
     assert.ok(html.includes('href="/#check"'), `${label}: links to the form at /#check`);
     assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);
-    assert.ok(html.includes("What a check can&#x27;t tell you") || html.includes("What a check can't tell you"), `${label}: limits list`);
+    assert.ok(html.includes("What a Scorecard can&#x27;t tell you") || html.includes("What a Scorecard can't tell you"), `${label}: limits list`);
     assert.ok(/do not guarantee/.test(html) && /don(?:&#x27;|')t promise a turnaround time/.test(html), `${label}: limits wording`);
+    assert.ok(/does not time how fast you reply to enquiries/.test(html), `${label}: limits say the reply speed is not timed`);
 
     for (const engine of ANSWER_ENGINES) {
       assert.equal(new RegExp(`\\b${engine}\\b`).test(html), false, `${label}: ${engine} must not be named`);

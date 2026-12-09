@@ -17,6 +17,8 @@ import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industri
 import { INDUSTRIES_TITLE } from "../lib/landing/schema.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
 import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
+import { MIN_TERM_LINE } from "../lib/plans.ts";
+import { GROUP_LABELS, GROUP_ORDER, industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
 
 const paidAudit = paidAuditEnabled();
@@ -126,6 +128,7 @@ if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
 const pricing = await expectIndexable("/pricing", "https://www.growvera.com.au/pricing");
+const book = (await text("/book")).body;
 function claims(name, body) {
   // Only /terms may name the legal party (lib/legalParty.ts, owner decision 18 Nov 2026).
   const allowLegalParty = name === "/terms";
@@ -159,32 +162,40 @@ const gstLine = "GrowVera is not registered for GST, so no GST is added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!audit.includes(gstLine)) fail("audit page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-// Owner decisions 18 Nov 2026: Free A$0 · Full Audit A$537 one-off · Managed "Contact us" (no public price).
-for (const text of ["A$537", "Contact us"]) {
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Overhaul A$990 one-off · Capture & Rank A$1,350 a month · Full Pipeline A$2,450 a month.
+for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
-for (const [name, html] of [["pricing", pricing], ["home", home]]) {
-  for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) {
-    if (html.includes(old)) fail(`${name} page still shows the old price ${old}`);
+for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audit], ["/book", book]]) {
+  for (const old of ["A$79", "A$149", "A$249", "A$250", "A$590", "A$790", "Custom price", "Full AI Visibility Audit"]) {
+    if (html.includes(old)) fail(`${name} page still shows the old price or plan ${old}`);
   }
+  if (/\bManaged\b/.test(html)) fail(`${name} page still names the Managed plan`);
   if (/\bMonitor\b|\bBuild\b/.test(html.replace(/<script[\s\S]*?<\/script>/gi, " "))) fail(`${name} page still names the Monitor or Build plan`);
+  // While PAID_AUDIT_ENABLED is off, the legacy audit price and the "Contact us" line stay off every public page.
+  if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${name} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
 }
 if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
 const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
-if (!pricing.includes("Ask Basem about the audit")) fail("pricing page missing the Basem booking call");
+if (!pricing.includes("Talk to Basem about")) fail("pricing page missing the Talk to Basem booking call");
+if (!pricing.includes('href="/book"')) fail("pricing page missing the /book link");
+if (!pricing.includes('href="/audit#check"')) fail("pricing page missing the free Scorecard link to /audit#check");
+for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing], ["/book", book]]) {
+  if (/\bsalary\b|\baward wage|appointment setter|hire an admin/i.test(html)) fail(`${name} makes a salary comparison`);
+}
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
   for (const block of blocks) {
-    if (/AggregateRating|Review|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
+    if (/AggregateRating|Review|"price":"(?:79|149|249|250|537|590|790|990|1350|2450)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
   }
   if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }
 const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
-if (!footer.includes("Australian local service businesses")) fail("footer audience");
+if (!footer.includes("Australian solar, battery and air-conditioning installers")) fail("footer audience");
 if (!footer.includes("GrowVera, ABN 50 329 139 726")) fail("footer identity line");
 if (!footer.includes("Sole trader · Not registered for GST · Online only")) fail("footer status line");
 if (!footer.includes("No street address is published.")) fail("footer online only");
@@ -216,14 +227,23 @@ if ((disclaimer.match(/<main\b/gi) || []).length !== 1) fail("disclaimer nested 
 // /how-we-check: the open method with a worked example on a made-up business.
 const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.com.au/how-we-check");
 {
-  const card = howWeCheck.match(/<div data-sample-check[\s\S]*?<\/table>/)?.[0] ?? "";
+  const card = howWeCheck.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
   if (!card) fail("/how-we-check has no sample card");
   if (!/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card)) fail('/how-we-check sample card does not open with the "Made-up example" ribbon');
   if ((howWeCheck.match(/<h1\b/gi) || []).length !== 1) fail("/how-we-check h1 count");
   if ((howWeCheck.match(/<main\b/gi) || []).length !== 1) fail("/how-we-check main count");
-  if (!/<caption\b/.test(howWeCheck) || !/<th scope="row"/.test(howWeCheck)) fail("/how-we-check table caption or row headers missing");
+  {
+    // The Scorecard's three sections and the fixes, in the real order (components/visuals/ScorecardSample.tsx).
+    let at = -1;
+    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+      const i = card.indexOf(`>${heading}<`);
+      if (i <= at) fail(`/how-we-check sample section "${heading}" is missing or out of order`);
+      at = i;
+    }
+  }
+  if (!/does not time how fast you reply to enquiries/.test(howWeCheck)) fail("/how-we-check does not say the reply speed is not timed");
   if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");
-  if (!/What a check can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
+  if (!/What a Scorecard can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
   const visible = howWeCheck.replace(/<script[\s\S]*?<\/script>/gi, " ");
   for (const engine of ANSWER_ENGINES) {
     if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`/how-we-check names ${engine}`);
@@ -324,7 +344,7 @@ if (og) {
 // Industry pages (lib/landing/industries.ts): the index and three industry pages, one per group.
 {
   if (!/<nav[\s\S]*?href="\/ai-visibility\/industries"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Industries");
-  for (const href of ["/ai-visibility/industries", "/ai-visibility/for/plumbers", "/ai-visibility/for/accountants", "/ai-visibility/for/dentists"]) {
+  for (const href of ["/ai-visibility/industries", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
     if (!footer.includes(`href="${href}"`)) fail(`footer missing ${href}`);
   }
   const jsonLdBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -352,7 +372,9 @@ if (og) {
   const index = await expectIndexable("/ai-visibility/industries", "https://www.growvera.com.au/ai-visibility/industries");
   common("/ai-visibility/industries", index, INDUSTRIES_TITLE);
   if (!/<h1[^>]*>\s*AI visibility for Australian local businesses, by industry\s*<\/h1>/.test(index)) fail("/ai-visibility/industries H1");
-  for (const label of ["Trades", "Professional services", "Health and beauty"]) {
+  // Only the groups in GROUP_ORDER render (lib/landing/industries.ts).
+  for (const group of GROUP_ORDER) {
+    const label = GROUP_LABELS[group];
     if (!new RegExp(`<h2[^>]*>${label}</h2>`).test(index)) fail(`/ai-visibility/industries missing group ${label}`);
   }
   for (const industry of INDUSTRIES) {
@@ -366,7 +388,7 @@ if (og) {
     if (!types.includes("BreadcrumbList")) fail("/ai-visibility/industries JSON-LD missing BreadcrumbList");
   }
 
-  for (const slug of ["plumbers", "dentists", "financial-advisers"]) {
+  for (const slug of INDUSTRIES.map((i) => i.slug)) {
     const industry = getIndustry(slug);
     const path = `/ai-visibility/for/${slug}`;
     const html = await expectIndexable(path, `https://www.growvera.com.au${path}`);
@@ -385,7 +407,8 @@ if (og) {
       if (!/name="gv_business"[^>]*required|required[^>]*name="gv_business"/.test(form)) fail(`${path} business field is not required`);
     }
     if (!html.includes('id="check"')) fail(`${path} has no on-page #check form`);
-    if (!new RegExp(`name="trade"[^>]*value="${industry.trade}"|value="${industry.trade}"[^>]*name="trade"`).test(html)) fail(`${path} full form does not prefill the trade`);
+    const tradeValue = industry.trade.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!new RegExp(`name="trade"[^>]*value="${tradeValue}"|value="${tradeValue}"[^>]*name="trade"`).test(html)) fail(`${path} full form does not prefill the trade`);
     if (!visible.includes(`Find out what AI says about your ${industry.noun}`)) fail(`${path} missing the second form heading`);
     for (const prompt of industry.prompts) if (!visible.includes(prompt)) fail(`${path} missing prompt "${prompt}"`);
     if (!visible.includes(`What customers ask AI about ${industry.topic}`)) fail(`${path} missing the customer questions heading`);
@@ -399,9 +422,10 @@ if (og) {
       if (!visible.includes(RULES_SENTENCE)) fail(`${path} missing the advertising rules sentence`);
     } else if (html.includes('id="advertising-rules"')) fail(`${path} has a rules block it should not have`);
     const relatedLinks = (html.match(/data-related-industry=""/g) || []).length;
-    if (relatedLinks !== 8) fail(`${path} has ${relatedLinks} related industry links, expected 8`);
+    if (relatedLinks !== INDUSTRIES.length - 1) fail(`${path} has ${relatedLinks} related industry links, expected ${INDUSTRIES.length - 1}`);
     if (!/href="\/ai-visibility\/industries"[^>]*>View all industries</.test(html)) fail(`${path} missing View all industries`);
-    if (!html.includes("A$537") || !html.includes("Contact us")) fail(`${path} pricing summary missing A$537 or Contact us`);
+    // The industry page renders no price summary now: it must not show the legacy audit price or "Contact us" while the audit is off.
+    if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${path} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
     for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
     if (html.includes("FAQPage")) fail(`${path} has FAQ rich-result markup`);
     for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);
@@ -414,9 +438,8 @@ if (og) {
       const crumbs = page["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement.map((i) => i.name);
       if (JSON.stringify(crumbs) !== JSON.stringify(["Home", "Industries", industry.name])) fail(`${path} breadcrumbs ${crumbs}`);
     }
-    if (slug === "dentists") {
-      for (const hit of findClinicIssues(visible)) fail(`${path} clinic rule [${hit.rule}] "${hit.match}"`);
-    }
+    // Health-clinic wording rules apply to any industry page that uses it (there are no health industries in INDUSTRIES now).
+    for (const hit of findClinicIssues(visible)) fail(`${path} clinic rule [${hit.rule}] "${hit.match}"`);
   }
   const unknown = await text("/ai-visibility/for/not-an-industry");
   if (unknown.response.status !== 404) fail(`/ai-visibility/for/not-an-industry status ${unknown.response.status}`);

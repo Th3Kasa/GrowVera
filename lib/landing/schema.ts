@@ -54,7 +54,7 @@ export function industryStructuredData(industry: Industry) {
 }
 
 export const INDUSTRIES_TITLE = "Industries We Help With AI Visibility | GrowVera";
-export const INDUSTRIES_DESCRIPTION = "AI visibility for Australian local businesses, by industry: trades, professional services, and health and beauty. Request a free AI visibility check.";
+export const INDUSTRIES_DESCRIPTION = "Free Enquiry & Visibility Scorecard for Australian solar, battery and ducted air-conditioning installers, by industry.";
 
 export function industriesStructuredData() {
   const url = absoluteUrl(INDUSTRIES_PATH);

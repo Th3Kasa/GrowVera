@@ -18,7 +18,6 @@
  * Starting values (the job value presets, 5% and 10% close rates) are labelled
  * in the component as values to replace with the visitor's own.
  */
-import type { CapacityBand, JobValueBand } from "./qualify";
 import { formatAud } from "./tiers";
 
 export interface StakeInputs {
@@ -148,11 +147,4 @@ export function formatInstalls(n: number): string {
 /** Percent as typed, without trailing zeros: "5%", "7.3%". */
 export function formatPercent(n: number): string {
   return `${new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 }).format(n)}%`;
-}
-
-/** Browser event the component used to fire to prefill the form (still exported for LeadForm's listener). */
-export const PREFILL_EVENT = "gv:prefill-bands";
-export interface PrefillDetail {
-  jobValue: JobValueBand;
-  capacity: CapacityBand;
 }
