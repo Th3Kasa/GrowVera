@@ -13,14 +13,16 @@
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
 import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
 import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
-import { INDUSTRIES, INDUSTRIES_PATH, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
-import { INDUSTRIES_TITLE } from "../lib/landing/schema.ts";
+import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
 import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
 import { MIN_TERM_LINE } from "../lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
-import { GROUP_LABELS, GROUP_ORDER, industryPath } from "../lib/landing/industries.ts";
+import { industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
+
+/** Copy the pages in scope must not show (the Full AI Visibility Audit clause on /terms is allowed, without its price). */
+const RETIRED_COPY = [/537/, /Full AI Visibility Audit(?! \(only if offered\))/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -206,7 +208,7 @@ const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
 if (!footer.includes("Helping Australian solar, battery and air-con installers")) fail("footer audience");
 if (!/©\s*\d{4} GrowVera · ABN 50 329 139 726/.test(footer)) fail("footer bottom bar (ABN line)");
 // Identity and GST strings removed from every public page (owner commitments, 9 Dec 2026).
-for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", INDUSTRIES_PATH, ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
+for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
   const { body } = await text(path);
   if (/Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/.test(body)) fail(`${path} shows a removed identity or GST line`);
 }
@@ -280,7 +282,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "18 November 2026"], ["/terms", terms, "18 November 2026"], ["/disclaimer", disclaimer, "12 November 2026"]]) {
+for (const [path, html, date] of [["/privacy", privacy, "9 December 2026"], ["/terms", terms, "9 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
@@ -332,10 +334,10 @@ for (const url of [
 ]) {
   if (!sitemap.body.includes(url)) fail(`sitemap missing ${url}`);
 }
-for (const url of ["https://www.growvera.com.au/ai-visibility/industries", ...INDUSTRIES.map((i) => `https://www.growvera.com.au/ai-visibility/for/${i.slug}`)]) {
+for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`)) {
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
-if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + 1 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
@@ -359,7 +361,7 @@ if (og) {
   if (image.status !== 200 || !imageType.includes("image/")) fail(`og:image ${image.status} ${imageType} ${localImage}`);
 }
 
-// Industry pages (lib/landing/industries.ts): the index and three industry pages, one per group.
+// Industry pages (lib/landing/industries.ts): one static route per installer.
 {
   for (const href of INDUSTRIES.map((i) => industryPath(i.slug))) {
     if (!footer.includes(`href="${href}"`)) fail(`footer missing ${href}`);
@@ -386,34 +388,13 @@ if (og) {
     if (!paidAudit && /Full Audit ·|#full-audit|\/buy\/audit|\/api\/checkout/.test(html)) fail(`${path} links to checkout while PAID_AUDIT_ENABLED is off`);
   };
 
-  const index = await expectIndexable("/ai-visibility/industries", "https://www.growvera.com.au/ai-visibility/industries");
-  common("/ai-visibility/industries", index, INDUSTRIES_TITLE);
-  if (!/<h1[^>]*>\s*AI visibility for Australian local businesses, by industry\s*<\/h1>/.test(index)) fail("/ai-visibility/industries H1");
-  // Only the groups in GROUP_ORDER render (lib/landing/industries.ts).
-  for (const group of GROUP_ORDER) {
-    const label = GROUP_LABELS[group];
-    if (!new RegExp(`<h2[^>]*>${label}</h2>`).test(index)) fail(`/ai-visibility/industries missing group ${label}`);
-  }
   for (const industry of INDUSTRIES) {
-    if (!index.includes(`href="/ai-visibility/for/${industry.slug}"`)) fail(`/ai-visibility/industries missing a link to ${industry.slug}`);
-  }
-  if ((index.match(/class="gv-row-link"/g) || []).length !== INDUSTRIES.length) fail("/ai-visibility/industries industry row count");
-  if (!index.includes('href="/#check"')) fail("/ai-visibility/industries closing CTA does not go to the form at /#check");
-  {
-    const blocks = jsonLdBlocks(index).map((b) => JSON.parse(b));
-    const types = blocks.flatMap((b) => (b["@graph"] ?? [b]).map((n) => n["@type"]));
-    if (!types.includes("BreadcrumbList")) fail("/ai-visibility/industries JSON-LD missing BreadcrumbList");
-  }
-
-  for (const slug of INDUSTRIES.map((i) => i.slug)) {
-    const industry = getIndustry(slug);
-    const path = `/ai-visibility/for/${slug}`;
+    const path = industry.path;
     const html = await expectIndexable(path, `https://www.growvera.com.au${path}`);
     common(path, html, industry.title);
     const visible = visibleText(withoutScripts(html));
-    // Without JavaScript the H1 is one plain sentence with the first rotating word.
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
-    if (h1 !== `Do ${industry.h1Words[0]} recommend your ${industry.noun}?`) fail(`${path} H1 reads "${h1}"`);
+    if (h1 !== industry.h1) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
     // The hero is the Scorecard form itself (components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
     const engineTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
@@ -428,10 +409,9 @@ if (og) {
     }
     if (!html.includes('id="check"')) fail(`${path} has no on-page #check form`);
     if (!tradeChecked.test(html)) fail(`${path} full form does not start on the ${engineTrade} trade`);
-    if (!visible.includes(`Find out what AI says about your ${industry.noun}`)) fail(`${path} missing the second form heading`);
-    for (const prompt of industry.prompts) if (!visible.includes(prompt)) fail(`${path} missing prompt "${prompt}"`);
-    if (!visible.includes(`What customers ask AI about ${industry.topic}`)) fail(`${path} missing the customer questions heading`);
-    if (!visible.includes(`What we check for ${industry.audience}`)) fail(`${path} missing the checks heading`);
+    if (!visible.includes(`Get your free Scorecard for your ${industry.noun}`)) fail(`${path} missing the second form heading`);
+    if (!visible.includes("What homeowners check before they call you back")) fail(`${path} missing the checks heading`);
+    for (const check of industry.checks) if (!visible.includes(check.title)) fail(`${path} missing check "${check.title}"`);
     for (const faq of industry.faqs) if (!visible.includes(faq.q)) fail(`${path} missing FAQ "${faq.q}"`);
     // The mocks carry the made-up-data label, unblurred.
     const labels = (html.match(new RegExp(SAMPLE_LABEL, "g")) || []).length;
@@ -442,12 +422,16 @@ if (og) {
     } else if (html.includes('id="advertising-rules"')) fail(`${path} has a rules block it should not have`);
     const relatedLinks = (html.match(/data-related-industry=""/g) || []).length;
     if (relatedLinks !== INDUSTRIES.length - 1) fail(`${path} has ${relatedLinks} related industry links, expected ${INDUSTRIES.length - 1}`);
-    if (!/href="\/ai-visibility\/industries"[^>]*>View all industries</.test(html)) fail(`${path} missing View all industries`);
+    for (const other of INDUSTRIES.filter((i) => i.slug !== industry.slug)) {
+      if (!html.includes(`href="${other.path}"`)) fail(`${path} does not link to related page ${other.path}`);
+    }
+    if (/View all industries|all industries|\/ai-visibility/i.test(html)) fail(`${path} still links to the retired industry index or ai-visibility paths`);
     // The industry page renders no price summary now: it must not show the legacy audit price or "Contact us" while the audit is off.
     if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${path} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
     for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
     if (html.includes("FAQPage")) fail(`${path} has FAQ rich-result markup`);
     for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);
+    for (const word of RETIRED_COPY) if (word.test(html)) fail(`${path} shows retired copy ${word}`);
     const ld = jsonLdBlocks(html).map((b) => JSON.parse(b));
     const page = ld.find((b) => (b["@graph"] ?? []).some((n) => n["@type"] === "Service" && String(n.serviceType).includes(industry.audience)));
     if (!page) fail(`${path} JSON-LD missing the industry Service`);
@@ -455,13 +439,34 @@ if (og) {
       const types = page["@graph"].map((n) => n["@type"]);
       if (JSON.stringify(types) !== JSON.stringify(["Organization", "ProfessionalService", "Service", "BreadcrumbList"])) fail(`${path} JSON-LD types ${types}`);
       const crumbs = page["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement.map((i) => i.name);
-      if (JSON.stringify(crumbs) !== JSON.stringify(["Home", "Industries", industry.name])) fail(`${path} breadcrumbs ${crumbs}`);
+      if (JSON.stringify(crumbs) !== JSON.stringify(["Home", industry.name])) fail(`${path} breadcrumbs ${crumbs}`);
     }
     // Health-clinic wording rules apply to any industry page that uses it (there are no health industries in INDUSTRIES now).
     for (const hit of findClinicIssues(visible)) fail(`${path} clinic rule [${hit.rule}] "${hit.match}"`);
   }
-  const unknown = await text("/ai-visibility/for/not-an-industry");
-  if (unknown.response.status !== 404) fail(`/ai-visibility/for/not-an-industry status ${unknown.response.status}`);
+
+  // Redirects: the moved pages and every retired /ai-visibility path (next.config.ts).
+  const redirects = [
+    ["/ai-visibility/for/solar-battery", "/solar-and-battery"],
+    ["/ai-visibility/for/hvac", "/ducted-air-con"],
+    ["/ai-visibility/for/plumbers", "/"],
+    ["/ai-visibility/industries", "/"],
+    ["/ai-visibility", "/"],
+    ["/ai-visibility/for/not-an-industry", "/"],
+  ];
+  for (const [from, to] of redirects) {
+    const res = await fetch(base + from, { redirect: "manual" });
+    const location = res.headers.get("location") || "";
+    const resolved = location ? new URL(location, base).pathname : "";
+    if (res.status !== 308 || resolved !== to) fail(`${from} redirect ${res.status} ${location}, expected 308 to ${to}`);
+  }
+}
+
+// Copy that must be gone from the pages in scope (owner commitments, 9 Dec 2026). The terms
+// "Full AI Visibility Audit (only if offered)" clause is the one allowed mention.
+for (const path of [...INDUSTRIES.map((i) => i.path), "/seo-vs-ai-search", "/terms", "/privacy", "/disclaimer"]) {
+  const { body } = await text(path);
+  for (const word of RETIRED_COPY) if (word.test(body)) fail(`${path} shows retired copy ${word}`);
 }
 
 if (failures.length) {

@@ -2,13 +2,14 @@
  * Industry landing pages (lib/landing/industries.ts), run from npm run seo:check.
  *
  * For every industry: title ≤ 60 characters (warn above 60, fail above 70),
- * meta description ≤ 160 that names the industry, the free check and "improve
- * your chances", exactly 5 prompts, 3 to 4 checks, 6 to 8 FAQs, 1 to 8 related
- * slugs (each must exist, none repeated, none itself), made-up mock names, the rules sentence on regulated pages, the
+ * meta description ≤ 160 that names the industry and the free Scorecard, an H1,
+ * exactly 3 checks (the Scorecard's three), a static route under its own path,
+ * 6 to 8 FAQs, 1 to 8 related slugs (each must exist, none repeated, none
+ * itself), made-up mock names, the rules sentence on regulated pages, the
  * truthful-claims guard (lib/claims.ts) on all copy, the clinic patterns
  * (lib/clinicRules.ts) on the health pages, and uniqueness: the Jaccard
- * similarity of any two pages' industry-specific text (sub, prompts, checks,
- * FAQ answers), on word 3-shingles, must be under 0.4.
+ * similarity of any two pages' industry-specific text (sub, checks, FAQ
+ * answers), on word 3-shingles, must be under 0.4.
  */
 import assert from "node:assert/strict";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
@@ -74,13 +75,15 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
   if (new Set(slugs).size !== slugs.length) failures.push("duplicate industry slug");
 
   const routes = new Set<string>(INDEXABLE_ROUTES.map((r) => r.path));
-  if (!routes.has("/ai-visibility/industries")) failures.push("INDEXABLE_ROUTES missing /ai-visibility/industries");
+  const paths = INDUSTRIES.map((i) => i.path);
+  if (new Set(paths).size !== paths.length) failures.push("duplicate industry path");
+  for (const path of paths) if (!/^\/[a-z]+(?:-[a-z]+)*$/.test(path)) failures.push(`industry path is not a single static segment: ${path}`);
 
   const titles = new Set<string>();
   const metas = new Set<string>();
   for (const ind of INDUSTRIES) {
     const at = (msg: string) => failures.push(`${ind.slug}: ${msg}`);
-    if (!routes.has(`/ai-visibility/for/${ind.slug}`)) at("not in INDEXABLE_ROUTES");
+    if (!routes.has(ind.path)) at("not in INDEXABLE_ROUTES");
     if (!/^[a-z]+(?:-[a-z]+)*$/.test(ind.slug)) at("slug is not lower-case words with hyphens");
 
     if (ind.title.length > TITLE_FAIL) at(`title is ${ind.title.length} characters (fail above ${TITLE_FAIL})`);
@@ -91,8 +94,7 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
 
     const meta = ind.metaDescription;
     if (meta.length > META_MAX) at(`meta description is ${meta.length} characters (max ${META_MAX})`);
-    if (!/free AI visibility check/i.test(meta)) at("meta description must name the free check");
-    if (!/improve your chances/i.test(meta)) at('meta description must say "improve your chances"');
+    if (!/free Enquiry & Visibility Scorecard/i.test(meta)) at("meta description must name the free Scorecard");
     if (meta.length > META_TARGET) warnings.push(`${ind.slug}: meta description is ${meta.length} characters (target ${META_TARGET})`);
     const nameWords = `${ind.audience} ${ind.noun}`.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !["and", "business", "businesses", "clinic", "practice", "firm"].includes(w));
     const stem = (w: string) => w.replace(/s$/, "").slice(0, Math.max(3, w.length - 4));
@@ -100,10 +102,8 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     if (metas.has(meta)) at("duplicate meta description");
     metas.add(meta);
 
-    if (ind.h1Words.length < 2) at("needs at least 2 rotating H1 words");
-    if (ind.prompts.length !== 5) at(`has ${ind.prompts.length} prompts, needs exactly 5`);
-    for (const p of ind.prompts) if (!p.includes("?")) at(`prompt is not a question: ${p}`);
-    if (ind.checks.length < 3 || ind.checks.length > 4) at(`has ${ind.checks.length} checks, needs 3 to 4`);
+    if (!ind.h1.trim()) at("needs an H1");
+    if (ind.checks.length !== 3) at(`has ${ind.checks.length} checks, needs exactly 3`);
     if (ind.faqs.length < 6 || ind.faqs.length > 8) at(`has ${ind.faqs.length} FAQs, needs 6 to 8`);
     const answers = ind.faqs.map((f) => f.a);
     if (new Set(answers).size !== answers.length) at("FAQ answers repeat");

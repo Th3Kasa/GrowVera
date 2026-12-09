@@ -1,18 +1,13 @@
 /**
- * Industry landing pages (/ai-visibility/for/{slug}), one record per industry.
- * Scope: two pages, ducted air conditioning (hvac) and solar and battery (solar-battery).
+ * Industry landing pages, one record per industry. Each record has its own static
+ * route: /solar-and-battery (solar-battery) and /ducted-air-con (hvac).
  * Earlier 20-industry spec: growvera-kit/docs/seo/industry-keywords.md (19 Nov 2026).
  *
  * Rules for this file (checked by scripts/landing-check.ts, run from npm run seo:check):
  *   - Title ≤ 60 characters (warn above 60, fail above 70); meta description ≤ 160
- *     and names the industry, the free check and "improve your chances".
- *   - Exactly 5 customer prompts, each a conversational question set in a real
- *     Australian suburb. Written fresh for GrowVera, not copied from anyone.
- *   - "What we check" lists only what a GrowVera audit really looks at: whether the
- *     business is named for these questions, who is named instead, which sources
- *     the answers cite, whether licence or registration and service and suburb
- *     details are clear, the review profile, and the directories the industry's
- *     customers use. No claim about what AI assistants "do".
+ *     and names the industry and the free Scorecard.
+ *   - Exactly 3 checks, in the Scorecard's order: website enquiry path, Google
+ *     reviews next to nearby installers, and the bonus AI assistant answers.
  *   - Mock data (shift) uses made-up names that start with "Sample" or "Example",
  *     .example URLs and generic directory labels. No real brands.
  *   - 6 to 8 FAQs with answers written for the industry. No promise of being
@@ -85,18 +80,17 @@ export interface Industry {
   audience: string;
   /** The business, e.g. "plumbing business" (H1 and second form). */
   noun: string;
-  /** "What customers ask AI about {topic}". */
-  topic: string;
   /** Handed to the free-check form's Trade field, e.g. "Plumber". */
   trade: string;
   group: IndustryGroup;
   icon: IndustryIconName;
+  /** The static route, e.g. "/solar-and-battery". */
+  path: string;
   title: string;
   metaDescription: string;
-  /** Rotating H1 words. The first is the static text without JavaScript. */
-  h1Words: readonly string[];
+  h1: string;
   sub: string;
-  prompts: readonly string[];
+  /** The three Scorecard checks, in order. */
   checks: readonly IndustryCheck[];
   /** "The shift": made-up search results and a made-up AI-style answer for this industry. */
   shift: { search: SearchSample; answer: ChatSample };
@@ -104,9 +98,6 @@ export interface Industry {
   rules?: IndustryRules;
   related: readonly string[];
 }
-
-export const INDUSTRIES_PATH = "/ai-visibility/industries";
-export const industryPath = (slug: string) => `/ai-visibility/for/${slug}`;
 
 /** Terms clause 3: nothing is published without the client's written approval. */
 export const RULES_SENTENCE = "Your industry has advertising rules. Nothing is published for your business until you approve it in writing, and we check those rules with you first.";
@@ -116,8 +107,6 @@ export const HEALTH_SLUGS: readonly string[] = [];
 
 /** Industries with a rules block (financial, credit, legal, health, veterinary). None in scope. */
 export const REGULATED_SLUGS: readonly string[] = [];
-
-const H1_WORDS = ["AI assistants", "AI search tools", "AI answers"] as const;
 
 function article(word: string): string {
   return /^[aeiou]/i.test(word) ? "an" : "a";
@@ -152,26 +141,18 @@ export const INDUSTRIES: readonly Industry[] = [
     name: "Ducted air conditioning",
     audience: "ducted air conditioning businesses",
     noun: "ducted air conditioning business",
-    topic: "ducted air conditioning",
     trade: "Air conditioning (HVAC)",
     group: "trades",
     icon: "Snowflake",
-    title: "AI Visibility for Ducted Air Conditioning | GrowVera",
-    metaDescription: "Free AI visibility check for ducted air conditioning businesses in Australia. See if AI assistants name you, and how to improve your chances.",
-    h1Words: H1_WORDS,
-    sub: "When a household asks an AI assistant who can install or zone a ducted system, is your business in the answer? The free Scorecard's bonus section records whether you are named and who is named instead.",
-    prompts: [
-      "We're building a two-storey home in Mernda and want zoned ducted air con. Which installers do that kind of job?",
-      "Our ducted system in Morningside hasn't been serviced in years and smells musty. Who services and cleans ducted units?",
-      "Can a ducted system go into an older brick home in Ryde without pulling the ceilings apart? Who does that kind of retrofit?",
-      "Which ducted air con installer around Rouse Hill would tell us honestly which zones a west-facing living room needs?",
-      "Our ducted unit in Mandurah is blowing warm air on a hot day. Who can check the fault and tell us whether it needs a repair or a new system?",
-    ],
+    path: "/ducted-air-con",
+    title: "Free Scorecard for ducted air-con installers | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for ducted air-con installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
+    h1: "Turn more ducted air conditioning enquiries into installs",
+    sub: "The free Scorecard checks the enquiry path on your website, your Google reviews beside nearby installers, and, as a bonus, what AI assistants say about ducted systems in your suburbs.",
     checks: [
-      { title: "Named for the jobs you want", text: "We ask the questions households ask about new ducted installs, zoning, servicing and duct cleaning in your area, and record whether your business is named." },
-      { title: "Licence shown clearly", text: "We check whether your refrigerant handling licence (ARC) and your electrical or trade licence details are easy to find on your website and listings, where you have given them to us." },
-      { title: "Systems and zones are clear", text: "We check whether the ducted systems you install and service, the brands you work with, the zoning you offer and the suburbs you cover are spelt out and match across your site and listings." },
-      { title: "Who is named instead", text: "Where other installers are named, we note who they are and which directories or review sites the answers rely on." },
+      { title: "Website enquiry path", text: "We check whether a household in Brisbane's south-east can tap to call, send an enquiry and ask for a quote for a ducted system from a phone without hunting for the link." },
+      { title: "Google reviews next to nearby installers", text: "We line up your Google rating and review count against up to three ducted air-con installers near Melbourne's outer east, and note the gap." },
+      { title: "Bonus: AI assistant answers", text: "We ask an AI assistant who services ducted units in Brisbane, then note whether your business is named and who is named in its place." },
     ],
     shift: {
       search: {
@@ -196,10 +177,10 @@ export const INDUSTRIES: readonly Industry[] = [
     faqs: faqs("ducted air conditioning businesses", "ducted air conditioning business", {
       means: "It's whether AI assistants name your business when someone asks who can install, zone or service a ducted system in their area, and whether the brands, licences and suburbs they mention for you are right.",
       tested: "Questions for the work you want: new ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning. Each is set in a suburb you cover.",
-      agency: "In focus, yes. SEO targets your place in search results. We look at the answers assistants write, which installers they name, and the sources those answers cite, such as directories, review sites and brand dealer lists.",
-      seo: "Some of it. Pages for each ducted service and suburb, and listings that match your site, help ordinary search too. We don't promise any search position.",
-      promise: "No. We cannot guarantee any assistant will name your business, since answers change from one run to the next. We show where you stand and which fixes may improve your chances of being recommended.",
-      timing: "There's no promised timeframe. Some changes are yours to make straight away; others wait on directories and assistants refreshing. We repeat the same questions later so you can compare.",
+      agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant says when a Brisbane household asks about a ducted install, and which dealer lists or directories that answer leans on.",
+      seo: "A little. A page for each ducted service and suburb you cover helps ordinary search too. We don't promise any search position.",
+      promise: "No. Assistants change their answers from one run to the next, so nobody can promise a named place. The Scorecard shows where your business stands and what to look at first.",
+      timing: "No fixed timeframe is promised. A listing fix can be made today, while a directory may take longer to refresh. We can repeat the same questions later so you can compare.",
       extra: [
         { q: "Should I list the brands I install?", a: "If you install or service particular brands, saying so plainly helps a customer who asks about them. We check whether your brand and system details are clear and consistent, using only what you tell us is true, and we never claim a dealer status you don't hold." },
       ],
@@ -211,26 +192,18 @@ export const INDUSTRIES: readonly Industry[] = [
     name: "Solar and battery",
     audience: "solar and battery installers",
     noun: "solar and battery installation business",
-    topic: "solar and battery systems",
     trade: "Solar and battery installer",
     group: "trades",
     icon: "Lightning",
-    title: "AI Visibility for Solar and Battery | GrowVera",
-    metaDescription: "Free AI visibility check for solar and battery installers in Australia. See if AI assistants name your business, and how to improve your chances.",
-    h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant who can put panels or a home battery on their roof, is your business in the answer? The free Scorecard's bonus section records whether you are named and who is named instead.",
-    prompts: [
-      "We want solar panels on a north-facing roof in Hillarys. Which installers can show the system size and what it should produce before we sign?",
-      "We're adding a battery to our existing solar in Kellyville. Who can check our inverter is compatible first?",
-      "Which solar installer around Shepparton does battery-ready systems and can handle a switchboard upgrade?",
-      "We live in a townhouse in Joondalup and need rooftop solar. Who installs on shared roofs and handles the strata paperwork?",
-      "We have a home battery quote from Geelong and want a second opinion. Which local installers give a written breakdown of the equipment and labour?",
-    ],
+    path: "/solar-and-battery",
+    title: "Free Scorecard for solar and battery installers | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for solar and battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
+    h1: "Turn more solar and battery leads into installs",
+    sub: "The free Scorecard checks your enquiry path, your Google reviews beside nearby installers, and, as a bonus, whether AI assistants name your business for solar and battery questions.",
     checks: [
-      { title: "Named for the jobs you want", text: "We ask the questions homeowners ask about new solar, batteries added to existing systems, inverter compatibility and switchboard work in your area, and record whether your business is named." },
-      { title: "Licence and accreditation", text: "We check whether your electrical licence details and any installer accreditation you hold are easy to find on your website and listings, where you have given them to us." },
-      { title: "Products and sizes are clear", text: "We check whether the panel and battery brands you install, the system sizes you offer and the suburbs you cover are spelt out and match across your site and listings." },
-      { title: "Who is named instead", text: "Where other installers are named, we note who they are and which directories or review sites the answers rely on." },
+      { title: "Website enquiry path", text: "We check whether a homeowner in Penrith or Parramatta can tap to call, send an enquiry and ask for a battery quote from a phone in a few taps." },
+      { title: "Google reviews next to nearby installers", text: "On a Google map, the rating and review count of up to three nearby solar installers in Western Sydney sit side by side. We record where your numbers fall." },
+      { title: "Bonus: AI assistant answers", text: "An AI assistant is asked who adds batteries to existing solar in Parramatta. We record whether your name appears, and which businesses it names in its place." },
     ],
     shift: {
       search: {
@@ -255,10 +228,10 @@ export const INDUSTRIES: readonly Industry[] = [
     faqs: faqs("solar and battery installers", "solar and battery installation business", {
       means: "It's whether AI assistants name your business when someone asks who can install solar panels or a home battery in their area, and whether the systems, licences and suburbs they mention for you are right.",
       tested: "Questions for the work you want: new solar systems, batteries added to existing solar, inverter compatibility, switchboard upgrades and quotes. Each is set in a suburb you cover.",
-      agency: "In focus, yes. SEO targets your place in search results. We look at the answers assistants write, which installers they name, and the sources those answers cite, such as directories, review sites and installer lists.",
-      seo: "Some of it. Pages for each system type and suburb, and listings that match your site, help ordinary search too. We don't promise any search position.",
-      promise: "No. We cannot guarantee any assistant will name your business, since answers change from one run to the next. We show where you stand and which fixes may improve your chances of being recommended.",
-      timing: "There's no promised timeframe. Some changes are yours to make straight away; others wait on directories and assistants refreshing. We repeat the same questions later so you can compare.",
+      agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant says when a Penrith homeowner asks about a battery install, and which sources that answer leans on.",
+      seo: "A little. Separate pages for battery retrofits and each suburb you cover help ordinary search too. We don't promise any search position.",
+      promise: "No. Battery and solar questions get different answers on different days, so nobody can promise a place. The Scorecard shows where you stand and which fix to look at first.",
+      timing: "No fixed timeframe is promised. A website fix can be made straight away, while a review site or directory may take longer to update. We can repeat the same questions later so you can compare.",
       extra: [
         { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims. Every piece of wording goes to you for written approval before anything is published, so you can check each figure against your own quote." },
       ],
@@ -271,6 +244,13 @@ export function getIndustry(slug: string): Industry | undefined {
   return INDUSTRIES.find((i) => i.slug === slug);
 }
 
+/** The static route for an industry slug, used by every link and the sitemap. */
+export function industryPath(slug: string): string {
+  const industry = getIndustry(slug);
+  if (!industry) throw new Error(`unknown industry ${slug}`);
+  return industry.path;
+}
+
 export function industriesByGroup(group: IndustryGroup): Industry[] {
   return INDUSTRIES.filter((i) => i.group === group);
 }
@@ -281,7 +261,7 @@ export function isHealthIndustry(industry: Industry): boolean {
 
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, ...industry.prompts, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
+  return [industry.sub, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -291,12 +271,10 @@ export function industryCopy(industry: Industry): string {
     industry.name,
     industry.audience,
     industry.noun,
-    industry.topic,
     industry.title,
     industry.metaDescription,
-    ...industry.h1Words,
+    industry.h1,
     industry.sub,
-    ...industry.prompts,
     ...industry.checks.flatMap((c) => [c.title, c.text]),
     search.query,
     ...search.results.flatMap((r) => [r.title, r.url, r.snippet]),

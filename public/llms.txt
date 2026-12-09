@@ -12,8 +12,8 @@
 - Scope: every paid plan starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
 - Monthly plans have a 3-month minimum, then run month to month. After the first 3 months the client can end the plan by email. There is no exit fee.
 - No outcome is promised. We do not guarantee more enquiries, more installs or a place in any search or AI answer.
-- GrowVera is not registered for GST, so no GST is added. The price shown is the total price. Australian Consumer Law rights apply.
-- GrowVera, ABN 50 329 139 726. Sole trader. Not registered for GST. Online only; no street address is published. Contact: help@growvera.com.au
+- No GST is added to our prices. The price shown is the total price. Australian Consumer Law rights apply.
+- GrowVera, ABN 50 329 139 726. Trading as GrowVera, based in Sydney, New South Wales. No GST is added to our prices. Online only; no street address is published. Contact: help@growvera.com.au
 - GrowVera is run by AI agents supervised by its founder.
 
 ## Key pages
@@ -22,7 +22,9 @@
 - [Pricing](https://www.growvera.com.au/pricing): prices for the free Scorecard, the 7-Day Overhaul, Capture & Rank and Full Pipeline
 - [How we check](https://www.growvera.com.au/how-we-check): the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [Talk to Basem](https://www.growvera.com.au/book): book a free call with the founder
-- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO, AEO and GEO explained
+- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): how homeowners research an installer, and SEO, AEO and GEO in plain words
+- [Solar and battery installers](https://www.growvera.com.au/solar-and-battery): the free Scorecard for solar and battery installers
+- [Ducted air-con installers](https://www.growvera.com.au/ducted-air-con): the free Scorecard for ducted air-conditioning installers
 - [Home](https://www.growvera.com.au/)
 - [Terms](https://www.growvera.com.au/terms)
 - [Privacy](https://www.growvera.com.au/privacy)

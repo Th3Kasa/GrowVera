@@ -1,7 +1,7 @@
 import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
-import { INDUSTRIES, INDUSTRIES_PATH, industryPath } from "./landing/industries";
+import { INDUSTRIES } from "./landing/industries";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -106,9 +106,8 @@ export const INDEXABLE_ROUTES = [
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
-  // Industry pages (app/ai-visibility): the index, then one page per industry.
-  { path: INDUSTRIES_PATH, changeFrequency: "monthly", priority: 0.7 },
-  ...INDUSTRIES.map((industry) => ({ path: industryPath(industry.slug), changeFrequency: "monthly" as const, priority: 0.6 })),
+  // Industry pages: one static route per installer (lib/landing/industries.ts).
+  ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
 ] as const;
 
 export function pageMetadata(opts: {

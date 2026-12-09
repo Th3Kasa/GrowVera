@@ -7,14 +7,15 @@ const nextConfig: NextConfig = {
     return ["/receptionist", "/speed-to-lead", "/quoting", "/demo/advanced-strata", "/presence", "/engine", "/growth-partner", "/free-sample", "/offer/:id"]
       .map((source) => ({ source, destination: "/audit", permanent: true }))
       .concat([{ source: "/services", destination: "/", permanent: true }])
-      // Industry pages retired in the solar and ducted air conditioning repositioning.
-      .concat(
-        ["accountants", "builders", "chiropractors", "cleaners", "dentists", "electricians", "financial-advisers", "hair-salons", "landscapers", "law-firms", "mechanics", "med-spas", "mortgage-brokers", "painters", "physiotherapists", "plumbers", "real-estate-agents", "roofers", "vets"].map((slug) => ({
-          source: `/ai-visibility/for/${slug}`,
-          destination: "/",
-          permanent: true,
-        })),
-      );
+      // Industry pages moved to their installer routes (308). Specific moves first.
+      .concat([
+        { source: "/ai-visibility/for/solar-battery", destination: "/solar-and-battery", permanent: true },
+        { source: "/ai-visibility/for/hvac", destination: "/ducted-air-con", permanent: true },
+        // The retired industry index and every other removed industry page go home.
+        { source: "/ai-visibility/industries", destination: "/", permanent: true },
+        { source: "/ai-visibility/for/:slug", destination: "/", permanent: true },
+        { source: "/ai-visibility", destination: "/", permanent: true },
+      ]);
   },
   async headers() {
     return [

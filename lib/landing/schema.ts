@@ -1,5 +1,5 @@
 import { SITE, SITE_URL, absoluteUrl } from "@/lib/site";
-import { INDUSTRIES_PATH, industryPath, type Industry } from "./industries";
+import type { Industry } from "./industries";
 
 /**
  * JSON-LD for the industry pages. The Organization node only references the
@@ -18,7 +18,7 @@ function breadcrumbs(items: { name: string; url: string }[]) {
 }
 
 export function industryStructuredData(industry: Industry) {
-  const url = absoluteUrl(industryPath(industry.slug));
+  const url = absoluteUrl(industry.path);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -46,34 +46,7 @@ export function industryStructuredData(industry: Industry) {
       },
       breadcrumbs([
         { name: "Home", url: `${SITE_URL}/` },
-        { name: "Industries", url: absoluteUrl(INDUSTRIES_PATH) },
         { name: industry.name, url },
-      ]),
-    ],
-  };
-}
-
-export const INDUSTRIES_TITLE = "Industries We Help With AI Visibility | GrowVera";
-export const INDUSTRIES_DESCRIPTION = "Free Enquiry & Visibility Scorecard for Australian solar, battery and ducted air-conditioning installers, by industry.";
-
-export function industriesStructuredData() {
-  const url = absoluteUrl(INDUSTRIES_PATH);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${url}#webpage`,
-        name: INDUSTRIES_TITLE,
-        url,
-        description: INDUSTRIES_DESCRIPTION,
-        inLanguage: "en-AU",
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        publisher: { "@id": orgId },
-      },
-      breadcrumbs([
-        { name: "Home", url: `${SITE_URL}/` },
-        { name: "Industries", url },
       ]),
     ],
   };

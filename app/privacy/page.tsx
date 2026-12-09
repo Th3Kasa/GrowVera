@@ -40,13 +40,13 @@ export default function PrivacyPage() {
           Where the Privacy Act 1988 (Cth) applies to GrowVera, the Australian Privacy Principles apply. We handle personal information in the way this policy describes.
         </P>
         <P>
-          The policy covers personal information collected through growvera.com.au and www.growvera.com.au, the free AI Visibility Check, paid audits, related emails, and the records those services create.
+          The policy covers personal information collected through growvera.com.au and www.growvera.com.au, the free Scorecard, paid work, related emails, and the records those services create.
         </P>
       </LegalSection>
 
       <LegalSection title="3. What we collect">
         <P>We collect personal information only where we need it for the purposes below.</P>
-        <P>(a) Free AI Visibility Check. The public form asks for your business name, trade, suburb, your name and email, and optionally a mobile number and website. It also asks a few quick questions about the business (team size, typical job value, how many new jobs a month you could take on, where most new customers find you now, and whether you would like a call). We store those answers and a simple fit grade we work out from them, so the founder can prepare for any call.</P>
+        <P>(a) Free Scorecard. The public form asks for your business name, trade, suburb, your name and email, and optionally a mobile number and website. It also asks a few quick questions about the business (team size, typical job value, how many new jobs a month you could take on, where most new customers find you now, and whether you would like a call). We store those answers and a simple fit grade we work out from them, so the founder can prepare for any call.</P>
         <P>(b) Paid audit. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
         <P>(c) Business details used to run a check. Trade, suburb, business name, website and, if we have it, a public phone number. We use these to build customer-style questions, read the public website, and look up a public Google Business Profile.</P>
         <P>(d) Earlier prospect records. We previously collected publicly available business details (business name, address, phone, website and a published email) from Google Places listings and business websites. We have stopped collecting prospect details, and we do not email those businesses. The outreach sender is off by default in code. The remaining records are not used to contact anyone and are kept only until we delete them.</P>
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
       <LegalSection title="5. Why we collect, hold, use and disclose it">
         <P>We use personal information to:</P>
         <Ul>
-          <li>run the free check or the paid audit and email you the report;</li>
+          <li>run the free Scorecard or the paid work and email you the report;</li>
           <li>take payment, keep a tax record, and refund you through Stripe when a refund is due;</li>
           <li>reply to you, and send service messages about a check or engagement you asked for;</li>
                     <li>keep a suppression list so we stop emailing an address that has opted out;</li>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. AI tools, and what we send them">
         <P>
-          Checks and audits are run by software, supervised by GrowVera&apos;s founder. The questions put to answer engines are written from the trade and suburb (for example, &quot;Who is the best plumber in Cronulla?&quot;). Those questions do not include your email, your phone, or your personal name. They also do not include your business name. Your business name is compared locally with the answer so we can see whether you were named.
+          Checks and audits are run by software, supervised by GrowVera&apos;s founder. The questions put to answer engines are written from the trade and suburb (for example, &quot;Who installs home batteries in Penrith?&quot;). Those questions do not include your email, your phone, or your personal name. They also do not include your business name. Your business name is compared locally with the answer so we can see whether you were named.
         </P>
         <P>Where the relevant key and model id are configured, those questions are sent to:</P>
         <Ul>
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
           <li>{named.length ? "any other" : "the"} AI answer-engine providers we configure for a check, based in the United States, each with web search where the provider supports it.</li>
         </Ul>
         <P>
-          The free check uses up to three of those engines. The full audit uses each engine that is configured, and asks each question more than once. A report should be read as covering the engines that actually answered.
+          The free Scorecard uses up to three of those engines. The full audit uses each engine that is configured, and asks each question more than once. A report should be read as covering the engines that actually answered.
         </P>
         <P>
           The text of those answers is then sent to a language model to extract the business names mentioned. The default path is OpenRouter (openrouter.ai). The default extraction model in code is deepseek/deepseek-chat. If OpenRouter is not configured, or USE_FRONTIER is set, the same step can go to Anthropic. Model ids can be overridden with environment variables. If the defaults are in use, answer text can be processed by DeepSeek via OpenRouter, which may mean processing in China, as well as by OpenRouter in the United States.
@@ -188,7 +188,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="11. Payments">
         <P>
-          Paid audits are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
+          Paid audits are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. No GST is added to our prices, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
         <P>Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
         <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service.</P>
@@ -250,7 +250,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="17. Changes">
         <P>
-          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 18 November 2026. Using the site after a change does not waive your rights under the Privacy Act.
+          We will post any update on this page and change the &quot;Last updated&quot; date. If a change is material and you are an active client, we will also email the address we hold for you. The date of this policy is 9 December 2026. Using the site after a change does not waive your rights under the Privacy Act.
         </P>
       </LegalSection>
 
