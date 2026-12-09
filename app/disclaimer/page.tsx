@@ -44,7 +44,7 @@ export default function DisclaimerPage() {
           We ask customer-style questions, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
         </P>
         <P>
-          The free Scorecard is a short run. A paid audit asks more questions, and may ask them more than once. Neither run is every question a customer might ask. These pages do not promise a delivery time.
+          The free Scorecard is a short run. Paid work asks more questions, and may ask them more than once. Neither run is every question a customer might ask. These pages do not promise a delivery time.
         </P>
         <P>
           Names extracted from an answer can be wrong. A model does that extraction, with a simple fallback if no model is configured. You should read the quoted answers, not only the score.

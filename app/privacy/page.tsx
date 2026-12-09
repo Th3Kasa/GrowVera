@@ -47,21 +47,21 @@ export default function PrivacyPage() {
       <LegalSection title="3. What we collect">
         <P>We collect personal information only where we need it for the purposes below.</P>
         <P>(a) Free Scorecard. The public form asks for your business name, trade, suburb, your name and email, and optionally a mobile number and website. It also asks a few quick questions about the business (team size, typical job value, how many new jobs a month you could take on, where most new customers find you now, and whether you would like a call). We store those answers and a simple fit grade we work out from them, so the founder can prepare for any call.</P>
-        <P>(b) Paid audit. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
+        <P>(b) Paid work. Stripe Checkout collects the payment. We receive the name, email and phone Stripe returns, the amount paid, a Stripe customer id and a payment intent id. Checkout can also collect a billing address (&quot;auto&quot; in the session). We do not receive or store the card number, CVC or full card details.</P>
         <P>(c) Business details used to run a check. Trade, suburb, business name, website and, if we have it, a public phone number. We use these to build customer-style questions, read the public website, and look up a public Google Business Profile.</P>
         <P>(d) Earlier prospect records. We previously collected publicly available business details (business name, address, phone, website and a published email) from Google Places listings and business websites. We have stopped collecting prospect details, and we do not email those businesses. The outreach sender is off by default in code. The remaining records are not used to contact anyone and are kept only until we delete them.</P>
         <P>(e) Records we create. AI answers about the trade and suburb, whether the business was named, scores, a report, email subject and body, and notes on the lead.</P>
-        <P>(f) A call booking, if one is made through Cal.com. The webhook can receive the attendee&apos;s name, email and booking time. After you send the free-check form, the &quot;Book a call&quot; button opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the quick questions) already filled in, in the page address. Nothing is sent to Cal.com unless you open that link.</P>
-        <P>(g) How you found us and what you agreed to. When you first visit, the site saves in your browser (local storage, for 90 days) the campaign tags in the link you used (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the page that referred you (address without its query string), the first page you landed on, the time, and the short code on a letter or call if you used one (for example ?c=K7Q2). If you send the free-check form, we store these with your request so we can see which letter, call or link led to it. We also store whether you ticked each of the two consent boxes, when, and the version of the wording you saw. We do not store your IP address in the lead record.</P>
+        <P>(f) A call booking, if one is made through Cal.com. The webhook can receive the attendee&apos;s name, email and booking time. After you send the free Scorecard form, the &quot;Book a call&quot; button opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the quick questions) already filled in, in the page address. Nothing is sent to Cal.com unless you open that link.</P>
+        <P>(g) How you found us and what you agreed to. When you first visit, the site saves in your browser (local storage, for 90 days) the campaign tags in the link you used (utm_source, utm_medium, utm_campaign, utm_term, utm_content), the page that referred you (address without its query string), the first page you landed on, the time, and the short code on a letter or call if you used one (for example ?c=K7Q2). If you send the free Scorecard form, we store these with your request so we can see which letter, call or link led to it. We also store whether you ticked each of the two consent boxes, when, and the version of the wording you saw. We do not store your IP address in the lead record.</P>
         <P>(h) Technical data. The site code does not run a web analytics product. The host (Vercel) can still log a request, which may include IP address, user agent, the page URL and a limited referrer. See clause 10.</P>
         <P>We do not ask for sensitive information as defined in the Privacy Act (such as health, racial or ethnic origin, or political opinion). Please do not send it. If you do, contact us and we will delete it unless the law requires us to keep it.</P>
         <P>Health and allied-health businesses: we work only from public information about your business and from what you tell us about it. We do not ask for, receive or hold patient information.</P>
-        <P>Our services are for businesses. The free-check form is for people 18 or older who are asking for a business.</P>
+        <P>Our services are for businesses. The free Scorecard form is for people 18 or older who are asking for a business.</P>
       </LegalSection>
 
       <LegalSection title="4. How we collect it">
         <Ul>
-          <li>Directly from you, on the free-check form, at Stripe Checkout, or by email.</li>
+          <li>Directly from you, on the free Scorecard form, at Stripe Checkout, or by email.</li>
           <li>From public sources, for the check or audit you asked for (your public website and Google Business Profile).</li>
           <li>From AI assistants, as their answers to questions built from trade and suburb.</li>
           <li>From Stripe, as payment status and the contact details above.</li>
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
         </Ul>
         <P>We do not buy personal information from data brokers or list sellers.</P>
         <P>
-          This policy tells you what we collect and why. The free-check form asks for your email and website so we can run the check and email you the result. You must tick the box that asks us to email you the result before the form will send. A second box, for occasional emails about improving your AI visibility, is optional and starts unticked.
+          This policy tells you what we collect and why. The free Scorecard form asks for your email and website so we can run the check and email you the result. You must tick the box that asks us to email you the result before the form will send. A second box, for occasional emails about improving your AI visibility, is optional and starts unticked.
         </P>
       </LegalSection>
 
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
           <li>Vercel, which hosts the website.</li>
           <li>GitHub, including GitHub Actions. Starting a check sends GitHub a lead id. The delivery job then reads the lead from Airtable on GitHub&apos;s runners, so the runner processes the contact details and the audit, and its logs can contain them.</li>
           <li>Supabase, only if a Stripe subscription event is stored. The code writes a Stripe subscription id, customer id, email, tier and status. Current public offers are one-off, not subscriptions. The Supabase region is not set in this repository.</li>
-          <li>Cal.com, to the extent a person books a call there. We receive the webhook. The booking link shown after the free-check form carries your name, email, mobile number (if you gave one) and a short note about the business in its address; it reaches Cal.com only if you open it. No form data is sent to Cal.com from our servers.</li>
+          <li>Cal.com, to the extent a person books a call there. We receive the webhook. The booking link shown after the free Scorecard form carries your name, email, mobile number (if you gave one) and a short note about the business in its address; it reaches Cal.com only if you open it. No form data is sent to Cal.com from our servers.</li>
         </Ul>
         <P>
           We may also disclose personal information where the law requires it, or to a buyer of the business under a confidentiality duty.
@@ -161,10 +161,10 @@ export default function PrivacyPage() {
           The unsubscribe link opens a page on this site with a button. Pressing it (or your mail program&apos;s own unsubscribe button) adds the address to the suppression list and tells our founder. Opening the page alone changes nothing. The page sets no cookie and stores nothing in your browser. Replying STOP does not, by itself, update the suppression list: a person reads the reply and adds the address. You can also email help@growvera.com.au or admin@growvera.com.au and ask us to stop. We remove you within 2 business days.
         </P>
         <P>
-          If you use the free-check form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone without a recorded consent. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
+          If you use the free Scorecard form, we send you marketing email only if you ticked the separate, optional marketing box. Our sending code refuses a marketing email to anyone without a recorded consent. Ticking it is not a condition of getting the check, and you can withdraw consent at any time by emailing help@growvera.com.au or admin@growvera.com.au.
         </P>
         <P>
-          The free-check result and other service emails are sent as transactional mail. An address on the suppression list still gets a result or receipt it asked for, and nothing else. You can ask us to stop emailing you at any time.
+          The free Scorecard result and other service emails are sent as transactional mail. An address on the suppression list still gets a result or receipt it asked for, and nothing else. You can ask us to stop emailing you at any time.
         </P>
         <P>You can opt out at any time by emailing admin@growvera.com.au or help@growvera.com.au and asking us to stop. We do not use personal information for an unrelated marketing list.</P>
       </LegalSection>
@@ -174,7 +174,7 @@ export default function PrivacyPage() {
         <Ul>
           <li>It does not load Google Analytics, a Meta pixel, Plausible, PostHog, or another analytics script.</li>
           <li>It does not set an advertising cookie or a public analytics cookie.</li>
-          <li>It does not use session storage. It uses local storage for one first-party item, gv_first_touch, described in clause 3(g): the campaign tags, referrer, landing page, time and letter or call code from your first visit. It stays in your browser for 90 days and is sent to us only if you submit the free-check form. No third party receives it. You can clear it in your browser settings.</li>
+          <li>It does not use session storage. It uses local storage for one first-party item, gv_first_touch, described in clause 3(g): the campaign tags, referrer, landing page, time and letter or call code from your first visit. It stays in your browser for 90 days and is sent to us only if you submit the free Scorecard form. No third party receives it. You can clear it in your browser settings.</li>
           <li>It sets one cookie, named gv_admin. That cookie is httpOnly, Secure, SameSite=Lax, limited to about 30 days, and is set only after a successful sign-in to the private admin area. It is an access cookie for that area. It is not used to track visitors. Ordinary visitors are not given it.</li>
         </Ul>
         <P>
@@ -188,7 +188,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="11. Payments">
         <P>
-          Paid audits are charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. No GST is added to our prices, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
+          Paid work is charged in Australian dollars (AUD) through Stripe Checkout, paid in full at the time of purchase. Stripe charges in AUD. Prices are GST-free. No GST is added to our prices, and Checkout does not add GST. A promotion code can reduce the AUD charge, including to zero. GrowVera does not store card data. Stripe does. We store the Stripe customer id, the payment intent id, the amount paid in AUD and the offer, in Airtable, together with the contact details in clause 3.
         </P>
         <P>Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
         <P>Where a refund is made, it goes back through Stripe to the original payment method, in AUD, for the amount actually paid. Checkout does not add GST. See the Terms of Service.</P>
