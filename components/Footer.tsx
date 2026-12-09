@@ -48,7 +48,7 @@ export default function Footer({ paidAudit = false }: { paidAudit?: boolean }) {
     ? "A free Scorecard for Australian solar, battery and air-conditioning installers. We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers, then email you a link to the Scorecard."
     : "A free Scorecard for Australian solar, battery and air-conditioning installers. The form stores a request. It does not run a Scorecard, and it does not produce a result.";
   const navigate: FooterLink[] = [
-    { label: "Not sure yet? Request the free check", href: "/#check" },
+    { label: "Not sure yet? Request the free Scorecard", href: "/#check" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "Pricing", href: "/pricing" },
     { label: "How we check", href: "/how-we-check" },

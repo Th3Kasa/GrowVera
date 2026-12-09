@@ -50,8 +50,8 @@ export const FINDS_VIA = [
 ] as const satisfies readonly Choice[];
 
 export const INTERESTS = [
-  { value: "check", label: "Just the free check" },
-  { value: "call", label: "The check, then a call about getting recommended more often" },
+  { value: "check", label: "Just the free Scorecard" },
+  { value: "call", label: "The Scorecard, then a call about my leads and quotes" },
 ] as const satisfies readonly Choice[];
 
 export type TeamSize = (typeof TEAM_SIZES)[number]["value"];

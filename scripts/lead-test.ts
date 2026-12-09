@@ -100,7 +100,7 @@ const base = (email: string, extra: Record<string, unknown> = {}) => ({
   capacity: "5-15",
   findsVia: "referrals",
   interest: "check",
-  consentVersion: "consent-v1",
+  consentVersion: "consent-v2",
   consentResult: true,
   consentMarketing: false,
   ...extra,
@@ -108,7 +108,7 @@ const base = (email: string, extra: Record<string, unknown> = {}) => ({
 
 async function main() {
   const { POST } = await import("../app/api/lead/route");
-  const { CONSENT_V1 } = await import("../lib/consent");
+  const { CONSENT_LABELS } = await import("../lib/consent");
   const { findBannedClaims } = await import("../lib/claims");
   const { cleanAttribution, sourceFor, recordFirstTouch, readFirstTouch, touchFromLocation, sanitiseCode } = await import("../lib/attribution");
   const { sendClientEmail } = await import("../lib/clientMail");
@@ -137,16 +137,16 @@ async function main() {
     assert.equal(f.LandingPath, "/");
     assert.ok(f.FirstSeenAt);
     assert.equal(f.Source, "Letter", "code + utm_medium mail → Letter");
-    assert.deepEqual([f.ConsentResult, f.ConsentMarketing, f.ConsentText], [true, true, "consent-v1"]);
+    assert.deepEqual([f.ConsentResult, f.ConsentMarketing, f.ConsentText], [true, true, "consent-v2"]);
     assert.ok(!Number.isNaN(Date.parse(String(f.ConsentAt))));
     assert.ok(!Object.keys(f).some((k) => /^ip/i.test(k)), "no IP stored");
     assert.equal(dispatches, 1);
     assert.equal(founderMails().length, 1, "one founder alert");
     const t = founderMails()[0].text;
-    for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v1", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
+    for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v2", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
     assert.deepEqual(
       [f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore],
-      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free check", "B"],
+      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free Scorecard", "B"],
       "qualification answers stored as labels, with the FitScore",
     );
     assert.equal(founderMails()[0].subject, "[B] New free check request: Cronulla Rapid Plumbing (Plumber, Cronulla NSW)");
@@ -181,7 +181,7 @@ async function main() {
   // ===== 4. consent
   {
     reset();
-    for (const bad of [{ consentResult: false }, { consentResult: "false" }, { consentResult: undefined }, { consentVersion: "consent-v0" }]) {
+    for (const bad of [{ consentResult: false }, { consentResult: "false" }, { consentResult: undefined }, { consentVersion: "consent-v0" }, { consentVersion: "consent-v1" }]) {
       const r = await post(POST, base("owner4@example.test", bad));
       assert.equal(r.status, 400, JSON.stringify(bad));
       assert.match(String(r.json.error), /tick the box|reload/i);
@@ -195,7 +195,7 @@ async function main() {
     const b = await post(POST, { ...base("owner4b@example.test"), consentMarketing: undefined });
     assert.equal(b.status, 200);
     assert.equal(leads()[1].fields.ConsentMarketing, false, "absent marketing is false");
-    assert.ok(!findBannedClaims(`${CONSENT_V1.result} ${CONSENT_V1.marketing}`).length, "consent labels pass the claims guard");
+    assert.ok(!findBannedClaims(`${CONSENT_LABELS.result} ${CONSENT_LABELS.marketing}`).length, "consent labels pass the claims guard");
     console.log("✓ consent: missing result consent → 400 (nothing stored); marketing unticked → false");
   }
 
@@ -403,7 +403,7 @@ async function main() {
     await post(POST, base("a@example.test", { interest: "call" }));
     await post(POST, base("c@example.test", { teamSize: "solo", jobValue: "under-500", capacity: "under-5" }));
     assert.deepEqual(founderMails().map((m) => m.subject.slice(0, 4)), ["[A] ", "[C] "]);
-    assert.deepEqual(leads().map((l) => [l.fields.FitScore, l.fields.Interest]), [["A", INTERESTS[1].label], ["C", "Just the free check"]]);
+    assert.deepEqual(leads().map((l) => [l.fields.FitScore, l.fields.Interest]), [["A", INTERESTS[1].label], ["C", "Just the free Scorecard"]]);
     assert.ok(founderMails()[0].text.startsWith("Fit: A (asked for a call)"));
     console.log(`✓ FitScore A/B/C (${cases.length} cases); subject prefixed [A]/[B]/[C]`);
   }
@@ -422,7 +422,7 @@ async function main() {
     const t = founderMails()[0].text;
     assert.match(founderMails()[0].subject, /^\[A\] New free check request/);
     assert.ok(t.includes("NOT stored on the row") && t.includes("TeamSize, JobValueBand, CapacityBand, FindsCustomersVia, Interest, FitScore"), "alert names the fields to create");
-    assert.ok(t.includes("Wants: The check, then a call"), "answers are in the alert");
+    assert.ok(t.includes("Wants: The Scorecard, then a call"), "answers are in the alert");
     console.log("✓ Leads without the qualification fields: lead stored without them, alert says so");
   }
 
@@ -460,7 +460,7 @@ async function main() {
     for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("attendeePhoneNumber"), false, `no phone param for ${JSON.stringify(phone)}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("attendeePhoneNumber"), "+61291234567");
     const notes = link.searchParams.get("notes") ?? "";
-    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
     assert.equal(SITE.founderFirstName, "Basem", "founder first name is the owner's decision");
     assert.ok(!findBannedClaims(QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]).join("\n")).length, "question copy passes the claims guard");

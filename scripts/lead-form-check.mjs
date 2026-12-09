@@ -1,6 +1,6 @@
 /**
- * Browser check for the two-step free-check form and the "What's at stake"
- * estimator against a running site (not run in CI: needs a Playwright
+ * Browser check for the two-step Scorecard form and the follow-up
+ * calculator against a running site (not run in CI: needs a Playwright
  * browser). /api/lead is intercepted, so nothing is stored or sent.
  *
  *   npx next start -p 3456 &
@@ -50,7 +50,7 @@ async function fillStep1(page, extra = {}) {
 const choose = (page, name, label) => page.locator(`label.gv-choice:has(input[name="${name}"])`, { hasText: label }).first().click();
 
 async function answerStep2(page, a = {}) {
-  const answers = { teamSize: "2–5", jobValue: "A$2,000–10,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free check", ...a };
+  const answers = { teamSize: "2–5", jobValue: "A$2,000–10,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free Scorecard", ...a };
   for (const [k, v] of Object.entries(answers)) await choose(page, k, v);
 }
 
@@ -91,7 +91,7 @@ async function answerStep2(page, a = {}) {
   assert.equal(await page.isChecked("#check-consent-marketing"), false, "marketing box starts unticked");
   await page.click("button[type=submit]");
   assert.equal(state.posts.length, 0, "unanswered questions block the request");
-  await answerStep2(page, { interest: "The check, then a call" });
+  await answerStep2(page, { interest: "The Scorecard, then a call" });
   await page.click("button[type=submit]");
   assert.equal(state.posts.length, 0, "browser blocks submit without the result box");
 
@@ -101,7 +101,7 @@ async function answerStep2(page, a = {}) {
   assert.equal(state.posts.length, 1);
   const p = state.posts[0];
   assert.deepEqual([p.attribution.code, p.attribution.utmSource, p.attribution.utmMedium, p.attribution.landingPath], ["K7Q2", "letter", "mail", "/"]);
-  assert.deepEqual([p.consentResult, p.consentMarketing, p.consentVersion], [true, false, "consent-v1"]);
+  assert.deepEqual([p.consentResult, p.consentMarketing, p.consentVersion], [true, false, "consent-v2"]);
   assert.deepEqual(
     [p.business, p.trade, p.suburb, p.name, p.email, p.phone, p.website],
     ["Cronulla Rapid Plumbing", "Plumber", "Cronulla NSW", "Pat Owner", "owner@example.test", "0412 345 678", "example.com.au"],
@@ -121,7 +121,7 @@ async function answerStep2(page, a = {}) {
   assert.equal(href.searchParams.get("email"), "owner@example.test");
   assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile prefilled in international form");
   const notes = href.searchParams.get("notes");
-  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 2–5", "Typical job: A$2,000–10,000", "Room for new jobs a month: 5–15", "Customers find them via: Referrals", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 2–5", "Typical job: A$2,000–10,000", "Room for new jobs a month: 5–15", "Customers find them via: Referrals", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
   assert.match(await card.textContent(), /We follow up by email at owner@example\.test/);
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Request received.", "focus moves to the confirmation");
   console.log("✓ two steps, attribution, payload values, booking link prefilled");
@@ -173,55 +173,49 @@ async function answerStep2(page, a = {}) {
   await context.close();
 }
 
-// ---------------------------------------------------------------- 2. estimator: live maths and prefill
+// ---------------------------------------------------------------- 2. estimator: live maths, presets, blanks, margin
 {
   const { context, page } = await openPage();
   await page.goto(`${base}/`);
   await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
-  const out = (k) => page.locator(`[data-out="${k}"]`).textContent();
-  assert.equal(await out("headline"), "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).");
-  assert.equal(await out("ai-line"), "At your guess, about 1 in 10 new customers start by asking an AI assistant, so roughly A$320 a month of that extra work would come from customers who asked one first.");
   const est = page.locator("[data-estimator]");
-  const jobValue = est.getByLabel("What's a typical job worth to you?");
-  const moreJobs = est.getByLabel("How many more jobs a month could you take on?");
-  const aiInTen = est.getByLabel("Out of every 10 new customers, how many do you think ask an AI assistant first?");
-  await jobValue.fill("2500");
-  await moreJobs.fill("6");
-  await aiInTen.fill("3");
-  assert.equal(await out("headline"), "6 more jobs a month would be worth about A$15,000 a month (A$180,000 a year).");
-  assert.equal(await out("ai-line"), "At your guess, about 3 in 10 new customers start by asking an AI assistant, so roughly A$4,500 a month of that extra work would come from customers who asked one first.");
-  // Keyboard: the sliders move with the arrow keys.
-  await aiInTen.focus();
-  await page.keyboard.press("Home");
-  assert.equal(await out("ai-line"), "At your guess, none of your new customers start with an AI assistant.");
-  assert.equal(await out("ai-in-ten"), "0 in 10");
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await out("ai-in-ten"), "1 in 10");
-  // A blank job value uses the default and says so.
-  await jobValue.fill("");
-  assert.match(await out("headline"), /^6 more jobs a month would be worth about A\$4,800 a month/);
-  assert.match(await est.textContent(), /Using A\$800\./);
-  assert.match(await est.textContent(), /Illustrative estimate from the numbers you enter\. Not a prediction and not a result for your business\./);
-  await jobValue.fill("800");
-  await moreJobs.fill("10");
-  await page.getByRole("link", { name: "Use these numbers in my request" }).click();
+  const out = (k) => est.locator(`[data-out="${k}"]`).textContent();
+  // Defaults: solar + battery A$15,000, 30 leads at A$60, 5% now, 10% tested.
+  assert.deepEqual(
+    [await out("lead-spend"), await out("cost-now"), await out("cost-tested"), await out("extra-installs"), await out("extra-revenue-month"), await out("extra-revenue-year")],
+    ["A$1,800", "A$1,200", "A$600", "1.5", "A$22,500", "A$270,000"],
+  );
+  assert.equal(await est.locator('[data-out="extra-gp-month"]').count(), 0, "no gross profit lines while margin is blank");
+  // Preset: ducted air-con.
+  await est.getByRole("button", { name: "Ducted air-con" }).click();
+  assert.equal(await est.getByLabel("Average job value").inputValue(), "10756");
+  assert.equal(await out("extra-revenue-month"), "A$16,134");
+  // Your own numbers, then a margin.
+  await est.getByLabel("Leads you buy a month").fill("40");
+  await est.getByLabel("Your close rate now").fill("8");
+  await est.getByLabel("Close rate to test").fill("12");
+  await est.getByLabel("Average job value").fill("12000");
+  assert.equal(await est.getByRole("button", { name: "Custom" }).getAttribute("aria-pressed"), "true", "typing a job value switches to Custom");
+  assert.deepEqual([await out("cost-now"), await out("cost-tested"), await out("extra-installs"), await out("extra-revenue-month")], ["A$750", "A$500", "1.6", "A$19,200"]);
+  await est.getByLabel("Gross margin (optional)").fill("30");
+  assert.equal(await out("extra-gp-month"), "A$5,760");
+  // Zero close rate: no cost per sale.
+  await est.getByLabel("Your close rate now").fill("0");
+  assert.equal(await out("cost-now"), "Not available");
+  assert.match(await est.textContent(), /Your numbers, not a forecast\. No independent Australian close-rate benchmark exists\./);
+  await page.getByRole("link", { name: "Request my free Scorecard" }).click();
   await page.waitForFunction(() => location.hash === "#check");
-  await fillStep1(page);
-  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-  assert.equal(await page.isChecked('input[name="jobValue"][value="500-2000"]'), true, "job value band prefilled from A$800");
-  assert.equal(await page.isChecked('input[name="capacity"][value="5-15"]'), true, "capacity band prefilled from room for 10 more");
-  assert.match(await page.locator("form#check").textContent(), /filled in from your estimate/);
-  console.log("✓ estimator: live maths, k = 0, keyboard, blank default, prefill of two step-2 bands");
+  console.log("✓ estimator: defaults, preset, own numbers, margin, zero close rate, link to the form");
   await context.close();
 }
 
-// ---------------------------------------------------------------- 2b. estimator without JavaScript: the defaults read as a sentence
+// ---------------------------------------------------------------- 2b. estimator without JavaScript: server-rendered defaults
 {
   const { context, page } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/`);
-  assert.equal(await page.locator('[data-out="headline"]').textContent(), "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).");
-  assert.equal(await page.locator('[data-out="more-jobs"]').textContent(), "4");
-  assert.equal(await page.locator('[data-out="ai-in-ten"]').textContent(), "1 in 10");
+  const est = page.locator("[data-estimator]");
+  assert.equal(await est.locator('[data-out="cost-now"]').textContent(), "A$1,200");
+  assert.equal(await est.locator('[data-out="extra-revenue-month"]').textContent(), "A$22,500");
   console.log("✓ estimator without JavaScript: server-rendered defaults");
   await context.close();
 }
@@ -241,7 +235,7 @@ async function answerStep2(page, a = {}) {
   assert.match(await page.textContent("h1"), /Request received/);
   assert.equal(await page.locator('a[href="/book"]').count() > 0, true);
   const p = state.posts[0];
-  assert.deepEqual([p.business, p.teamSize, p.interest, p.consentResult, p.consentVersion], ["Cronulla Rapid Plumbing", "2-5", "check", "on", "consent-v1"]);
+  assert.deepEqual([p.business, p.teamSize, p.interest, p.consentResult, p.consentVersion], ["Cronulla Rapid Plumbing", "2-5", "check", "on", "consent-v2"]);
   console.log("✓ without JavaScript: long form posts natively and lands on /audit/received");
   await context.close();
 }
@@ -267,7 +261,7 @@ if (shots) {
 
     await fillStep1(page);
     await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-    await answerStep2(page, { interest: "The check, then a call" });
+    await answerStep2(page, { interest: "The Scorecard, then a call" });
     await page.check("#check-consent-result");
     await page.locator("form#check").scrollIntoViewIfNeeded();
     file = join(shots, `${name}-form-step2.png`);

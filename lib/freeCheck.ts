@@ -7,9 +7,9 @@
  */
 export const FREE_CHECK_METHOD: readonly string[] = [
   "A finished Scorecard, if one is later prepared, is meant to check your website's enquiry path first: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
-  "It is meant to set your Google rating and review count next to up to 3 nearby installers.",
-  "As a bonus, it is meant to record whether AI assistants name you for 5 customer-style questions, and who they name instead.",
-  "It is meant to list fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries.",
+  "Then your Google rating and review count, next to up to 3 nearby installers.",
+  "As a bonus, whether AI assistants name you for 5 customer-style questions, and who they name instead.",
+  "Last, a list of fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries.",
 ];
 
 /** Present-tense equivalents of FREE_CHECK_METHOD, used when the check really runs (freeCheckLive()). */

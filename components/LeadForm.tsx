@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarCheck, CheckCircle } from "@phosphor-icons/react";
 import { formatAud, getOffer } from "@/lib/tiers";
 import { readFirstTouch } from "@/lib/attribution";
-import { CONSENT_V1, CONSENT_VERSION } from "@/lib/consent";
+import { CONSENT_LABELS, CONSENT_VERSION } from "@/lib/consent";
 import { isAuPhone } from "@/lib/intake";
 import { normalizeWebsite } from "@/lib/website";
 import { SITE } from "@/lib/site";
@@ -321,11 +321,11 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
         <div style={{ display: "grid", gap: "0.6rem", marginTop: "1.1rem" }}>
           <label htmlFor={fid("consent-result")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)", lineHeight: 1.45 }}>
             <input id={fid("consent-result")} name="consentResult" type="checkbox" required defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
-            <span>{CONSENT_V1.result}</span>
+            <span>{CONSENT_LABELS.result}</span>
           </label>
           <label htmlFor={fid("consent-marketing")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
             <input id={fid("consent-marketing")} name="consentMarketing" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0 }} />
-            <span>{CONSENT_V1.marketing}</span>
+            <span>{CONSENT_LABELS.marketing}</span>
           </label>
         </div>
         <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />

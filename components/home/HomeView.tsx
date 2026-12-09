@@ -56,7 +56,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="md:col-span-7">
             <h2 id="why-title" style={h2}>A bought lead is a race between installers</h2>
             <p style={muted}>
-              Shared leads are cheap to buy. The hard part is what happens after: who gets back first, whose quote gets followed up, and who looks trustworthy when the homeowner checks.
+              Shared leads are cheap to buy. The job usually goes to whoever gets back first, follows up the quote and looks trustworthy when the homeowner checks.
             </p>
             <StatFigure stat={firstQuote} style={{ marginTop: "var(--space-4)" }} />
           </div>

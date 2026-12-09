@@ -158,7 +158,7 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
       </div>
 
       <a href={`#${formId}`} className="gv-btn gv-btn--block" style={{ marginTop: "1rem" }}>
-        Use these numbers in my request <ArrowRight size={15} weight="bold" aria-hidden="true" />
+        Request my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
       </a>
     </div>
   );
