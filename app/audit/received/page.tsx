@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 import { h1 } from "@/components/home/ui";
 
 /**
- * Landing page for the free-check form when it is sent without JavaScript
+ * Landing page for the Scorecard form when it is sent without JavaScript
  * (/api/lead answers a plain form post with a 303 here). With JavaScript the
  * form shows its own success state and never comes here.
  */
@@ -60,7 +60,7 @@ export default async function ReceivedPage({ searchParams }: { searchParams: Pro
         {state === "invalid" && (
           <>
             <h1 style={heading}>Some details need another look.</h1>
-            <p style={para}>A required answer was missing or not valid, so nothing was sent. Please go back, check the form (business name, trade, suburb, email, the quick questions and the result box) and send it again.</p>
+            <p style={para}>A required answer was missing or not valid, so nothing was sent. Please go back, check the form (trade, business name, suburb, your name and email) and send it again.</p>
             <p style={para}>{back}</p>
           </>
         )}

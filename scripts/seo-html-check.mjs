@@ -139,7 +139,9 @@ function claims(name, body) {
 }
 for (const [name, html] of [["home", home], ["audit", audit]]) {
   if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
-  for (const label of ["Business name", "Trade", "Suburb", "Email", "Website"]) {
+  // Step 1 of the Scorecard form (components/ScorecardForm.tsx): the trade toggle, then four fields. Website is asked after the request.
+  if (!html.includes(">Trade</legend>")) fail(`${name} missing the trade toggle`);
+  for (const label of ["Business name", "Suburb", "Your name", "Email"]) {
     if (!html.includes(`>${label}</label>`) && !html.includes(`>${label} <`)) fail(`${name} missing label ${label}`);
   }
   for (const field of ["trade", "suburb"]) {
@@ -413,17 +415,19 @@ if (og) {
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
     if (h1 !== `Do ${industry.h1Words[0]} recommend your ${industry.noun}?`) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
-    // One step-1 form in the hero, handing over to this page's own full form at #check with the trade filled in.
-    const forms = [...html.matchAll(/<form[^>]*data-hero-check[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
-    if (forms.length !== 1) fail(`${path} has ${forms.length} step-1 forms, expected 1`);
+    // The hero is the Scorecard form itself (components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
+    const engineTrade = industry.slug === "hvac" ? "hvac" : "solar installer";
+    const tradeChecked = new RegExp(`value="${engineTrade}"[^>]*checked|checked[^>]*value="${engineTrade}"`);
+    const forms = [...html.matchAll(/<form[^>]*id="hero-check"[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
+    if (forms.length !== 1) fail(`${path} has ${forms.length} hero Scorecard forms, expected 1`);
     for (const form of forms) {
-      if (!/action="\/#check"/.test(form)) fail(`${path} step-1 form has no no-JavaScript fallback to /#check`);
-      if (!form.includes(`name="gv_trade" value="${industry.trade}"`)) fail(`${path} form does not carry the trade`);
-      if (!/name="gv_business"[^>]*required|required[^>]*name="gv_business"/.test(form)) fail(`${path} business field is not required`);
+      if (!/action="\/api\/lead"/.test(form)) fail(`${path} hero form does not post to /api/lead without JavaScript`);
+      if (!tradeChecked.test(form)) fail(`${path} hero form does not start on the ${engineTrade} trade`);
+      if (!/name="business"[^>]*required|required[^>]*name="business"/.test(form)) fail(`${path} business field is not required`);
+      if (/online or national/.test(form)) fail(`${path} hero form still has the online or national box`);
     }
     if (!html.includes('id="check"')) fail(`${path} has no on-page #check form`);
-    const tradeValue = industry.trade.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (!new RegExp(`name="trade"[^>]*value="${tradeValue}"|value="${tradeValue}"[^>]*name="trade"`).test(html)) fail(`${path} full form does not prefill the trade`);
+    if (!tradeChecked.test(html)) fail(`${path} full form does not start on the ${engineTrade} trade`);
     if (!visible.includes(`Find out what AI says about your ${industry.noun}`)) fail(`${path} missing the second form heading`);
     for (const prompt of industry.prompts) if (!visible.includes(prompt)) fail(`${path} missing prompt "${prompt}"`);
     if (!visible.includes(`What customers ask AI about ${industry.topic}`)) fail(`${path} missing the customer questions heading`);

@@ -1,14 +1,15 @@
 /**
- * Browser check for the two-step Scorecard form and the follow-up
- * calculator against a running site (not run in CI: needs a Playwright
- * browser). /api/lead is intercepted, so nothing is stored or sent.
+ * Browser check for the Scorecard form (components/ScorecardForm.tsx) and the
+ * follow-up calculator, against a running site. Not run in CI: it needs a
+ * Playwright browser. /api/lead and /api/lead/qualify are intercepted, so
+ * nothing is stored or sent.
  *
  *   npx next start -p 3456 &
  *   node scripts/lead-form-check.mjs http://127.0.0.1:3456
  *
  * CHROMIUM_PATH=/path/to/chrome picks the browser. SHOTS_DIR=/some/dir also
- * saves screenshots (desktop 1280x800 and iPhone 13, both at 2x) of step 2,
- * the success state and the estimator.
+ * saves screenshots of the hero form at 375px and 1280px, and of the
+ * estimator, the form's optional questions and the confirmation.
  */
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -20,11 +21,20 @@ const base = process.argv[2] || "http://127.0.0.1:3456";
 const shots = process.env.SHOTS_DIR || "";
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
-/** A page whose /api/lead is intercepted: JSON posts are recorded and answered with `reply`. */
+/**
+ * A page whose /api/lead and /api/lead/qualify are intercepted. JSON posts are
+ * recorded and answered with `reply` / `qualifyReply`; a native form post is
+ * recorded and sent on to /audit/received?s=ok.
+ */
 async function openPage(contextOptions = {}) {
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
-  const state = { posts: [], reply: { status: 200, body: { queued: true } } };
+  const state = {
+    posts: [],
+    qualifyPosts: [],
+    reply: { status: 200, body: { queued: true, qualifyToken: "test-token" } },
+    qualifyReply: { status: 200, body: { ok: true, fit: "A" } },
+  };
   await page.route("**/api/lead", async (route) => {
     const req = route.request();
     const type = req.headers()["content-type"] || "";
@@ -36,148 +46,175 @@ async function openPage(contextOptions = {}) {
       await route.fulfill({ status: 303, headers: { location: `${base}/audit/received?s=ok` } });
     }
   });
+  await page.route("**/api/lead/qualify", async (route) => {
+    state.qualifyPosts.push(JSON.parse(route.request().postData() ?? "{}"));
+    await route.fulfill({ status: state.qualifyReply.status, contentType: "application/json", body: JSON.stringify(state.qualifyReply.body) });
+  });
   return { context, page, state };
 }
 
 const visible = (page, sel) => page.locator(sel).first().isVisible();
 
+/** Waits until React has attached to the form, so the page is interactive. */
+const hydrated = (page, sel = "form#check") =>
+  page.waitForFunction((s) => {
+    const el = document.querySelector(s);
+    return Boolean(el) && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+  }, sel);
+
+/** The four step-1 fields of the band form (id prefix "check"). */
 async function fillStep1(page, extra = {}) {
-  const values = { business: "Cronulla Rapid Plumbing", trade: "Plumber", suburb: "Cronulla NSW", name: "Pat Owner", email: "owner@example.test", phone: "0412 345 678", website: "example.com.au", ...extra };
+  const values = { business: "Cronulla Rapid Plumbing", suburb: "Cronulla NSW", name: "Pat Owner", email: "owner@example.test", ...extra };
   for (const [k, v] of Object.entries(values)) await page.fill(`#check-${k}`, v);
 }
 
-/** Click a step-2 pill by its visible label. */
+/** Click a pill by its visible label (trade toggle or a question). */
 const choose = (page, name, label) => page.locator(`label.gv-choice:has(input[name="${name}"])`, { hasText: label }).first().click();
 
-async function answerStep2(page, a = {}) {
-  const answers = { teamSize: "2–5", jobValue: "A$2,000–10,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free Scorecard", ...a };
+/** The five optional questions, by their visible labels. */
+async function answerQuestions(page, a = {}) {
+  const answers = { teamSize: "2–5", jobValue: "A$500–2,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free Scorecard", ...a };
   for (const [k, v] of Object.entries(answers)) await choose(page, k, v);
 }
 
-// ---------------------------------------------------------------- 1. two-step flow, attribution, payload, booking link
+// ---------------------------------------------------------------- 1. one step, then the optional questions, booking link
 {
   const { context, page, state } = await openPage();
   await page.goto(`${base}/?c=k7q2&utm_source=letter&utm_medium=mail`);
   await page.waitForFunction(() => localStorage.getItem("gv_first_touch")); // set after hydration
   await page.goto(`${base}/audit`); // navigate: the first touch must survive
-  await page.waitForSelector("form#check");
-  await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true); // hydrated
+  await hydrated(page);
 
-  assert.equal(await visible(page, "#check-business"), true, "step 1 visible");
-  assert.equal(await visible(page, "label.gv-choice"), false, "step 2 hidden with JavaScript");
-  assert.equal(await page.locator("#check-business").getAttribute("required"), "", "business name is required");
-  assert.equal(await page.locator("#check-website").getAttribute("required"), null, "website is optional");
-
-  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-  assert.equal(await visible(page, "label.gv-choice"), false, "empty step 1 does not continue");
-
-  await fillStep1(page, { phone: "12345" });
-  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-  assert.equal(await visible(page, "label.gv-choice"), false, "bad phone does not continue");
-  await page.fill("#check-phone", "0412 345 678");
-  await page.fill("#check-website", "");
-  await page.press("#check-website", "Enter"); // Enter in step 1 moves on too
-  await page.waitForSelector('input[name="teamSize"]', { state: "attached" });
-  assert.equal(await visible(page, "label.gv-choice"), true, "step 2 visible");
-  assert.equal(await visible(page, "#check-business"), false, "step 1 hidden on step 2");
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Five short questions", "focus moves to the step 2 heading");
-  await page.getByRole("button", { name: /Back to your business details/ }).click();
-  assert.equal(await visible(page, "#check-business"), true, "back to step 1 keeps the details");
-  assert.equal(await page.inputValue("#check-business"), "Cronulla Rapid Plumbing");
-  await page.fill("#check-website", "example.com.au");
-  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-
-  assert.equal(await page.isChecked("#check-consent-result"), false, "result box starts unticked");
+  for (const id of ["check-business", "check-suburb", "check-name", "check-email"]) assert.equal(await visible(page, `#${id}`), true, `${id} shown on step 1`);
+  assert.equal(await page.isChecked('input[name="trade"][value="solar installer"]'), true, "solar and battery is the default trade");
+  assert.equal(await page.locator("label.gv-choice:has(input[name=trade])").count(), 2, "two trade pills");
+  assert.equal(await page.locator("text=online or national").count(), 0, "no online or national box");
+  assert.equal(await page.locator("text=Continue to 5 questions").count(), 0, "no step-2 button");
+  assert.equal(await page.locator("input[name=consentResult]").count(), 0, "no separate result box");
+  assert.equal(await page.locator("#check-website").count(), 0, "website is asked after the request, not on step 1");
   assert.equal(await page.isChecked("#check-consent-marketing"), false, "marketing box starts unticked");
-  await page.click("button[type=submit]");
-  assert.equal(state.posts.length, 0, "unanswered questions block the request");
-  await answerStep2(page, { interest: "The Scorecard, then a call" });
-  await page.click("button[type=submit]");
-  assert.equal(state.posts.length, 0, "browser blocks submit without the result box");
+  assert.notEqual(await page.locator("#check-business").getAttribute("required"), null, "business name is required");
 
-  await page.check("#check-consent-result");
   await page.click("button[type=submit]");
-  await page.waitForSelector("text=Request received");
+  assert.equal(state.posts.length, 0, "empty step 1 is not sent");
+
+  await choose(page, "trade", "Ducted air-con");
+  assert.equal(await page.isChecked('input[name="trade"][value="hvac"]'), true, "the pill switches the trade");
+  await fillStep1(page);
+  await page.check("#check-consent-marketing");
+  await page.click("button[type=submit]");
+  await page.waitForSelector("text=Thanks. Basem will check your Scorecard and email it to you.");
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), "H3", "focus moves to the confirmation heading");
   assert.equal(state.posts.length, 1);
   const p = state.posts[0];
   assert.deepEqual([p.attribution.code, p.attribution.utmSource, p.attribution.utmMedium, p.attribution.landingPath], ["K7Q2", "letter", "mail", "/"]);
-  assert.deepEqual([p.consentResult, p.consentMarketing, p.consentVersion], [true, false, "consent-v2"]);
-  assert.deepEqual(
-    [p.business, p.trade, p.suburb, p.name, p.email, p.phone, p.website],
-    ["Cronulla Rapid Plumbing", "Plumber", "Cronulla NSW", "Pat Owner", "owner@example.test", "0412 345 678", "example.com.au"],
-  );
-  assert.deepEqual([p.teamSize, p.jobValue, p.capacity, p.findsVia, p.interest], ["2-5", "2000-10000", "5-15", "referrals", "call"], "values, not labels, are sent");
-  assert.equal(p.company_url, "", "honeypot sent empty");
+  assert.deepEqual([p.consentVersion, p.consentMarketing], ["consent-v3", true]);
+  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email], ["Cronulla Rapid Plumbing", "hvac", "Cronulla NSW", "Pat Owner", "owner@example.test"], "four fields and the trade string, no answers");
+  assert.equal(p.teamSize, undefined, "the first request carries no answers");
+  console.log("✓ step 1: four fields and the trade toggle post to /api/lead with consent-v3");
 
-  const card = page.locator("#check");
-  assert.equal(await card.getAttribute("data-booking"), "primary", "asked for a call → primary booking button");
-  const book = page.locator("#check-book");
-  assert.match(await book.textContent(), /Pick a time with Basem/);
-  assert.equal(await book.getAttribute("target"), "_blank");
-  assert.match(await book.getAttribute("rel"), /noopener/);
-  const href = new URL(await book.getAttribute("href"));
+  // The optional questions: website and mobile, then the five answers, with the token from the first request.
+  await page.waitForSelector("text=Want a sharper Scorecard?");
+  await page.click('button:has-text("Send answers")');
+  assert.equal(state.qualifyPosts.length, 0, "unanswered questions block the answers");
+  await page.fill("#check-q-website", "not a website");
+  await page.click('button:has-text("Send answers")');
+  assert.equal(state.qualifyPosts.length, 0, "a bad website blocks the answers");
+  await page.fill("#check-q-website", "example.com.au");
+  await page.fill("#check-q-phone", "0412 345 678");
+  await answerQuestions(page, { teamSize: "6–15", jobValue: "A$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
+  await page.click('button:has-text("Send answers")');
+  await page.waitForSelector("text=Thanks, your answers are in.");
+  assert.equal(state.qualifyPosts.length, 1);
+  const q = state.qualifyPosts[0];
+  assert.deepEqual([q.token, q.website, q.phone, q.teamSize, q.jobValue, q.capacity, q.findsVia, q.interest], ["test-token", "example.com.au", "0412 345 678", "6-15", "2000-10000", "15-40", "google", "call"]);
+  assert.equal(await page.locator("#check").getAttribute("data-booking"), "primary", "asked for a call gives the primary booking button");
+  assert.match(await page.locator("#check-book").textContent(), /Pick a time with Basem/);
+  const href = new URL(await page.locator("#check-book").getAttribute("href"));
   assert.equal(href.origin + href.pathname, "https://cal.com/growvera/book-audit");
   assert.equal(href.searchParams.get("name"), "Pat Owner");
   assert.equal(href.searchParams.get("email"), "owner@example.test");
-  assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile prefilled in international form");
+  assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile from the optional questions is prefilled");
   const notes = href.searchParams.get("notes");
-  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 2–5", "Typical job: A$2,000–10,000", "Room for new jobs a month: 5–15", "Customers find them via: Referrals", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
-  assert.match(await card.textContent(), /We follow up by email at owner@example\.test/);
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Request received.", "focus moves to the confirmation");
-  console.log("✓ two steps, attribution, payload values, booking link prefilled");
+  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Ducted air-con", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Room for new jobs a month: 15–40", "Customers find them via: Google search", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+  console.log("✓ optional questions post to /api/lead/qualify with the token; booking link prefilled with the answers");
+  await context.close();
+}
 
-  // A recent request on file: honest copy, and the prefilled booking is still pushed (even for a C fit). No mobile, no phone param.
-  const resend = async (step1 = {}, step2 = {}) => {
-    await page.goto(`${base}/audit`);
-    await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
-    await fillStep1(page, step1);
-    await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-    await answerStep2(page, step2);
-    await page.check("#check-consent-result");
-    await page.check("#check-consent-marketing");
-    await page.click("button[type=submit]");
-  };
+// ---------------------------------------------------------------- 1b. other states of the confirmation
+{
+  // A recent request on file: honest copy, no optional questions, the booking still pushed.
+  const { context, page, state } = await openPage();
   state.reply = { status: 200, body: { queued: false, reason: "recent_request" } };
-  await resend({ phone: "" }, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5" });
+  await page.goto(`${base}/audit`);
+  await hydrated(page);
+  await fillStep1(page);
+  await page.click("button[type=submit]");
   await page.waitForSelector("text=We already have your request.");
   assert.equal(await page.locator("#check").getAttribute("data-state"), "recent");
+  assert.equal(await page.locator("text=Want a sharper Scorecard?").count(), 0, "no optional questions for a recent request");
   assert.equal(await page.locator("#check").getAttribute("data-booking"), "primary", "a returning lead gets the primary booking push");
   assert.match(await page.locator("#check").textContent(), /already have a recent request for owner@example\.test, so we have not started another/);
-  const again = new URL(await page.locator("#check-book").getAttribute("href"));
-  assert.deepEqual([again.searchParams.get("name"), again.searchParams.get("email"), again.searchParams.has("phone")], ["Pat Owner", "owner@example.test", false], "prefilled; no phone param when the mobile is blank");
-  assert.match(await page.locator("#check-book").textContent(), /Pick a time with Basem/);
-  assert.equal(state.posts.at(-1).consentMarketing, true);
-  assert.equal(state.posts.at(-1).attribution.code, "K7Q2");
-  console.log("✓ recent request: honest copy and the prefilled booking push");
+  console.log("✓ recent request: honest copy, no questions, primary booking");
 
-  // store failure: truthful error, form stays
+  // Store failure: truthful error, the form stays.
   state.reply = { status: 502, body: { error: "We couldn't store your request just now. Please try again in a little while.", queued: false } };
-  await resend();
+  await page.goto(`${base}/audit`);
+  await hydrated(page);
+  await fillStep1(page);
+  await page.click("button[type=submit]");
   await page.waitForSelector("form#check [role=alert]");
   assert.match(await page.textContent("form#check [role=alert]"), /couldn't store/);
-  console.log("✓ store-failure message");
+  console.log("✓ store-failure message, form stays");
 
-  // C fit: the booking is offered, but softer
+  // No token (UNSUBSCRIBE_SECRET unset on the server): confirmation without the questions, soft booking.
   state.reply = { status: 200, body: { queued: true } };
   await page.goto(`${base}/audit`);
-  await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
+  await hydrated(page);
   await fillStep1(page);
-  await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-  await answerStep2(page, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5" });
-  await page.check("#check-consent-result");
   await page.click("button[type=submit]");
-  await page.waitForSelector("text=Request received");
+  await page.waitForSelector("text=Thanks. Basem will check your Scorecard");
+  assert.equal(await page.locator("text=Want a sharper Scorecard?").count(), 0, "no questions without a token");
   assert.equal(await page.locator("#check").getAttribute("data-booking"), "soft");
   assert.ok(await page.locator("#check-book").isVisible());
-  console.log("✓ C fit gets the softer booking button");
+  console.log("✓ no token: confirmation only, soft booking");
   await context.close();
+
+  // Skip: the questions close and nothing more is sent.
+  const skip = await openPage();
+  await skip.page.goto(`${base}/audit`);
+  await hydrated(skip.page);
+  await fillStep1(skip.page);
+  await skip.page.click("button[type=submit]");
+  await skip.page.waitForSelector("text=Want a sharper Scorecard?");
+  await skip.page.click("button:has-text('Skip')");
+  assert.equal(await skip.page.locator("text=Want a sharper Scorecard?").count(), 0, "Skip closes the questions");
+  assert.equal(skip.state.qualifyPosts.length, 0);
+  assert.ok(await skip.page.locator("#check-book").isVisible(), "booking still offered after Skip");
+  console.log("✓ Skip closes the optional questions");
+  await skip.context.close();
+
+  // A C fit: the booking is offered, but softer.
+  const c = await openPage();
+  await c.page.goto(`${base}/audit`);
+  await hydrated(c.page);
+  await fillStep1(c.page);
+  await c.page.click("button[type=submit]");
+  await c.page.waitForSelector("text=Want a sharper Scorecard?");
+  await answerQuestions(c.page, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5", interest: "Just the free Scorecard" });
+  await c.page.click('button:has-text("Send answers")');
+  await c.page.waitForSelector("text=Thanks, your answers are in.");
+  assert.equal(await c.page.locator("#check").getAttribute("data-booking"), "soft", "C fit gets the softer booking");
+  assert.ok(await c.page.locator("#check-book").isVisible());
+  console.log("✓ C fit gets the softer booking button");
+  await c.context.close();
 }
 
 // ---------------------------------------------------------------- 2. estimator: live maths, presets, blanks, margin
 {
   const { context, page } = await openPage();
   await page.goto(`${base}/`);
-  await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
+  await hydrated(page);
   const est = page.locator("[data-estimator]");
   const out = (k) => est.locator(`[data-out="${k}"]`).textContent();
   // Defaults: solar + battery A$15,000, 30 leads at A$60, 5% now, 10% tested.
@@ -220,76 +257,81 @@ async function answerStep2(page, a = {}) {
   await context.close();
 }
 
-// ---------------------------------------------------------------- 3. without JavaScript: one long form, native post
+// ---------------------------------------------------------------- 3. without JavaScript: one short form, native post
 {
   const { context, page, state } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/audit`);
-  assert.equal(await visible(page, 'label.gv-choice'), true, "step 2 is shown without JavaScript");
-  assert.equal(await visible(page, "text=Continue to 5 questions"), false, "no Continue button without JavaScript");
-  assert.equal(await visible(page, "text=Step 1 of 2"), false);
+  assert.equal(await visible(page, "#check-business"), true, "the form is shown without JavaScript");
+  assert.equal(await page.locator("text=Want a sharper Scorecard?").count(), 0, "the optional questions need JavaScript");
+  assert.equal(await page.locator("text=Continue to 5 questions").count(), 0);
+  await choose(page, "trade", "Ducted air-con");
   await fillStep1(page);
-  await answerStep2(page);
-  await page.check("#check-consent-result");
   await page.click("button[type=submit]");
   await page.waitForURL(/\/audit\/received\?s=ok/);
   assert.match(await page.textContent("h1"), /Request received/);
   assert.equal(await page.locator('a[href="/book"]').count() > 0, true);
   const p = state.posts[0];
-  assert.deepEqual([p.business, p.teamSize, p.interest, p.consentResult, p.consentVersion], ["Cronulla Rapid Plumbing", "2-5", "check", "on", "consent-v2"]);
-  console.log("✓ without JavaScript: long form posts natively and lands on /audit/received");
+  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email, p.consentVersion, p.company_url], ["Cronulla Rapid Plumbing", "hvac", "Cronulla NSW", "Pat Owner", "owner@example.test", "consent-v3", ""]);
+  assert.equal(p.consentMarketing, undefined, "unticked marketing is not sent");
+  console.log("✓ without JavaScript: form posts natively and lands on /audit/received");
   await context.close();
 }
 
-// ---------------------------------------------------------------- 4. screenshots
-if (shots) {
-  mkdirSync(shots, { recursive: true });
-  const profiles = [
-    ["desktop", { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }],
-    ["iphone13", { ...devices["iPhone 13"], deviceScaleFactor: 2 }],
-  ];
+// ---------------------------------------------------------------- 4. layout: one column below 640px, two from 640px, 48px inputs at 16px
+{
   const saved = [];
-  for (const [name, options] of profiles) {
-    const { context, page } = await openPage(options);
+  for (const width of [375, 1280]) {
+    const { context, page } = await openPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
     await page.goto(`${base}/`);
-    await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
-    await page.evaluate(() => document.fonts.ready);
-    const estimator = page.locator("#whats-at-stake");
-    await estimator.scrollIntoViewIfNeeded();
-    let file = join(shots, `${name}-estimator.png`);
-    await estimator.screenshot({ path: file });
-    saved.push(file);
-
-    await fillStep1(page);
-    await page.getByRole("button", { name: "Continue to 5 questions" }).click();
-    await answerStep2(page, { interest: "The Scorecard, then a call" });
-    await page.check("#check-consent-result");
-    await page.locator("form#check").scrollIntoViewIfNeeded();
-    file = join(shots, `${name}-form-step2.png`);
-    await page.locator("form#check").screenshot({ path: file });
-    saved.push(file);
-
-    await page.click("button[type=submit]");
-    await page.waitForSelector("text=Request received");
-    await page.locator("#check-book").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600); // sticky mobile bar fade
-    const onTop = await page.locator("#check-book").evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-    });
-    assert.ok(onTop, `${name}: nothing covers the booking button after a request`);
-    await page.locator("#check").scrollIntoViewIfNeeded();
-    file = join(shots, `${name}-success.png`);
-    await page.locator("#check").screenshot({ path: file });
-    saved.push(file);
-
-    await page.goto(`${base}/`);
-    await page.waitForFunction(() => document.querySelector("form#check")?.noValidate === true);
-    await page.evaluate(() => document.fonts.ready);
-    file = join(shots, `${name}-hero-step1.png`);
-    await page.screenshot({ path: file });
-    saved.push(file);
+    await hydrated(page, "#hero-check");
+    const boxes = await page.evaluate(() =>
+      ["hero-check-business", "hero-check-suburb", "hero-check-name", "hero-check-email"].map((id) => {
+        const el = document.getElementById(id);
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return { id, left: Math.round(r.left), height: Math.round(r.height), font: cs.fontSize, border: cs.borderTopColor, radius: cs.borderTopLeftRadius };
+      }),
+    );
+    const columns = new Set(boxes.map((b) => b.left)).size;
+    assert.equal(columns, width < 640 ? 1 : 2, `${width}px: ${width < 640 ? "one" : "two"} column(s)`);
+    for (const b of boxes) {
+      assert.equal(b.height, 48, `${b.id} is 48px tall`);
+      assert.equal(b.font, "16px", `${b.id} text is 16px`);
+      assert.equal(b.border, "rgb(212, 212, 212)", `${b.id} border #d4d4d4`);
+      assert.equal(b.radius, "12px", `${b.id} radius 0.75rem`);
+    }
+    await page.focus("#hero-check-business");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("hero-check-business")).borderTopColor), "rgb(15, 81, 50)", "focus border #0f5132");
+    if (shots) {
+      mkdirSync(shots, { recursive: true });
+      const file = join(shots, `hero-form-${width}.png`);
+      await page.locator("#hero-check").screenshot({ path: file });
+      saved.push(file);
+    }
     await context.close();
   }
+  console.log(`✓ layout: one column below 640px, two from 640px; 48px inputs, 16px text, #d4d4d4 border, focus #0f5132${saved.length ? `\nscreenshots:\n  ${saved.join("\n  ")}` : ""}`);
+}
+
+// ---------------------------------------------------------------- 5. screenshots of the estimator and the request states
+if (shots) {
+  mkdirSync(shots, { recursive: true });
+  const saved = [];
+  const { context, page } = await openPage({ ...devices["iPhone 13"], deviceScaleFactor: 2 });
+  await page.goto(`${base}/`);
+  await hydrated(page);
+  await page.evaluate(() => document.fonts.ready);
+  let file = join(shots, "iphone13-estimator.png");
+  await page.locator("#whats-at-stake").scrollIntoViewIfNeeded();
+  await page.locator("#whats-at-stake").screenshot({ path: file });
+  saved.push(file);
+  await fillStep1(page);
+  await page.locator("form#check button[type=submit]").click();
+  await page.waitForSelector("text=Want a sharper Scorecard?");
+  file = join(shots, "iphone13-questions.png");
+  await page.locator("#check").screenshot({ path: file });
+  saved.push(file);
+  await context.close();
   console.log("screenshots:\n  " + saved.join("\n  "));
 }
 

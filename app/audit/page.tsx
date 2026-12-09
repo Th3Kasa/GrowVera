@@ -1,5 +1,5 @@
 import { FREE_CHECK_METHOD, FREE_CHECK_METHOD_LIVE, freeCheckLive } from "@/lib/freeCheck";
-import LeadForm from "@/components/LeadForm";
+import ScorecardForm from "@/components/ScorecardForm";
 import ScrollReveal from "@/components/ScrollReveal";
 import HowWeHelp from "@/components/HowWeHelp";
 import { pageMetadata } from "@/lib/site";
@@ -49,7 +49,7 @@ export default function AuditPage() {
           </ScrollReveal>
           {/* Form second on mobile, right-hand column on desktop; the services block follows it on mobile. */}
           <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
-            <LeadForm id="check" paidAudit={paidAudit} />
+            <ScorecardForm id="check" paidAudit={paidAudit} />
           </ScrollReveal>
           <ScrollReveal className="lg:col-start-1 lg:row-start-2 self-start">
             <HowWeHelp />

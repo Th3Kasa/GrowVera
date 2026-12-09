@@ -6,30 +6,37 @@ import { INTAKE_FIELDS, validateIntake, type Intake } from "@/lib/intake";
 import { attributionFields, cleanAttribution, sourceFor, type Attribution } from "@/lib/attribution";
 import { validateConsent, type ConsentRecord } from "@/lib/consent";
 import { notifyFounder } from "@/lib/notify";
-import { fitReason, fitScore, qualificationFields, qualificationLines, QUALIFY_COLUMNS, validateQualification, type Qualification } from "@/lib/qualify";
+import { fitReason, fitScore, qualificationFields, qualificationLines, QUALIFY_COLUMNS, QUESTIONS, validateQualification, type Qualification } from "@/lib/qualify";
+import { createQualifyToken } from "@/lib/unsubscribe";
 
 export const runtime = "nodejs";
 
 /**
- * Free audit request → CRM lead with Status mini_requested → deliver.yml runs
+ * Free Scorecard request → CRM lead with Status mini_requested → deliver.yml runs
  * the mini-audit (dispatched now, and picked up by the scheduled sweep).
  *
- * Required: business name, trade, suburb, the person's name, a valid email, the five step-2
- * qualification answers (each one of the values in lib/qualify.ts), and the
- * "email me the result" consent (the check is delivered by email). Website and
- * phone are optional and validated when given. The marketing box is optional
- * and stored as given. Attribution (utm_*, code, referrer, landing path) is
- * re-validated and length-limited here. The answers and a FitScore (A/B/C)
- * are stored on the row and lead the founder alert, whose subject starts
- * with [A], [B] or [C].
+ * Required: business name, trade, suburb, the person's name, a valid email and
+ * consent-v3 (submitting the form is the consent to email the Scorecard; the
+ * marketing box is optional and stored as given). Website and phone are
+ * optional and validated when given. The five qualification answers are
+ * optional (components/ScorecardForm.tsx asks for them after the first
+ * request, through app/api/lead/qualify). A post that includes any of them
+ * must include all five, each one of the values in lib/qualify.ts. Attribution
+ * (utm_*, code, referrer, landing path) is re-validated and length-limited here.
+ * With answers, the row also stores a FitScore (A/B/C) and the founder alert
+ * starts with [A], [B] or [C]. Without answers the alert starts with [?] and
+ * says "No qualifying answers yet.".
+ *
+ * On success with UNSUBSCRIBE_SECRET set, the response carries `qualifyToken`,
+ * a 24-hour token that lets the same browser add the answers (lib/unsubscribe.ts).
  *
  * If Airtable rejects the write (for example the qualification fields have not
  * been created yet), it is retried once without them, and the alert says so.
  *
  * JSON responses:
- *   200 {queued:true}                                stored; founder alerted
+ *   200 {queued:true, qualifyToken?}                 stored; founder alerted (token only when UNSUBSCRIBE_SECRET is set)
  *   200 {queued:false, reason:"recent_request"}      same email asked within 7 days (or is queued); nothing new started
- *   400 {error}                                      invalid input or no result consent
+ *   400 {error}                                      invalid input, partial or invalid answers, or an out-of-date form
  *   502 {error, queued:false}                        CRM store failed; founder alerted with the full payload
  * The honeypot (company_url) answers 200 {queued:true} with no row and no alert.
  *
@@ -51,10 +58,12 @@ const COLUMN: Record<(typeof INTAKE_FIELDS)[number], string> = {
 
 const STORE_ERROR = "We couldn't store your request just now. Please try again in a little while, or email help@growvera.com.au with your trade, suburb and website.";
 
-function alertBody(v: Intake, q: Qualification, a: Attribution, c: ConsentRecord, source: string, extra: string[]): string {
+/** Founder alert subject prefix: the FitScore, or "?" before the optional answers arrive. */
+const prefixFor = (q: Qualification | null) => (q ? fitScore(q) : "?");
+
+function alertBody(v: Intake, q: Qualification | null, a: Attribution, c: ConsentRecord, source: string, extra: string[]): string {
   const lines = [
-    `Fit: ${fitScore(q)} (${fitReason(q)})`,
-    ...qualificationLines(q).map((l) => `  ${l}`),
+    ...(q ? [`Fit: ${fitScore(q)} (${fitReason(q)})`, ...qualificationLines(q).map((l) => `  ${l}`)] : ["No qualifying answers yet."]),
     "",
     ...extra,
     "",
@@ -82,18 +91,23 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
   const checked = validateIntake(body, { requireName: true });
   if (!checked.ok) return { status: 400, json: { error: checked.error } };
   const v = checked.value;
-  const qualified = validateQualification(body);
-  if (!qualified.ok) return { status: 400, json: { error: qualified.error } };
-  const q = qualified.value;
+  // The answers are optional. Any one present means all five must be valid.
+  const answered = QUESTIONS.some((x) => String(body[x.key] ?? "").trim() !== "");
+  let q: Qualification | null = null;
+  if (answered) {
+    const qualified = validateQualification(body);
+    if (!qualified.ok) return { status: 400, json: { error: qualified.error } };
+    q = qualified.value;
+  }
   const consent = validateConsent(body);
   if (!consent.ok) return { status: 400, json: { error: consent.error } };
   const c = consent.value;
 
   const attribution = cleanAttribution(body.attribution);
   const source = sourceFor(attribution);
-  const fit = fitScore(q);
+  const fit = prefixFor(q);
 
-  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c, ...qualificationFields(q) };
+  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c, ...(q ? qualificationFields(q) : {}) };
   for (const k of INTAKE_FIELDS) if (v[k]) fields[COLUMN[k] as keyof ClientFields] = v[k] as never;
   const withoutQualification = (): ClientFields => {
     const rest: Record<string, unknown> = { ...fields };
@@ -146,7 +160,9 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
         `Delivery run dispatched: ${dispatched ? "yes" : "no (the scheduled sweep will pick it up)"}`,
       ]),
     );
-    return { status: 200, json: { queued: true } };
+    // Token only when the qualify step can be signed (UNSUBSCRIBE_SECRET set) and a lead id exists.
+    const qualifyToken = leadId ? createQualifyToken(leadId) : "";
+    return { status: 200, json: { queued: true, ...(qualifyToken ? { qualifyToken } : {}) } };
   } catch (err) {
     return failed(String((err as Error)?.message ?? err));
   }

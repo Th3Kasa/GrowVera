@@ -1,4 +1,4 @@
-import LeadForm from "@/components/LeadForm";
+import ScorecardForm from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
@@ -8,7 +8,6 @@ import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE } from "@/lib/site";
 import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
 import { FAQS, VISIBLE_FAQ_COUNT, faqStructuredData, visibleFaqs } from "@/lib/tiers";
-import HeroCheck from "./HeroCheck";
 import { HowItWorksSection, OfferSection } from "./sections";
 import { BookLink, CTA, CtaRow, RunCheck, Section, body, display, h1, h2, lead, muted } from "./ui";
 
@@ -39,7 +38,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
               A free Scorecard for solar, battery and air-con installers. We check what a homeowner sees when they look you up: your website&apos;s enquiry and quote path, your Google reviews next to nearby installers and, as a bonus, what AI assistants say.
             </p>
-            <HeroCheck cta={CTA.hero} live={freeCheckLive()} />
+            <ScorecardForm id="hero-check" />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
               Rather talk first? <BookLink label={CTA.talkShort} />
             </p>
@@ -126,7 +125,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </p>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
-            <LeadForm id="check" paidAudit={paidAudit} live={freeCheckLive()} />
+            <ScorecardForm id="check" paidAudit={paidAudit} />
           </div>
         </div>
       </section>

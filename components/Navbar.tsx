@@ -83,7 +83,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={CHECK_HREF} className="gv-btn gv-btn--sm whitespace-nowrap px-3 sm:px-[1.05rem]">
+            <a href={CHECK_HREF} className="gv-btn gv-btn--sm max-[419px]:!hidden whitespace-nowrap px-3 sm:px-[1.05rem]">
               {CHECK_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>
             <button

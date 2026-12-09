@@ -1,14 +1,13 @@
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import HeroCheck from "@/components/home/HeroCheck";
-import LeadForm from "@/components/LeadForm";
+import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
 import { HowItWorksSection, OfferSection } from "@/components/home/sections";
 import { BookLink, CTA, CtaRow, Section, body, display, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import SampleLabel from "@/components/visuals/SampleLabel";
 import { SITE } from "@/lib/site";
-import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
+import { freeCheckBandLine } from "@/lib/freeCheck";
 import { paidAuditEnabled } from "@/lib/tiers";
 import { INDUSTRIES_PATH, getIndustry, industryPath, isHealthIndustry, type Industry } from "@/lib/landing/industries";
 import { industryStructuredData } from "@/lib/landing/schema";
@@ -37,6 +36,8 @@ function Breadcrumbs({ industry }: { industry: Industry }) {
 export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
   const health = isHealthIndustry(industry);
+  /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): ducted air-con or solar and battery. */
+  const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "hvac" : "solar installer";
   const [firstPrompt, ...restPrompts] = industry.prompts;
   const [mainChecks, minorChecks] = [industry.checks.slice(0, 2), industry.checks.slice(2)];
   return (
@@ -56,7 +57,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
               Do {industry.h1Words[0]} <span className="gv-mark">recommend</span> your {industry.noun}?
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>{industry.sub}</p>
-            <HeroCheck trade={industry.trade} cta={CTA.industry(industry.noun)} live={freeCheckLive()} />
+            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
               Rather talk first? <BookLink label={CTA.talkShort} />
             </p>
@@ -140,14 +141,14 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           <div className="lg:col-span-5">
             <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Find out what AI says about your {industry.noun}</h2>
             <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: 0 }}>
-              Your trade is already filled in. {freeCheckBandLine()}
+              Your trade is already picked. {freeCheckBandLine()}
             </p>
             <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
               Rather speak to a person? <BookLink light />
             </p>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
-            <LeadForm id="check" paidAudit={paidAudit} defaultTrade={industry.trade} live={freeCheckLive()} />
+            <ScorecardForm id="check" paidAudit={paidAudit} defaultTrade={scorecardTrade} />
           </div>
         </div>
       </section>

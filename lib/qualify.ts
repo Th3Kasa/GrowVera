@@ -2,7 +2,7 @@
  * Step 2 of the free-check form: quick qualification answers, the FitScore
  * built from them, and the booking link shown after a request.
  *
- * Pure and client-safe: LeadForm uses the same options and score as
+ * Pure and client-safe: ScorecardForm uses the same options and score as
  * /api/lead, so the browser and the server always agree.
  *
  * FitScore (written to Leads.FitScore and prefixed to the founder alert):
