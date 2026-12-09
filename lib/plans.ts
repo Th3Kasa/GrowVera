@@ -139,6 +139,9 @@ export function getPlan(id: PlanId): PublicPlan {
   return PUBLIC_PLANS.find((p) => p.id === id)!;
 }
 
+/** The three paid plans, in ladder order: 7-Day Overhaul, Capture & Rank, Full Pipeline. */
+export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
+
 /** The big number: "A$0", "A$990", "A$1,350". */
 export function planPriceLabel(plan: PublicPlan): string {
   if (plan.price.kind === "free") return formatAud(0);

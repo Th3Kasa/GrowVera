@@ -49,11 +49,10 @@ export default function PlanCards({ plans = PAID_PLANS }: { plans?: readonly Pub
                 <p style={{ margin: 0, fontSize: "0.9rem", color: "#525252", lineHeight: 1.5 }}>{plan.who}</p>
               </div>
               <div style={{ display: "grid", gap: "0.2rem" }}>
-                <p style={{ margin: 0, fontSize: "1.35rem", fontWeight: 700, color: "#171717", lineHeight: 1.2 }}>{planPriceLong(plan)}</p>
-                <p style={{ margin: 0, fontSize: "0.85rem", color: "#525252", lineHeight: 1.4 }}>
-                  {plan.price.kind === "monthly" ? `${plan.price.minMonths}-month minimum, then month to month` : "One-off, no monthly commitment"}
-                  {" · no GST added"}
-                </p>
+                <p style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700, color: "#171717", lineHeight: 1.3 }}>{planPriceLong(plan)} · no GST added</p>
+                {plan.price.kind === "monthly" ? (
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "#525252", lineHeight: 1.4 }}>{plan.price.minMonths}-month minimum, then month to month</p>
+                ) : null}
                 {recommended ? (
                   <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "#0f5132", lineHeight: 1.4 }}>
                     Credited to your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.
