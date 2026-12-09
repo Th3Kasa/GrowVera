@@ -6,10 +6,10 @@ import PlanCards from "@/components/PlanCards";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import { GST_LINE, getPlan, OVERHAUL_CREDIT_LINE, planPriceLabel } from "@/lib/plans";
+import { GST_LINE, getPlan, planPriceLabel } from "@/lib/plans";
 import { getStat } from "@/lib/publicStats";
 import { faqStructuredData } from "@/lib/tiers";
-import { LEGAL_IDENTITY, SITE } from "@/lib/site";
+import { LEGAL_IDENTITY } from "@/lib/site";
 import { BookLink, CTA, RunCheck, Section, body, display, h1, h2, h3, lead, muted } from "./ui";
 
 /**
@@ -23,11 +23,11 @@ const capturePlan = getPlan("capture");
 
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
-  { q: "How long does the free Scorecard take?", a: "It is not instant. Basem checks it by hand and emails it to you, and there is no fixed number of days." },
+  { q: "How long does the free Scorecard take?", a: "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is a question for the call." },
   { q: "Do I need to give you website or Google logins?", a: "No." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
-  { q: "Who actually does the work?", a: "Basem does. You deal directly with him, not an account manager." },
+  { q: "Who actually does the work?", a: "Basem does." },
   { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then run month to month. Cancel by email. There is no exit fee." },
 ];
 
@@ -46,17 +46,17 @@ const AFTER = [
 ];
 
 const STEPS = [
-  { title: "Free Scorecard", price: "A$0", text: "Send your business name and suburb. No logins. Basem checks it by hand and emails it to you." },
-  { title: "Quick call", price: "Optional", text: "We go through your Scorecard and how quotes are followed up today." },
+  { title: "Free Scorecard", price: "A$0", text: "Name and suburb only. Basem checks it by hand and emails it." },
+  { title: "Quick call", price: "Optional", text: "We go through your Scorecard together." },
   { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "The work list is agreed in writing before you pay." },
-  { title: "Monthly plan", price: "Optional", text: `${capturePlan.name} is ${planPriceLabel(capturePlan)} a month, no GST added. ${OVERHAUL_CREDIT_LINE}` },
+  { title: "Monthly plan", price: "Optional", text: `From ${planPriceLabel(capturePlan)} a month, no GST added. Start within 14 days and the Overhaul comes off month 1.` },
 ] as const;
 
 const RISKS = [
-  { title: "Written approval first", text: "We publish nothing on your website, listings or profiles until you approve the exact wording in writing." },
-  { title: "Clear scope upfront", text: "Every paid plan starts with a written scope you see before any payment." },
-  { title: "Overhaul credited forward", text: `${planPriceLabel(overhaulPlan)}, no GST added, comes off month 1 if you start a monthly plan within 14 days.` },
-  { title: "Clean, ethical work", text: "No fake reviews, no paid links, and no lock-in after month 3." },
+  { title: "Written approval first", text: "We publish nothing until you approve the exact wording in writing." },
+  { title: "Clear scope upfront", text: "Every paid plan starts with a written scope you see first." },
+  { title: "Overhaul credited forward", text: `${planPriceLabel(overhaulPlan)}, no GST added, comes off month 1 if you start within 14 days.` },
+  { title: "Clean, ethical work", text: "No fake reviews, no paid links, no lock-in after month 3." },
 ] as const;
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
@@ -125,11 +125,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
           <div>
             <SearchResultsMock />
-            <p style={{ ...muted, fontSize: "0.95rem", marginTop: "var(--space-2)" }}>A homeowner compares installers in their suburb on Google.</p>
           </div>
           <div>
             <ChatAnswerMock />
-            <p style={{ ...muted, fontSize: "0.95rem", marginTop: "var(--space-2)" }}>An AI assistant answers the same question, and names who to call.</p>
           </div>
         </div>
         <div style={{ marginTop: "var(--space-6)" }}>
@@ -239,7 +237,6 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <div className="lg:sticky" style={{ top: "6rem" }}>
               <h2 id="faq-title" style={h2}>Before you send it</h2>
               <p style={muted}>
-                Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
               </p>
             </div>
           </div>

@@ -88,7 +88,6 @@ export default function StakeEstimator() {
             </div>
             <p id={fid("job-hint")} style={hint}>
               {preset !== "custom" ? "Starting value, replace it with your average job. " : ""}
-              In Australian dollars, between {formatAudWhole(STAKE_LIMITS.jobValue.min)} and {formatAudWhole(STAKE_LIMITS.jobValue.max)}.
               {adjusted("jobValue") ? ` Using ${formatAudWhole(inputs.jobValue)}.` : null}
             </p>
           </div>
@@ -125,7 +124,7 @@ export default function StakeEstimator() {
               <input id={fid("test")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.closeTested.min} max={STAKE_LIMITS.closeTested.max} step={STAKE_LIMITS.closeTested.step} value={raw.closeTested} onChange={set("closeTested")} aria-invalid={adjusted("closeTested") || undefined} aria-describedby={fid("test-hint")} />
               <span aria-hidden="true" style={prefix}>%</span>
             </div>
-            <p id={fid("test-hint")} style={hint}>Starting value. Enter the rate you want to test.</p>
+            <p id={fid("test-hint")} style={hint}>Starting value.</p>
           </div>
 
           <div>
