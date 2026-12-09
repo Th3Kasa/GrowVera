@@ -90,7 +90,7 @@ function riskItems() {
     { title: "Nothing published without your written OK", text: "We publish nothing on your website, listings or profiles until you approve the exact wording in writing.", link: { href: "/terms", label: "Read the Terms" } },
     { title: "A written scope before you pay", text: "Every paid plan starts with a call and a written scope that says what we will do. You see it before any payment." },
     { title: `Overhaul credited if you continue`, text: OVERHAUL_CREDIT_LINE },
-    { title: `You deal with ${SITE.founderFirstName}`, text: `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}, is a sole trader. You talk to ${SITE.founderFirstName}, the founder.` },
+    { title: `You deal with ${SITE.founderFirstName}`, text: `${LEGAL_IDENTITY.tradingName} · ABN ${LEGAL_IDENTITY.abn}. You talk to ${SITE.founderFirstName}, the founder.` },
   ];
 }
 
