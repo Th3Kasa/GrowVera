@@ -30,7 +30,7 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = "Request a free check of how AI assistants answer questions about your trade and suburb.";
+  const base = "Free Scorecard for Australian solar, battery and air-con installers: enquiry path, Google reviews near you, AI assistant answers.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 
@@ -53,7 +53,7 @@ export const SITE = {
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
   abn: LEGAL_IDENTITY.abn,
-  title: "Does AI recommend your business?",
+  title: "Free Scorecard for solar, battery and air-con installers",
   /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(), embedded on /book after a click. */
   bookingUrl: "https://cal.com/growvera/book-audit",
   /** The on-site booking page every "talk to Basem" link points to. */
@@ -125,7 +125,7 @@ export function pageMetadata(opts: {
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: freeCheckLive() ? "GrowVera: request a free AI visibility check. We email you a short report." : "GrowVera: request a free AI visibility check. A request is not a finished report.",
+    alt: freeCheckLive() ? "GrowVera: a free Scorecard for solar, battery and air-con installers. We email you a link to it." : "GrowVera: a free Scorecard for solar, battery and air-con installers. A request is not a finished report.",
   };
   const openGraph: Metadata["openGraph"] = {
     title: heading,
@@ -189,6 +189,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },
+        audience: { "@type": "BusinessAudience", audienceType: "Australian solar, battery and air-conditioning installers" },
         url: `${SITE_URL}/audit`,
         offers,
       },

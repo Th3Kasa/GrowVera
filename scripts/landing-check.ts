@@ -3,8 +3,8 @@
  *
  * For every industry: title ≤ 60 characters (warn above 60, fail above 70),
  * meta description ≤ 160 that names the industry, the free check and "improve
- * your chances", exactly 5 prompts, 3 to 4 checks, 6 to 8 FAQs, 8 related slugs
- * that exist, made-up mock names, the rules sentence on regulated pages, the
+ * your chances", exactly 5 prompts, 3 to 4 checks, 6 to 8 FAQs, 1 to 8 related
+ * slugs (each must exist, none repeated, none itself), made-up mock names, the rules sentence on regulated pages, the
  * truthful-claims guard (lib/claims.ts) on all copy, the clinic patterns
  * (lib/clinicRules.ts) on the health pages, and uniqueness: the Jaccard
  * similarity of any two pages' industry-specific text (sub, prompts, checks,
@@ -23,11 +23,8 @@ export const META_MAX = 160;
 export const META_TARGET = 155;
 export const SIMILARITY_MAX = 0.4;
 
-/** The 20 industries in the spec (growvera-kit/docs/seo/industry-keywords.md). */
-const SPEC_SLUGS = [
-  "accountants", "builders", "chiropractors", "cleaners", "dentists", "electricians", "financial-advisers", "hair-salons", "hvac", "landscapers",
-  "law-firms", "mechanics", "med-spas", "mortgage-brokers", "painters", "physiotherapists", "plumbers", "real-estate-agents", "roofers", "vets",
-];
+/** The industries in scope: ducted air conditioning and solar and battery. */
+const SPEC_SLUGS = ["hvac", "solar-battery"];
 
 export function shingles(text: string, n = 3): Set<string> {
   const words = text.toLowerCase().replace(/[’']/g, "").match(/[a-z0-9$]+/g) ?? [];
@@ -73,7 +70,7 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
   const warnings: string[] = [];
   const slugs = INDUSTRIES.map((i) => i.slug);
 
-  if (JSON.stringify([...slugs].sort()) !== JSON.stringify([...SPEC_SLUGS].sort())) failures.push(`industries ${JSON.stringify(slugs)} do not match the 20 in the spec`);
+  if (JSON.stringify([...slugs].sort()) !== JSON.stringify([...SPEC_SLUGS].sort())) failures.push(`industries ${JSON.stringify(slugs)} do not match the in-scope list ${JSON.stringify(SPEC_SLUGS)}`);
   if (new Set(slugs).size !== slugs.length) failures.push("duplicate industry slug");
 
   const routes = new Set<string>(INDEXABLE_ROUTES.map((r) => r.path));
@@ -113,7 +110,7 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     if (!ind.faqs.some((f) => /^No\b/.test(f.a) && /promise .* recommended\?$/i.test(f.q))) at('needs the "Can you promise … recommended?" FAQ with an honest "No"');
     if (!ind.faqs.some((f) => /how long/i.test(f.q) && /no (?:set|fixed|promised) timeframe/i.test(f.a))) at("needs the timing FAQ with no promised timeframe");
 
-    if (ind.related.length !== 8) at(`has ${ind.related.length} related slugs, needs 8`);
+    if (ind.related.length < 1 || ind.related.length > 8) at(`has ${ind.related.length} related slugs, needs 1 to 8`);
     if (new Set(ind.related).size !== ind.related.length) at("related slugs repeat");
     for (const r of ind.related) {
       if (r === ind.slug) at("lists itself as related");

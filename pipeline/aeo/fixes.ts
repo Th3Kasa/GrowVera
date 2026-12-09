@@ -12,6 +12,49 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
   const { site, gbp, subject, competitors, citedDomains, score } = r;
   const sub = subject.suburb;
   const trade = subject.trade.toLowerCase();
+  const nearbyMedian = competitorReviewMedian((r.nearby ?? []).map((n) => ({ name: n.name, mentions: 0, rating: n.rating, reviews: n.reviews })));
+
+  // The enquiry path and the nearby review gap come first: they are the Scorecard's first two sections.
+  if (site.reachable && !site.hasTapToCall) {
+    fixes.push({
+      priority: 1,
+      horizon: 30,
+      title: "Make your phone number a tap-to-call link",
+      why: "On a phone, a customer who is ready to ring should be able to tap the number once. A plain number makes them copy it first.",
+      how: "Wrap your phone number in a tel: link in the header and on every page that shows it.",
+      owner: "GrowVera",
+    });
+  }
+  if (site.reachable && !site.hasEnquiryForm) {
+    fixes.push({
+      priority: 1,
+      horizon: 30,
+      title: "Add an enquiry form",
+      why: "Without a form, a customer who is not ready to call has no way to send you a question from the site.",
+      how: `A short form on the contact page asking for name, phone, suburb and the job, sent to your inbox.`,
+      owner: "GrowVera",
+    });
+  }
+  if (site.reachable && !site.quotePathOnHome) {
+    fixes.push({
+      priority: 1,
+      horizon: 30,
+      title: "Put a quote link near the top of the home page",
+      why: "Most people land on the home page. A quote, enquiry or contact link in the first screen is quick to find on a phone.",
+      how: "Add a 'Get a quote' button to the header and near the first screen of the home page.",
+      owner: "GrowVera",
+    });
+  }
+  if (gbp.found && nearbyMedian > 0 && (gbp.reviews ?? 0) < nearbyMedian) {
+    fixes.push({
+      priority: 1,
+      horizon: 60,
+      title: `Close the review gap: ${gbp.reviews ?? 0} reviews vs about ${Math.round(nearbyMedian)} for nearby businesses`,
+      why: "Customers comparing businesses in the same search can see each review count, so a lower count is visible next to yours.",
+      how: "A simple review request after every completed job, by SMS and email, with a direct link.",
+      owner: "GrowVera",
+    });
+  }
 
   if (!subject.website || !site.reachable) {
     fixes.push({
@@ -50,7 +93,8 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       fixes.push({ priority: 2, horizon: 30, title: "Add opening hours to your Google profile", why: "Urgent questions ('open now', 'today') favour businesses with published hours.", how: "Add regular and after-hours/emergency hours.", owner: "You" });
     }
     const bar = Math.max(30, competitorReviewMedian(competitors));
-    if ((gbp.reviews ?? 0) < bar) {
+    // The nearby comparison above covers this gap when there is nearby data.
+    if (!nearbyMedian && (gbp.reviews ?? 0) < bar) {
       fixes.push({
         priority: 1,
         horizon: 60,

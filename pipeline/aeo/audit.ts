@@ -1,11 +1,11 @@
 import { buildPrompts } from "./prompts";
 import { enginesFor, noApprovedEngineReason, simulatedEngine, type Engine } from "./engines";
 import { extractRecommended, locateSubject, sameBusiness, domainOf } from "./analyze";
-import { checkSite, lookupPlace } from "./technical";
+import { checkSite, lookupNearby, lookupPlace } from "./technical";
 import { scoreAudit } from "./score";
 import { buildFixes, buildSummary } from "./fixes";
 import { costReport } from "../llm";
-import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts, EngineAnswer } from "./types";
+import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts, EngineAnswer, NearbyFacts } from "./types";
 
 /**
  * Run one AI visibility audit end to end.
@@ -28,6 +28,11 @@ export interface AuditOptions {
 }
 
 const SAMPLE_COMPETITORS = ["Harbourside Plumbing & Gas", "Southern Cross Trades", "Bayview Services Co"];
+const SAMPLE_NEARBY: NearbyFacts[] = [
+  { name: "Sample Rooftop Energy", rating: 4.7, reviews: 158 },
+  { name: "Sample Home Power", rating: 4.9, reviews: 96 },
+  { name: "Sample Sun Electrical", rating: 4.8, reviews: 212 },
+];
 
 async function pool<T, R>(items: T[], size: number, fn: (x: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length);
@@ -97,7 +102,10 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
   for (const a of answers) for (const d of new Set(a.citations.map(domainOf).filter(Boolean))) domains.set(d, (domains.get(d) ?? 0) + 1);
   const citedDomains = [...domains.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([domain, count]) => ({ domain, count }));
 
-  const gbp = await lookupPlace(subject.business, subject.suburb);
+  const [gbp, nearby] = await Promise.all([
+    lookupPlace(subject.business, subject.suburb),
+    simulated ? Promise.resolve(SAMPLE_NEARBY) : lookupNearby(subject.trade, subject.suburb, subject.business),
+  ]);
   const website = subject.website || gbp.website || null;
   const site = await checkSite(website, subject.suburb, subject.trade, subject.phone || gbp.phone);
 
@@ -122,6 +130,7 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
     answers,
     gbp,
     site,
+    nearby,
     competitors,
     citedDomains,
     score,

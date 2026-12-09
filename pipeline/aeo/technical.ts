@@ -1,4 +1,4 @@
-import type { GbpFacts, SiteFacts } from "./types";
+import type { GbpFacts, NearbyFacts, SiteFacts } from "./types";
 import { sameBusiness } from "./analyze";
 
 /**
@@ -75,6 +75,17 @@ export function parseRobots(robots: string): Record<string, boolean> {
   return result;
 }
 
+/** The enquiry path, read from raw HTML: tap-to-call, an enquiry form, and a quote link near the top of the home page. */
+export function enquiryFacts(html: string): Pick<SiteFacts, "hasTapToCall" | "hasEnquiryForm" | "quotePathOnHome"> {
+  const hasEnquiryForm = [...html.matchAll(/<form\b[\s\S]*?<\/form>/gi)].some(
+    ([form]) => /<input\b[^>]*type=["']?(?:tel|email)\b/i.test(form) || /<input\b[^>]*name=["'][^"']*(?:phone|email)/i.test(form),
+  );
+  const quotePathOnHome = [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].some(
+    (m) => (m.index ?? Infinity) < html.length / 3 && /quote|enquir|contact|book/i.test(m[1].replace(/<[^>]+>/g, " ")),
+  );
+  return { hasTapToCall: /href=["']tel:/i.test(html), hasEnquiryForm, quotePathOnHome };
+}
+
 export async function checkSite(website: string | null | undefined, suburb: string, trade: string, phone?: string): Promise<SiteFacts> {
   const empty: SiteFacts = {
     reachable: false,
@@ -87,6 +98,9 @@ export async function checkSite(website: string | null | undefined, suburb: stri
     phoneOnPage: false,
     llmsTxt: false,
     aiCrawlers: {},
+    hasTapToCall: false,
+    hasEnquiryForm: false,
+    quotePathOnHome: false,
   };
   if (!website) return empty;
   const url = website.startsWith("http") ? website : `https://${website}`;
@@ -123,7 +137,47 @@ export async function checkSite(website: string | null | undefined, suburb: stri
     phoneOnPage: digits.length >= 8 && visible.replace(/\D/g, "").includes(digits.slice(-8)),
     llmsTxt: llms.ok && llms.text.length > 20 && !/<html/i.test(llms.text.slice(0, 500)),
     aiCrawlers: robots.ok ? parseRobots(robots.text) : Object.fromEntries(AI_CRAWLERS.map((b) => [b, true])),
+    ...enquiryFacts(html),
   };
+}
+
+interface PlaceHit {
+  displayName?: { text?: string };
+  rating?: number;
+  userRatingCount?: number;
+  regularOpeningHours?: unknown;
+  websiteUri?: string;
+  nationalPhoneNumber?: string;
+}
+
+/** One Places API (New) text search. Null when the call fails. */
+async function searchPlaces(key: string, textQuery: string, maxResultCount: number, fieldMask: string): Promise<PlaceHit[] | null> {
+  try {
+    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": fieldMask },
+      body: JSON.stringify({ textQuery, maxResultCount, regionCode: "AU" }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { places?: PlaceHit[] };
+    return data.places ?? [];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Up to 3 other businesses for "<trade> <suburb>", from one Places call, for the
+ * Google profile comparison. Empty with no key or on error.
+ */
+export async function lookupNearby(trade: string, suburb: string, excludeName: string): Promise<NearbyFacts[]> {
+  const key = process.env.GOOGLE_PLACES_API_KEY;
+  if (!key) return [];
+  const places = await searchPlaces(key, `${trade} ${suburb}`, 4, "places.displayName,places.rating,places.userRatingCount");
+  return (places ?? [])
+    .filter((p) => p.displayName?.text && !sameBusiness(p.displayName.text, excludeName))
+    .slice(0, 3)
+    .map((p) => ({ name: p.displayName!.text!, rating: p.rating, reviews: p.userRatingCount }));
 }
 
 /** Google Business Profile facts via Places API (New). Empty when no key. */
@@ -131,27 +185,14 @@ export async function lookupPlace(name: string, suburb: string): Promise<GbpFact
   const key = process.env.GOOGLE_PLACES_API_KEY;
   if (!key) return { found: false };
   try {
-    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "places.displayName,places.rating,places.userRatingCount,places.regularOpeningHours,places.websiteUri,places.nationalPhoneNumber",
-      },
-      body: JSON.stringify({ textQuery: `${name} ${suburb}`, maxResultCount: 3, regionCode: "AU" }),
-    });
-    if (!res.ok) return { found: false };
-    const data = (await res.json()) as {
-      places?: {
-        displayName?: { text?: string };
-        rating?: number;
-        userRatingCount?: number;
-        regularOpeningHours?: unknown;
-        websiteUri?: string;
-        nationalPhoneNumber?: string;
-      }[];
-    };
-    const p = (data.places ?? []).find((x) => sameBusiness(x.displayName?.text ?? "", name));
+    const places = await searchPlaces(
+      key,
+      `${name} ${suburb}`,
+      3,
+      "places.displayName,places.rating,places.userRatingCount,places.regularOpeningHours,places.websiteUri,places.nationalPhoneNumber",
+    );
+    if (!places) return { found: false };
+    const p = places.find((x) => sameBusiness(x.displayName?.text ?? "", name));
     if (!p) return { found: false };
     return {
       found: true,

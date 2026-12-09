@@ -99,7 +99,7 @@ assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").i
 assert.equal(urls.length, 9 + 1 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/book"), "sitemap lists /book");
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
-assert.equal(INDUSTRIES.length, 20);
+assert.equal(INDUSTRIES.length, 2);
 assert.ok(urls.includes("https://www.growvera.com.au/ai-visibility/industries"), "sitemap lists /ai-visibility/industries");
 for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au/ai-visibility/for/${industry.slug}`), `sitemap lists ${industry.slug}`);
 for (const path of [INDUSTRIES_PATH, ...INDUSTRIES.map((i) => industryPath(i.slug))]) {

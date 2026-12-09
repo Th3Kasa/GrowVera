@@ -1,26 +1,30 @@
 import { freeCheckLive, freeCheckMethod } from "@/lib/freeCheck";
 import { card, display, h2, section } from "./styles";
 
+/** Headings for the method lines in FREE_CHECK_METHOD, in the same order. */
+const STEP_TITLES = [
+  "1. Website enquiry path",
+  "2. Google reviews, next to nearby installers",
+  "3. Bonus: AI assistant answers",
+  "Fixes to look at first",
+];
+
 /**
- * The free-check method, in the same conditional wording as the home page.
- * No assistant is named. The form does not run a check.
+ * The Scorecard method, in the same conditional wording as the home page.
+ * No assistant is named. The form does not run a Scorecard by itself.
  */
 function buildSteps(live: boolean) {
-  return live
-    ? [
-        {
-          title: "The request",
-          desc: "You send a request. No logins. We run the check and email you a link to a short report. There is no promised turnaround.",
-        },
-        ...freeCheckMethod(true).map((desc) => ({ title: "The check", desc })),
-      ]
-    : [
-        {
-          title: "The form stores a request.",
-          desc: "You send a request. The form stores it. It does not query an assistant by itself. No logins.",
-        },
-        ...freeCheckMethod(false).map((desc) => ({ title: "If a check is later prepared", desc })),
-      ];
+  const request = live
+    ? {
+        title: "The request",
+        desc: "You send your business name and suburb. No logins. We run the Scorecard and email you a link to it. There is no promised turnaround.",
+      }
+    : {
+        title: "The form stores a request.",
+        desc: "You send your business name and suburb. The form stores it. It does not run a Scorecard by itself. No logins.",
+      };
+  const sections = freeCheckMethod(live).map((desc, i) => ({ title: STEP_TITLES[i], desc }));
+  return [request, ...sections];
 }
 
 export default function MethodSteps() {
@@ -29,11 +33,11 @@ export default function MethodSteps() {
   return (
     <section aria-labelledby="hwc-steps" style={section("var(--color-bg-section)")}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="hwc-steps" style={h2}>How a free check is defined.</h2>
+        <h2 id="hwc-steps" style={h2}>How the free Scorecard is defined.</h2>
         <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "40rem" }}>
           {live
-            ? "The defined method refers to AI assistants. None is named on this page."
-            : "The defined method refers to AI assistants. None is named on this page. Nothing here says a check has been produced."}
+            ? "The bonus section refers to AI assistants. None is named on this page."
+            : "The bonus section refers to AI assistants. None is named on this page. Nothing here says a Scorecard has been produced."}
         </p>
         <ol className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {steps.map((s, i) => (

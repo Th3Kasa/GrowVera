@@ -1,5 +1,6 @@
 import type { AuditResult } from "./types";
 import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../lib/tiers";
+import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../lib/plans";
 import { describeEnginesUsed } from "../../lib/answerEngines";
 
 /**
@@ -132,8 +133,9 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
 <h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
 <p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
-<h3>Managed</h3>
-<p>Done-for-you work on the fixes, by application after an audit results call. Scope and price are agreed in writing first, nothing is published for your business without your written approval, and if you join within ${PLAN_AMOUNTS.auditCreditDays} days of the audit the ${auditPrice} comes off your first Managed month.</p>
+<h3>7-Day Overhaul · ${formatAud(PLAN_AMOUNTS.overhaul)} one-off</h3>
+<p>One-off work on the problems this report found. ${SCOPE_LINE}. ${APPROVAL_LINE}.</p>
+<p>${OVERHAUL_CREDIT_LINE} ${MIN_TERM_LINE}</p>
 <p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
 <p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
 <p class="small">${acl}</p></div>`
