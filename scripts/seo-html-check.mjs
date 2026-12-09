@@ -13,7 +13,7 @@
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
 import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
 import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
-import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
+import { INDUSTRIES, INDUSTRIES_PATH, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
 import { INDUSTRIES_TITLE } from "../lib/landing/schema.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
 import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
@@ -168,6 +168,10 @@ if (!home.includes(gstLine)) fail("home page missing the GST line");
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
+// Every price on /pricing carries "no GST added" in the same element (not only the one GST sentence).
+for (const price of ["A$990", "A$1,350", "A$2,450"]) {
+  if (!new RegExp(`${price.replace(/\$/g, "\\$")}[^<]{0,80}no GST added`).test(pricing)) fail(`pricing ${price} has no "no GST added" in the same element`);
+}
 for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audit], ["/book", book]]) {
   for (const old of ["A$79", "A$149", "A$249", "A$250", "A$590", "A$790", "Custom price", "Full AI Visibility Audit"]) {
     if (html.includes(old)) fail(`${name} page still shows the old price or plan ${old}`);
@@ -200,7 +204,7 @@ const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
 if (!footer.includes("Helping Australian solar, battery and air-con installers")) fail("footer audience");
 if (!/©\s*\d{4} GrowVera · ABN 50 329 139 726/.test(footer)) fail("footer bottom bar (ABN line)");
 // Identity and GST strings removed from every public page (owner commitments, 9 Dec 2026).
-for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search"]) {
+for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", INDUSTRIES_PATH, ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
   const { body } = await text(path);
   if (/Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/.test(body)) fail(`${path} shows a removed identity or GST line`);
 }

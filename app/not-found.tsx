@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { h1 } from "@/components/home/ui";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -38,16 +39,7 @@ export default function NotFound() {
       </p>
 
       <h1
-        style={{
-          fontFamily: "var(--font-display)",
-          fontWeight: 800,
-          fontSize: "clamp(2.2rem, 5vw, 3.6rem)",
-          letterSpacing: "-0.035em",
-          color: "var(--color-text)",
-          lineHeight: 1.05,
-          marginBottom: "1rem",
-          maxWidth: "18ch",
-        }}
+        style={{ ...h1, marginBottom: "1rem", maxWidth: "18ch" }}
       >
         We can&rsquo;t find that page.
       </h1>

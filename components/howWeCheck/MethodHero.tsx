@@ -1,6 +1,6 @@
 import { freeCheckLive } from "@/lib/freeCheck";
 import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
-import { display } from "./styles";
+import { h1 } from "@/components/home/ui";
 
 export default function MethodHero() {
   return (
@@ -8,7 +8,7 @@ export default function MethodHero() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1
           id="hwc-title"
-          style={{ fontFamily: display, fontSize: "clamp(2.3rem, 5vw, 3.6rem)", fontWeight: 900, lineHeight: 1.02, letterSpacing: "-0.04em", color: "var(--color-text)", marginBottom: "1.25rem" }}
+          style={{ ...h1, marginBottom: "1.25rem" }}
         >
           What the free Scorecard checks, in order.
         </h1>

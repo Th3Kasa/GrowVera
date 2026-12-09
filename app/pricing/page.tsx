@@ -17,6 +17,7 @@ import {
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
 import { PLAN_AMOUNTS } from "@/lib/tiers";
+import { h1 } from "@/components/home/ui";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -193,7 +194,7 @@ export default function PricingPage() {
         }}
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 style={{ fontFamily: display, fontSize: "var(--h1)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "var(--color-text)" }}>
+          <h1 style={h1}>
             Pricing: a free Scorecard, then {planPriceLabel(overhaul)} or {planPriceLabel(capture)} a month
           </h1>
           <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>

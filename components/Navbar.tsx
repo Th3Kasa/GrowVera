@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { List, X } from "@phosphor-icons/react";
+import { ArrowRight, List, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
@@ -84,7 +84,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-2">
             <a href={CHECK_HREF} className="gv-btn gv-btn--sm whitespace-nowrap px-3 sm:px-[1.05rem]">
-              {CHECK_LABEL}
+              {CHECK_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>
             <button
               type="button"

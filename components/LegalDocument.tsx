@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { h1 } from "@/components/home/ui";
 
 /**
  * "Last updated" date per public legal page, Australian date order.
@@ -38,14 +39,7 @@ export function LegalDocument({
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
       >
         <h1
-          style={{
-            fontFamily: "var(--font-display)",
-            fontWeight: 800,
-            fontSize: "clamp(2rem, 5vw, 3rem)",
-            letterSpacing: "-0.03em",
-            color: "var(--color-text-on-light)",
-            marginBottom: "10px",
-          }}
+          style={{ ...h1, marginBottom: "10px" }}
         >
           {title}
         </h1>

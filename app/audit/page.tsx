@@ -5,6 +5,7 @@ import HowWeHelp from "@/components/HowWeHelp";
 import { pageMetadata } from "@/lib/site";
 import { ACL_LINE, GST_LINE, ladderSummary } from "@/lib/plans";
 import { paidAuditEnabled } from "@/lib/tiers";
+import { h1 } from "@/components/home/ui";
 
 const paidAudit = paidAuditEnabled();
 
@@ -32,7 +33,7 @@ export default function AuditPage() {
             <p style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.14em", fontWeight: 700, color: "var(--color-accent-deep)", marginBottom: "0.75rem" }}>
               Free Scorecard
             </p>
-            <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "clamp(2.4rem, 5.2vw, 4rem)", letterSpacing: "-0.04em", color: "var(--color-text)", lineHeight: 1, marginBottom: "1.1rem" }}>
+            <h1 style={{ ...h1, marginBottom: "1.1rem" }}>
               What does a homeowner see <span style={{ color: "var(--color-accent)" }}>when they look you up</span>?
             </h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1rem" }}>

@@ -5,6 +5,7 @@ import { formatAud } from "@/lib/tiers";
 import AdminControls from "./AdminControls";
 import { redirect } from "next/navigation";
 import { isAdminRequest } from "@/lib/adminGuard";
+import { h1 } from "@/components/home/ui";
 
 export const metadata: Metadata = { title: "Dashboard — GrowVera", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -88,7 +89,7 @@ export default async function AdminDashboard() {
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "2rem" }}>
           <div>
-            <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 800, color: "var(--color-text)", letterSpacing: "-0.03em" }}>Business summary</h1>
+            <h1 style={h1}>Business summary</h1>
             <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", marginTop: "0.4rem" }}>Your agency at a glance — revenue, pipeline, and the autonomous engine.</p>
           </div>
           <AdminControls initialEnabled={s.outreachEnabled} />

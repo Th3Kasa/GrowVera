@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { h1 } from "@/components/home/ui";
 
 /**
  * Landing page for the free-check form when it is sent without JavaScript
@@ -21,14 +22,7 @@ const card: React.CSSProperties = {
   borderRadius: "1.5rem",
   padding: "clamp(2rem, 5vw, 3.5rem)",
 };
-const heading: React.CSSProperties = {
-  fontFamily: "var(--font-display), system-ui, sans-serif",
-  fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
-  fontWeight: 900,
-  color: "var(--color-text)",
-  letterSpacing: "-0.03em",
-  marginBottom: "0.75rem",
-};
+const heading: React.CSSProperties = { ...h1, marginBottom: "0.75rem" };
 const para: React.CSSProperties = { fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, marginBottom: "1rem" };
 const mail = <a href={`mailto:${SITE.email}`} style={{ color: "var(--color-accent)" }}>{SITE.email}</a>;
 const back = <a href="/audit#check" style={{ color: "var(--color-accent)", fontWeight: 700 }}>Back to the form</a>;
