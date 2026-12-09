@@ -17,12 +17,11 @@ import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText 
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../lib/site";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
 import {
-  APPROVAL_LINE,
   GST_LINE,
   MIN_TERM_LINE,
   OVERHAUL_CREDIT_LINE,
+  PAID_PLANS,
   PRICING_DESCRIPTION,
-  SCOPE_LINE,
   PUBLIC_PLANS,
   planPriceLabel,
   planPriceLong,
@@ -34,7 +33,7 @@ import AuditPage from "../app/audit/page";
 import BookPage from "../app/book/page";
 import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
-import { CHAT_SAMPLES, SAMPLE_BUSINESSES, SAMPLE_LABEL, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
+import { CHAT_SAMPLES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
 import { PUBLIC_STATS } from "../lib/publicStats";
 import { JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
 import { JOB_VALUES } from "../lib/qualify";
@@ -172,7 +171,16 @@ export function checkPricing(): void {
   for (const price of LADDER_PRICES) assert.ok(pricing.includes(price), `pricing page shows ${price}`);
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
-  assert.match(pricing, /Talk to Basem about/);
+  assert.match(pricing, />Talk to Basem<\/a>/);
+  assert.match(pricing, /<h1[^>]*>Clear pricing\. Written scope before you pay\.<\/h1>/);
+  assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
+  assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
+  assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
+  assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
+  assert.ok(pricing.includes("Recommended first step"), "Overhaul card carries the recommended-first-step pill");
+  assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Overhaul card states the credit");
+  for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(item), `pricing shows deliverable: ${item}`);
+  assert.ok(pricing.includes("Everything in Capture &amp; Rank") || pricing.includes("Everything in Capture & Rank"), "Full Pipeline starts with Everything in Capture & Rank");
   assert.match(pricing, /href="\/book"/);
   assert.match(pricing, /href="\/audit#check"/);
   assert.match(pricing, /Get my free Scorecard/);
@@ -181,10 +189,9 @@ export function checkPricing(): void {
   // Paid plan names, escaped as they render in HTML.
   const escapeHtml = (text: string) => text.replace(/&/g, "&amp;");
   for (const plan of PUBLIC_PLANS.slice(1)) assert.ok(pricing.includes(escapeHtml(plan.name)), `pricing page names ${plan.name}`);
-  // Lines every paid plan carries (lib/plans.ts constants, rendered as text).
+  // Trust bar under the cards, and the Overhaul credit in the FAQ (lib/plans.ts).
+  assert.ok(pricing.includes("Written scope before you pay") && pricing.includes("Your written OK before anything goes live") && pricing.includes("No lock-in after month 3"), "pricing page shows the trust bar");
   assert.ok(pricing.includes(OVERHAUL_CREDIT_LINE), "pricing page states the Overhaul credit");
-  assert.ok(pricing.includes(SCOPE_LINE), "pricing page states the written scope");
-  assert.ok(pricing.includes(APPROVAL_LINE), "pricing page states the written approval before publishing");
   // Comparison table: scoped column and row headers, and the billing rows.
   assert.ok((pricing.match(/<th scope="col"/g) || []).length >= 4, "comparison table has column headers");
   for (const row of ["Minimum term", "Exit fee", "Overhaul price off your first month", "Written scope before you pay", "Your written OK before anything is published"]) {
@@ -202,17 +209,18 @@ export function checkPricing(): void {
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
   for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(home.includes(price), `home shows ${price}`);
   assertNoRetiredCopy("home", home);
-  // Homepage mocks (lib/samplePreview.ts): made-up names only, labelled, and the numbers follow the sample's shape.
+  // Homepage mocks (lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
   const sampleNames = [
     ...Object.values(SAMPLE_BUSINESSES),
     ...Object.values(CHAT_SAMPLES).flatMap((c) => c.names.map((n) => n.name)),
-    ...SEARCH_SAMPLE.results.map((r) => r.title.split(/ [|—] /).find((part) => /^(?:Sample|Example)\b/.test(part)) ?? r.title),
+    ...SEARCH_SAMPLE.results.filter((r) => r.site).map((r) => r.site as string),
     SCORECARD_SAMPLE.business,
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
     ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
   for (const name of sampleNames) assert.match(name, /^(?:Sample|Example)\b/, `sample name must read as made up: ${name}`);
   assert.ok(SEARCH_SAMPLE.results.every((r) => r.url.endsWith(".example")), "sample URLs use the reserved .example domain");
+  assert.ok(SEARCH_SAMPLE.results.length >= 3, "the search mock shows three results");
   // Scorecard sample (lib/samplePreview.ts SCORECARD_SAMPLE): one subject, numbers that agree with each other.
   const sc = SCORECARD_SAMPLE;
   assert.equal(sc.google.filter((g) => g.isSubject).length, 1, "exactly one Scorecard row is the subject");
@@ -234,9 +242,10 @@ export function checkPricing(): void {
   }
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
-  // Three mocks on the home page (SearchResultsMock, ChatAnswerMock, ScorecardSample), one visible label each.
-  assert.equal((home.match(/data-sample-label/g) || []).length, 3, "every homepage mock carries the made-up-data label");
-  assert.ok((home.match(new RegExp(SAMPLE_LABEL, "g")) || []).length >= 3, "the made-up-data label reads on every homepage mock");
+  // Three mocks on the home page (SearchResultsMock, ChatAnswerMock, ScorecardSample), one caption each, below the card.
+  assert.equal((home.match(/data-sample-label/g) || []).length, 3, "every homepage mock carries one caption");
+  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 3, "the caption text reads once on each homepage mock");
+  assert.equal(home.includes("Example only"), false, "the retired label is gone");
   assert.doesNotMatch(home, /refund/i);
   oneH1("home", home);
   assert.match(home, new RegExp(GST_LINE.replace(/[.]/g, "\\.")));
