@@ -2,6 +2,9 @@ import { CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
+import PlanCards from "@/components/PlanCards";
+import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
+import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getPlan, OVERHAUL_CREDIT_LINE, planPriceLabel } from "@/lib/plans";
 import { getStat } from "@/lib/publicStats";
@@ -116,7 +119,25 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </Section>
 
-      {/* 4. Solution (#how-homeowners-check) and 8. Pricing (#pricing) are added once the PlanCards and mocks are ready. */}
+      {/* 4. Solution: how homeowners check an installer, then the Scorecard itself. */}
+      <Section id="how-homeowners-check" labelledBy="solution-title" width="wide">
+        <h2 id="solution-title" style={h2}>Before they call back, homeowners look you up.</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
+          <div>
+            <SearchResultsMock />
+            <p style={{ ...muted, fontSize: "0.95rem", marginTop: "var(--space-2)" }}>A homeowner compares installers in their suburb on Google.</p>
+          </div>
+          <div>
+            <ChatAnswerMock />
+            <p style={{ ...muted, fontSize: "0.95rem", marginTop: "var(--space-2)" }}>An AI assistant answers the same question, and names who to call.</p>
+          </div>
+        </div>
+        <div style={{ marginTop: "var(--space-6)" }}>
+          <h3 id="scorecard-title" style={{ ...h2, fontSize: "var(--step-4)" }}>What your free Scorecard looks like</h3>
+          <ScorecardSample />
+        </div>
+      </Section>
+
 
       {/* 5. The 7-Day Overhaul, as the work done. */}
       <Section id="overhaul" labelledBy="overhaul-title" tint width="wide">
@@ -184,6 +205,17 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <p style={{ ...muted, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>ABN {LEGAL_IDENTITY.abn}</p>
           </div>
         </div>
+      </Section>
+
+      {/* 8. Pricing: the four plans, with the trust bar inside PlanCards. */}
+      <Section id="pricing" labelledBy="pricing-title" tint width="wide">
+        <h2 id="pricing-title" style={h2}>Clear pricing. Written scope before you pay.</h2>
+        <div style={{ marginTop: "var(--space-3)" }}>
+          <PlanCards />
+        </div>
+        <p style={{ ...body, marginTop: "var(--space-3)" }}>
+          <a href="/pricing" className="gv-link">Compare plans</a>
+        </p>
       </Section>
 
       {/* 9. Risk reversal. */}
