@@ -37,7 +37,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
   const health = isHealthIndustry(industry);
   /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): ducted air-con or solar and battery. */
-  const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "hvac" : "solar installer";
+  const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
   const [firstPrompt, ...restPrompts] = industry.prompts;
   const [mainChecks, minorChecks] = [industry.checks.slice(0, 2), industry.checks.slice(2)];
   return (

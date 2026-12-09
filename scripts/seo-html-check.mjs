@@ -416,7 +416,7 @@ if (og) {
     if (h1 !== `Do ${industry.h1Words[0]} recommend your ${industry.noun}?`) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
     // The hero is the Scorecard form itself (components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
-    const engineTrade = industry.slug === "hvac" ? "hvac" : "solar installer";
+    const engineTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
     const tradeChecked = new RegExp(`value="${engineTrade}"[^>]*checked|checked[^>]*value="${engineTrade}"`);
     const forms = [...html.matchAll(/<form[^>]*id="hero-check"[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
     if (forms.length !== 1) fail(`${path} has ${forms.length} hero Scorecard forms, expected 1`);

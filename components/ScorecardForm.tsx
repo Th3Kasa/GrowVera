@@ -12,12 +12,12 @@ import { bookingLink, pushBooking, QUESTIONS, validateQualification, type Choice
 
 /**
  * The trade strings the Scorecard engine already maps (pipeline/aeo/prompts.ts):
- * "solar installer" gives the solar and battery questions, "hvac" the ducted
+ * "solar installer" gives the solar and battery questions, "air conditioning installer" the ducted
  * air-conditioning ones.
  */
 export const SCORECARD_TRADES = [
   { value: "solar installer", label: "Solar & battery" },
-  { value: "hvac", label: "Ducted air-con" },
+  { value: "air conditioning installer", label: "Ducted air-con" },
 ] as const;
 export type ScorecardTrade = (typeof SCORECARD_TRADES)[number]["value"];
 const tradeLabel = (value: string) => SCORECARD_TRADES.find((t) => t.value === value)?.label ?? value;

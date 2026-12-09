@@ -20,6 +20,7 @@ const JOBS: Record<string, string[]> = {
   painter: ["interior house painting", "exterior repaint", "painting a rental before sale", "roof painting"],
   locksmith: ["being locked out", "rekeying locks after moving in", "a broken car key", "installing deadlocks"],
   hvac: ["ducted air conditioning", "split system installation", "an aircon service", "air conditioner repairs"],
+  "air conditioning installer": ["ducted air conditioning", "a ducted system replacement", "air conditioning servicing", "air conditioner repairs"],
   "real estate agent": ["selling my house", "a property appraisal", "property management", "selling an investment unit"],
 };
 

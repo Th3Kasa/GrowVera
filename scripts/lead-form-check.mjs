@@ -99,7 +99,7 @@ async function answerQuestions(page, a = {}) {
   assert.equal(state.posts.length, 0, "empty step 1 is not sent");
 
   await choose(page, "trade", "Ducted air-con");
-  assert.equal(await page.isChecked('input[name="trade"][value="hvac"]'), true, "the pill switches the trade");
+  assert.equal(await page.isChecked('input[name="trade"][value="air conditioning installer"]'), true, "the pill switches the trade");
   await fillStep1(page);
   await page.check("#check-consent-marketing");
   await page.click("button[type=submit]");
@@ -109,7 +109,7 @@ async function answerQuestions(page, a = {}) {
   const p = state.posts[0];
   assert.deepEqual([p.attribution.code, p.attribution.utmSource, p.attribution.utmMedium, p.attribution.landingPath], ["K7Q2", "letter", "mail", "/"]);
   assert.deepEqual([p.consentVersion, p.consentMarketing], ["consent-v3", true]);
-  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email], ["Cronulla Rapid Plumbing", "hvac", "Cronulla NSW", "Pat Owner", "owner@example.test"], "four fields and the trade string, no answers");
+  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email], ["Cronulla Rapid Plumbing", "air conditioning installer", "Cronulla NSW", "Pat Owner", "owner@example.test"], "four fields and the trade string, no answers");
   assert.equal(p.teamSize, undefined, "the first request carries no answers");
   console.log("✓ step 1: four fields and the trade toggle post to /api/lead with consent-v3");
 
@@ -271,7 +271,7 @@ async function answerQuestions(page, a = {}) {
   assert.match(await page.textContent("h1"), /Request received/);
   assert.equal(await page.locator('a[href="/book"]').count() > 0, true);
   const p = state.posts[0];
-  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email, p.consentVersion, p.company_url], ["Cronulla Rapid Plumbing", "hvac", "Cronulla NSW", "Pat Owner", "owner@example.test", "consent-v3", ""]);
+  assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email, p.consentVersion, p.company_url], ["Cronulla Rapid Plumbing", "air conditioning installer", "Cronulla NSW", "Pat Owner", "owner@example.test", "consent-v3", ""]);
   assert.equal(p.consentMarketing, undefined, "unticked marketing is not sent");
   console.log("✓ without JavaScript: form posts natively and lands on /audit/received");
   await context.close();
