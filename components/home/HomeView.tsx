@@ -28,20 +28,20 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "Do I need to give you website or Google logins?", a: "No." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
   { q: "Who actually does the work?", a: "Basem does." },
-  { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then run month to month. Cancel by email. There is no exit fee." },
+  { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then month to month. Cancel by email, with no exit fee." },
 ];
 
 const BEFORE = [
-  "Your phone number is not tap-to-call on mobile.",
+  "Phone number not tap-to-call on mobile.",
   "The quote button sits below the fold.",
-  "You have fewer Google reviews than nearby installers.",
+  "Fewer Google reviews than nearby installers.",
   "There is no LocalBusiness structured data.",
 ];
 
 const AFTER = [
   "Tap-to-call and a “Get a quote” button at the top on mobile.",
   "A clear enquiry and quote follow-up flow.",
-  "A simple system to ask customers for genuine Google reviews.",
+  "A simple system to ask for genuine Google reviews.",
   "LocalBusiness structured data and clear service areas.",
 ];
 
@@ -111,7 +111,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <Section id="calculator" labelledBy="calculator-title" width="wide">
         <div style={{ maxWidth: "42rem", marginBottom: "var(--space-4)" }}>
           <h2 id="calculator-title" style={h2}>What is a small lift in close rate worth to you?</h2>
-          <p style={muted}>Put in your own lead numbers. Nothing you type here is sent anywhere.</p>
+          <p style={muted}>Put in your own numbers. Nothing you type here is sent anywhere.</p>
         </div>
         <StakeEstimator />
         <div style={{ marginTop: "var(--space-4)" }}>
