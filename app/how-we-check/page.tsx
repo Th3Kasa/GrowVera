@@ -1,5 +1,6 @@
 import MethodHero from "@/components/howWeCheck/MethodHero";
 import MethodSteps from "@/components/howWeCheck/MethodSteps";
+import ThreeChecks from "@/components/howWeCheck/ThreeChecks";
 import SampleReport from "@/components/howWeCheck/SampleReport";
 import Limits from "@/components/howWeCheck/Limits";
 import CheckCta from "@/components/howWeCheck/CheckCta";
@@ -7,16 +8,17 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/how-we-check",
-  title: "How we check",
-  description: "How GrowVera checks which businesses AI assistants name for a trade and suburb, with a worked example on a made-up business.",
+  title: "How it works",
+  description: "How the free Scorecard works: three checks, a worked example on a made-up business, and the paid plans if you want them.",
 });
 
-/** The open method, with a worked example on a made-up business. Static and server-rendered. */
+/** How it works: the steps, the three checks, a worked example and the closing band. Static and server-rendered. */
 export default function HowWeCheckPage() {
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <MethodHero />
       <MethodSteps />
+      <ThreeChecks />
       <SampleReport />
       <Limits />
       <CheckCta />

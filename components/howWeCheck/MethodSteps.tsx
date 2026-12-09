@@ -1,53 +1,48 @@
-import { freeCheckLive, freeCheckMethod } from "@/lib/freeCheck";
-import { card, display, h2, section } from "./styles";
+import { PLAN_AMOUNTS } from "@/lib/tiers";
+import { getPlan, planPriceLong } from "@/lib/plans";
+import { h2, section } from "./styles";
 
-/** Headings for the method lines in FREE_CHECK_METHOD, in the same order. */
-const STEP_TITLES = [
-  "1. Website enquiry path",
-  "2. Google reviews, next to nearby installers",
-  "3. Bonus: AI assistant answers",
-  "Fixes to look at first",
-];
-
-/**
- * The Scorecard method, in the same conditional wording as the home page.
- * No assistant is named. The form does not run a Scorecard by itself.
- */
-function buildSteps(live: boolean) {
-  const request = live
-    ? {
-        title: "The request",
-        desc: "You send your business name and suburb. No logins. We run the Scorecard and email you a link to it. There is no promised turnaround.",
-      }
-    : {
-        title: "The form stores a request.",
-        desc: "You send your business name and suburb. The form stores it. It does not run a Scorecard by itself. No logins.",
-      };
-  const sections = freeCheckMethod(live).map((desc, i) => ({ title: STEP_TITLES[i], desc }));
-  return [request, ...sections];
+/** The four steps, with prices from lib/plans.ts. */
+function buildSteps() {
+  const free = getPlan("free");
+  const overhaul = getPlan("overhaul");
+  const capture = getPlan("capture");
+  const pipeline = getPlan("pipeline");
+  return [
+    {
+      title: `Free Scorecard, ${planPriceLong(free)}`,
+      desc: "Send your business name and suburb. Basem checks your website, Google reviews and AI answers, then emails you the Scorecard.",
+    },
+    {
+      title: "Quick call, optional",
+      desc: "If you want to talk it through, book a short call with Basem.",
+    },
+    {
+      title: `${overhaul.name}, ${planPriceLong(overhaul)}`,
+      desc: `One-off work on the problems your Scorecard found, with the scope agreed in writing before you pay. Credited to your first month if you start a monthly plan within ${PLAN_AMOUNTS.overhaulCreditDays} days.`,
+    },
+    {
+      title: "Monthly plan, optional",
+      desc: `${capture.name} is ${planPriceLong(capture)} and ${pipeline.name} is ${planPriceLong(pipeline)}. Both have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month. All prices have no GST added.`,
+    },
+  ];
 }
 
 export default function MethodSteps() {
-  const live = freeCheckLive();
-  const steps = buildSteps(live);
+  const steps = buildSteps();
   return (
     <section aria-labelledby="hwc-steps" style={section("var(--color-bg-section)")}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="hwc-steps" style={h2}>How the free Scorecard is defined.</h2>
-        <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "40rem" }}>
-          {live
-            ? "The bonus section refers to AI assistants. None is named on this page."
-            : "The bonus section refers to AI assistants. None is named on this page. Nothing here says a Scorecard has been produced."}
-        </p>
+        <h2 id="hwc-steps" style={h2}>Four steps, in order.</h2>
         <ol className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {steps.map((s, i) => (
-            <li key={`${s.title}-${i}`} style={{ ...card, height: "100%" }}>
-              <span aria-hidden="true" style={{ fontFamily: display, fontWeight: 900, color: "var(--color-text-faint)" }}>0{i + 1}</span>
-              <h3 style={{ fontFamily: display, fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", margin: "0.35rem 0" }}>
+            <li key={s.title} style={{ background: "#ffffff", border: "1px solid #e5e5e5", borderRadius: "1rem", padding: "1.4rem", height: "100%" }}>
+              <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--color-text-faint)" }}>0{i + 1}</span>
+              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", margin: "0.35rem 0" }}>
                 <span className="sr-only">Step {i + 1}: </span>
                 {s.title}
               </h3>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{s.desc}</p>
+              <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, margin: 0 }}>{s.desc}</p>
             </li>
           ))}
         </ol>
