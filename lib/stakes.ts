@@ -70,8 +70,8 @@ export const STAKE_DEFAULTS: StakeInputs = {
 
 /** Job value presets. "Custom" leaves the value as the visitor typed it. */
 export const JOB_PRESETS = [
-  { id: "solar", label: "Solar + battery", jobValue: 15000 },
-  { id: "aircon", label: "Ducted air-con", jobValue: 10756 },
+  { id: "solar", label: "Solar & Battery", jobValue: 15000 },
+  { id: "aircon", label: "HVAC", jobValue: 10756 },
   { id: "custom", label: "Custom", jobValue: null },
 ] as const;
 

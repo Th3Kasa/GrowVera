@@ -205,7 +205,7 @@ for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricin
   if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }
 const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
-if (!footer.includes("Helping Australian solar, battery and air-con installers")) fail("footer audience");
+if (!footer.includes("Helping Australian Solar &amp; Battery and HVAC installers")) fail("footer audience");
 if (!/©\s*\d{4} GrowVera · ABN 50 329 139 726/.test(footer)) fail("footer bottom bar (ABN line)");
 // Identity and GST strings removed from every public page (owner commitments, 9 Dec 2026).
 for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
@@ -448,7 +448,8 @@ if (og) {
   // Redirects: the moved pages and every retired /ai-visibility path (next.config.ts).
   const redirects = [
     ["/ai-visibility/for/solar-battery", "/solar-and-battery"],
-    ["/ai-visibility/for/hvac", "/ducted-air-con"],
+    ["/ai-visibility/for/hvac", "/hvac"],
+    ["/ducted-air-con", "/hvac"],
     ["/ai-visibility/for/plumbers", "/"],
     ["/ai-visibility/industries", "/"],
     ["/ai-visibility", "/"],

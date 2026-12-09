@@ -47,7 +47,7 @@ export default function Footer() {
           <div>
             <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>
-              Helping Australian solar, battery and air-con installers turn more enquiries into booked jobs.
+              Helping Australian Solar & Battery and HVAC installers turn more enquiries into booked jobs.
             </p>
           </div>
           <div>

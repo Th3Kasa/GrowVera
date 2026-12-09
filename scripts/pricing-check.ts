@@ -266,7 +266,7 @@ export function checkPricing(): void {
   const footer = renderToStaticMarkup(createElement(Footer));
   assertClean("footer", footer);
   assert.equal(PUBLIC_IDENTITY_LINE, "GrowVera, ABN 50 329 139 726");
-  assert.match(footer, /Helping Australian solar, battery and air-con installers/);
+  assert.match(footer, /Helping Australian Solar &amp; Battery and HVAC installers/);
   assert.match(footer, /© \d{4} GrowVera · ABN 50 329 139 726/);
   assert.doesNotMatch(footer, /Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/);
   assert.doesNotMatch(footer, /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);

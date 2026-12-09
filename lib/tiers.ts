@@ -1,7 +1,7 @@
 /**
  * GrowVera offers: the free Enquiry & Visibility Scorecard (offer "mini") and the
  * legacy one-off audit (offer "audit", off the public site since 9 Dec 2026),
- * for Australian solar, battery and air-conditioning installers.
+ * for Australian Solar & Battery and HVAC installers.
  *
  * Single source of truth for pricing, Stripe wiring and the copy rendered on
  * the homepage, /audit, /terms and in reports/emails. The agents (see ops/)

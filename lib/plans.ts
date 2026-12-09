@@ -17,7 +17,7 @@ import { freeCheckLive } from "./freeCheck";
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing";
 export const PRICING_DESCRIPTION =
-  "A free Scorecard, a one-off 7-Day Overhaul and two monthly plans for Australian solar, battery and air-conditioning installers.";
+  "A free Scorecard, a one-off 7-Day Overhaul and two monthly plans for Australian Solar & Battery and HVAC installers.";
 
 export const GST_LINE = "Prices are in Australian dollars with no GST added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
@@ -64,7 +64,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "free",
     name: "Enquiry & Visibility Scorecard",
     price: { kind: "free" },
-    who: "For any solar, battery or air-conditioning installer who wants a first look.",
+    who: "For any Solar & Battery or HVAC installer who wants a first look.",
     summary: live
       ? "Send your business name and suburb. We email you a link to a short Scorecard. No set turnaround."
       : "Send your business name and suburb. We follow up by email. No set turnaround.",

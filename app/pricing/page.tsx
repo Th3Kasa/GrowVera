@@ -198,7 +198,7 @@ export default function PricingPage() {
             Pricing: a free Scorecard, then {planPriceLabel(overhaul)} or {planPriceLabel(capture)} a month
           </h1>
           <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-            For Australian solar, battery and air-conditioning installers. Start with the free Scorecard. Every paid plan starts with a call and a written scope, and nothing is sold from this website.
+            For Australian Solar & Battery and HVAC installers. Start with the free Scorecard. Every paid plan starts with a call and a written scope, and nothing is sold from this website.
           </p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
         </div>

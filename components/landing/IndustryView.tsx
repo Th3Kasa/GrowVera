@@ -34,7 +34,7 @@ function Breadcrumbs({ industry }: { industry: Industry }) {
 export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
   const health = isHealthIndustry(industry);
-  /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): ducted air-con or solar and battery. */
+  /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): HVAC or Solar & Battery. */
   const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
   return (
     <div className="home-pad" style={{ background: "var(--color-bg)" }}>

@@ -2,8 +2,8 @@ import { freeCheckLive } from "@/lib/freeCheck";
 import { ImageResponse } from "next/og";
 
 export const alt = freeCheckLive()
-  ? "GrowVera: a free Scorecard for solar, battery and air-con installers. We email you a link to it."
-  : "GrowVera: a free Scorecard for solar, battery and air-con installers. A request is not a finished report.";
+  ? "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. We email you a link to it."
+  : "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. A request is not a finished report.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

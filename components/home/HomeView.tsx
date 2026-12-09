@@ -36,7 +36,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               How many of the leads you buy <span className="gv-mark">turn into installs</span>?
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              A free Scorecard for solar, battery and air-con installers. We check what a homeowner sees when they look you up: your website&apos;s enquiry and quote path, your Google reviews next to nearby installers and, as a bonus, what AI assistants say.
+              A free Scorecard for Solar & Battery and HVAC installers. We check what a homeowner sees when they look you up: your website&apos;s enquiry and quote path, your Google reviews next to nearby installers and, as a bonus, what AI assistants say.
             </p>
             <ScorecardForm id="hero-check" />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>

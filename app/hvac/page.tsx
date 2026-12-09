@@ -15,8 +15,8 @@ export const metadata: Metadata = industry
     }
   : {};
 
-/** /ducted-air-con: static. */
-export default function DuctedAirConPage() {
+/** /hvac: static. */
+export default function HvacPage() {
   if (!industry) notFound();
   return <IndustryView industry={industry} paidAudit={paidAuditEnabled()} />;
 }

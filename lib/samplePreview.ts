@@ -14,7 +14,7 @@
 
 export const SAMPLE_LABEL = "Example only — made-up data";
 
-/** Solar, battery and air-con installers, all fictional. */
+/** Solar & Battery and HVAC installers, all fictional. */
 export const SAMPLE_BUSINESSES = {
   solar: "Sample Solar & Battery Co",
   solar2: "Example Sun Electrical",

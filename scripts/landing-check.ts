@@ -24,7 +24,7 @@ export const META_MAX = 160;
 export const META_TARGET = 155;
 export const SIMILARITY_MAX = 0.4;
 
-/** The industries in scope: ducted air conditioning and solar and battery. */
+/** The industries in scope: HVAC and Solar & Battery. */
 const SPEC_SLUGS = ["hvac", "solar-battery"];
 
 export function shingles(text: string, n = 3): Set<string> {

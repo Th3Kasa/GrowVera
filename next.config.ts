@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
       // Industry pages moved to their installer routes (308). Specific moves first.
       .concat([
         { source: "/ai-visibility/for/solar-battery", destination: "/solar-and-battery", permanent: true },
-        { source: "/ai-visibility/for/hvac", destination: "/ducted-air-con", permanent: true },
+        { source: "/ai-visibility/for/hvac", destination: "/hvac", permanent: true },
+        { source: "/ducted-air-con", destination: "/hvac", permanent: true },
         // The retired industry index and every other removed industry page go home.
         { source: "/ai-visibility/industries", destination: "/", permanent: true },
         { source: "/ai-visibility/for/:slug", destination: "/", permanent: true },

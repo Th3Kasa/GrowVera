@@ -1,8 +1,8 @@
 # GrowVera
 
-> GrowVera is an Australian online business that gives solar, battery and ducted air-conditioning installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
+> GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
 
-- Who it's for: Australian solar, battery and air-conditioning installers, including ducted air-conditioning installers who buy leads.
+- Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
 - Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. It does not time how fast a business replies to enquiries. No logins are needed, and there is no promised turnaround.
 - Prices, in Australian dollars:
   - Enquiry & Visibility Scorecard: A$0.
@@ -23,8 +23,8 @@
 - [How we check](https://www.growvera.com.au/how-we-check): the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [Talk to Basem](https://www.growvera.com.au/book): book a free call with the founder
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): how homeowners research an installer, and SEO, AEO and GEO in plain words
-- [Solar and battery installers](https://www.growvera.com.au/solar-and-battery): the free Scorecard for solar and battery installers
-- [Ducted air-con installers](https://www.growvera.com.au/ducted-air-con): the free Scorecard for ducted air-conditioning installers
+- [Solar & Battery installers](https://www.growvera.com.au/solar-and-battery): the free Scorecard for Solar & Battery installers
+- [HVAC installers](https://www.growvera.com.au/hvac): the free Scorecard for HVAC installers
 - [Home](https://www.growvera.com.au/)
 - [Terms](https://www.growvera.com.au/terms)
 - [Privacy](https://www.growvera.com.au/privacy)

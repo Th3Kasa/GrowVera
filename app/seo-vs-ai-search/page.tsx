@@ -6,8 +6,8 @@ const PATH = "/seo-vs-ai-search";
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
-  title: "SEO vs AI search for solar and air-con installers",
-  description: "How homeowners research a solar, battery or ducted air-con installer: Google results, Google reviews and AI assistant answers, and how they fit together.",
+  title: "SEO vs AI search for Solar & Battery and HVAC installers",
+  description: "How homeowners research a Solar & Battery or HVAC installer: Google results, Google reviews and AI assistant answers, and how they fit together.",
 });
 
 /** How a homeowner researches an installer, and where SEO, AEO and GEO fit. Short, static. */

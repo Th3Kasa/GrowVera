@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const BUILT_FOR = [
-  "Australian solar, battery and air-conditioning installers, roughly 5 to 50 staff",
+  "Australian Solar & Battery and HVAC installers, roughly 5 to 50 staff",
   "Installers who buy leads from quote sites or ads and want more of them followed through",
   "Anyone who would rather speak to a person before sending a form",
 ];

@@ -41,7 +41,7 @@ export const PUBLIC_STATS: readonly PublicStat[] = [
     source: "Service.com.au, “First Tradie to Quote Wins 44% of Home Jobs” (press release)",
     date: "November 2026",
     url: "https://www.einnews.com/pr_news/957645077/first-tradie-to-quote-wins-44-of-home-jobs-service-com-au-data-shows",
-    scope: "Service.com.au's own marketplace data, jobs where the homeowner recorded who they hired, 12 months to 31 October 2026. All trades, not solar or air-con alone.",
+    scope: "Service.com.au's own marketplace data, jobs where the homeowner recorded who they hired, 12 months to 31 October 2026. All trades, not Solar & Battery or HVAC alone.",
     checkedVia: "Web search result, 9 Dec 2026. Primary page not opened from the build session.",
   },
   {

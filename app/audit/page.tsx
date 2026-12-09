@@ -13,8 +13,8 @@ export const metadata = pageMetadata({
   path: "/audit",
   title: "Free Enquiry & Visibility Scorecard",
   description: freeCheckLive()
-    ? "A free Scorecard for solar, battery and air-con installers: your website's enquiry path, your Google reviews next to nearby installers, and AI answers."
-    : "Request a free Scorecard for your solar, battery or air-con business. The form stores a request and we follow up by email.",
+    ? "A free Scorecard for Solar & Battery and HVAC installers: your website's enquiry path, your Google reviews next to nearby installers, and AI answers."
+    : "Request a free Scorecard for your Solar & Battery or HVAC business. The form stores a request and we follow up by email.",
 });
 
 /** Intended contents of a finished Scorecard. Not a count or a promise that this form runs one. */

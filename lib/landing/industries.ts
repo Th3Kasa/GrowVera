@@ -1,6 +1,6 @@
 /**
  * Industry landing pages, one record per industry. Each record has its own static
- * route: /solar-and-battery (solar-battery) and /ducted-air-con (hvac).
+ * route: /solar-and-battery (solar-battery) and /hvac (hvac).
  * Earlier 20-industry spec: growvera-kit/docs/seo/industry-keywords.md (19 Nov 2026).
  *
  * Rules for this file (checked by scripts/landing-check.ts, run from npm run seo:check):
@@ -109,7 +109,7 @@ export const HEALTH_SLUGS: readonly string[] = [];
 export const REGULATED_SLUGS: readonly string[] = [];
 
 function article(word: string): string {
-  return /^[aeiou]/i.test(word) ? "an" : "a";
+  return /^(?:[aeiou]|hvac\b)/i.test(word) ? "an" : "a";
 }
 
 interface FaqParts {
@@ -138,20 +138,20 @@ function faqs(audience: string, noun: string, f: FaqParts): IndustryFaq[] {
 export const INDUSTRIES: readonly Industry[] = [
   {
     slug: "hvac",
-    name: "Ducted air conditioning",
-    audience: "ducted air conditioning businesses",
-    noun: "ducted air conditioning business",
+    name: "HVAC",
+    audience: "HVAC installers",
+    noun: "HVAC business",
     trade: "Air conditioning (HVAC)",
     group: "trades",
     icon: "Snowflake",
-    path: "/ducted-air-con",
-    title: "Free Scorecard for ducted air-con installers | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for ducted air-con installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
-    h1: "Turn more ducted air conditioning enquiries into installs",
+    path: "/hvac",
+    title: "Free Scorecard for HVAC installers | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
+    h1: "Turn more HVAC enquiries into installs",
     sub: "The free Scorecard checks the enquiry path on your website, your Google reviews beside nearby installers, and, as a bonus, what AI assistants say about ducted systems in your suburbs.",
     checks: [
       { title: "Website enquiry path", text: "We check whether a household in Brisbane's south-east can tap to call, send an enquiry and ask for a quote for a ducted system from a phone without hunting for the link." },
-      { title: "Google reviews next to nearby installers", text: "We line up your Google rating and review count against up to three ducted air-con installers near Melbourne's outer east, and note the gap." },
+      { title: "Google reviews next to nearby installers", text: "We line up your Google rating and review count against up to three HVAC installers near Melbourne's outer east, and note the gap." },
       { title: "Bonus: AI assistant answers", text: "We ask an AI assistant who services ducted units in Brisbane, then note whether your business is named and who is named in its place." },
     ],
     shift: {
@@ -166,7 +166,7 @@ export const INDUSTRIES: readonly Industry[] = [
       },
       answer: {
         question: "Who installs zoned ducted air conditioning near Mernda?",
-        intro: "Some ducted air conditioning businesses that come up for that area:",
+        intro: "Some HVAC businesses that come up for that area:",
         names: [
           { name: "Sample Ducted Comfort", note: "zoned ducted installs" },
           { name: "Example Climate Control", note: "ducted installs and servicing" },
@@ -174,7 +174,7 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
     },
-    faqs: faqs("ducted air conditioning businesses", "ducted air conditioning business", {
+    faqs: faqs("HVAC businesses", "HVAC business", {
       means: "It's whether AI assistants name your business when someone asks who can install, zone or service a ducted system in their area, and whether the brands, licences and suburbs they mention for you are right.",
       tested: "Questions for the work you want: new ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning. Each is set in a suburb you cover.",
       agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant says when a Brisbane household asks about a ducted install, and which dealer lists or directories that answer leans on.",
@@ -189,17 +189,17 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "solar-battery",
-    name: "Solar and battery",
-    audience: "solar and battery installers",
-    noun: "solar and battery installation business",
-    trade: "Solar and battery installer",
+    name: "Solar & Battery",
+    audience: "Solar & Battery installers",
+    noun: "Solar & Battery installation business",
+    trade: "Solar & Battery installer",
     group: "trades",
     icon: "Lightning",
     path: "/solar-and-battery",
-    title: "Free Scorecard for solar and battery installers | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for solar and battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
-    h1: "Turn more solar and battery leads into installs",
-    sub: "The free Scorecard checks your enquiry path, your Google reviews beside nearby installers, and, as a bonus, whether AI assistants name your business for solar and battery questions.",
+    title: "Free Scorecard for Solar & Battery installers | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for Solar & Battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
+    h1: "Turn more Solar & Battery leads into installs",
+    sub: "The free Scorecard checks your enquiry path, your Google reviews beside nearby installers, and, as a bonus, whether AI assistants name your business for Solar & Battery questions.",
     checks: [
       { title: "Website enquiry path", text: "We check whether a homeowner in Penrith or Parramatta can tap to call, send an enquiry and ask for a battery quote from a phone in a few taps." },
       { title: "Google reviews next to nearby installers", text: "On a Google map, the rating and review count of up to three nearby solar installers in Western Sydney sit side by side. We record where your numbers fall." },
@@ -225,7 +225,7 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
     },
-    faqs: faqs("solar and battery installers", "solar and battery installation business", {
+    faqs: faqs("Solar & Battery installers", "Solar & Battery installation business", {
       means: "It's whether AI assistants name your business when someone asks who can install solar panels or a home battery in their area, and whether the systems, licences and suburbs they mention for you are right.",
       tested: "Questions for the work you want: new solar systems, batteries added to existing solar, inverter compatibility, switchboard upgrades and quotes. Each is set in a suburb you cover.",
       agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant says when a Penrith homeowner asks about a battery install, and which sources that answer leans on.",

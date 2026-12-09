@@ -86,7 +86,7 @@ async function answerQuestions(page, a = {}) {
   await hydrated(page);
 
   for (const id of ["check-business", "check-suburb", "check-name", "check-email"]) assert.equal(await visible(page, `#${id}`), true, `${id} shown on step 1`);
-  assert.equal(await page.isChecked('input[name="trade"][value="solar installer"]'), true, "solar and battery is the default trade");
+  assert.equal(await page.isChecked('input[name="trade"][value="solar installer"]'), true, "Solar & Battery is the default trade");
   assert.equal(await page.locator("label.gv-choice:has(input[name=trade])").count(), 2, "two trade pills");
   assert.equal(await page.locator("text=online or national").count(), 0, "no online or national box");
   assert.equal(await page.locator("text=Continue to 5 questions").count(), 0, "no step-2 button");
@@ -98,7 +98,7 @@ async function answerQuestions(page, a = {}) {
   await page.click("button[type=submit]");
   assert.equal(state.posts.length, 0, "empty step 1 is not sent");
 
-  await choose(page, "trade", "Ducted air-con");
+  await choose(page, "trade", "HVAC");
   assert.equal(await page.isChecked('input[name="trade"][value="air conditioning installer"]'), true, "the pill switches the trade");
   await fillStep1(page);
   await page.check("#check-consent-marketing");
@@ -136,7 +136,7 @@ async function answerQuestions(page, a = {}) {
   assert.equal(href.searchParams.get("email"), "owner@example.test");
   assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile from the optional questions is prefilled");
   const notes = href.searchParams.get("notes");
-  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Ducted air-con", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Room for new jobs a month: 15–40", "Customers find them via: Google search", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: HVAC", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Room for new jobs a month: 15–40", "Customers find them via: Google search", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
   console.log("✓ optional questions post to /api/lead/qualify with the token; booking link prefilled with the answers");
   await context.close();
 }
@@ -217,14 +217,14 @@ async function answerQuestions(page, a = {}) {
   await hydrated(page);
   const est = page.locator("[data-estimator]");
   const out = (k) => est.locator(`[data-out="${k}"]`).textContent();
-  // Defaults: solar + battery A$15,000, 30 leads at A$60, 5% now, 10% tested.
+  // Defaults: Solar & Battery A$15,000, 30 leads at A$60, 5% now, 10% tested.
   assert.deepEqual(
     [await out("lead-spend"), await out("cost-now"), await out("cost-tested"), await out("extra-installs"), await out("extra-revenue-month"), await out("extra-revenue-year")],
     ["A$1,800", "A$1,200", "A$600", "1.5", "A$22,500", "A$270,000"],
   );
   assert.equal(await est.locator('[data-out="extra-gp-month"]').count(), 0, "no gross profit lines while margin is blank");
-  // Preset: ducted air-con.
-  await est.getByRole("button", { name: "Ducted air-con" }).click();
+  // Preset: HVAC.
+  await est.getByRole("button", { name: "HVAC" }).click();
   assert.equal(await est.getByLabel("Average job value").inputValue(), "10756");
   assert.equal(await out("extra-revenue-month"), "A$16,134");
   // Your own numbers, then a margin.
@@ -264,7 +264,7 @@ async function answerQuestions(page, a = {}) {
   assert.equal(await visible(page, "#check-business"), true, "the form is shown without JavaScript");
   assert.equal(await page.locator("text=Want a sharper Scorecard?").count(), 0, "the optional questions need JavaScript");
   assert.equal(await page.locator("text=Continue to 5 questions").count(), 0);
-  await choose(page, "trade", "Ducted air-con");
+  await choose(page, "trade", "HVAC");
   await fillStep1(page);
   await page.click("button[type=submit]");
   await page.waitForURL(/\/audit\/received\?s=ok/);
