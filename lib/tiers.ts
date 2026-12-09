@@ -140,7 +140,6 @@ export const FAQS: Faq[] = [
   { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Overhaul is one-off.` },
   { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
   { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
-  { q: "Do you charge GST?", a: "GrowVera is not registered for GST, so no GST is added. The price shown is the total price." },
 ];
 
 export function visibleFaqs(faqs: readonly Faq[] = FAQS): Faq[] {

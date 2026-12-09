@@ -19,7 +19,7 @@ export const PRICING_TITLE = "Pricing";
 export const PRICING_DESCRIPTION =
   "A free Scorecard, a one-off 7-Day Overhaul and two monthly plans for Australian solar, battery and air-conditioning installers.";
 
-export const GST_LINE = "GrowVera is not registered for GST, so no GST is added. The price shown is the total price.";
+export const GST_LINE = "Prices are in Australian dollars with no GST added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
 export const NO_OUTCOME_LINE = "We do not guarantee more enquiries, more installs or a place in any search or AI answer.";
 export const SCOPE_LINE = "Scope agreed in writing before any work starts";
@@ -179,7 +179,6 @@ export const PRICING_FAQS: readonly Faq[] = [
     q: "Is the Overhaul credited if I continue?",
     a: `Yes. ${OVERHAUL_CREDIT_LINE}`,
   },
-  { q: "Do you charge GST?", a: GST_LINE },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
 ];
 

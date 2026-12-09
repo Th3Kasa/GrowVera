@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../lib/claims";
-import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, PUBLIC_STATUS_LINE, SITE } from "../lib/site";
+import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../lib/site";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
 import {
   APPROVAL_LINE,
@@ -263,14 +263,12 @@ export function checkPricing(): void {
   oneH1("book page", book);
   figureGate("/book", book);
 
-  const footer = renderToStaticMarkup(createElement(Footer, { paidAudit: false }));
+  const footer = renderToStaticMarkup(createElement(Footer));
   assertClean("footer", footer);
   assert.equal(PUBLIC_IDENTITY_LINE, "GrowVera, ABN 50 329 139 726");
-  assert.equal(PUBLIC_STATUS_LINE, "Sole trader · Not registered for GST · Online only");
-  assert.match(footer, /Australian solar, battery and air-conditioning installers/);
-  assert.match(footer, /GrowVera, ABN 50 329 139 726/);
-  assert.match(footer, /Sole trader · Not registered for GST · Online only/);
-  assert.match(footer, /No street address is published\./);
+  assert.match(footer, /Helping Australian solar, battery and air-con installers/);
+  assert.match(footer, /© \d{4} GrowVera · ABN 50 329 139 726/);
+  assert.doesNotMatch(footer, /Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/);
   assert.doesNotMatch(footer, /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);
   assert.match(footer, /href="\/pricing"/);
   assert.doesNotMatch(footer, /Sydney, Australia/);

@@ -6,28 +6,22 @@ import { List, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
-import { formatAud, getOffer } from "@/lib/tiers";
 
-/** `paidAudit` comes from the server (PAID_AUDIT_ENABLED); the link and price show only while the audit is on sale. */
-export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
-  const navLinks = [
-    { label: "How it works", href: "/#how-it-works" },
-    { label: "Industries", href: "/ai-visibility/industries" },
-    { label: "How we check", href: "/how-we-check" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "FAQ", href: "/#faq" },
-    { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
-    ...(paidAudit ? [{ label: `Full Audit · ${formatAud(getOffer("audit")!.price)}`, href: "/#full-audit" }] : []),
-  ];
+/** Four links and one primary button. The paid plans are on /pricing. */
+const NAV_LINKS = [
+  { label: "How it works", href: "/how-we-check" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "FAQ", href: "/#faq" },
+  { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
+] as const;
+const CHECK_LABEL = "Get my free Scorecard";
+const CHECK_HREF = "/#check";
+
+export default function Navbar() {
   const pathname = usePathname();
   const focus = isFocusPath(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  /** The free-check form: on this page if it has one (#check), otherwise the homepage's. */
-  const [checkHref, setCheckHref] = useState("/#check");
-  useEffect(() => {
-    setCheckHref(document.getElementById("check") ? "#check" : "/#check");
-  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -81,7 +75,7 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
           <ul className="hidden lg:flex items-center gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <li key={link.label}>
                 <a href={link.href} className="gv-navlink text-sm font-medium">{link.label}</a>
               </li>
@@ -89,8 +83,8 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={checkHref} className="gv-btn gv-btn--sm">
-              Free Scorecard
+            <a href={CHECK_HREF} className="gv-btn gv-btn--sm">
+              {CHECK_LABEL}
             </a>
             <button
               type="button"
@@ -110,13 +104,13 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
       {menuOpen && (
         <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4rem", background: "var(--color-bg)" }}>
           <ul className="flex flex-col px-6 py-6 gap-1" style={{ listStyle: "none", margin: 0 }}>
-            {[...navLinks, { label: "Free Scorecard", href: checkHref }].map((link) => (
+            {[...NAV_LINKS, { label: CHECK_LABEL, href: CHECK_HREF }].map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   className="block text-2xl font-bold py-3"
-                  style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: link.label === "Free Scorecard" ? "var(--color-accent-deep)" : "var(--color-text)", borderBottom: "1px solid var(--color-border)" }}
+                  style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: link.label === CHECK_LABEL ? "var(--color-accent-deep)" : "var(--color-text)", borderBottom: "1px solid var(--color-border)" }}
                 >{link.label}</a>
               </li>
             ))}

@@ -46,7 +46,6 @@ export const LEGAL_IDENTITY = {
 } as const;
 
 export const PUBLIC_IDENTITY_LINE = `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}`;
-export const PUBLIC_STATUS_LINE = `${LEGAL_IDENTITY.entityTypeLabel} · Not registered for GST · Online only`;
 
 export const SITE = {
   name: "GrowVera",

@@ -159,7 +159,7 @@ for (const path of ["/privacy", "/terms", "/disclaimer"]) {
 if (/fix sprint|\/buy\/sprint/i.test(home + audit + pricing)) fail("public pages mention the Fix Sprint");
 if (!/>ACL rights apply</.test(audit)) fail("audit page missing the ACL line");
 if (/refund/i.test(audit)) fail("audit page says more than ACL rights apply about refunds");
-const gstLine = "GrowVera is not registered for GST, so no GST is added.";
+const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!audit.includes(gstLine)) fail("audit page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
@@ -196,10 +196,13 @@ for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricin
   if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }
 const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
-if (!footer.includes("Australian solar, battery and air-conditioning installers")) fail("footer audience");
-if (!footer.includes("GrowVera, ABN 50 329 139 726")) fail("footer identity line");
-if (!footer.includes("Sole trader · Not registered for GST · Online only")) fail("footer status line");
-if (!footer.includes("No street address is published.")) fail("footer online only");
+if (!footer.includes("Helping Australian solar, battery and air-con installers")) fail("footer audience");
+if (!/©\s*\d{4} GrowVera · ABN 50 329 139 726/.test(footer)) fail("footer bottom bar (ABN line)");
+// Identity and GST strings removed from every public page (owner commitments, 9 Dec 2026).
+for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search"]) {
+  const { body } = await text(path);
+  if (/Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/.test(body)) fail(`${path} shows a removed identity or GST line`);
+}
 if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
 if (!footer.includes('href="/pricing"')) fail("footer missing pricing");
 if (/Sydney, Australia|tel:/.test(footer)) fail("footer publishes a street-style location or a phone link");

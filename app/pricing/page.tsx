@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 import PlanLink from "@/components/PlanLink";
-import TrustRow from "@/components/TrustRow";
 import { PartnerBlock } from "@/components/proof/slots";
 import {
   GST_LINE,
@@ -224,9 +223,6 @@ export default function PricingPage() {
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" }}>{free.summary}</p>
             </div>
             <PlanLink plan={free} className="gv-btn" />
-          </div>
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <TrustRow />
           </div>
         </div>
       </section>

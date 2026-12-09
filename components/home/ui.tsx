@@ -9,10 +9,10 @@ export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const h1: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--h1)",
-  fontWeight: 800,
-  letterSpacing: "-0.03em",
-  lineHeight: 1.05,
-  color: "var(--color-text)",
+  fontWeight: 700,
+  letterSpacing: "-0.025em",
+  lineHeight: 1.1,
+  color: "#0a0a0a",
   margin: "0 0 var(--space-3)",
 };
 
@@ -20,7 +20,7 @@ export const h2: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--h2)",
   fontWeight: 700,
-  color: "var(--color-text)",
+  color: "#0a0a0a",
   letterSpacing: "-0.025em",
   lineHeight: 1.1,
   margin: "0 0 var(--space-2)",
@@ -39,9 +39,10 @@ export const h3: CSSProperties = {
 /** Small label for table heads, form labels and captions. Not a heading kicker. */
 export const label: CSSProperties = { fontSize: "var(--step-1)", fontWeight: 600, color: "var(--color-text-muted)", letterSpacing: "0.01em", margin: 0 };
 
+/** Captions and secondary text. Never lighter than #737373. */
 export const muted: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "40rem", margin: 0 };
-export const lead: CSSProperties = { fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "36rem", margin: 0 };
-export const body: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.6, margin: 0 };
+export const lead: CSSProperties = { fontSize: "var(--step-3)", color: "#404040", lineHeight: 1.5, maxWidth: "36rem", margin: 0 };
+export const body: CSSProperties = { fontSize: "var(--step-2)", color: "#404040", lineHeight: 1.65, margin: 0 };
 
 /**
  * CTA labels by reader state, so no two positions repeat the same words.
