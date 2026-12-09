@@ -179,8 +179,7 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
   assert.ok(pricing.includes("Recommended first step"), "Overhaul card carries the recommended-first-step pill");
   assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Overhaul card states the credit");
-  for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(item), `pricing shows deliverable: ${item}`);
-  assert.ok(pricing.includes("Everything in Capture &amp; Rank") || pricing.includes("Everything in Capture & Rank"), "Full Pipeline starts with Everything in Capture & Rank");
+  for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(item.replace(/&/g, "&amp;")), `pricing shows deliverable: ${item}`);
   assert.match(pricing, /href="\/book"/);
   assert.match(pricing, /href="\/audit#check"/);
   assert.match(pricing, /Get my free Scorecard/);
