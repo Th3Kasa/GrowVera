@@ -111,14 +111,16 @@ assert.equal(formatAudWhole(estimateStakes({ ...STAKE_DEFAULTS, closeTested: 7.3
 
 // Copy: the claims guard passes on the component source and the outcome line is the shared one.
 const src = readFileSync(join(__dirname, "../components/StakeEstimator.tsx"), "utf8");
-const copy = [NO_OUTCOME_LINE, "Your numbers, not a forecast. No independent Australian close-rate benchmark exists.", getStat("solarquotes-lead").text, getStat("solarquotes-lead").scope];
+const copy = [NO_OUTCOME_LINE, "Simple arithmetic based on your inputs, not a forecast or guarantee.", getStat("solarquotes-lead").text, getStat("solarquotes-lead").scope];
 assert.equal(NO_OUTCOME_LINE, "We do not guarantee more enquiries, more installs or a place in any search or AI answer.");
 assert.ok(src.includes("What is the job worth to you?"));
 assert.ok(src.includes("Starting value, replace it with your average job."));
 assert.ok(src.includes("Starting value, replace it with your own close rate."));
 assert.ok(src.includes('getStat("solarquotes-lead")'));
-assert.ok(src.includes("Your numbers, not a forecast. No independent Australian close-rate benchmark exists."));
-assert.ok(src.includes("{NO_OUTCOME_LINE}"));
+assert.ok(src.includes("Simple arithmetic based on your inputs, not a forecast or guarantee."), "one footnote, not a forecast");
+assert.ok(src.includes("Default A$60, "), "cost-per-lead hint names the default");
+assert.ok(src.includes("StatFigure") === false, "no SolarQuotes StatFigure inside the calculator");
+assert.ok(src.includes("What is the job worth to you?"));
 assert.deepEqual(findBannedClaims(src + " " + copy.join(" ")), [], "estimator copy passes the claims guard");
 assert.ok(!/\bminutes?\b|\bguarantee|\blos(?:e|ing|t)\b|\bmissed\b|costing you|wasting/i.test(src), "no banned words in the component source");
 assert.ok(!copy.some((c) => c.includes("!")), "no exclamation marks in the copy");
