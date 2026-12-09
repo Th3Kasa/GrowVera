@@ -133,7 +133,7 @@ export default function StakeEstimator() {
               <input id={fid("margin")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.marginPct.min} max={STAKE_LIMITS.marginPct.max} step={STAKE_LIMITS.marginPct.step} value={raw.marginPct} placeholder="Blank" onChange={set("marginPct")} aria-describedby={fid("margin-hint")} />
               <span aria-hidden="true" style={prefix}>%</span>
             </div>
-            <p id={fid("margin-hint")} style={hint}>Leave blank to skip the gross profit lines.</p>
+            <p id={fid("margin-hint")} style={hint}>Blank skips the gross profit lines.</p>
           </div>
         </div>
       </div>

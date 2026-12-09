@@ -94,7 +94,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
           <p className="hidden lg:block lg:col-span-4" style={{ ...body, alignSelf: "center" }}>
-            Compare it with the AI-style answer near the top of this page: same made-up businesses, but a short answer that names only a few.
+            Compare it with the AI-style answer near the top of this page: same fictional businesses, but a short answer that names only a few.
           </p>
         </div>
       </Section>

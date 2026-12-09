@@ -24,7 +24,7 @@ const capturePlan = getPlan("capture");
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "How long does the free Scorecard take?", a: "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
-  { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is a question for the call." },
+  { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is for the call." },
   { q: "Do I need to give you website or Google logins?", a: "No." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
   { q: "Who actually does the work?", a: "Basem does." },
@@ -33,9 +33,9 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
 
 const BEFORE = [
   "Phone number not tap-to-call on mobile.",
-  "The quote button sits below the fold.",
+  "Quote button below the fold.",
   "Fewer Google reviews than nearby installers.",
-  "There is no LocalBusiness structured data.",
+  "No LocalBusiness structured data.",
 ];
 
 const AFTER = [
@@ -46,15 +46,15 @@ const AFTER = [
 ];
 
 const STEPS = [
-  { title: "Free Scorecard", price: "A$0", text: "Name and suburb only. Basem checks it by hand and emails it." },
-  { title: "Quick call", price: "Optional", text: "We go through your Scorecard together." },
-  { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "The work list is agreed in writing before you pay." },
+  { title: "Free Scorecard", price: "A$0", text: "Name and suburb only. Basem checks it by hand." },
+  { title: "Quick call", price: "Optional", text: "We go through your Scorecard." },
+  { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "Work list agreed in writing before you pay." },
   { title: "Monthly plan", price: "Optional", text: `From ${planPriceLabel(capturePlan)} a month, no GST added. Start within 14 days and the Overhaul comes off month 1.` },
 ] as const;
 
 const RISKS = [
-  { title: "Written approval first", text: "We publish nothing until you approve the exact wording in writing." },
-  { title: "Clear scope upfront", text: "Every paid plan starts with a written scope you see first." },
+  { title: "Written approval first", text: "Nothing is published until you approve the wording in writing." },
+  { title: "Clear scope upfront", text: "Every paid plan starts with a written scope." },
   { title: "Overhaul credited forward", text: `${planPriceLabel(overhaulPlan)}, no GST added, comes off month 1 if you start within 14 days.` },
   { title: "Clean, ethical work", text: "No fake reviews, no paid links, no lock-in after month 3." },
 ] as const;
@@ -111,7 +111,6 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <Section id="calculator" labelledBy="calculator-title" width="wide">
         <div style={{ maxWidth: "42rem", marginBottom: "var(--space-4)" }}>
           <h2 id="calculator-title" style={h2}>What is a small lift in close rate worth to you?</h2>
-          <p style={muted}>Put in your own numbers. Nothing you type here is sent anywhere.</p>
         </div>
         <StakeEstimator />
         <div style={{ marginTop: "var(--space-4)" }}>
@@ -235,7 +234,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
-              <h2 id="faq-title" style={h2}>Before you send it</h2>
+              <h2 id="faq-title" style={h2}>Questions</h2>
               <p style={muted}>
               </p>
             </div>
