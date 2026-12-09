@@ -131,11 +131,11 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 customer-style questions. We email you a link to it. There is no promised turnaround." }
-    : { q: "Does sending the form produce a Scorecard?", a: "No. Sending the form stores a request in our records, and we follow up by email. It does not produce a Scorecard by itself. There is no promised turnaround." },
+    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 customer-style questions. It is not instant: Basem checks it and emails you a link." }
+    : { q: "When do I get my Scorecard?", a: "It is not instant. Basem checks it by hand and emails it to you." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. We don't send fake enquiries to time you. On the call we ask where your leads come from and how quotes are followed up today." },
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
-  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and five short multiple-choice questions about your business. It does not ask for a password." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
   { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
   { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Overhaul is one-off.` },
   { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },

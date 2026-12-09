@@ -53,7 +53,7 @@ export default function SeoVsAiSearchPage() {
 
       <Section id="next" labelledBy="next-title" tint width="base">
         <h2 id="next-title" style={h2}>See where your business stands</h2>
-        <p style={body}>Send your business name, trade and suburb. It is free and needs no logins, and there is no promised turnaround.</p>
+        <p style={body}>Send your business name, trade and suburb. It is free and needs no logins. It is not instant: Basem checks it and emails it to you.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
           <RunCheck href="/#check">{CTA.hero}</RunCheck>
           <BookLink label={CTA.talkShort} />
