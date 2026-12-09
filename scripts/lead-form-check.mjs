@@ -240,7 +240,7 @@ async function answerQuestions(page, a = {}) {
   await est.getByLabel("Your close rate now").fill("0");
   assert.equal(await out("cost-now"), "Not available");
   assert.match(await est.textContent(), /Simple arithmetic based on your inputs, not a forecast\./);
-  await page.getByRole("link", { name: "Request my free Scorecard" }).click();
+  await page.locator('#calculator a[href="#check"]').click();
   await page.waitForFunction(() => location.hash === "#check");
   console.log("✓ estimator: defaults, preset, own numbers, margin, zero close rate, link to the form");
   await context.close();
@@ -283,9 +283,9 @@ async function answerQuestions(page, a = {}) {
   for (const width of [375, 1280]) {
     const { context, page } = await openPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
     await page.goto(`${base}/`);
-    await hydrated(page, "#hero-check");
+    await hydrated(page, "#check");
     const boxes = await page.evaluate(() =>
-      ["hero-check-business", "hero-check-suburb", "hero-check-name", "hero-check-email"].map((id) => {
+      ["check-business", "check-suburb", "check-name", "check-email"].map((id) => {
         const el = document.getElementById(id);
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
@@ -300,12 +300,12 @@ async function answerQuestions(page, a = {}) {
       assert.equal(b.border, "rgb(212, 212, 212)", `${b.id} border #d4d4d4`);
       assert.equal(b.radius, "12px", `${b.id} radius 0.75rem`);
     }
-    await page.focus("#hero-check-business");
-    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("hero-check-business")).borderTopColor), "rgb(15, 81, 50)", "focus border #0f5132");
+    await page.focus("#check-business");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById("check-business")).borderTopColor), "rgb(15, 81, 50)", "focus border #0f5132");
     if (shots) {
       mkdirSync(shots, { recursive: true });
       const file = join(shots, `hero-form-${width}.png`);
-      await page.locator("#hero-check").screenshot({ path: file });
+      await page.locator("#check").screenshot({ path: file });
       saved.push(file);
     }
     await context.close();
@@ -322,8 +322,8 @@ if (shots) {
   await hydrated(page);
   await page.evaluate(() => document.fonts.ready);
   let file = join(shots, "iphone13-estimator.png");
-  await page.locator("#whats-at-stake").scrollIntoViewIfNeeded();
-  await page.locator("#whats-at-stake").screenshot({ path: file });
+  await page.locator("#calculator").scrollIntoViewIfNeeded();
+  await page.locator("#calculator").screenshot({ path: file });
   saved.push(file);
   await fillStep1(page);
   await page.locator("form#check button[type=submit]").click();
