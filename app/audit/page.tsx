@@ -32,7 +32,9 @@ export default function AuditPage() {
             <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What happens next</h2>
             <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
               {NEXT_STEPS.map((line) => (
-                <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>{line}</li>
+                <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
+                  {line === NEXT_STEPS[1] ? <a href="/book" className="gv-link">{line}</a> : line}
+                </li>
               ))}
             </ol>
           </ScrollReveal>

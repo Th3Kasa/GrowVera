@@ -39,6 +39,24 @@ If you start a monthly plan within 14 days of paying for the Overhaul, the A$990
 
 List each item concretely: what, how often, and where it is published or sent. **Only list work GrowVera can deliver today.** If an item depends on something not yet built, leave it out (owner rule, 16 Nov 2026, `docs/deliverable-check.md`).
 
+Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
+
+- **7-Day Overhaul (A$990 one-off):**
+  - Tap-to-call and mobile quote-path fixes
+  - Google Business Profile clean-up
+  - LocalBusiness structured data
+  - Written priority action summary
+- **Capture & Rank (A$1,350 a month):**
+  - Enquiry and quote follow-up improvements
+  - Ongoing Google review request system
+  - Google Business Profile updates
+  - Monthly search and AI visibility tracking
+- **Full Pipeline (A$2,450 a month):**
+  - Everything in Capture & Rank
+  - Enquiry coverage across lead sources
+  - Stalled-quote follow-up
+  - Multi-crew and multi-suburb coverage
+
 | # | Work | How often | Where | You provide |
 |---|---|---|---|---|
 | 1 | {{e.g. Fix the website enquiry path: tap-to-call link, quote button on mobile, LocalBusiness structured data}} | {{once / monthly}} | {{site}} | {{website login or developer contact}} |

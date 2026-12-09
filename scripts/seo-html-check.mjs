@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 /**
  * Rendered regression against a running `next start`.
  * Expects a production-like build (VERCEL_ENV is not "preview"), built with the
@@ -15,7 +16,7 @@ import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
 import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
-import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
+import { SAMPLE_CAPTION } from "../lib/samplePreview.ts";
 import { MIN_TERM_LINE } from "../lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
 import { industryPath } from "../lib/landing/industries.ts";
@@ -133,6 +134,12 @@ if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
 const pricing = await expectIndexable("/pricing", "https://www.growvera.com.au/pricing");
 const book = (await text("/book")).body;
+// /book: one H1, the Pick a time link to the calendar, the calendar card's "Open calendar in new tab" link, and the loading skeleton in the calendar component.
+if ((book.match(/<h1\b/g) || []).length !== 1 || !book.includes(">Talk to Basem</h1>")) fail("/book H1 is not Talk to Basem");
+if (!book.includes('href="#book-call"') || !book.includes('id="book-call"')) fail("/book Pick a time link has no calendar target");
+if (!book.includes("Open calendar in new tab")) fail('/book missing the "Open calendar in new tab" link');
+if (!book.includes("Back to GrowVera")) fail("/book missing the back link to /");
+if (!/data-calendar-skeleton/.test(readFileSync(new URL("../components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
 function claims(name, body) {
   // Only /terms may name the legal party (lib/legalParty.ts, owner decision 18 Nov 2026).
   const allowLegalParty = name === "/terms";
@@ -162,11 +169,11 @@ for (const path of ["/privacy", "/terms", "/disclaimer"]) {
   if (!paidAudit && /Full Audit ·|#full-audit/.test(body)) fail(`${path} links to the Full Audit while PAID_AUDIT_ENABLED is off`);
 }
 if (/fix sprint|\/buy\/sprint/i.test(home + audit + pricing)) fail("public pages mention the Fix Sprint");
-if (!/>ACL rights apply</.test(audit)) fail("audit page missing the ACL line");
-if (/refund/i.test(audit)) fail("audit page says more than ACL rights apply about refunds");
+if (!/href="\/pricing"[^>]*>See pricing</.test(audit)) fail("audit page missing the See pricing link");
+if (/ACL rights apply|Prices have no GST/.test(audit)) fail("audit page still has the cold price disclaimer");
+if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
-if (!audit.includes(gstLine)) fail("audit page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
 // Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Overhaul A$990 one-off · Capture & Rank A$1,350 a month · Full Pipeline A$2,450 a month.
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
@@ -190,7 +197,10 @@ const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|p
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
-if (!pricing.includes("Talk to Basem about")) fail("pricing page missing the Talk to Basem booking call");
+if (!pricing.includes(">Talk to Basem</a>")) fail("pricing page missing the Talk to Basem booking call");
+if (!pricing.includes("Compare the plans")) fail("pricing page missing the comparison heading");
+if ((pricing.match(/data-stacked-plan=/g) || []).length !== 4) fail("pricing page must render the four stacked plan cards below 768px");
+if (/swipe/i.test(pricing)) fail("pricing page has a swipe note");
 if (!pricing.includes('href="/book"')) fail("pricing page missing the /book link");
 if (!pricing.includes('href="/audit#check"')) fail("pricing page missing the free Scorecard link to /audit#check");
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing], ["/book", book]]) {
@@ -242,12 +252,13 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
 {
   const card = howWeCheck.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
   if (!card) fail("/how-we-check has no sample card");
-  if (!/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card)) fail('/how-we-check sample card does not open with the "Made-up example" ribbon');
+  if (/data-sample-ribbon|Made-up example/.test(howWeCheck)) fail("/how-we-check still shows a top ribbon or the Made-up example bar");
+  if ((card.match(/Illustrative example using fictional businesses\./g) || []).length !== 1) fail("/how-we-check sample card needs exactly one caption");
   if ((howWeCheck.match(/<h1\b/gi) || []).length !== 1) fail("/how-we-check h1 count");
   if ((howWeCheck.match(/<main\b/gi) || []).length !== 1) fail("/how-we-check main count");
   {
     // Structure of the sample card (components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
-    const statusText = { ok: "Found", check: "Check", missing: "Missing" };
+    const statusText = { ok: "Found", fix: "Needs fix", missing: "Missing" };
     let at = -1;
     for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
       const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
@@ -261,9 +272,10 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
     }
     if ((card.match(/\(this business\)/g) || []).length !== 1) fail("/how-we-check sample must mark exactly one row as the subject business");
   }
-  if (!/does not time how fast you reply to enquiries/.test(howWeCheck)) fail("/how-we-check does not say the reply speed is not timed");
-  if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");
-  if (!/What a Scorecard can(?:&#x27;|')t tell you/.test(howWeCheck)) fail("/how-we-check missing the limits list");
+  if (!howWeCheck.includes('href="/audit#check"')) fail("/how-we-check does not link to the form at /audit#check");
+  if (!howWeCheck.includes("Straight answers before you request one")) fail("/how-we-check missing the straight-answers card");
+  if (!/Checked by Basem before it(?:&#x27;|')s sent/.test(howWeCheck)) fail("/how-we-check missing the Checked by Basem bullet");
+  if (!/Get my free Scorecard/.test(howWeCheck) || !howWeCheck.includes(">Talk to Basem<")) fail("/how-we-check missing the closing CTAs");
   const visible = howWeCheck.replace(/<script[\s\S]*?<\/script>/gi, " ");
   for (const engine of ANSWER_ENGINES) {
     if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`/how-we-check names ${engine}`);
@@ -414,8 +426,9 @@ if (og) {
     for (const check of industry.checks) if (!visible.includes(check.title)) fail(`${path} missing check "${check.title}"`);
     for (const faq of industry.faqs) if (!visible.includes(faq.q)) fail(`${path} missing FAQ "${faq.q}"`);
     // The mocks carry the made-up-data label, unblurred.
-    const labels = (html.match(new RegExp(SAMPLE_LABEL, "g")) || []).length;
-    if (labels < 3) fail(`${path} has ${labels} "${SAMPLE_LABEL}" labels, expected the section label and one per mock`);
+    const captions = html.split(SAMPLE_CAPTION).length - 1;
+    if (captions !== 3) fail(`${path} has ${captions} "${SAMPLE_CAPTION}" captions, expected one per mock (3)`);
+    if (html.includes("Example only")) fail(`${path} still shows the retired "Example only" label`);
     for (const name of [...industry.shift.answer.names.map((n) => n.name)]) if (!visible.includes(name)) fail(`${path} mock missing ${name}`);
     if (industry.rules) {
       if (!visible.includes(RULES_SENTENCE)) fail(`${path} missing the advertising rules sentence`);

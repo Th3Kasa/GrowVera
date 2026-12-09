@@ -6,7 +6,7 @@ import PlanCards from "@/components/PlanCards";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import { getPlan, OVERHAUL_CREDIT_LINE, planPriceLabel } from "@/lib/plans";
+import { GST_LINE, getPlan, OVERHAUL_CREDIT_LINE, planPriceLabel } from "@/lib/plans";
 import { getStat } from "@/lib/publicStats";
 import { faqStructuredData } from "@/lib/tiers";
 import { LEGAL_IDENTITY, SITE } from "@/lib/site";
@@ -26,7 +26,7 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "How long does the free Scorecard take?", a: "It is not instant. Basem checks it by hand and emails it to you, and there is no fixed number of days." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is a question for the call." },
   { q: "Do I need to give you website or Google logins?", a: "No." },
-  { q: "Can you guarantee more installs or #1 rankings?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
+  { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
   { q: "Who actually does the work?", a: "Basem does. You deal directly with him, not an account manager." },
   { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then run month to month. Cancel by email. There is no exit fee." },
 ];
@@ -213,7 +213,8 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div style={{ marginTop: "var(--space-3)" }}>
           <PlanCards />
         </div>
-        <p style={{ ...body, marginTop: "var(--space-3)" }}>
+        <p style={{ ...muted, marginTop: "var(--space-3)", fontSize: "0.92rem" }}>{GST_LINE}</p>
+        <p style={{ ...body, marginTop: "var(--space-2)" }}>
           <a href="/pricing" className="gv-link">Compare plans</a>
         </p>
       </Section>

@@ -241,9 +241,9 @@ export function checkPricing(): void {
   }
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
-  // Three mocks on the home page (SearchResultsMock, ChatAnswerMock, ScorecardSample), one caption each, below the card.
-  assert.equal((home.match(/data-sample-label/g) || []).length, 3, "every homepage mock carries one caption");
-  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 3, "the caption text reads once on each homepage mock");
+  // Four mocks on the home page (hero SearchResultsMock, solution SearchResultsMock and ChatAnswerMock, ScorecardSample), one caption each, below the card.
+  assert.equal((home.match(/data-sample-label/g) || []).length, 4, "every homepage mock carries one caption");
+  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 4, "the caption text reads once on each homepage mock");
   assert.equal(home.includes("Example only"), false, "the retired label is gone");
   assert.doesNotMatch(home, /refund/i);
   oneH1("home", home);

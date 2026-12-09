@@ -162,7 +162,7 @@ export default function StakeEstimator() {
             </>
           ) : null}
         </div>
-        <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast or guarantee.</p>
+        <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast.</p>
       </div>
     </div>
   );
