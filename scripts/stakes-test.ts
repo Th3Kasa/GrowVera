@@ -5,39 +5,44 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanStakeInputs, estimateStakes, formatAudWhole, formatInstalls, formatPercent, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS } from "../lib/stakes";
+import { cleanStakeInputs, COLD_PRESETS, estimateStakes, formatAudWhole, formatInstalls, formatPercent, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS } from "../lib/stakes";
 import { findBannedClaims } from "../lib/claims";
 import { NO_OUTCOME_LINE } from "../lib/plans";
 import { getStat } from "../lib/publicStats";
 
-// Defaults and presets.
-assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, closeNow: 5, closeTested: 10, marginPct: null });
+// Defaults and presets. No rate defaults to 0.
+assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, closeRate: 25, coldPct: 25, marginPct: null });
 assert.deepEqual(JOB_PRESETS.map((p) => [p.id, p.jobValue]), [["solar", 15000], ["aircon", 10756], ["custom", null]]);
+assert.deepEqual([...COLD_PRESETS], [15, 25, 40]);
 
-// Hand-checked: 30 leads x A$60 = A$1,800 a month.
-// At 5%: 1.5 sales, A$1,200 a sale. At 10%: 3 sales, A$600 a sale.
+// Hand-checked at the defaults: 30 leads x A$60 = A$1,800 a month.
+// 25% go cold: 7.5 leads, A$450 a month, A$5,400 a year spent on them.
+// At a 25% close rate those 7.5 leads would win 1.875 jobs, x A$15,000 = A$28,125 a month, A$337,500 a year.
+// Cost per sale: worked leads 22.5 x 25% = 5.625 sales, A$1,800 / 5.625 = A$320. All 30 worked: 7.5 sales, A$240.
 {
   const e = estimateStakes(STAKE_DEFAULTS);
   assert.equal(e.leadSpend, 1800);
-  assert.equal(e.salesNow, 1.5);
-  assert.equal(e.costPerSaleNow, 1200);
-  assert.equal(e.salesTested, 3);
-  assert.equal(e.costPerSaleTested, 600);
-  assert.equal(e.extraInstalls, 1.5);
-  // 1.5 extra installs x A$15,000 = A$22,500 a month, x12 = A$270,000 a year.
-  assert.equal(e.extraRevenuePerMonth, 22500);
-  assert.equal(e.extraRevenuePerYear, 270000);
-  // No margin entered: no gross profit lines at all.
-  assert.equal(e.extraGrossProfitPerMonth, null);
-  assert.equal(e.extraGrossProfitPerYear, null);
+  assert.equal(e.coldLeads, 7.5);
+  assert.equal(e.coldSpendPerMonth, 450);
+  assert.equal(e.coldSpendPerYear, 5400);
+  assert.equal(e.coldJobs, 1.875);
+  assert.equal(e.coldRevenuePerMonth, 28125);
+  assert.equal(e.coldRevenuePerYear, 337500);
+  assert.equal(e.costPerSaleNow, 320);
+  assert.equal(e.costPerSaleAllWorked, 240);
+  assert.equal(e.coldGrossProfitPerMonth, null, "no margin entered: no gross profit lines");
+  assert.equal(e.coldGrossProfitPerYear, null);
 }
 
-// Margin: 25% of A$22,500 = A$5,625 a month, A$67,500 a year. Zero margin is a figure, not blank.
+// HVAC preset: 1.875 x A$10,756 = A$20,167.50 a month, A$242,010 a year.
+assert.equal(estimateStakes({ ...STAKE_DEFAULTS, jobValue: 10756 }).coldRevenuePerYear, 242010);
+
+// Margin: 35% of A$28,125 = A$9,843.75 a month, A$118,125 a year. Zero margin is a figure, not blank.
 {
-  const e = estimateStakes({ ...STAKE_DEFAULTS, marginPct: "25" });
-  assert.equal(e.extraGrossProfitPerMonth, 5625);
-  assert.equal(e.extraGrossProfitPerYear, 67500);
-  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, marginPct: 0 }).extraGrossProfitPerMonth, 0);
+  const e = estimateStakes({ ...STAKE_DEFAULTS, marginPct: "35" });
+  assert.equal(e.coldGrossProfitPerMonth, 9843.75);
+  assert.equal(e.coldGrossProfitPerYear, 118125);
+  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, marginPct: 0 }).coldGrossProfitPerMonth, 0);
 }
 
 // Blank margin: null, never 0 and never the default.
@@ -48,66 +53,58 @@ assert.equal(cleanStakeInputs({}).marginPct, null);
 
 // Clamping: negatives go to the minimum, over-range goes to the maximum.
 assert.deepEqual(
-  cleanStakeInputs({ jobValue: "-5", leads: "-3", costPerLead: "-1", closeNow: "-0.2", closeTested: "-7", marginPct: "-10" }),
-  { jobValue: STAKE_LIMITS.jobValue.min, leads: 0, costPerLead: 0, closeNow: 0, closeTested: 0, marginPct: 0 },
+  cleanStakeInputs({ jobValue: "-5", leads: "-3", costPerLead: "-1", closeRate: "-0.2", coldPct: "-7", marginPct: "-10" }),
+  { jobValue: STAKE_LIMITS.jobValue.min, leads: 0, costPerLead: 0, closeRate: 0, coldPct: 0, marginPct: 0 },
 );
 assert.deepEqual(
-  cleanStakeInputs({ jobValue: "999999", leads: "5000", costPerLead: "9999", closeNow: "150", closeTested: "101", marginPct: "250" }),
-  { jobValue: 50000, leads: 1000, costPerLead: 1000, closeNow: 100, closeTested: 100, marginPct: 100 },
+  cleanStakeInputs({ jobValue: "999999", leads: "5000", costPerLead: "9999", closeRate: "150", coldPct: "101", marginPct: "250" }),
+  { jobValue: 50000, leads: 1000, costPerLead: 1000, closeRate: 100, coldPct: 100, marginPct: 100 },
 );
 
-// Percentages above 100 clamp to 100, so the sales figure can never exceed the leads.
-assert.equal(estimateStakes({ leads: 30, closeTested: 250 }).salesTested, 30);
+// Percentages above 100 clamp to 100, so cold leads never exceed the leads bought.
+assert.equal(estimateStakes({ leads: 30, coldPct: 250 }).coldLeads, 30);
 
-// NaN and non-numeric input: money and count fields fall back to the default, never NaN.
-assert.deepEqual(cleanStakeInputs({ jobValue: "abc", leads: NaN, costPerLead: Infinity, closeNow: "x", closeTested: undefined }), STAKE_DEFAULTS);
-assert.deepEqual(cleanStakeInputs({ leads: "" }), STAKE_DEFAULTS);
-assert.deepEqual(cleanStakeInputs({ leads: "   " }), STAKE_DEFAULTS, "blank count uses the default, not 0");
-for (const v of Object.values(estimateStakes({ leads: "abc", closeNow: NaN, marginPct: "" }))) {
+// NaN, blank and non-numeric input: every field except margin falls back to its default, never a silent 0.
+assert.deepEqual(cleanStakeInputs({ jobValue: "abc", leads: NaN, costPerLead: Infinity, closeRate: "x", coldPct: undefined }), STAKE_DEFAULTS);
+assert.deepEqual(cleanStakeInputs({ leads: "", closeRate: "", coldPct: "  " }), STAKE_DEFAULTS, "blank fields use the defaults, not 0");
+for (const v of Object.values(estimateStakes({ leads: "abc", closeRate: NaN, marginPct: "" }))) {
   assert.ok(v === null || Number.isFinite(v), "no NaN in outputs");
 }
 
-// Zero close rate: no sales now, so cost per sale is null, not Infinity or NaN.
+// Zero close rate: no sales, so both costs per sale are null, not Infinity or NaN.
 {
-  const e = estimateStakes({ ...STAKE_DEFAULTS, closeNow: 0 });
-  assert.equal(e.salesNow, 0);
+  const e = estimateStakes({ ...STAKE_DEFAULTS, closeRate: 0 });
+  assert.equal(e.coldJobs, 0);
+  assert.equal(e.coldRevenuePerYear, 0);
   assert.equal(e.costPerSaleNow, null);
-  assert.equal(e.costPerSaleTested, 600);
-  assert.equal(e.extraInstalls, 3, "all tested sales are extra when the current rate is 0");
-  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, closeTested: 0 }).costPerSaleTested, null);
-  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, leads: 0 }).costPerSaleNow, null, "no leads, no cost per sale");
+  assert.equal(e.costPerSaleAllWorked, null);
+  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, leads: 0 }).costPerSaleAllWorked, null, "no leads, no cost per sale");
 }
 
-// Tested rate at or below the current rate: extra installs are 0, never negative.
-for (const closeTested of [5, 3, 0]) {
-  const e = estimateStakes({ ...STAKE_DEFAULTS, closeTested });
-  assert.equal(e.extraInstalls, Math.max(0, e.salesTested - e.salesNow));
-  assert.equal(e.extraInstalls >= 0, true);
-  if (closeTested <= 5) {
-    assert.equal(e.extraInstalls, 0);
-    assert.equal(e.extraRevenuePerMonth, 0);
-    assert.equal(e.extraRevenuePerYear, 0);
-  }
+// Every lead goes cold: no sales now, so the current cost per sale is null.
+assert.equal(estimateStakes({ ...STAKE_DEFAULTS, coldPct: 100 }).costPerSaleNow, null);
+// Nothing goes cold: both costs per sale match and nothing is spent on cold leads.
+{
+  const e = estimateStakes({ ...STAKE_DEFAULTS, coldPct: 0 });
+  assert.equal(e.coldSpendPerYear, 0);
+  assert.equal(e.costPerSaleNow, e.costPerSaleAllWorked);
 }
 
-// Rounding: close rates keep one decimal; money is shown in whole dollars; installs to one decimal.
-assert.equal(cleanStakeInputs({ closeTested: "7.26" }).closeTested, 7.3);
-assert.equal(cleanStakeInputs({ closeNow: "5.04" }).closeNow, 5);
+// Rounding: rates keep one decimal; money is shown in whole dollars; counts to one decimal.
+assert.equal(cleanStakeInputs({ coldPct: "7.26" }).coldPct, 7.3);
+assert.equal(cleanStakeInputs({ closeRate: "5.04" }).closeRate, 5);
 assert.equal(cleanStakeInputs({ jobValue: "10756.4", leads: "29.6", costPerLead: "60.5" }).jobValue, 10756);
 assert.equal(cleanStakeInputs({ leads: "29.6" }).leads, 30);
 assert.equal(formatAudWhole(1200), "A$1,200");
 assert.equal(formatAudWhole(821.9178), "A$822");
 assert.equal(formatAudWhole(1234.5), "A$1,235");
 assert.equal(formatAudWhole(NaN), "A$0");
-assert.equal(formatInstalls(1.5), "1.5");
+assert.equal(formatInstalls(1.875), "1.9");
+assert.equal(formatInstalls(7.5), "7.5");
 assert.equal(formatInstalls(3), "3");
-assert.equal(formatInstalls(0), "0");
-assert.equal(formatInstalls(-0.4), "0", "installs never display as negative");
-assert.equal(formatInstalls(0.04), "0");
-assert.equal(formatPercent(5), "5%");
+assert.equal(formatInstalls(-0.4), "0", "counts never display as negative");
+assert.equal(formatPercent(25), "25%");
 assert.equal(formatPercent(7.3), "7.3%");
-// 30 leads at 7.3% with A$60 leads: 2.19 sales, A$822 a sale.
-assert.equal(formatAudWhole(estimateStakes({ ...STAKE_DEFAULTS, closeTested: 7.3 }).costPerSaleTested!), "A$822");
 
 // Copy: the claims guard passes on the component source and the outcome line is the shared one.
 const src = readFileSync(join(__dirname, "../components/StakeEstimator.tsx"), "utf8");
@@ -116,6 +113,8 @@ assert.equal(NO_OUTCOME_LINE, "We do not guarantee more enquiries, more installs
 assert.ok(src.includes("What is the job worth to you?"));
 assert.ok(src.includes("Starting value, replace it with your average job."));
 assert.ok(src.includes("Starting value, replace it with your own close rate."));
+assert.ok(src.includes("Leads that go cold"), "the leak is one input the visitor recognises");
+assert.ok(!src.includes("Close rate to test"), "no second close rate to guess");
 assert.ok(src.includes('getStat("solarquotes-lead")'));
 assert.ok(src.includes("Simple arithmetic based on your inputs, not a forecast."), "one footnote, not a forecast");
 assert.ok(src.includes("Default A$60, "), "cost-per-lead hint names the default");

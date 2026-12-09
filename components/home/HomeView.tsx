@@ -107,7 +107,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       {/* 3. The calculator: the visitor's own numbers, with the result beside the inputs. */}
       <Section id="calculator" labelledBy="calculator-title" width="wide">
         <div style={{ maxWidth: "42rem", marginBottom: "var(--space-4)" }}>
-          <h2 id="calculator-title" style={h2}>What is a small lift in close rate worth to you?</h2>
+          <h2 id="calculator-title" style={h2}>What are leads that go cold worth to you?</h2>
         </div>
         <StakeEstimator />
         <div style={{ marginTop: "var(--space-4)" }}>

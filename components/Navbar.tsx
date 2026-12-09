@@ -7,10 +7,11 @@ import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
 
-/** Four links and one primary button. The paid plans are on /pricing. */
+/** Five links and one primary button. The paid plans are on /pricing. */
 const NAV_LINKS = [
   { label: "How it works", href: "/how-we-check" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Calculator", href: "/#calculator" },
   { label: "FAQ", href: "/#faq" },
   { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
 ] as const;

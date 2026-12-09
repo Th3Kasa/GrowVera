@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { getStat } from "@/lib/publicStats";
 import {
   cleanStakeInputs,
+  COLD_PRESETS,
   estimateStakes,
   formatAudWhole,
   formatInstalls,
@@ -17,8 +18,9 @@ import {
 type Raw = Record<keyof StakeInputs, string>;
 
 /**
- * "What is a small lift in close rate worth to you?": the visitor's own lead numbers
- * in, their own arithmetic out (lib/stakes.ts). Inputs sit left in a compact grid;
+ * "What are leads that go cold worth to you?": the visitor's own lead numbers in,
+ * their own arithmetic out (lib/stakes.ts). The leak is one input they recognise,
+ * the share of leads that go cold, not a second close rate to guess. Inputs sit left in a compact grid;
  * the two headline results sit in a card on the right. Nothing is sent anywhere.
  * Server-rendered with the defaults, so it reads sensibly before (or without) JavaScript.
  */
@@ -30,8 +32,8 @@ export default function StakeEstimator() {
     jobValue: String(STAKE_DEFAULTS.jobValue),
     leads: String(STAKE_DEFAULTS.leads),
     costPerLead: String(STAKE_DEFAULTS.costPerLead),
-    closeNow: String(STAKE_DEFAULTS.closeNow),
-    closeTested: String(STAKE_DEFAULTS.closeTested),
+    closeRate: String(STAKE_DEFAULTS.closeRate),
+    coldPct: String(STAKE_DEFAULTS.coldPct),
     marginPct: "",
   });
   const inputs = cleanStakeInputs(raw);
@@ -110,27 +112,34 @@ export default function StakeEstimator() {
           </div>
 
           <div>
-            <label htmlFor={fid("now")} style={label}>Your close rate now</label>
+            <label htmlFor={fid("close")} style={label}>Close rate on leads you quote</label>
             <div style={row}>
-              <input id={fid("now")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.closeNow.min} max={STAKE_LIMITS.closeNow.max} step={STAKE_LIMITS.closeNow.step} value={raw.closeNow} onChange={set("closeNow")} aria-invalid={adjusted("closeNow") || undefined} aria-describedby={fid("now-hint")} />
+              <input id={fid("close")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.closeRate.min} max={STAKE_LIMITS.closeRate.max} step={STAKE_LIMITS.closeRate.step} value={raw.closeRate} onChange={set("closeRate")} aria-invalid={adjusted("closeRate") || undefined} aria-describedby={fid("close-hint")} />
               <span aria-hidden="true" style={prefix}>%</span>
             </div>
-            <p id={fid("now-hint")} style={hint}>Starting value, replace it with your own close rate.</p>
+            <p id={fid("close-hint")} style={hint}>Starting value, replace it with your own close rate.</p>
           </div>
 
           <div>
-            <label htmlFor={fid("test")} style={label}>Close rate to test</label>
+            <label htmlFor={fid("cold")} style={label}>Leads that go cold</label>
             <div style={row}>
-              <input id={fid("test")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.closeTested.min} max={STAKE_LIMITS.closeTested.max} step={STAKE_LIMITS.closeTested.step} value={raw.closeTested} onChange={set("closeTested")} aria-invalid={adjusted("closeTested") || undefined} aria-describedby={fid("test-hint")} />
+              <input id={fid("cold")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.coldPct.min} max={STAKE_LIMITS.coldPct.max} step={STAKE_LIMITS.coldPct.step} value={raw.coldPct} onChange={set("coldPct")} aria-invalid={adjusted("coldPct") || undefined} aria-describedby={fid("cold-hint")} />
               <span aria-hidden="true" style={prefix}>%</span>
             </div>
-            <p id={fid("test-hint")} style={hint}>Starting value.</p>
+            <div role="group" aria-label="Cold-lead quick picks" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.5rem" }}>
+              {COLD_PRESETS.map((v) => (
+                <button key={v} type="button" aria-pressed={inputs.coldPct === v} style={chip(inputs.coldPct === v)} onClick={() => setRaw((r) => ({ ...r, coldPct: String(v) }))}>
+                  {v}%
+                </button>
+              ))}
+            </div>
+            <p id={fid("cold-hint")} style={hint}>Not called back in time, never quoted, or quoted and never followed up.</p>
           </div>
 
           <div>
             <label htmlFor={fid("margin")} style={label}>Gross margin (optional)</label>
             <div style={row}>
-              <input id={fid("margin")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.marginPct.min} max={STAKE_LIMITS.marginPct.max} step={STAKE_LIMITS.marginPct.step} value={raw.marginPct} placeholder="Blank" onChange={set("marginPct")} aria-describedby={fid("margin-hint")} />
+              <input id={fid("margin")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.marginPct.min} max={STAKE_LIMITS.marginPct.max} step={STAKE_LIMITS.marginPct.step} value={raw.marginPct} placeholder="e.g. 35" onChange={set("marginPct")} aria-describedby={fid("margin-hint")} />
               <span aria-hidden="true" style={prefix}>%</span>
             </div>
             <p id={fid("margin-hint")} style={hint}>Blank skips the gross profit lines.</p>
@@ -140,25 +149,26 @@ export default function StakeEstimator() {
 
       <div className="lg:col-span-5" aria-live="polite" style={{ background: "var(--paper-200)", borderLeft: "3px solid var(--color-accent)", borderRadius: "0.25rem", padding: "clamp(1.1rem, 2.5vw, 1.5rem)", alignSelf: "start" }} data-out="results">
         <div style={{ paddingBottom: "0.9rem", borderBottom: "1px solid var(--color-border)" }}>
-          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>Extra installs a month</p>
-          <p style={headline} data-out="extra-installs">{formatInstalls(out.extraInstalls)}</p>
+          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>Spent on leads that go cold, a year</p>
+          <p style={headline} data-out="cold-spend-year">{formatAudWhole(out.coldSpendPerYear)}</p>
         </div>
         <div style={{ padding: "0.9rem 0", borderBottom: "1px solid var(--color-border)" }}>
-          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>Extra revenue a year</p>
-          <p style={headline} data-out="extra-revenue-year">{formatAudWhole(out.extraRevenuePerYear)}</p>
+          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }} data-out="headline-label">
+            {out.coldGrossProfitPerYear == null ? "What those leads were worth, a year" : "Gross profit those leads were worth, a year"}
+          </p>
+          <p style={headline} data-out="headline-value">{formatAudWhole(out.coldGrossProfitPerYear ?? out.coldRevenuePerYear)}</p>
         </div>
         <div style={{ marginTop: "0.6rem" }}>
           <div style={outRow}><span>Lead spend a month</span><span style={outValue} data-out="lead-spend">{formatAudWhole(out.leadSpend)}</span></div>
-          <div style={outRow}><span>Sales a month at {formatPercent(inputs.closeNow)}</span><span style={outValue} data-out="sales-now">{formatInstalls(out.salesNow)}</span></div>
           <div style={outRow}><span>Cost per sale now</span><span style={outValue} data-out="cost-now">{out.costPerSaleNow == null ? "Not available" : formatAudWhole(out.costPerSaleNow)}</span></div>
-          <div style={outRow}><span>Sales a month at {formatPercent(inputs.closeTested)}</span><span style={outValue} data-out="sales-tested">{formatInstalls(out.salesTested)}</span></div>
-          <div style={outRow}><span>Cost per sale at {formatPercent(inputs.closeTested)}</span><span style={outValue} data-out="cost-tested">{out.costPerSaleTested == null ? "Not available" : formatAudWhole(out.costPerSaleTested)}</span></div>
-          <div style={outRow}><span>Extra revenue a month</span><span style={outValue} data-out="extra-revenue-month">{formatAudWhole(out.extraRevenuePerMonth)}</span></div>
-          {out.extraGrossProfitPerMonth != null && out.extraGrossProfitPerYear != null ? (
-            <>
-              <div style={outRow}><span>Extra gross profit a month</span><span style={outValue} data-out="extra-gp-month">{formatAudWhole(out.extraGrossProfitPerMonth)}</span></div>
-              <div style={{ ...outRow, borderBottom: "none" }}><span>Extra gross profit a year</span><span style={outValue} data-out="extra-gp-year">{formatAudWhole(out.extraGrossProfitPerYear)}</span></div>
-            </>
+          <div style={outRow}><span>Cost per sale if every lead is followed up</span><span style={outValue} data-out="cost-all-worked">{out.costPerSaleAllWorked == null ? "Not available" : formatAudWhole(out.costPerSaleAllWorked)}</span></div>
+          <div style={outRow}><span>Leads going cold a month</span><span style={outValue} data-out="cold-leads">{formatInstalls(out.coldLeads)}</span></div>
+          <div style={outRow}><span>Spent on them a month</span><span style={outValue} data-out="cold-spend-month">{formatAudWhole(out.coldSpendPerMonth)}</span></div>
+          <div style={outRow}><span>Jobs they would win at {formatPercent(inputs.closeRate)}, a month</span><span style={outValue} data-out="cold-jobs">{formatInstalls(out.coldJobs)}</span></div>
+          <div style={outRow}><span>Revenue from those jobs, a month</span><span style={outValue} data-out="cold-revenue-month">{formatAudWhole(out.coldRevenuePerMonth)}</span></div>
+          <div style={out.coldGrossProfitPerMonth == null ? { ...outRow, borderBottom: "none" } : outRow}><span>Revenue from those jobs, a year</span><span style={outValue} data-out="cold-revenue-year">{formatAudWhole(out.coldRevenuePerYear)}</span></div>
+          {out.coldGrossProfitPerMonth != null ? (
+            <div style={{ ...outRow, borderBottom: "none" }}><span>Gross profit from those jobs, a month</span><span style={outValue} data-out="cold-gp-month">{formatAudWhole(out.coldGrossProfitPerMonth)}</span></div>
           ) : null}
         </div>
         <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast.</p>

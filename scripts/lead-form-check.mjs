@@ -217,32 +217,40 @@ async function answerQuestions(page, a = {}) {
   await hydrated(page);
   const est = page.locator("[data-estimator]");
   const out = (k) => est.locator(`[data-out="${k}"]`).textContent();
-  // Defaults: Solar & Battery A$15,000, 30 leads at A$60, 5% now, 10% tested.
+  // Defaults: Solar & Battery A$15,000, 30 leads at A$60, 25% close rate, 25% go cold.
   assert.deepEqual(
-    [await out("lead-spend"), await out("cost-now"), await out("cost-tested"), await out("extra-installs"), await out("extra-revenue-month"), await out("extra-revenue-year")],
-    ["A$1,800", "A$1,200", "A$600", "1.5", "A$22,500", "A$270,000"],
+    [await out("lead-spend"), await out("cost-now"), await out("cost-all-worked"), await out("cold-leads"), await out("cold-spend-year"), await out("cold-jobs"), await out("cold-revenue-month"), await out("headline-value")],
+    ["A$1,800", "A$320", "A$240", "7.5", "A$5,400", "1.9", "A$28,125", "A$337,500"],
   );
-  assert.equal(await est.locator('[data-out="extra-gp-month"]').count(), 0, "no gross profit lines while margin is blank");
+  assert.equal(await est.locator('[data-out="cold-gp-month"]').count(), 0, "no gross profit lines while margin is blank");
+  assert.equal(await est.getByLabel("Close rate to test").count(), 0, "no second close rate");
   // Preset: HVAC.
   await est.getByRole("button", { name: "HVAC" }).click();
   assert.equal(await est.getByLabel("Average job value").inputValue(), "10756");
-  assert.equal(await out("extra-revenue-month"), "A$16,134");
-  // Your own numbers, then a margin.
+  assert.equal(await out("headline-value"), "A$242,010");
+  // Cold quick pick: 40%.
+  await est.getByRole("button", { name: "40%" }).click();
+  assert.equal(await est.getByLabel("Leads that go cold").inputValue(), "40");
+  assert.equal(await out("cold-leads"), "12");
+  // Your own numbers, then a margin: 40 leads, 20% close, 30% cold, A$12,000 jobs.
   await est.getByLabel("Leads you buy a month").fill("40");
-  await est.getByLabel("Your close rate now").fill("8");
-  await est.getByLabel("Close rate to test").fill("12");
+  await est.getByLabel("Close rate on leads you quote").fill("20");
+  await est.getByLabel("Leads that go cold").fill("30");
   await est.getByLabel("Average job value").fill("12000");
   assert.equal(await est.getByRole("button", { name: "Custom" }).getAttribute("aria-pressed"), "true", "typing a job value switches to Custom");
-  assert.deepEqual([await out("cost-now"), await out("cost-tested"), await out("extra-installs"), await out("extra-revenue-month")], ["A$750", "A$500", "1.6", "A$19,200"]);
+  // 12 cold leads, A$720 a month on them, 2.4 jobs, A$28,800 a month. Cost per sale: A$2,400 / 5.6 = A$429, all worked A$2,400 / 8 = A$300.
+  assert.deepEqual([await out("cold-leads"), await out("cold-spend-month"), await out("cold-jobs"), await out("cold-revenue-month"), await out("cost-now"), await out("cost-all-worked")], ["12", "A$720", "2.4", "A$28,800", "A$429", "A$300"]);
   await est.getByLabel("Gross margin (optional)").fill("30");
-  assert.equal(await out("extra-gp-month"), "A$5,760");
+  assert.equal(await out("cold-gp-month"), "A$8,640");
+  assert.match(await out("headline-label"), /Gross profit those leads were worth, a year/);
+  assert.equal(await out("headline-value"), "A$103,680");
   // Zero close rate: no cost per sale.
-  await est.getByLabel("Your close rate now").fill("0");
+  await est.getByLabel("Close rate on leads you quote").fill("0");
   assert.equal(await out("cost-now"), "Not available");
   assert.match(await est.textContent(), /Simple arithmetic based on your inputs, not a forecast\./);
   await page.locator('#calculator a[href="#check"]').click();
   await page.waitForFunction(() => location.hash === "#check");
-  console.log("✓ estimator: defaults, preset, own numbers, margin, zero close rate, link to the form");
+  console.log("✓ estimator: defaults, preset, cold pick, own numbers, margin, zero close rate, link to the form");
   await context.close();
 }
 
@@ -251,8 +259,8 @@ async function answerQuestions(page, a = {}) {
   const { context, page } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/`);
   const est = page.locator("[data-estimator]");
-  assert.equal(await est.locator('[data-out="cost-now"]').textContent(), "A$1,200");
-  assert.equal(await est.locator('[data-out="extra-revenue-month"]').textContent(), "A$22,500");
+  assert.equal(await est.locator('[data-out="cost-now"]').textContent(), "A$320");
+  assert.equal(await est.locator('[data-out="cold-revenue-month"]').textContent(), "A$28,125");
   console.log("✓ estimator without JavaScript: server-rendered defaults");
   await context.close();
 }

@@ -35,7 +35,7 @@ import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
 import { CHAT_SAMPLES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
 import { PUBLIC_STATS } from "../lib/publicStats";
-import { JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
+import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
 import { JOB_VALUES } from "../lib/qualify";
 import { FREE_CHECK_METHOD } from "../lib/sampleCheck";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
@@ -92,13 +92,13 @@ function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set
   }
   // Calculator defaults, presets and limits (lib/stakes.ts).
   for (const value of [STAKE_DEFAULTS.jobValue, STAKE_DEFAULTS.costPerLead, STAKE_LIMITS.jobValue.min, STAKE_LIMITS.jobValue.max, STAKE_LIMITS.costPerLead.min, STAKE_LIMITS.costPerLead.max]) dollars.add(round2(value));
-  for (const value of [STAKE_DEFAULTS.closeNow, STAKE_DEFAULTS.closeTested, STAKE_LIMITS.closeNow.min, STAKE_LIMITS.closeNow.max, STAKE_LIMITS.closeTested.max, STAKE_LIMITS.marginPct.min, STAKE_LIMITS.marginPct.max]) percents.add(round2(value));
+  for (const value of [STAKE_DEFAULTS.closeRate, STAKE_DEFAULTS.coldPct, ...COLD_PRESETS, STAKE_LIMITS.closeRate.min, STAKE_LIMITS.closeRate.max, STAKE_LIMITS.coldPct.max, STAKE_LIMITS.marginPct.min, STAKE_LIMITS.marginPct.max]) percents.add(round2(value));
   for (const preset of JOB_PRESETS) if (preset.jobValue != null) dollars.add(round2(preset.jobValue));
   // Calculator outputs at the defaults and at each preset (what the page shows before any input).
   for (const preset of JOB_PRESETS) {
     if (preset.jobValue == null) continue;
     const out = estimateStakes({ ...STAKE_DEFAULTS, jobValue: preset.jobValue });
-    for (const v of [out.leadSpend, out.costPerSaleNow, out.costPerSaleTested, out.extraRevenuePerMonth, out.extraRevenuePerYear, out.extraGrossProfitPerMonth, out.extraGrossProfitPerYear]) {
+    for (const v of [out.leadSpend, out.coldSpendPerMonth, out.coldSpendPerYear, out.coldRevenuePerMonth, out.coldRevenuePerYear, out.costPerSaleNow, out.costPerSaleAllWorked, out.coldGrossProfitPerMonth, out.coldGrossProfitPerYear]) {
       if (v == null) continue;
       dollars.add(round2(v));
       dollars.add(Math.round(v));
