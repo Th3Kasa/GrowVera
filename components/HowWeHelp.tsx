@@ -8,10 +8,10 @@ import { freeCheckLive } from "@/lib/freeCheck";
  */
 const STEPS = [
   {
-    title: "Free AI visibility check",
+    title: "Your free Scorecard",
     desc: freeCheckLive()
-      ? "You send a request. We put 5 customer-style questions to AI assistants and email you a link to a short report of which businesses were named."
-      : "You send a request. The form stores it. It does not query an assistant by itself. A finished check, if one is later prepared, is meant to record which businesses were named.",
+      ? "You send a request. We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers, then email you a link to your Scorecard."
+      : "You send a request. The form stores it and we follow up by email. It does not produce a Scorecard by itself.",
   },
   {
     title: "A call to go through it",
@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: "Anything further",
-    desc: "Anything beyond a report is only what is agreed in writing. We do not guarantee that an assistant will name you.",
+    desc: "Paid work starts only after a written scope you agree to. We do not guarantee more enquiries or installs.",
   },
 ];
 

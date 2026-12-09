@@ -3,7 +3,7 @@ import { CHAT_SAMPLES, type ChatSample } from "@/lib/samplePreview";
 import SampleLabel, { mockCard, mono } from "./SampleLabel";
 
 /** A generic AI-assistant style answer that lists made-up businesses. Not a recorded answer and not any assistant's design. */
-export default function ChatAnswerMock({ sample = "accountant", data, caption = "AI-style answer" }: { sample?: keyof typeof CHAT_SAMPLES; /** Made-up data for another industry (lib/landing/industries.ts). */ data?: ChatSample; caption?: string }) {
+export default function ChatAnswerMock({ sample = "solar", data, caption = "AI-style answer" }: { sample?: keyof typeof CHAT_SAMPLES; /** Made-up data for another industry (lib/landing/industries.ts). */ data?: ChatSample; caption?: string }) {
   const s = data ?? CHAT_SAMPLES[sample];
   return (
     <figure style={mockCard} aria-label={`${caption}. Example only, made-up data.`}>

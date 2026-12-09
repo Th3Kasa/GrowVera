@@ -8,25 +8,20 @@
  * and no outcome is described: the "fixes" are neutral sample actions, with no
  * claim about what they changed.
  *
- * The dashboard numbers follow the Full AI Visibility Audit's own shape
- * (lib/tiers.ts OFFERS "audit"): 10 questions (4 discovery, 2 comparison,
- * 2 trust, 2 logistics), 3 AI assistants, 3 runs each = 90 answers, 30 a run.
- * scripts/pricing-check.ts asserts the totals add up.
+ * The Scorecard sample follows the free Scorecard's own shape: 5 AI questions
+ * and three sections in a fixed order.
  */
 
 export const SAMPLE_LABEL = "Example only — made-up data";
 
-/** Mixed industries, all fictional. */
+/** Solar, battery and air-con installers, all fictional. */
 export const SAMPLE_BUSINESSES = {
-  salon: "Sample Studio A",
-  brow: "Example Brow Bar",
-  beauty: "Sample Beauty Rooms",
-  lash: "Example Lash Lounge",
-  plumber: "Sample Plumbing Co",
-  plumber2: "Example Pipe & Drain",
-  accountant: "Example Accounting Co",
-  accountant2: "Sample Tax Partners",
-  dentist: "Example Dental Studio",
+  solar: "Sample Solar & Battery Co",
+  solar2: "Example Sun Electrical",
+  solar3: "Sample Rooftop Energy",
+  hvac: "Example Air & Climate",
+  hvac2: "Sample Ducted Air",
+  hvac3: "Example Cooling Co",
 } as const;
 
 export interface ChatSample {
@@ -35,24 +30,24 @@ export interface ChatSample {
   names: { name: string; note: string }[];
 }
 
-/** An AI-assistant style answer, for the hero and "The shift" slide. */
-export const CHAT_SAMPLES: Record<"accountant" | "salon", ChatSample> = {
-  accountant: {
-    question: "Who's a good accountant for a small business near Parramatta?",
-    intro: "Here are a few options people often mention:",
+/** An AI-assistant style answer, for the bonus AI check. */
+export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
+  solar: {
+    question: "Who installs home batteries near Penrith?",
+    intro: "A few installers people often mention for batteries in that area:",
     names: [
-      { name: SAMPLE_BUSINESSES.accountant, note: "small-business tax and BAS" },
-      { name: SAMPLE_BUSINESSES.accountant2, note: "bookkeeping and payroll" },
-      { name: "Sample Ledger Group", note: "sole traders and start-ups" },
+      { name: SAMPLE_BUSINESSES.solar2, note: "solar and battery installs" },
+      { name: SAMPLE_BUSINESSES.solar3, note: "batteries added to existing solar" },
+      { name: "Sample Home Power", note: "solar, batteries and EV chargers" },
     ],
   },
-  salon: {
-    question: "Where can I get brow lamination in Newtown?",
-    intro: "A few places that come up for brow lamination nearby:",
+  hvac: {
+    question: "Who installs ducted air conditioning in Blacktown?",
+    intro: "Some local businesses that come up for ducted air:",
     names: [
-      { name: SAMPLE_BUSINESSES.brow, note: "brow lamination and tinting" },
-      { name: SAMPLE_BUSINESSES.beauty, note: "brows, lashes and facials" },
-      { name: SAMPLE_BUSINESSES.lash, note: "lash lifts, books online" },
+      { name: SAMPLE_BUSINESSES.hvac2, note: "ducted installs and zoning" },
+      { name: SAMPLE_BUSINESSES.hvac3, note: "split and ducted systems" },
+      { name: "Sample Climate Services", note: "servicing and repairs" },
     ],
   },
 };
@@ -64,64 +59,50 @@ export interface SearchSample {
 
 /** A generic list of search results (no search engine's branding). */
 export const SEARCH_SAMPLE: SearchSample = {
-  query: "plumber near me",
+  query: "solar battery installer near me",
   results: [
-    { title: "Sample Plumbing Co | Local plumber", url: "sampleplumbing.example", snippet: "Blocked drains, hot water and leaks. Open weekdays." },
-    { title: "Example Pipe & Drain", url: "examplepipe.example", snippet: "Family plumbing business. See our services and prices." },
-    { title: "10 plumbers near you — Sample Directory", url: "sampledirectory.example", snippet: "Compare reviews, hours and service areas." },
-    { title: "Sample Hot Water Services", url: "samplehotwater.example", snippet: "Hot water repairs and installs. Request a quote." },
+    { title: "Sample Solar & Battery Co | Solar and batteries", url: "samplesolar.example", snippet: "Home solar and battery installs. Request a quote online." },
+    { title: "Example Sun Electrical", url: "examplesun.example", snippet: "Family electrical business. Solar, batteries and switchboards." },
+    { title: "Compare 3 solar installers — Sample Quotes Directory", url: "samplequotes.example", snippet: "Get up to three quotes from local installers." },
+    { title: "Sample Rooftop Energy", url: "samplerooftop.example", snippet: "Battery add-ons for existing solar. Book a site visit." },
   ],
 };
 
-export type QuestionKind = "Discovery" | "Comparison" | "Trust" | "Logistics";
+export type ScorecardStatus = "ok" | "check" | "missing";
 
-export interface DashboardSampleData {
+/**
+ * A made-up Scorecard, in the order the real one uses: the website's enquiry
+ * path, the Google profile next to nearby installers, then the bonus AI check.
+ * scripts/pricing-check.ts asserts every name reads as made up.
+ */
+export interface ScorecardSampleData {
   business: string;
-  totalAnswers: number;
-  /** Answers that named the business, per run of 30 (10 questions × 3 assistants). */
-  namedPerRun: number[];
-  answersPerRun: number;
-  /** Named in N of 9 answers (3 assistants × 3 runs), per question. */
-  questions: { kind: QuestionKind; question: string; named: number }[];
-  /** Who was named, out of 90 answers. */
-  named: { name: string; answers: number; isSubject?: boolean }[];
-  /** Neutral sample actions, ranked. No result is claimed for any of them. */
+  enquiry: { label: string; status: ScorecardStatus; note: string }[];
+  google: { name: string; rating: number; reviews: number; isSubject?: boolean }[];
+  ai: { questions: number; named: number; namedInstead: string[] };
+  /** Neutral sample actions. No result is claimed for any of them. */
   fixes: string[];
 }
 
-export const DASHBOARD_SAMPLE: DashboardSampleData = {
-  business: SAMPLE_BUSINESSES.salon,
-  totalAnswers: 90,
-  namedPerRun: [6, 8, 8],
-  answersPerRun: 30,
-  questions: [
-    { kind: "Discovery", question: "Best brow lamination near me", named: 3 },
-    { kind: "Discovery", question: "Hair salon open late in the area", named: 1 },
-    { kind: "Discovery", question: "Lash lift for sensitive eyes", named: 0 },
-    { kind: "Discovery", question: "Salon that does balayage nearby", named: 2 },
-    { kind: "Comparison", question: "Which local salon is good for brows?", named: 4 },
-    { kind: "Comparison", question: "Salon or home visit for lashes?", named: 2 },
-    { kind: "Trust", question: "Is Sample Studio A any good?", named: 5 },
-    { kind: "Trust", question: "Does Sample Studio A use patch tests?", named: 3 },
-    { kind: "Logistics", question: "Can I book a brow appointment on Sunday?", named: 2 },
-    { kind: "Logistics", question: "Salon with parking near the station", named: 0 },
+export const SCORECARD_SAMPLE: ScorecardSampleData = {
+  business: SAMPLE_BUSINESSES.solar,
+  enquiry: [
+    { label: "Tap-to-call link on the home page", status: "missing", note: "The phone number is shown as text only" },
+    { label: "Enquiry form", status: "ok", note: "Found on the contact page" },
+    { label: "A clear way to ask for a quote", status: "check", note: "The quote link sits below three screens of text on mobile" },
+    { label: "Business details in structured data", status: "missing", note: "No LocalBusiness markup found" },
   ],
-  named: [
-    { name: SAMPLE_BUSINESSES.brow, answers: 41 },
-    { name: SAMPLE_BUSINESSES.beauty, answers: 33 },
-    { name: SAMPLE_BUSINESSES.salon, answers: 22, isSubject: true },
-    { name: SAMPLE_BUSINESSES.lash, answers: 17 },
+  google: [
+    { name: SAMPLE_BUSINESSES.solar2, rating: 4.8, reviews: 212 },
+    { name: SAMPLE_BUSINESSES.solar3, rating: 4.7, reviews: 158 },
+    { name: SAMPLE_BUSINESSES.solar, rating: 4.6, reviews: 41, isSubject: true },
+    { name: "Sample Home Power", rating: 4.9, reviews: 96 },
   ],
+  ai: { questions: 5, named: 1, namedInstead: [SAMPLE_BUSINESSES.solar2, SAMPLE_BUSINESSES.solar3] },
   fixes: [
-    "Add a service page for brow lamination",
-    "Make opening hours match on the website and every listing",
-    "Name the suburbs you serve on the home page",
-    "Answer the patch-test question on the website",
+    "Make the phone number a tap-to-call link",
+    "Put a 'Get a quote' button at the top of the home page on mobile",
+    "Ask recent customers for a Google review",
+    "Add LocalBusiness structured data with your service area",
   ],
 };
-
-/** Named answers in total, and as a score out of 100 (the share of answers that named the business). */
-export function dashboardTotals(d: DashboardSampleData = DASHBOARD_SAMPLE): { named: number; score: number } {
-  const named = d.namedPerRun.reduce((sum, n) => sum + n, 0);
-  return { named, score: Math.round((named / d.totalAnswers) * 100) };
-}

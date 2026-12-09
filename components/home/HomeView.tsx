@@ -2,8 +2,9 @@ import LeadForm from "@/components/LeadForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import DashboardSample from "@/components/visuals/DashboardSample";
-import { PUBLIC_STATS, PUBLIC_STATS_NOTE, PUBLIC_STATS_SOURCE } from "@/lib/publicStats";
+import ScorecardSample from "@/components/visuals/ScorecardSample";
+import StatFigure from "@/components/StatFigure";
+import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE } from "@/lib/site";
 import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
 import { FAQS, VISIBLE_FAQ_COUNT, faqStructuredData, visibleFaqs } from "@/lib/tiers";
@@ -13,13 +14,16 @@ import { BookLink, CTA, CtaRow, RunCheck, Section, body, display, h1, h2, lead, 
 
 /**
  * Homepage, in conversion order: the question and the form, the problem in
- * Australian figures, the visitor's own numbers, what the findings look like,
- * how it works, the offer with its risk reversal, the full form, then FAQ.
+ * published figures, the visitor's own lead numbers, a sample Scorecard, how it
+ * works, the offer with its risk reversal, the full form, then FAQ. The pitch
+ * is yield on leads already bought (evidence report, 9 Dec 2026), not missed
+ * calls or lead prices. AI answers are a bonus check.
  */
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const visible = visibleFaqs();
   const more = FAQS.slice(VISIBLE_FAQ_COUNT);
-  const [leadStat, ...otherStats] = PUBLIC_STATS;
+  const firstQuote = getStat("first-quote");
+  const leadPrice = getStat("solarquotes-lead");
 
   return (
     <div className="home-pad" style={{ background: "var(--color-bg)" }}>
@@ -30,10 +34,10 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-7" style={{ marginBottom: "calc(-1 * var(--space-5))" }}>
             <h1 id="home-title" style={h1}>
-              When someone asks an AI for a plumber in your suburb, are you <span className="gv-mark">in the answer</span>?
+              How many of the leads you buy <span className="gv-mark">turn into installs</span>?
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              {SITE.name} asks AI assistants your customers&apos; questions for your trade and suburb, and records which businesses they name. Free to start.
+              A free Scorecard for solar, battery and air-con installers. We check what a homeowner sees when they look you up: your website&apos;s enquiry and quote path, your Google reviews next to nearby installers and, as a bonus, what AI assistants say.
             </p>
             <HeroCheck cta={CTA.hero} live={freeCheckLive()} />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
@@ -41,50 +45,39 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </p>
           </div>
           <div className="hidden lg:block lg:col-span-5 lg:pt-2">
-            <ChatAnswerMock sample="accountant" caption="An AI-style answer" />
+            <SearchResultsMock />
           </div>
         </div>
       </section>
 
-      {/* 2. The problem: Australian figures, then a list of links vs a short answer. */}
+      {/* 2. The problem: published figures, then what a homeowner compares. */}
       <Section id="why-this-matters" labelledBy="why-title" tint width="wide" style={{ paddingTop: "calc(var(--space-section) + var(--space-5))" }}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-8">
           <div className="md:col-span-7">
-            <h2 id="why-title" style={h2}>More than half of Australians use AI tools</h2>
-            <p style={{ fontFamily: display, fontSize: "clamp(3.052rem, 2.5rem + 2.5vw, 4.768rem)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1, color: "var(--color-text)", margin: "var(--space-3) 0 var(--space-2)" }}>{leadStat.figure}</p>
-            <p style={{ ...lead, color: "var(--color-text)" }}>{leadStat.text}</p>
+            <h2 id="why-title" style={h2}>A bought lead is a race between installers</h2>
+            <p style={muted}>
+              Shared leads are cheap to buy. The hard part is what happens after: who gets back first, whose quote gets followed up, and who looks trustworthy when the homeowner checks.
+            </p>
+            <StatFigure stat={firstQuote} style={{ marginTop: "var(--space-4)" }} />
           </div>
-          <ul className="md:col-span-4 md:col-start-9" style={{ listStyle: "none", padding: 0, margin: 0, alignSelf: "end" }}>
-            {otherStats.map((s) => (
-              <li key={s.figure} style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)" }}>
-                <p style={{ fontFamily: display, fontSize: "var(--step-6)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1, color: "var(--color-text)", margin: "0 0 0.35rem" }}>{s.figure}</p>
-                <p style={{ ...body, color: "var(--color-text)" }}>{s.text}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="md:col-span-4 md:col-start-9" style={{ alignSelf: "end", borderTop: "1px solid var(--color-border-strong)", paddingTop: "var(--space-2)" }}>
+            <StatFigure stat={leadPrice} size="small" />
+          </div>
           <p className="md:col-span-12" style={{ ...body, fontSize: "0.92rem", paddingTop: "var(--space-2)", borderTop: "1px solid var(--color-border)" }}>
-            Source:{" "}
-            <a href={PUBLIC_STATS_SOURCE.url} target="_blank" rel="noopener noreferrer" className="gv-link" style={{ fontWeight: 600 }}>
-              {PUBLIC_STATS_SOURCE.name}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            , {PUBLIC_STATS_SOURCE.date}. {PUBLIC_STATS_NOTE}
+            {PUBLIC_STATS_NOTE}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8" style={{ marginTop: "var(--space-5)" }}>
-          <div className="lg:col-span-4">
-            <h3 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h3>
+          <div className="lg:col-span-5">
+            <h3 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>Before they call, homeowners look you up</h3>
             <p style={muted}>
-              A search shows a page of links to compare. An AI assistant can reply with one answer that names only a few businesses. Nobody can promise yours will be one of them. The audit shows whether it is today.
+              They open your website on their phone and look for a way to ask for a quote. They compare Google reviews. Some ask an AI assistant who to call. The Scorecard checks all three, in that order. It does not time how fast you reply; we ask you about that on the call.
             </p>
             <CtaRow href="#check" label={CTA.problem} book={false} />
           </div>
-          <div className="lg:col-span-4 lg:col-start-5">
-            <SearchResultsMock />
-          </div>
-          <div className="lg:col-span-4 lg:pt-16">
-            <ChatAnswerMock sample="salon" caption="An AI-style answer" />
+          <div className="lg:col-span-6 lg:col-start-7">
+            <ChatAnswerMock sample="solar" caption="An AI-style answer" />
           </div>
         </div>
       </Section>
@@ -93,8 +86,8 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <Section id="whats-at-stake" labelledBy="stake-title" width="wide">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-4">
-            <h2 id="stake-title" style={h2}>What could more work be worth to you?</h2>
-            <p style={muted}>Put in your own numbers. Nothing you type here is sent anywhere. The figure is illustrative, not a prediction.</p>
+            <h2 id="stake-title" style={h2}>What would better follow-up be worth to you?</h2>
+            <p style={muted}>Put in your own lead numbers. Nothing you type here is sent anywhere. The result is your arithmetic, not a forecast.</p>
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
             <StakeEstimator formId="check" />
@@ -102,13 +95,13 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </Section>
 
-      {/* 4. Sample findings: what the audit hands over, with made-up data. */}
-      <Section id="sample-dashboard" labelledBy="sample-title" tint width="wide">
+      {/* 4. A sample Scorecard, with made-up data. */}
+      <Section id="sample-scorecard" labelledBy="sample-title" tint width="wide">
         <div style={{ maxWidth: "40rem", marginBottom: "var(--space-4)" }}>
-          <h2 id="sample-title" style={h2}>What audit findings look like</h2>
-          <p style={muted}>A made-up salon, laid out on one screen. Every name and number below is invented.</p>
+          <h2 id="sample-title" style={h2}>What a Scorecard looks like</h2>
+          <p style={muted}>A made-up installer, laid out on one screen. Every name and number below is invented.</p>
         </div>
-        <DashboardSample />
+        <ScorecardSample />
         <div style={{ marginTop: "var(--space-4)" }}>
           <RunCheck href="/how-we-check" variant="ghost">{CTA.sample}</RunCheck>
         </div>
@@ -124,7 +117,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <section id="free-check" aria-labelledby="close-title" className="gv-on-dark" style={{ background: "var(--color-accent-deepest)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
           <div className="lg:col-span-5">
-            <h2 id="close-title" style={{ ...h2, color: "#fff" }}>{freeCheckLive() ? "Send it. We email you the report." : "Send a request. We follow up by email."}</h2>
+            <h2 id="close-title" style={{ ...h2, color: "#fff" }}>{freeCheckLive() ? "Send it. We email you your Scorecard." : "Send a request. We follow up by email."}</h2>
             <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, maxWidth: "32rem", margin: 0 }}>
               {freeCheckBandLine()}
             </p>

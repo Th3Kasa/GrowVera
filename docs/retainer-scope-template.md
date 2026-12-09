@@ -1,0 +1,66 @@
+# Written scope: template
+
+> **DRAFT. A lawyer must review this before it is sent to anyone.** It does not change `/terms`. The 18 Nov 2026 legal-risk audit (`docs/legal-risk-audit-2026-11-18.md`, H1) already asks for a lawyer's review of the Terms. Have this reviewed at the same time.
+>
+> Owner decision 9 Dec 2026: every paid plan starts with a call and this written scope. The client agrees to it in writing before the payment link is sent. Prices come from `lib/tiers.ts` `PLAN_AMOUNTS`. If a price changes there, change it here too.
+>
+> **Placeholders** in `{{double braces}}` must be filled in before sending. `[[OWNER: …]]` marks a decision the founder has not made yet. Do not send a scope that still contains either.
+
+---
+
+**GrowVera** · ABN 50 329 139 726 · help@growvera.com.au
+Not registered for GST. No GST is added, and the price shown is the total price.
+
+**Scope for:** {{client business name}}, ABN {{client ABN}}
+**Contact:** {{client contact name}}, {{client email}}
+**Date:** {{date}}
+**Plan:** {{7-Day Overhaul | Capture & Rank | Full Pipeline}}
+
+## 1. Price and billing
+
+Use only the block for the chosen plan and delete the others.
+
+**7-Day Overhaul:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
+If you start a monthly plan within 14 days of paying for the Overhaul, the A$990 comes off your first month.
+
+**Capture & Rank:** A$1,350 a month, paid by card from a payment link we send you after you agree to this scope.
+
+**Full Pipeline:** A$2,450 a month, paid by card from a payment link we send you after you agree to this scope.
+
+## 2. Term (monthly plans only)
+
+- The minimum term is 3 months from the first payment.
+- After the first 3 months, the plan runs month to month.
+- You can end it by email to help@growvera.com.au, with [[OWNER: notice period, e.g. "14 days'" or "no"]] notice, any time after the first 3 months.
+- There is no exit fee. If you end the plan, we stop billing from the next billing date after your notice ends.
+- We do not move you onto a new fixed term unless you agree to it in writing.
+
+## 3. The work
+
+List each item concretely: what, how often, and where it is published or sent. **Only list work GrowVera can deliver today.** If an item depends on something not yet built, leave it out (owner rule, 16 Nov 2026, `docs/deliverable-check.md`).
+
+| # | Work | How often | Where | You provide |
+|---|---|---|---|---|
+| 1 | {{e.g. Fix the website enquiry path: tap-to-call link, quote button on mobile, LocalBusiness structured data}} | {{once / monthly}} | {{site}} | {{website login or developer contact}} |
+| 2 | {{…}} | | | |
+
+**Not included:** {{list anything the client might assume is included, e.g. ad spend, buying leads, writing reviews, website hosting}}.
+
+## 4. Approvals
+
+Nothing is published on your website, listings or profiles, and nothing is sent in your name, until you approve the exact wording in writing (Terms clause 3).
+
+## 5. What we do not promise
+
+We do not guarantee more enquiries, more installs, a ranking, or a place in any search or AI answer. We will do the work listed in section 3 with due care and skill. Australian Consumer Law rights apply, including consumer guarantees that cannot be excluded.
+
+## 6. Your information
+
+We use your business information only to do this work. Client data is handled under our Privacy Policy (`/privacy`). We do not hold patient or health information.
+
+## 7. Agreement
+
+Reply to the email this scope came with, saying "I agree to this scope". We then send the payment link. Work starts on {{start date}}, once the first payment clears.
+
+{{client contact name}}, {{client business name}}
+GrowVera

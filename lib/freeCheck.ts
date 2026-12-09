@@ -1,23 +1,23 @@
 /**
- * The defined method of a free check, as the home page and /how-we-check have
- * described it since the 16 Nov deliverable check (docs/deliverable-check.md,
- * status (b)). Conditional on purpose: the form stores a request and does not
- * run a check by itself. Moved here unchanged from the old PUBLIC_PLANS free
- * `includes` when /pricing was reworked (owner decision 18 Nov 2026).
+ * The defined method of the free Scorecard, in its fixed order (owner decision
+ * 9 Dec 2026): the website's enquiry path, then Google reviews next to nearby
+ * installers, then the bonus AI check. The home page, /audit and /how-we-check
+ * use it. The off-mode wording is conditional on purpose: while FREE_CHECK_LIVE
+ * is off, the form stores a request and does not run a Scorecard by itself.
  */
 export const FREE_CHECK_METHOD: readonly string[] = [
-  "A finished check, if one is later prepared, is meant to cover 5 customer-style questions for one trade and suburb, on up to 3 engines, each question asked once.",
-  "It is meant to record whether you were named, and who was named instead.",
-  "It is meant to note whether the public site could be fetched, and whether a sitemap and structured data were observed.",
-  "It is meant to list fixes to look at first, with no fixed count.",
+  "A finished Scorecard, if one is later prepared, is meant to check your website's enquiry path first: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
+  "It is meant to set your Google rating and review count next to up to 3 nearby installers.",
+  "As a bonus, it is meant to record whether AI assistants name you for 5 customer-style questions, and who they name instead.",
+  "It is meant to list fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries.",
 ];
 
 /** Present-tense equivalents of FREE_CHECK_METHOD, used when the check really runs (freeCheckLive()). */
 export const FREE_CHECK_METHOD_LIVE: readonly string[] = [
-  "A free check covers 5 customer-style questions for one trade and suburb, on up to 3 AI assistants, each question asked once.",
-  "It records whether you were named, and who was named instead.",
-  "It notes whether the public site could be fetched, and whether a sitemap and structured data were observed.",
-  "It lists fixes to look at first, with no fixed count.",
+  "First, your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
+  "Then your Google rating and review count, next to up to 3 nearby installers.",
+  "As a bonus, whether AI assistants name you for 5 customer-style questions, and who they name instead.",
+  "Fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries; we ask you about that on the call.",
 ];
 
 /** The method list for the current mode. */
@@ -39,13 +39,13 @@ export function freeCheckLive(raw: string | undefined = process.env.FREE_CHECK_L
 /** The one sentence each surface uses for what happens after the form is sent. */
 export function freeCheckLine(live: boolean = freeCheckLive()): string {
   return live
-    ? "We put 5 customer-style questions for your trade and suburb to AI assistants and email you a link to a short report. No set turnaround."
+    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers, then email you a link to your Scorecard. No set turnaround."
     : "The form stores your request and we follow up by email. No set turnaround.";
 }
 
 /** The closing-band line, beside the full form. */
 export function freeCheckBandLine(live: boolean = freeCheckLive()): string {
   return live
-    ? "It is free and needs no logins. We email you a link to a short report of which businesses AI assistants named. There is no promised turnaround."
+    ? "It is free and needs no logins. We email you a link to your Scorecard. There is no promised turnaround."
     : "It is free and needs no logins. A request is not a finished report, and there is no promised turnaround.";
 }

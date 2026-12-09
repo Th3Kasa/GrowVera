@@ -49,21 +49,21 @@ export const body: CSSProperties = { fontSize: "var(--step-2)", color: "var(--co
  */
 export const CTA = {
   /** Hero: just arrived. */
-  hero: "Request my free check",
+  hero: "Get my free Scorecard",
   /** After the stats: mid-evaluation, testing the claim on their own business. */
-  problem: "Test my own business",
+  problem: "Check my own business",
   /** After the sample findings. */
-  sample: "See how the check works",
+  sample: "See how the Scorecard works",
   /** How it works: convinced of the method. */
-  method: "Request one for my business",
+  method: "Request my Scorecard",
   /** Industry pages: names the trade. */
-  industry: (noun: string) => `Request a free check for my ${noun}`,
+  industry: (noun: string) => `Get a free Scorecard for my ${noun}`,
   /** Hesitating: would rather speak to a person. Goes to /book. */
   talk: `Talk to ${SITE.founderFirstName} first`,
   talkShort: `Talk to ${SITE.founderFirstName}`,
   /** Nav pill and mobile bar. */
-  nav: "Request a check",
-  sticky: "Check my business",
+  nav: "Free Scorecard",
+  sticky: "Get my Scorecard",
 } as const;
 
 export function RunCheck({ href = "#check", children = CTA.method, variant = "primary" }: { href?: string; children?: ReactNode; variant?: "primary" | "ghost" | "light" }) {

@@ -1,0 +1,26 @@
+import type { CSSProperties } from "react";
+import type { PublicStat } from "@/lib/publicStats";
+
+const display = "var(--font-display), system-ui, sans-serif";
+
+/**
+ * One published figure with its source link, date and scope, always together
+ * (lib/publicStats.ts). scripts/pricing-check.ts fails a page that shows a
+ * figure without its source link.
+ */
+export default function StatFigure({ stat, size = "large", style }: { stat: PublicStat; size?: "large" | "small"; style?: CSSProperties }) {
+  return (
+    <div style={style} data-stat={stat.id}>
+      <p style={{ fontFamily: display, fontSize: size === "large" ? "clamp(3rem, 2.5rem + 2.5vw, 4.75rem)" : "var(--step-6)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, color: "var(--color-text)", margin: "0 0 0.4rem" }}>{stat.figure}</p>
+      <p style={{ fontSize: "var(--step-2)", color: "var(--color-text)", lineHeight: 1.55, margin: 0 }}>{stat.text}</p>
+      <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.5, margin: "0.5rem 0 0" }}>
+        Source:{" "}
+        <a href={stat.url} target="_blank" rel="noopener noreferrer" className="gv-link" style={{ fontWeight: 600 }}>
+          {stat.source}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        , {stat.date}. {stat.scope}
+      </p>
+    </div>
+  );
+}

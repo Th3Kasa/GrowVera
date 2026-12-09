@@ -17,7 +17,7 @@ export default function CheckCta() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", alignItems: "flex-start" }}>
           <a href="/#check" className="gv-btn gv-btn--light">
-            Request my free check <ArrowRight size={15} weight="bold" aria-hidden="true" />
+            Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
           </a>
           <a href={SITE.bookPath} className="gv-link gv-link--light">
             Or talk to {SITE.founderFirstName} first

@@ -20,7 +20,7 @@ export default function HeroCheck({
   idPrefix = "hero",
   title = "Step 1 of 2: your business",
   trade,
-  cta = "Request my free check",
+  cta = "Get my free Scorecard",
   live = false,
 }: {
   /** FREE_CHECK_LIVE (lib/freeCheck.ts), from the server. */

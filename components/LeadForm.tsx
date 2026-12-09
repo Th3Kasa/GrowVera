@@ -230,7 +230,7 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
           </p>
         ) : (
           <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            {live ? <>We will email a link to your report to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. No turnaround is promised.</> : <>We follow up by email at <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished check, and no turnaround is promised.</>}
+            {live ? <>We will email a link to your Scorecard to <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. No turnaround is promised.</> : <>We follow up by email at <b style={{ color: "var(--color-text)" }}>{sent.who.email}</b>. This confirmation only means the form was accepted. It is not a finished Scorecard, and no turnaround is promised.</>}
           </p>
         )}
         <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)" }}>
@@ -238,7 +238,7 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
             <>
               <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: pick a time with {founder}.</p>
               <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "1rem" }}>
-                Go through what the check covers for {sent.who.business || "your business"}, and whether done-for-you work on how assistants describe you makes sense. The call is free and there is no obligation.
+                Go through the Scorecard for {sent.who.business || "your business"}, where your leads come from, and whether paid work makes sense. The call is free and there is no obligation.
               </p>
               <a id={fid("book")} href={href} target="_blank" rel="noopener noreferrer" className="gv-btn gv-btn--block">
                 <CalendarCheck size={18} weight="bold" aria-hidden="true" /> Pick a time with {founder}<span className="sr-only"> (opens Cal.com in a new tab)</span>
@@ -277,11 +277,11 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
 
   return (
     <div data-lead-form="">
-    <form ref={formRef} id={id} method="post" action="/api/lead" noValidate={hydrated} onSubmit={onSubmit} aria-label="Free AI visibility check" style={card}>
+    <form ref={formRef} id={id} method="post" action="/api/lead" noValidate={hydrated} onSubmit={onSubmit} aria-label="Free Enquiry & Visibility Scorecard" style={card}>
       <input type="hidden" name="consentVersion" value={CONSENT_VERSION} />
 
       <div ref={step1Ref} hidden={hydrated && step !== 1}>
-        <p ref={step1Heading} tabIndex={-1} style={stepTitle}>Free AI visibility check</p>
+        <p ref={step1Heading} tabIndex={-1} style={stepTitle}>Free Enquiry &amp; Visibility Scorecard</p>
         <p style={stepMeta}>
           <span className="gv-js-only">Step 1 of 2 · </span>Your business
         </p>
@@ -328,7 +328,7 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
       <div ref={step2Ref} className={hydrated ? undefined : "gv-js-later"} hidden={hydrated && step !== 2} style={{ marginTop: hydrated ? 0 : "1.5rem" }}>
         <p ref={step2Heading} tabIndex={-1} style={stepTitle}>Five short questions</p>
         <p style={stepMeta}>
-          <span className="gv-js-only">Step 2 of 2 · </span>So the check and any call are about your business
+          <span className="gv-js-only">Step 2 of 2 · </span>So the Scorecard and any call are about your business
           {prefilled ? ". Two answers were filled in from your estimate; change them if they are not right." : null}
         </p>
         <div style={{ display: "grid", gap: "1rem" }}>{QUESTIONS.map(choices)}</div>
@@ -351,7 +351,7 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
           {status === "submitting" ? "Sending…" : <>Send my request <ArrowRight size={15} weight="bold" aria-hidden="true" /></>}
         </button>
         <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", lineHeight: 1.45, marginTop: "0.6rem" }}>
-          By sending, you confirm you are 18 or older and asking for a business. We use your details to run the check and reply, as set out in our{" "}
+          By sending, you confirm you are 18 or older and asking for a business. We use your details to prepare the Scorecard and reply, as set out in our{" "}
           <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a> and{" "}
           <a href="/terms" className="gv-link" style={{ fontWeight: 600 }}>Terms</a>.
         </p>
@@ -374,7 +374,7 @@ export default function LeadForm({ id = "check", paidAudit = false, defaultTrade
       </div>
 
       <p style={{ fontSize: "var(--step-1)", color: "var(--color-text-muted)", textAlign: "center", marginTop: "0.85rem" }}>
-        Free check · No logins · Optional call{paidAudit ? <> · The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
+        Free Scorecard · No logins · Optional call{paidAudit ? <> · The {fullAudit.name} is {fullAuditPrice}, paid at Stripe Checkout.</> : null}
       </p>
       <p style={{ fontSize: "0.9rem", textAlign: "center", marginTop: "0.5rem" }}>
         <span style={{ color: "var(--color-text-muted)" }}>Rather talk first? </span>

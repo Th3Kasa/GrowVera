@@ -4,18 +4,20 @@ import TrustRow from "@/components/TrustRow";
 import { PartnerBlock } from "@/components/proof/slots";
 import {
   GST_LINE,
+  MIN_TERM_LINE,
   PRICING_DESCRIPTION,
   PRICING_FAQS,
   PRICING_PATH,
   PRICING_TITLE,
-  PUBLIC_PLANS,
   type PublicPlan,
+  getPlan,
   planPriceLabel,
+  planPriceLong,
   planPriceNote,
   pricingStructuredData,
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
-import { paidAuditEnabled } from "@/lib/tiers";
+import { PLAN_AMOUNTS } from "@/lib/tiers";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -25,10 +27,10 @@ export const metadata = pageMetadata({
 
 const display = "var(--font-display), system-ui, sans-serif";
 
-const plan = (id: PublicPlan["id"]) => PUBLIC_PLANS.find((p) => p.id === id)!;
-const free = plan("free");
-const audit = plan("audit");
-const managed = plan("managed");
+const free = getPlan("free");
+const overhaul = getPlan("overhaul");
+const capture = getPlan("capture");
+const pipeline = getPlan("pipeline");
 
 const h2: CSSProperties = {
   fontFamily: display,
@@ -87,7 +89,7 @@ function TickList({ items }: { items: readonly string[] }) {
   );
 }
 
-function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[]; paidAudit: boolean }) {
+function PlanCard({ p, highlight, footnotes }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[] }) {
   const subHead: CSSProperties = { fontSize: "var(--step-2)", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.65rem" };
   return (
     <article
@@ -113,7 +115,7 @@ function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highl
         <span style={{ fontFamily: display, fontSize: "var(--step-6)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1, color: "var(--color-text)" }}>{planPriceLabel(p)}</span>
         <span style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", fontWeight: 600 }}>{planPriceNote(p)}</span>
       </p>
-      <PlanLink plan={p} paidAudit={paidAudit} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
+      <PlanLink plan={p} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
       {footnotes.map((line) => (
         <p key={line} style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45, textAlign: "center", marginTop: "0.5rem" }}>{line}</p>
       ))}
@@ -135,38 +137,28 @@ type Value = "tick" | "dash" | string;
 
 interface Row {
   label: string;
-  free: Value;
-  audit: Value;
-  managed: Value;
+  values: [Value, Value, Value, Value];
 }
 
-const AGREED = "Agreed in writing";
+const MIN = `${PLAN_AMOUNTS.retainerMinMonths} months`;
 
+/** Billing facts only. What each paid plan covers is set out in its written scope. */
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
-    title: "Measurement",
+    title: "How you pay",
     rows: [
-      { label: "Customer-style questions", free: "Request", audit: "10", managed: AGREED },
-      { label: "AI assistants asked", free: "dash", audit: "3", managed: "dash" },
-      { label: "Times each question is asked in each assistant", free: "dash", audit: "3", managed: "dash" },
-      { label: "Recorded answers", free: "dash", audit: "90", managed: "dash" },
+      { label: "Price", values: [planPriceLong(free), planPriceLong(overhaul), planPriceLong(capture), planPriceLong(pipeline)] },
+      { label: "Minimum term", values: ["dash", "dash", MIN, MIN] },
+      { label: "Exit fee", values: ["dash", "None", "None", "None"] },
+      { label: "Overhaul price off your first month", values: ["dash", "dash", `Within ${PLAN_AMOUNTS.overhaulCreditDays} days`, `Within ${PLAN_AMOUNTS.overhaulCreditDays} days`] },
     ],
   },
   {
-    title: "What you learn",
+    title: "How it starts",
     rows: [
-      { label: "Whether you were named", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Who was named instead", free: "dash", audit: "tick", managed: "dash" },
-      { label: "What the answers get wrong about you", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Which sources the answers cite", free: "dash", audit: "tick", managed: "dash" },
-    ],
-  },
-  {
-    title: "What happens next",
-    rows: [
-      { label: "Ranked list of fixes", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Results presented on a short video call", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Ongoing work", free: "dash", audit: "dash", managed: AGREED },
+      { label: `Call with ${SITE.founderFirstName}`, values: ["Optional", "tick", "tick", "tick"] },
+      { label: "Written scope before you pay", values: ["dash", "tick", "tick", "tick"] },
+      { label: "Your written OK before anything is published", values: ["dash", "tick", "tick", "tick"] },
     ],
   },
 ];
@@ -188,7 +180,6 @@ function ColumnHead({ p, label, highlight }: { p: PublicPlan; label: string; hig
 }
 
 export default function PricingPage() {
-  const paidAudit = paidAuditEnabled();
   const jsonLd = pricingStructuredData();
 
   return (
@@ -204,10 +195,10 @@ export default function PricingPage() {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 style={{ fontFamily: display, fontSize: "var(--h1)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "var(--color-text)" }}>
-            Pricing: A$0 to start, {planPriceLabel(audit)} for the audit
+            Pricing: a free Scorecard, then {planPriceLabel(overhaul)} or {planPriceLabel(capture)} a month
           </h1>
           <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-            Three steps for Australian local service businesses: a free check request, a one-off audit, and Managed by application.
+            For Australian solar, battery and air-conditioning installers. Start with the free Scorecard. Every paid plan starts with a call and a written scope, and nothing is sold from this website.
           </p>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
         </div>
@@ -215,17 +206,10 @@ export default function PricingPage() {
 
       {/* 2. Plan cards */}
       <section aria-label="Plans" style={{ paddingBottom: "clamp(1.5rem, 4vw, 2rem)" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          <PlanCard
-            p={audit}
-            highlight
-            footnotes={[
-              `${planPriceLabel(audit)} total · no GST added · ACL rights apply`,
-              paidAudit ? "Paid by card at Stripe Checkout from the audit page." : `Not on sale from this website. Talk to ${SITE.founderFirstName} to arrange it.`,
-            ]}
-            paidAudit={paidAudit}
-          />
-          <PlanCard p={managed} highlight={false} footnotes={["Price agreed in writing · no GST added"]} paidAudit={paidAudit} />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          <PlanCard p={overhaul} highlight={false} footnotes={[`${planPriceLabel(overhaul)} total · no GST added · ACL rights apply`]} />
+          <PlanCard p={capture} highlight footnotes={[`${planPriceLong(capture)} · no GST added`, MIN_TERM_LINE]} />
+          <PlanCard p={pipeline} highlight={false} footnotes={[`${planPriceLong(pipeline)} · no GST added`]} />
         </div>
       </section>
 
@@ -235,11 +219,11 @@ export default function PricingPage() {
           <div style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.1rem, 3vw, 1.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
             <div style={{ flex: "1 1 20rem" }}>
               <h2 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.3 }}>
-                Not ready for an audit? Start with the {free.name}, {planPriceLabel(free)}
+                Not sure yet? Start with the {free.name}, {planPriceLabel(free)}
               </h2>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" }}>{free.summary}</p>
             </div>
-            <PlanLink plan={free} paidAudit={paidAudit} className="gv-btn" />
+            <PlanLink plan={free} className="gv-btn" />
           </div>
           <div style={{ display: "flex", justifyContent: "center" }}>
             <TrustRow />
@@ -252,37 +236,38 @@ export default function PricingPage() {
       {/* 5. Comparison table */}
       <section style={{ paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={h2}>The three side by side</h2>
+          <h2 style={h2}>The four side by side</h2>
           <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "36rem", margin: "0.6rem 0 1.5rem" }}>
-            The free check is a request, so its column is mostly empty. Managed has no set package: its scope and price are agreed in writing.
+            How each one is paid for and how it starts. What a paid plan covers is set out in its written scope, which you see before you pay.
           </p>
           <p className="md:hidden" style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", marginBottom: "0.6rem" }}>Swipe the table sideways to see every column.</p>
           <div tabIndex={0} role="region" aria-label="Plan comparison table, scrolls sideways on small screens" style={{ position: "relative", overflowX: "auto", WebkitOverflowScrolling: "touch", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem" }}>
-            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: "36rem" }}>
-              <caption className="sr-only">What each step includes. A dash means it is not included in that column.</caption>
+            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: "44rem" }}>
+              <caption className="sr-only">How each plan is paid for and how it starts. A dash means it does not apply.</caption>
               <thead>
                 <tr>
                   <th scope="col" style={{ ...cell, textAlign: "left", background: "var(--color-bg-card)", borderTopLeftRadius: "1rem" }}>
                     <span className="sr-only">Item</span>
                   </th>
-                  <ColumnHead p={free} label="Free" />
-                  <ColumnHead p={audit} label="Full Audit" highlight />
-                  <ColumnHead p={managed} label="Managed" />
+                  <ColumnHead p={free} label="Scorecard" />
+                  <ColumnHead p={overhaul} label="Overhaul" />
+                  <ColumnHead p={capture} label="Capture & Rank" highlight />
+                  <ColumnHead p={pipeline} label="Full Pipeline" />
                 </tr>
               </thead>
               {GROUPS.map((group) => (
                 <tbody key={group.title}>
                   <tr>
-                    <th scope="rowgroup" colSpan={4} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
+                    <th scope="rowgroup" colSpan={5} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
                       {group.title}
                     </th>
                   </tr>
                   {group.rows.map((row) => (
                     <tr key={row.label}>
                       <th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 500 }}>{row.label}</th>
-                      <Cell value={row.free} />
-                      <Cell value={row.audit} highlight />
-                      <Cell value={row.managed} />
+                      {row.values.map((value, i) => (
+                        <Cell key={i} value={value} highlight={i === 2} />
+                      ))}
                     </tr>
                   ))}
                 </tbody>

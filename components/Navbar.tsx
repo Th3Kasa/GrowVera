@@ -90,7 +90,7 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
 
           <div className="flex items-center gap-2">
             <a href={checkHref} className="gv-btn gv-btn--sm">
-              Request a check
+              Free Scorecard
             </a>
             <button
               type="button"
@@ -110,13 +110,13 @@ export default function Navbar({ paidAudit = false }: { paidAudit?: boolean }) {
       {menuOpen && (
         <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4rem", background: "var(--color-bg)" }}>
           <ul className="flex flex-col px-6 py-6 gap-1" style={{ listStyle: "none", margin: 0 }}>
-            {[...navLinks, { label: "Request a check", href: checkHref }].map((link) => (
+            {[...navLinks, { label: "Free Scorecard", href: checkHref }].map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   className="block text-2xl font-bold py-3"
-                  style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: link.label === "Request a check" ? "var(--color-accent-deep)" : "var(--color-text)", borderBottom: "1px solid var(--color-border)" }}
+                  style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: link.label === "Free Scorecard" ? "var(--color-accent-deep)" : "var(--color-text)", borderBottom: "1px solid var(--color-border)" }}
                 >{link.label}</a>
               </li>
             ))}

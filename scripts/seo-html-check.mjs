@@ -120,7 +120,7 @@ try {
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
-if (!nav || !nav[0].includes("Request a check")) fail("navbar button is not Request a check");
+if (!nav || !nav[0].includes("Free Scorecard")) fail("navbar button is not Free Scorecard");
 if (!nav || !nav[0].includes('href="/book"')) fail("navbar missing the Talk to Basem link to /book");
 if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
