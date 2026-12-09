@@ -17,9 +17,12 @@ import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText 
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, PUBLIC_STATUS_LINE, SITE } from "../lib/site";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
 import {
+  APPROVAL_LINE,
   GST_LINE,
   MIN_TERM_LINE,
+  OVERHAUL_CREDIT_LINE,
   PRICING_DESCRIPTION,
+  SCOPE_LINE,
   PUBLIC_PLANS,
   planPriceLabel,
   planPriceLong,
@@ -173,6 +176,20 @@ export function checkPricing(): void {
   assert.match(pricing, /href="\/book"/);
   assert.match(pricing, /href="\/audit#check"/);
   assert.match(pricing, /Get my free Scorecard/);
+  // Free Scorecard strip: the CTA goes to /audit#check (planCta in lib/plans.ts).
+  assert.match(pricing, /<a[^>]*href="\/audit#check"[^>]*>[^<]*Get my free Scorecard/);
+  // Paid plan names, escaped as they render in HTML.
+  const escapeHtml = (text: string) => text.replace(/&/g, "&amp;");
+  for (const plan of PUBLIC_PLANS.slice(1)) assert.ok(pricing.includes(escapeHtml(plan.name)), `pricing page names ${plan.name}`);
+  // Lines every paid plan carries (lib/plans.ts constants, rendered as text).
+  assert.ok(pricing.includes(OVERHAUL_CREDIT_LINE), "pricing page states the Overhaul credit");
+  assert.ok(pricing.includes(SCOPE_LINE), "pricing page states the written scope");
+  assert.ok(pricing.includes(APPROVAL_LINE), "pricing page states the written approval before publishing");
+  // Comparison table: scoped column and row headers, and the billing rows.
+  assert.ok((pricing.match(/<th scope="col"/g) || []).length >= 4, "comparison table has column headers");
+  for (const row of ["Minimum term", "Exit fee", "Overhaul price off your first month", "Written scope before you pay", "Your written OK before anything is published"]) {
+    assert.ok(pricing.includes(`<th scope="row"`) && pricing.includes(`>${row}</th>`), `comparison table has the ${row} row`);
+  }
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
   assert.match(pricing, new RegExp(GST_LINE.replace(/[.]/g, "\\.")));
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);

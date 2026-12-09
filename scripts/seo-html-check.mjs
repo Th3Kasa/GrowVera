@@ -18,6 +18,7 @@ import { INDUSTRIES_TITLE } from "../lib/landing/schema.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
 import { SAMPLE_LABEL } from "../lib/samplePreview.ts";
 import { MIN_TERM_LINE } from "../lib/plans.ts";
+import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
 import { GROUP_LABELS, GROUP_ORDER, industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
 
@@ -233,13 +234,20 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
   if ((howWeCheck.match(/<h1\b/gi) || []).length !== 1) fail("/how-we-check h1 count");
   if ((howWeCheck.match(/<main\b/gi) || []).length !== 1) fail("/how-we-check main count");
   {
-    // The Scorecard's three sections and the fixes, in the real order (components/visuals/ScorecardSample.tsx).
+    // Structure of the sample card (components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
+    const statusText = { ok: "Found", check: "Check", missing: "Missing" };
     let at = -1;
     for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
-      const i = card.indexOf(`>${heading}<`);
-      if (i <= at) fail(`/how-we-check sample section "${heading}" is missing or out of order`);
+      const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
+      if (i <= at) fail(`/how-we-check sample heading "${heading}" is not a heading element, or is out of order`);
       at = i;
     }
+    if ((card.match(/<ul\b/g) || []).length < 2 || !/<ol\b/.test(card) || !/<li\b/.test(card)) fail("/how-we-check sample lists are not ul/ol with li items");
+    for (const item of SCORECARD_SAMPLE.enquiry) {
+      if (!card.includes(`${item.label}</b>`)) fail(`/how-we-check sample enquiry item missing: ${item.label}`);
+      if (!card.includes(`>${statusText[item.status]}</span>`)) fail(`/how-we-check sample status missing: ${statusText[item.status]}`);
+    }
+    if ((card.match(/\(this business\)/g) || []).length !== 1) fail("/how-we-check sample must mark exactly one row as the subject business");
   }
   if (!/does not time how fast you reply to enquiries/.test(howWeCheck)) fail("/how-we-check does not say the reply speed is not timed");
   if (!howWeCheck.includes('href="/#check"')) fail("/how-we-check does not link to the form at /#check");

@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../lib/sampleCheck";
+import { SCORECARD_SAMPLE } from "../lib/samplePreview";
 import { ANSWER_ENGINES } from "../lib/answerEngines";
 import { findBannedClaims, formatClaimHits } from "../lib/claims";
 import { buildPrompts } from "../pipeline/aeo/prompts";
@@ -83,6 +84,27 @@ function fixture() {
   }
 }
 
+/** The status words ScorecardSample renders for each enquiry status (components/visuals/ScorecardSample.tsx). */
+const STATUS_TEXT = { ok: "Found", check: "Check", missing: "Missing" } as const;
+
+/** Structure of the sample card: headings in order, lists, status labels and one subject row. */
+function assertScorecardStructure(label: string, card: string) {
+  let at = -1;
+  for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+    const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
+    assert.ok(i > at, `${label}: section heading "${heading}" is a heading element, in order`);
+    at = i;
+  }
+  assert.ok((card.match(/<ul\b/g) || []).length >= 2 && /<ol\b/.test(card) && /<li\b/.test(card), `${label}: the sample lists are ul and ol with li items`);
+  for (const item of SCORECARD_SAMPLE.enquiry) {
+    assert.ok(card.includes(`${item.label}</b>`), `${label}: enquiry item "${item.label}" is shown`);
+    assert.ok(card.includes(`>${STATUS_TEXT[item.status]}</span>`), `${label}: status "${STATUS_TEXT[item.status]}" is shown`);
+  }
+  assert.equal((card.match(/\(this business\)/g) || []).length, 1, `${label}: exactly one row is marked as the subject business`);
+  const subject = SCORECARD_SAMPLE.google.find((g) => g.isSubject);
+  assert.ok(subject && card.includes(`${subject.name.replace(/&/g, "&amp;")} (this business)`), `${label}: the subject row is the sample business`);
+}
+
 function render(publicEnginesRaw: string | undefined): string {
   return withEnv({ PUBLIC_ENGINES: publicEnginesRaw }, () => renderToStaticMarkup(createElement(HowWeCheckPage)));
 }
@@ -98,13 +120,7 @@ function rendered() {
     const card = html.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
     assert.ok(card.includes("Made-up example"), `${label}: sample card is not labelled "Made-up example"`);
     assert.ok(/^<div data-sample-check[^>]*>\s*<p data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card), `${label}: ribbon is not the first text in the card`);
-    // The three sections of the Scorecard, and the fixes, in the order the real Scorecard uses.
-    let at = -1;
-    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
-      const i = card.indexOf(`>${heading}<`);
-      assert.ok(i > at, `${label}: section "${heading}" is missing or out of order`);
-      at = i;
-    }
+    assertScorecardStructure(label, card);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, `${label}: one h1`);
     assert.ok(html.includes('href="/#check"'), `${label}: links to the form at /#check`);
     assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);
