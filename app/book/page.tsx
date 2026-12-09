@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import CalendarEmbed from "@/components/book/CalendarEmbed";
+import PickTimeLink from "@/components/book/PickTimeLink";
+import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
-import { List, body, display, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, PUBLIC_PLANS, getPlan, planPriceLabel, planPriceNote } from "@/lib/plans";
+import { getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 
@@ -50,16 +52,21 @@ export default function BookPage() {
   const firstQuote = getStat("first-quote");
   return (
     <div style={{ background: "var(--color-bg)" }}>
-      {/* Outcome, qualification and the calendar, above the fold on desktop. */}
+      {/* Hero, the calendar, and the one job of this page: book the call. */}
       <section aria-labelledby="book-title" style={{ paddingTop: "clamp(6rem, 10vw, 7.5rem)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <a href="/" className="gv-link" style={{ fontSize: "0.92rem" }}>← Back to GrowVera</a>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-10" style={{ marginTop: "var(--space-4)" }}>
           <div className="lg:col-span-5">
-            <h1 id="book-title" style={h1}>
-              Talk to {founder} about the leads you <span className="gv-mark">already pay for</span>
-            </h1>
+            <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 999, background: "#0f5132", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 700, marginBottom: "var(--space-3)" }}>
+              B
+            </div>
+            <h1 id="book-title" style={h1}>Talk to {founder}</h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              A free, short video call with {SITE.name}&apos;s founder about your Scorecard, your lead sources and how quotes are followed up.
+              A free, short video call about your Scorecard, your lead sources and how quotes are followed up.
             </p>
+            <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
 
             <h2 style={{ ...h3, fontWeight: 700 }}>On the call</h2>
             <List items={ON_THE_CALL} />
@@ -76,10 +83,10 @@ export default function BookPage() {
             </div>
           </div>
 
-          <div id="book-call" className="lg:col-span-6 lg:col-start-7">
+          <div id="book-call" className="lg:col-span-6 lg:col-start-7" style={{ scrollMarginTop: "5.5rem" }}>
             <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} />
             <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              Not ready to talk? <a href="/#check" className="gv-link">Request the free Scorecard instead</a>. We follow up by email.
+              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. Basem checks it by hand and emails it to you.
             </p>
           </div>
         </div>
@@ -99,29 +106,14 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* The offer and what is not at risk. */}
+      {/* The offer: the three paid plans, with their prices. */}
       <section aria-labelledby="book-offer" style={{ paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-          <div className="lg:col-span-5">
-            <h2 id="book-offer" style={h2}>What you could buy, if anything</h2>
-            <p style={muted}>Prices have no GST added. Nothing is published for your business without your written approval of the exact wording.</p>
-          </div>
-          <ul className="lg:col-span-6 lg:col-start-7" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {PUBLIC_PLANS.map((plan) => (
-              <li key={plan.id} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: "0.25rem 1rem", padding: "var(--space-2) 0", borderTop: plan.id === "capture" ? "2px solid var(--color-text)" : "1px solid var(--color-border-strong)" }}>
-                <p style={{ fontWeight: 700, margin: 0 }}>{plan.name}</p>
-                <p style={{ fontFamily: display, fontWeight: 700, margin: 0, textAlign: "right" }}>
-                  {planPriceLabel(plan)} <span style={{ fontFamily: "inherit", fontWeight: 500, fontSize: "0.9rem", color: "var(--color-text-muted)" }}>{planPriceNote(plan)}</span>
-                </p>
-                <p style={{ ...body, gridColumn: "1 / -1" }}>{plan.summary}</p>
-              </li>
-            ))}
-            <li style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)" }}>
-              <p style={body}>
-                {MIN_TERM_LINE} {OVERHAUL_CREDIT_LINE}
-              </p>
-            </li>
-          </ul>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 id="book-offer" style={h2}>Transparent pricing, if we decide to work together</h2>
+          <p style={{ ...muted, maxWidth: "40rem", marginBottom: "var(--space-4)" }}>
+            Written scope before you pay. Nothing is published for your business until you approve the exact wording in writing.
+          </p>
+          <PlanCards />
         </div>
       </section>
 
@@ -132,9 +124,6 @@ export default function BookPage() {
             <h2 id="book-faq" style={h2}>Before you book</h2>
             <p style={muted}>
               Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
-            </p>
-            <p style={{ marginTop: "var(--space-3)" }}>
-              <a href="#book-call" className="gv-btn">Pick a time</a>
             </p>
           </div>
           <div className="lg:col-span-6 lg:col-start-7" style={{ borderTop: "1px solid var(--color-border-strong)" }}>

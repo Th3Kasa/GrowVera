@@ -253,12 +253,12 @@ export function checkPricing(): void {
   const audit = renderToStaticMarkup(createElement(AuditPage));
   assertClean("audit page", audit);
   assertNoRetiredCopy("audit page", audit);
-  assert.match(audit, />ACL rights apply</);
-  assert.equal((audit.match(/ACL rights apply/g) || []).length, 1);
   assert.doesNotMatch(audit, /refund/i);
-  for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(audit.includes(price), `audit page shows ${price}`);
-  assert.ok(audit.includes(MIN_TERM_LINE), "audit page states the minimum term");
-  assert.match(audit, /Talk to Basem first/);
+  assert.match(audit, /<h1[^>]*>Get your free Scorecard<\/h1>/, "audit page H1 is the free Scorecard");
+  assert.ok(audit.includes("Basem checks every Scorecard by hand before it is emailed to you"), "audit page says Basem checks each Scorecard");
+  assert.ok(audit.includes("Paid work only starts after a written scope you agree to."), "audit page says paid work follows a written scope");
+  assert.match(audit, /href="\/pricing"[^>]*>See pricing</, "audit page links to the pricing page for prices");
+  assert.doesNotMatch(audit, /ACL rights apply|Prices have no GST|Talk to Basem first/, "audit page has no cold disclaimer or old price line");
   assert.doesNotMatch(audit, /buy\.stripe\.com|Buy now|id="full-audit"/);
   assert.doesNotMatch(audit, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack/i);
   oneH1("audit page", audit);
