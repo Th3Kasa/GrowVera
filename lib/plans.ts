@@ -6,13 +6,12 @@
  * Amounts come from lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the
  * website: there is no checkout id and no Stripe price. Paid plans are bought
  * after a call, from a payment link sent with a written scope
- * (docs/retainer-scope-template.md). The 16 Nov rule still holds: the site
- * claims only what GrowVera delivers today, so paid plans list no monthly
- * deliverable. Their work is set out in the written scope.
+ * (docs/retainer-scope-template.md). Each paid plan lists the four deliverables
+ * the owner confirmed on 9 Dec 2026 (docs/deliverable-check.md); the exact
+ * monthly work is set out in the written scope.
  */
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
-import { freeCheckLive } from "./freeCheck";
 
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing";
@@ -47,7 +46,6 @@ export interface PublicPlan {
   cta: PlanCta;
 }
 
-const live = freeCheckLive();
 const overhaulPrice = formatAud(PLAN_AMOUNTS.overhaul);
 const minMonths = PLAN_AMOUNTS.retainerMinMonths;
 const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
@@ -68,17 +66,13 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     price: { kind: "free" },
     deliverables: [],
     who: "For any Solar & Battery or HVAC installer who wants a first look.",
-    summary: live
-      ? "Send your business name and suburb. We email you a link to a short Scorecard. No set turnaround."
-      : "Send your business name and suburb. We follow up by email. No set turnaround.",
-    includes: live
-      ? [
-          "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
-          "Your Google rating and review count next to nearby installers",
-          "Whether AI assistants name you for customer-style questions, as a bonus check",
-        ]
-      : ["Sending the form records your request", "GrowVera follows up by email"],
-    how: ["Send your business name and suburb", "No logins", "No set turnaround"],
+    summary: "Send your business name and suburb. Basem checks your Scorecard by hand and emails it to you.",
+    includes: [
+      "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
+      "Your Google rating and review count next to nearby installers",
+      "Whether AI assistants name you for customer-style questions, as a bonus check",
+    ],
+    how: ["Send your business name and suburb", "No logins", "Checked by Basem, then emailed"],
     cta: "free-check",
   },
   {
@@ -181,8 +175,8 @@ export function ladderSummary(): string {
 /** What we do not promise. Rendered as one /pricing FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
-  freeCheckLive() ? "The Scorecard is a short report from one run. It does not measure how fast you reply to enquiries; we ask you about that on the call." : "A Scorecard request is not a finished report.",
-  "No turnaround is promised for the Scorecard.",
+  "The Scorecard does not measure how fast you reply to enquiries. We ask you about that on the call.",
+  "The Scorecard is not instant. Basem checks it by hand, with no fixed number of days.",
   "Australian Consumer Law rights apply.",
 ];
 
@@ -192,8 +186,8 @@ export const PRICING_FAQS: readonly Faq[] = [
     a: `With the free Scorecard. If it finds problems you want fixed once, the ${getPlan("overhaul").name} covers them. The monthly plans are for ongoing work, and every paid plan starts with a call and a written scope.`,
   },
   {
-    q: "Why don't the monthly plans list what's included?",
-    a: "Because the work depends on your lead sources, your website and your Google profile. We set out exactly what we will do each month in a written scope, and you see it before you pay.",
+    q: "Is the list on each plan everything I get?",
+    a: "It is what every plan includes. The exact monthly work depends on your lead sources, your website and your Google profile, so it is set out in a written scope that you see before you pay.",
   },
   {
     q: "Is there a minimum term?",

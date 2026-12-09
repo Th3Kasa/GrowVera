@@ -33,7 +33,7 @@ export function freeCheckLive(raw: string | undefined = process.env.FREE_CHECK_L
 export function freeCheckLine(live: boolean = freeCheckLive()): string {
   return live
     ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers, then email you a link to your Scorecard. Basem checks it by hand first."
-    : "Basem checks your Scorecard by hand and emails it to you. Send your business name and suburb.";
+    : "Basem checks your Scorecard by hand and emails it to you.";
 }
 
 /** The closing-band line, beside the full form. */

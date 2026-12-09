@@ -46,7 +46,7 @@ const AFTER = [
 ];
 
 const STEPS = [
-  { title: "Free Scorecard", price: "A$0", text: "Name and suburb only. Basem checks it by hand." },
+  { title: "Free Scorecard", price: "A$0", text: "Business name, suburb and email. Basem checks it by hand." },
   { title: "Quick call", price: "Optional", text: "We go through your Scorecard." },
   { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "Work list agreed in writing before you pay." },
   { title: "Monthly plan", price: "Optional", text: `From ${planPriceLabel(capturePlan)} a month, no GST added. Start within 14 days and the Overhaul comes off month 1.` },
@@ -80,9 +80,6 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               A free Scorecard for Australian Solar & Battery and HVAC installers, checked by Basem. See what homeowners find when they look you up: your mobile quote path, your Google reviews next to nearby installers, and AI answers.
             </p>
             <ScorecardForm id="check" paidAudit={paidAudit} />
-            <p style={{ ...body, marginTop: "var(--space-2)" }}>
-              Rather talk first? <BookLink label={CTA.talkShort} />
-            </p>
           </div>
           {/* Desktop only: on mobile the mock would push the form below the fold, so it is omitted. */}
           <div className="hidden lg:block lg:col-span-5 lg:pt-2">
@@ -122,14 +119,15 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <Section id="how-homeowners-check" labelledBy="solution-title" width="wide">
         <h2 id="solution-title" style={h2}>Before they call back, homeowners look you up.</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
-          <div>
+          {/* The hero shows this mock on desktop, so here it is mobile-only. */}
+          <div className="lg:hidden">
             <SearchResultsMock />
           </div>
-          <div>
+          <div className="lg:col-span-2 lg:max-w-2xl">
             <ChatAnswerMock />
           </div>
         </div>
-        <div style={{ marginTop: "var(--space-6)" }}>
+        <div style={{ marginTop: "var(--space-5)" }}>
           <h3 id="scorecard-title" style={{ ...h2, fontSize: "var(--step-4)" }}>What your free Scorecard looks like</h3>
           <ScorecardSample />
         </div>
@@ -197,7 +195,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="md:col-span-10">
             <h2 id="basem-title" style={h2}>You deal directly with Basem, not an account manager.</h2>
             <p style={{ ...body, color: "var(--color-text)" }}>
-              Basem works directly with each installer. GrowVera is built only for Australian Solar & Battery and HVAC installers. Nothing goes live without your written approval.
+              GrowVera is built only for Australian Solar & Battery and HVAC installers. Basem does the work, and nothing goes live without your written approval.
             </p>
             <p style={{ ...muted, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>ABN {LEGAL_IDENTITY.abn}</p>
           </div>
@@ -257,9 +255,6 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <h2 id="close-title" style={{ ...h2, color: "#fff" }}>See what homeowners see when they look you up.</h2>
             <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: 0 }}>
               Get your free Scorecard, checked by Basem. No logins, no obligation.
-            </p>
-            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)" }}>
-              Rather talk first? <BookLink label={CTA.talkShort} light />
             </p>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">

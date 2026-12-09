@@ -51,9 +51,6 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <h1 id="industry-title" style={h1}>{industry.h1}</h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>{industry.sub}</p>
             <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
-            <p style={{ ...body, marginTop: "var(--space-2)" }}>
-              Rather talk first? <BookLink label={CTA.talkShort} />
-            </p>
           </div>
           <div className="hidden lg:block lg:col-span-5 lg:pt-24">
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />

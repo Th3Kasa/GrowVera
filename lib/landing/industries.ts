@@ -160,7 +160,7 @@ export const INDUSTRIES: readonly Industry[] = [
         results: [
           { title: "Sample Ducted Comfort | Zoned ducted installs", url: "sampleducted.example", snippet: "New ducted systems and zoning for two-storey homes." },
           { title: "Example Climate Control", url: "exampleclimate.example", snippet: "Ducted installs and servicing. ARC licensed." },
-          { title: "Ducted air conditioning near you — Local trades directory", url: "localtradesdirectory.example", snippet: "Compare installers by suburb, licence and reviews." },
+          { title: "Ducted air conditioning near you | Local trades directory", url: "localtradesdirectory.example", snippet: "Compare installers by suburb, licence and reviews." },
           { title: "Sample Duct Cleaners | Ducted servicing", url: "sampleduct.example", snippet: "Duct cleaning and ducted system servicing." },
         ],
       },
@@ -211,7 +211,7 @@ export const INDUSTRIES: readonly Industry[] = [
         results: [
           { title: "Sample Solar Co | Panels and battery installs", url: "samplesolar.example", snippet: "Solar panels and home batteries. Written quotes." },
           { title: "Example Power Systems", url: "examplepower.example", snippet: "Battery-ready systems and switchboard upgrades." },
-          { title: "Solar installers near you — Local energy directory", url: "localenergydirectory.example", snippet: "Installers listed by suburb, licence and reviews." },
+          { title: "Solar installers near you | Local energy directory", url: "localenergydirectory.example", snippet: "Installers listed by suburb, licence and reviews." },
           { title: "Sample Battery Works", url: "samplebattery.example", snippet: "Battery retrofits for existing solar." },
         ],
       },
