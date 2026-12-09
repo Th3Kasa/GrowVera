@@ -2,6 +2,7 @@ import type { AuditResult } from "./types";
 import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../lib/tiers";
 import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../lib/plans";
 import { describeEnginesUsed } from "../../lib/answerEngines";
+import { competitorReviewMedian } from "./score";
 
 /**
  * The client-facing deliverable: one self-contained HTML page (served from
@@ -81,15 +82,30 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
 
   const tick = (ok: boolean) => (ok ? `<span class="ok">✓</span>` : `<span class="bad">✗</span>`);
   const crawlers = Object.entries(r.site.aiCrawlers);
-  const checks: [string, boolean, string][] = [
-    ["Google Business Profile found", r.gbp.found, yourReviews],
-    ["Opening hours published", !!r.gbp.hasHours, ""],
+  // Section 1: the enquiry path, in the order a customer meets it.
+  const enquiryChecks: [string, boolean, string][] = [
+    ["Tap-to-call link on the home page", !!r.site.hasTapToCall, ""],
+    ["Enquiry form with a phone or email field", !!r.site.hasEnquiryForm, ""],
+    ["Quote, enquiry or contact link near the top of the home page", !!r.site.quotePathOnHome, ""],
     ["Website reachable", r.site.reachable, esc(r.site.url ?? s.website ?? "none")],
     ["HTTPS", r.site.https, ""],
-    ["LocalBusiness structured data", r.site.hasLocalBusinessSchema, r.site.schemaTypes.slice(0, 5).map(esc).join(", ") || "none found"],
+    ["Business details in structured data", r.site.hasLocalBusinessSchema, r.site.schemaTypes.slice(0, 5).map(esc).join(", ") || "none found"],
+    ["Phone number on the page", r.site.phoneOnPage, ""],
+  ];
+
+  // Section 2: the Google profile against nearby businesses in the same search.
+  const nearby = r.nearby ?? [];
+  const nearbyMedian = competitorReviewMedian(nearby.map((n) => ({ name: n.name, mentions: 0, rating: n.rating, reviews: n.reviews })));
+  const googleBody = !r.gbp.found
+    ? `<p class="lede">We did not find a Google Business Profile for ${esc(s.business)}, so there is no rating to compare yet.</p>`
+    : nearby.length
+      ? `<table><thead><tr><th>Business</th><th>Rating</th><th>Google reviews</th></tr></thead><tbody><tr><td><b>${esc(r.gbp.name ?? s.business)}</b> (you)</td><td>${r.gbp.rating ?? "–"}★</td><td>${r.gbp.reviews ?? 0}</td></tr>${nearby.map((n) => `<tr><td>${esc(n.name)}</td><td>${n.rating != null ? `${n.rating}★` : "–"}</td><td>${n.reviews ?? "–"}</td></tr>`).join("")}</tbody></table><p class="lede">The nearby businesses have a median of ${Math.round(nearbyMedian)} Google reviews. You have ${r.gbp.reviews ?? 0}.</p>`
+      : `<p class="lede">We did not get a list of nearby installers for this check, so there is no comparison yet.</p>`;
+
+  // Section 3 (bonus): AI-facing checks, shown after the AI answer blocks.
+  const aiChecks: [string, boolean, string][] = [
     ["Answers customer questions (FAQ)", r.site.hasFaq, ""],
     ["States trade and suburb clearly", r.site.mentionsTrade && r.site.mentionsSuburb, ""],
-    ["Phone number on the page", r.site.phoneOnPage, ""],
     ["AI crawlers allowed", r.site.reachable && crawlers.length > 0 && crawlers.every(([, v]) => v), crawlers.filter(([, v]) => !v).map(([b]) => `blocked: ${esc(b)}`).join(", ")],
     ["llms.txt", r.site.llmsTxt, "optional"],
   ];
@@ -159,6 +175,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .bar{display:inline-block;width:90px;height:8px;background:#E7E9E4;border-radius:9px;vertical-align:middle;margin-right:6px}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
 .heat th[scope=row]{font-weight:500;max-width:420px}.h{text-align:center;font-weight:700;width:90px}.yes{background:#DDF3E8;color:#0A6B45}.some{background:#FCF1D8;color:#8A5A00}.no{background:#FBE3E0;color:#9B2C20}.na{color:var(--faint)}
 .ok{color:var(--accent);font-weight:800}.bad{color:#C0392B;font-weight:800}
+section.sub{padding:24px 0 8px;border-bottom:0}section.sub h3{font-size:20px;margin:0 0 8px}
 .horizon h3{font-size:18px;margin:22px 0 10px}.fix{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}.fix header{display:flex;gap:10px;align-items:center;margin-bottom:6px}.fix h4{font-size:17px;flex:1}.fix p{margin:4px 0;color:var(--muted);font-size:15px}
 .pri{font:800 12px Outfit,sans-serif;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}.p1 .pri{background:#FBE3E0;color:#9B2C20}.owner{font-size:12px;color:var(--faint);border:1px solid var(--border);border-radius:99px;padding:2px 8px}
 details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;gap:12px}summary span{color:var(--faint);font-weight:500;white-space:nowrap}
@@ -176,15 +193,18 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 <div class="dials">${dial(r.score.overall, "AEO score")}${dial(Math.round(r.score.shareOfAnswer * 100), "Share of AI answers %")}${dial(r.score.visibility, "Visibility")}${dial(r.score.technical, "Technical")}</div>
 </div></div>
 <main class="wrap">
-<section><h2>The short version</h2><p class="summary">${esc(r.summary)}</p></section>
-<section><h2>By AI assistant</h2><p class="lede">We asked ${r.prompts.length} questions real customers ask${r.answers.some((a) => a.run > 1) ? ", more than once each, " : " "}and recorded every answer. Share is how often you were named; visibility also credits how high you were listed.</p>
+<section><h2>The short version</h2><p class="summary">${esc(r.summary)}</p><p class="lede">The Scorecard does not time how fast you reply to enquiries. We ask you about that on the call.</p></section>
+<section><h2>Your website's enquiry path</h2><p class="lede">What a customer can do on your site when they are ready to get in touch.</p><table><tbody>${enquiryChecks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section>
+<section><h2>Your Google profile against nearby installers</h2><p class="lede">Your rating and review count, next to up to 3 nearby businesses in the same search.</p>${googleBody}</section>
+<section id="ai-answers"><h2>AI assistant answers (a bonus)</h2><p class="lede">Whether AI assistants name you when customers ask. This is a bonus: it does not measure your enquiry path or your reviews.</p>
+<section class="sub"><h3>By AI assistant</h3><p class="lede">We asked ${r.prompts.length} questions real customers ask${r.answers.some((a) => a.run > 1) ? ", more than once each, " : " "}and recorded every answer. Share is how often you were named; visibility also credits how high you were listed.</p>
 <table><thead><tr><th>Assistant</th><th>Answers</th><th>Share of answers</th><th>Visibility</th></tr></thead><tbody>${engineRows || `<tr><td colspan="4">No answers recorded.</td></tr>`}</tbody></table></section>
-<section><h2>Question by question</h2><p class="lede">Green: you were named every time. Amber: some of the time. Red: never.</p>
+<section class="sub"><h3>Question by question</h3><p class="lede">Green: you were named every time. Amber: some of the time. Red: never.</p>
 <table class="heat"><thead><tr><th>Customer question</th>${engines.map((e) => `<th>${esc(e)}</th>`).join("")}</tr></thead><tbody>${heat}</tbody></table></section>
-<section><h2>Who AI recommends instead</h2><p class="lede">Every business the assistants named, by how often. Your Google profile: <b>${esc(yourReviews)}</b>.</p>
+<section class="sub"><h3>Who AI recommends instead</h3><p class="lede">Every business the assistants named, by how often. Your Google profile: <b>${esc(yourReviews)}</b>.</p>
 <table><thead><tr><th>#</th><th>Business</th><th>Times named</th><th>Google reviews</th></tr></thead><tbody>${competitors}</tbody></table></section>
-<section><h2>Where AI gets its answers</h2><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these sites may help assistants find you. It does not make them name you.</p><ul class="cited">${cited}</ul></section>
-<section><h2>Technical &amp; reputation checks</h2><table><tbody>${checks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section>
+<section class="sub"><h3>Where AI gets its answers</h3><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these sites may help assistants find you. It does not make them name you.</p><ul class="cited">${cited}</ul></section>
+<section class="sub"><h3>Website checks for AI</h3><table><tbody>${aiChecks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section></section>
 <section><h2>Your fix plan</h2><p class="lede">Ranked by impact. P1 first. Each item comes from a gap measured above.</p>${fixesByHorizon || "<p>No material gaps found.</p>"}</section>
 <section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>
 ${upsell}
