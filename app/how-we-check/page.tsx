@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   path: "/how-we-check",
   title: "How it works",
-  description: "How the free Scorecard works: three checks, a worked example on a made-up business, and the paid plans if you want them.",
+  description: "How the free Scorecard works: three checks, a worked example on a fictional business, and the paid plans if you want them.",
 });
 
 /** How it works: the steps, the three checks, a worked example and the closing band. Static and server-rendered. */
