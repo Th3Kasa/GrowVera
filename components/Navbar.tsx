@@ -71,7 +71,7 @@ export default function Navbar() {
           borderBottom: `1px solid ${scrolled ? "var(--color-border)" : "transparent"}`,
         }}
       >
-        <nav aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6" style={{ height: "4rem" }}>
+        <nav aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4rem" }}>
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
           <ul className="hidden lg:flex items-center gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -83,7 +83,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={CHECK_HREF} className="gv-btn gv-btn--sm">
+            <a href={CHECK_HREF} className="gv-btn gv-btn--sm whitespace-nowrap px-3 sm:px-[1.05rem]">
               {CHECK_LABEL}
             </a>
             <button

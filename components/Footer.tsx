@@ -62,7 +62,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="py-6 border-t" style={{ borderColor: "var(--color-on-dark-06)" }}>
-          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>© {year} GrowVera · ABN {SITE.abn}</p>
+          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>{`© ${year} GrowVera · ABN ${SITE.abn}`}</p>
         </div>
       </div>
     </footer>

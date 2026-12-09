@@ -104,7 +104,7 @@ export default function BookPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-5">
             <h2 id="book-offer" style={h2}>What you could buy, if anything</h2>
-            <p style={muted}>No GST is added. Nothing is published for your business without your written approval of the exact wording.</p>
+            <p style={muted}>Prices have no GST added. Nothing is published for your business without your written approval of the exact wording.</p>
           </div>
           <ul className="lg:col-span-6 lg:col-start-7" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {PUBLIC_PLANS.map((plan) => (

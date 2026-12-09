@@ -123,7 +123,8 @@ try {
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
-if (!nav || !nav[0].includes("Free Scorecard")) fail("navbar button is not Free Scorecard");
+if (!nav || !nav[0].includes("Get my free Scorecard")) fail("navbar button is not Get my free Scorecard");
+if (nav && /href="\/ai-visibility\/industries"/.test(nav[0])) fail("navbar still links to Industries (removed from the nav)");
 if (!nav || !nav[0].includes('href="/book"')) fail("navbar missing the Talk to Basem link to /book");
 if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
@@ -354,8 +355,7 @@ if (og) {
 
 // Industry pages (lib/landing/industries.ts): the index and three industry pages, one per group.
 {
-  if (!/<nav[\s\S]*?href="\/ai-visibility\/industries"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Industries");
-  for (const href of ["/ai-visibility/industries", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
+  for (const href of INDUSTRIES.map((i) => industryPath(i.slug))) {
     if (!footer.includes(`href="${href}"`)) fail(`footer missing ${href}`);
   }
   const jsonLdBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
