@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { upsertSubscription } from "@/lib/subscriptions";
-import { upsertClient, updateClient, createClient, getClient, findClientByEmail, newLeadId, type ClientFields, type ClientRecord } from "@/lib/clients";
+import { upsertClient, updateClient, createClient, getClient, findClientByEmail, newLeadId, type ClientFields, type ClientRecord, type ClientStatus } from "@/lib/clients";
 import { listRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "@/lib/airtable";
 import { sendClientEmail } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
@@ -21,9 +21,14 @@ export const dynamic = "force-dynamic";
  *   customer.subscription.created | updated | deleted, invoice.payment_failed
  *
  *   audit (PAID_AUDIT_ENABLED on)  → Status audit_paid, welcome email, deliver.yml dispatched
+ *   payment link, metadata.plan    → overhaul: Status overhaul_paid; capture or pipeline: Status retainer.
+ *                                     Founder alert, nothing sent to the customer. The plan is set in the
+ *                                     link's metadata (and subscription_data.metadata for the monthly plans).
  *   anything else                  → Status paid_unmatched, founder alert, nothing sent to the customer:
  *                                     no or unknown metadata.offer (e.g. a payment link), any
  *                                     subscription checkout, or an audit paid while the switch is off
+ *
+ * Subscription rows store tier from subscription metadata: plan, then offer, then tier.
  *
  * Unset STRIPE_WEBHOOK_SECRET → 503. Bad signature → 400. Processed event ids
  * are stored (lib/stripeEvents.ts), so a replay does nothing. Signature checks
@@ -126,7 +131,19 @@ function paymentSummary(session: Stripe.Checkout.Session): string {
     .join("\n");
 }
 
+const PLAN_PURCHASES = ["overhaul", "capture", "pipeline"] as const;
+type PlanPurchase = (typeof PLAN_PURCHASES)[number];
+
+/** A Payment Link whose metadata.plan names one of the three paid plans, exactly. */
+function planPurchase(session: Stripe.Checkout.Session): PlanPurchase | null {
+  if (!session.payment_link) return null;
+  return PLAN_PURCHASES.find((p) => p === session.metadata?.plan) ?? null;
+}
+
 async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
+  const plan = planPurchase(session);
+  if (plan) return onPlanPurchased(session, plan);
+
   const offer = session.metadata?.offer;
   if (session.mode === "payment" && offer === "audit" && paidAuditEnabled()) return onAuditPaid(session);
 
@@ -179,35 +196,59 @@ async function onAuditPaid(session: Stripe.Checkout.Session) {
 
 /** Record a payment no offer claims, and tell the founder. Never emails the customer. */
 async function onUnmatched(session: Stripe.Checkout.Session, reason: string) {
+  await recordPayment(session, "paid_unmatched", `Payment not matched to an offer: ${reason}`, {
+    title: "Payment needs matching",
+    next: "Nothing was delivered or emailed to the customer. Decide in Stripe and the CRM: deliver by hand, or refund.",
+  });
+}
+
+/** A paid plan from a Payment Link. Overhaul is one-off; capture and pipeline are retainers. */
+async function onPlanPurchased(session: Stripe.Checkout.Session, plan: PlanPurchase) {
+  const overhaul = plan === "overhaul";
+  await recordPayment(session, overhaul ? "overhaul_paid" : "retainer", `Plan purchased: ${plan}.`, {
+    title: overhaul ? "Overhaul bought" : `${plan} retainer bought`,
+    next: overhaul
+      ? "Nothing was emailed to the customer. Deliver the Overhaul by hand, then move the Status on."
+      : "Nothing was emailed to the customer. Set up the retainer by hand, then check the Stripe subscription.",
+  });
+}
+
+/** Write the Leads row (match by LeadId or email, else create) and alert the founder. */
+async function recordPayment(
+  session: Stripe.Checkout.Session,
+  status: ClientStatus,
+  reason: string,
+  alert: { title: string; next: string },
+) {
   const fields = baseFields(session);
   const existing = (fields.LeadId && (await getClient(fields.LeadId))) || (fields.Email && (await findClientByEmail(fields.Email))) || null;
   if (existing?.fields.Notes?.includes(session.id)) return; // already recorded (Stripe retry)
 
-  const text = `Payment not matched to an offer: ${reason} ${paymentSummary(session).replace(/\n/g, " · ")}`;
+  const text = `${reason} ${paymentSummary(session).replace(/\n/g, " · ")}`;
   let leadId: string | undefined;
   let recorded = false;
   if (isConfigured()) {
     if (existing) {
-      await updateClient(existing.id, { Status: "paid_unmatched", StripeCustomer: fields.StripeCustomer, Notes: note(existing, text) });
+      await updateClient(existing.id, { Status: status, StripeCustomer: fields.StripeCustomer, Notes: note(existing, text) });
       leadId = existing.fields.LeadId;
       recorded = true;
     } else {
-      const rec = await createClient({ ...fields, LeadId: newLeadId("pay"), Status: "paid_unmatched", Source: "Stripe", Notes: note(null, text) });
+      const rec = await createClient({ ...fields, LeadId: newLeadId("pay"), Status: status, Source: "Stripe", Notes: note(null, text) });
       leadId = rec?.fields.LeadId;
       recorded = !!rec;
     }
   }
 
   const crm = recorded
-    ? `Leads row ${leadId} is now paid_unmatched.`
+    ? `Leads row ${leadId} is now ${status}.`
     : isConfigured()
       ? "The Leads row could NOT be written. Stripe will retry this event."
       : "Airtable is not configured, so nothing was stored. This email is the only record.";
   await notifyFounder(
-    `[GrowVera] Payment needs matching: ${money(session.amount_total, session.currency)} from ${fields.Email ?? "unknown email"}`,
-    `${reason}\n\n${paymentSummary(session)}\n\n${crm}\nNothing was delivered or emailed to the customer. Decide in Stripe and the CRM: deliver by hand, or refund.`,
+    `[GrowVera] ${alert.title}: ${money(session.amount_total, session.currency)} from ${fields.Email ?? "unknown email"}`,
+    `${reason}\n\n${paymentSummary(session)}\n\n${crm}\n${alert.next}`,
   );
-  if (isConfigured() && !recorded) throw new Error(`CRM write failed for unmatched payment ${session.id}`);
+  if (isConfigured() && !recorded) throw new Error(`CRM write failed for payment ${session.id} (${status})`);
 }
 
 async function onRefunded(charge: Stripe.Charge) {
@@ -245,7 +286,7 @@ async function recordSubscription(sub: Stripe.Subscription) {
     stripe_subscription_id: sub.id,
     stripe_customer_id: idOf(sub.customer) || null,
     customer_email: null,
-    tier: (sub.metadata?.offer as string) ?? (sub.metadata?.tier as string) ?? null,
+    tier: sub.metadata?.plan || sub.metadata?.offer || sub.metadata?.tier || null,
     status: sub.status,
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   });

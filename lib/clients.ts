@@ -4,8 +4,10 @@
  * AEO delivery runner, so every path reads and writes the same fields.
  *
  * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
- * audit_delivered, or refunded at any paid stage. ("retainer"/"churned" are
- * legacy values only.) paid_unmatched: the Stripe webhook took money that no
+ * audit_delivered, or refunded at any paid stage. overhaul_paid: the Overhaul
+ * was bought by Payment Link (one-off, delivered by hand). retainer: a monthly
+ * plan (capture or pipeline) was bought by Payment Link. "churned" is a legacy
+ * value only. paid_unmatched: the Stripe webhook took money that no
  * offer claims; the founder resolves it by hand. mini_unsent / audit_unsent:
  * the report is stored but its email did not go out; the delivery runner
  * resends it without running the audit again.
@@ -23,6 +25,7 @@ export type ClientStatus =
   | "audit_unsent"
   | "audit_delivered"
   | "paid_unmatched"
+  | "overhaul_paid"
   | "retainer"
   | "refunded"
   | "churned"
