@@ -1,137 +1,206 @@
+import { CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
-import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
-import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import ScorecardSample from "@/components/visuals/ScorecardSample";
 import StatFigure from "@/components/StatFigure";
-import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
-import { SITE } from "@/lib/site";
-import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
-import { FAQS, VISIBLE_FAQ_COUNT, faqStructuredData, visibleFaqs } from "@/lib/tiers";
-import { HowItWorksSection, OfferSection } from "./sections";
-import { BookLink, CTA, CtaRow, RunCheck, Section, body, display, h1, h2, lead, muted } from "./ui";
+import SearchResultsMock from "@/components/visuals/SearchResultsMock";
+import { getPlan, OVERHAUL_CREDIT_LINE, planPriceLabel } from "@/lib/plans";
+import { getStat } from "@/lib/publicStats";
+import { faqStructuredData } from "@/lib/tiers";
+import { LEGAL_IDENTITY, SITE } from "@/lib/site";
+import { BookLink, CTA, RunCheck, Section, body, display, h1, h2, h3, lead, muted } from "./ui";
 
 /**
- * Homepage, in conversion order: the question and the form, the problem in
- * published figures, the visitor's own lead numbers, a sample Scorecard, how it
- * works, the offer with its risk reversal, the full form, then FAQ. The pitch
- * is yield on leads already bought (evidence report, 9 Dec 2026), not missed
- * calls or lead prices. AI answers are a bonus check.
+ * Homepage, eleven sections in order. One primary action, "Get my free Scorecard"
+ * (the form, #check), and one secondary, "Talk to Basem" (/book). The pitch is what
+ * a homeowner sees when they look an installer up, not a promise of results.
  */
+
+const overhaulPlan = getPlan("overhaul");
+const capturePlan = getPlan("capture");
+
+/** The six questions on the home page. Exactly these; FAQPage data is built from them. */
+const HOME_FAQS: readonly { q: string; a: string }[] = [
+  { q: "How long does the free Scorecard take?", a: "It is not instant. Basem checks it by hand and emails it to you, and there is no fixed number of days." },
+  { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is a question for the call." },
+  { q: "Do I need to give you website or Google logins?", a: "No." },
+  { q: "Can you guarantee more installs or #1 rankings?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
+  { q: "Who actually does the work?", a: "Basem does. You deal directly with him, not an account manager." },
+  { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then run month to month. Cancel by email. There is no exit fee." },
+];
+
+const BEFORE = [
+  "Your phone number is not tap-to-call on mobile.",
+  "The quote button sits below the fold.",
+  "You have fewer Google reviews than nearby installers.",
+  "There is no LocalBusiness structured data.",
+];
+
+const AFTER = [
+  "Tap-to-call and a “Get a quote” button at the top on mobile.",
+  "A clear enquiry and quote follow-up flow.",
+  "A simple system to ask customers for genuine Google reviews.",
+  "LocalBusiness structured data and clear service areas.",
+];
+
+const STEPS = [
+  { title: "Free Scorecard", price: "A$0", text: "Send your business name and suburb. No logins. Basem checks it by hand and emails it to you." },
+  { title: "Quick call", price: "Optional", text: "We go through your Scorecard and how quotes are followed up today." },
+  { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "The work list is agreed in writing before you pay." },
+  { title: "Monthly plan", price: "Optional", text: `${capturePlan.name} is ${planPriceLabel(capturePlan)} a month, no GST added. ${OVERHAUL_CREDIT_LINE}` },
+] as const;
+
+const RISKS = [
+  { title: "Written approval first", text: "We publish nothing on your website, listings or profiles until you approve the exact wording in writing." },
+  { title: "Clear scope upfront", text: "Every paid plan starts with a written scope you see before any payment." },
+  { title: "Overhaul credited forward", text: `${planPriceLabel(overhaulPlan)}, no GST added, comes off month 1 if you start a monthly plan within 14 days.` },
+  { title: "Clean, ethical work", text: "No fake reviews, no paid links, and no lock-in after month 3." },
+] as const;
+
+const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
+
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
-  const visible = visibleFaqs();
-  const more = FAQS.slice(VISIBLE_FAQ_COUNT);
   const firstQuote = getStat("first-quote");
   const leadPrice = getStat("solarquotes-lead");
 
   return (
     <div className="home-pad" style={{ background: "var(--color-bg)" }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(visible)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(HOME_FAQS)) }} />
 
-      {/* 1. Hero: the question, then step 1 of the free check. The form crosses into the next band. */}
-      <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(6.5rem, 11vw, 8.5rem)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-          <div className="lg:col-span-7" style={{ marginBottom: "calc(-1 * var(--space-5))" }}>
+      {/* 1. Hero: the question and step 1 of the free Scorecard. */}
+      <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(6.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
+          <div className="lg:col-span-7">
             <h1 id="home-title" style={h1}>
-              How many of the leads you buy <span className="gv-mark">turn into installs</span>?
+              How many of the leads you buy <span className="gv-mark">actually turn into installs</span>?
             </h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
-              A free Scorecard for Solar & Battery and HVAC installers. We check what a homeowner sees when they look you up: your website&apos;s enquiry and quote path, your Google reviews next to nearby installers and, as a bonus, what AI assistants say.
+              A free Scorecard for Australian Solar & Battery and HVAC installers, checked by Basem. See what homeowners find when they look you up: your mobile quote path, your Google reviews next to nearby installers, and AI answers.
             </p>
-            <ScorecardForm id="hero-check" />
+            <ScorecardForm id="check" paidAudit={paidAudit} />
             <p style={{ ...body, marginTop: "var(--space-2)" }}>
               Rather talk first? <BookLink label={CTA.talkShort} />
             </p>
           </div>
+          {/* Desktop only: on mobile the mock would push the form below the fold, so it is omitted. */}
           <div className="hidden lg:block lg:col-span-5 lg:pt-2">
             <SearchResultsMock />
           </div>
         </div>
       </section>
 
-      {/* 2. The problem: published figures, then what a homeowner compares. */}
-      <Section id="why-this-matters" labelledBy="why-title" tint width="wide" style={{ paddingTop: "calc(var(--space-section) + var(--space-5))" }}>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-8">
-          <div className="md:col-span-7">
-            <h2 id="why-title" style={h2}>A bought lead is a race between installers</h2>
-            <p style={muted}>
-              Shared leads are cheap to buy. The job usually goes to whoever gets back first, follows up the quote and looks trustworthy when the homeowner checks.
-            </p>
-            <StatFigure stat={firstQuote} style={{ marginTop: "var(--space-4)" }} />
+      {/* 2. The pain: two published figures, then one bridge line. */}
+      <Section id="why" labelledBy="why-title" tint width="wide">
+        <h2 id="why-title" style={h2}>A bought lead is a race, and homeowners check you before they reply.</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
+          <div className="gv-e1" style={card}>
+            <StatFigure stat={firstQuote} size="small" />
           </div>
-          <div className="md:col-span-4 md:col-start-9" style={{ alignSelf: "end", borderTop: "1px solid var(--color-border-strong)", paddingTop: "var(--space-2)" }}>
+          <div className="gv-e1" style={card}>
             <StatFigure stat={leadPrice} size="small" />
           </div>
-          <p className="md:col-span-12" style={{ ...body, fontSize: "0.92rem", paddingTop: "var(--space-2)", borderTop: "1px solid var(--color-border)" }}>
-            {PUBLIC_STATS_NOTE}
-          </p>
         </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8" style={{ marginTop: "var(--space-5)" }}>
-          <div className="lg:col-span-5">
-            <h3 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>Before they call, homeowners look you up</h3>
-            <p style={muted}>
-              They open your website on their phone and look for a way to ask for a quote. They compare Google reviews. Some ask an AI assistant who to call. The Scorecard checks all three, in that order. It does not time how fast you reply; we ask you about that on the call.
-            </p>
-            <CtaRow href="#check" label={CTA.problem} book={false} />
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <ChatAnswerMock sample="solar" caption="An AI-style answer" />
-          </div>
-        </div>
+        <p style={{ ...lead, marginTop: "var(--space-4)", fontSize: "var(--step-2)" }}>
+          Speed gets you in the race. What homeowners see when they look you up decides whether they pick up.
+        </p>
       </Section>
 
-      {/* 3. The visitor's own numbers (their arithmetic, not a prediction). */}
-      <Section id="whats-at-stake" labelledBy="stake-title" width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-          <div className="lg:col-span-4">
-            <h2 id="stake-title" style={h2}>What would better follow-up be worth to you?</h2>
-            <p style={muted}>Put in your own lead numbers. Nothing you type here is sent anywhere. The result is your arithmetic, not a forecast.</p>
-          </div>
-          <div className="lg:col-span-7 lg:col-start-6">
-            <StakeEstimator formId="check" />
-          </div>
+      {/* 3. The calculator: the visitor's own numbers, with the result beside the inputs. */}
+      <Section id="calculator" labelledBy="calculator-title" width="wide">
+        <div style={{ maxWidth: "42rem", marginBottom: "var(--space-4)" }}>
+          <h2 id="calculator-title" style={h2}>What is a small lift in close rate worth to you?</h2>
+          <p style={muted}>Put in your own lead numbers. Nothing you type here is sent anywhere.</p>
         </div>
-      </Section>
-
-      {/* 4. A sample Scorecard, with made-up data. */}
-      <Section id="sample-scorecard" labelledBy="sample-title" tint width="wide">
-        <div style={{ maxWidth: "40rem", marginBottom: "var(--space-4)" }}>
-          <h2 id="sample-title" style={h2}>What a Scorecard looks like</h2>
-          <p style={muted}>A made-up installer, laid out on one screen. Every name and number below is invented.</p>
-        </div>
-        <ScorecardSample />
+        <StakeEstimator />
         <div style={{ marginTop: "var(--space-4)" }}>
-          <RunCheck href="/how-we-check" variant="ghost">{CTA.sample}</RunCheck>
+          <RunCheck href="#check">{CTA.hero}</RunCheck>
         </div>
       </Section>
 
-      {/* 5. How it works: four steps. */}
-      <HowItWorksSection paidAudit={paidAudit} />
+      {/* 4. Solution (#how-homeowners-check) and 8. Pricing (#pricing) are added once the PlanCards and mocks are ready. */}
 
-      {/* 6. The offer, with what the visitor is not risking. */}
-      <OfferSection paidAudit={paidAudit} />
-
-      {/* 7. The full free-check form, on the one dark band. */}
-      <section id="free-check" aria-labelledby="close-title" className="gv-on-dark" style={{ background: "var(--color-accent-deepest)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
-          <div className="lg:col-span-5">
-            <h2 id="close-title" style={{ ...h2, color: "#fff" }}>{freeCheckLive() ? "Send it. We email you your Scorecard." : "Send a request. We follow up by email."}</h2>
-            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, maxWidth: "32rem", margin: 0 }}>
-              {freeCheckBandLine()}
-            </p>
-            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
-              Rather speak to a person? <BookLink light />
-            </p>
+      {/* 5. The 7-Day Overhaul, as the work done. */}
+      <Section id="overhaul" labelledBy="overhaul-title" tint width="wide">
+        <h2 id="overhaul-title" style={h2}>What the 7-Day Overhaul works on</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
+          <div className="gv-e1" style={card}>
+            <h3 style={h3}>Before</h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: "var(--space-2) 0 0", display: "grid", gap: "0.7rem" }}>
+              {BEFORE.map((item) => (
+                <li key={item} style={{ display: "flex", gap: "0.65rem", ...body }}>
+                  <XCircle size={20} weight="fill" aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.15rem", color: "var(--color-text-muted)" }} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <ScorecardForm id="check" paidAudit={paidAudit} />
+          <div className="gv-e1" style={card}>
+            <h3 style={h3}>After the Overhaul</h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: "var(--space-2) 0 0", display: "grid", gap: "0.7rem" }}>
+              {AFTER.map((item) => (
+                <li key={item} style={{ display: "flex", gap: "0.65rem", ...body, color: "var(--color-text)" }}>
+                  <CheckCircle size={20} weight="fill" aria-hidden="true" style={{ flexShrink: 0, marginTop: "0.15rem", color: "var(--color-accent-deep)" }} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* 8. FAQ: the questions that stop people sending it. */}
-      <Section id="faq" labelledBy="faq-title" width="wide">
+      {/* 6. How it works: four steps, one line each. */}
+      <Section id="how-it-works" labelledBy="how-title" width="wide">
+        <h2 id="how-title" style={h2}>How it works</h2>
+        <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4" style={{ listStyle: "none", padding: 0, margin: "var(--space-3) 0 0", gap: "var(--space-3) var(--space-3)" }}>
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="gv-e1" style={{ padding: "clamp(1.1rem, 2.5vw, 1.4rem)" }}>
+              <p aria-hidden="true" style={{ fontFamily: display, fontWeight: 700, fontSize: "var(--step-2)", color: "var(--color-text-muted)", margin: "0 0 0.4rem", fontVariantNumeric: "tabular-nums" }}>
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3 style={h3}>
+                <span className="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
+              <p style={{ fontWeight: 700, color: "var(--color-accent-deep)", margin: "0 0 0.4rem", fontSize: "0.95rem" }}>{step.price}</p>
+              <p style={{ ...body, fontSize: "0.95rem" }}>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p style={{ ...body, marginTop: "var(--space-3)" }}>
+          <a href="/how-we-check" className="gv-link">See how it works</a>
+        </p>
+      </Section>
+
+      {/* 7. The founder. */}
+      <Section id="basem" labelledBy="basem-title" tint width="wide">
+        <div className="gv-e1 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4 items-start" style={{ padding: "clamp(1.5rem, 3vw, 2.25rem)" }}>
+          <div className="md:col-span-2" aria-hidden="true">
+            <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "#0f5132", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: display, fontWeight: 700, fontSize: "1.5rem" }}>B</div>
+          </div>
+          <div className="md:col-span-10">
+            <h2 id="basem-title" style={h2}>You deal directly with Basem, not an account manager.</h2>
+            <p style={{ ...body, color: "var(--color-text)" }}>
+              Basem works directly with each installer. GrowVera is built only for Australian Solar & Battery and HVAC installers. Nothing goes live without your written approval.
+            </p>
+            <p style={{ ...muted, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>ABN {LEGAL_IDENTITY.abn}</p>
+          </div>
+        </div>
+      </Section>
+
+      {/* 9. Risk reversal. */}
+      <Section id="risk" labelledBy="risk-title" width="wide">
+        <h2 id="risk-title" style={h2}>What you are not risking</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6" style={{ marginTop: "var(--space-3)" }}>
+          {RISKS.map((item) => (
+            <div key={item.title} className="gv-e1" style={card}>
+              <h3 style={h3}>{item.title}</h3>
+              <p style={body}>{item.text}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* 10. FAQ: exactly the six questions above. */}
+      <Section id="faq" labelledBy="faq-title" tint width="wide">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
@@ -142,14 +211,8 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </div>
           </div>
           <div className="lg:col-span-7 lg:col-start-6" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
-            {visible.map((item, i) => (
+            {HOME_FAQS.map((item, i) => (
               <details key={item.q} open={i === 0} className="gv-faq">
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-            {more.map((item) => (
-              <details key={item.q} className="gv-faq">
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>
               </details>
@@ -157,6 +220,24 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           </div>
         </div>
       </Section>
+
+      {/* 11. Final band: the same form, with its own id. No gap to the footer. */}
+      <section id="final-cta" aria-labelledby="close-title" className="gv-on-dark" style={{ background: "#0f5132", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)", marginBottom: 0 }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
+          <div className="lg:col-span-5">
+            <h2 id="close-title" style={{ ...h2, color: "#fff" }}>See what homeowners see when they look you up.</h2>
+            <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: 0 }}>
+              Get your free Scorecard, checked by Basem. No logins, no obligation.
+            </p>
+            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)" }}>
+              Rather talk first? <BookLink label={CTA.talkShort} light />
+            </p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <ScorecardForm id="check-final" paidAudit={paidAudit} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
