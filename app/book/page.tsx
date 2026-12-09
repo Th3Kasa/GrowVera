@@ -62,7 +62,7 @@ export default function BookPage() {
             <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 999, background: "#0f5132", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 700, marginBottom: "var(--space-3)" }}>
               B
             </div>
-            <h1 id="book-title" style={h1}>Talk to {founder}</h1>
+            <h1 id="book-title" style={h1}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
               A free, short video call about your Scorecard, your lead sources and how quotes are followed up.
             </p>

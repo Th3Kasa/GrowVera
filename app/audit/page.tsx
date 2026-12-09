@@ -9,7 +9,7 @@ const paidAudit = paidAuditEnabled();
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free Enquiry & Visibility Scorecard",
-  description: "A free Scorecard for Solar & Battery and HVAC installers: your website's enquiry path, your Google reviews next to nearby installers, and AI answers. Checked by Basem before it is emailed.",
+  description: "A free Scorecard for Solar & Battery and HVAC installers: your enquiry path, Google reviews and AI answers. Checked by Basem.",
 });
 
 const NEXT_STEPS = [

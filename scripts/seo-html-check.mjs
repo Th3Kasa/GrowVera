@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
  * checkout 503 are checked against it.
  */
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
-import { FAQS, VISIBLE_FAQ_COUNT, paidAuditEnabled } from "../lib/tiers.ts";
+import { paidAuditEnabled } from "../lib/tiers.ts";
 import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
 import { findClinicIssues } from "../lib/clinicRules.ts";
@@ -117,12 +117,17 @@ try {
   const faqLd = JSON.parse(jsonLd[1]);
   if (faqLd["@type"] !== "FAQPage") fail("home FAQ JSON-LD type");
   const asked = (faqLd.mainEntity ?? []).map((item) => item.name);
-  const visibleQs = FAQS.slice(0, VISIBLE_FAQ_COUNT).map((item) => item.q);
-  if (JSON.stringify(asked) !== JSON.stringify(visibleQs)) fail(`FAQPage questions ${JSON.stringify(asked)}`);
-  for (const item of FAQS.slice(VISIBLE_FAQ_COUNT)) {
-    if (!home.includes(item.q)) fail(`home HTML missing FAQ ${item.q}`);
-    if (jsonLd[1].includes(item.q)) fail(`FAQPage includes collapsed question ${item.q}`);
-  }
+  // The home page's six questions (components/home/HomeView.tsx HOME_FAQS), all in the HTML and in FAQPage JSON-LD.
+  const homeQs = [
+    "How long does the free Scorecard take?",
+    "Does the Scorecard check how fast I reply to leads?",
+    "Do I need to give you website or Google logins?",
+    "Can you promise more installs or a #1 ranking?",
+    "Who actually does the work?",
+    "Is there a long-term lock-in?",
+  ];
+  if (JSON.stringify(asked) !== JSON.stringify(homeQs)) fail(`FAQPage questions ${JSON.stringify(asked)}`);
+  for (const q of homeQs) if (!home.includes(q)) fail(`home HTML missing FAQ ${q}`);
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
@@ -426,7 +431,8 @@ if (og) {
     for (const check of industry.checks) if (!visible.includes(check.title)) fail(`${path} missing check "${check.title}"`);
     for (const faq of industry.faqs) if (!visible.includes(faq.q)) fail(`${path} missing FAQ "${faq.q}"`);
     // The mocks carry the made-up-data label, unblurred.
-    const captions = html.split(SAMPLE_CAPTION).length - 1;
+    // Count the HTML element only: the RSC payload repeats the text, so a plain text count doubles.
+    const captions = (html.match(/<figcaption data-sample-label=""/g) || []).length;
     if (captions !== 3) fail(`${path} has ${captions} "${SAMPLE_CAPTION}" captions, expected one per mock (3)`);
     if (html.includes("Example only")) fail(`${path} still shows the retired "Example only" label`);
     for (const name of [...industry.shift.answer.names.map((n) => n.name)]) if (!visible.includes(name)) fail(`${path} mock missing ${name}`);

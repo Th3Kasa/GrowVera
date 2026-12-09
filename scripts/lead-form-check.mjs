@@ -239,7 +239,7 @@ async function answerQuestions(page, a = {}) {
   // Zero close rate: no cost per sale.
   await est.getByLabel("Your close rate now").fill("0");
   assert.equal(await out("cost-now"), "Not available");
-  assert.match(await est.textContent(), /Your numbers, not a forecast\. No independent Australian close-rate benchmark exists\./);
+  assert.match(await est.textContent(), /Simple arithmetic based on your inputs, not a forecast\./);
   await page.getByRole("link", { name: "Request my free Scorecard" }).click();
   await page.waitForFunction(() => location.hash === "#check");
   console.log("✓ estimator: defaults, preset, own numbers, margin, zero close rate, link to the form");
