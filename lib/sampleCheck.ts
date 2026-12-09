@@ -59,8 +59,8 @@ export interface SampleCheck {
 }
 
 export const SAMPLE_CHECK: SampleCheck = {
-  methodVersion: "v1",
-  updated: "2026-11-12",
+  methodVersion: "v2",
+  updated: "2026-12-09",
   business: SAMPLE_BUSINESS,
   trade: "plumber",
   suburb: "Sampleton",

@@ -9,6 +9,7 @@ import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import SampleLabel from "@/components/visuals/SampleLabel";
 import { SITE } from "@/lib/site";
 import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
+import { paidAuditEnabled } from "@/lib/tiers";
 import { INDUSTRIES_PATH, getIndustry, industryPath, isHealthIndustry, type Industry } from "@/lib/landing/industries";
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
@@ -71,7 +72,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
           <div className="lg:col-span-5">
             <h2 id="asks-title" style={h2}>What customers ask AI about {industry.topic}</h2>
-            <p style={muted}>Examples of the kind of question the audit asks for {industry.audience}, written by {SITE.name}. Each is tied to a real suburb.</p>
+            <p style={muted}>Examples of the questions homeowners ask AI assistants about this work, written by {SITE.name}. Each is tied to a real suburb.</p>
           </div>
           <blockquote className="lg:col-span-7" style={{ margin: 0, paddingLeft: "var(--space-3)", borderLeft: "3px solid var(--color-accent)" }}>
             <p style={{ fontFamily: display, fontSize: "var(--step-4)", fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.015em", color: "var(--color-text)", margin: 0 }}>&ldquo;{firstPrompt}&rdquo;</p>
@@ -89,7 +90,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       {/* 3. What we check: the two that decide it, then the rest. */}
       <Section id="what-we-check" labelledBy="checks-title" width="wide">
         <h2 id="checks-title" style={h2}>What we check for {industry.audience}</h2>
-        <p style={muted}>The Full AI Visibility Audit looks at these for your business. The free request is where it starts.</p>
+        <p style={muted}>{paidAuditEnabled() ? "The Full AI Visibility Audit looks at these for your business. The free Scorecard is where it starts." : "These are what the Full AI Visibility Audit looks at. The audit is not on sale at the moment; the free Scorecard is where to start."}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6" style={{ marginTop: "var(--space-4)" }}>
           {mainChecks.map((check) => (
             <div key={check.title} style={{ padding: "var(--space-3) 0", borderTop: "2px solid var(--color-text)" }}>

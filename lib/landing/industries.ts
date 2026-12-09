@@ -159,7 +159,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Ducted Air Conditioning | GrowVera",
     metaDescription: "Free AI visibility check for ducted air conditioning businesses in Australia. See if AI assistants name you, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a household asks an AI assistant who can install or zone a ducted system, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a household asks an AI assistant who can install or zone a ducted system, is your business in the answer? The free Scorecard's bonus section records whether you are named and who is named instead.",
     prompts: [
       "We're building a two-storey home in Mernda and want zoned ducted air con. Which installers do that kind of job?",
       "Our ducted system in Morningside hasn't been serviced in years and smells musty. Who services and cleans ducted units?",
@@ -218,7 +218,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "AI Visibility for Solar and Battery | GrowVera",
     metaDescription: "Free AI visibility check for solar and battery installers in Australia. See if AI assistants name your business, and how to improve your chances.",
     h1Words: H1_WORDS,
-    sub: "When a homeowner asks an AI assistant who can put panels or a home battery on their roof, is your business in the answer? The audit records whether you are named, who is named instead, and what to fix first.",
+    sub: "When a homeowner asks an AI assistant who can put panels or a home battery on their roof, is your business in the answer? The free Scorecard's bonus section records whether you are named and who is named instead.",
     prompts: [
       "We want solar panels on a north-facing roof in Hillarys. Which installers can show the system size and what it should produce before we sign?",
       "We're adding a battery to our existing solar in Kellyville. Who can check our inverter is compatible first?",

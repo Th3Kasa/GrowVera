@@ -35,7 +35,7 @@ export default function IndustriesPage() {
             AI visibility for Australian local businesses, by industry
           </h1>
           <p style={lead}>
-            Homeowners ask AI assistants who can install solar, add a battery or put in ducted air conditioning. There is a page for each of those trades, showing the questions the audit asks and what it checks. Pick yours, or request a free check for any local business.
+            Homeowners ask AI assistants who can install solar, add a battery or put in ducted air conditioning. There is a page for each, with example questions and what we look at. Pick yours, or request a free Scorecard.
           </p>
         </div>
       </section>

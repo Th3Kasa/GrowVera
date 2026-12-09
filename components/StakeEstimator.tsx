@@ -105,7 +105,7 @@ export default function StakeEstimator({ formId = "check" }: { formId?: string }
           <span aria-hidden="true" style={prefix}>A$</span>
           <input id={fid("cpl")} className="gv-field" style={number} type="number" inputMode="numeric" min={STAKE_LIMITS.costPerLead.min} max={STAKE_LIMITS.costPerLead.max} step={1} value={raw.costPerLead} onChange={set("costPerLead")} aria-invalid={adjusted("costPerLead") || undefined} />
         </div>
-        <StatFigure stat={cost} size="small" style={{ marginTop: "0.75rem" }} />
+        <StatFigure stat={cost} size="note" style={{ marginTop: "0.75rem" }} />
       </div>
 
       <div style={field}>
