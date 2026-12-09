@@ -123,6 +123,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("OPENROUTER_MODEL_REVIEW", [L], false, "model override"),
   e("OPTIMIZER_MIN_SAMPLE", [L], false, "optimizer threshold"),
   e("OPTIMIZER_MIN_BOOKING_RATE", [L], false, "optimizer threshold"),
+  e("LINK_CHECK_EXTRA_PURGE", [L], false, "scripts/link-check.mjs self-test only: extra strings that must fail the purge check, separated by |; leave unset"),
 ];
 
 export const ENV_BY_NAME = new Map(ENV_SPEC.map((s) => [s.name, s]));
