@@ -28,7 +28,9 @@
     "outreach:lint": "tsx scripts/outreach-lint.ts",
     "outreach:test": "tsx scripts/outreach-test.ts",
     "leads": "tsx pipeline/leadgen/cli.ts",
-    "leads:test": "tsx pipeline/leadgen/test.ts"
+    "leads:test": "tsx pipeline/leadgen/test.ts",
+    "onboarding:pdf": "tsx scripts/generate-onboarding-pdf.ts",
+    "onboarding:check": "tsx scripts/onboarding-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

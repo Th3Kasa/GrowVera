@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrowVera welcome pack</title>
+<style>
+@page { size: A4; margin: 15mm 18mm; }
+
+:root {
+  --ink: #111111;
+  --accent: #14532d;
+  --muted: #555555;
+  --rule: #cfd8d2;
+  --do-bg: #e6f4ea;
+  --never-bg: #fbe5e5;
+  --callout-bg: #f2f7f3;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.4;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Each section is one A4 page. Flex column pushes the footer to the bottom. */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-1 { break-after: page; }
+
+@media print {
+  .page { min-height: 262mm; }
+}
+
+@media screen {
+  body { background: #e6e9e7; padding: 16px 0; }
+  .page {
+    width: min(174mm, calc(100% - 32px));
+    margin: 0 auto 16px;
+    padding: 12mm 14mm;
+    background: #ffffff;
+    min-height: 297mm;
+  }
+}
+
+.eyebrow {
+  margin: 0 0 2mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0 0 3mm;
+  font-size: 20pt;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+h2 {
+  margin: 6mm 0 2.5mm;
+  font-size: 13pt;
+  line-height: 1.25;
+  color: var(--accent);
+  break-after: avoid;
+}
+
+p { margin: 0 0 2.5mm; }
+
+.lead { font-size: 11pt; }
+
+strong { font-weight: 700; }
+
+/* Page 1: timeline cards */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm;
+  list-style: none;
+  margin: 0 0 3mm;
+  padding: 0;
+  counter-reset: step;
+}
+
+.step {
+  counter-increment: step;
+  break-inside: avoid;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 3mm 3.5mm;
+}
+
+.step::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 1.5mm;
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* Tier notes */
+.callout {
+  break-inside: avoid;
+  margin: 0 0 2mm;
+  padding: 2.2mm 3.5mm;
+  background: var(--callout-bg);
+  border-left: 3px solid var(--accent);
+  font-size: 10pt;
+}
+
+/* Safe access table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 2mm;
+  break-inside: avoid;
+}
+
+tr { break-inside: avoid; }
+
+th, td {
+  width: 50%;
+  padding: 2.2mm 3mm;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th { font-size: 10pt; color: var(--accent); }
+
+th.do, td.do { background: var(--do-bg); }
+th.never, td.never { background: var(--never-bg); }
+
+/* Approval box */
+.approval {
+  break-inside: avoid;
+  margin-top: 4mm;
+  padding: 3mm 4mm 3.5mm;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.approval h2 { margin-top: 0; }
+.approval p { margin-bottom: 0; }
+
+/* Page 2: checklist */
+.checklist {
+  list-style: none;
+  margin: 4mm 0 0;
+  padding: 0;
+}
+
+.checklist > li {
+  position: relative;
+  break-inside: avoid;
+  margin: 0 0 4mm;
+  padding-left: 9mm;
+}
+
+.checklist > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .25em;
+  width: 4.2mm;
+  height: 4.2mm;
+  border: 1.3px solid var(--ink);
+  border-radius: 1px;
+}
+
+.checklist ul {
+  margin: 1.5mm 0 0;
+  padding-left: 5mm;
+}
+
+.checklist ul li { margin: 0 0 1mm; }
+
+.badge {
+  display: inline-block;
+  margin-right: 1mm;
+  padding: 1mm 1.6mm;
+  border-radius: 2px;
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .06em;
+  vertical-align: .1em;
+}
+
+.badge.required { background: var(--accent); color: #ffffff; }
+.badge.scope { background: #ffffff; color: var(--accent); border: 1px solid var(--accent); }
+
+.bullets {
+  margin: 0 0 2mm;
+  padding-left: 5mm;
+}
+
+.bullets li { margin: 0 0 2mm; }
+
+/* Footers sit at the foot of each page */
+.foot {
+  margin: auto 0 0;
+  padding-top: 3mm;
+  font-size: 8pt;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+
+<section class="page page-1">
+
+  <p class="eyebrow">GrowVera welcome pack · {{BUSINESS_NAME}}</p>
+
+  <h1>Welcome aboard, {{CONTACT}}.</h1>
+
+  <p class="lead">Thanks for choosing the {{PLAN_NAME}} ({{PLAN_PRICE}}) for {{BUSINESS_NAME}}, your {{TRADE}} business in {{SUBURB}}. Here's how the first week runs and what we need from you.</p>
+
+  <h2>How your first week works</h2>
+
+  <ol class="steps">
+    <li class="step"><strong>You send access.</strong> Use the checklist on page 2. Invites only, no passwords.</li>
+    <li class="step"><strong>We draft, you approve.</strong> We send each change as the exact wording. Nothing moves until you say yes in writing.</li>
+    <li class="step"><strong>Approved work goes live.</strong> We make only the approved changes and tell you what changed.</li>
+  </ol>
+
+  <div class="callout" data-tiers="overhaul"><strong>Thinking about a monthly plan?</strong> {{CREDIT_LINE}}</div>
+
+  <div class="callout" data-tiers="capture pipeline"><strong>Your plan term.</strong> {{MIN_TERM_LINE}}</div>
+
+  <h2>Safe access: invites, never passwords</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="do">Do this</th>
+        <th class="never">Never do this</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="do"><strong>Invite {{EMAIL}} as a Manager</strong> on your Google Business Profile.</td>
+        <td class="never"><strong>No—never email or text us a password.</strong> Not for Google, your website or anything else.</td>
+      </tr>
+      <tr>
+        <td class="do"><strong>Invite {{EMAIL}} as a user</strong> on your website platform.</td>
+        <td class="never"><strong>Don't make us an owner.</strong> Manager or editor access is enough.</td>
+      </tr>
+      <tr>
+        <td class="do"><strong>Keep your own login.</strong> You can remove us any time from the same screen.</td>
+        <td class="never"><strong>Don't pass on login codes.</strong> If Google or your website texts you a code, keep it to yourself.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="approval">
+    <h2>Nothing goes live without your written OK</h2>
+    <p>We publish nothing on your website, listings or profiles, and send nothing to your customers, unless you have approved the exact wording in writing first. (Terms, clause 3.) A reply email saying "approved" counts.</p>
+  </div>
+
+  <p class="foot">Prepared for {{BUSINESS_NAME}} · Page 1 of 2</p>
+
+</section>
+
+<section class="page page-2">
+
+  <h1>Your 10-Minute Setup Checklist</h1>
+
+  <p><strong>REQUIRED</strong> items let us start. <strong>IF IN SCOPE</strong> items apply only if your written scope includes them.</p>
+
+  <ul class="checklist">
+    <li><span class="badge required">REQUIRED</span> <strong>Add us to your Google Business Profile.</strong> Search Google for your business name, then choose <strong>More › Business Profile settings › People and access › Add</strong>. Enter {{EMAIL}}, pick <strong>Manager</strong> and send the invite. Only the profile owner sees this option.</li>
+
+    <li><span class="badge required">REQUIRED</span> <strong>Add us to your website.</strong>
+      <ul>
+        <li><strong>WordPress:</strong> Users › Add New User. Enter {{EMAIL}} and pick the role your scope names.</li>
+        <li><strong>Wix:</strong> Settings › Roles &amp; Permissions › Invite People.</li>
+        <li><strong>Squarespace:</strong> Settings › Permissions &amp; Ownership › invite a contributor with Website editor access.</li>
+        <li><strong>Something else?</strong> Reply with the platform name and we'll send the steps.</li>
+      </ul>
+    </li>
+
+    <li><span class="badge required">REQUIRED</span> <strong>Confirm your services and suburbs.</strong> Reply with the jobs you want more of and the suburbs you cover around {{SUBURB}}.</li>
+
+    <li data-tiers="overhaul"><span class="badge scope">IF IN SCOPE</span> <strong>Send your logo and a few job photos.</strong> Your own photos of real installs, with customer details and house numbers out of shot.</li>
+
+    <li data-tiers="capture"><span class="badge scope">IF IN SCOPE</span> <strong>Tell us your main lead source and how you ask for reviews now.</strong> For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.</li>
+
+    <li data-tiers="pipeline"><span class="badge scope">IF IN SCOPE</span> <strong>List every lead source and how you ask for reviews now.</strong> Web forms, phone, ads and quote sites, plus who sends review requests.</li>
+
+    <li data-tiers="pipeline"><span class="badge scope">IF IN SCOPE</span> <strong>Export your open quotes as a CSV.</strong> From your CRM or quoting tool: first name, suburb, quote date, system and status only. Share it as a file link, not an email attachment.</li>
+  </ul>
+
+  <h2>What happens next</h2>
+
+  <ul class="bullets">
+    <li><strong>Questions?</strong> Email {{EMAIL}} or reply to the welcome email. {{FOUNDER}} looks after your account directly.</li>
+    <li><strong>Menus look different?</strong> Google and website platforms move their menus around. Reply and we'll walk you through it.</li>
+  </ul>
+
+  <p class="foot">{{FOOTER}} · Prepared for {{BUSINESS_NAME}} · Page 2 of 2</p>
+
+</section>
+
+</body>
+</html>
