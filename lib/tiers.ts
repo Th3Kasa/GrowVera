@@ -84,7 +84,7 @@ export const OFFERS: Offer[] = [
     price: 0,
     billing: "free",
     outcome: "See what a homeowner sees when they look you up: your website's enquiry path, your Google reviews next to nearby installers, and AI answers.",
-    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers and, as a bonus, ask ${formatEngineList()} customer-style questions for your trade and suburb.`,
+    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers and, as a bonus, ask ${formatEngineList()} questions a homeowner would ask for your trade and suburb.`,
     includes: [
       "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
       "Your Google rating and review count next to nearby installers",
@@ -101,10 +101,10 @@ export const OFFERS: Offer[] = [
     name: "Full AI Visibility Audit",
     price: 537,
     billing: "one_off",
-    outcome: "Whether AI assistants name your business for 10 customer-style questions, who they name instead, and a ranked list of fixes.",
-    desc: "10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
+    outcome: "Whether AI assistants name your business for 10 questions a homeowner would ask, who they name instead, and a ranked list of fixes.",
+    desc: "10 questions a homeowner would ask about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
     includes: [
-      "10 customer-style questions about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
+      "10 questions a homeowner would ask about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
       "Each question asked by hand in 3 AI assistants, 3 times each: 90 recorded answers",
       "Whether you were named, and who was named instead",
       "What the answers get wrong about your business",
@@ -131,7 +131,7 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 customer-style questions. It is not instant: Basem checks it and emails you a link." }
+    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 questions a homeowner would ask. It is not instant: Basem checks it and emails you a link." }
     : { q: "When do I get my Scorecard?", a: "It is not instant. Basem checks it by hand and emails it to you." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. We don't send fake enquiries to time you. On the call we ask where your leads come from and how quotes are followed up today." },
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },

@@ -92,7 +92,7 @@ export default function ScorecardSample() {
           </Panel>
           <Panel title="3. Bonus: AI assistant answers" className="md:col-span-2">
             <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-              <span style={{ marginRight: "0.5rem" }}><AnswerMarks named={d.ai.named} asked={d.ai.questions} /></span>Named in <b>{d.ai.named} of {d.ai.questions}</b> customer-style questions. Named instead: {d.ai.namedInstead.join(", ")}.
+              <span style={{ marginRight: "0.5rem" }}><AnswerMarks named={d.ai.named} asked={d.ai.questions} /></span>Named in <b>{d.ai.named} of {d.ai.questions}</b> questions a homeowner would ask. Named instead: {d.ai.namedInstead.join(", ")}.
             </p>
           </Panel>
           <Panel title="Fixes to look at first (sample)" className="md:col-span-2">

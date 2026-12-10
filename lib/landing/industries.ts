@@ -159,9 +159,9 @@ export const INDUSTRIES: readonly Industry[] = [
     },
     sub: "Before a household books a measure and quote, they look you up. The free Scorecard shows you what they find: your enquiry form on a phone, your Google reviews against nearby HVAC businesses, and what AI assistants say about ducted systems. Then you know what to fix first.",
     checks: [
-      { title: "Website enquiry path", text: "Can a household in Brisbane's south-east ask for a ducted quote from a phone without hunting for the link?" },
-      { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in Melbourne's outer east." },
-      { title: "Bonus: AI assistant answers", text: "Who an AI assistant names when asked who services ducted units in Brisbane, and whether you are one." },
+      { title: "Website enquiry path", text: "Can a household in Mernda ask for a ducted quote from a phone without hunting for the link?" },
+      { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in Melbourne's north." },
+      { title: "Bonus: AI assistant answers", text: "Who an AI assistant names when asked who services ducted units around Mernda, and whether you are one." },
     ],
     shift: {
       search: {
@@ -186,7 +186,7 @@ export const INDUSTRIES: readonly Industry[] = [
     faqs: faqs("HVAC businesses", "HVAC business", {
       means: "Whether AI assistants name you when someone asks who can install or service a ducted system nearby, and whether the brands and suburbs they give for you are right.",
       tested: "New ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning, each asked for a suburb you cover.",
-      agency: "Partly. SEO aims at search results. We check what an assistant tells a Brisbane household about ducted installs, and which dealer lists it leans on.",
+      agency: "Partly. SEO aims at search results. We check what an assistant tells a Mernda household about ducted installs, and which dealer lists it leans on.",
       seo: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position.",
       promise: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand.",
       timing: "There is no fixed timeframe. A listing fix can go live the same day. A directory can take weeks to refresh.",

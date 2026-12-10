@@ -68,6 +68,13 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                   </p>
                 )}
               </div>
+              {/* The button sits under the price, so cards of different lengths never open a gap above it. */}
+              <div>
+                <a href={cta.href} className={picked ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"}>
+                  {cta.label}
+                  {onBookPage ? <ArrowUp size={15} weight="bold" aria-hidden="true" /> : <ArrowRight size={15} weight="bold" aria-hidden="true" />}
+                </a>
+              </div>
               <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{plan.who}</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.6rem" }}>
                 {plan.deliverables.map((item) => (
@@ -90,12 +97,6 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                   </ul>
                 </div>
               ) : null}
-              <div className="mt-auto" style={{ paddingTop: "0.5rem" }}>
-                <a href={cta.href} className={recommended || picked ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"}>
-                  {cta.label}
-                  {onBookPage ? <ArrowUp size={15} weight="bold" aria-hidden="true" /> : <ArrowRight size={15} weight="bold" aria-hidden="true" />}
-                </a>
-              </div>
             </article>
           );
         })}

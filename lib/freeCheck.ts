@@ -7,7 +7,7 @@
 export const FREE_CHECK_METHOD: readonly string[] = [
   "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
   "Your Google rating and review count, next to up to 3 nearby installers.",
-  "As a bonus, whether AI assistants name you for 5 customer-style questions, and who they name instead.",
+  "As a bonus, whether AI assistants name you for 5 questions a homeowner would ask, and who they name instead.",
   "Fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries; we ask you about that on the call.",
 ];
 

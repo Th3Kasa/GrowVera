@@ -16,7 +16,8 @@ export default function ThreeChecks() {
           {TITLES.map((title, i) => (
             <Reveal as="li" key={title} delay={i * 80} style={card}>
               <span aria-hidden="true" className="gv-timeline-node" style={{ marginBottom: "0.9rem" }}>{i + 1}</span>
-              <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 700, color: "var(--color-text)", margin: "0 0 0.4rem" }}>
+              {/* Two lines reserved on desktop so every card's text starts at the same height. */}
+              <h3 className="md:min-h-[2.4em]" style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.2, margin: "0 0 0.4rem" }}>
                 <span className="sr-only">{i + 1}. </span>
                 {title}
               </h3>

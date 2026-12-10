@@ -20,7 +20,8 @@ export function buildSteps() {
       desc: "If you want to talk it through, book a short call with Basem.",
     },
     {
-      title: `${overhaul.name}, ${planPriceLong(overhaul)}`,
+      // Non-breaking spaces keep the plan name on one line at 375px.
+      title: `${overhaul.name.replace(/ /g, "\u00a0")}, ${planPriceLong(overhaul)}`,
       desc: `One-off work on the problems your Scorecard found, with the scope agreed in writing before you pay. Credited to your first month if you start a monthly plan within ${PLAN_AMOUNTS.overhaulCreditDays} days.`,
     },
     {

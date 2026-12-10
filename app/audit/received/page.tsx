@@ -29,7 +29,8 @@ const back = <a href="/audit#check" style={{ color: "var(--color-accent)", fontW
 
 export default async function ReceivedPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const s = (await searchParams).s;
-  const state = s === "ok" || s === "recent" || s === "invalid" ? s : "error";
+  // Only the form's own redirect sets ?s=. Landing here directly shows a neutral note, never a failure.
+  const state = s === "ok" || s === "recent" || s === "invalid" || s === "error" ? s : "none";
   return (
     <div style={{ background: "var(--color-bg)", minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: "6rem 1.5rem" }}>
       <div style={card}>
@@ -61,6 +62,13 @@ export default async function ReceivedPage({ searchParams }: { searchParams: Pro
           <>
             <h1 style={heading}>Some details need another look.</h1>
             <p style={para}>A required answer was missing or not valid, so nothing was sent. Please go back, check the form (trade, business name, suburb, your name and email) and send it again.</p>
+            <p style={para}>{back}</p>
+          </>
+        )}
+        {state === "none" && (
+          <>
+            <h1 style={heading}>Nothing to show here yet.</h1>
+            <p style={para}>This page confirms a free Scorecard request after you send the form.</p>
             <p style={para}>{back}</p>
           </>
         )}
