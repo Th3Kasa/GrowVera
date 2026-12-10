@@ -49,13 +49,12 @@ Raw text was saved during the session but is not committed. The quotes below are
 
 ## Privacy Policy
 
-The live policy says "A person copies the address by hand; we don't use software to collect addresses". That is not true of the collector. **The collector refuses to read any site until the live policy contains the phrase "our software finds it on your own website"** (`assertCollectionPolicyLive`, the same pattern as row 15). Draft wording for the lawyer, replacing that sentence in Section 2's "If we contact your business first" item:
+The policy on `main` says "A person copies the address by hand; we don't use software to collect addresses". That is not true of the collector, so this branch (#42) replaces it in `app/privacy/page.tsx`. **The collector refuses to read any site until the live policy contains the phrase "our software finds it on your own website"** (`assertCollectionPolicyLive`, the same pattern as row 15), so it stays idle until #42 is merged and deployed; sending also stays off until `LEADGEN_AUTOSEND` is set. The new wording, for the lawyer to check:
 
-> We find the business email address your website shows: our software finds it on your own website (your home page and up to three of your contact or about pages), and we keep the page, the date and a short extract of the text around the address as our record of why we emailed. We use only an address for the business or its enquiries; we skip your site if it says you don't want unsolicited messages. We don't use addresses from directories, social media or bought lists, and we don't guess addresses.
-
-And, in section 5, extend the GitHub entry (today it names GitHub, United States, only for running the Scorecard and handling the enquiry):
-
-> **GitHub** (United States) also runs our first-contact email jobs. For those it handles the business details we hold about installers we contact first: business name, website, the business email address, the record of where we found it, and the emails we send and receive. Its run logs show counts only, never those details.
+- Section 2, "If we contact your business first": either a person copies the address, or our software finds it on your own website. The software reads only that site (home page and up to three contact, enquiry, quote or about pages on the same site, `MAX_PAGES` = 4), takes only an address published for contacting the business, and skips the business if the site refuses unsolicited messages or anything is unclear. No directories, social media, bought lists, guessing or address testing. The page, date and a short extract are kept in the CRM (Airtable or Cloudflare D1, ContactEvidence) as the record of why we emailed.
+- Section 5, Airtable: also stores, for a business contacted first, its details, the address and the evidence record. Cloudflare's entry already covers the same records once moved.
+- Section 5, Zoho Mail: includes the separate outreach address (same Zoho account, Australian data centre; confirm when the domain is added).
+- Section 5, GitHub (United States): also runs the first-contact software, which handles the business's public details, the address, the evidence record and the emails while it runs; those details are kept out of run logs (`installRedactingConsole`).
 
 For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the address, page, date and snippet), APP 5 (the first email says where and when the address was found), APP 11 (the evidence sits in the CRM), and whether naming the CRM (Airtable or Cloudflare D1) in section 5 covers the ContactEvidence table, and whether the GitHub entry above is enough for prospect details processed on GitHub Actions (servers in the United States; APP 8).
 
