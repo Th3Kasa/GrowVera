@@ -10,7 +10,7 @@
  */
 
 export type Trade = "solar" | "hvac";
-export type Corridor = "penrith" | "blacktown" | "campbelltown" | "hills";
+export type Corridor = "penrith" | "blacktown" | "campbelltown" | "hills" | "liverpool" | "fairfield" | "centralcoast" | "illawarra";
 
 /** One Places result, IN MEMORY ONLY. Never written to disk. */
 export interface Candidate {

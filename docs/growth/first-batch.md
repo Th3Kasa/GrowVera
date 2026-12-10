@@ -61,7 +61,7 @@ CLOUDFLARE_D1_TOKEN=
 
 **Expected cost: unverified.** This session could not open Google's pricing page.
 
-- **Usage:** one search per area and trade, so 8 searches a week if you run all 8 weekly. Plus one "is it still open" check per email prepared, at most 20 a week. Together, roughly 120 calls a month.
+- **Usage:** one search per area and trade: 8 areas × 2 trades = 16 searches a week if you run them all weekly. Plus one "is it still open" check per first email prepared (up to the weekly cap: 20 a week to start, 50 at 10 a day). Together, roughly 150 calls a month to start and about 290 at 10 emails a day.
 - **Price tier:** the search asks for rating, review count, phone and website. Google prices those fields at a higher tier than a plain search.
 - **Free allowance:** Google gives a free monthly allowance on each kind of call, and this volume is likely to fit inside it.
 
@@ -127,13 +127,13 @@ The tool now finds each installer's address on their own website, sends the emai
    - **On Cloudflare D1** (after the move): GitHub → Actions → **D1 migrate** → Run workflow. Pick `preview`, leave the box empty and run it once to see what is pending; then run again with the box set to `migrate preview`. Repeat with `production` and `migrate production`.
    - **On Airtable** (before the move): in the base, add a table named `ContactEvidence` with these fields, all single line text unless noted: `LeadId`, `Email`, `Basis` (single select with options `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date, with time, ISO), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text), `RefusalScan`, `Collector`, `CreatedBy`. Then run `npm run preflight` to check it.
 4. **Your sender details** in `lib/site.ts` (`SENDER`), as before.
-5. **An outreach mailbox** in Zoho, with an app password. In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
+5. **A separate outreach domain and mailbox** (your decision, 10 Dec 2026; the domain isn't bought yet). Add the domain to Zoho, create the mailbox with an app password, and set up SPF, DKIM and DMARC for that domain. Every email still names GrowVera and its ABN. Then warm it up slowly (see Raising the volume). In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
 6. **Add to `.env`:**
    ```
    OUTREACH_SMTP_USER=        # the outreach mailbox address
    OUTREACH_SMTP_PASS=        # its Zoho app password
    OUTREACH_DKIM_SELECTOR=    # from Zoho Mail admin, Email Authentication
-   # OUTREACH_DOMAIN=         # only if the mailbox is on a different domain to the one to check
+   # OUTREACH_DOMAIN=         # only if the domain to check differs from the mailbox's
    LEADGEN_DAILY_CAP=10       # week 1
    LEADGEN_WEEKLY_CAP=50      # 5 days at the daily cap
    LEADGEN_AUTOSEND=batch     # off | batch | auto
@@ -146,7 +146,7 @@ The tool now finds each installer's address on their own website, sends the emai
 npm run leads -- outreach discover
 ```
 
-This finds installers in every area and trade (`LEADGEN_AREAS`, `LEADGEN_TRADES` choose others). About 8 Google calls.
+This finds installers in all 8 areas and both trades (`LEADGEN_AREAS`, `LEADGEN_TRADES` narrow it). 16 Google calls.
 
 ### Every day
 

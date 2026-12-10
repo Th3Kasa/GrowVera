@@ -46,6 +46,10 @@ const SUBURB: Record<Corridor, { suburb: string; pc: string }> = {
   blacktown: { suburb: "Blacktown", pc: "2148" },
   campbelltown: { suburb: "Campbelltown", pc: "2560" },
   hills: { suburb: "Castle Hill", pc: "2154" },
+  liverpool: { suburb: "Liverpool", pc: "2170" },
+  fairfield: { suburb: "Fairfield", pc: "2165" },
+  centralcoast: { suburb: "Gosford", pc: "2250" },
+  illawarra: { suburb: "Wollongong", pc: "2500" },
 };
 
 const addr = (n: number, street: string, c: Corridor) => `${n} ${street} Street, ${SUBURB[c].suburb} NSW ${SUBURB[c].pc}`;

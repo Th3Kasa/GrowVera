@@ -395,7 +395,7 @@ async function main(argv: string[]) {
   switch (cmd) {
     case "discover": {
       const trade = need(values.trade, "--trade solar|hvac") as Trade;
-      const corridor = need(values.corridor, "--corridor penrith|blacktown|campbelltown|hills") as Corridor;
+      const corridor = need(values.corridor, `--corridor ${Object.keys(ICP.corridors).join("|")}`) as Corridor;
       if (!ICP.trades[trade] || !ICP.corridors[corridor]) throw new Error("unknown trade or corridor (see ops/icp.md)");
       const found = await placesSearch(trade, corridor);
       let kept = 0;

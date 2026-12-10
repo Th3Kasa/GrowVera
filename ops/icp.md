@@ -19,8 +19,12 @@ Sydney growth corridors. Each corridor is searched by its `searchArea`, and the 
 | Blacktown | Blacktown NSW | Blacktown, Marsden Park, Rouse Hill, Schofields, Doonside |
 | Campbelltown | Campbelltown NSW | Campbelltown, Ingleburn, Leumeah, Minto, Macquarie Fields |
 | The Hills | Castle Hill NSW | Castle Hill, Baulkham Hills, Kellyville, Bella Vista, Norwest |
+| Liverpool | Liverpool NSW | Liverpool, Casula, Prestons, Moorebank, Hoxton Park |
+| Cabramatta and Fairfield | Fairfield NSW | Fairfield, Cabramatta, Canley Vale, Bonnyrigg, Smithfield |
+| Gosford and the Central Coast | Gosford NSW | Gosford, Erina, Terrigal, Wyong, Tuggerah |
+| Wollongong and the Illawarra | Wollongong NSW | Wollongong, Shellharbour, Corrimal, Dapto, Thirroul |
 
-That is 2 trades × 4 corridors = 8 targets, listed in `pipeline/targets.json`.
+The last four were added by the owner on 10 Dec 2026, with surrounding suburbs. For the lead system that is 2 trades × 8 corridors = 16 searches (`pipeline/leadgen/icp.ts`; `LEADGEN_AREAS` and `LEADGEN_TRADES` narrow a run). The cell runner's `pipeline/targets.json` still lists the first 4 corridors.
 
 ## Fit
 
