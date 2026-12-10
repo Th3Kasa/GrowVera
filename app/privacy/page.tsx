@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy a paid plan:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="4. Email from us">
         <P>
-          <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for, such as a booking or a receipt. These are not marketing.
+          <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for. These are not marketing.
         </P>
         <P>
           <strong>Marketing email.</strong> If you use our form, we send you marketing email only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
           We may need to confirm who you are first. We aim to respond within 30 days. If we can&apos;t do what you ask, for example because tax law requires us to keep a payment record, we will tell you why.
         </P>
         <P>
-          When we delete your record, we remove your enquiry and Scorecard from our systems and our mailbox. We keep only your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
+          When we delete your record, we remove your enquiry, your Scorecard and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
         </P>
         <P>
           <strong>Complaints.</strong> Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> with &quot;Privacy complaint&quot; in the subject. We will reply within 30 days. If you are not satisfied, you can complain to the OAIC at oaic.gov.au or on 1300 363 992.

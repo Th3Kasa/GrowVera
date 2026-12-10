@@ -22,8 +22,8 @@ import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
 import { industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
 
-/** Copy the pages in scope must not show (the Full AI Visibility Audit clause on /terms is allowed, without its price). */
-const RETIRED_COPY = [/537/, /Full AI Visibility Audit(?! \(only if offered\))/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+/** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
+const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 

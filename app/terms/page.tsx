@@ -33,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the website footer. The booking page has no footer and links these Terms and the Privacy Policy. A report or preview we send you as a link is a standalone page without the footer.
+          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the website footer. The booking page has a shorter footer that links these Terms and the Privacy Policy. A report or preview we send you as a link is a standalone page without the footer.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
