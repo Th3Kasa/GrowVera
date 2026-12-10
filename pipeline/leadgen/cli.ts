@@ -41,10 +41,10 @@ import { assertPolicyLive } from "./send";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, DNC_MAX_AGE_DAYS } from "./schedule";
 import { scoreLead } from "./score";
 import { checkSite } from "./siteCheck";
-import { LeadStore, STORE_DIR } from "./store";
+import { LeadStore, storeDir } from "./store";
 import type { Candidate, CallResult, ContactEvidence, Corridor, Lead, QueueStatus, Trade } from "./types";
 
-export const DRY_RUN_DIR = join(STORE_DIR, "dry-run");
+export const dryRunDir = () => join(storeDir(), "dry-run");
 export const DRY_RUN_BANNER = "DRY RUN - SAMPLE SENDER - DO NOT SEND";
 const BATCH_SIZE = 20;
 
@@ -104,6 +104,7 @@ export async function dryRun(opts: { now?: Date; pdf?: boolean; log?: (s: string
   const now = opts.now ?? new Date();
   const log = opts.log ?? console.log;
   const day = sydneyToday(now);
+  const DRY_RUN_DIR = dryRunDir();
   rmSync(DRY_RUN_DIR, { recursive: true, force: true });
   const store = new LeadStore(join(DRY_RUN_DIR, "store"));
   const batch = join(DRY_RUN_DIR, `batch-${day}`);
@@ -443,7 +444,7 @@ async function main(argv: string[]) {
       const lint = await lintBatch([{ path: `${key}.md`, raw: q.draft }], { today: sydneyToday(now) });
       if (!lint.ok) throw new Error(`outreach:lint failed; not rendered:\n${formatReport(lint)}`);
       const banner = q.status === "approved" || q.status === "printed" ? undefined : `NOT APPROVED (${q.status})`;
-      const dir = join(STORE_DIR, "print");
+      const dir = join(storeDir(), "print");
       mkdirSync(dir, { recursive: true });
       const pdfPath = join(dir, `${lead.code}-letter.pdf`);
       await toPdfs([{ html: await printHtml(q.draft, { code: lead.code, banner, title: `Letter ${lead.code}` }), pdfPath }]);
@@ -517,7 +518,8 @@ async function main(argv: string[]) {
       // Read-only, a few calls: Leads rows that carry a prospect code. No email address is copied.
       const { listRecords, isConfigured, AIRTABLE } = await import("../../lib/airtable");
       if (!isConfigured()) throw new Error("AIRTABLE_API_KEY and AIRTABLE_BASE_ID are needed to read the Leads table");
-      const rows = await listRecords<{ Code?: string; BookedAt?: string; Status?: string }>(AIRTABLE.tables.leads(), { filterByFormula: "{Code} != ''", fields: ["Code", "BookedAt", "Status"] });
+      // No formula string: read three fields and filter here, so a CRM backend swap stays inside lib/airtable.ts.
+      const rows = (await listRecords<{ Code?: string; BookedAt?: string; Status?: string }>(AIRTABLE.tables.leads(), { fields: ["Code", "BookedAt", "Status"] })).filter((r) => r.fields.Code);
       const byCode = new Map(store.leads().map((l) => [l.code, l.id]));
       let added = 0;
       for (const r of rows) {
@@ -536,11 +538,12 @@ async function main(argv: string[]) {
       console.log(formatFunnel(funnel(store)));
       return;
     default:
-      console.log(readFileSync(__filename, "utf8").match(/\/\*\*([\s\S]*?)\*\//)?.[1].replace(/^ \* ?/gm, "") ?? "");
+      console.log(readFileSync(join(process.cwd(), "pipeline/leadgen/cli.ts"), "utf8").match(/\/\*\*([\s\S]*?)\*\//)?.[1].replace(/^ \* ?/gm, "") ?? "");
   }
 }
 
-if (require.main === module) {
+// Works whether package.json is CommonJS or "type": "module" (no require.main).
+if (/(?:^|[\\/])cli\.ts$/.test(process.argv[1] ?? "")) {
   main(process.argv.slice(2)).catch((err) => {
     console.error(`Error: ${(err as Error).message}`);
     process.exitCode = 1;

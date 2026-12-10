@@ -1,7 +1,7 @@
 /**
  * Local JSON store for the lead pipeline (docs/growth/PLAN.md, architecture decision 1).
  *
- * Files under STORE_DIR (git-ignored):
+ * Files under storeDir() (git-ignored):
  *   leads.json    Lead[]           rewritten atomically
  *   queue.json    QueueItem[]      rewritten atomically
  *   events.jsonl  LeadEvent, one per line, append-only
@@ -16,7 +16,10 @@ import type { ContactEvidence, Lead, LeadEvent, QueueItem, Step } from "./types"
 
 const EMAIL_STEPS: ReadonlySet<Step> = new Set(["email", "followup1", "followup2"]);
 
-export const STORE_DIR = process.env.LEADGEN_DIR || "pipeline/.leadgen";
+/** Read at call time, so tests can point it at a temp folder after imports. */
+export function storeDir(): string {
+  return process.env.LEADGEN_DIR || "pipeline/.leadgen";
+}
 
 const KEY_EMAIL = /e[\s_-]*mail/i;
 const VALUE_EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/gi;
@@ -53,7 +56,7 @@ export class LeadStore {
   private leadList: Lead[] = [];
   private queueList: QueueItem[] = [];
 
-  constructor(readonly dir: string = STORE_DIR) {
+  constructor(readonly dir: string = storeDir()) {
     fs.mkdirSync(dir, { recursive: true });
     this.load();
   }

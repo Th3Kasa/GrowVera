@@ -182,7 +182,7 @@ function main(argv: string[]): void {
   console.log("Unpublished: approved is false. Set approved: true, approvedBy and approvedAt by hand to publish (see content/studies/README.md).");
 }
 
-if (require.main === module) {
+if (/(?:^|[\\/])study\.ts$/.test(process.argv[1] ?? "")) {
   try {
     main(process.argv.slice(2));
   } catch (err) {

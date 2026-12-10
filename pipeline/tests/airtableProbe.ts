@@ -125,7 +125,7 @@ export async function run(): Promise<void> {
   console.log("airtable probe tests: ok");
 }
 
-if (require.main === module) {
+if (/(?:^|[\\/])airtableProbe\.ts$/.test(process.argv[1] ?? "") && /[\\/]tests[\\/]/.test(process.argv[1] ?? "")) {
   run().catch((err) => {
     console.error(err);
     process.exitCode = 1;

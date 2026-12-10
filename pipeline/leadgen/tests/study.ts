@@ -1,7 +1,7 @@
 /**
  * Offline tests for the aggregate study (step B4). Synthetic leads only.
  * Run with:
- *   npx tsx -e "require('./pipeline/leadgen/tests/study.ts').run()"
+ *   npm run leads:test
  */
 import assert from "node:assert/strict";
 import { assertAnonymous, buildStudy, MIN_CELL, MIN_N, SUPPRESSED, type Study } from "../study";

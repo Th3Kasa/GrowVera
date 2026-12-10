@@ -8,31 +8,38 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findBannedClaims } from "../../lib/claims";
 import { lintBatch } from "../../lib/outreachLint";
-import { candidates } from "./fixtures";
+import http from "node:http";
+import { candidates, fixtureDeps } from "./fixtures";
+import * as cli from "./cli";
+import { scoreLead } from "./score";
+import { guardedFetch } from "./fetchSafe";
+import { addressShown } from "./signals";
+import { draftSha, gatedTransition, transition, weeklyLetterCount, WEEKLY_LETTER_CAP } from "./queue";
+import { dueTouches } from "./schedule";
+import { run as siteTests } from "./tests/site";
+import { run as queueTests } from "./tests/queue";
+import { run as studyTests } from "./tests/study";
+import { run as probeTests } from "../tests/airtableProbe";
 
 async function main() {
-  // Before anything loads store.ts (it reads LEADGEN_DIR once).
+  // storeDir() reads LEADGEN_DIR at call time.
   process.env.LEADGEN_DIR = join(mkdtempSync(join(tmpdir(), "leadgen-")), ".leadgen");
   // Each area's own tests.
-  await require("./tests/site").run();
-  await require("./tests/queue").run();
-  await require("../tests/airtableProbe").run();
-  await require("./tests/study").run();
+  await siteTests();
+  await queueTests();
+  await probeTests();
+  await studyTests();
 
   // DNS rebinding: the default fetcher checks the address it connects to.
   {
-    const http = require("node:http") as typeof import("node:http");
     const server = http.createServer((_q, r) => r.end("private")).listen(0, "127.0.0.1");
     await new Promise((ok) => server.once("listening", ok));
     const port = (server.address() as { port: number }).port;
-    const { guardedFetch } = require("./fetchSafe") as typeof import("./fetchSafe");
     await assert.rejects(() => guardedFetch(`http://localhost:${port}/`), /non-public/, "guardedFetch refuses a host that resolves to loopback at connect time");
     server.close();
   }
 
   // End to end: the dry run, in a temp store, without PDFs (CI has no browser download).
-  const cli = require("./cli") as typeof import("./cli");
-  const { scoreLead } = require("./score") as typeof import("./score");
   const now = new Date("2026-12-10T10:00:00+11:00");
   const r = await cli.dryRun({ now, pdf: false, log: () => {} });
 
@@ -77,7 +84,6 @@ async function main() {
   assert.ok(!leaked.ok && leaked.files[0].failures.some((f) => f.rule === "sender-block"), "a dry-run email outside the dry-run folder fails on the sample sender");
 
   // The consent evidence gate, with the fixture site.
-  const { fixtureDeps } = require("./fixtures") as typeof import("./fixtures");
   const lead = r.store.leads().find((l) => l.site.finalUrl?.includes("nepean-sun-solar"))!;
   const base = { email: "hello@nepean-sun-solar.example", pageUrl: "https://nepean-sun-solar.example/contact", basis: "role" as const, noRefusalStatement: true, by: "Basem", now };
   await assert.rejects(() => cli.checkContact(lead, { ...base, pageUrl: "https://www.facebook.com/x" }, fixtureDeps()), /own site/, "an address from another site is refused");
@@ -88,7 +94,6 @@ async function main() {
 
   // addressShown matches the whole address only; addContact itself checks the page is on the lead's own site.
   {
-    const { addressShown } = require("./signals") as typeof import("./signals");
     assert.equal(addressShown("<p>Write to myinfo@acme-solar.example today</p>", "info@acme-solar.example"), false, "myinfo@ does not confirm info@");
     assert.equal(addressShown("<p>Email info@acme-solar.example.</p>", "info@acme-solar.example"), true);
     assert.equal(addressShown('<a href="mailto:info@acme-solar.example">Email us</a>', "info@acme-solar.example"), true);
@@ -102,8 +107,6 @@ async function main() {
 
   // Sending: approve (lint + confirmation) then mark sent; the email_sent event drives the follow-ups.
   {
-    const { draftSha, gatedTransition, transition } = require("./queue") as typeof import("./queue");
-    const { dueTouches } = require("./schedule") as typeof import("./schedule");
     const store = r.store;
     const item = store.queue().find((q) => q.step === "email")!;
     await assert.rejects(() => gatedTransition(store, item.key, "approved", "Basem", now, { confirmed: true }), /outreach:lint failed/, "the sample sender cannot be approved outside a dry run");
@@ -118,7 +121,6 @@ async function main() {
     const due = dueTouches(store, new Date("2026-12-13T10:00:00+11:00")).due.filter((t) => t.leadId === item.leadId);
     assert.deepEqual(due.map((t) => t.step), ["followup1"], "follow-up 1 is due on day +3");
     // The weekly cap counts first emails however they were recorded (queue or by hand).
-    const { weeklyLetterCount, WEEKLY_LETTER_CAP } = require("./queue") as typeof import("./queue");
     const before = weeklyLetterCount(store, now);
     assert.equal(before, 1, "the email marked sent counts once");
     for (let i = before; i < WEEKLY_LETTER_CAP; i++) store.appendEvent({ type: "email_sent", leadId: `cap-${i}`, at: now.toISOString(), step: "email", by: "Basem" });
@@ -131,7 +133,7 @@ async function main() {
 
   // The site examples in ops/drafts pass, one batch per kind.
   for (const kind of ["letter", "callcard"]) {
-    const dir = join(__dirname, "../../ops/drafts/site-examples", kind);
+    const dir = join(process.cwd(), "ops/drafts/site-examples", kind);
     const drafts = readdirSync(dir).map((f) => ({ path: `ops/drafts/site-examples/${kind}/${f}`, raw: readFileSync(join(dir, f), "utf8") }));
     assert.ok((await lintBatch(drafts, { today: "2026-11-12" })).ok, `ops/drafts/site-examples/${kind} passes outreach:lint`);
   }
