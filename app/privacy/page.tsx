@@ -112,7 +112,7 @@ export default function PrivacyPage() {
             <strong>Zoho Mail</strong> (Australia) sends and receives our email: your email address and our messages to you.
           </li>
           <li>
-            <strong>Cloudflare</strong> (United States, serving the site from data centres worldwide, usually one near you) hosts the website and keeps standard request logs such as IP address, browser and page visited.
+            <strong>Cloudflare</strong> (United States) hosts the website, serving it from data centres worldwide. While we finish moving the site there, <strong>Vercel</strong> (United States) also serves it. Both keep standard request logs such as IP address, browser and page visited.
           </li>
           <li>
             <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs.
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <strong>Payments and bookings.</strong> Stripe and Cal.com set their own cookies on their own pages, under their own privacy policies.
           </li>
           <li>
-            <strong>Hosting logs.</strong> Our host, Cloudflare, keeps standard request logs to run and protect the site.
+            <strong>Hosting logs.</strong> Our hosts, Cloudflare and, until our move to it is complete, Vercel, keep standard request logs to run and protect the site.
           </li>
         </Ul>
       </LegalSection>

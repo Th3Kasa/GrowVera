@@ -260,18 +260,41 @@ The Vercel project is untouched and still building `main`.
   is still there; raise its TTLs back afterwards).
 - Revert the privacy page host lines if you stay on Vercel.
 
-## 9. After 2 weeks
+## 9. Post-cutover cleanup (after the 2-week rollback)
 
-- Remove the domains from the Vercel project, then delete the project (or
-  pause it). Remove the Vercel GitHub app from the repo if nothing else uses it.
-- Raise TTLs back to Auto.
-- Delete `vercel.json` and the `VERCEL_ENV` fallback in `lib/site.ts` in a
-  small PR.
-- **workers.dev route:** decide whether to keep it. Recommendation: turn it
-  off (Worker → Settings → Domains & Routes → workers.dev → Disable). With it
-  on, the same site is reachable on a second host; canonical tags already
-  point at www, so this is about tidiness and attack surface, not SEO.
-- Rotate the deploy API token you made for the preview.
+Only once the 2 weeks are up and you no longer want Vercel as a rollback.
+**Each item is your own go**, done in one small PR, or in the dashboards
+where noted.
+
+Code and docs (one small PR):
+- Delete `vercel.json`.
+- Drop the `VERCEL_ENV` fallback: `deployEnv()` in `lib/site.ts`, the
+  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the preflight `--only vercel`
+  alias in `scripts/preflight.ts` (and its line in `scripts/preflight-test.ts`).
+- Remove the `.vercel` entry from `.gitignore`.
+- Remove Vercel from the privacy page host lines (Section 5 host bullet,
+  Section 6 "Hosting logs"). That's a public-copy change: the lawyer sees it
+  first, and "Last updated" changes with it.
+- Remove Vercel from `docs/data-deletion.md` (request logs line) and from
+  the "until the DNS cutover" notes in `ops/README.md`,
+  `ops/agents/website.md`, `pipeline/research/SETUP.md`, `docs/BUILD_BRIEF.md`,
+  `.env.example`, `lib/freeCheck.ts`, `lib/site.ts` and `pipeline/deployer.ts`.
+
+Dashboards:
+- **GitHub:** disconnect the Vercel GitHub integration from this repository.
+  This removes the "Vercel Preview Comments" check and the bot comments.
+  Check first that no other repo you care about uses the app.
+- **Vercel:** remove the domains from the `growvera-site` project, then delete
+  (or pause) **that project only**. The team holds 8 other projects; leave
+  them alone.
+- **DNS:** raise TTLs back to Auto.
+- **workers.dev route:** decide whether to keep it. Recommendation: turn it off
+  (Worker → Settings → Domains & Routes → workers.dev → Disable). With it on,
+  the same site is reachable on a second host. Canonical tags already point at
+  www, so this is about tidiness and attack surface, not SEO.
+- **Tokens:** rotate the Cloudflare API token used during the move
+  (`growvera-deploy`'s replacement), in both the GitHub secret and the
+  environment.
 
 ## Reference
 

@@ -26,7 +26,7 @@ Internal procedure. The Privacy Policy (clause 14) promises a deletion within ab
 - Hosted report pages (`/report/<id>`) read from Airtable, so they stop working once step 2 is done. Open the link to confirm it no longer shows the report.
 
 ## 6. Logs
-- Vercel and GitHub keep request and run logs under their own retention settings. We do not edit them. Say so in the reply.
+- Cloudflare (and Vercel, for requests it served until the hosting move) and GitHub keep request and run logs under their own retention settings. We do not edit them. Say so in the reply.
 
 ## 7. Reply
 - Tell the person what was deleted, what is kept and why (payment records, the suppressed address), and the date.

@@ -1,5 +1,25 @@
 # Handover: GrowVera design loop (10 December 2026)
 
+## Current state: hosting, deploys and CRM (10 December 2026)
+
+This section supersedes anything below about hosting or deploys.
+
+- **Hosting:** the site is moving from Vercel to Cloudflare Workers, built with vinext. The Worker is `growvera` on Cloudflare account `7a446db6…7223`. Until the owner's DNS cutover, `www.growvera.com.au` is still served by Vercel, and Vercel stays up for two weeks afterwards as the rollback. The runbook is `docs/hosting/cloudflare-cutover.md`.
+- **Deploys:** only through `.github/workflows/deploy-worker.yml` in GitHub Actions, never from a cloud session. A push to `claude/cloudflare-vinext` deploys the noindex preview at https://growvera.th3kasax.workers.dev. The production trigger on `main` stays commented out until cutover. Both deploy scripts run `scripts/robots-guard.mjs` before uploading.
+- **`DEPLOY_ENV`** (`production` | `preview`) decides indexing and falls back to `VERCEL_ENV`. Prerendered pages read it at build time, so a build without `DEPLOY_ENV=production` is noindex.
+- **Env var places** (`lib/envSpec.ts`): `site-runtime` (Worker secret; Vercel env until cutover), `site-build` (Cloudflare build env; Vercel until cutover), and the GitHub secret/variable places.
+- **CRM:** Airtable stays live. Cloudflare D1 (`growvera-crm`, Oceania, empty) sits behind `CRM_BACKEND=d1`, and flipping it is the owner's call. The plan is `docs/hosting/d1-plan.md`. A new table or field must land in `lib/schema.ts`, a new numbered file in `migrations/`, and `lib/d1.ts`.
+- **Merge chain:** #39 → #38 → #37; #40 can merge any time. Every PR stays a draft, and only the owner merges. Stack with merge commits: no rebase, no force-push.
+- **Owner-gated:**
+  - DNS cutover and nameservers;
+  - Worker secrets (live Stripe only after cutover);
+  - a real email send from the Worker;
+  - the separate preview Worker and D1 for testing;
+  - the auto-merge workflow fix;
+  - the `deliver.yml` schedule;
+  - the D1 import and switch;
+  - lawyer sign-off on the privacy host lines.
+
 Read this first, then `docs/design-system.md` and `docs/design-loop/bar.md`. It is written for the next session and is not served by the site.
 
 ## Where things stand
