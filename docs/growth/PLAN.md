@@ -75,3 +75,13 @@ Not changed, for the owner to decide:
 - **Consent and suppression in Airtable as the system of record.** The local event log is append-only but lives on one computer: back up `pipeline/.leadgen/events.jsonl`. The email path already reads consent from the Leads row.
 - **ABN Lookup** for the business name needs a free ABR web services GUID (owner registration). Not built.
 - **QR visits** without a form submission are not recorded anywhere (no analytics on `?c=`). The funnel counts Scorecard requests that carry the code.
+
+## Owner decision, 10 Dec 2026: first contact by cold email
+
+The owner (Basem) reversed the 11 Nov "no cold email" decision and dropped posted letters ("a waste of time").
+
+- First contact becomes one email to an address **a person copies by hand** from the installer's own website. It relies on inferred consent from conspicuous publication (Spam Act 2003, Schedule 2).
+- The system never collects addresses itself. Software that searches for and collects addresses would be address-harvesting software (Spam Act Part 3).
+- For every address, the system keeps the evidence: the page URL, the date seen, and a record that no "no unsolicited messages" statement was next to it.
+- The approval queue stays: one email at a time, the owner presses send, and nothing is sent automatically.
+- What changes in the code is being specified against the current law text (research in `docs/growth/law-check.md`), not from memory.
