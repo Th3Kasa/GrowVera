@@ -5,10 +5,11 @@ name: Deploy Worker
 # `growvera-preview` (growvera-preview.th3kasax.workers.dev, own D1, CRM_BACKEND=d1)
 # with DEPLOY_ENV=preview (noindex).
 #
-# Production (Worker `growvera`) deploys only by hand until cutover step 6:
-# Actions → Deploy Worker → Run workflow, branch main, confirm deploy-production
-# (docs/hosting/cloudflare-cutover.md step 5.1). The push-to-main trigger stays
-# commented out until the owner's go.
+# Production (Worker `growvera`):
+#   - by hand: Actions → Deploy Worker → Run workflow, branch main, confirm
+#     deploy-production (docs/hosting/cloudflare-cutover.md step 5.1);
+#   - on every push to main ONLY once the owner sets the repository variable
+#     DEPLOY_ON_PUSH=true (step 6). Until then a push to main runs nothing here.
 #
 # Needs a repository secret CLOUDFLARE_API_TOKEN (Workers Scripts Edit, D1 Edit,
 # Account Settings Read on the one account) and a repository variable
@@ -16,17 +17,16 @@ name: Deploy Worker
 
 on:
   push:
-    branches: [claude/cloudflare-vinext]
-    # Cutover step 6 (C9): add `main` here ONLY with the owner's go, once the
-    # manual production run below has worked. A push to main then runs the
-    # `production` job (see its `if:`).
-    # branches: [claude/cloudflare-vinext, main]
-  # Production by hand (cutover step 5.1): Actions → Deploy Worker → Run workflow,
-  # branch main, type deploy-production.
+    # main runs the production job only while vars.DEPLOY_ON_PUSH == 'true'.
+    branches: [claude/cloudflare-vinext, main]
+  # By hand: Actions → Deploy Worker → Run workflow, then
+  #   - deploy-preview:    any branch → the test site growvera-preview (test keys only),
+  #                        so a PR can be tried before it reaches main;
+  #   - deploy-production: branch main → the production Worker growvera (cutover step 5.1).
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type deploy-production to deploy the production Worker "growvera" from main'
+        description: 'Type deploy-preview (any branch → test site growvera-preview) or deploy-production (main only → growvera)'
         required: true
         default: ""
       dkim_selector:
@@ -44,7 +44,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Worker (preview)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/cloudflare-vinext'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/claude/cloudflare-vinext') || (github.event_name == 'workflow_dispatch' && inputs.confirm == 'deploy-preview')
     # Pinned: Playwright and friends lag ubuntu-latest; keep runners consistent.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -73,9 +73,10 @@ jobs:
 
   production:
     name: Deploy Worker (production)
-    # Manual run from main with the typed confirmation, or (after cutover step 6,
-    # with the owner's go) a push to main.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    # Manual run from main with the typed confirmation, or a push to main once the
+    # owner has set the repository variable DEPLOY_ON_PUSH=true (cutover step 6).
+    # Any other confirm text (a typo) runs this job and fails at the first step, so it never passes silently.
+    if: (github.event_name == 'workflow_dispatch' && inputs.confirm != 'deploy-preview') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ON_PUSH == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -86,7 +87,7 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
         run: |
           if [ "$REF" != "refs/heads/main" ]; then echo "::error::Production deploys only from main (this run: $REF)"; exit 1; fi
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CONFIRM" != "deploy-production" ]; then echo "::error::Type deploy-production in the confirm box to deploy"; exit 1; fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CONFIRM" != "deploy-production" ]; then echo "::error::Type deploy-production (production, from main) or deploy-preview (test site, any branch)"; exit 1; fi
       - name: Credentials present?
         env:
           HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
@@ -99,9 +100,12 @@ jobs:
           cache: "npm"
       - run: npm ci
       # Builds with DEPLOY_ENV=production, then scripts/robots-guard.mjs production
-      # refuses to upload unless the Worker is "growvera" and every prerendered
-      # public page is index, follow. Runtime secrets are set on the Worker
-      # (runbook step 4) and survive deploys.
+      # refuses to upload unless the Worker is "growvera" (no workers.dev, no
+      # preview URLs) and every prerendered public page is index, follow.
+      # Runtime secrets are set on the Worker as Secret type (runbook step 4) and
+      # survive deploys; plain variables set in the dashboard would not.
+      # Build-time values: DEPLOY_ENV and NEXT_PUBLIC_SITE_URL are fixed here;
+      # the rest are repository variables (runbook step 4, "Build-time variables").
       - name: Build, robots guard, deploy (DEPLOY_ENV=production)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -112,12 +116,11 @@ jobs:
           FREE_CHECK_LIVE: ${{ vars.FREE_CHECK_LIVE }}
           NEXT_PUBLIC_SITE_URL: https://www.growvera.com.au
         run: npm run deploy:vinext:production
-      - name: Verify the production Worker on workers.dev (blocking)
-        run: npm run cutover:verify -- https://growvera.th3kasax.workers.dev --production --skip-apex --no-dns --domain growvera.com.au
-      # Before the DNS move www is still Vercel (the apex answers 307), so this
-      # one reports but never fails the run.
-      - name: Verify www.growvera.com.au (report only until DNS moves)
-        continue-on-error: true
+      # The production Worker has no workers.dev URL, so the only public check is
+      # www. Before the DNS move www is still Vercel (the apex answers 307), so
+      # this reports without failing until DEPLOY_ON_PUSH=true marks the cutover done.
+      - name: Verify www.growvera.com.au
+        continue-on-error: ${{ vars.DEPLOY_ON_PUSH != 'true' }}
         env:
           DKIM_SELECTOR: ${{ inputs.dkim_selector }}
         run: npm run cutover:verify -- https://www.growvera.com.au ${DKIM_SELECTOR:+--dkim-selector "$DKIM_SELECTOR"}
