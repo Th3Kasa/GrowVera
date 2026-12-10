@@ -26,8 +26,8 @@ Cal.com keep their accounts. Only their webhook URLs' host changes underneath.
   the DNS step (§5). The privacy page names both hosts during the move.
   Recommended: have the lawyer sign off that privacy diff (it is in the PR
   body) before merging.
-- The workers.dev preview (`https://growvera.th3kasax.workers.dev`) has passed
-  `node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera.th3kasax.workers.dev`
+- The preview (Worker `growvera-preview`, `https://growvera-preview.th3kasax.workers.dev`) has passed
+  `node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera-preview.th3kasax.workers.dev`
   with `EXPECT_ROBOTS=noindex`.
 - Have to hand: Vercel dashboard, your domain registrar login (for .com.au,
   whoever you bought growvera.com.au from), Cloudflare dashboard, Zoho Mail
@@ -87,6 +87,9 @@ Every variable `lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
 **secret**, even the non-sensitive ones. A deploy removes plain-text variables
 that `cloudflare.config.ts` does not declare, but keeps secrets. Copy values
 from the Vercel project (Settings → Environment Variables → Production).
+
+Production secrets go on the Worker **`growvera`** only, never on `growvera-preview`
+(the preview is a separate Worker with its own test-only secrets).
 
 Dashboard: Workers & Pages → `growvera` → Settings → Variables and Secrets →
 Add → Type **Secret**. Or from a terminal (logged in with `npx cf auth login`):

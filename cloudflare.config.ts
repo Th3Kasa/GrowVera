@@ -6,6 +6,16 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 // vite.config.ts defaults it to "preview" (noindex) unless the build is started
 // with DEPLOY_ENV=production, and this binding takes the same value.
 const deployEnv = process.env.DEPLOY_ENV === "production" ? "production" : "preview";
+const isProduction = deployEnv === "production";
+
+// Preview and production are separate Workers with separate D1 databases, so
+// preview-only secrets (test Stripe keys, a throwaway ADMIN_PASSWORD, a preview
+// UNSUBSCRIBE_SECRET) and test CRM rows can never reach the production Worker:
+// Worker secrets survive deploys, so sharing one Worker would carry them over.
+//   production → Worker `growvera`, D1 `growvera-crm` (CRM_BACKEND chosen by the owner, a Worker secret)
+//   preview    → Worker `growvera-preview`, D1 `growvera-crm-preview`, CRM_BACKEND=d1
+const WORKER_NAME = isProduction ? "growvera" : "growvera-preview";
+const CRM_DB_ID = isProduction ? "aedd7e0a-a887-4469-83fa-bde6df64f90d" : "4b8d258f-3eee-4614-adbe-c33a51716c60";
 
 // Local testing only: `vite preview` passes a Worker only the secrets its config
 // declares. With VINEXT_LOCAL_SECRETS=1, each name in .dev.vars (gitignored) is
@@ -22,7 +32,7 @@ if (process.env.VINEXT_LOCAL_SECRETS === "1") {
 export default defineConfig({
   accountId: "7a446db682372528e2d4254b27487223",
   worker: defineWorker({
-    name: "growvera",
+    name: WORKER_NAME,
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-10",
     assets: {
@@ -34,9 +44,11 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
       DEPLOY_ENV: bindings.text(deployEnv),
-      // CRM store when CRM_BACKEND=d1 (docs/hosting/d1-plan.md). Unused while
-      // CRM_BACKEND is unset/airtable, which stays the default until the owner flips it.
-      CRM_DB: bindings.d1({ id: "aedd7e0a-a887-4469-83fa-bde6df64f90d" }),
+      // CRM store when CRM_BACKEND=d1 (docs/hosting/d1-plan.md). In production it
+      // stays unused while CRM_BACKEND is unset/airtable, the default until the
+      // owner flips it. The preview always uses its own database.
+      CRM_DB: bindings.d1({ id: CRM_DB_ID }),
+      ...(isProduction ? {} : { CRM_BACKEND: bindings.text("d1") }),
       ...localSecrets,
       // App secrets (lib/envSpec.ts, place "site-runtime") are NOT declared here:
       // a declared bindings.secret() with no value fails the deploy. Set them on

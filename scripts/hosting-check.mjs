@@ -4,7 +4,7 @@
  * can be compared side by side before cutover. Read-only: it never submits the
  * lead form, never unsubscribes, never posts a webhook.
  *
- *   node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera.th3kasax.workers.dev
+ *   node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera-preview.th3kasax.workers.dev
  *
  * Prints a markdown table (one column per base URL) and exits 1 if any check
  * fails on the LAST base URL (the candidate). CHROMIUM_PATH picks the browser.

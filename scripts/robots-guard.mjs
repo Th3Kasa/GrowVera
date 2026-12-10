@@ -7,7 +7,7 @@
  *   node scripts/robots-guard.mjs production   # after DEPLOY_ENV=production vite build
  *   node scripts/robots-guard.mjs preview      # after DEPLOY_ENV=preview vite build
  *
- * Checks the Worker's DEPLOY_ENV binding and every prerendered public page (a
+ * Checks the Worker name, its DEPLOY_ENV binding and every prerendered public page (a
  * page with a canonical link), home included. Exits 1 before anything uploads.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -27,8 +27,12 @@ if (!existsSync(configFile)) {
   console.error(`robots guard: no build output at ${OUT}; build first.`);
   process.exit(1);
 }
-const binding = JSON.parse(readFileSync(configFile, "utf8")).env?.DEPLOY_ENV?.value;
+const config = JSON.parse(readFileSync(configFile, "utf8"));
+const binding = config.env?.DEPLOY_ENV?.value;
 if (binding !== mode) problems.push(`Worker binding DEPLOY_ENV is ${JSON.stringify(binding)}, expected "${mode}"`);
+// Preview and production are separate Workers (cloudflare.config.ts).
+const wantName = mode === "production" ? "growvera" : "growvera-preview";
+if (config.name !== wantName) problems.push(`Worker name is ${JSON.stringify(config.name)}, expected "${wantName}" for a ${mode} deploy`);
 
 const cacheDir = join(OUT, "assets/_vinext/static-cache");
 const pages = existsSync(cacheDir) ? readdirSync(cacheDir).filter((f) => f.endsWith(".html")) : [];
@@ -52,4 +56,4 @@ if (problems.length) {
   console.error(mode === "production" ? "Rebuild with DEPLOY_ENV=production." : "Rebuild with DEPLOY_ENV=preview.");
   process.exit(1);
 }
-console.log(`robots guard passed: ${mode} build, DEPLOY_ENV binding "${binding}", ${publicPages} prerendered public pages all "${want}".`);
+console.log(`robots guard passed: ${mode} build for Worker "${config.name}", DEPLOY_ENV binding "${binding}", ${publicPages} prerendered public pages all "${want}".`);
