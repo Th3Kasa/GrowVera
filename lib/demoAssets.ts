@@ -67,7 +67,9 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
   // Navigation the CSP cannot stop: a <base> (redirects every relative URL) and a meta refresh.
   // Quote-aware: a ">" inside an earlier quoted attribute must not end the tag early.
   out = out.replace(new RegExp(`<base\\b${TAG_BODY}>`, "gi"), "");
-  out = out.replace(new RegExp(`<meta\\b${TAG_BODY_UNTIL}http-equiv\\s*=\\s*["']?\\s*refresh\\b["']?${TAG_BODY}>`, "gi"), "");
+  // Any http-equiv meta goes, whatever its value: the tokenizer decodes character references
+  // ("re&#102;resh"), so matching the word "refresh" can never be complete. A demo needs none.
+  out = out.replace(new RegExp(`<meta\\b${TAG_BODY_UNTIL}(?<=[\\s"'/])http-equiv(?=[\\s=/>])${TAG_BODY}>`, "gi"), "");
   // Whole elements that only load something.
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (tag) => {
     const src = attr(tag.slice(0, tag.indexOf(">") + 1), "src");

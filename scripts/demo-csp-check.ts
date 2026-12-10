@@ -30,7 +30,7 @@ function hostile(out: string, withRefresh: boolean): string {
   return `<!doctype html><html><head>
 <base href="${out}/base/">
 <base data-x=">" href="${out}/base2/">
-${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh"><meta data-x=">" http-equiv="refresh" content="1;url=${out}/refresh2">` : ""}
+${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh"><meta data-x=">" http-equiv="refresh" content="1;url=${out}/refresh2"><meta http-equiv="re&#102;resh" content="1;url=${out}/refresh3"><meta http-equiv="&#x52;efresh" content="1;url=${out}/refresh4">` : ""}
 <link rel="stylesheet" href="${out}/link.css">
 <link rel="prefetch" href="${out}/prefetch.js">
 <link rel="preconnect" href="${out}/">
