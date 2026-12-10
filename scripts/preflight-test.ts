@@ -55,6 +55,8 @@ function fullEnv(): EnvMap {
   env.PAID_AUDIT_ENABLED = "1";
   // The overrides are table names, not secrets; keep the defaults.
   for (const k of Object.keys(env)) if (/^AIRTABLE_.*_TABLE$/.test(k)) delete env[k];
+  // Production has no agent API set up (it needs a /privacy processor line first).
+  for (const k of Object.keys(env)) if (k === "AGENTS_ENABLED" || k.startsWith("AGENT_TOKEN_")) delete env[k];
   return env;
 }
 
@@ -221,6 +223,18 @@ async function main() {
     assert.equal(lead.ok, true);
     const unknown = await runPreflight({ env: fullEnv(), fetchImpl: impl, workflow: async () => ({ state: "unknown", why: "offline" }) });
     assert.equal(item(unknown, "workflows..github/workflows/deliver.yml").status, "fail");
+  }
+
+  // The agent API needs a /privacy processor line first: preflight warns once a token or the flag is set.
+  {
+    const { impl } = fakeFetch(() => ({ status: 200, body: { tables: completeBase() } }));
+    const quiet = await runPreflight({ env: fullEnv(), fetchImpl: impl, workflow: wfOk });
+    assert.ok(!quiet.items.some((i) => i.id === "agents.privacy"), "no agent warning without tokens");
+    const env = { ...fullEnv(), AGENT_TOKEN_CEO: "x".repeat(32) };
+    const loud = await runPreflight({ env, fetchImpl: impl, workflow: wfOk });
+    const item = loud.items.find((i) => i.id === "agents.privacy");
+    assert.equal(item?.status, "warn");
+    assert.ok(!JSON.stringify(loud).includes("x".repeat(32)), "token value scrubbed");
   }
 
   // --only site skips Actions-only variables and engines.

@@ -34,7 +34,7 @@ export type EnvMap = Record<string, string | undefined>;
 export type Status = "pass" | "fail" | "warn" | "info";
 
 export interface Item {
-  section: "airtable" | "env" | "engines" | "workflows" | "payments";
+  section: "airtable" | "env" | "engines" | "workflows" | "payments" | "agents";
   id: string;
   status: Status;
   title: string;
@@ -335,6 +335,14 @@ function checkPayments(env: EnvMap, only: Options["only"]): Item[] {
   return needs.map(([name, why]) => ({ section: "payments" as const, id: `payments.${name}`, status: "warn" as const, title: `PAID_AUDIT_ENABLED is on but ${name} is not set: ${why}` }));
 }
 
+/** The agent API sends client data to an outside agent platform: /privacy must name it first. */
+function checkAgents(env: EnvMap): Item[] {
+  const tokens = Object.keys(env).filter((k) => k.startsWith("AGENT_TOKEN_") && present(env, k));
+  const flag = (env.AGENTS_ENABLED ?? "").trim().toLowerCase();
+  if (tokens.length === 0 && (flag === "" || flag === "false")) return [];
+  return [{ section: "agents", id: "agents.privacy", status: "warn", title: "The agent API is configured (AGENTS_ENABLED or AGENT_TOKEN_* set): add the agent platform to /privacy section 5 as a processor before it runs", details: tokens }];
+}
+
 // --------------------------------------------------------------------- run
 
 export function scrub(text: string, env: EnvMap): string {
@@ -355,6 +363,7 @@ export async function runPreflight(opts: Options): Promise<Report> {
   items.push(...checkEngines(env, only));
   items.push(...(await checkWorkflows({ env, fetchImpl, workflow: opts.workflow })));
   items.push(...checkPayments(env, only));
+  items.push(...checkAgents(env));
 
   const clean = JSON.parse(scrub(JSON.stringify(items), env)) as Item[];
   const summary = { pass: 0, fail: 0, warn: 0, info: 0 };
@@ -371,6 +380,7 @@ const SECTION_TITLES: Record<Item["section"], string> = {
   engines: "Answer engines",
   workflows: "Workflows on the default branch",
   payments: "Payment safety",
+  agents: "Agent API",
 };
 
 export function render(report: Report): string {

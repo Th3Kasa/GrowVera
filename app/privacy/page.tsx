@@ -112,7 +112,7 @@ export default function PrivacyPage() {
             <strong>Zoho Mail</strong> (Australia) sends and receives our email: your email address and our messages to you.
           </li>
           <li>
-            <strong>Vercel</strong> and <strong>Cloudflare</strong> (both United States) host the website while we move it from Vercel to Cloudflare, which serves it from data centres worldwide. Either may serve your visit, and both keep standard request logs such as IP address, browser and page visited.
+            <strong>Vercel</strong> and <strong>Cloudflare</strong> (both United States) host the website while we move it from Vercel to Cloudflare, which serves it from data centres worldwide. Either may serve your visit, and both keep standard request logs such as IP address, browser and page visited. Cloudflare also stores enquiries and the do-not-contact list in its database (D1) for our test site, and will store the records listed under Airtable for the live site once we move them there from Airtable.
           </li>
           <li>
             <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs.

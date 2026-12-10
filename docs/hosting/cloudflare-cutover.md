@@ -148,6 +148,11 @@ Not set today and not needed at cutover: `NOTIFY_FROM`, `GITHUB_REPO`,
 the Stripe price variables and the `AIRTABLE_*_TABLE` overrides. Add one only
 when you switch that feature on.
 
+Before setting `AGENTS_ENABLED` or any `AGENT_TOKEN_*`, add the agent platform
+to /privacy section 5 as a processor: the agent API's `email.send` reads client
+records and sends email on its behalf. `npm run preflight` warns while either is
+set.
+
 Leave the Vercel variables alone. They go with the Vercel project in step 9.
 
 **Stripe:** the workers.dev preview may only ever hold **test-mode** keys

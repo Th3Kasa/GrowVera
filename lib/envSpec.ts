@@ -86,8 +86,8 @@ export const ENV_SPEC: EnvSpec[] = [
   // --- GitHub dispatch and agents
   e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the 3-hourly sweep (00:17, 03:17 … UTC) delivers, up to 3 hours later"),
   e("GITHUB_REPO", [V], false, "owner/repo for dispatch (default th3kasa/growvera)"),
-  e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch"),
-  ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot`, true)),
+  e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch (unset = on, but nothing runs without an AGENT_TOKEN_*). Before setting it or any AGENT_TOKEN_*, add the agent platform to /privacy section 5 as a processor: email.send reads client records and sends email for it"),
+  ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot (before setting one, add the agent platform to /privacy section 5 as a processor)`, true)),
   e("CAL_WEBHOOK_SECRET", [V], true, "Cal.com booking webhook signing secret (unset = bookings are refused)"),
 
   // --- Answer engines (delivery runs in GitHub Actions)
