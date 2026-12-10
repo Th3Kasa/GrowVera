@@ -160,7 +160,7 @@ Calls per action, measured by counting requests against a fake Airtable
 
 | Action | Calls | What |
 |---|---|---|
-| `deliver.yml`, hourly (`17 * * * *`), empty queue | 1 per run | list Leads by queue status |
+| `deliver.yml`, every 3 hours (`17 */3 * * *`), empty queue | 1 per run | list Leads by queue status |
 | Same, per queued audit | about 4–6 more | spend check, status updates, Messages log |
 | Lead form, new lead | 2 | find by email, create |
 | Optional questions (`/api/lead/qualify`) | about 2 | find, update |
@@ -170,21 +170,22 @@ Calls per action, measured by counting requests against a fake Airtable
 | Agent API call | about 2+ | daily-cap check and AgentLog write, plus the tool |
 
 **Monthly estimate:**
-- **Idle:** `deliver.yml` alone is 24 × 30 = **720 calls**, about 72% of the cap, before a single lead.
+- **Idle:** `deliver.yml` alone is 8 × 30 = **240 calls**, about 24% of the cap, before a single lead (it was 720 while the sweep ran hourly).
 - **Each lead:** about 2 (form) + 2 (questions) + about 5 (delivery) ≈ **9–10 calls**.
 - **Admin:** about 5 views a week adds about 60–100.
 
-That leaves room for roughly **20–25 leads a month** on the Free plan. Any
+That leaves room for roughly **70 leads a month** on the Free plan. Any
 agent API use, Stripe traffic or tables past 100 rows (extra list pages) shrink
 it further.
 
 **What this means for timing:** with real inbound volume the cap is reached
 within the month, so switch to D1 before the first real campaign (D1 has no
 per-call cap of this kind; reads and writes are billed on Workers Paid). If the
-switch has to wait, the cheapest stopgap is to run `deliver.yml` every 3 hours
-instead of hourly (`17 */3 * * *`, 240 calls a month), at the cost of slower
-Scorecards. That is the owner's call: the delivery promise on the site would
-need checking first.
+switch has to wait: the stopgap is already in place. The owner moved
+`deliver.yml` from hourly to every 3 hours on 10 Dec 2026 (`17 */3 * * *`,
+240 calls a month). The site promises no delivery time, and with
+`GITHUB_DISPATCH_TOKEN` on the Worker a lead is delivered at once; without it a
+Scorecard can wait up to 3 hours.
 
 ## 7. Switching over (owner)
 

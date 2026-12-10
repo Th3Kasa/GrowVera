@@ -121,6 +121,10 @@ Why `GITHUB_DISPATCH_TOKEN`: the live site has never had it, so it has never
 started a delivery run the moment a request arrives (0 dispatched
 runs). Every Scorecard has waited for the scheduled sweep. With it, delivery
 starts within a minute.
+Without it, a Scorecard waits for the `deliver.yml` sweep, which runs every
+3 hours (`17 */3 * * *`, from 10 Dec 2026), so up to 3 hours. GitHub runs
+schedules only from `main`: until this PR merges, the hourly schedule on
+`main` stays in force.
 
 **`UNSUBSCRIBE_SECRET`, why a new value is safe.** The secret signs unsubscribe
 links in marketing email and the short-lived (24 hour) token behind the optional
