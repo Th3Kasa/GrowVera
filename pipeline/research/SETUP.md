@@ -133,7 +133,7 @@ vercel env pull .env.preflight.local        # Vercel variables, written to a git
 set -a; . ./.env.preflight.local; set +a
 npm run preflight                      # checklist, exit 0 only if every required item passes
 npm run preflight -- --json            # machine output
-npm run preflight -- --only vercel     # skip GitHub-Actions-only variables (secrets cannot be read back from GitHub)
+npm run preflight -- --only site       # skip GitHub-Actions-only variables (old name: --only vercel) (secrets cannot be read back from GitHub)
 ```
 
 It checks the Airtable schema above (tables, fields, types) through the metadata endpoint, the variables in `lib/envSpec.ts` by name only, which answer engines have a key and a model compared with `PUBLIC_ENGINES`, that `deliver.yml` is on `origin/main`, and the payment safety rules (`PAID_AUDIT_ENABLED` on needs `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` and `NOTIFY_TO`). It makes only read requests, never prints a value, and `✗` items make it exit non-zero; `!` items are warnings. `npm run preflight:test` covers it offline in CI.

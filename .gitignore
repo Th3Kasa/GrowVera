@@ -50,3 +50,9 @@ next-env.d.ts
 
 # cell runner output: raw answers and findings carry business names and phone numbers
 /runs/
+/dist/
+.vinext/
+.cloudflare/
+
+# Cloudflare local secrets (vite dev / vite preview)
+.dev.vars*

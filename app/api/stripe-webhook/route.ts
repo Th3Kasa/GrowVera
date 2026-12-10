@@ -11,6 +11,8 @@ import { paidAuditEnabled } from "@/lib/tiers";
 import { auditPaidWelcome } from "@/pipeline/aeo/emails";
 
 export const runtime = "nodejs";
+
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
 export const dynamic = "force-dynamic";
 
 /**
@@ -46,7 +48,9 @@ export async function POST(request: NextRequest) {
 
   let event: Stripe.Event;
   try {
-    event = Stripe.webhooks.constructEvent(body, sig ?? "", secret);
+    // Async + Web Crypto: the sync verifier needs Node's crypto HMAC, which
+    // Cloudflare Workers do not run synchronously. Works on Node/Vercel too.
+    event = await Stripe.webhooks.constructEventAsync(body, sig ?? "", secret, undefined, cryptoProvider);
   } catch (err) {
     console.error("[GrowVera] webhook signature verification failed:", (err as Error).message);
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });

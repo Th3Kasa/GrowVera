@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 /**
- * Rendered regression against a running `next start`.
- * Expects a production-like build (VERCEL_ENV is not "preview"), built with the
+ * Rendered regression against a running `next start` or the vinext Worker build (`vite preview`).
+ * Expects a production-like build (DEPLOY_ENV, or VERCEL_ENV, is not "preview"), built with the
  * same PUBLIC_ENGINES value this script sees. Run through tsx so it can share
  * the truthful-claims guard in lib/claims.ts:
  *

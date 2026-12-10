@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { bindings, defineConfig, defineWorker } from "cf/config";
+
+// DEPLOY_ENV decides indexing (lib/site.ts publicRobots). Prerendered pages read
+// it at BUILD time and dynamic pages read it on the Worker, so both must agree:
+// vite.config.ts defaults it to "preview" (noindex) unless the build is started
+// with DEPLOY_ENV=production, and this binding takes the same value.
+const deployEnv = process.env.DEPLOY_ENV === "production" ? "production" : "preview";
+
+// Local testing only: `vite preview` passes a Worker only the secrets its config
+// declares. With VINEXT_LOCAL_SECRETS=1, each name in .dev.vars (gitignored) is
+// declared so a local Worker build can be tested with fake values. Never set it
+// for a deploy: real secrets live on the Worker, not in this file.
+const localSecrets: Record<string, ReturnType<typeof bindings.secret>> = {};
+if (process.env.VINEXT_LOCAL_SECRETS === "1") {
+  for (const line of readFileSync(".dev.vars", "utf8").split("\n")) {
+    const name = line.match(/^([A-Z][A-Z0-9_]*)=/)?.[1];
+    if (name) localSecrets[name] = bindings.secret();
+  }
+}
+
+export default defineConfig({
+  accountId: "7a446db682372528e2d4254b27487223",
+  worker: defineWorker({
+    name: "growvera",
+    entrypoint: "vinext/server/fetch-handler",
+    compatibilityDate: "2026-12-10",
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      IMAGES: bindings.images(),
+      DEPLOY_ENV: bindings.text(deployEnv),
+      ...localSecrets,
+      // App secrets (lib/envSpec.ts, place "site-runtime") are NOT declared here:
+      // a declared bindings.secret() with no value fails the deploy. Set them on
+      // the Worker as secrets (dashboard or `npx cf workers secrets update`);
+      // secrets survive deploys. See docs/hosting/cloudflare-cutover.md.
+    },
+  }),
+});

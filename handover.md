@@ -232,7 +232,7 @@ A piece is done when all three pass, or when the owner stops the run.
 ## Commands
 
 ```
-pkill -f next-server; pkill -f "next start"; VERCEL_ENV=production npx next build
+pkill -f next-server; pkill -f "next start"; DEPLOY_ENV=production npx next build
 VERCEL_ENV=production nohup npx next start -p 3100 &
 npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3100
 npx tsx scripts/link-check.mjs http://127.0.0.1:3100

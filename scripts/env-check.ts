@@ -10,12 +10,13 @@
  *  - a listed variable is no longer referenced anywhere (stale entry).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ENV_BY_NAME, ENV_SPEC } from "../lib/envSpec";
 
-const ROOT = join(__dirname, "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIRS = ["app", "lib", "pipeline", "scripts", "components"];
-const FILES = ["proxy.ts", "next.config.ts"];
+const FILES = ["proxy.ts", "next.config.ts", "vite.config.ts", "cloudflare.config.ts"];
 const EXT = /\.(ts|tsx|mjs|js)$/;
 const SELF = new Set(["lib/envSpec.ts", "scripts/env-check.ts"]);
 

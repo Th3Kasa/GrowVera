@@ -15,7 +15,8 @@
  * skipped) is one batch. Exit 0 = ready to send, 1 = a rule failed, 2 = usage.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isConfigured } from "../lib/airtable";
 import { isSuppressed, marketingBlocked } from "../lib/clientMail";
 import { getClient } from "../lib/clients";
@@ -87,6 +88,6 @@ export async function main(argv: string[]): Promise<number> {
   }
 }
 
-if (require.main === module) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => process.exit(code));
 }

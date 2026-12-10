@@ -10,12 +10,13 @@
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import nodemailer from "nodemailer";
 import { NextRequest } from "next/server";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const ROOT = join(__dirname, "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SECRET = "test-unsubscribe-secret-0123456789";
 const AIRTABLE_ENV = { AIRTABLE_API_KEY: "pat_fake", AIRTABLE_BASE_ID: "appFake" };
 Object.assign(process.env, { ...AIRTABLE_ENV, ZOHO_SMTP_PASS: "fake", NOTIFY_TO: "founder@example.test", UNSUBSCRIBE_SECRET: SECRET });

@@ -80,14 +80,25 @@ export const SENDER: Readonly<{ abn: string; email: string; legalName: string; p
 };
 
 /**
+ * Which deployment this is: DEPLOY_ENV (host-neutral, set on the Cloudflare
+ * Worker and at build time) wins, then Vercel's VERCEL_ENV so the Vercel
+ * project keeps working until cutover. Unset = production-like.
+ */
+export function deployEnv(): string | undefined {
+  return process.env.DEPLOY_ENV || process.env.VERCEL_ENV || undefined;
+}
+
+/**
  * Indexing for public pages.
  * Preview deployments are noindex. Production, development and local builds
  * stay indexable. Never key this off the request host: www must not be noindexed.
+ * Prerendered pages read this at BUILD time, so a preview build must also be
+ * built with DEPLOY_ENV=preview.
  * Returned from each public page, not the root layout, so the not-found
  * route does not also emit "index, follow" beside Next's noindex tag.
  */
-export function publicRobots(vercelEnv: string | undefined = process.env.VERCEL_ENV): Metadata["robots"] {
-  if (vercelEnv === "preview") return { index: false, follow: false };
+export function publicRobots(env: string | undefined = deployEnv()): Metadata["robots"] {
+  if (env === "preview") return { index: false, follow: false };
   return { index: true, follow: true };
 }
 
@@ -114,11 +125,11 @@ export function pageMetadata(opts: {
   path: string;
   title?: string;
   description: string;
-  vercelEnv?: string;
+  deployEnv?: string;
 }): Metadata {
   const path = opts.path === "/" ? "/" : opts.path;
   const heading = opts.title ?? SITE.title;
-  const robots = publicRobots(opts.vercelEnv);
+  const robots = publicRobots(opts.deployEnv);
   const image = {
     url: "/opengraph-image",
     width: 1200,

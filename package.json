@@ -21,36 +21,50 @@
     "payments:test": "tsx scripts/payments-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
     "stakes:test": "tsx scripts/stakes-test.ts",
-    "seo:check": "tsx scripts/seo-check.ts",
+    "seo:check": "tsx --import ./scripts/next-cjs-interop.mjs scripts/seo-check.ts",
     "env:check": "tsx scripts/env-check.ts",
     "preflight": "tsx scripts/preflight.ts",
     "preflight:test": "tsx scripts/preflight-test.ts",
     "outreach:lint": "tsx scripts/outreach-lint.ts",
-    "outreach:test": "tsx scripts/outreach-test.ts"
+    "outreach:test": "tsx scripts/outreach-test.ts",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "deploy:vinext:production": "DEPLOY_ENV=production vinext-cloudflare deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",
     "@phosphor-icons/react": "^2.1.10",
     "@sparticuz/chromium": "^147.0.0",
+    "@vinext/cloudflare": "^1.5.1",
     "framer-motion": "^12.40.0",
     "next": "16.4.6",
     "nodemailer": "^8.0.10",
     "playwright": "^1.60.0",
     "puppeteer-core": "^25.1.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "stripe": "^22.2.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "stripe": "^22.2.1",
+    "vinext": "^1.4.8"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite": "^8.3.0"
+  },
+  "type": "module"
 }

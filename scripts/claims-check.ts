@@ -15,7 +15,8 @@
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
 import { FAQS, OFFERS } from "../lib/tiers";
@@ -24,7 +25,7 @@ import { SITE, siteDescription, structuredData } from "../lib/site";
 import { COMPLIANCE_FOOTER } from "../lib/clientMail";
 import { LEGAL_PARTY_LINE } from "../lib/legalParty";
 
-const root = join(__dirname, "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Agent playbooks whose text is sent or posted to customers, or tells the bot what to promise them. */
 export const CUSTOMER_FACING_PLAYBOOKS = [
