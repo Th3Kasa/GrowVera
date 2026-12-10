@@ -102,6 +102,10 @@ Required (the site breaks without them):
 `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `ADMIN_PASSWORD`, `ZOHO_SMTP_PASS`,
 `NOTIFY_TO`, `CAL_WEBHOOK_SECRET`.
 
+Needed for instant delivery: `GITHUB_DISPATCH_TOKEN` (and `GITHUB_REPO` if not
+`th3kasa/growvera`). Without it the site cannot start `deliver.yml` the moment a
+request arrives, and Scorecards wait for the hourly sweep at minute 17.
+
 Set if Vercel has them today:
 `UNSUBSCRIBE_SECRET` (needed for any marketing email), `STRIPE_SECRET_KEY`,
 `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_AUDIT`, `ZOHO_SMTP_USER`,
@@ -245,6 +249,16 @@ Then by hand:
   email.
 - **Admin.** `/admin` sends you to `/admin/login`; sign in works.
 - **Search Console.** URL inspection of `https://www.growvera.com.au/`: indexing allowed.
+
+**Verified 10 December 2026:** the founder-email path works from the Worker. On
+`growvera-preview` (Zoho SMTP 465 via nodemailer in workerd) a test lead sent
+both alerts to help@: "New free check request" and the optional-questions
+alert. After cutover, repeat the test once on production with the production
+secrets.
+
+The preview stores leads in its own D1 (`growvera-crm-preview`), which
+`deliver.yml` never reads, and has no `GITHUB_DISPATCH_TOKEN`. A preview lead
+is therefore never delivered; its alert says so. That is expected.
 
 ### If nodemailer fails on Workers
 

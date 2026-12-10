@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isConfigured } from "@/lib/store";
+import { backend, isConfigured } from "@/lib/store";
 import { findClientByEmail, createClient, updateClient, newLeadId, type ClientFields } from "@/lib/clients";
 import { dispatchDelivery } from "@/lib/dispatch";
 import { INTAKE_FIELDS, validateIntake, type Intake } from "@/lib/intake";
@@ -157,7 +157,7 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
       alertBody(v, q, attribution, c, source, [
         `Lead ${leadId ?? "?"} stored as mini_requested.`,
         ...(qualificationStored ? [] : [`The answers above were NOT stored on the row: Airtable rejected the write with them, so it was stored without them. Create the Leads fields ${QUALIFY_COLUMNS.join(", ")} (see pipeline/research/SETUP.md).`]),
-        `Delivery run dispatched: ${dispatched ? "yes" : "no (the scheduled sweep will pick it up)"}`,
+        `Delivery run dispatched: ${dispatched ? "yes" : backend() === "d1" ? "no. This site stores leads in D1: the hourly sweep picks this up only if GitHub Actions also runs with CRM_BACKEND=d1 (a preview database never is)" : "no (the scheduled sweep will pick it up)"}`,
       ]),
     );
     // Token only when the qualify step can be signed (UNSUBSCRIBE_SECRET set) and a lead id exists.
