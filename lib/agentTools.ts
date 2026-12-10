@@ -64,7 +64,7 @@ const AGENT_STATUSES = new Set(["New", "replied", "lost", "suppressed", "churned
 /** Settings a CEO bot may change. Caps and budgets are env-only on purpose. */
 const SETTABLE: Record<string, RegExp> = { outreach_enabled: /^(true|false)$/, agents_enabled: /^(true|false)$/ };
 
-/** Repo paths each role may propose changes to (PR → CI → auto-merge). */
+/** Repo paths each role may propose changes to (PR → CI → the owner merges). */
 const REPO_PATHS: Partial<Record<Role, RegExp[]>> = {
   ceo: [/^ops\//, /^lib\/tiers\.ts$/, /^pipeline\/targets\.json$/],
   sop: [/^ops\//],
