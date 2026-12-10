@@ -85,6 +85,59 @@ export function verifyUnsubscribeToken(token: unknown, opts: { secrets?: string[
   return { ok: true, email, issuedAt: iat };
 }
 
+/**
+ * Unsubscribe receipts: proof for the /unsubscribe page that POST /api/unsubscribe
+ * has just recorded an opt-out (suppressed, or the founder alerted to add it by
+ * hand). Only that handler issues one, so the page never tells someone who typed
+ * "?status=done" that they are unsubscribed. Same secret, a separate context, so a
+ * receipt can never be used as an unsubscribe link or the other way round.
+ * Token: <base64url(email)>.<issued-at>.<HMAC-SHA256(secret, "growvera-unsubscribed-v1\n<email>\n<iat>")>.
+ * It only has to survive the redirect, so it expires after an hour.
+ */
+const RECEIPT_CONTEXT = "growvera-unsubscribed-v1";
+export const UNSUBSCRIBE_RECEIPT_TTL_SECONDS = 60 * 60;
+
+function signReceipt(secret: string, email: string, iat: number): Buffer {
+  return createHmac("sha256", secret).update(`${RECEIPT_CONTEXT}\n${email}\n${iat}`).digest();
+}
+
+/** A receipt for an address the API has just unsubscribed, or "" when no secret is configured. */
+export function createUnsubscribeReceipt(email: string, opts: { secret?: string; now?: number } = {}): string {
+  const secret = opts.secret ?? unsubscribeSecrets()[0];
+  if (!secret) return "";
+  const normal = normaliseEmail(email);
+  const iat = Math.floor((opts.now ?? Date.now()) / 1000);
+  return `${Buffer.from(normal, "utf8").toString("base64url")}.${iat}.${signReceipt(secret, normal, iat).toString("base64url")}`;
+}
+
+export type ReceiptCheck = { ok: true; email: string } | { ok: false; reason: "not_configured" | "malformed" | "bad_signature" | "expired" | "future" };
+
+export function verifyUnsubscribeReceipt(token: unknown, opts: { secrets?: string[]; now?: number } = {}): ReceiptCheck {
+  const secrets = opts.secrets ?? unsubscribeSecrets();
+  if (!secrets.length) return { ok: false, reason: "not_configured" };
+  if (typeof token !== "string" || token.length === 0 || token.length > MAX_TOKEN_LENGTH) return { ok: false, reason: "malformed" };
+  const parts = token.split(".");
+  if (parts.length !== 3) return { ok: false, reason: "malformed" };
+  const [emailPart, iatPart, sigPart] = parts;
+  if (!/^[A-Za-z0-9_-]+$/.test(emailPart) || !/^\d{1,12}$/.test(iatPart) || !/^[A-Za-z0-9_-]{43}$/.test(sigPart)) return { ok: false, reason: "malformed" };
+  const email = Buffer.from(emailPart, "base64url").toString("utf8");
+  if (Buffer.from(email, "utf8").toString("base64url") !== emailPart) return { ok: false, reason: "malformed" };
+  if (email !== normaliseEmail(email) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, reason: "malformed" };
+  const got = Buffer.from(sigPart, "base64url");
+  if (got.toString("base64url") !== sigPart) return { ok: false, reason: "malformed" };
+  const iat = Number(iatPart);
+  let match = false;
+  for (const secret of secrets) {
+    const want = signReceipt(secret, email, iat);
+    if (got.length === want.length && timingSafeEqual(got, want)) match = true;
+  }
+  if (!match) return { ok: false, reason: "bad_signature" };
+  const now = Math.floor((opts.now ?? Date.now()) / 1000);
+  if (iat > now + 300) return { ok: false, reason: "future" };
+  if (now - iat > UNSUBSCRIBE_RECEIPT_TTL_SECONDS) return { ok: false, reason: "expired" };
+  return { ok: true, email };
+}
+
 /** The page link that goes in the email footer (GET shows a confirm button). */
 export function unsubscribePageUrl(token: string, origin: string = SITE_URL): string {
   return `${origin}/unsubscribe?t=${encodeURIComponent(token)}`;

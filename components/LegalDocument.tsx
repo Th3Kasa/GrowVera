@@ -10,7 +10,7 @@ import { h1 } from "@/components/home/ui";
 export const LEGAL_UPDATED = {
   privacy: "10 December 2026",
   terms: "10 December 2026",
-  disclaimer: "9 December 2026",
+  disclaimer: "10 December 2026",
 } as const;
 export type LegalPage = keyof typeof LEGAL_UPDATED;
 
