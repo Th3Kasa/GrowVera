@@ -2,7 +2,7 @@ import type { LeadStore } from "@/pipeline/leadgen/store";
 
 /**
  * The letter queue is a LOCAL store (pipeline/.leadgen) on the founder's computer.
- * It never exists on the hosted site (Vercel today, Cloudflare Workers next), so
+ * It never exists on the hosted site, so
  * the page and its actions stay off unless this is `next dev` (NODE_ENV
  * development) AND LEADGEN_ADMIN=1 is set. No host-specific variable is read.
  *

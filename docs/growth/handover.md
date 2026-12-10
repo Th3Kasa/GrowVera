@@ -143,8 +143,10 @@
 | Places API Text Search, Enterprise fields | 1,000 free a month, then US$35 per 1,000 (about A$0.05 each). Expected use is about A$0. |
 | Do Not Call Register | Subscription Type A is free for 500 numbers a year. Paid tiers above that: price not confirmed. |
 | Airtable Team, if on Free | US$20 a seat a month billed annually (about A$30), or US$24 monthly (about A$36.50). |
-| Vercel Pro, if on Hobby | Hobby is non-commercial only. Pro is US$20 a month (about A$30). |
+| Cloudflare Workers Paid | US$5 a month (about A$7.60), already paid and shared with the owner's other Workers. Until the DNS cutover, Vercel still serves the site, and Vercel Hobby is non-commercial only: an owner risk until cutover. |
 | DataForSEO | US$50 minimum top-up (about A$76). About US$0.0006 per 10-result page. GrowVera tracking is about A$2 a month; each client about A$2–8 a month, depending on daily or weekly. |
 | Search Console, Bing, v-serpbear software, the existing VPS | A$0 |
 
 Re-check these prices before quoting them anywhere public.
+
+> Note, 10 Dec 2026 (later): the hosting row above was updated after the owner moved hosting to Cloudflare. The rest of this handover is as received.
