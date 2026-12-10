@@ -40,6 +40,10 @@ export function demoCsp(extraOrigins: string[] = []): string {
     "worker-src 'none'",
   ].join("; ");
 }
+/** The inside of a tag, where quoted attribute values may contain ">" (quote-aware). */
+const TAG_BODY = `(?:[^>"']|"[^"]*"|'[^']*')*`;
+/** The same, stopping before the next attribute name (lazy), for "the tag has this attribute somewhere". */
+const TAG_BODY_UNTIL = `(?:[^>"']|"[^"]*"|'[^']*')*?`;
 const LOADING_RELS = /\b(?:stylesheet|preconnect|preload|prefetch|dns-prefetch|icon|apple-touch-icon|manifest|modulepreload)\b/i;
 
 export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOSTS): string {
@@ -61,8 +65,9 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
 
   let out = html;
   // Navigation the CSP cannot stop: a <base> (redirects every relative URL) and a meta refresh.
-  out = out.replace(/<base\b[^>]*>/gi, "");
-  out = out.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>/gi, "");
+  // Quote-aware: a ">" inside an earlier quoted attribute must not end the tag early.
+  out = out.replace(new RegExp(`<base\\b${TAG_BODY}>`, "gi"), "");
+  out = out.replace(new RegExp(`<meta\\b${TAG_BODY_UNTIL}http-equiv\\s*=\\s*["']?\\s*refresh\\b["']?${TAG_BODY}>`, "gi"), "");
   // Whole elements that only load something.
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (tag) => {
     const src = attr(tag.slice(0, tag.indexOf(">") + 1), "src");
