@@ -204,6 +204,8 @@ async function main() {
       }) as typeof fetch;
       await assert.rejects(() => assertNotSuppressed("Stopped@b.example"), /do-not-contact list \(airtable/, "an Airtable Suppression row blocks the email");
       await assertNotSuppressed("fine@b.example");
+      globalThis.fetch = (async () => new Response("upstream error", { status: 503 })) as typeof fetch;
+      await assert.rejects(() => assertNotSuppressed("fine@b.example"), /could not read the do-not-contact list/, "an Airtable outage refuses rather than reads as clear");
     } finally {
       globalThis.fetch = saved.f;
       for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {

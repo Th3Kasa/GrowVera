@@ -24,12 +24,17 @@ export async function assertPolicyLive(fetchImpl: typeof fetch = fetch): Promise
 /**
  * Refuses an address on the site's do-not-contact list, on whichever CRM
  * backend is active (Airtable or D1, through lib/store). Fails closed: with no
- * CRM configured the check cannot run, so nothing is marked ready.
+ * CRM configured, or when the read fails, the check cannot run, so nothing is marked ready.
  */
 export async function assertNotSuppressed(to: string): Promise<void> {
   const crm = await import("../../lib/store");
   if (!crm.isConfigured()) throw new Error(`the CRM (${crm.backend()}) is not configured here, so the do-not-contact list cannot be checked for ${to}; not marking it ready`);
-  const hit = await crm.listRecords(crm.TABLES.suppression(), { where: [crm.eqCi("Email", to)], maxRecords: 1 });
+  let hit: unknown[];
+  try {
+    hit = await crm.listRecordsStrict(crm.TABLES.suppression(), { where: [crm.eqCi("Email", to)], maxRecords: 1 });
+  } catch (err) {
+    throw new Error(`could not read the do-not-contact list (${(err as Error).message}); not marking ${to} ready`);
+  }
   if (hit.length) throw new Error(`${to} is on the do-not-contact list (${crm.backend()} Suppression); not sending`);
 }
 

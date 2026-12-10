@@ -289,13 +289,16 @@ async function main() {
 
   // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1
   {
-    const { db } = sqliteD1();
+    const { db, state } = sqliteD1();
     setD1ForTests(db);
     const { assertNotSuppressed } = await import("../pipeline/leadgen/send");
     await store.createRecords(store.TABLES.suppression(), [{ Email: "stopped@example.test" }]);
     await assert.rejects(() => assertNotSuppressed("Stopped@Example.test"), /do-not-contact list \(d1/);
     await assertNotSuppressed("fine@example.test");
-    console.log("✓ leadgen readyToSend refuses a D1-suppressed address");
+    state.broken = true;
+    await assert.rejects(() => assertNotSuppressed("fine@example.test"), /could not read the do-not-contact list/);
+    state.broken = false;
+    console.log("✓ leadgen readyToSend refuses a D1-suppressed address, and refuses during a D1 outage");
   }
 
   setD1ForTests(null);
