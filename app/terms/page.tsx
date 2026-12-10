@@ -49,10 +49,10 @@ export default function TermsPage() {
           (b) Full AI Visibility Audit (only if offered). A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
         </P>
         <P>
-          (c) Paid plans. The 7-Day Overhaul is A$990 one-off. Capture &amp; Rank is A$1,350 a month. Full Pipeline is A$2,450 a month. No GST is added to these prices.
+          (c) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices.
         </P>
         <P>
-          Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Overhaul price is credited to your first month if a monthly plan starts within 14 days of it.
+          Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.

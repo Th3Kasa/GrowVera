@@ -63,7 +63,7 @@ export const FOUNDING_FREE_AUDITS = 10;
 /**
  * The public price ladder, in AUD. Display only: none of these is a checkout
  * offer. Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
- * 7-Day Overhaul A$990 one-off, Capture & Rank A$1,350 a month, Full Pipeline
+ * 7-Day Conversion Fix A$990 one-off, Local Growth & Reviews A$1,350 a month, Multi-Crew Pipeline
  * A$2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
  * sent with the written scope (docs/retainer-scope-template.md).
  */
@@ -71,7 +71,7 @@ export const PLAN_AMOUNTS = {
   overhaul: 990,
   capture: 1350,
   pipeline: 2450,
-  /** The Overhaul price comes off the first monthly invoice if a monthly plan starts within this many days. */
+  /** The Conversion Fix price comes off the first monthly invoice if a monthly plan starts within this many days. */
   overhaulCreditDays: 14,
   /** Minimum term for both monthly plans, then month to month. */
   retainerMinMonths: 3,
@@ -137,7 +137,7 @@ export const FAQS: Faq[] = [
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
   { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
   { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
-  { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Overhaul is one-off.` },
+  { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Conversion Fix is one-off.` },
   { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
   { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
 ];

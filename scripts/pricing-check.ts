@@ -161,9 +161,13 @@ export function checkPricing(): void {
   assertClean("ladder text", ladder);
 
   const ld = JSON.stringify(pricingStructuredData());
-  assert.equal(ld.includes('"@type":"Offer"'), false);
+  // Offers mirror the prices shown on the page (owner decision 10 Dec 2026), and nothing else.
+  const offerPrices = (pricingStructuredData()["@graph"] as { "@type": string; offers?: { price: string } }[]).filter((n) => n["@type"] === "Service").map((n) => n.offers?.price);
+  assert.deepEqual(offerPrices, ["0", String(PLAN_AMOUNTS.overhaul), String(PLAN_AMOUNTS.capture), String(PLAN_AMOUNTS.pipeline)], "one Offer per plan, at the page price");
+  assert.ok(ld.includes('"priceCurrency":"AUD"') && ld.includes('"unitCode":"MON"'), "Offers are AUD; monthly plans say per month");
   assert.equal(ld.includes("AggregateRating"), false);
-  assert.doesNotMatch(ld, /79|149|249|250|537|590|790/);
+  assert.equal(ld.includes('"@type":"Review"'), false);
+  assert.doesNotMatch(ld, /\b(79|149|249|250|537|590|790)\b/);
 
   const pricing = renderToStaticMarkup(createElement(PricingPage));
   assertClean("pricing page", pricing);
@@ -177,10 +181,10 @@ export function checkPricing(): void {
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
-  assert.ok(pricing.includes("Recommended first step"), "Overhaul card carries the recommended-first-step pill");
-  assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Overhaul card states the credit");
+  assert.ok(pricing.includes("Recommended first step"), "Conversion Fix card carries the recommended-first-step pill");
+  assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Conversion Fix card states the credit");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(item.replace(/&/g, "&amp;")), `pricing shows deliverable: ${item}`);
-  assert.match(pricing, /href="\/book"/);
+  for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${plan.id}"`), `${plan.id} CTA names the plan on /book`);
   assert.match(pricing, /href="\/audit#check"/);
   assert.match(pricing, /Get my free Scorecard/);
   // Free Scorecard strip: the CTA goes to /audit#check (planCta in lib/plans.ts).
@@ -193,7 +197,7 @@ export function checkPricing(): void {
   assert.ok(pricing.includes(OVERHAUL_CREDIT_LINE), "pricing page states the Overhaul credit");
   // Comparison table: scoped column and row headers, and the billing rows.
   assert.ok((pricing.match(/<th scope="col"/g) || []).length >= 4, "comparison table has column headers");
-  for (const row of ["Minimum term", "Exit fee", "Overhaul price off your first month", "Written scope before you pay", "Your written OK before anything is published"]) {
+  for (const row of ["Minimum term", "Exit fee", "Conversion Fix price off your first month", "Written scope before you pay", "Your written OK before anything is published"]) {
     assert.ok(pricing.includes(`<th scope="row"`) && pricing.includes(`>${row}</th>`), `comparison table has the ${row} row`);
   }
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);

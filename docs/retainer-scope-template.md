@@ -14,18 +14,18 @@ Not registered for GST. No GST is added, and the price shown is the total price.
 **Scope for:** {{client business name}}, ABN {{client ABN}}
 **Contact:** {{client contact name}}, {{client email}}
 **Date:** {{date}}
-**Plan:** {{7-Day Overhaul | Capture & Rank | Full Pipeline}}
+**Plan:** {{7-Day Conversion Fix | Local Growth & Reviews | Multi-Crew Pipeline}}
 
 ## 1. Price and billing
 
 Use only the block for the chosen plan and delete the others.
 
-**7-Day Overhaul:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
-If you start a monthly plan within 14 days of paying for the Overhaul, the A$990 comes off your first month.
+**7-Day Conversion Fix:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
+If you start a monthly plan within 14 days of paying for the Conversion Fix, the A$990 comes off your first month.
 
-**Capture & Rank:** A$1,350 a month, paid by card from a payment link we send you after you agree to this scope.
+**Local Growth & Reviews:** A$1,350 a month, paid by card from a payment link we send you after you agree to this scope.
 
-**Full Pipeline:** A$2,450 a month, paid by card from a payment link we send you after you agree to this scope.
+**Multi-Crew Pipeline:** A$2,450 a month, paid by card from a payment link we send you after you agree to this scope.
 
 ## 2. Term (monthly plans only)
 
@@ -41,18 +41,18 @@ List each item concretely: what, how often, and where it is published or sent. *
 
 Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
 
-- **7-Day Overhaul (A$990 one-off):**
+- **7-Day Conversion Fix (A$990 one-off):**
   - Tap-to-call and mobile quote-path fixes
   - Google Business Profile clean-up
   - LocalBusiness structured data
   - Written priority action summary
-- **Capture & Rank (A$1,350 a month):**
+- **Local Growth & Reviews (A$1,350 a month):**
   - Enquiry and quote follow-up improvements
   - Ongoing Google review request system
   - Google Business Profile updates
   - Monthly search and AI visibility tracking
-- **Full Pipeline (A$2,450 a month):**
-  - Everything in Capture & Rank
+- **Multi-Crew Pipeline (A$2,450 a month):**
+  - Everything in Local Growth & Reviews
   - Enquiry coverage across lead sources
   - Stalled-quote follow-up
   - Multi-crew and multi-suburb coverage

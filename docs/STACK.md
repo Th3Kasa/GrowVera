@@ -28,7 +28,7 @@ Each tool has its own condition. There is no global revenue trigger.
 |---|---|
 | Activepieces | GitHub Actions and Airtable both hit their limits |
 | Postiz | GrowVera manages recurring client social posts and Google Business Profile posts |
-| Chatwoot | The first Full Pipeline client signs |
+| Chatwoot | The first Multi-Crew Pipeline client signs |
 | Listmonk | The first quote-reactivation campaign is ready to send |
 | Umami | Client ROI reports need conversion data |
 | Twenty | Airtable is replaced |

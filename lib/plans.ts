@@ -1,22 +1,22 @@
 /**
- * Public wording for the price ladder (owner decision 9 Dec 2026):
- * Enquiry & Visibility Scorecard A$0 · 7-Day Overhaul A$990 one-off ·
- * Capture & Rank A$1,350 a month · Full Pipeline A$2,450 a month.
+ * Public wording for the price ladder (owner decision 9 Dec 2026, renamed 10 Dec 2026):
+ * Enquiry & Visibility Scorecard A$0 · 7-Day Conversion Fix A$990 one-off ·
+ * Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
+ * Plan ids (overhaul, capture, pipeline) are unchanged: payments and records use them.
  *
  * Amounts come from lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the
  * website: there is no checkout id and no Stripe price. Paid plans are bought
  * after a call, from a payment link sent with a written scope
- * (docs/retainer-scope-template.md). Each paid plan lists the four deliverables
- * the owner confirmed on 9 Dec 2026 (docs/deliverable-check.md); the exact
- * monthly work is set out in the written scope.
+ * (docs/retainer-scope-template.md). Each paid plan lists its deliverables
+ * (docs/deliverable-check.md); PLAN_MATRIX sets them side by side for /pricing.
  */
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
 export const PRICING_PATH = "/pricing";
-export const PRICING_TITLE = "Pricing";
+export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
 export const PRICING_DESCRIPTION =
-  "A free Scorecard, a one-off 7-Day Overhaul and two monthly plans for Australian Solar & Battery and HVAC installers.";
+  "Solar and HVAC installer marketing prices in Australian dollars: free Scorecard, one-off Conversion Fix and two monthly plans. No lock-in after month 3.";
 
 export const GST_LINE = "Prices are in Australian dollars with no GST added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
@@ -37,8 +37,14 @@ export interface PublicPlan {
   who: string;
   /** One line for the home strip. */
   summary: string;
-  /** The four listed deliverables (owner decision 9 Dec 2026, rev 4). Empty for the free Scorecard. */
+  /** What the plan delivers (docs/deliverable-check.md). Empty for the free Scorecard. */
   deliverables: readonly string[];
+  /** Short label for table columns and buttons, e.g. "Conversion Fix". */
+  short: string;
+  /** Who it fits, in a few words: crews, lead channels, territory. */
+  fit: string;
+  /** Things people ask about that this plan does not include. */
+  notIncluded?: readonly string[];
   /** "What you get": true today, no conditional hedging. */
   includes: readonly string[];
   /** "How it works": how the plan is bought or arranged. */
@@ -50,7 +56,7 @@ const overhaulPrice = formatAud(PLAN_AMOUNTS.overhaul);
 const minMonths = PLAN_AMOUNTS.retainerMinMonths;
 const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
 
-export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Overhaul, the ${overhaulPrice} comes off your first month.`;
+export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Conversion Fix, the ${overhaulPrice} comes off your first month.`;
 export const MIN_TERM_LINE = `Monthly plans have a ${minMonths}-month minimum, then run month to month. After the first ${minMonths} months you can end it by email. There is no exit fee.`;
 
 const retainerHow: readonly string[] = [
@@ -63,6 +69,8 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   {
     id: "free",
     name: "Enquiry & Visibility Scorecard",
+    short: "Scorecard",
+    fit: "Any installer, first look",
     price: { kind: "free" },
     deliverables: [],
     who: "For any Solar & Battery or HVAC installer who wants a first look.",
@@ -77,15 +85,18 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   },
   {
     id: "overhaul",
-    name: "7-Day Overhaul",
+    name: "7-Day Conversion Fix",
+    short: "Conversion Fix",
+    fit: "Fix the leaks once",
     price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
     deliverables: [
-      "Tap-to-call and mobile quote-path fixes",
-      "Google Business Profile clean-up",
-      "LocalBusiness structured data",
-      "Written priority action summary",
+      "Tap-to-call and a quote button above the fold on your core pages",
+      "One-time Google Business Profile clean-up",
+      "LocalBusiness and Service structured data",
+      "A written 90-day priority action list",
     ],
-    who: "For installers who want the problems in their Scorecard fixed once, before deciding on a monthly plan.",
+    notIncluded: ["Ongoing lead follow-up", "Review requests", "New local pages", "Monthly reporting"],
+    who: "For installers who want the leaks in their Scorecard fixed once, before deciding on a monthly plan.",
     summary: `One-off work on the problems your Scorecard found. The work list is agreed in writing before you pay. ${OVERHAUL_CREDIT_LINE}`,
     includes: [SCOPE_LINE, APPROVAL_LINE],
     how: [
@@ -97,32 +108,42 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   },
   {
     id: "capture",
-    name: "Capture & Rank",
+    name: "Local Growth & Reviews",
+    short: "Local Growth",
+    fit: "1 to 2 crews, one main lead channel, one core region",
     price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
     deliverables: [
-      "Enquiry and quote follow-up improvements",
-      "Ongoing Google review request system",
-      "Google Business Profile updates",
-      "Monthly search and AI visibility tracking",
+      "Quote and missed-enquiry follow-up for your main lead channel",
+      "Google review requests after each install, with reply drafts",
+      "Four Google Business Profile updates a month",
+      "One local service or suburb page a month, written for search and AI answers",
+      "A monthly search and AI visibility check",
+      `A monthly review call with ${SITE.founderFirstName}`,
     ],
-    who: "For installers who already buy leads and want more of the quotes they send followed up, and a stronger Google profile.",
-    summary: "Monthly work on how web enquiries and sent quotes are followed up, and on your Google profile and reviews. What we do each month is set out in a written scope before you pay.",
+    who: "For installers with one or two crews and one main lead source who want more quotes followed up and a stronger local Google presence.",
+    summary: "Monthly work on how enquiries and sent quotes are followed up, on your Google reviews and profile, and one new local page each month. What we do each month is set out in a written scope before you pay.",
     includes: [SCOPE_LINE, APPROVAL_LINE],
     how: retainerHow,
     cta: "book",
   },
   {
     id: "pipeline",
-    name: "Full Pipeline",
+    name: "Multi-Crew Pipeline",
+    short: "Multi-Crew",
+    fit: "3 or more crews, several lead channels, a wide territory",
     price: { kind: "monthly", amount: PLAN_AMOUNTS.pipeline, minMonths },
     deliverables: [
-      "Everything in Capture & Rank",
-      "Enquiry coverage across lead sources",
-      "Stalled-quote follow-up",
-      "Multi-crew and multi-suburb coverage",
+      "Everything in Local Growth & Reviews",
+      "Enquiry capture and routing across all your lead sources: SolarQuotes, Hipages, Google and Meta ads, web forms and phone",
+      "Follow-up on stalled and old quotes at 14, 30 and 60 days",
+      "Three to four suburb, system-brand and comparison pages a month, with FAQ markup",
+      "Directory and citation consistency",
+      "Rank and AI-answer tracking across your suburbs",
+      "Ongoing improvements to your quote pages",
+      `Fortnightly review calls and priority access to ${SITE.founderFirstName}`,
     ],
-    who: "For installers with several crews and more than one lead source.",
-    summary: "A wider scope than Capture & Rank: more enquiry channels, and older quotes that never went ahead. What we do each month is set out in a written scope before you pay.",
+    who: "For installers with three or more crews, several lead sources and a wide service area.",
+    summary: "Everything in Local Growth & Reviews, across every lead source and a wider territory: older quotes followed up, more local pages each month and tracking across your suburbs. What we do each month is set out in a written scope before you pay.",
     includes: [SCOPE_LINE, APPROVAL_LINE],
     how: retainerHow,
     cta: "book",
@@ -133,7 +154,7 @@ export function getPlan(id: PlanId): PublicPlan {
   return PUBLIC_PLANS.find((p) => p.id === id)!;
 }
 
-/** The three paid plans, in ladder order: 7-Day Overhaul, Capture & Rank, Full Pipeline. */
+/** The three paid plans, in ladder order: 7-Day Conversion Fix, Local Growth & Reviews, Multi-Crew Pipeline. */
 export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
 
 /** The big number: "A$0", "A$990", "A$1,350". */
@@ -156,11 +177,100 @@ export function planPriceLong(plan: PublicPlan): string {
   return planPriceLabel(plan);
 }
 
-/** Scorecard → the form. Paid plans → the on-site booking page. Never a checkout control. */
-export function planCta(plan: PublicPlan): { href: string; label: string; external: boolean } {
-  if (plan.cta === "book") return { href: SITE.bookPath, label: `Talk to ${SITE.founderFirstName}`, external: false };
+/** Button words per paid plan, so three cards never repeat the same label. */
+const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
+  overhaul: "Book a Conversion Fix call",
+  capture: "Discuss Local Growth",
+  pipeline: "Scope a Multi-Crew plan",
+};
+
+/** The paid plan a /book?plan= value names, or null. */
+export function planFromParam(value: unknown): PublicPlan | null {
+  const id = Array.isArray(value) ? value[0] : value;
+  return PAID_PLANS.find((p) => p.id === id) ?? null;
+}
+
+/**
+ * Scorecard → the form. Paid plans → /book?plan=<id>, so the booking page names the plan.
+ * On /book itself (`onBookPage`) the button scrolls to the calendar instead of reloading the page.
+ * Never a checkout control.
+ */
+export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): { href: string; label: string; external: boolean } {
+  if (plan.cta === "book") {
+    if (opts.onBookPage) return { href: "#book-call", label: "Pick a time for this plan", external: false };
+    return { href: `${SITE.bookPath}?plan=${plan.id}`, label: PLAN_CTA_LABEL[plan.id as Exclude<PlanId, "free">], external: false };
+  }
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
 }
+
+/** One row of the /pricing comparison: a value per plan, in PUBLIC_PLANS order. "tick" and "dash" render as icons. */
+export interface MatrixRow { label: string; values: readonly [string, string, string, string] }
+export interface MatrixGroup { title: string; rows: readonly MatrixRow[] }
+
+const credit = `Within ${creditDays} days`;
+const minTerm = `${minMonths} months`;
+
+/** Side by side: what each plan covers, grouped the way an installer runs the business. */
+export const PLAN_MATRIX: readonly MatrixGroup[] = [
+  {
+    title: "Best for",
+    rows: [
+      { label: "Who it fits", values: ["Any installer, first look", "Fix the leaks once", "1 to 2 crews, one main lead channel", "3+ crews, several lead channels"] },
+      { label: "Price", values: ["A$0", `${overhaulPrice} one-off, no GST added`, `${formatAud(PLAN_AMOUNTS.capture)} a month, no GST added`, `${formatAud(PLAN_AMOUNTS.pipeline)} a month, no GST added`] },
+    ],
+  },
+  {
+    title: "Website and quote conversion",
+    rows: [
+      { label: "Enquiry path checked", values: ["tick", "tick", "tick", "tick"] },
+      { label: "Tap-to-call and quote button fixed on core pages", values: ["dash", "tick", "Add the Conversion Fix", "tick"] },
+      { label: "Ongoing improvements to your quote pages", values: ["dash", "dash", "dash", "tick"] },
+    ],
+  },
+  {
+    title: "Lead follow-up and pipeline",
+    rows: [
+      { label: "Quote and missed-enquiry follow-up", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
+      { label: "Routing across SolarQuotes, Hipages, ads, web forms and phone", values: ["dash", "dash", "dash", "tick"] },
+      { label: "Stalled and old quotes followed up at 14, 30 and 60 days", values: ["dash", "dash", "dash", "tick"] },
+    ],
+  },
+  {
+    title: "Google reviews and local SEO",
+    rows: [
+      { label: "Google Business Profile", values: ["Checked", "One-time clean-up", "4 updates a month", "4 updates a month"] },
+      { label: "Review requests after each install, with reply drafts", values: ["dash", "dash", "tick", "tick"] },
+      { label: "LocalBusiness and Service structured data", values: ["dash", "tick", "tick", "tick"] },
+      { label: "Directory and citation consistency", values: ["dash", "dash", "dash", "tick"] },
+    ],
+  },
+  {
+    title: "AI search and new content",
+    rows: [
+      { label: "AI assistant answers checked", values: ["Bonus check", "dash", "Monthly", "Monthly, across suburbs"] },
+      { label: "New local pages for search and AI answers", values: ["dash", "dash", "1 a month", "3 to 4 a month"] },
+      { label: "FAQ markup on new pages", values: ["dash", "dash", "dash", "tick"] },
+    ],
+  },
+  {
+    title: `Reporting and access to ${SITE.founderFirstName}`,
+    rows: [
+      { label: "Written action list", values: ["Top fixes", "90-day plan", "Monthly", "Monthly"] },
+      { label: "Rank and AI-answer tracking", values: ["dash", "dash", "Core region", "Every suburb you cover"] },
+      { label: `Review calls with ${SITE.founderFirstName}`, values: ["Optional first call", "dash", "Monthly", "Fortnightly, priority access"] },
+    ],
+  },
+  {
+    title: "Commercial terms",
+    rows: [
+      { label: "Minimum term", values: ["dash", "dash", minTerm, minTerm] },
+      { label: "Exit fee", values: ["dash", "None", "None", "None"] },
+      { label: "Conversion Fix price off your first month", values: ["dash", "dash", credit, credit] },
+      { label: "Written scope before you pay", values: ["dash", "tick", "tick", "tick"] },
+      { label: "Your written OK before anything is published", values: ["dash", "tick", "tick", "tick"] },
+    ],
+  },
+];
 
 /** What /audit says about the paid plans. Not a buy button. */
 export function ladderSummary(): string {
@@ -190,11 +300,15 @@ export const PRICING_FAQS: readonly Faq[] = [
     a: "It is what every plan includes. The exact monthly work depends on your lead sources, your website and your Google profile, so it is set out in a written scope that you see before you pay.",
   },
   {
+    q: "Why does Multi-Crew cost more than Local Growth?",
+    a: "It covers every lead source instead of one, follows up stalled and old quotes, adds three to four local pages a month instead of one, and tracks every suburb you cover, with review calls each fortnight. Local Growth suits one or two crews with one main lead channel.",
+  },
+  {
     q: "Is there a minimum term?",
     a: MIN_TERM_LINE,
   },
   {
-    q: "Is the Overhaul credited if I continue?",
+    q: "Is the Conversion Fix credited if I continue?",
     a: `Yes. ${OVERHAUL_CREDIT_LINE}`,
   },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
@@ -208,16 +322,50 @@ export function publicLadderText(): string {
   return [PRICING_DESCRIPTION, GST_LINE, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
 }
 
-/** A page description only. No Offer, price, review or rating. */
+/**
+ * The pricing page, its plans as Service + Offer (AUD, as shown on the page) and its FAQ.
+ * No review or rating markup.
+ */
 export function pricingStructuredData() {
+  const offer = (plan: PublicPlan) => {
+    const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, availability: "https://schema.org/InStock", areaServed: { "@type": "Country", name: "Australia" } };
+    if (plan.price.kind === "free") return { ...base, price: "0" };
+    if (plan.price.kind === "one_off") return { ...base, price: String(plan.price.amount) };
+    return {
+      ...base,
+      price: String(plan.price.amount),
+      priceSpecification: { "@type": "UnitPriceSpecification", price: String(plan.price.amount), priceCurrency: "AUD", unitCode: "MON", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
+    };
+  };
   return {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${SITE_URL}${PRICING_PATH}#webpage`,
-    name: PRICING_TITLE,
-    url: `${SITE_URL}${PRICING_PATH}`,
-    description: PRICING_DESCRIPTION,
-    inLanguage: "en-AU",
-    isPartOf: { "@id": `${SITE_URL}/#website` },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}${PRICING_PATH}#webpage`,
+        name: PRICING_TITLE,
+        url: `${SITE_URL}${PRICING_PATH}`,
+        description: PRICING_DESCRIPTION,
+        inLanguage: "en-AU",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: PRICING_TITLE, item: `${SITE_URL}${PRICING_PATH}` },
+        ] },
+      },
+      ...PUBLIC_PLANS.map((plan) => ({
+        "@type": "Service",
+        name: plan.name,
+        description: plan.who,
+        serviceType: "Lead conversion and local search marketing for solar, battery and HVAC installers",
+        provider: { "@id": `${SITE_URL}/#organization` },
+        areaServed: { "@type": "Country", name: "Australia" },
+        offers: offer(plan),
+      })),
+      {
+        "@type": "FAQPage",
+        mainEntity: PRICING_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+    ],
   };
 }

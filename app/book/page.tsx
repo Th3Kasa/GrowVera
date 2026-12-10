@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
+import BookPlan from "@/components/book/BookPlan";
 import CalendarEmbed from "@/components/book/CalendarEmbed";
 import PickTimeLink from "@/components/book/PickTimeLink";
+import FounderNote from "@/components/FounderNote";
+import Logo from "@/components/Logo";
 import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
-import { List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { getPlan } from "@/lib/plans";
+import { PAID_PLANS, getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 
 const founder = SITE.founderFirstName;
 const overhaul = getPlan("overhaul");
+/** Plan id → name, for the ?plan= note and the Cal.com booking notes (client side). */
+const PLAN_NAMES: Record<string, string> = Object.fromEntries(PAID_PLANS.map((p) => [p.id, p.name]));
 
 export const metadata: Metadata = pageMetadata({
   path: SITE.bookPath,
-  title: `Talk to ${founder}`,
-  description: `Book a free call with ${founder}, GrowVera's founder, about your Scorecard, your lead sources and how quotes are followed up.`,
+  title: "Book a Free Call for Solar & HVAC Installers",
+  description: `Book a free call with ${founder}, founder of GrowVera, about your Scorecard, where your solar or HVAC leads come from and how quotes are followed up.`,
 });
 
 const BUILT_FOR = [
@@ -54,24 +59,32 @@ export default function BookPage() {
     <div style={{ background: "var(--color-bg)" }}>
       {/* Hero, the calendar, and the one job of this page: book the call. */}
       <section aria-labelledby="book-title" style={{ paddingTop: "clamp(6rem, 10vw, 7.5rem)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="gv-container">
           <a href="/" className="gv-link" style={{ fontSize: "0.92rem" }}>← Back to GrowVera</a>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-10" style={{ marginTop: "var(--space-4)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10" style={{ marginTop: "var(--space-4)" }}>
           <div className="lg:col-span-5">
-            <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 999, background: "#0f5132", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 700, marginBottom: "var(--space-3)" }}>
-              B
-            </div>
-            <h1 id="book-title" style={h1}>{`Talk to ${founder}`}</h1>
-            <p style={{ ...lead, marginBottom: "var(--space-4)" }}>
+            <FounderNote compact />
+            <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
+            <p style={{ ...lead, margin: "1rem 0 0" }}>
               A free, short video call about your Scorecard, your lead sources and how quotes are followed up.
             </p>
-            <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
+            <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
+              <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
+            </div>
 
-            <h2 style={{ ...h3, fontWeight: 700 }}>On the call</h2>
+            <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
             <List items={ON_THE_CALL} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ marginTop: "var(--space-4)" }}>
+          </div>
+
+          <div id="book-call" className="lg:col-span-7" style={{ scrollMarginTop: "5.5rem" }}>
+            <BookPlan names={PLAN_NAMES} />
+            <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
+            <p style={{ ...body, marginTop: "var(--space-3)" }}>
+              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. Basem checks it by hand and emails it to you.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ marginTop: "var(--space-5)" }}>
               <div style={{ borderTop: "2px solid var(--color-text)", paddingTop: "var(--space-2)" }}>
                 <h2 style={{ ...h3, fontWeight: 700 }}>Built for</h2>
                 <List items={BUILT_FOR} dense />
@@ -82,24 +95,17 @@ export default function BookPage() {
               </div>
             </div>
           </div>
-
-          <div id="book-call" className="lg:col-span-6 lg:col-start-7" style={{ scrollMarginTop: "5.5rem" }}>
-            <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} />
-            <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. Basem checks it by hand and emails it to you.
-            </p>
-          </div>
         </div>
       </section>
 
       {/* The Australian picture, compact. */}
       <section aria-labelledby="book-why" style={{ background: "var(--color-bg-section)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6 items-end">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
           <div className="lg:col-span-5">
             <h2 id="book-why" style={h2}>Why speed and follow-up matter</h2>
             <p style={muted}>A shared lead goes to more than one installer. Who gets back first, and who follows up the quote, decides a lot of jobs.</p>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7">
+          <div className="lg:col-span-7">
             <StatFigure stat={firstQuote} size="small" />
             <p style={{ ...body, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>{PUBLIC_STATS_NOTE}</p>
           </div>
@@ -108,25 +114,26 @@ export default function BookPage() {
 
       {/* The offer: the three paid plans, with their prices. */}
       <section aria-labelledby="book-offer" style={{ paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="book-offer" style={h2}>Transparent pricing, if we decide to work together</h2>
-          <p style={{ ...muted, maxWidth: "40rem", marginBottom: "var(--space-4)" }}>
+        <div className="gv-container">
+          <Eyebrow>Pricing</Eyebrow>
+          <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>Plans and prices, if we decide to work together</h2>
+          <p style={{ ...muted, maxWidth: "40rem", margin: "0.75rem 0 var(--space-4)" }}>
             Written scope before you pay. Nothing is published for your business until you approve the exact wording in writing.
           </p>
-          <PlanCards />
+          <PlanCards onBookPage />
         </div>
       </section>
 
       {/* The four questions that stop people booking. */}
       <section aria-labelledby="book-faq" style={{ background: "var(--color-bg-section)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-5">
             <h2 id="book-faq" style={h2}>Before you book</h2>
             <p style={muted}>
               Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
             </p>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
+          <div className="lg:col-span-7" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {FAQ.map((item) => (
               <details key={item.q} className="gv-faq">
                 <summary>{item.q}</summary>
@@ -137,11 +144,24 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* Minimal footer: identity and legal links only. */}
-      <footer style={{ background: "var(--ink-900)", color: "#fff", paddingTop: "var(--space-4)", paddingBottom: "var(--space-4)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style={{ display: "grid", gap: "0.5rem" }}>
-          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", margin: 0 }}>
-            &copy; {new Date().getFullYear()} {SITE.name} · <a href="/privacy" className="footer-link">Privacy</a> · <a href="/terms" className="footer-link">Terms</a> · <a href="/" className="footer-link">Back to the homepage</a>
+      {/* Compact footer in the site footer's style: brand, legal links, identity. */}
+      <footer style={{ background: "var(--ink-900)", color: "#fff", paddingTop: "2.5rem", paddingBottom: "2rem" }}>
+        <div className="gv-container">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between" style={{ gap: "1.25rem", paddingBottom: "1.5rem", borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
+            <div>
+              <Logo />
+              <p style={{ margin: "0.5rem 0 0", fontSize: "0.88rem", color: "var(--color-on-dark-text-muted)" }}>For Australian Solar &amp; Battery and HVAC installers.</p>
+            </div>
+            <nav aria-label="Footer" className="flex flex-wrap" style={{ gap: "0.5rem 1.5rem", fontSize: "0.9rem" }}>
+              <a href="/" className="footer-link">Homepage</a>
+              <a href="/pricing" className="footer-link">Pricing</a>
+              <a href="/privacy" className="footer-link">Privacy</a>
+              <a href="/terms" className="footer-link">Terms</a>
+              <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a>
+            </nav>
+          </div>
+          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", margin: "1.25rem 0 0" }}>
+            &copy; {new Date().getFullYear()} {SITE.name}
           </p>
           <LegalIdentity />
         </div>
