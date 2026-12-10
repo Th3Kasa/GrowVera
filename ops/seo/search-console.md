@@ -16,7 +16,7 @@ No code change is needed. Verification is one DNS TXT record.
 
 GrowVera's DNS moves to Cloudflare at the cutover (`docs/hosting/cloudflare-cutover.md`, on the Cloudflare branch). Do this step **after the cutover**, in the Cloudflare zone for `growvera.com.au`. If you verify before the cutover, the record must also be copied into Cloudflare, or the property drops when the nameservers change.
 
-**Option A: you add it (about two minutes)**
+**Option A: you add it yourself**
 
 1. Cloudflare dashboard → the `growvera.com.au` zone → **DNS** → **Records** → **Add record**.
 2. Fill in:
