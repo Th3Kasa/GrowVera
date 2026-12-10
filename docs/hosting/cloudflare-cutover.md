@@ -240,10 +240,19 @@ so it keeps building `main` too; it just stops receiving traffic.
 Run from your machine:
 
 ```sh
+npm run cutover:verify -- https://www.growvera.com.au --dkim-selector <your Zoho DKIM selector>
 node scripts/hosting-check.mjs https://www.growvera.com.au
 ```
 
-Then by hand:
+`cutover:verify` is read-only. It checks: www 200 with no noindex; the apex
+permanently redirecting to www with path and query; robots.txt and sitemap.xml;
+`/admin` redirecting without a cookie; `GET /api/lead` refused; `/unsubscribe`
+never claiming success without a receipt; and Zoho MX, SPF, DMARC and DKIM over
+DNS-over-HTTPS. It exits 1 on any failure. Before cutover, the live site fails the
+apex check (Vercel answers 307). It also fails the unsubscribe check until #39 is
+on `main`. The preview URL passes it today.
+
+The by-hand checks below cover the same ground, if you want to see it yourself:
 
 - **Indexing (do this first).** On both the apex and www:
   ```sh
