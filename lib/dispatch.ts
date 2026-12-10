@@ -1,17 +1,20 @@
 /**
  * Kick GitHub Actions from the website (Stripe webhook, mini-audit form, agent
- * API). Dispatch only cuts latency: deliver.yml also sweeps the queue every 15
- * minutes, so a missing token or failed dispatch delays work but never loses it.
+ * API). Dispatch only cuts latency: deliver.yml also sweeps the queue on its
+ * schedule, so a missing token or failed dispatch delays work but never loses it.
  *
- * Env: GITHUB_DISPATCH_TOKEN (fine-grained PAT, this repo only, Contents: write +
- * Actions: write), GITHUB_REPO (default th3kasa/growvera).
+ * Both calls use workflow_dispatch, so the token needs only Actions: write and
+ * can never push code.
+ *
+ * Env: GITHUB_DISPATCH_TOKEN (fine-grained PAT, this repo only, Actions: write
+ * only), GITHUB_REPO (default th3kasa/growvera).
  */
 const repo = () => process.env.GITHUB_REPO || "th3kasa/growvera";
 
 async function gh(path: string, body: unknown): Promise<boolean> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) {
-    console.log(`[dispatch] no GITHUB_DISPATCH_TOKEN, skipping ${path} (the 15-min sweep will pick it up)`);
+    console.log(`[dispatch] no GITHUB_DISPATCH_TOKEN, skipping ${path} (the scheduled deliver.yml sweep will pick it up)`);
     return false;
   }
   try {
@@ -33,9 +36,9 @@ async function gh(path: string, body: unknown): Promise<boolean> {
   }
 }
 
-/** Start the delivery runner now (deliver.yml, repository_dispatch "deliver"). */
+/** Start the delivery runner now (deliver.yml workflow_dispatch; a blank lead runs the whole queue). */
 export function dispatchDelivery(leadId?: string): Promise<boolean> {
-  return gh("/dispatches", { event_type: "deliver", client_payload: { leadId: leadId ?? "" } });
+  return gh("/actions/workflows/deliver.yml/dispatches", { ref: "main", inputs: { lead: leadId ?? "" } });
 }
 
 /** Run the prospecting engine for a specific suburb × trade (lead-engine.yml). */

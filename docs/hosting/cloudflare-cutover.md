@@ -118,7 +118,7 @@ locked and cannot be revealed, so each comes from its source:
 `GITHUB_REPO` is not needed: the code defaults to `th3kasa/growvera`.
 
 Why `GITHUB_DISPATCH_TOKEN`: the live site has never had it, so it has never
-started a delivery run the moment a request arrives (0 `repository_dispatch`
+started a delivery run the moment a request arrives (0 dispatched
 runs). Every Scorecard has waited for the scheduled sweep. With it, delivery
 starts within a minute.
 

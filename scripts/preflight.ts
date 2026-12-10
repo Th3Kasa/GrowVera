@@ -269,7 +269,7 @@ function checkEngines(env: EnvMap, only: Options["only"]): Item[] {
 // --------------------------------------------------------------- workflows
 
 const WORKFLOWS: { path: string; required: boolean; mustContain: string[]; why: string }[] = [
-  { path: ".github/workflows/deliver.yml", required: true, mustContain: ["repository_dispatch", "deliver"], why: "runs queued free checks and paid audits, and emails the reports" },
+  { path: ".github/workflows/deliver.yml", required: true, mustContain: ["workflow_dispatch", "lead:"], why: "runs queued free checks and paid audits, and emails the reports" },
   { path: ".github/workflows/lead-engine.yml", required: false, mustContain: ["workflow_dispatch"], why: "started by hand or by the agent API (no timer; cold email is frozen)" },
 ];
 
@@ -312,7 +312,7 @@ async function checkWorkflows(o: Required<Pick<Options, "env" | "fetchImpl">> & 
           : { section: "workflows", id, status: "pass", title: `${wf.path} is on main (${wf.why})` },
       );
     } else if (found.state === "missing") {
-      items.push({ section: "workflows", id, status: wf.required ? "fail" : "warn", title: `${wf.path} is not on the default branch`, details: [`Needed: ${wf.why}. Repository dispatch only fires workflows on the default branch.`] });
+      items.push({ section: "workflows", id, status: wf.required ? "fail" : "warn", title: `${wf.path} is not on the default branch`, details: [`Needed: ${wf.why}. The site dispatches it on the default branch (main) only.`] });
     } else {
       items.push({ section: "workflows", id, status: wf.required ? "fail" : "warn", title: `${wf.path} could not be verified`, details: [found.why, "Run `git fetch origin main` and re-run."] });
     }

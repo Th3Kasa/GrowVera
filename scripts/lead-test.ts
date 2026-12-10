@@ -49,6 +49,11 @@ function matches(formula: string | null, fields: Record<string, unknown>): boole
 globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
   if (url.hostname === "api.github.com") {
+    // workflow_dispatch on deliver.yml: the token needs only Actions: write (not Contents, as repository_dispatch would).
+    assert.equal(url.pathname, "/repos/th3kasa/growvera/actions/workflows/deliver.yml/dispatches");
+    const sent = JSON.parse(String(init?.body ?? "{}"));
+    assert.equal(sent.ref, "main");
+    assert.equal(typeof sent.inputs?.lead, "string");
     dispatches++;
     return new Response(null, { status: 204 });
   }

@@ -43,7 +43,7 @@ function fakeFetch(respond: () => { status: number; body: unknown }) {
 
 const wfOk = async (path: string): Promise<WorkflowLookup> => ({
   state: "ok",
-  text: path.includes("deliver") ? "on:\n  repository_dispatch:\n    types: [deliver]" : "on:\n  workflow_dispatch:",
+  text: path.includes("deliver") ? "on:\n  workflow_dispatch:\n    inputs:\n      lead:" : "on:\n  workflow_dispatch:",
 });
 
 /** Every variable that has a site or GitHub home gets a sentinel value. */

@@ -169,7 +169,7 @@ export interface HoldDeps {
 /**
  * No approved engine: leave each lead queued (status unchanged: not delivered,
  * not failed), add the note once per lead, and alert the founder once, only on
- * the sweep that first notes a lead, so the 15-minute sweeps do not repeat it.
+ * the sweep that first notes a lead, so later scheduled sweeps do not repeat it.
  * Returns how many leads were newly noted.
  */
 export async function holdForNoApprovedEngine(leads: ClientRecord[], deps: HoldDeps = { updateClient, notifyFounder, log: console.log }): Promise<number> {
