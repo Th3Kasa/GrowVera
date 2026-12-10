@@ -92,6 +92,8 @@ export interface Industry {
   sub: string;
   /** The quotable short answer (40 to 60 words) shown beside the FAQ: question, then a plain answer. */
   answer: { q: string; a: string };
+  /** Editorial photo (MUAPI-generated, people-free, no brand marks). Never presented as a client job. */
+  photo: { src: string; alt: string };
   /** The three Scorecard checks, in order. */
   checks: readonly IndustryCheck[];
   /** "The shift": made-up search results and a made-up AI-style answer for this industry. */
@@ -150,6 +152,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "HVAC and Ducted Air Conditioning Marketing | GrowVera",
     metaDescription: "Free Enquiry & Visibility Scorecard for HVAC and ducted air conditioning installers in Australia. Checks your enquiry path, Google reviews and AI answers.",
     h1: "Turn more HVAC enquiries into installs",
+    photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
       q: "What does marketing for an HVAC installer cover?",
       a: "Marketing for an HVAC or ducted air conditioning installer covers how a homeowner finds you and asks for a quote: a website where an enquiry is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your systems and suburbs that AI assistants can quote. The free Scorecard checks all three first.",
@@ -205,6 +208,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "Solar & Battery Installer Marketing in Australia | GrowVera",
     metaDescription: "Free Enquiry & Visibility Scorecard for Solar & Battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
     h1: "Turn more Solar & Battery leads into installs",
+    photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
       q: "What does marketing for a Solar & Battery installer cover?",
       a: "Marketing for a Solar & Battery installer covers how a homeowner finds you and asks for a quote: a website where a quote request is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your batteries and service areas that AI assistants can quote. The free Scorecard checks all three first.",

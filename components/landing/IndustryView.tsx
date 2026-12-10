@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
@@ -58,6 +59,14 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           </div>
         </div>
       </section>
+
+      {/* Editorial photo band: an illustrative image, captioned once, never shown as a client job. */}
+      <figure className="gv-container" style={{ margin: "0 auto", paddingBottom: "var(--space-section)" }}>
+        <div style={{ position: "relative", aspectRatio: "21 / 9", borderRadius: "var(--radius-1)", overflow: "hidden", background: "var(--color-bg-section)" }}>
+          <Image src={industry.photo.src} alt={industry.photo.alt} fill sizes="(min-width: 1280px) 1200px, 100vw" style={{ objectFit: "cover", objectPosition: "center 60%" }} />
+        </div>
+        <figcaption style={{ fontSize: "11px", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>Illustrative AI-generated image, not a client job.</figcaption>
+      </figure>
 
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
