@@ -1,0 +1,53 @@
+# Plan: GrowVera growth systems
+
+Written 10 Dec 2026 from `docs/growth/handover.md`. Branch `claude/growth-systems`, draft PR stacked on PR 35.
+Every step below is built by a `builder` agent and graded by a fresh `checker` agent against its "Done when" list.
+
+## Verified before planning
+
+- **Google Maps Platform Terms, 3.2.3** (read 10 Dec 2026, page "Last modified August 26, 2026"):
+  - (a) No Scraping: "Customer will not export, extract, or otherwise scrape Google Maps Content for use outside the Services ... (i) pre-fetch, index, store, reshare, or rehost Google Maps Content outside the services; ... (iii) copy and save business names, addresses, or user reviews".
+  - (b) No Caching: "Customer will not cache Google Maps Content except as expressly permitted under the Maps Service Specific Terms."
+  - Service Specific Terms 15.1: Places content may be used without a Google map. 15.3: only latitude and longitude may be cached, for up to 30 days.
+  - **Not verified here:** the place ID exemption. Neither terms page mentions place IDs; Google states the exemption on the Places API policies page (developers.google.com), which this session's network blocks. The design keeps `place_id` as the only stored Places field and flags this for the owner to confirm (owner checklist).
+- **Consequence for the design:** name, address, phone, rating and review count from Places are used **in memory only** and never written to disk. The name, phone and postal address on a letter come from the installer's **own website** (our own finding), so the store and the letters hold no Places content.
+- **v-serpbear:** v6.0.0 (8 Nov 2026), MIT. Image `vontainment/v-serpbear:6.0.0`, digest `sha256:06599cad9e167d86c735bed8118f69153454e4710e887cbbfabe06030ef2dd52`. SQLite at `/app/data/database.sqlite` plus `settings.json` (secrets encrypted with `SECRET`). DataForSEO is supported (city-level location, `login:password` as the key). REST API with `APIKEY`; MCP with a separate `MCP_APIKEY`. Health: `GET /api/app/settings`.
+
+## Architecture decisions (defaults, reversible)
+
+1. **Lead store is local, not Airtable.** `pipeline/leadgen/` writes JSON under `pipeline/.leadgen/` (git-ignored). Reasons: Airtable's free-plan call cap is the likely cause of the `lead-engine.yml` failures; the founder approves, prints and calls from their own machine; and prospect data stays off shared services. An Airtable backend can be added behind the same interface later.
+2. **Every store write passes `assertNoEmail`:** any key named like email or any value that looks like an email address throws. This is the Spam Act Part 3 rule from the handover, enforced in code.
+3. **The approval queue** is both a CLI (`npm run leads -- queue ...`) and a page at `/admin/queue`. The page reads the local store, so it works under `next dev` on the founder's machine. On Vercel it shows "the queue runs locally" and nothing else. Writes go through the same `queue.ts` transition functions as the CLI. There is no approve-all.
+4. **The finding page.** The QR code and URL go to `/audit?c=CODE` (the existing Scorecard page; `lib/attribution.ts` already records the code). The dated finding itself is the printed A4 enclosure. No prospect's finding is published on the web.
+5. **QR codes:** one new dev dependency, `qrcode` (MIT), used only by the pipeline. It renders a data-URI SVG into the letter HTML, which Playwright prints to PDF.
+6. **Site findings in `outreach:lint`:** a new front-matter key, `findingType: site` (the default is `ai`). A site letter needs a dated headline and the caveat "a snapshot of that day" (sites change), instead of "not a ranking", which is only for AI answers.
+
+## Steps
+
+### A. Lead generation
+
+| # | Step | Files | Done when |
+|---|---|---|---|
+| A1 | Airtable diagnosis and a loud failure | `docs/growth/lead-engine-diagnosis.md`, `pipeline/airtableProbe.ts`, `pipeline/run.ts` | The probe runs first in `run.ts`. 401/403 → "key revoked or lacks scope"; 429 or `PUBLIC_API_BILLING_LIMIT_EXCEEDED` → "monthly API call cap reached". The run exits non-zero with the owner's checklist. Covered offline in `leads:test`. |
+| A2 | ICP and retarget | `ops/icp.md`, `pipeline/leadgen/icp.ts`, `pipeline/targets.json`, `ops/README.md`, `ops/agents/acquisition.md`, `ops/skills/acquisition-playbook.md` | The installers × 4 corridors are in place. No gardener, mechanic or handyman targets remain. The playbooks describe letter → permission call → consented email. |
+| A3 | Own-site check with SSRF guards | `pipeline/leadgen/fetchSafe.ts`, `siteCheck.ts` | DNS-resolved private, loopback, link-local or metadata IPs are refused on every redirect hop; at most 5 hops; http/https and www variants are tried; a social page = no site; phone-last-7 or trade-word match. Tests use a stub resolver and fetch. |
+| A4 | Signals | `pipeline/leadgen/signals.ts` | Quotable: no `tel:` link, no form or booking, wrong or missing site. Scoring-only: Ads, Meta pixel and GTM (the handover's regexes). Each signal has `fetchedAt` and a label, and the static-HTML limit is noted. |
+| A5 | Scoring | `pipeline/leadgen/score.ts` | Rules with a reason each, a breakdown, tier caps, the 14-day freshness rule and anti-signals. The review count is a function argument and is never returned in stored output. |
+| A6 | Store, queue, schedule, outcomes, funnel | `pipeline/leadgen/{store,queue,schedule,outcomes,funnel}.ts` | Status ladder with a unique (lead, step) key; transitions are rejected out of order; one at a time. The call is due on days 4–6 after posting, only with a DNC wash ≤ 30 days old. 20 letters a week. No postal address = held. Opt-out keywords are checked before anything else; suppression is due in 2 business days; consent is append-only per channel. Funnel per signal and per template. |
+| A7 | Letters, call cards, PDFs | `pipeline/leadgen/letters.ts`, `ops/drafts/templates/site-letter.v1.md`, `site-callcard.v1.md`, `lib/outreachLint.ts` (`findingType`) | One finding, dated; QR to `/audit?c=CODE`; sender block with ABN; opt-out line. Every batch passes `outreach:lint` (sample sender values are allowed only in a dry run, which writes into a lint-exempt folder and marks every page DRY RUN). |
+| A8 | Fixtures and dry-run batch of 20 | `pipeline/leadgen/fixtures/`, `pipeline/leadgen/cli.ts`, `npm run leads`, `npm run leads:test` | `npm run leads -- dry-run` → 20 letters + call cards (MD + PDF) + a queue, offline. `leads:test` runs in CI. |
+| A9 | `/admin/queue` page | `app/admin/queue/page.tsx`, actions | Edit, approve, reject and cancel one at a time; no approve-all; admin guard; noindex. |
+| A10 | QA owner | `pipeline/cells/{README.md,qa.ts}`, playbook | "Michael" is replaced by Basem. The `--by` default requires a real person. |
+
+### B. SEO
+
+| # | Step | Files | Done when |
+|---|---|---|---|
+| B1 | Owner runbooks | `ops/seo/search-console.md`, `bing.md`, `google-business-profile.md` | Step-by-step guides, with no code change needed. |
+| B2 | Technical audit | `scripts/seo-check.ts`, `docs/growth/seo-audit.md` | The check fails if a public `page.tsx` is neither in `INDEXABLE_ROUTES` nor on the private list, and runs `llms.txt` through the claims guard. The audit lists fixes made and fixes left. |
+| B3 | v-serpbear | `ops/vps/serpbear/{docker-compose.yml,.env.example,backup.sh,keywords.csv,README.md,client-tracking.md}` | The image is pinned by digest, bound to the Tailscale IP only, has no secrets, uses DataForSEO and Sydney time. Nightly SQLite backup with 14-day retention. |
+| B4 | Data-led study pipeline | `pipeline/leadgen/study.ts`, `app/research/[slug]/page.tsx`, `content/studies/README.md` | Aggregates only (no names, domains or codes; cells under 5 suppressed). The page is `noindex` and out of the sitemap until `approved: true` and the owner says so. No study ships in this PR. |
+
+## Out of scope / needs the owner
+
+See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the real sender details in `lib/site.ts SENDER`.
