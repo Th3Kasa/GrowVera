@@ -55,12 +55,12 @@ The page 2 title "10-Minute Setup Checklist" is allowlisted in `lib/claims.ts` A
 
 ## Platform menus
 
-Checked 10 Dec 2026 against summaries of each vendor's help page; the full pages could not be opened from the build environment. Vendors move menus, so re-check every few months.
+Checked 10 Dec 2026 against each vendor's full help page (below). Vendors move menus, so re-check every few months.
 
 - Google: "Manage your Business Profile owners & managers".
 - WordPress.com: "Invite Users to Your WordPress Site".
 - Wix: "Roles & Permissions: Inviting People to Collaborate on Your Site".
-- Squarespace: "Invite a contributor" (Basic plan: one contributor only).
+- Squarespace: "Invite a contributor" (Basic plan: one contributor besides the owner).
 
 ## Requirements
 
