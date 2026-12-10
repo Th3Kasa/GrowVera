@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
-import { stripThirdPartyAssets } from "@/lib/demoAssets";
+import { demoCsp, stripThirdPartyAssets } from "@/lib/demoAssets";
 
 export const dynamic = "force-dynamic";
+
+/** Our own origins for the photo proxy: the configured site URL (a preview host included), if it is not already listed. */
+function siteOrigins(): string[] {
+  try {
+    const u = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.growvera.com.au");
+    return u.protocol === "https:" ? [u.origin] : [];
+  } catch {
+    return [];
+  }
+}
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +42,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "X-Robots-Tag": "noindex",
+      // The browser enforces "nothing from another site" (lib/demoAssets.ts); the strip is a second layer.
+      "Content-Security-Policy": demoCsp(siteOrigins()),
+      "Referrer-Policy": "no-referrer",
       "Cache-Control": "no-store",
     },
   });

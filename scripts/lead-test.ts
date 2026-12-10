@@ -762,7 +762,22 @@ async function main() {
     assert.equal((cleaned.match(/places-photo\?name=y/g) ?? []).length, 3, "our own photo proxy stays (img src, srcset, CSS url)");
     assert.ok(cleaned.includes('href="https://example.com/a-link-loads-nothing"') && cleaned.includes('href="tel:0255501234"'), "plain links, which load nothing, stay");
     assert.ok(!/<iframe|youtube/i.test(cleaned));
-    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images");
+    // The /demo route: a Content-Security-Policy built from our own hosts, and no navigation tags.
+    {
+      reset();
+      const { GET: demo } = await import("../app/demo/[id]/route");
+      const { OWN_HOSTS } = await import("../lib/demoAssets");
+      leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><meta http-equiv="refresh" content="0;url=https://evil.example/"></head><body><img src="${own}"></body></html>` } });
+      const res = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1"), { params: Promise.resolve({ id: "demo-1" }) });
+      const csp = res.headers.get("content-security-policy") ?? "";
+      for (const h of OWN_HOSTS) assert.ok(new RegExp(`img-src [^;]*https://${h.replace(/\./g, "\\.")}`).test(csp), `img-src allows ${h}`);
+      for (const d of ["default-src 'none'", "form-action 'self'", "base-uri 'none'", "frame-src 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `CSP has ${d}`);
+      assert.ok(!/evil\.example/.test(csp) && !/\*/.test(csp), "no wildcard or outside host in the CSP");
+      const body = await res.text();
+      assert.ok(!/<base\b/i.test(body) && !/http-equiv\s*=\s*["']?refresh/i.test(body), "base and meta refresh are stripped (CSP cannot stop navigation)");
+      assert.ok(body.includes(own));
+    }
+    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo sends a CSP");
   }
 
   console.log("Lead test passed.");
