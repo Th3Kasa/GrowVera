@@ -26,7 +26,9 @@
     "preflight": "tsx scripts/preflight.ts",
     "preflight:test": "tsx scripts/preflight-test.ts",
     "outreach:lint": "tsx scripts/outreach-lint.ts",
-    "outreach:test": "tsx scripts/outreach-test.ts"
+    "outreach:test": "tsx scripts/outreach-test.ts",
+    "onboarding:pdf": "tsx scripts/generate-onboarding-pdf.ts",
+    "onboarding:check": "tsx scripts/onboarding-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

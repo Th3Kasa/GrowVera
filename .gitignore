@@ -50,3 +50,6 @@ next-env.d.ts
 
 # cell runner output: raw answers and findings carry business names and phone numbers
 /runs/
+
+# onboarding PDFs carry real client names
+/ops/onboarding/out/
