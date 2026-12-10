@@ -20,9 +20,12 @@ Cal.com keep their accounts. Only their webhook URLs' host changes underneath.
 
 ## 0. Before you start
 
-- PR "Move hosting to Cloudflare Workers" is merged **on cutover day, not
-  before**: it changes the privacy page to name Cloudflare as host. The lawyer
-  signs that diff off first (it is in the PR body).
+- PR #38 ("Move hosting to Cloudflare Workers") can merge any time once you
+  are happy with it, in the order #39 → #38 → #37 (#37 needs #38 first).
+  Merging changes nothing for the live site: Vercel keeps serving `main` until
+  the DNS step (§5). The privacy page names both hosts during the move.
+  Recommended: have the lawyer sign off that privacy diff (it is in the PR
+  body) before merging.
 - The workers.dev preview (`https://growvera.th3kasax.workers.dev`) has passed
   `node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera.th3kasax.workers.dev`
   with `EXPECT_ROBOTS=noindex`.
