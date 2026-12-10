@@ -16,17 +16,24 @@ Status: design only. Nothing here is built or live.
 
 ## Scrape frequency
 
-- **Default: weekly.** Search positions move slowly for most local terms. Weekly is enough for a monthly report.
-- **Daily only if the plan pays for it.** Daily is a plan-tier question for the owner. See the open questions.
+The scrape interval in v6.0.0 is **global**: one setting for every domain on the instance (`scrape_interval` in `SettingsType`). GrowVera's own domain runs daily, so client domains on the same instance also run daily. Options:
+
+- **Everything daily (default).** Simplest. Costs about US$2.40 (about A$3.70) a month per 40-keyword client (see the cost model).
+- **A second instance for weekly clients.** Cheaper per client, but a second container, database and backup to look after.
+- **Refresh client domains by hand or through the API** before each monthly report, with scraping disabled for those domains.
+
+Weekly is enough for a monthly report, but it is not possible per domain on one instance. Which option, per plan tier, is an owner question (see the open questions).
 
 ## Cost model
 
-DataForSEO's standard queue is about **US$0.0006 per 10-result page, per keyword, per scrape**. This is an estimate from DataForSEO's published price. Re-check the price before quoting it to a client.
+v-serpbear 6.0.0 uses DataForSEO's **live** endpoint (`/v3/serp/google/organic/live/advanced`), at about **US$0.002 per 10-result page, per keyword, per scrape**. The price comes from search snippets, not the pricing page itself (medium confidence). Re-check DataForSEO's pricing page before topping up or quoting it to a client.
 
-- 40 keywords, weekly: 40 × 4.3 scrapes a month × US$0.0006 ≈ **US$0.10 a month** per client.
-- 40 keywords, daily: 40 × 30 × US$0.0006 ≈ **US$0.72 a month** per client.
+- 40 keywords, daily (the default on a shared instance): 40 × 30 × US$0.002 ≈ **US$2.40 a month** (about A$3.70) per client.
+- 40 keywords, weekly (second instance or manual refresh only): 40 × 4.3 × US$0.002 ≈ **US$0.34 a month** per client.
 
-Both are far below the price of a plan. The minimum top-up of US$50 is the main cost, and it is shared across all clients.
+Both are far below the price of a plan. The US$50 minimum top-up comes out of the same balance for all clients. Top-ups are the owner's: never without Basem's go-ahead.
+
+Keep each domain on the **Basic** scrape strategy (first page). A deeper Custom strategy may bill each extra 10 results (not verified). Positions use `rank_absolute`, so ads and SERP features count as positions; say so if a client compares with another tool.
 
 ## AI answers
 
@@ -55,7 +62,7 @@ AI answer checks come from the existing cell runner in `pipeline/cells`. Results
 ## Onboarding a client
 
 1. Add the client's domain in SerpBear.
-2. Set the scrape frequency for that domain (weekly by default).
+2. Keep the scrape strategy on Basic. The scrape interval is global (see Scrape frequency).
 3. Add the keywords as a list of service terms × suburbs, with tags.
 4. Run one scrape by hand and check the results look right.
 5. Note the start date in the client's record.
@@ -68,5 +75,5 @@ AI answer checks come from the existing cell runner in `pipeline/cells`. Results
 
 ## Open questions for the owner
 
-1. **Daily or weekly, per plan tier?** Weekly is the default in this design. Does the plan tier that promises suburb-level tracking include daily checks?
+1. **Daily for every client, or weekly for some?** The interval is global in v6.0.0, so weekly needs a second instance or a manual refresh. Daily costs about US$2.40 a month per 40-keyword client. Which plan tiers get which?
 2. **Client read access to SerpBear?** This design recommends **no**. Send monthly reports instead. Read access would give clients a live view of other clients' domains, unless each client had its own instance. Confirm this recommendation.

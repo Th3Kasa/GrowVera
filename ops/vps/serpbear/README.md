@@ -122,12 +122,14 @@ Do not open 3030 on the public interface.
    1. Sign up at dataforseo.com with the business email.
    2. In the dashboard, add funds: the minimum is US$50 (about A$76; check the current price before paying). Pay by card; keep the invoice for tax.
    3. Open **API Access**. Copy the API login and password. Use them only in SerpBear's settings, never in chat, git or this repo.
-   4. Expected spend for GrowVera's 30 keywords scraped daily: under US$1 a month (an estimate from DataForSEO's published standard-queue price). The US$50 lasts years at that rate. Set a low-balance email alert in the dashboard if one is offered.
+   4. Expected spend for GrowVera's 30 keywords scraped daily: about US$1.82 a month (about A$2.77). v-serpbear 6.0.0 calls DataForSEO's **live** endpoint (`/v3/serp/google/organic/live/advanced`, in `scrapers/services/dataforseo.ts`), at about US$0.002 per 10-result page, not the cheaper standard queue: 30 × about 30.4 days ≈ 912 requests a month. The US$50 lasts about 2 years at that rate. The price comes from search snippets, not the pricing page itself (medium confidence): re-check DataForSEO's pricing page before topping up. Set a low-balance email alert in the dashboard if one is offered.
 1. **Scraper (DataForSEO).** Go to Settings → Scraper. Choose DataForSEO. In the API key field, enter `login:password` from the DataForSEO dashboard. The login and password are on the API access page.
    - DataForSEO is pay-as-you-go with a **US$50 minimum top-up**. This is an owner decision. Do not top up without Basem's go-ahead.
    - Check the balance on the domain card after the first scrape.
+   - Keep the domain's scrape strategy on **Basic** (the first page of results). A deeper Custom strategy may bill each extra 10 results as another page (not verified); check the price before enabling it.
+   - Positions come from DataForSEO's `rank_absolute`, so ads and SERP features (map pack, People also ask) count as positions. Expect lower numbers than tools that use the organic-only rank, and say so if a client compares.
 2. **Domain.** Add the domain `growvera.com.au`. Use the bare domain. Keep the `www` out.
-3. **Schedule.** In the domain's settings, set the scrape to **daily** for GrowVera. This is the owner's own site, so daily is fine. Client domains use weekly by default (see `client-tracking.md`).
+3. **Schedule.** In Settings, set the scrape interval to **daily**. In v6.0.0 the interval is one global setting (`scrape_interval` in `SettingsType`), not per domain, so every domain on this instance is scraped daily. See `client-tracking.md` for what that means for clients.
 4. **Keywords.** Add the 28 keywords from `keywords.csv`.
    - The app has a CSV export. We did not find a CSV import in v6.0.0. So either paste the keywords into the add dialog one at a time, or use the REST API below.
    - Each keyword needs: keyword, device `desktop`, country `AU`, location `Sydney,New South Wales,Australia`, and tags.

@@ -144,9 +144,9 @@
 | Do Not Call Register | Subscription Type A is free for 500 numbers a year. Paid tiers above that: price not confirmed. |
 | Airtable Team, if on Free | US$20 a seat a month billed annually (about A$30), or US$24 monthly (about A$36.50). |
 | Cloudflare Workers Paid | US$5 a month (about A$7.60), already paid and shared with the owner's other Workers. Until the DNS cutover, Vercel still serves the site, and Vercel Hobby is non-commercial only: an owner risk until cutover. |
-| DataForSEO | US$50 minimum top-up (about A$76). About US$0.0006 per 10-result page. GrowVera tracking is about A$2 a month; each client about A$2–8 a month, depending on daily or weekly. |
+| DataForSEO | US$50 minimum top-up (about A$76). v-serpbear uses the live endpoint, about US$0.002 per 10-result page (re-check the pricing page). GrowVera's 30 keywords daily: about US$1.82 (A$2.77) a month, so the top-up lasts about 2 years. Each 40-keyword client, daily: about US$2.40 (A$3.70) a month. |
 | Search Console, Bing, v-serpbear software, the existing VPS | A$0 |
 
 Re-check these prices before quoting them anywhere public.
 
-> Note, 10 Dec 2026 (later): the hosting row above was updated after the owner moved hosting to Cloudflare. The rest of this handover is as received.
+> Note, 10 Dec 2026 (later): the hosting row above was updated after the owner moved hosting to Cloudflare. The DataForSEO row was corrected the same day: v-serpbear 6.0.0 calls the live endpoint, not the standard queue. The rest of this handover is as received.
