@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             <strong>If you book a call:</strong> your name, email, booking time and any reason you give for cancelling. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid, a payment reference and our enquiry reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
             <strong>AI assistant providers</strong> (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
           </li>
           <li>
-            <strong>OpenRouter (or Anthropic) and the language model used</strong> (the United States and, depending on the model, other countries including China) pick out business names from those answers. The answer text can name local businesses. When we build a demo page or draft notes about a business, they also receive its public listing details (name, category, area, address, phone, rating, review count, opening hours and photos), the checks we ran on its website and the link to its private report.
+            <strong>OpenRouter (or Anthropic) and the language model used</strong> (the United States and, depending on the model, other countries including China) pick out business names from those answers. The answer text can name local businesses. When we build a demo page or draft notes about a business, they also receive its public listing details (name, category, area, address, phone, rating, review count, opening hours, photos and logo link), the checks we ran on its website, the link to its private report, the demo link and screenshots of the demo page.
           </li>
           <li>
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.

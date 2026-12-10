@@ -25,8 +25,9 @@ For Sydney trades & local services, pre-revenue and solo:
 
 ## How the engine uses this
 
-- `signalScout` reads `signals.json` (produced from a `last30days` run via
-  `npm run pipeline:signals`) to find warm, intent-based leads.
+- The `last30days` signal scout was retired on 10 Dec 2026: it sent people's
+  public posts to a language model, which the Privacy Policy does not cover.
+  The installer lead system (`pipeline/leadgen`) replaces it.
 - The pipeline builds each a demo and an `/offer/[id]` page, drafts a pitch, and
   the **guarded** outreach pass auto-sends where a compliant email exists; the
   rest queue on the dashboard for a founder DM/call.

@@ -11,7 +11,35 @@
  * Our own site is kept (photos come through /api/places-photo), and so are
  * data: URIs and relative paths, which load nothing from elsewhere.
  */
-const OWN_HOSTS = ["growvera.com.au", "www.growvera.com.au"];
+export const OWN_HOSTS = ["growvera.com.au", "www.growvera.com.au"];
+
+/**
+ * The Content-Security-Policy sent with every demo page (app/demo/[id]). The
+ * browser itself refuses any load from another site, so a gap in the strip
+ * below cannot leak a visitor's IP address. Images come from our own site
+ * (the places-photo proxy, on www, the apex or the host serving the page,
+ * including a preview host) or data: URIs. Inline styles and scripts are the
+ * demo's own. Nothing may frame, post a form to or set a base for another site.
+ */
+export function demoCsp(extraOrigins: string[] = []): string {
+  const own = ["'self'", ...OWN_HOSTS.map((h) => `https://${h}`), ...extraOrigins].join(" ");
+  return [
+    "default-src 'none'",
+    `img-src ${own} data:`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "script-src 'self' 'unsafe-inline'",
+    "connect-src 'self'",
+    `media-src ${own} data:`,
+    "form-action 'self'",
+    "base-uri 'none'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "manifest-src 'none'",
+    "worker-src 'none'",
+  ].join("; ");
+}
 const LOADING_RELS = /\b(?:stylesheet|preconnect|preload|prefetch|dns-prefetch|icon|apple-touch-icon|manifest|modulepreload)\b/i;
 
 export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOSTS): string {
@@ -32,6 +60,9 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
   };
 
   let out = html;
+  // Navigation the CSP cannot stop: a <base> (redirects every relative URL) and a meta refresh.
+  out = out.replace(/<base\b[^>]*>/gi, "");
+  out = out.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>/gi, "");
   // Whole elements that only load something.
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (tag) => {
     const src = attr(tag.slice(0, tag.indexOf(">") + 1), "src");

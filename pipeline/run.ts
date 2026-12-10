@@ -26,7 +26,6 @@ import { pitch } from "./pitcher";
 import { runAudit } from "./aeo/audit";
 import { encodeAudit } from "../lib/auditStore";
 import { newReportKey, reportUrl } from "../lib/clients";
-import { scoutSignals } from "./signalScout";
 import { runOutreach } from "./outreach";
 import { getTargetIndex, setTargetIndex } from "../lib/settings";
 import targets from "./targets.json";
@@ -75,16 +74,13 @@ async function main() {
   const crm = createCrm();
   await crm.init();
 
-  // Warm leads first (intent signals from last30days research), then cold (Places).
+  // Cold leads from Places. (The last30days "signal scout" was retired on 10 Dec 2026: it sent people's
+  // public posts to a language model, which the Privacy Policy does not cover. pipeline/leadgen replaces it.)
   console.log("① Scouting…");
-  const signals = await scoutSignals(region, category, limit);
-  const signalById = new Map(signals.map((s) => [s.business.id, s.signal]));
+  const signalById = new Map<string, string>();
   const cold = await prospect(region, category, limit);
-  // Warm signal leads lead the queue; cap the merged list at `limit`.
-  const merged: Business[] = [...signals.map((s) => s.business), ...cold]
-    .filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i)
-    .slice(0, limit);
-  console.log(`   ${signals.length} warm signal lead(s) · ${cold.length} cold lead(s) → working ${merged.length}\n`);
+  const merged: Business[] = cold.filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i).slice(0, limit);
+  console.log(`   ${cold.length} cold lead(s) → working ${merged.length}\n`);
 
   let built = 0;
   for (const found of merged) {
