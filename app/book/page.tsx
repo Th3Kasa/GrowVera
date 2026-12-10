@@ -72,7 +72,7 @@ export default function BookPage() {
               Quotes going quiet and no time to work out why? Talk it through with Basem on a free, short video call.
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
-              <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
+              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Pick a time</PickTimeLink>
             </div>
 
             <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
