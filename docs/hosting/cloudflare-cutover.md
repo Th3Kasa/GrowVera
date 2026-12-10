@@ -81,7 +81,19 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 4. Security settings for the zone: SSL/TLS mode **Full (strict)**; leave Bot
    Fight Mode **off** for now. It sets a `__cf_bm` cookie, and the privacy
    page says the site sets no tracking cookies. Ask the lawyer before turning it on.
-5. Do **not** change nameservers yet.
+5. **AI crawlers stay allowed.** New zones can offer to block AI bots. The site
+   sells AI visibility, so in the zone's Security → Settings (bot traffic
+   section; Cloudflare moves these screens, so search the dashboard for the
+   names): **Block AI bots** off, the **managed robots.txt** (Cloudflare adding
+   AI rules to robots.txt) off, **Bot Fight Mode** off. `cutover:verify` checks
+   robots.txt afterwards (`Allow: /`, no `Disallow: /`).
+6. **DNSSEC.** Run `dig DS growvera.com.au +short`. If it prints nothing,
+   DNSSEC is off: nothing to do. If it prints a DS record, DNSSEC is on at the
+   registrar for the current DNS host: **turn it off at the registrar and wait
+   for the DS record's TTL (usually 1 day) before step 5.4**, or the domain stops
+   resolving when the nameservers change. Re-enable it with Cloudflare's DS
+   record (zone → DNS → Settings → DNSSEC) after step 7.
+7. Do **not** change nameservers yet.
 
 ## 4. Set the Worker's configuration (day 1)
 
@@ -109,9 +121,9 @@ locked and cannot be revealed, so each comes from its source:
 |---|---|---|
 | 1 | `AIRTABLE_API_KEY` | A new personal access token: airtable.com/create/tokens → Create token, scopes `data.records:read`, `data.records:write`, `schema.bases:read`, access to the GrowVera base only. GitHub Actions uses the same key: put the new token in the repo secret `AIRTABLE_API_KEY` too, then delete the old token once the cutover holds. |
 | 2 | `ZOHO_SMTP_PASS` | A new Zoho app password: accounts.zoho.com → Security → App Passwords → Generate. GitHub Actions sends Scorecards with the same password: update the repo secret `ZOHO_SMTP_PASS` too, then revoke the old one once the cutover holds. (The founder-email test on the preview already used one; a separate one for production makes revoking easy.) |
-| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it in step 7 when the webhook moves, not before. |
-| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. Step 7. |
-| 5 | `CAL_WEBHOOK_SECRET` | Pick a new random value (`openssl rand -base64 32`) and set it in **both** places: here, and Cal.com → Settings → Developer → Webhooks → the GrowVera webhook → Secret. Until both match, bookings are refused. |
+| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it **before the nameserver switch** (step 5.4): see "Stripe during the switch" below. |
+| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. The endpoint URL does not change, so this is the same secret Vercel uses. Set it **before the nameserver switch** (step 5.4). |
+| 5 | `CAL_WEBHOOK_SECRET` | Pick a new random value (`openssl rand -base64 32`). Set it on the Worker on **day 1**. Change it in Cal.com (Settings → Developer → Webhooks → the GrowVera webhook → Secret) only **after** the nameservers have moved and `dig NS growvera.com.au +short` shows Cloudflare (step 7): until then Vercel answers most bookings with the old secret, and changing Cal.com early would make Vercel refuse them. See "Cal.com during the switch" below. |
 | 6 | `ADMIN_PASSWORD` | Your own, the one you use for `/admin` today, or a new one. |
 | 7 | `UNSUBSCRIBE_SECRET` | A new value is safe (`openssl rand -base64 32`). See the note below. |
 | 8 | `NOTIFY_TO` | Copy from the Vercel list (plain). |
@@ -159,9 +171,32 @@ set.
 
 Leave the Vercel variables alone. They go with the Vercel project in step 9.
 
-**Stripe:** the workers.dev preview may only ever hold **test-mode** keys
-(`sk_test_…`, a test-mode `whsec_…`). Swap to live keys in step 7, at the
-moment the live webhook moves, and never before.
+**Plain variables are wiped on deploy.** Every deploy replaces the Worker's
+plain-text variables with the ones `cloudflare.config.ts` declares (the deploy
+tool has no "keep variables" option), but keeps secrets. So all 11 go in as
+type **Secret**, even the non-sensitive ones (`NOTIFY_TO`, `ZOHO_SMTP_USER`,
+`AIRTABLE_BASE_ID`).
+
+**Stripe during the switch.** The preview (`growvera-preview`) only ever holds
+test-mode keys. The production Worker `growvera` has no workers.dev address
+(`workersDev: false`), so nothing reaches it until www points at it; set the
+**live** `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on it before the
+nameserver switch. During propagation a live event can reach either host:
+both verify it with the same signing secret, both write the same Airtable base,
+and processed event ids are stored, so it is recorded once. If an event is
+refused anyway (a missing secret answers 503), Stripe retries it for up to
+3 days with exponential back-off in live mode (Stripe docs, "Webhooks →
+Automatic retries"), and the Stripe dashboard → Developers → Webhooks → Event
+deliveries lists anything still failing, with a "Resend" button.
+
+**Cal.com during the switch.** Cal.com signs each booking webhook with one
+secret. Vercel has the old one (it cannot be revealed); the Worker gets the new
+one on day 1. Change it in Cal.com only once the nameservers have moved
+(step 7). Between the switch and that change, a booking webhook that reaches
+the Worker is refused (401); the booking itself is unaffected and Cal.com still
+emails you, only the Leads row misses the booking note. If you roll back to
+Vercel after changing Cal.com, Vercel's old secret no longer matches: set a
+new value in Cal.com and in Vercel's `CAL_WEBHOOK_SECRET` together.
 
 `DEPLOY_ENV` is **not** a secret: the build sets it (see below).
 
@@ -175,16 +210,23 @@ the build machine**, so these must be set where the build runs, not only on
 the Worker. With the recommended GitHub Actions deploy, that means repository
 variables (Settings → Secrets and variables → Actions → Variables):
 
-| Variable | Production value |
-|---|---|
-| `DEPLOY_ENV` | `production` (anything else builds a noindex preview) |
-| `PUBLIC_ENGINES` | same as the GitHub Actions variable |
-| `PAID_AUDIT_ENABLED` | same as the live site today |
-| `FREE_CHECK_LIVE` | same as the live site today |
-| `NEXT_PUBLIC_SITE_URL` | same as the live site today, or unset (defaults to `https://www.growvera.com.au`) |
+| Variable | Where it comes from in the production job | What you do |
+|---|---|---|
+| `DEPLOY_ENV` | fixed to `production` in the workflow | nothing |
+| `NEXT_PUBLIC_SITE_URL` | fixed to `https://www.growvera.com.au` in the workflow | nothing |
+| `CLOUDFLARE_ACCOUNT_ID` | repository variable (already set) | nothing |
+| `CLOUDFLARE_API_TOKEN` | repository secret (already set) | nothing |
+| `PUBLIC_ENGINES` | repository variable (already used by `deliver.yml`) | nothing |
+| `PAID_AUDIT_ENABLED` | repository variable | leave unset (off, as the live site today) |
+| `FREE_CHECK_LIVE` | repository variable | leave unset (off, as the live site today) |
+| `DEPLOY_ON_PUSH` | repository variable | set to `true` only at step 6 |
+| `HEALTHCHECK_URL` | repository variable | set to `https://www.growvera.com.au` after step 7 (daily `site-check.yml`) |
+| `ZOHO_DKIM_SELECTOR` | repository variable | optional: your Zoho DKIM selector, for the DKIM check |
 
-`PAID_AUDIT_ENABLED` and `NEXT_PUBLIC_SITE_URL` go in **both** places (Worker
-secret and build variable).
+Cloud sessions cannot read or set Actions variables, so these are yours to set
+(Settings → Secrets and variables → Actions → Variables → New repository
+variable). If you ever switch `PAID_AUDIT_ENABLED` on, set it in **both**
+places: the repository variable (build) and a Worker secret (runtime).
 
 ## 5. Attach the domains, then switch nameservers (day 2, inside a quiet hour)
 
@@ -243,11 +285,11 @@ Cloudflare) any check in step 7 fails. Rollback is in step 8.
 ## 6. Deploys on push (day 2)
 
 Vercel deploys `main` on every push today. Replace that with the same GitHub
-Actions workflow (recommended): with your go, the cloud agent adds `main` to the
-push trigger in `.github/workflows/deploy-worker.yml` (the commented line is
-already there). Every push to `main` then runs the `production` job: build,
-robots guard, deploy, verify. Nothing to click; the token and variables are
-the ones step 5.1 already used.
+Actions workflow (recommended), switched on by one variable and no code change:
+GitHub → Settings → Secrets and variables → Actions → Variables → New
+repository variable `DEPLOY_ON_PUSH` = `true`. Every push to `main` then runs
+the `production` job: build, robots guard, deploy, and `cutover:verify` on www
+(which now fails the run if a check fails). Unset the variable to stop it.
 
 Alternative, Workers Builds (Cloudflare builds from GitHub; needs you to
 authorise Cloudflare's GitHub app):
@@ -316,12 +358,15 @@ The by-hand checks below cover the same ground, if you want to see it yourself:
   `ConsentText` = `consent-v3` and the marketing box unticked unless you ticked it.
 - **Stripe (live).** In the Stripe dashboard (live mode) → Developers →
   Webhooks → your endpoint: the URL stays `https://www.growvera.com.au/api/stripe-webhook`.
-  Set the Worker secrets `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to the
-  **live** values now. Then press "Send test webhook" (any event type the
+  The live `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are already on the
+  Worker (step 4, before the nameserver switch). Press "Send test webhook" (any event type the
   handler ignores, or `customer.subscription.updated` on a test object). The
   dashboard must show `200`.
-- **Cal.com.** Settings → Developer → Webhooks → your webhook → "Ping test".
-  Must return 200 (a 503 means `CAL_WEBHOOK_SECRET` is missing on the Worker).
+- **Cal.com.** Now that `dig NS growvera.com.au +short` shows Cloudflare, set
+  the new secret in Cal.com (Settings → Developer → Webhooks → your webhook →
+  Secret, the value you put on the Worker on day 1). Then "Ping test": must
+  return 200 (503 = `CAL_WEBHOOK_SECRET` missing on the Worker, 401 = the two
+  values differ).
 - **Unsubscribe.** Visit `/unsubscribe` (shows the write-to-us page) and
   `/unsubscribe?t=bad` ("not valid"). A real token only from a real marketing
   email.
@@ -348,7 +393,13 @@ API provider (needs new SPF/DKIM records).
 
 ## 8. Rollback (any time in the 2 weeks)
 
-The Vercel project is untouched and still building `main`.
+The Vercel project is untouched and still building `main`. Every rollback step
+is **your click**: the deploy token can only read zones.
+
+**Point of no return: the D1 switch (F1).** Until `CRM_BACKEND=d1` is set,
+every host writes the same Airtable base, so rolling back loses nothing. After
+F1, new leads, unsubscribes and payments are only in D1, which Vercel cannot
+reach: roll back hosting only before F1, or export D1 first.
 
 - **Fast (minutes):** remove the `www` custom domain (Worker → Domains & Routes),
   disable the apex redirect rule and delete the placeholder apex `A` record, then add
@@ -356,6 +407,11 @@ The Vercel project is untouched and still building `main`.
   values Vercel shows under Project → Domains). Proxy status **DNS only**.
 - **Full:** set the registrar's nameservers back to the old DNS host (its zone
   is still there; raise its TTLs back afterwards).
+- Set `DEPLOY_ON_PUSH` back to unset (GitHub → Settings → Secrets and
+  variables → Actions → Variables), so a push to main does not redeploy the
+  Worker you just stepped away from.
+- Stripe: nothing to change (same URL, same secret). Cal.com: see "Cal.com
+  during the switch" in step 4.
 - Revert the privacy page host lines if you stay on Vercel.
 
 ## 9. Post-cutover cleanup (after the 2-week rollback)
@@ -375,6 +431,16 @@ Code and docs (one small PR):
   first, and "Last updated" changes with it.
 - Remove Vercel from `docs/data-deletion.md` (request logs line).
 
+Privacy edits, each one seen by the lawyer before it ships, each with a new
+"Last updated" date:
+- **Step 9 (Vercel gone):** Section 5 host bullet becomes Cloudflare only
+  ("Cloudflare (United States) hosts the website, serving it from data centres
+  worldwide, and keeps standard request logs…"); Section 6 "Hosting logs" names
+  Cloudflare only.
+- **F1 (records move to D1):** replace the Airtable bullet and the D1 sentence
+  in the Cloudflare bullet with the wording in `docs/hosting/d1-plan.md` §8.
+  Airtable stays named until the import is done and the base is retired.
+
 Dashboards:
 - **GitHub:** disconnect the Vercel GitHub integration from this repository.
   This removes the "Vercel Preview Comments" check and the bot comments.
@@ -383,13 +449,67 @@ Dashboards:
   (or pause) **that project only**. The team holds 8 other projects; leave
   them alone.
 - **DNS:** raise TTLs back to Auto.
-- **workers.dev route:** decide whether to keep it. Recommendation: turn it off
-  (Worker → Settings → Domains & Routes → workers.dev → Disable). With it on,
-  the same site is reachable on a second host. Canonical tags already point at
-  www, so this is about tidiness and attack surface, not SEO.
+- **workers.dev:** already off for `growvera` (`workersDev: false` in
+  `cloudflare.config.ts`; the robots guard refuses a production build without
+  it). Nothing to do.
 - **Tokens:** rotate the Cloudflare API token used during the move
   (`growvera-deploy`'s replacement), in both the GitHub secret and the
   environment.
+
+## F1. Move the CRM to D1 (your call, any time after step 7)
+
+The plan is `docs/hosting/d1-plan.md` §7. Your steps, in order:
+1. **GitHub secret** `CLOUDFLARE_D1_TOKEN`: a Cloudflare API token with
+   **D1 Edit** on this account only (My Profile → API Tokens → Create token →
+   Custom). `deliver.yml`, `lead-engine.yml` and `optimize.yml` use it for the
+   D1 REST API. (The import workflow uses the existing deploy token.)
+2. **GitHub variable** `D1_DATABASE_ID` = `aedd7e0a-a887-4469-83fa-bde6df64f90d`
+   (`growvera-crm`). `CLOUDFLARE_ACCOUNT_ID` is already set.
+3. **Import:** Actions → D1 import (Airtable → D1) → Run workflow → target `production`,
+   `dry_run` true first; read the counts; then again with `dry_run` false and
+   confirm `import to production`. (Or, from your machine with a local `.env`
+   holding the Airtable key and the three D1 values: `npm run d1:import`.)
+4. **Flip both sides together:** the Worker secret `CRM_BACKEND=d1` on
+   `growvera`, and the GitHub variable `CRM_BACKEND=d1` (so `deliver.yml` reads
+   the same store). A lead form test afterwards must appear in the D1 console.
+5. **Privacy:** the F1 edit in step 9, seen by the lawyer, ships with the flip.
+6. From here on, hosting rollback to Vercel is off the table (step 8).
+
+## C0. Live Payment Links for the paid plans (before you sell)
+
+Paid plans are bought from a Stripe Payment Link you send after a call; the
+site has no checkout for them and needs **no env var** for this. The webhook
+reads `metadata.plan` on the Checkout Session, which Stripe copies from the
+Payment Link's metadata (Stripe docs, "Metadata → exceptions"). A link without
+it lands as `paid_unmatched` with a founder alert.
+
+| Plan | `metadata.plan` | Price (no GST added) | Stripe price type |
+|---|---|---|---|
+| 7-Day Enquiry Fix | `overhaul` | A$990 | one-off |
+| Local Growth & Reviews | `capture` | A$1,350 | monthly, recurring |
+| Multi-Crew Pipeline | `pipeline` | A$2,450 | monthly, recurring |
+
+Prices are `PLAN_AMOUNTS` in `lib/tiers.ts`; change them there first if they change.
+
+For each plan, in the Stripe dashboard in **live** mode:
+1. Product catalog → Add product → name as above → price in AUD, one-off or
+   monthly as above → Save.
+2. Payment Links → New → that product → in the link's advanced options add
+   metadata `plan` = the value above. For the two monthly plans also set the
+   subscription's metadata `plan` (so subscription rows record the tier).
+   If the dashboard form does not offer subscription metadata, create the link
+   from a terminal instead:
+   ```sh
+   stripe payment_links create --live \
+     -d "line_items[0][price]=price_…" -d "line_items[0][quantity]=1" \
+     -d "metadata[plan]=capture" -d "subscription_data[metadata][plan]=capture"
+   ```
+3. Test once in test mode first (same steps in test mode, pay with
+   `4242 4242 4242 4242` on the preview's test webhook): the founder alert says
+   "Enquiry Fix bought" or "`<plan>` retainer bought".
+
+The 3-month minimum and the Enquiry Fix credit are in the written scope, not in
+Stripe: a Payment Link cannot enforce them.
 
 ## Reference
 
