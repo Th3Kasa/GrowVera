@@ -85,8 +85,7 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 Every variable `lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
 **secret**, even the non-sensitive ones. A deploy removes plain-text variables
-that `cloudflare.config.ts` does not declare, but keeps secrets. Use the values
-the live site runs with today (from your password manager).
+that `cloudflare.config.ts` does not declare, but keeps secrets.
 
 Production secrets go on the Worker **`growvera`** only, never on `growvera-preview`
 (the preview is a separate Worker with its own test-only secrets).
@@ -98,20 +97,54 @@ Add → Type **Secret**. Or from a terminal (logged in with `npx cf auth login`)
 npx cf workers secrets update ADMIN_PASSWORD --worker growvera --type secret_text
 ```
 
-Required (the site breaks without them):
-`AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `ADMIN_PASSWORD`, `ZOHO_SMTP_PASS`,
-`NOTIFY_TO`, `CAL_WEBHOOK_SECRET`.
+The live site runs with exactly 10 variables today (owner's screenshot,
+10 Dec 2026). The Worker gets those 10 plus one new one, 11 in all. Seven are
+locked and cannot be revealed, so each comes from its source:
 
-Needed for instant delivery: `GITHUB_DISPATCH_TOKEN` (and `GITHUB_REPO` if not
-`th3kasa/growvera`). Without it the site cannot start `deliver.yml` the moment a
-request arrives, and Scorecards wait for the hourly sweep at minute 17.
+| # | Secret | Where the value comes from |
+|---|---|---|
+| 1 | `AIRTABLE_API_KEY` | A new personal access token: airtable.com/create/tokens → Create token, scopes `data.records:read`, `data.records:write`, `schema.bases:read`, access to the GrowVera base only. GitHub Actions uses the same key: put the new token in the repo secret `AIRTABLE_API_KEY` too, then delete the old token once the cutover holds. |
+| 2 | `ZOHO_SMTP_PASS` | A new Zoho app password: accounts.zoho.com → Security → App Passwords → Generate. GitHub Actions sends Scorecards with the same password: update the repo secret `ZOHO_SMTP_PASS` too, then revoke the old one once the cutover holds. (The founder-email test on the preview already used one; a separate one for production makes revoking easy.) |
+| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it in step 7 when the webhook moves, not before. |
+| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. Step 7. |
+| 5 | `CAL_WEBHOOK_SECRET` | Pick a new random value (`openssl rand -base64 32`) and set it in **both** places: here, and Cal.com → Settings → Developer → Webhooks → the GrowVera webhook → Secret. Until both match, bookings are refused. |
+| 6 | `ADMIN_PASSWORD` | Your own, the one you use for `/admin` today, or a new one. |
+| 7 | `UNSUBSCRIBE_SECRET` | A new value is safe (`openssl rand -base64 32`). See the note below. |
+| 8 | `NOTIFY_TO` | Copy from the Vercel list (plain). |
+| 9 | `ZOHO_SMTP_USER` | Copy from the Vercel list (plain). |
+| 10 | `AIRTABLE_BASE_ID` | Copy from the Vercel list (plain). |
+| 11 | `GITHUB_DISPATCH_TOKEN` | **New.** A fine-grained GitHub token: github.com → Settings → Developer settings → Fine-grained tokens → Generate, repository `th3kasa/growvera` only, permission Actions: Read and write (nothing else). |
 
-Set if the live site uses them today:
-`UNSUBSCRIBE_SECRET` (needed for any marketing email), `STRIPE_SECRET_KEY`,
-`STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_AUDIT`, `ZOHO_SMTP_USER`,
-`ZOHO_SMTP_HOST`, `ZOHO_SMTP_PORT`, `NOTIFY_FROM`, `GITHUB_DISPATCH_TOKEN`,
-`GITHUB_REPO`, `AGENTS_ENABLED`, `AGENT_TOKEN_*` (one per bot),
-`PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `AIRTABLE_*_TABLE` overrides.
+`GITHUB_REPO` is not needed: the code defaults to `th3kasa/growvera`.
+
+Why `GITHUB_DISPATCH_TOKEN`: the live site has never had it, so it has never
+started a delivery run the moment a request arrives (0 `repository_dispatch`
+runs). Every Scorecard has waited for the scheduled sweep. With it, delivery
+starts within a minute.
+
+**`UNSUBSCRIBE_SECRET`, why a new value is safe.** The secret signs unsubscribe
+links in marketing email and the short-lived (24 hour) token behind the optional
+questions after the enquiry form. Going by the code on `main`, no marketing
+email with a signed link can have gone out:
+- the only senders of marketing email are the cold-email engine
+  (`pipeline/outreach.ts`), frozen since 11 Nov 2026, whose workflow does not
+  even carry the secret, and the agents API, which needs an `AGENT_TOKEN_*` the
+  live site has never had;
+- Scorecard and payment emails are transactional and carry no unsubscribe link.
+
+What this rests on is the code, not the send log. If you know a marketing email
+did go out, put the new value first and the old one after it, comma-separated
+(`new,old`), so old links keep working. If the old value is lost, those links
+stop verifying: honour any unsubscribe request by hand from `help@`. A new value
+also breaks any enquiry-form follow-up page left open across the switch (it
+expires within 24 hours anyway).
+
+Not set today and not needed at cutover: `NOTIFY_FROM`, `GITHUB_REPO`,
+`AGENTS_ENABLED`, `AGENT_TOKEN_*`, `PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`,
+the Stripe price variables and the `AIRTABLE_*_TABLE` overrides. Add one only
+when you switch that feature on.
+
+Leave the Vercel variables alone. They go with the Vercel project in step 9.
 
 **Stripe:** the workers.dev preview may only ever hold **test-mode** keys
 (`sk_test_…`, a test-mode `whsec_…`). Swap to live keys in step 7, at the
