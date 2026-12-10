@@ -47,7 +47,7 @@ export default function PrivacyPage() {
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
           </li>
           <li>
-            <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. Nothing reaches Cal.com unless you open that link.
+            <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
             <strong>If you buy a paid plan:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
@@ -124,10 +124,10 @@ export default function PrivacyPage() {
             <strong>AI assistant providers</strong> (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
           </li>
           <li>
-            <strong>OpenRouter and the language model it routes to</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
+            <strong>OpenRouter (or Anthropic) and the language model used</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
           </li>
           <li>
-            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details in section 2, if you open the booking link.
+            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
           </li>
           <li>
             <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email, billing details and payment.

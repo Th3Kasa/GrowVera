@@ -53,7 +53,7 @@ export default function DisclaimerPage() {
           Work on your public information happens only if we agree it in a written proposal. Doing that work can make public information more consistent. It cannot force an assistant to recommend you, and it is not a promise that a share of answers will change. It is not a promise of a refund if a measurement changes or stays the same.
         </P>
         <P>
-          Review requests, if they are agreed, go only to genuine customers, from your own systems as clause 10 of the Terms says. We will not post fake reviews.
+          Review requests, if they are agreed, go only to genuine customers (clause 7 of the Terms), from your own systems (clause 10 of the Terms). We will not post fake reviews.
         </P>
       </LegalSection>
 
@@ -65,7 +65,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="7. Consumer rights">
         <P>
-          Prices are in Australian dollars (AUD), and no GST is added. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Clause 12 of the <Link href="/terms">Terms of Service</Link> sets that out. This page does not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
+          Prices are in Australian dollars (AUD), and no GST is added. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Clause 12 of the <Link href="/terms">Terms of Service</Link> sets out those consumer rights, and clause 6(b) says how to raise a problem. This page does not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
       </LegalSection>
 

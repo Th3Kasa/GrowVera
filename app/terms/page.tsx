@@ -46,7 +46,7 @@ export default function TermsPage() {
           (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
         </P>
         <P>
-          (b) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. Monthly plans have a 3-month minimum, then run month to month. After the minimum, you can cancel by email, with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
