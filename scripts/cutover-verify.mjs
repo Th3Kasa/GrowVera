@@ -9,6 +9,9 @@
  *
  * Options:
  *   --preview            expect noindex (automatic for *.workers.dev)
+ *   --production         expect index even on *.workers.dev (the production Worker before DNS moves)
+ *   --skip-apex          skip the apex → www check (before DNS moves)
+ *   --no-dns             skip the email DNS checks
  *   --domain <name>      the bare domain (default: the base host without "www.", or growvera.com.au)
  *   --dkim-selector <s>  also check <s>._domainkey (Zoho Mail admin → Email Authentication → DKIM)
  *
@@ -23,12 +26,12 @@ const opt = (name) => {
 };
 const baseArg = args.find((a, i) => /^https?:\/\//.test(a) && !["--domain", "--dkim-selector"].includes(args[i - 1]));
 if (!baseArg) {
-  console.error("usage: npm run cutover:verify -- <base-url> [--preview] [--domain growvera.com.au] [--dkim-selector <selector>]");
+  console.error("usage: npm run cutover:verify -- <base-url> [--preview | --production] [--skip-apex] [--no-dns] [--domain growvera.com.au] [--dkim-selector <selector>]");
   process.exit(2);
 }
 const base = baseArg.replace(/\/$/, "");
 const host = new URL(base).hostname;
-const preview = flag("--preview") || host.endsWith(".workers.dev");
+const preview = !flag("--production") && (flag("--preview") || host.endsWith(".workers.dev"));
 const domain = opt("--domain") || (host.startsWith("www.") ? host.slice(4) : "growvera.com.au");
 const wwwOrigin = `https://www.${domain}`;
 const dkimSelector = opt("--dkim-selector");
@@ -61,8 +64,8 @@ await run("Home page indexing", async () => {
 });
 
 // 2. Bare domain → www, permanent, keeping path and query.
-if (preview) {
-  skip("Apex → www permanent redirect", "preview: no apex");
+if (preview || flag("--skip-apex")) {
+  skip("Apex → www permanent redirect", preview ? "preview: no apex" : "--skip-apex");
 } else {
   await run("Apex → www permanent redirect", async () => {
     const res = await get(`https://${domain}/pricing?cutover=1`);
@@ -115,12 +118,16 @@ async function doh(name, type) {
   const body = await res.json();
   return (body.Answer || []).filter((a) => a.type === (type === "MX" ? 15 : 16)).map((a) => String(a.data).replace(/"\s*"/g, "").replace(/^"|"$/g, ""));
 }
-let dnsReachable = true;
-try {
-  await doh(domain, "NS");
-} catch (err) {
-  dnsReachable = false;
-  for (const c of ["MX (Zoho)", "SPF", "DMARC", "DKIM"]) skip(c, "skipped: network");
+let dnsReachable = !flag("--no-dns");
+if (!dnsReachable) {
+  for (const c of ["MX (Zoho)", "SPF", "DMARC", "DKIM"]) skip(c, "--no-dns");
+} else {
+  try {
+    await doh(domain, "NS");
+  } catch {
+    dnsReachable = false;
+    for (const c of ["MX (Zoho)", "SPF", "DMARC", "DKIM"]) skip(c, "skipped: network");
+  }
 }
 if (dnsReachable) {
   await run("MX (Zoho)", async () => {

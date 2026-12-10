@@ -3,8 +3,12 @@ name: Deploy Worker
 # Deploys the Cloudflare Worker (vinext). Until cutover only the preview runs:
 # every push to claude/cloudflare-vinext deploys the separate preview Worker
 # `growvera-preview` (growvera-preview.th3kasax.workers.dev, own D1, CRM_BACKEND=d1)
-# with DEPLOY_ENV=preview (noindex). The main / production trigger stays off
-# until the owner's cutover (docs/hosting/cloudflare-cutover.md).
+# with DEPLOY_ENV=preview (noindex).
+#
+# Production (Worker `growvera`) deploys only by hand until cutover step 6:
+# Actions → Deploy Worker → Run workflow, branch main, confirm deploy-production
+# (docs/hosting/cloudflare-cutover.md step 5.1). The push-to-main trigger stays
+# commented out until the owner's go.
 #
 # Needs a repository secret CLOUDFLARE_API_TOKEN (Workers Scripts Edit, D1 Edit,
 # Account Settings Read on the one account) and a repository variable
@@ -13,10 +17,22 @@ name: Deploy Worker
 on:
   push:
     branches: [claude/cloudflare-vinext]
-  # Cutover: uncomment, and run `npm run deploy:vinext:production` for main below
-# (its robots guard refuses to upload unless every prerendered page is index, follow).
-  # push:
-  #   branches: [main]
+    # Cutover step 6 (C9): add `main` here ONLY with the owner's go, once the
+    # manual production run below has worked. A push to main then runs the
+    # `production` job (see its `if:`).
+    # branches: [claude/cloudflare-vinext, main]
+  # Production by hand (cutover step 5.1): Actions → Deploy Worker → Run workflow,
+  # branch main, type deploy-production.
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type deploy-production to deploy the production Worker "growvera" from main'
+        required: true
+        default: ""
+      dkim_selector:
+        description: "Zoho DKIM selector for the post-deploy DNS check (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -28,6 +44,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Worker (preview)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/cloudflare-vinext'
     # Pinned: Playwright and friends lag ubuntu-latest; keep runners consistent.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -53,3 +70,54 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           DEPLOY_ENV: preview
         run: npm run deploy:vinext
+
+  production:
+    name: Deploy Worker (production)
+    # Manual run from main with the typed confirmation, or (after cutover step 6,
+    # with the owner's go) a push to main.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Refuse unless main and confirmed
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then echo "::error::Production deploys only from main (this run: $REF)"; exit 1; fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CONFIRM" != "deploy-production" ]; then echo "::error::Type deploy-production in the confirm box to deploy"; exit 1; fi
+      - name: Credentials present?
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then echo "::error::CLOUDFLARE_API_TOKEN is not set"; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      # Builds with DEPLOY_ENV=production, then scripts/robots-guard.mjs production
+      # refuses to upload unless the Worker is "growvera" and every prerendered
+      # public page is index, follow. Runtime secrets are set on the Worker
+      # (runbook step 4) and survive deploys.
+      - name: Build, robots guard, deploy (DEPLOY_ENV=production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_ENV: production
+          PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
+          PAID_AUDIT_ENABLED: ${{ vars.PAID_AUDIT_ENABLED }}
+          FREE_CHECK_LIVE: ${{ vars.FREE_CHECK_LIVE }}
+          NEXT_PUBLIC_SITE_URL: https://www.growvera.com.au
+        run: npm run deploy:vinext:production
+      - name: Verify the production Worker on workers.dev (blocking)
+        run: npm run cutover:verify -- https://growvera.th3kasax.workers.dev --production --skip-apex --no-dns --domain growvera.com.au
+      # Before the DNS move www is still Vercel (the apex answers 307), so this
+      # one reports but never fails the run.
+      - name: Verify www.growvera.com.au (report only until DNS moves)
+        continue-on-error: true
+        env:
+          DKIM_SELECTOR: ${{ inputs.dkim_selector }}
+        run: npm run cutover:verify -- https://www.growvera.com.au ${DKIM_SELECTOR:+--dkim-selector "$DKIM_SELECTOR"}

@@ -14,8 +14,8 @@ Cal.com keep their accounts. Only their webhook URLs' host changes underneath.
 |---|---|---|
 | Site host | Vercel project `growvera-site` | Worker `growvera` on Cloudflare account `7a446db6…7223` |
 | DNS | current DNS host (check step 1) | Cloudflare, Free zone plan |
-| Deploys | Vercel on every push to `main` | Workers Builds on every push to `main` (step 6) |
-| Env vars | Vercel project env | Worker secrets (runtime) + Workers Builds variables (build time) |
+| Deploys | Vercel on every push to `main` | GitHub Actions `deploy-worker.yml`: by hand first (step 5.1), then on every push to `main` (step 6) |
+| Env vars | Vercel project env | Worker secrets (runtime) + GitHub Actions variables (build time) |
 | Indexing switch | `VERCEL_ENV` | `DEPLOY_ENV` (falls back to `VERCEL_ENV`) |
 
 ## 0. Before you start
@@ -62,9 +62,13 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 ## 3. Add the zone to Cloudflare (day 1)
 
-1. Cloudflare dashboard → Add a domain → `growvera.com.au` → **Free** plan.
-2. Cloudflare scans and imports records. **Do not trust the scan.** Compare
-   every record against your list from step 1, one by one:
+1. **You click:** Cloudflare dashboard → Add a domain → `growvera.com.au` →
+   **Free** plan → continue through the record scan (the deploy token cannot
+   create zones).
+2. Cloudflare scans and imports records. **Do not trust the scan.** Ask the
+   cloud agent to compare the imported records with your export from step 1:
+   it lists the zone's records through the API (read-only) and reports every
+   difference. Or compare them yourself, one by one:
    - MX: same hosts, same priorities.
    - SPF TXT: identical string. Only one `v=spf1` record may exist.
    - DKIM TXT: identical selector name and full value (long values are easy
@@ -168,7 +172,8 @@ names exported (Cloudflare cannot read secrets back; `npx cf workers secrets lis
 
 Prerendered pages (home, pricing, industry pages and so on) are rendered **on
 the build machine**, so these must be set where the build runs, not only on
-the Worker:
+the Worker. With the recommended GitHub Actions deploy, that means repository
+variables (Settings → Secrets and variables → Actions → Variables):
 
 | Variable | Production value |
 |---|---|
@@ -183,22 +188,37 @@ secret and build variable).
 
 ## 5. Attach the domains, then switch nameservers (day 2, inside a quiet hour)
 
-1. Deploy production once by hand, from a clean checkout of `main` after the
-   PR merged:
+1. **Deploy production once, from GitHub (recommended).** After this PR is on
+   `main`, and with the step 4 secrets on the Worker: GitHub → Actions →
+   **Deploy Worker** → **Run workflow** → branch `main` → type
+   `deploy-production` in the confirm box → Run. (Optional: your Zoho DKIM
+   selector in the second box.) The run:
+   - refuses any branch but `main`, and any other confirm text;
+   - builds with `DEPLOY_ENV=production` and the GitHub Actions variables
+     `PUBLIC_ENGINES`, `PAID_AUDIT_ENABLED` and `FREE_CHECK_LIVE` (the step 4
+     build-time table);
+   - runs `scripts/robots-guard.mjs production`, which refuses to upload unless
+     the Worker is `growvera`, its `DEPLOY_ENV` binding is `production` and every
+     prerendered public page says `index, follow`;
+   - deploys, then runs `cutover:verify` on `https://growvera.th3kasax.workers.dev`
+     (blocking) and on `https://www.growvera.com.au` (report only: until DNS
+     moves, www is still Vercel and the apex answers 307).
+
+   Alternative, from your own machine (a clean checkout of `main`, logged in
+   with `npx cf auth login`):
    ```sh
    npm ci
-   DEPLOY_ENV=production PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
+   PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
    ```
-   The script builds, then runs `scripts/robots-guard.mjs production`, which
-   refuses to upload unless the Worker's `DEPLOY_ENV` binding is `production`
-   and every prerendered public page says `index, follow`. (A build made without
-   `DEPLOY_ENV=production` would otherwise ship the whole site noindex.)
-   Check the workers.dev URL now says `index, follow`:
-   `curl -s https://growvera.th3kasax.workers.dev/ | grep -o '<meta name="robots"[^>]*>'`.
-2. Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
-   **Custom domain** → `www.growvera.com.au`. Cloudflare creates the DNS record
-   and certificate. Only www is a custom domain: www is the canonical host.
-3. **Apex → www, permanent.** Today Vercel answers `growvera.com.au` with a
+2. **You click** (the deploy token has no rights on the new zone):
+   Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
+   **Custom domain** → `www.growvera.com.au` → Add domain. Cloudflare creates the
+   DNS record and certificate. Only www is a custom domain: www is the canonical
+   host. Alternative: extend the deploy token with Zone → DNS Edit, Zone → Workers
+   Routes Edit and Zone → Single Redirect Edit, scoped to **growvera.com.au only**,
+   and the cloud agent does items 2 and 3 with your go.
+3. **Apex → www, permanent** (you click, or the extended token above).
+   Today Vercel answers `growvera.com.au` with a
    **307** (temporary) to www; after cutover it must be a **301** that keeps the
    path and query. Use a Cloudflare Redirect Rule (no Worker code; redirect
    rules run before the Worker):
@@ -222,7 +242,15 @@ Cloudflare) any check in step 7 fails. Rollback is in step 8.
 
 ## 6. Deploys on push (day 2)
 
-Vercel deploys `main` on every push today. Replace that with Workers Builds:
+Vercel deploys `main` on every push today. Replace that with the same GitHub
+Actions workflow (recommended): with your go, the cloud agent adds `main` to the
+push trigger in `.github/workflows/deploy-worker.yml` (the commented line is
+already there). Every push to `main` then runs the `production` job: build,
+robots guard, deploy, verify. Nothing to click; the token and variables are
+the ones step 5.1 already used.
+
+Alternative, Workers Builds (Cloudflare builds from GitHub; needs you to
+authorise Cloudflare's GitHub app):
 
 1. Workers & Pages → `growvera` → Settings → Build → Connect →
    GitHub `Th3Kasa/GrowVera`, branch `main`.
