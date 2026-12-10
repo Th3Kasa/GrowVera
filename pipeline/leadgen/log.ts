@@ -10,7 +10,8 @@
 
 const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const URL_RE = /\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.)[^\s"'<>)\]]+/gi;
-const DOMAIN = /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|biz|info|au|nz|uk|io|co|example|test)\b/gi;
+/** Any dotted host with a 2-24 letter final label (.solar, .energy, .com.au…): over-masking a public log is fine. */
+const DOMAIN = /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b/gi;
 /** Quoted text (refusal phrases, page snippets) is never logged. */
 const QUOTED = /"[^"\n]{1,300}"|“[^”\n]{1,300}”/g;
 

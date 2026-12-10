@@ -255,6 +255,40 @@ async function main() {
     assert.ok(!/https?:\/\/|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(out), "no URL or email address of any kind in the log");
   }
 
+  // redact and installRedactingConsole directly: the real syncSuppression lines, an Error, a URL, a lead name and new-gTLD hosts.
+  {
+    const { redact, installRedactingConsole } = await import("./log");
+    const secrets = ["x@y.com", "X@Y.Com.Au", "x@gmail.com", "sunrise.solar", "bobsair.energy", "https://acme-solar.com.au/contact", "Acme Solar Pty Ltd", "acme-solar.com.au"];
+    const lines = [
+      "x@y.com added to the do-not-contact list (asked to stop)",
+      "could NOT add X@Y.Com.Au (Airtable 503): add it to the Suppression table by hand within 2 business days",
+      "CRM not configured here: add x@gmail.com to the Suppression table by hand within 2 business days",
+      "checked https://acme-solar.com.au/contact for Acme Solar Pty Ltd",
+      "skipped sunrise.solar and bobsair.energy (refusal statement)",
+    ];
+    const captured: string[] = [];
+    const realLog = console.log;
+    const realError = console.error;
+    console.log = (...a: unknown[]) => captured.push(a.join(" "));
+    console.error = (...a: unknown[]) => captured.push(a.join(" "));
+    const restore = installRedactingConsole(() => ["Acme Solar Pty Ltd"]);
+    try {
+      for (const l of lines) console.log(l);
+      console.error(new Error("fetch failed for acme-solar.com.au (x@y.com)"));
+      console.log({ site: "https://sunrise.solar/", email: "x@gmail.com" });
+    } finally {
+      restore();
+      console.log = realLog;
+      console.error = realError;
+    }
+    const out = captured.join("\n").toLowerCase();
+    assert.equal(captured.length, lines.length + 2, "every line was captured");
+    const leaked = secrets.filter((x) => out.includes(x.toLowerCase()));
+    assert.deepEqual(leaked, [], `redaction let through: ${leaked.join(", ")}\n${out}`);
+    assert.ok(out.includes("added to the do-not-contact list") && out.includes("within 2 business days"), "the rest of each line is kept");
+    assert.equal(redact("queued lg-3f9a for step email (12 today)"), "queued lg-3f9a for step email (12 today)", "ids, counts and statuses pass");
+  }
+
   console.log("leadgen tests: ok");
 }
 
