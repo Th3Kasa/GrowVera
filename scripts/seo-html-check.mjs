@@ -301,7 +301,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
+for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "10 December 2026"]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);

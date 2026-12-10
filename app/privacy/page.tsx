@@ -35,13 +35,13 @@ export default function PrivacyPage() {
         <P>We collect only what we need to run the Scorecard, deliver paid work and stay in touch when you ask us to.</P>
         <Ul>
           <li>
-            <strong>When you send the free Scorecard form:</strong> your trade, business name, suburb, name and email (required); your mobile number and website (optional); and whether you ticked the marketing box, with the version of the form you saw.
+            <strong>When you send the free Scorecard form:</strong> your trade, business name, suburb, name and email, and whether you ticked the marketing box, with the version of the form you saw.
           </li>
           <li>
-            <strong>If you answer the quick questions after sending:</strong> team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
+            <strong>If you answer the optional questions after sending:</strong> your website and mobile number, team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
           </li>
           <li>
-            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any short code on a letter or call). This stays in your browser and reaches us only if you send the form.
+            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form.
           </li>
           <li>
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <strong>If you book a call:</strong> your name, email and booking time.
           </li>
           <li>
-            <strong>If you buy paid work:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
+            <strong>If you buy a paid plan:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           <li>meet our legal duties.</li>
         </Ul>
         <P>
-          <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who installs home batteries in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
+          <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who is the best solar installer in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
         </P>
         <P>
           <strong>What we don&apos;t do.</strong> We don&apos;t sell, rent or trade personal information. We don&apos;t buy lists. We don&apos;t write or post reviews.
