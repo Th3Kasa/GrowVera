@@ -28,8 +28,6 @@ Object.assign(process.env, {
 delete process.env.STRIPE_SECRET_KEY;
 delete process.env.PAID_AUDIT_ENABLED;
 delete process.env.STRIPE_WEBHOOK_SECRET;
-delete process.env.SUPABASE_URL;
-delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // ---------- fake mailer
 interface SentMail {
@@ -430,7 +428,7 @@ async function main() {
     const logged: unknown[] = [];
     const realLog = console.log;
     console.log = (...args: unknown[]) => {
-      if (args[0] === "[subscriptions] (no Supabase configured) would upsert:") logged.push(args[1]);
+      if (args[0] === "[subscriptions] subscription event (Stripe is the record):") logged.push(args[1]);
       else realLog(...args);
     };
     try {

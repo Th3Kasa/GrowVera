@@ -85,7 +85,7 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 ## Next steps to productionise
 
 - Swap `deployer.ts` for a real per-demo deploy (e.g. Cloudflare Workers static assets) if hosted `/demo/[id]` stops being enough.
-- Point `crm.ts` at Supabase (reuse the REST pattern in `lib/subscriptions.ts`).
+- Shared store: `CRM_BACKEND=d1` already points the pipeline at Cloudflare D1 through `lib/store.ts` (docs/hosting/d1-plan.md).
 - (Frozen) Cold pitches by email and the scheduled 5-touch sequence are
   retired. Consented email follows the templates in `ops/drafts/README.md`:
   one email, then at most two follow-ups (day +3, day +8).

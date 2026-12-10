@@ -111,8 +111,7 @@ Set if Vercel has them today:
 `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_AUDIT`, `ZOHO_SMTP_USER`,
 `ZOHO_SMTP_HOST`, `ZOHO_SMTP_PORT`, `NOTIFY_FROM`, `GITHUB_DISPATCH_TOKEN`,
 `GITHUB_REPO`, `AGENTS_ENABLED`, `AGENT_TOKEN_*` (one per bot),
-`PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `AIRTABLE_*_TABLE` overrides,
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+`PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `AIRTABLE_*_TABLE` overrides.
 
 **Stripe:** the workers.dev preview may only ever hold **test-mode** keys
 (`sk_test_…`, a test-mode `whsec_…`). Swap to live keys in step 7, at the
