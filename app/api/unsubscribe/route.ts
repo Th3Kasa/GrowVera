@@ -6,7 +6,8 @@
  *   POST /api/unsubscribe?t=TOKEN  with body "List-Unsubscribe=One-Click"
  *        (RFC 8058 one-click, sent by the mail client) → 200 text.
  *   POST /api/unsubscribe          form from the confirmation page (field t)
- *        → 303 to /unsubscribe?status=done.
+ *        → 303 to /unsubscribe?status=done&r=RECEIPT (lib/unsubscribe.ts), so
+ *        the page shows "unsubscribed" only after this handler recorded it.
  *
  * A valid token adds the address to Suppression once (a replay adds nothing)
  * and alerts the founder. If the row cannot be written, the founder alert asks
@@ -18,7 +19,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { AIRTABLE, createRecords } from "@/lib/airtable";
 import { isSuppressed } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
-import { maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
+import { createUnsubscribeReceipt, maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,9 @@ export async function POST(request: NextRequest) {
   const outcome = await suppress(check.email);
   console.log(`[unsubscribe] ${maskEmail(check.email)}: ${outcome}`);
   if (outcome === "failed") return plain(503, "We could not record that just now. Please try again, reply STOP to the email, or write to help@growvera.com.au.");
-  return fromPage ? redirect(request, "?status=done") : plain(200, "You are unsubscribed from GrowVera marketing email.");
+  return fromPage
+    ? redirect(request, `?status=done&r=${encodeURIComponent(createUnsubscribeReceipt(check.email))}`)
+    : plain(200, "You are unsubscribed from GrowVera marketing email.");
 }
 
 /** 400 for a bad token from the confirmation form, with a link to the page that explains it. */

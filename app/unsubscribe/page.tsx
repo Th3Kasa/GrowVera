@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LegalIdentity from "@/components/LegalIdentity";
 import { SITE } from "@/lib/site";
-import { maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
+import { maskEmail, verifyUnsubscribeReceipt, verifyUnsubscribeToken } from "@/lib/unsubscribe";
 import { h1 } from "@/components/home/ui";
 
 export const dynamic = "force-dynamic";
@@ -52,14 +52,19 @@ function OtherWays() {
  * Confirmation page for the signed link in marketing email (lib/unsubscribe.ts).
  * Showing it changes nothing: only the button (a POST) unsubscribes, so a link
  * scanner opening the page cannot unsubscribe anyone. No tracking.
+ * "You're unsubscribed" shows only with a valid receipt (?r=), which only
+ * POST /api/unsubscribe issues after recording the opt-out. Typing
+ * ?status=done alone shows the neutral page.
  */
-export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ t?: string; status?: string }> }) {
-  const { t, status } = await searchParams;
+export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ t?: string; status?: string; r?: string }> }) {
+  const { t, status, r } = await searchParams;
 
-  if (status === "done") {
+  const receipt = status === "done" ? verifyUnsubscribeReceipt(r) : null;
+  if (receipt?.ok) {
     return (
       <Shell title="You're unsubscribed.">
-        <p style={para}>Your address is on our do-not-contact list, so {SITE.name} will not send it marketing email. If you asked us for a free check, we still send that result, because you requested it.</p>
+        <p style={para}>
+          <strong style={{ color: "var(--color-text)" }}>{maskEmail(receipt.email)}</strong> is on our do-not-contact list, so {SITE.name} will not send it marketing email. If you asked us for a free Scorecard, we still send it, because you requested it.</p>
         <p style={para}>If marketing email from us reaches you after this, reply STOP or write to {mail}.</p>
       </Shell>
     );
@@ -82,6 +87,16 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
             Unsubscribe
           </button>
         </form>
+        <OtherWays />
+      </Shell>
+    );
+  }
+
+  // No link token at all (someone typed the address, or ?status=done without a receipt): a neutral page.
+  if (!t && status !== "invalid") {
+    return (
+      <Shell title="Unsubscribe from marketing email">
+        <p style={para}>To stop marketing email from {SITE.name}, use the unsubscribe link at the bottom of one of our emails.</p>
         <OtherWays />
       </Shell>
     );
