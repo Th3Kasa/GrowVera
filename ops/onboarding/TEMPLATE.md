@@ -89,8 +89,8 @@ We publish nothing on your website, listings or profiles, and send nothing to yo
 - [ ] `REQUIRED` **Add us to your Google Business Profile.** Search Google for your business name, then choose **More › Business Profile settings › People and access › Add**. Enter [EMAIL], pick **Manager** and send the invite. Only the profile owner sees this option.
 - [ ] `REQUIRED` **Add us to your website.**
   - **WordPress:** Users › Add New User. Enter [EMAIL] and pick the role your scope names.
-  - **Wix:** Settings › Roles & Permissions › Invite People.
-  - **Squarespace:** Settings › Permissions & Ownership › invite a contributor with Website editor access.
+  - **Wix:** In your site's dashboard, Roles & Permissions › Invite Collaborators.
+  - **Squarespace:** Permissions & Ownership › Invite Contributor, then switch on Website editor.
   - **Something else?** Reply with the platform name and we'll send the steps.
 - [ ] `REQUIRED` **Confirm your services and suburbs.** Reply with the jobs you want more of and the suburbs you cover around [SUBURB].
 - [ ] *(overhaul)* `IF IN SCOPE` **Send your logo and a few job photos.** Your own photos of real installs, with customer details and house numbers out of shot.

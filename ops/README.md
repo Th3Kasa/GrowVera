@@ -66,7 +66,7 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
    - create its **Routines** (charter lists them with schedules).
 4. **Writing skill from your own email.** Tell `@writing`: "Go through my last 120 sent emails and create a skill to write like me. Save it, then send me the summary." Then commit it via `repo.propose` to `ops/skills/writing/founder-voice.md`.
 5. **Special APIs** (optional, both used in the demo): give `@aeo_expert` and `@acquisition` DataForSEO (SEO/AEO data) and Virlo (viral-content research) as connectors or API tools.
-6. **Cloud coding agents.** `@website` delegates code to a cloud coding agent (for example a Cursor cloud agent running a strong coding model). The agent opens a PR; `ci.yml` must pass before `auto-merge.yml` merges it.
+6. **Cloud coding agents.** `@website` delegates code to a cloud coding agent (for example a Cursor cloud agent running a strong coding model). The agent opens a PR; `ci.yml` must pass, and the owner merges it by hand.
 7. **Smoke test with real tools.** Ask `@ceo`: "Run a free check on <a business you know> and walk me through what each bot did." Then check the `AgentLog` and `Messages` tables.
 8. **Go live.** Have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`). Outbound is letters and permission calls drafted to `ops/drafts/README.md`, not the frozen cold-email engine: `outreach_enabled` alone sends nothing.
 

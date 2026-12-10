@@ -1,8 +1,7 @@
 name: CI
 
-# Required gate for every PR. auto-merge.yml waits for the "Typecheck & build"
-# check by name and refuses to merge without it — bots have full autonomy, so a
-# broken PR must never reach production.
+# Required gate for every PR: "Typecheck & build" must pass before the owner
+# merges. Nothing merges automatically; a broken PR must never reach production.
 on:
   pull_request:
   push:
