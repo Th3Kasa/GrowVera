@@ -71,7 +71,7 @@ export default function PrivacyPage() {
           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
           <li>take payment, issue refunds and keep tax records;</li>
           <li>send marketing email as section 4 describes;</li>
-          <li>keep a do-not-contact list so we never email an address that opted out;</li>
+          <li>keep a do-not-contact list so we never send marketing email to an address that opted out;</li>
           <li>meet our legal duties.</li>
         </Ul>
         <P>
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
           We may need to confirm who you are first. We aim to respond within 30 days. If we can&apos;t do what you ask, for example because tax law requires us to keep a payment record, we will tell you why.
         </P>
         <P>
-          When we delete your record, we remove your enquiry and Scorecard from our systems and our mailbox. We keep only your email address on the do-not-contact list, so we never email you again. Stripe keeps its own payment records under its own obligations.
+          When we delete your record, we remove your enquiry and Scorecard from our systems and our mailbox. We keep only your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
         </P>
         <P>
           <strong>Complaints.</strong> Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> with &quot;Privacy complaint&quot; in the subject. We will reply within 30 days. If you are not satisfied, you can complain to the OAIC at oaic.gov.au or on 1300 363 992.

@@ -121,7 +121,7 @@ export default function TermsPage() {
       <LegalSection title="8. Intellectual property">
         <P>We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.</P>
         <P>
-          You may use your report inside your business. Pages, structured data and other content we publish for you under a written proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
+          You may use your report inside your business. Pages, structured data and other content we publish for you under a written scope or proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
         </P>
         <P>We may use de-identified, aggregated measurements to improve the method. We do not sell your report.</P>
       </LegalSection>
