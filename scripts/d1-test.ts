@@ -321,6 +321,14 @@ async function main() {
     await assert.rejects(() => recordEvidence(ev, "collect.v1"), /could not be written/, "a D1 outage means the address is not accepted");
     state.broken = false;
     console.log("✓ collector evidence goes to D1 ContactEvidence; an outage refuses it");
+
+    // Client and agent mail: a D1 outage refuses every send except the automated result the person asked for.
+    const { sendClientEmail } = await import("../lib/clientMail");
+    state.broken = true;
+    const r = await sendClientEmail({ to: "client@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
+    assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `D1 outage refuses (${r.reason})`);
+    state.broken = false;
+    console.log("✓ sendClientEmail fails closed during a D1 outage");
   }
 
   setD1ForTests(null);

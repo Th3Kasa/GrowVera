@@ -21,7 +21,7 @@
  * Used by the delivery runner, the Stripe webhook and the agent API
  * (email.send, Client Relations role only).
  */
-import { listRecords, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
+import { listRecords, listRecordsStrict, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
 import { sendEmail } from "./notify";
 import { findClientByEmail } from "./clients";
 import { SITE } from "./site";
@@ -88,9 +88,14 @@ export interface MailResult {
   reason?: string;
 }
 
+/**
+ * On the do-not-contact list? Strict: throws when the store is not configured
+ * or the read fails (a missing or renamed table included), so callers fail
+ * closed. "We never send marketing email to an address that opted out" rests
+ * on this.
+ */
 export async function isSuppressed(email: string): Promise<boolean> {
-  if (!isConfigured()) return false;
-  const recs = await listRecords(TABLES.suppression(), {
+  const recs = await listRecordsStrict(TABLES.suppression(), {
     where: [eqCi("Email", email)],
     maxRecords: 1,
   });
@@ -123,7 +128,16 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   const to = mail.to.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, reason: "invalid recipient" };
   const requestedResult = mail.kind === "transactional" && mail.automated === true;
-  if (!requestedResult && (await isSuppressed(to))) return { ok: false, reason: "recipient is on the suppression list" };
+  if (!requestedResult) {
+    // Only the automated result the person asked for (a receipt, the requested check) skips this.
+    let suppressed: boolean;
+    try {
+      suppressed = await isSuppressed(to);
+    } catch (err) {
+      return { ok: false, reason: `could not check the do-not-contact list (${(err as Error).message}); not sending` };
+    }
+    if (suppressed) return { ok: false, reason: "recipient is on the suppression list" };
+  }
 
   if (mail.kind === "marketing") {
     if (!unsubscribeConfigured()) return { ok: false, reason: UNSUBSCRIBE_NOT_CONFIGURED };

@@ -41,7 +41,9 @@ export async function GET(request: NextRequest) {
 
 /** Records the address in Suppression once. Returns what happened. */
 async function suppress(email: string): Promise<"new" | "already" | "alerted" | "failed"> {
-  if (await isSuppressed(email)) return "already";
+  // A failed read must never lose an opt-out: write the row anyway (a duplicate row is harmless).
+  const already = await isSuppressed(email).catch(() => false);
+  if (already) return "already";
   const created = await createRecords(TABLES.suppression(), [{ Email: email }]);
   const stored = created.length === 1;
   const when = new Date().toISOString();

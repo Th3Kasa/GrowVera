@@ -37,6 +37,8 @@ let failing = false;
 /** What Airtable answers while `failing` (default: a 503 outage). */
 let failure: { status: number; body: unknown } = { status: 503, body: { error: "SERVICE_UNAVAILABLE" } };
 let failPatch = false;
+/** Only reads fail (a 503 on GET): writes still land. */
+let failGet = false;
 /** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
 let missingFields = new Set<string>();
 let dispatches = 0;
@@ -63,6 +65,7 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   if (failing) return new Response(JSON.stringify(failure.body), { status: failure.status });
   const table = decodeURIComponent(url.pathname.split("/")[3] ?? "");
   const method = init?.method ?? "GET";
+  if (failGet && method === "GET") return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
   if (method === "GET") {
     const max = Number(url.searchParams.get("maxRecords") || 0);
     const found = rows(table).filter((r) => matches(url.searchParams.get("filterByFormula"), r.fields));
@@ -367,6 +370,38 @@ async function main() {
     assert.equal((await send("stranger@example.test")).ok, false, "an address with no Leads row is blocked");
     assert.ok((await sendClientEmail({ to: "optout@example.test", subject: "Report", text: "x", kind: "transactional", automated: true, sender: "delivery" })).ok, "the requested result still sends");
     console.log("✓ marketing send: default deny; allowed only with ConsentMarketing; result email unaffected");
+  }
+
+  // ===== the do-not-contact check fails closed; an opt-out is never lost
+  {
+    reset();
+    await post(POST, base("optin2@example.test", { consentMarketing: true }));
+    mails.length = 0;
+    const marketing = () => sendClientEmail({ to: "optin2@example.test", subject: "Hello", text: "x", kind: "marketing", sender: "acquisition" });
+    const agentMail = () => sendClientEmail({ to: "optin2@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
+    const receipt = () => sendClientEmail({ to: "optin2@example.test", subject: "Receipt", text: "x", kind: "transactional", automated: true, sender: "delivery" });
+    failGet = true;
+    for (const [name, send] of [["marketing", marketing], ["agent-written", agentMail]] as const) {
+      const r = await send();
+      assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `Airtable 503: ${name} email refused (${r.reason})`);
+    }
+    assert.equal(mails.length, 0);
+    const { createUnsubscribeToken } = await import("../lib/unsubscribe");
+    const { POST: unsubscribe } = await import("../app/api/unsubscribe/route");
+    const t = createUnsubscribeToken("outage@example.test");
+    const u = await unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    assert.ok(u.status < 500);
+    assert.ok(rows("Suppression").some((r) => r.fields.Email === "outage@example.test"), "an unsubscribe during a read outage is still recorded");
+    failGet = false;
+    const saved = { ...AIRTABLE_ENV };
+    delete process.env.AIRTABLE_API_KEY;
+    delete process.env.AIRTABLE_BASE_ID;
+    const r = await agentMail();
+    assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `no CRM configured: refused (${r.reason})`);
+    const rec = await receipt();
+    assert.ok(rec.ok, `the automated receipt the person asked for skips the check and still sends (${rec.reason})`);
+    Object.assign(process.env, saved);
+    console.log("✓ do-not-contact check fails closed (read outage, no CRM); an unsubscribe during an outage still records");
   }
 
 
@@ -674,6 +709,27 @@ async function main() {
     const ping = await call({ triggerEvent: "PING", payload: {} });
     assert.deepEqual([ping.status, ping.json.ignored], [200, "PING"]);
     console.log("✓ Cal.com webhook: signed only; booked/moved/cancelled recorded without touching Status");
+  }
+
+  // ===== demo sites load nothing from other sites (Privacy Policy names no font or image host)
+  {
+    const { buildSite, stripThirdPartyAssets } = await import("../pipeline/builder");
+    const { gather } = await import("../pipeline/gatherer");
+    const { SAMPLE_BUSINESSES } = await import("../pipeline/sampleData");
+    const foreign = (html: string) => [...html.matchAll(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)["']|url\(\s*["']?(https?:\/\/[^"')]+)|@import\s+["'](https?:[^"']+)/gi)]
+      .map((m) => m[1] ?? m[2] ?? m[3])
+      .filter((u) => !/^https:\/\/(?:www\.)?growvera\.com\.au\//.test(u));
+    for (const b of SAMPLE_BUSINESSES) {
+      const g = gather(b);
+      assert.ok(g.photos.every((p) => !/picsum/.test(p)), "no placeholder image host");
+      const site = await buildSite({ ...g, photos: [...g.photos, "https://www.growvera.com.au/api/places-photo?name=x&w=1200"] });
+      assert.equal(site.generatedBy, "template", "no LLM call leaves this test (the fetch stub refuses it)");
+      assert.deepEqual(foreign(site.html), [], `demo template loads nothing from another site: ${foreign(site.html).join(", ")}`);
+    }
+    const ai = `<html><head><link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com"><style>@import url("https://fonts.googleapis.com/x");</style><script src="https://cdn.example.com/a.js"></script></head><body><img src="https://picsum.photos/1/2"><img src="https://www.growvera.com.au/api/places-photo?name=y"><a href="tel:0255501234">Call</a></body></html>`;
+    assert.deepEqual(foreign(stripThirdPartyAssets(ai)), [], "an AI-built page is stripped of fonts, scripts and outside images");
+    assert.ok(stripThirdPartyAssets(ai).includes("places-photo?name=y"), "our own photo proxy stays");
+    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images");
   }
 
   console.log("Lead test passed.");
