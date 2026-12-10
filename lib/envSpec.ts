@@ -84,7 +84,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("STRIPE_PRICE_ID_AUDIT", [V], false, "optional dashboard price instead of the inline price"),
 
   // --- GitHub dispatch and agents
-  e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the 15-minute sweep delivers"),
+  e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the hourly sweep (minute 17) delivers"),
   e("GITHUB_REPO", [V], false, "owner/repo for dispatch (default th3kasa/growvera)"),
   e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch"),
   ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot`, true)),
