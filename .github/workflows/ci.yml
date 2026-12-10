@@ -92,7 +92,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Rendered checks against the Worker (vite preview / workerd)
         run: |
-          npx vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &
           for _ in $(seq 1 60); do
             curl -sf -o /dev/null http://127.0.0.1:4173/ && break
             sleep 1
