@@ -154,7 +154,10 @@ async function checkBase(base) {
   const apiGet = await get(base + "/api/unsubscribe?t=abc.def");
   const apiBad = await get(base + "/api/unsubscribe?t=abc.def", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
   r["Unsubscribe page, no token"] = { ok: /Unsubscribe/i.test(unsubNo) && /help@growvera\.com\.au/.test(unsubNo), detail: "renders the write-to-us path" };
-  r["Unsubscribe, bad token"] = { ok: /not valid/i.test(unsubBad) && apiGet.status === 303 && [400, 503].includes(apiBad.status), detail: `page says not valid; GET 303; one-click POST ${apiBad.status}` };
+  const unsubOff = /not working right now/i.test(unsubBad) && apiBad.status === 503;
+  r["Unsubscribe, bad token"] = unsubOff
+    ? { ok: false, detail: "UNSUBSCRIBE_SECRET not set on this deploy: page says links are not working, one-click 503 (designed fallback; set the secret to test)" }
+    : { ok: /not valid/i.test(unsubBad) && apiGet.status === 303 && apiBad.status === 400, detail: `page says not valid; GET ${apiGet.status}; one-click POST ${apiBad.status}` };
 
   const og = await get(base + "/opengraph-image");
   const icon = await get(base + "/icon");
