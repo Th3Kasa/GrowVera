@@ -14,6 +14,7 @@
  *   Outreach     pipeline/outreach.ts, pipeline/optimizer.ts
  *   Experiments  pipeline/optimizer.ts
  *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
+ *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -225,6 +226,27 @@ export const SCHEMA: TableSpec[] = [
       f("Collector"),
       f("CreatedBy"),
     ],
+  },
+  {
+    key: "prospectLeads",
+    defaultName: "ProspectLeads",
+    required: false,
+    purpose: "installer prospects found by the lead system (Places place id and own-site findings only, no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Data", "longText", true, "the lead as JSON (pipeline/leadgen/types.ts Lead)"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachQueue",
+    defaultName: "OutreachQueue",
+    required: false,
+    purpose: "first emails and follow-ups with their review status, used when outreach runs on GitHub Actions",
+    fields: [f("Key"), f("LeadId"), f("Status"), f("Data", "longText", true, "the queue item as JSON"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachEvents",
+    defaultName: "OutreachEvents",
+    required: false,
+    purpose: "append-only outreach log (sends, replies, opt-outs, collector results; no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Type"), f("At", "dateTime"), f("Data", "longText", true, "the event as JSON")],
   },
 ];
 

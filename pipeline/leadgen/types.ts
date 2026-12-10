@@ -176,6 +176,8 @@ export type LeadEvent =
   | { type: "qr_visit"; leadId: string; at: string }
   /** The outreach mailbox got a reply (or a bounce) for this lead: the sequence stops. No address is kept here. */
   | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string }
+  /** Written (and saved) just before an automatic send, so a crash can never lead to a second send. */
+  | { type: "send_attempt"; leadId: string; at: string; key: string; by: string }
   /** The collector's result for this lead: accepted (evidence in the CRM) or why it was skipped. */
   | { type: "collect"; leadId: string; at: string; accepted: boolean; reason: string; by: string }
   | { type: "scorecard"; leadId: string; at: string }

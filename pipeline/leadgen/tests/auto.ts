@@ -269,6 +269,33 @@ export async function run(): Promise<void> {
   assert.equal(s4.queue()[0].status, "cancelled", "a finding that is no longer true cancels the email");
   assert.equal(sent.length, before);
 
+  // A recorded send attempt with no confirmed send (a crash) is never retried automatically.
+  {
+    inbox = [];
+    const dir5 = fs.mkdtempSync(path.join(os.tmpdir(), "leadgen-auto5-"));
+    process.env.LEADGEN_DIR = dir5;
+    const s5 = new LeadStore(dir5);
+    s5.upsertLead(lead("D1", "acme.example"));
+    s5.addContact({ ...store.contacts()[0], leadId: "D1" });
+    enqueue(s5, { leadId: "D1", step: "email", template: "site-cold.v1", draft: draft("D1"), signal: "no_tel_link" }, "t", tue10);
+    s5.putQueueItem({ ...s5.queue()[0], status: "approved", lint: { ok: true, at: "", draftSha: draftSha(draft("D1")), report: "" } });
+    s5.appendEvent({ type: "send_attempt", leadId: "D1", at: tue10.toISOString(), key: "D1:email", by: "outreach" });
+    fs.writeFileSync(path.join(dir5, "outreach-state.json"), JSON.stringify({ lastUid: 0, sendingDays: [], batchApproved: ["2026-12-15"] }));
+    const n = sent.length;
+    let persisted = 0;
+    await tick(s5, cfg, { ...od, persist: async () => void persisted++ }, tue10, queueDue);
+    assert.equal(s5.queue()[0].status, "cancelled", "an unconfirmed earlier attempt cancels instead of sending again");
+    assert.equal(sent.length, n);
+    // A fresh item: the attempt is recorded and persisted before the send.
+    enqueue(s5, { leadId: "D1", step: "followup1", template: "site-cold.v1", draft: draft("D1"), signal: "no_tel_link" }, "t", tue10);
+    const fu = s5.queue().find((q) => q.key === "D1:followup1")!;
+    s5.putQueueItem({ ...fu, status: "approved", lint: { ok: true, at: "", draftSha: draftSha(fu.draft), report: "" } });
+    fs.writeFileSync(path.join(dir5, "outreach-state.json"), JSON.stringify({ lastUid: 0, sendingDays: [], batchApproved: ["2026-12-15"] }));
+    const r5 = await tick(s5, cfg, { ...od, persist: async () => void persisted++ }, tue10, queueDue);
+    assert.equal(persisted, 1, `the attempt is saved before sending (${r5.status})`);
+    assert.ok(s5.events("D1").some((e) => e.type === "send_attempt" && e.key === "D1:followup1"));
+  }
+
   globalThis.fetch = realFetch;
   for (const [k, v] of Object.entries(savedEnv)) {
     if (v === undefined) delete process.env[k];

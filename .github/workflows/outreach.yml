@@ -1,0 +1,81 @@
+name: Outreach
+
+# Automatic outreach to installers (pipeline/leadgen; docs/growth/first-batch.md),
+# run on a schedule so nothing depends on the owner's computer. The store is
+# the CRM (LEADGEN_STORE=crm: D1 or Airtable).
+#
+# Kill switch: every job runs only when the repository variable
+# LEADGEN_AUTOSEND is "batch" or "auto". Unset or "off" = nothing runs.
+#
+# THE REPOSITORY IS PUBLIC, SO THESE LOGS ARE PUBLIC. The lead system redacts
+# its own output on Actions (pipeline/leadgen/log.ts: no address, name,
+# website or page text of a prospect; tests in pipeline/leadgen/test.ts).
+# Steps here only run npm commands; never add a step that prints data.
+#
+# Schedules are UTC. The code itself only sends Mon-Fri 09:00-17:00 Sydney time
+# (AEST or AEDT, no public holidays); runs after 17:00 send the daily summary
+# by email (never to the log).
+
+on:
+  schedule:
+    - cron: "*/30 22-23 * * 0-4" # Mon-Fri morning in Sydney (Sun-Thu evening UTC)
+    - cron: "*/30 0-7 * * 1-5"   # the rest of the Sydney business day, and the summary after 17:00
+    - cron: "7 21 * * 0"         # weekly discover: Monday about 07:00-08:00 Sydney
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to run"
+        type: choice
+        options: [tick, approve-batch, discover, status]
+        default: status
+      by:
+        description: "For approve-batch: your name"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outreach
+  cancel-in-progress: false
+
+jobs:
+  outreach:
+    if: vars.LEADGEN_AUTOSEND == 'batch' || vars.LEADGEN_AUTOSEND == 'auto'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      LEADGEN_STORE: crm
+      LEADGEN_AUTOSEND: ${{ vars.LEADGEN_AUTOSEND }}
+      LEADGEN_BATCH_DAYS: ${{ vars.LEADGEN_BATCH_DAYS }}
+      LEADGEN_DAILY_CAP: ${{ vars.LEADGEN_DAILY_CAP }}
+      LEADGEN_WEEKLY_CAP: ${{ vars.LEADGEN_WEEKLY_CAP }}
+      LEADGEN_AREAS: ${{ vars.LEADGEN_AREAS }}
+      LEADGEN_TRADES: ${{ vars.LEADGEN_TRADES }}
+      CRM_BACKEND: ${{ vars.CRM_BACKEND }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+      CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+      AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+      GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      UNSUBSCRIBE_SECRET: ${{ secrets.UNSUBSCRIBE_SECRET }}
+      OUTREACH_SMTP_USER: ${{ secrets.OUTREACH_SMTP_USER }}
+      OUTREACH_SMTP_PASS: ${{ secrets.OUTREACH_SMTP_PASS }}
+      OUTREACH_DOMAIN: ${{ vars.OUTREACH_DOMAIN }}
+      OUTREACH_DKIM_SELECTOR: ${{ vars.OUTREACH_DKIM_SELECTOR }}
+      ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}
+      NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+      NEXT_PUBLIC_SITE_URL: https://www.growvera.com.au
+      ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || (github.event.schedule == '7 21 * * 0' && 'discover' || 'tick') }}
+      BY: ${{ inputs.by }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Outreach
+        run: npm run -s leads -- outreach "$ACTION" --by "${BY:-outreach}"

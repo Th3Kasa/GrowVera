@@ -42,6 +42,8 @@ import { readyToSend, syncSuppression } from "./send";
 import { collectAddress, COLLECTOR_VERSION } from "./collect";
 import { recordEvidence, type EvidenceWriter } from "./evidence";
 import { outreachConfig, ownerApprovesToday, realDeps, tick } from "./autosend";
+import { openCrmStore, type CrmSession } from "./crmStore";
+import { installRedactingConsole, publicLogs } from "./log";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
 import { edit, enqueue, gatedTransition, next, weeklyCap, weeklyLetterCount } from "./queue";
 import { assertCollectionPolicyLive, assertPolicyLive } from "./send";
@@ -349,6 +351,9 @@ function need<T>(v: T | undefined, what: string): T {
   return v;
 }
 
+/** The redacting console is installed once per process (nested runs reuse it). */
+let redacting = false;
+
 async function main(argv: string[]) {
   // The owner's local .env (UNSUBSCRIBE_SECRET, GOOGLE_PLACES_API_KEY, the CRM vars). Values already set win.
   if (existsSync(".env")) process.loadEnvFile(".env");
@@ -376,6 +381,7 @@ async function main(argv: string[]) {
       basis: { type: "string" },
       "no-refusal-statement": { type: "boolean", default: false },
       limit: { type: "string" },
+      store: { type: "string" },
     },
   });
   const [cmd, sub, arg] = positionals;
@@ -390,8 +396,24 @@ async function main(argv: string[]) {
     await dryRun({ now, pdf: !values["no-pdf"] });
     return;
   }
-  const store = new LeadStore();
+  const useCrm = values.store === "crm" || process.env.LEADGEN_STORE === "crm";
+  let opened: LeadStore | undefined;
+  if (publicLogs() && !redacting) {
+    redacting = true;
+    installRedactingConsole(() => (opened ? opened.leads().flatMap((l) => [l.site.identity.name ?? "", ...opened!.contacts(l.id).map((c) => c.email)]) : []));
+  }
+  const session = useCrm ? await openCrmStore() : undefined;
+  const store = session?.store ?? new LeadStore();
+  opened = store;
+  try {
+    await runCommand(store, session);
+  } finally {
+    // Write what this run changed, even when it stopped part-way (a send attempt must never be lost).
+    await session?.flush();
+  }
+  return;
 
+  async function runCommand(store: LeadStore, session: CrmSession | undefined): Promise<void> {
   switch (cmd) {
     case "discover": {
       const trade = need(values.trade, "--trade solar|hvac") as Trade;
@@ -449,14 +471,16 @@ async function main(argv: string[]) {
       const action = sub ?? "status";
       const cfg = outreachConfig();
       if (action === "approve-batch") {
-        const r = await ownerApprovesToday(store, by(), now);
+        const who = by();
+        if (/^outreach$/i.test(who)) throw new Error("approve-batch needs a real person's name (--by, or the workflow's 'by' box)");
+        const r = await ownerApprovesToday(store, who, now);
         console.log(`${r.approved.length} approved${r.failed.length ? `, ${r.failed.length} not approved:\n  ${r.failed.join("\n  ")}` : ""}`);
         return;
       }
       if (action === "discover") {
         const areas = (process.env.LEADGEN_AREAS || Object.keys(ICP.corridors).join(",")).split(",").map((s) => s.trim()).filter(Boolean) as Corridor[];
         const trades = (process.env.LEADGEN_TRADES || Object.keys(ICP.trades).join(",")).split(",").map((s) => s.trim()).filter(Boolean) as Trade[];
-        for (const trade of trades) for (const corridor of areas) await main(["discover", "--trade", trade, "--corridor", corridor]);
+        for (const trade of trades) for (const corridor of areas) await main(["discover", "--trade", trade, "--corridor", corridor, ...(session ? ["--store", "crm"] : [])]);
         return;
       }
       if (action === "status") {
@@ -466,7 +490,8 @@ async function main(argv: string[]) {
       if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop");
       const sender = realSender();
       if (!sender) throw new Error("record the real sender in lib/site.ts SENDER first");
-      const deps = await realDeps(cfg);
+      if (session && action === "loop") throw new Error("with --store crm, run `outreach tick` on a schedule (one tick per run)");
+      const deps = { ...(await realDeps(cfg)), ...(session ? { persist: () => session.flush() } : {}) };
       const queueDue = async () => {
         // A refusal to collect (e.g. the Privacy Policy is not updated yet) must not stop sends to addresses already evidenced.
         const collected = await collectAddresses(store, new Date(), 5).catch((err: Error) => [`collector: ${err.message}`]);
@@ -663,6 +688,7 @@ async function main(argv: string[]) {
       return;
     default:
       console.log(readFileSync(join(process.cwd(), "pipeline/leadgen/cli.ts"), "utf8").match(/\/\*\*([\s\S]*?)\*\//)?.[1].replace(/^ \* ?/gm, "") ?? "");
+  }
   }
 }
 

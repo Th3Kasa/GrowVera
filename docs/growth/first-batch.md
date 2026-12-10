@@ -140,6 +140,20 @@ The tool now finds each installer's address on their own website, sends the emai
    NOTIFY_TO=                 # where the daily summary goes
    ```
 
+### Run it on GitHub (recommended: your computer can be off)
+
+The **Outreach** workflow (GitHub → Actions) does everything below on a schedule. It keeps its records in the CRM, not on your computer.
+
+1. **Database tables:** Actions → **D1 migrate** → run for `preview`, then `production` (it adds `ContactEvidence`, `ProspectLeads`, `OutreachQueue` and `OutreachEvents`). On Airtable instead, create those tables as `pipeline/research/SETUP.md` lists.
+2. **Secrets** (Settings → Secrets and variables → Actions → Secrets): `OUTREACH_SMTP_USER`, `OUTREACH_SMTP_PASS`, `UNSUBSCRIBE_SECRET` (same as the Worker), `GOOGLE_PLACES_API_KEY`. These are usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, and the Airtable ones if you're still on Airtable.
+3. **Variables** (same page → Variables): `OUTREACH_DKIM_SELECTOR`, `OUTREACH_DOMAIN` (if different from the mailbox's), `LEADGEN_DAILY_CAP` (10), `LEADGEN_WEEKLY_CAP` (50), and last of all **`LEADGEN_AUTOSEND`** = `batch`. Until that variable says `batch` or `auto`, the workflow does nothing.
+4. **Each morning in batch mode:** Actions → **Outreach** → Run workflow → action `approve-batch`, by `Basem`. That's the one click.
+5. **To stop everything:** set `LEADGEN_AUTOSEND` to `off` (or delete it).
+
+It runs every 30 minutes on weekdays (it only sends 9am–5pm Sydney time), finds new installers every Monday morning, and emails you the summary after 5pm. The run logs are public (the repository is public), so they show only counts and codes, never a business's name, address or website.
+
+The rest of this section is the same thing on your own computer, if you ever want to run it locally.
+
 ### Every week
 
 ```

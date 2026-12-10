@@ -255,16 +255,19 @@ async function main() {
     const { migrate, statements } = await import("./d1-migrate");
     const { importAll, safeDumpDir } = await import("./d1-import");
     const { d1Upsert } = await import("../lib/d1");
-    assert.equal(statements(schemaSql()).length, 9 + 12, "9 tables, 12 indexes");
+    assert.equal(statements(schemaSql()).length, 12 + 15, "12 tables, 15 indexes");
     assert.equal(statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8")).length, 1 + 2, "0002: ContactEvidence and its 2 indexes");
     {
       // 0002 creates exactly what schemaSql() emits for ContactEvidence, so it is a no-op after 0001.
       const t0002 = statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8"));
       for (const st of t0002) assert.ok(statements(schemaSql()).includes(st), `0002 statement matches 0001: ${st.slice(0, 60)}`);
+      const t0003 = statements(readFileSync("migrations/0003_outreach_store.sql", "utf8"));
+      assert.equal(t0003.length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
+      for (const st of t0003) assert.ok(statements(schemaSql()).includes(st), `0003 statement matches 0001: ${st.slice(0, 60)}`);
     }
     const { db, raw } = sqliteD1("SELECT 1;");
     const quiet = () => {};
-    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql", "0002_contact_evidence.sql"]);
+    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql", "0002_contact_evidence.sql", "0003_outreach_store.sql"]);
     assert.deepEqual(await migrate(db, { log: quiet }), [], "second run applies nothing");
 
     const airtableRows: Record<string, { id: string; createdTime: string; fields: Record<string, unknown> }[]> = {
@@ -295,7 +298,7 @@ async function main() {
 
   // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1
   {
-    const { db, state } = sqliteD1();
+    const { db, state, raw } = sqliteD1();
     setD1ForTests(db);
     const { assertNotSuppressed } = await import("../pipeline/leadgen/send");
     await store.createRecords(store.TABLES.suppression(), [{ Email: "stopped@example.test" }]);
@@ -329,6 +332,43 @@ async function main() {
     assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `D1 outage refuses (${r.reason})`);
     state.broken = false;
     console.log("✓ sendClientEmail fails closed during a D1 outage");
+
+    // The lead store in D1 (outreach on Actions): load, work in memory, flush; a reload sees it all.
+    {
+      const { openCrmStore } = await import("../pipeline/leadgen/crmStore");
+      const { setStateIO } = await import("../pipeline/leadgen/autosend");
+      const at = "2026-12-15T00:00:00.000Z";
+      const lead = { id: "lg-crm1", placeId: "p1", trade: "solar" as const, corridor: "penrith" as const, code: "ABC123", site: { fetchedAt: at, finalUrl: "https://acme.example/", status: "own" as const, reason: "t", identity: { phones: [] }, signals: [], limits: [] }, score: { total: 80, grade: "B" as const, lines: [], reason: "t" }, createdAt: at, updatedAt: at };
+      const s1 = await openCrmStore(store);
+      s1.store.upsertLead(lead);
+      s1.store.addContact({ leadId: "lg-crm1", email: "info@acme.example", basis: "role", pageUrl: "https://acme.example/contact", seenAt: at, noRefusalStatement: true, pageCheck: { fetchedAt: at, addressShown: true, refusalPhrase: null }, by: "Basem" });
+      s1.store.putQueueItem({ key: "lg-crm1:email", leadId: "lg-crm1", step: "email", template: "t", draft: "---\nto: info@acme.example\n---\nHi", status: "pending_review", createdAt: at, updatedAt: at, history: [] });
+      s1.store.appendEvent({ type: "reply", leadId: "lg-crm1", at, bounce: false, optOut: false, by: "outreach" });
+      await s1.flush();
+      const s2 = await openCrmStore(store);
+      assert.equal(s2.store.getLead("lg-crm1")?.code, "ABC123");
+      assert.equal(s2.store.contacts("lg-crm1")[0].email, "info@acme.example", "a hand-entered contact round-trips through ContactEvidence");
+      assert.equal(s2.store.queue().find((q) => q.key === "lg-crm1:email")?.status, "pending_review");
+      assert.ok(s2.store.events("lg-crm1").some((e) => e.type === "consent") && s2.store.events("lg-crm1").some((e) => e.type === "reply"));
+      // An update is an update, not a second row.
+      const q = s2.store.queue().find((x) => x.key === "lg-crm1:email")!;
+      s2.store.putQueueItem({ ...q, status: "rejected" });
+      await s2.flush();
+      assert.equal((raw.prepare(`SELECT COUNT(*) AS n FROM "OutreachQueue" WHERE "Key" = 'lg-crm1:email'`).get() as { n: number }).n, 1);
+      assert.equal((await openCrmStore(store)).store.queue().find((x) => x.key === "lg-crm1:email")?.status, "rejected");
+      // The sender's state lives in Settings.
+      const s3 = await openCrmStore(store);
+      // A failed load stops the run; a failed write throws.
+      state.broken = true;
+      await assert.rejects(() => openCrmStore(store), /D1|read|failed/i, "a failed load stops the run before anything is sent");
+      state.broken = false;
+      s3.store.appendEvent({ type: "reply", leadId: "lg-crm1", at, bounce: true, optOut: true, by: "outreach" });
+      state.broken = true;
+      await assert.rejects(() => s3.flush(), /CRM write incomplete/, "a failed write is loud");
+      state.broken = false;
+      setStateIO(null);
+      console.log("✓ lead store in D1: load, flush, reload; updates in place; failed load or write stops the run");
+    }
   }
 
   setD1ForTests(null);

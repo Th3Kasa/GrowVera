@@ -88,11 +88,13 @@ export interface OutreachDeps {
   /** SPF, DKIM and DMARC for the sending domain all pass. */
   dnsOk(domain: string, selector: string): Promise<{ ok: boolean; detail: string }>;
   notify(subject: string, text: string): Promise<boolean>;
+  /** Writes the store now (the CRM store on Actions); called after recording a send attempt and before sending. */
+  persist?(): Promise<void>;
   fetch: FetchDeps;
   random(): number;
 }
 
-interface State {
+export interface OutreachState {
   lastUid: number;
   lastSentAt?: string;
   nextSendAfter?: string;
@@ -102,18 +104,29 @@ interface State {
   summaryDay?: string;
 }
 
+type State = OutreachState;
+
 const stateFile = () => path.join(storeDir(), "outreach-state.json");
-function loadState(): State {
-  try {
-    return { lastUid: 0, sendingDays: [], batchApproved: [], ...JSON.parse(fs.readFileSync(stateFile(), "utf8")) };
-  } catch {
-    return { lastUid: 0, sendingDays: [], batchApproved: [] };
-  }
+const fileStateIO = {
+  load(): State {
+    try {
+      return { lastUid: 0, sendingDays: [], batchApproved: [], ...JSON.parse(fs.readFileSync(stateFile(), "utf8")) };
+    } catch {
+      return { lastUid: 0, sendingDays: [], batchApproved: [] };
+    }
+  },
+  save(s: State): void {
+    fs.mkdirSync(storeDir(), { recursive: true });
+    fs.writeFileSync(stateFile(), JSON.stringify(s, null, 2) + "\n");
+  },
+};
+let stateIO: { load(): State; save(s: State): void } = fileStateIO;
+/** Where the sender's state lives: a local file by default, the CRM's Settings row on Actions (crmStore.ts). */
+export function setStateIO(io: { load(): State; save(s: State): void } | null): void {
+  stateIO = io ?? fileStateIO;
 }
-function saveState(s: State): void {
-  fs.mkdirSync(storeDir(), { recursive: true });
-  fs.writeFileSync(stateFile(), JSON.stringify(s, null, 2) + "\n");
-}
+const loadState = () => stateIO.load();
+const saveState = (s: State) => stateIO.save(s);
 
 const BOUNCE_FROM = /mailer-daemon|postmaster|mail delivery (?:sub)?system/i;
 const BOUNCE_SUBJECT = /undeliver|delivery status notification|delivery (?:has )?failed|returned mail|failure notice|could not be delivered/i;
@@ -263,6 +276,13 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
       continue;
     }
     const msg = await readyToSend(q.draft);
+    // Never send twice: a recorded attempt without a confirmed send (a crash between the two) stops here for a person to check.
+    if (store.events(q.leadId).some((e) => e.type === "send_attempt" && e.key === q.key)) {
+      transition(store, q.key, "cancelled", "outreach", now, "an earlier send attempt was not confirmed; check the Sent folder before queueing it again");
+      continue;
+    }
+    store.appendEvent({ type: "send_attempt", leadId: q.leadId, at: now.toISOString(), key: q.key, by: "outreach" });
+    await deps.persist?.();
     const { createUnsubscribeToken, listUnsubscribeHeaders } = await import("../../lib/unsubscribe");
     await deps.sendMail({ from: `GrowVera <${cfg.smtp.user}>`, to: msg.to, subject: msg.subject, text: msg.text, headers: listUnsubscribeHeaders(createUnsubscribeToken(msg.to), cfg.smtp.user) });
     transition(store, q.key, "posted", "outreach", now, `sent automatically from ${cfg.smtp.user}`);

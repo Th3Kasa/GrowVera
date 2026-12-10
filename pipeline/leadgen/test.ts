@@ -217,6 +217,44 @@ async function main() {
       }
     }
   }
+  // The outreach workflow: kill switch, least privilege, and run steps that only call npm (nothing printed by hand).
+  {
+    const wf = readFileSync(".github/workflows/outreach.yml", "utf8");
+    assert.match(wf, /^\s+if: vars\.LEADGEN_AUTOSEND == 'batch' \|\| vars\.LEADGEN_AUTOSEND == 'auto'$/m, "every run is behind the kill switch");
+    assert.match(wf, /^permissions:\n\s+contents: read$/m);
+    assert.match(wf, /^concurrency:\n\s+group: outreach\n\s+cancel-in-progress: false$/m, "runs never overlap (the CRM store is last-writer-wins)");
+    const runs = [...wf.matchAll(/^\s+(?:- )?run: (.+)$/gm)].map((m) => m[1].trim());
+    assert.deepEqual(runs, ["npm ci", `npm run -s leads -- outreach "$ACTION" --by "\${BY:-outreach}"`], "only npm steps; inputs reach the shell as env, never interpolated");
+    assert.ok(!/echo|printenv|set -x|cat /i.test(runs.join("\n")));
+  }
+
+  // Public Actions logs: no prospect address, name, domain or URL reaches CLI output.
+  {
+    const { spawnSync } = await import("node:child_process");
+    const store = r.store;
+    const secrets = new Set<string>();
+    for (const l of store.leads()) {
+      if (l.site.identity.name) secrets.add(l.site.identity.name.toLowerCase());
+      if (l.site.finalUrl) secrets.add(new URL(l.site.finalUrl).hostname.replace(/^www\./, "").toLowerCase());
+    }
+    for (const c of store.contacts()) secrets.add(c.email.toLowerCase());
+    assert.ok(secrets.size > 20, "the fixture store has names, domains and addresses to leak");
+    const key = store.queue()[0].key;
+    const run = (...args: string[]) => {
+      const p = spawnSync(process.execPath, ["--import", "tsx", "pipeline/leadgen/cli.ts", ...args], {
+        encoding: "utf8",
+        env: { ...process.env, GITHUB_ACTIONS: "true", LEADGEN_DIR: store.dir, GOOGLE_PLACES_API_KEY: "", AIRTABLE_API_KEY: "", AIRTABLE_BASE_ID: "", CRM_BACKEND: "" },
+        timeout: 60_000,
+      });
+      return `${p.stdout}\n${p.stderr}`;
+    };
+    const out = [run("list"), run("queue", "list"), run("queue", "show", key), run("queue", "next"), run("due"), run("funnel"), run("collect", "--limit", "3"), run("outreach", "status"), run("outreach", "tick")].join("\n").toLowerCase();
+    assert.ok(out.includes(key.toLowerCase()), "opaque queue keys are still logged");
+    const leaked = [...secrets].filter((s) => out.includes(s));
+    assert.deepEqual(leaked, [], `prospect details reached the public log: ${leaked.slice(0, 5).join(", ")}`);
+    assert.ok(!/https?:\/\/|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(out), "no URL or email address of any kind in the log");
+  }
+
   console.log("leadgen tests: ok");
 }
 
