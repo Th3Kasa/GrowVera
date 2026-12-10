@@ -36,6 +36,8 @@ export interface ListOpts {
   maxRecords?: number;
   fields?: string[];
   sort?: { field: string; direction?: "asc" | "desc" }[];
+  /** Throw instead of returning [] when the store is unset or the read fails (fail-closed checks such as suppression). */
+  strict?: boolean;
 }
 
 // ---------------------------------------------------------------- schema
@@ -112,7 +114,7 @@ export function d1Configured(): boolean {
 }
 
 async function workerBinding(): Promise<D1Like | null> {
-  // A variable specifier keeps Next/Turbopack (Vercel) from resolving this
+  // A variable specifier keeps Next/Turbopack from resolving this
   // Workers-only module; vinext/workerd resolve it at runtime.
   const spec = "cloudflare:workers";
   try {
@@ -228,7 +230,10 @@ function columnExpr(table: string) {
 
 export async function d1List<T = Record<string, unknown>>(table: string, opts: ListOpts = {}, now = new Date()): Promise<StoreRecord<T>[]> {
   const conn = await db();
-  if (!conn) return [];
+  if (!conn) {
+    if (opts.strict) throw new Error(`[d1] list ${table}: D1 is not configured`);
+    return [];
+  }
   try {
     const col = columnExpr(table);
     const where = toSql(opts.where, col, now);
@@ -241,6 +246,7 @@ export async function d1List<T = Record<string, unknown>>(table: string, opts: L
     return results.map((r) => rowToRecord<T>(table, r, opts.fields));
   } catch (err) {
     console.error("[d1] list failed:", table, err);
+    if (opts.strict) throw new Error(`[d1] list ${table} failed: ${(err as Error)?.message ?? err}`);
     return [];
   }
 }

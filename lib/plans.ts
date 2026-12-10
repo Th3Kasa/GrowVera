@@ -1,6 +1,6 @@
 /**
  * Public wording for the price ladder (owner decision 9 Dec 2026, renamed 10 Dec 2026):
- * Enquiry & Visibility Scorecard A$0 · 7-Day Conversion Fix A$990 one-off ·
+ * Enquiry & Visibility Scorecard A$0 · 7-Day Enquiry Fix A$990 one-off ·
  * Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
  * Plan ids (overhaul, capture, pipeline) are unchanged: payments and records use them.
  *
@@ -16,7 +16,7 @@ import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
 export const PRICING_DESCRIPTION =
-  "Solar and HVAC installer marketing prices in Australian dollars: free Scorecard, one-off Conversion Fix and two monthly plans. No lock-in after month 3.";
+  "Solar and HVAC installer marketing prices in Australian dollars: free Scorecard, one-off Enquiry Fix and two monthly plans. No lock-in after month 3.";
 
 export const GST_LINE = "Prices are in Australian dollars with no GST added. The price shown is the total price.";
 export const ACL_LINE = "ACL rights apply";
@@ -39,7 +39,7 @@ export interface PublicPlan {
   summary: string;
   /** What the plan delivers (docs/deliverable-check.md). Empty for the free Scorecard. */
   deliverables: readonly string[];
-  /** Short label for table columns and buttons, e.g. "Conversion Fix". */
+  /** Short label for table columns and buttons, e.g. "Enquiry Fix". */
   short: string;
   /** Who it fits, in a few words: crews, lead channels, territory. */
   fit: string;
@@ -56,7 +56,7 @@ const overhaulPrice = formatAud(PLAN_AMOUNTS.overhaul);
 const minMonths = PLAN_AMOUNTS.retainerMinMonths;
 const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
 
-export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Conversion Fix, the ${overhaulPrice} comes off your first month.`;
+export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Enquiry Fix, the ${overhaulPrice} comes off your first month.`;
 export const MIN_TERM_LINE = `Monthly plans have a ${minMonths}-month minimum, then run month to month. After the first ${minMonths} months you can end it by email. There is no exit fee.`;
 
 const retainerHow: readonly string[] = [
@@ -85,8 +85,8 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   },
   {
     id: "overhaul",
-    name: "7-Day Conversion Fix",
-    short: "Conversion Fix",
+    name: "7-Day Enquiry Fix",
+    short: "Enquiry Fix",
     fit: "Fix the leaks once",
     price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
     deliverables: [
@@ -154,7 +154,7 @@ export function getPlan(id: PlanId): PublicPlan {
   return PUBLIC_PLANS.find((p) => p.id === id)!;
 }
 
-/** The three paid plans, in ladder order: 7-Day Conversion Fix, Local Growth & Reviews, Multi-Crew Pipeline. */
+/** The three paid plans, in ladder order: 7-Day Enquiry Fix, Local Growth & Reviews, Multi-Crew Pipeline. */
 export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
 
 /** The big number: "A$0", "A$990", "A$1,350". */
@@ -179,7 +179,7 @@ export function planPriceLong(plan: PublicPlan): string {
 
 /** Button words per paid plan, so three cards never repeat the same label. */
 const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
-  overhaul: "Book a Conversion Fix call",
+  overhaul: "Book an Enquiry Fix call",
   capture: "Book a Local Growth call",
   pipeline: "Book a Multi-Crew call",
 };
@@ -223,7 +223,7 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
     title: "Website and quote conversion",
     rows: [
       { label: "Enquiry path checked", values: ["tick", "tick", "tick", "tick"] },
-      { label: "Tap-to-call and quote button fixed on core pages", values: ["dash", "tick", "Add the Conversion Fix", "tick"] },
+      { label: "Tap-to-call and quote button fixed on core pages", values: ["dash", "tick", "Add the Enquiry Fix", "tick"] },
       { label: "Ongoing improvements to your quote pages", values: ["dash", "dash", "dash", "tick"] },
     ],
   },
@@ -265,7 +265,7 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
     rows: [
       { label: "Minimum term", values: ["dash", "dash", minTerm, minTerm] },
       { label: "Exit fee", values: ["dash", "None", "None", "None"] },
-      { label: "Conversion Fix price off your first month", values: ["dash", "dash", credit, credit] },
+      { label: "Enquiry Fix price off your first month", values: ["dash", "dash", credit, credit] },
       { label: "Written scope before you pay", values: ["dash", "tick", "tick", "tick"] },
       { label: "Your written OK before anything is published", values: ["dash", "tick", "tick", "tick"] },
     ],
@@ -308,7 +308,7 @@ export const PRICING_FAQS: readonly Faq[] = [
     a: MIN_TERM_LINE,
   },
   {
-    q: "Is the Conversion Fix credited if I continue?",
+    q: "Is the Enquiry Fix credited if I continue?",
     a: `Yes. ${OVERHAUL_CREDIT_LINE}`,
   },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },

@@ -6,11 +6,11 @@
  * under the wrong place.
  *
  * Places:
- *   site-runtime    read by the running site (all environments): Vercel project env
- *                   until cutover, then a Cloudflare Worker secret (docs/hosting/cloudflare-cutover.md)
+ *   site-runtime    read by the running site (all environments): a Cloudflare Worker
+ *                   secret (docs/hosting/cloudflare-cutover.md)
  *   site-build      must be present at BUILD time too: public pages are prerendered
  *                   during the build, so a change needs a rebuild and redeploy
- *                   (Vercel project env, or the Cloudflare build environment)
+ *                   (the Cloudflare build environment)
  *   gh-secret       GitHub Actions repository secret
  *   gh-variable     GitHub Actions repository variable
  *   local           only read when running a pipeline command by hand
@@ -60,7 +60,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
   e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild of the site"),
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild of the site"),
-  e("FREE_CHECK_LIVE", [B], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild of the site"),
+  e("FREE_CHECK_LIVE", [B, G], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild of the site"),
   e("DEPLOY_ENV", [B, V], false, "production or preview; preview pages are noindex. Set on the Cloudflare Worker AND at build time (prerendered pages); falls back to VERCEL_ENV"),
   e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing until cutover (DEPLOY_ENV wins when set)"),
 
@@ -84,13 +84,11 @@ export const ENV_SPEC: EnvSpec[] = [
   e("STRIPE_PRICE_ID_AUDIT", [V], false, "optional dashboard price instead of the inline price"),
 
   // --- GitHub dispatch and agents
-  e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the hourly sweep (minute 17) delivers"),
+  e("GITHUB_DISPATCH_TOKEN", [V], false, "lets the site start deliver.yml at once; without it the 3-hourly sweep (00:17, 03:17 … UTC) delivers, up to 3 hours later"),
   e("GITHUB_REPO", [V], false, "owner/repo for dispatch (default th3kasa/growvera)"),
-  e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch"),
-  ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot`, true)),
+  e("AGENTS_ENABLED", [V], false, "env fallback for the agents kill switch (unset = on, but nothing runs without an AGENT_TOKEN_*). Before setting it or any AGENT_TOKEN_*, add the agent platform to /privacy section 5 as a processor: email.send reads client records and sends email for it"),
+  ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot (before setting one, add the agent platform to /privacy section 5 as a processor)`, true)),
   e("CAL_WEBHOOK_SECRET", [V], true, "Cal.com booking webhook signing secret (unset = bookings are refused)"),
-  e("SUPABASE_URL", [V], false, "entitlement persistence (optional)"),
-  e("SUPABASE_SERVICE_ROLE_KEY", [V], false, "entitlement persistence (optional)"),
 
   // --- Answer engines (delivery runs in GitHub Actions)
   e("OPENAI_API_KEY", [S], false, "ChatGPT engine key"),
@@ -143,8 +141,8 @@ export const ENV_SPEC: EnvSpec[] = [
 export const ENV_BY_NAME = new Map(ENV_SPEC.map((s) => [s.name, s]));
 
 export const PLACE_LABELS: Record<EnvPlace, string> = {
-  "site-runtime": "Site runtime (Vercel env / Worker secret)",
-  "site-build": "Site build (Vercel env / Cloudflare build env)",
+  "site-runtime": "Site runtime (Worker secret)",
+  "site-build": "Site build (Cloudflare build env)",
   "gh-secret": "GitHub Actions secret",
   "gh-variable": "GitHub Actions variable",
   local: "Local / manual runs",

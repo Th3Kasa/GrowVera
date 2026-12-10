@@ -180,7 +180,7 @@ if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-// Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Conversion Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: Scorecard A$0 · 7-Day Enquiry Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }

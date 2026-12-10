@@ -46,12 +46,21 @@ export function isConfigured(): boolean {
   return backend() === "d1" ? d1Configured() : airtable.isConfigured();
 }
 
-/** List records. Returns [] when the store is not configured or the read fails. */
+/** List records. Returns [] when the store is not configured or the read fails (see listRecordsStrict). */
 export async function listRecords<T = Record<string, unknown>>(table: string, opts: ListOpts = {}): Promise<StoreRecord<T>[]> {
   if (backend() === "d1") return d1List<T>(table, opts);
   const { where, ...rest } = opts;
   const filterByFormula = toFormula(where);
   return airtable.listRecords<T>(table, { ...rest, ...(filterByFormula ? { filterByFormula } : {}) });
+}
+
+/**
+ * List records, failing closed: throws when the store is not configured or any
+ * read fails, instead of returning []. Use it where an empty answer would be
+ * read as permission, such as "this address is not suppressed".
+ */
+export async function listRecordsStrict<T = Record<string, unknown>>(table: string, opts: Omit<ListOpts, "strict"> = {}): Promise<StoreRecord<T>[]> {
+  return listRecords<T>(table, { ...opts, strict: true });
 }
 
 /** Create records. Returns the rows created; a failure returns fewer (or none), never throws. */

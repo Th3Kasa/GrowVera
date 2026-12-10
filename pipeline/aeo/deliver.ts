@@ -2,7 +2,7 @@
  * Delivery runner: the code half of the Delivery agent. Picks up every lead
  * waiting for an audit, runs it, stores the report, emails the client, and
  * moves the CRM stage. Run by .github/workflows/deliver.yml on dispatch (Stripe
- * payment, mini-audit form, agent API) and hourly as a sweep, so
+ * payment, mini-audit form, agent API) and every 3 hours as a sweep, so
  * nothing waits on anyone remembering.
  *
  *   npm run aeo:deliver                 # sweep the queue
@@ -169,7 +169,7 @@ export interface HoldDeps {
 /**
  * No approved engine: leave each lead queued (status unchanged: not delivered,
  * not failed), add the note once per lead, and alert the founder once, only on
- * the sweep that first notes a lead, so the 15-minute sweeps do not repeat it.
+ * the sweep that first notes a lead, so later scheduled sweeps do not repeat it.
  * Returns how many leads were newly noted.
  */
 export async function holdForNoApprovedEngine(leads: ClientRecord[], deps: HoldDeps = { updateClient, notifyFounder, log: console.log }): Promise<number> {

@@ -205,6 +205,33 @@ async function main() {
     console.log("✓ D1 outage: lead and unsubscribe fall back to founder email, nothing throws");
   }
 
+  {
+    // Fail-closed reads (suppression checks): listRecordsStrict throws where listRecords returns [].
+    const store = await import("../lib/store");
+    const { db, state } = sqliteD1();
+    setD1ForTests(db);
+    assert.deepEqual(await store.listRecordsStrict(store.TABLES.suppression(), { where: [store.eqCi("Email", "x@example.test")] }), [], "healthy D1: strict read answers normally");
+    state.broken = true;
+    assert.deepEqual(await store.listRecords(store.TABLES.suppression()), [], "default read still fails open");
+    await assert.rejects(store.listRecordsStrict(store.TABLES.suppression()), /\[d1\] list Suppression failed/);
+    setD1ForTests(null);
+
+    // Airtable backend: a failed read (503) and a missing config both throw in strict mode.
+    const saved = { backend: process.env.CRM_BACKEND, fetch: globalThis.fetch };
+    process.env.CRM_BACKEND = "airtable";
+    await assert.rejects(store.listRecordsStrict("Suppression"), /Airtable is not configured/);
+    process.env.AIRTABLE_API_KEY = "test-key";
+    process.env.AIRTABLE_BASE_ID = "appTEST";
+    globalThis.fetch = (async () => new Response("down", { status: 503 })) as unknown as typeof fetch;
+    assert.deepEqual(await store.listRecords("Suppression"), [], "default Airtable read still fails open");
+    await assert.rejects(store.listRecordsStrict("Suppression", { where: [store.eqCi("Email", "x@example.test")] }), /\[airtable\] list Suppression failed: 503/);
+    process.env.CRM_BACKEND = saved.backend;
+    delete process.env.AIRTABLE_API_KEY;
+    delete process.env.AIRTABLE_BASE_ID;
+    globalThis.fetch = saved.fetch;
+    console.log("✓ listRecordsStrict throws on a failed or unconfigured read (D1 and Airtable); listRecords unchanged");
+  }
+
   // ===== 5. REST adapter (pipeline): request shape and result parsing
   {
     const calls: { url: string; body: { sql: string; params: unknown[] }; auth: string | null }[] = [];

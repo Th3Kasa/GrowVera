@@ -39,7 +39,8 @@
     "d1:migrate": "tsx scripts/d1-migrate.ts",
     "d1:import": "tsx scripts/d1-import.ts",
     "onboarding:pdf": "tsx scripts/generate-onboarding-pdf.ts",
-    "onboarding:check": "tsx scripts/onboarding-check.ts"
+    "onboarding:check": "tsx scripts/onboarding-check.ts",
+    "cutover:verify": "node scripts/cutover-verify.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

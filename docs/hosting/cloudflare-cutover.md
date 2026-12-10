@@ -14,8 +14,8 @@ Cal.com keep their accounts. Only their webhook URLs' host changes underneath.
 |---|---|---|
 | Site host | Vercel project `growvera-site` | Worker `growvera` on Cloudflare account `7a446db6…7223` |
 | DNS | current DNS host (check step 1) | Cloudflare, Free zone plan |
-| Deploys | Vercel on every push to `main` | Workers Builds on every push to `main` (step 6) |
-| Env vars | Vercel project env | Worker secrets (runtime) + Workers Builds variables (build time) |
+| Deploys | Vercel on every push to `main` | GitHub Actions `deploy-worker.yml`: by hand first (step 5.1), then on every push to `main` (step 6) |
+| Env vars | Vercel project env | Worker secrets (runtime) + GitHub Actions variables (build time) |
 | Indexing switch | `VERCEL_ENV` | `DEPLOY_ENV` (falls back to `VERCEL_ENV`) |
 
 ## 0. Before you start
@@ -62,9 +62,13 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 ## 3. Add the zone to Cloudflare (day 1)
 
-1. Cloudflare dashboard → Add a domain → `growvera.com.au` → **Free** plan.
-2. Cloudflare scans and imports records. **Do not trust the scan.** Compare
-   every record against your list from step 1, one by one:
+1. **You click:** Cloudflare dashboard → Add a domain → `growvera.com.au` →
+   **Free** plan → continue through the record scan (the deploy token cannot
+   create zones).
+2. Cloudflare scans and imports records. **Do not trust the scan.** Ask the
+   cloud agent to compare the imported records with your export from step 1:
+   it lists the zone's records through the API (read-only) and reports every
+   difference. Or compare them yourself, one by one:
    - MX: same hosts, same priorities.
    - SPF TXT: identical string. Only one `v=spf1` record may exist.
    - DKIM TXT: identical selector name and full value (long values are easy
@@ -85,8 +89,7 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 Every variable `lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
 **secret**, even the non-sensitive ones. A deploy removes plain-text variables
-that `cloudflare.config.ts` does not declare, but keeps secrets. Copy values
-from the Vercel project (Settings → Environment Variables → Production).
+that `cloudflare.config.ts` does not declare, but keeps secrets.
 
 Production secrets go on the Worker **`growvera`** only, never on `growvera-preview`
 (the preview is a separate Worker with its own test-only secrets).
@@ -98,17 +101,63 @@ Add → Type **Secret**. Or from a terminal (logged in with `npx cf auth login`)
 npx cf workers secrets update ADMIN_PASSWORD --worker growvera --type secret_text
 ```
 
-Required (the site breaks without them):
-`AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`, `ADMIN_PASSWORD`, `ZOHO_SMTP_PASS`,
-`NOTIFY_TO`, `CAL_WEBHOOK_SECRET`.
+The live site runs with exactly 10 variables today (owner's screenshot,
+10 Dec 2026). The Worker gets those 10 plus one new one, 11 in all. Seven are
+locked and cannot be revealed, so each comes from its source:
 
-Set if Vercel has them today:
-`UNSUBSCRIBE_SECRET` (needed for any marketing email), `STRIPE_SECRET_KEY`,
-`STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_AUDIT`, `ZOHO_SMTP_USER`,
-`ZOHO_SMTP_HOST`, `ZOHO_SMTP_PORT`, `NOTIFY_FROM`, `GITHUB_DISPATCH_TOKEN`,
-`GITHUB_REPO`, `AGENTS_ENABLED`, `AGENT_TOKEN_*` (one per bot),
-`PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `AIRTABLE_*_TABLE` overrides,
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+| # | Secret | Where the value comes from |
+|---|---|---|
+| 1 | `AIRTABLE_API_KEY` | A new personal access token: airtable.com/create/tokens → Create token, scopes `data.records:read`, `data.records:write`, `schema.bases:read`, access to the GrowVera base only. GitHub Actions uses the same key: put the new token in the repo secret `AIRTABLE_API_KEY` too, then delete the old token once the cutover holds. |
+| 2 | `ZOHO_SMTP_PASS` | A new Zoho app password: accounts.zoho.com → Security → App Passwords → Generate. GitHub Actions sends Scorecards with the same password: update the repo secret `ZOHO_SMTP_PASS` too, then revoke the old one once the cutover holds. (The founder-email test on the preview already used one; a separate one for production makes revoking easy.) |
+| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it in step 7 when the webhook moves, not before. |
+| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. Step 7. |
+| 5 | `CAL_WEBHOOK_SECRET` | Pick a new random value (`openssl rand -base64 32`) and set it in **both** places: here, and Cal.com → Settings → Developer → Webhooks → the GrowVera webhook → Secret. Until both match, bookings are refused. |
+| 6 | `ADMIN_PASSWORD` | Your own, the one you use for `/admin` today, or a new one. |
+| 7 | `UNSUBSCRIBE_SECRET` | A new value is safe (`openssl rand -base64 32`). See the note below. |
+| 8 | `NOTIFY_TO` | Copy from the Vercel list (plain). |
+| 9 | `ZOHO_SMTP_USER` | Copy from the Vercel list (plain). |
+| 10 | `AIRTABLE_BASE_ID` | Copy from the Vercel list (plain). |
+| 11 | `GITHUB_DISPATCH_TOKEN` | **New.** A fine-grained GitHub token: github.com → Settings → Developer settings → Fine-grained tokens → Generate, repository `th3kasa/growvera` only, permission Actions: Read and write (nothing else). |
+
+`GITHUB_REPO` is not needed: the code defaults to `th3kasa/growvera`.
+
+Why `GITHUB_DISPATCH_TOKEN`: the live site has never had it, so it has never
+started a delivery run the moment a request arrives (0 dispatched
+runs). Every Scorecard has waited for the scheduled sweep. With it, delivery
+starts within a minute.
+Without it, a Scorecard waits for the `deliver.yml` sweep, which runs every
+3 hours (`17 */3 * * *`, from 10 Dec 2026), so up to 3 hours. GitHub runs
+schedules only from `main`: until this PR merges, the hourly schedule on
+`main` stays in force.
+
+**`UNSUBSCRIBE_SECRET`, why a new value is safe.** The secret signs unsubscribe
+links in marketing email and the short-lived (24 hour) token behind the optional
+questions after the enquiry form. Going by the code on `main`, no marketing
+email with a signed link can have gone out:
+- the only senders of marketing email are the cold-email engine
+  (`pipeline/outreach.ts`), frozen since 11 Nov 2026, whose workflow does not
+  even carry the secret, and the agents API, which needs an `AGENT_TOKEN_*` the
+  live site has never had;
+- Scorecard and payment emails are transactional and carry no unsubscribe link.
+
+What this rests on is the code, not the send log. If you know a marketing email
+did go out, put the new value first and the old one after it, comma-separated
+(`new,old`), so old links keep working. If the old value is lost, those links
+stop verifying: honour any unsubscribe request by hand from `help@`. A new value
+also breaks any enquiry-form follow-up page left open across the switch (it
+expires within 24 hours anyway).
+
+Not set today and not needed at cutover: `NOTIFY_FROM`, `GITHUB_REPO`,
+`AGENTS_ENABLED`, `AGENT_TOKEN_*`, `PAID_AUDIT_ENABLED`, `NEXT_PUBLIC_SITE_URL`,
+the Stripe price variables and the `AIRTABLE_*_TABLE` overrides. Add one only
+when you switch that feature on.
+
+Before setting `AGENTS_ENABLED` or any `AGENT_TOKEN_*`, add the agent platform
+to /privacy section 5 as a processor: the agent API's `email.send` reads client
+records and sends email on its behalf. `npm run preflight` warns while either is
+set.
+
+Leave the Vercel variables alone. They go with the Vercel project in step 9.
 
 **Stripe:** the workers.dev preview may only ever hold **test-mode** keys
 (`sk_test_…`, a test-mode `whsec_…`). Swap to live keys in step 7, at the
@@ -123,37 +172,53 @@ names exported (Cloudflare cannot read secrets back; `npx cf workers secrets lis
 
 Prerendered pages (home, pricing, industry pages and so on) are rendered **on
 the build machine**, so these must be set where the build runs, not only on
-the Worker:
+the Worker. With the recommended GitHub Actions deploy, that means repository
+variables (Settings → Secrets and variables → Actions → Variables):
 
 | Variable | Production value |
 |---|---|
 | `DEPLOY_ENV` | `production` (anything else builds a noindex preview) |
 | `PUBLIC_ENGINES` | same as the GitHub Actions variable |
-| `PAID_AUDIT_ENABLED` | same as Vercel |
-| `FREE_CHECK_LIVE` | same as Vercel |
-| `NEXT_PUBLIC_SITE_URL` | same as Vercel, or unset (defaults to `https://www.growvera.com.au`) |
+| `PAID_AUDIT_ENABLED` | same as the live site today |
+| `FREE_CHECK_LIVE` | same as the live site today |
+| `NEXT_PUBLIC_SITE_URL` | same as the live site today, or unset (defaults to `https://www.growvera.com.au`) |
 
 `PAID_AUDIT_ENABLED` and `NEXT_PUBLIC_SITE_URL` go in **both** places (Worker
 secret and build variable).
 
 ## 5. Attach the domains, then switch nameservers (day 2, inside a quiet hour)
 
-1. Deploy production once by hand, from a clean checkout of `main` after the
-   PR merged:
+1. **Deploy production once, from GitHub (recommended).** After this PR is on
+   `main`, and with the step 4 secrets on the Worker: GitHub → Actions →
+   **Deploy Worker** → **Run workflow** → branch `main` → type
+   `deploy-production` in the confirm box → Run. (Optional: your Zoho DKIM
+   selector in the second box.) The run:
+   - refuses any branch but `main`, and any other confirm text;
+   - builds with `DEPLOY_ENV=production` and the GitHub Actions variables
+     `PUBLIC_ENGINES`, `PAID_AUDIT_ENABLED` and `FREE_CHECK_LIVE` (the step 4
+     build-time table);
+   - runs `scripts/robots-guard.mjs production`, which refuses to upload unless
+     the Worker is `growvera`, its `DEPLOY_ENV` binding is `production` and every
+     prerendered public page says `index, follow`;
+   - deploys, then runs `cutover:verify` on `https://growvera.th3kasax.workers.dev`
+     (blocking) and on `https://www.growvera.com.au` (report only: until DNS
+     moves, www is still Vercel and the apex answers 307).
+
+   Alternative, from your own machine (a clean checkout of `main`, logged in
+   with `npx cf auth login`):
    ```sh
    npm ci
-   DEPLOY_ENV=production PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
+   PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
    ```
-   The script builds, then runs `scripts/robots-guard.mjs production`, which
-   refuses to upload unless the Worker's `DEPLOY_ENV` binding is `production`
-   and every prerendered public page says `index, follow`. (A build made without
-   `DEPLOY_ENV=production` would otherwise ship the whole site noindex.)
-   Check the workers.dev URL now says `index, follow`:
-   `curl -s https://growvera.th3kasax.workers.dev/ | grep -o '<meta name="robots"[^>]*>'`.
-2. Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
-   **Custom domain** → `www.growvera.com.au`. Cloudflare creates the DNS record
-   and certificate. Only www is a custom domain: www is the canonical host.
-3. **Apex → www, permanent.** Today Vercel answers `growvera.com.au` with a
+2. **You click** (the deploy token has no rights on the new zone):
+   Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
+   **Custom domain** → `www.growvera.com.au` → Add domain. Cloudflare creates the
+   DNS record and certificate. Only www is a custom domain: www is the canonical
+   host. Alternative: extend the deploy token with Zone → DNS Edit, Zone → Workers
+   Routes Edit and Zone → Single Redirect Edit, scoped to **growvera.com.au only**,
+   and the cloud agent does items 2 and 3 with your go.
+3. **Apex → www, permanent** (you click, or the extended token above).
+   Today Vercel answers `growvera.com.au` with a
    **307** (temporary) to www; after cutover it must be a **301** that keeps the
    path and query. Use a Cloudflare Redirect Rule (no Worker code; redirect
    rules run before the Worker):
@@ -177,7 +242,15 @@ Cloudflare) any check in step 7 fails. Rollback is in step 8.
 
 ## 6. Deploys on push (day 2)
 
-Vercel deploys `main` on every push today. Replace that with Workers Builds:
+Vercel deploys `main` on every push today. Replace that with the same GitHub
+Actions workflow (recommended): with your go, the cloud agent adds `main` to the
+push trigger in `.github/workflows/deploy-worker.yml` (the commented line is
+already there). Every push to `main` then runs the `production` job: build,
+robots guard, deploy, verify. Nothing to click; the token and variables are
+the ones step 5.1 already used.
+
+Alternative, Workers Builds (Cloudflare builds from GitHub; needs you to
+authorise Cloudflare's GitHub app):
 
 1. Workers & Pages → `growvera` → Settings → Build → Connect →
    GitHub `Th3Kasa/GrowVera`, branch `main`.
@@ -195,10 +268,19 @@ so it keeps building `main` too; it just stops receiving traffic.
 Run from your machine:
 
 ```sh
+npm run cutover:verify -- https://www.growvera.com.au --dkim-selector <your Zoho DKIM selector>
 node scripts/hosting-check.mjs https://www.growvera.com.au
 ```
 
-Then by hand:
+`cutover:verify` is read-only. It checks: www 200 with no noindex; the apex
+permanently redirecting to www with path and query; robots.txt and sitemap.xml;
+`/admin` redirecting without a cookie; `GET /api/lead` refused; `/unsubscribe`
+never claiming success without a receipt; and Zoho MX, SPF, DMARC and DKIM over
+DNS-over-HTTPS. It exits 1 on any failure. Before cutover, the live site fails the
+apex check (Vercel answers 307). It also fails the unsubscribe check until #39 is
+on `main`. The preview URL passes it today.
+
+The by-hand checks below cover the same ground, if you want to see it yourself:
 
 - **Indexing (do this first).** On both the apex and www:
   ```sh
@@ -246,6 +328,16 @@ Then by hand:
 - **Admin.** `/admin` sends you to `/admin/login`; sign in works.
 - **Search Console.** URL inspection of `https://www.growvera.com.au/`: indexing allowed.
 
+**Verified 10 December 2026:** the founder-email path works from the Worker. On
+`growvera-preview` (Zoho SMTP 465 via nodemailer in workerd) a test lead sent
+both alerts to help@: "New free check request" and the optional-questions
+alert. After cutover, repeat the test once on production with the production
+secrets.
+
+The preview stores leads in its own D1 (`growvera-crm-preview`), which
+`deliver.yml` never reads, and has no `GITHUB_DISPATCH_TOKEN`. A preview lead
+is therefore never delivered; its alert says so. That is expected.
+
 ### If nodemailer fails on Workers
 
 Do not switch email provider on the spot: that changes SPF and DKIM. Roll back
@@ -275,16 +367,13 @@ where noted.
 Code and docs (one small PR):
 - Delete `vercel.json`.
 - Drop the `VERCEL_ENV` fallback: `deployEnv()` in `lib/site.ts`, the
-  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the preflight `--only vercel`
-  alias in `scripts/preflight.ts` (and its line in `scripts/preflight-test.ts`).
+  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the `VERCEL_ENV` mentions in
+  `scripts/seo-html-check.mjs` and this runbook's Before/After table.
 - Remove the `.vercel` entry from `.gitignore`.
 - Remove Vercel from the privacy page host lines (Section 5 host bullet,
   Section 6 "Hosting logs"). That's a public-copy change: the lawyer sees it
   first, and "Last updated" changes with it.
-- Remove Vercel from `docs/data-deletion.md` (request logs line) and from
-  the "until the DNS cutover" notes in `ops/README.md`,
-  `ops/agents/website.md`, `pipeline/research/SETUP.md`, `docs/BUILD_BRIEF.md`,
-  `.env.example`, `lib/freeCheck.ts`, `lib/site.ts` and `pipeline/deployer.ts`.
+- Remove Vercel from `docs/data-deletion.md` (request logs line).
 
 Dashboards:
 - **GitHub:** disconnect the Vercel GitHub integration from this repository.

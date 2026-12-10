@@ -1,7 +1,7 @@
 /**
  * Hosting parity check: the same browser and HTTP checks against any deployed
- * (or locally running) copy of the site, so Vercel and the Cloudflare Worker
- * can be compared side by side before cutover. Read-only: it never submits the
+ * (or locally running) copy of the site, so two deployments can be compared
+ * side by side before cutover. Read-only: it never submits the
  * lead form, never unsubscribes, never posts a webhook.
  *
  *   node scripts/hosting-check.mjs https://www.growvera.com.au https://growvera-preview.th3kasax.workers.dev

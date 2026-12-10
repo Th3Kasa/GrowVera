@@ -43,7 +43,7 @@ function fakeFetch(respond: () => { status: number; body: unknown }) {
 
 const wfOk = async (path: string): Promise<WorkflowLookup> => ({
   state: "ok",
-  text: path.includes("deliver") ? "on:\n  repository_dispatch:\n    types: [deliver]" : "on:\n  workflow_dispatch:",
+  text: path.includes("deliver") ? "on:\n  workflow_dispatch:\n    inputs:\n      lead:" : "on:\n  workflow_dispatch:",
 });
 
 /** Every variable that has a site or GitHub home gets a sentinel value. */
@@ -55,6 +55,8 @@ function fullEnv(): EnvMap {
   env.PAID_AUDIT_ENABLED = "1";
   // The overrides are table names, not secrets; keep the defaults.
   for (const k of Object.keys(env)) if (/^AIRTABLE_.*_TABLE$/.test(k)) delete env[k];
+  // Production has no agent API set up (it needs a /privacy processor line first).
+  for (const k of Object.keys(env)) if (k === "AGENTS_ENABLED" || k.startsWith("AGENT_TOKEN_")) delete env[k];
   return env;
 }
 
@@ -223,8 +225,20 @@ async function main() {
     assert.equal(item(unknown, "workflows..github/workflows/deliver.yml").status, "fail");
   }
 
-  // --only site (and its old name, vercel) skips Actions-only variables and engines.
-  for (const only of ["site", "vercel"] as const) {
+  // The agent API needs a /privacy processor line first: preflight warns once a token or the flag is set.
+  {
+    const { impl } = fakeFetch(() => ({ status: 200, body: { tables: completeBase() } }));
+    const quiet = await runPreflight({ env: fullEnv(), fetchImpl: impl, workflow: wfOk });
+    assert.ok(!quiet.items.some((i) => i.id === "agents.privacy"), "no agent warning without tokens");
+    const env = { ...fullEnv(), AGENT_TOKEN_CEO: "x".repeat(32) };
+    const loud = await runPreflight({ env, fetchImpl: impl, workflow: wfOk });
+    const item = loud.items.find((i) => i.id === "agents.privacy");
+    assert.equal(item?.status, "warn");
+    assert.ok(!JSON.stringify(loud).includes("x".repeat(32)), "token value scrubbed");
+  }
+
+  // --only site skips Actions-only variables and engines.
+  for (const only of ["site"] as const) {
     const env = fullEnv();
     for (const k of ["OPENAI_API_KEY", "OPENROUTER_API_KEY", "XAI_API_KEY"]) delete env[k];
     const { impl } = fakeFetch(() => ({ status: 200, body: { tables: completeBase() } }));
