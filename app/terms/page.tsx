@@ -33,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the footer of every page except the booking page, which links these Terms and the Privacy Policy.
+          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the website footer. The booking page has no footer and links these Terms and the Privacy Policy. A report or preview we send you as a link is a standalone page without the footer.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
       <LegalSection title="5. Fees and payment">
         <P>
-          All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD: the 7-Day Conversion Fix once, before the work starts, and a monthly plan each month. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD and Stripe's payment references.
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD: the 7-Day Conversion Fix once, before the work starts, and a monthly plan each month. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, Stripe's payment references and the contact details Stripe returns.
         </P>
         <P>
           Prices are GST-free. No GST is added to our prices, and Stripe does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
