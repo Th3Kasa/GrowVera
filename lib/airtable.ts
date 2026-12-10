@@ -63,9 +63,12 @@ function tableUrl(table: string): string {
  * and field selection. Returns [] when Airtable isn't configured. */
 export async function listRecords<T = Record<string, unknown>>(
   table: string,
-  opts: { filterByFormula?: string; maxRecords?: number; pageSize?: number; fields?: string[]; sort?: { field: string; direction?: "asc" | "desc" }[] } = {},
+  opts: { filterByFormula?: string; maxRecords?: number; pageSize?: number; fields?: string[]; sort?: { field: string; direction?: "asc" | "desc" }[]; strict?: boolean } = {},
 ): Promise<AirtableRecord<T>[]> {
-  if (!isConfigured()) return [];
+  if (!isConfigured()) {
+    if (opts.strict) throw new Error(`[airtable] list ${table}: Airtable is not configured`);
+    return [];
+  }
 
   const out: AirtableRecord<T>[] = [];
   let offset: string | undefined;
@@ -85,6 +88,8 @@ export async function listRecords<T = Record<string, unknown>>(
     const res = await fetch(`${tableUrl(table)}?${params.toString()}`, { headers: headers() });
     if (!res.ok) {
       console.error("[airtable] list failed:", table, res.status, await res.text().catch(() => ""));
+      // strict: a partial or empty answer must not read as "no rows" (e.g. "not suppressed").
+      if (opts.strict) throw new Error(`[airtable] list ${table} failed: ${res.status}`);
       break;
     }
     const data = (await res.json()) as { records: AirtableRecord<T>[]; offset?: string };
