@@ -53,7 +53,11 @@ The live policy says "A person copies the address by hand; we don't use software
 
 > We find the business email address your website shows: our software finds it on your own website (your home page and up to three of your contact or about pages), and we keep the page, the date and a short extract of the text around the address as our record of why we emailed. We use only an address for the business or its enquiries; we skip your site if it says you don't want unsolicited messages. We don't use addresses from directories, social media or bought lists, and we don't guess addresses.
 
-For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the address, page, date and snippet), APP 5 (the first email says where and when the address was found), APP 11 (the evidence sits in the CRM), and whether naming the CRM (Airtable or Cloudflare D1) in section 5 covers the ContactEvidence table.
+And, in section 5, extend the GitHub entry (today it names GitHub, United States, only for running the Scorecard and handling the enquiry):
+
+> **GitHub** (United States) also runs our first-contact email jobs. For those it handles the business details we hold about installers we contact first: business name, website, the business email address, the record of where we found it, and the emails we send and receive. Its run logs show counts only, never those details.
+
+For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the address, page, date and snippet), APP 5 (the first email says where and when the address was found), APP 11 (the evidence sits in the CRM), and whether naming the CRM (Airtable or Cloudflare D1) in section 5 covers the ContactEvidence table, and whether the GitHub entry above is enough for prospect details processed on GitHub Actions (servers in the United States; APP 8).
 
 ## For the owner to check (not verifiable here)
 
