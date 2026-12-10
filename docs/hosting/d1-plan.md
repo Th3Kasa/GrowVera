@@ -224,6 +224,12 @@ list and email logs: your form details, answers, Scorecard and payment
 references." The Cloudflare hosting line already exists after cutover, so the
 two may be merged.
 
+In the meantime (from #38) the Cloudflare host bullet already says D1 holds
+enquiries and the do-not-contact list for the test site, and will hold the
+Airtable records once they move. At the flip, replace that sentence and the
+Airtable bullet with the wording above. Name the region only once both
+databases are confirmed in it (both report `OC` today).
+
 ## Appendix: common edits in the D1 console
 
 ```sql
