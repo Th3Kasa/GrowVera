@@ -14,6 +14,8 @@
 import "./env"; // must be first — loads .env before config reads process.env
 import { PROVIDER, hasLLM, hasGooglePlaces, OUTPUT_DIR } from "./config";
 import { costReport } from "./llm";
+import { isConfigured } from "../lib/airtable";
+import { probeAirtable, probeMessage } from "./airtableProbe";
 import { createCrm } from "./crmFactory";
 import { prospect } from "./prospector";
 import { gather } from "./gatherer";
@@ -36,6 +38,16 @@ function arg(name: string, def: string): string {
 }
 
 async function main() {
+  // Fail loudly before any Airtable read: lib/airtable returns [] on refusal,
+  // which would otherwise look like an empty CRM (docs/growth/lead-engine-diagnosis.md).
+  if (isConfigured() || (process.env.CRM_BACKEND || "").toLowerCase() === "airtable") {
+    const probe = await probeAirtable();
+    if (!probe.ok) {
+      console.error(probeMessage(probe));
+      process.exit(1);
+    }
+  }
+
   // `||` (not `??`) so an empty string falls back too — GitHub Actions
   // workflow_dispatch sets unfilled inputs to "" rather than leaving them unset.
   let region = arg("region", process.env.REGION || "*");

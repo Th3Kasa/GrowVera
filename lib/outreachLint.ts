@@ -43,9 +43,18 @@ export const EXAMPLE_SENDER = {
   phone: "02 5550 1234",
   postalAddress: "PO Box 1234, Sydney NSW 2001",
 };
-const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/]examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/];
+// Dry-run batches from `npm run leads -- dry-run` use the sample sender and carry a
+// "DRY RUN - DO NOT POST" watermark on every printed page.
+const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/]examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/, /(^|[\\/])\.leadgen[\\/]dry-run[\\/]/];
 
-export const KNOWN_KEYS = new Set(["kind", "template", "to", "leadId", "findingDate", "subject", "step", "dncWashedAt"]);
+export const KNOWN_KEYS = new Set(["kind", "template", "to", "leadId", "findingDate", "findingType", "subject", "step", "dncWashedAt"]);
+/**
+ * What the quoted finding is. "ai" (default): a cell run of AI answers, which
+ * needs the "snapshot, not a ranking" caveat. "site": a dated check of the
+ * installer's own website (pipeline/leadgen), which needs "checked on <date>"
+ * and "snapshot" (a site can change the next day) but is not a ranking of anyone.
+ */
+export const FINDING_TYPES = ["ai", "site"] as const;
 
 export type RuleId =
   | "front-matter"
@@ -226,6 +235,7 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
     if (!meta.to) fail("front-matter", `missing "to:" (every ${kind} needs its recipient, so consent and suppression can be checked)`);
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(meta.to)) fail("front-matter", `"to: ${meta.to}" is not an email address`);
   }
+  if (meta.findingType && !(FINDING_TYPES as readonly string[]).includes(meta.findingType)) fail("front-matter", `findingType "${meta.findingType}" must be one of ${FINDING_TYPES.join(", ")}`);
   if (SHORT_KINDS.has(kind) && !meta.subject) fail("front-matter", `missing "subject:" (it must refer to the call or form where they asked for this)`);
 
   // placeholders (front-matter values and body)
@@ -309,7 +319,9 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   if (kind === "letter") {
     const headline = (firstLines[0] ?? "").replace(/^#+\s*/, "");
     if (!HAS_DATE.test(headline)) fail("letter-date", `the first line must be a dated headline (e.g. "12 November 2026: what AI assistants said about plumbers in Cronulla"); got ${JSON.stringify(headline.slice(0, 80))}`);
-    if (!/snapshot/i.test(body) || !/not a ranking/i.test(body)) fail("caveat", `missing the method caveat: answers change between runs; this is a snapshot, not a ranking`);
+    if (meta.findingType === "site") {
+      if (!/snapshot/i.test(body) || !/\bchecked on\b/i.test(body)) fail("caveat", `missing the site-check caveat: say when it was "checked on" and that it is a snapshot of that day (sites change)`);
+    } else if (!/snapshot/i.test(body) || !/not a ranking/i.test(body)) fail("caveat", `missing the method caveat: answers change between runs; this is a snapshot, not a ranking`);
   }
   if (kind === "email") {
     const opening = firstLines.find((l) => !/^(?:hi|hello|g'?day|dear)\b[^.!?]{0,40},?$/i.test(l.replace(/[’]/g, "'"))) ?? "";

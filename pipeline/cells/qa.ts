@@ -1,8 +1,8 @@
 /**
- * Human QA gate for a cell. Michael marks each cell pass or fail; pages carry a
+ * Human QA gate for a cell. Basem marks each cell pass or fail; pages carry a
  * DRAFT watermark until it passes. Pages are re-rendered after every change.
  *
- *   npm run cell:qa -- runs/<cellId> --status pass|fail --by Michael --reason "..."
+ *   npm run cell:qa -- runs/<cellId> --status pass|fail --by Basem --reason "..."
  *   npm run cell:render -- runs/<cellId>    (re-render pages only; see render-cli.ts)
  */
 import { parseArgs } from "node:util";
