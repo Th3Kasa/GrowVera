@@ -90,6 +90,8 @@ export interface Industry {
   metaDescription: string;
   h1: string;
   sub: string;
+  /** The quotable short answer (40 to 60 words) shown beside the FAQ: question, then a plain answer. */
+  answer: { q: string; a: string };
   /** The three Scorecard checks, in order. */
   checks: readonly IndustryCheck[];
   /** "The shift": made-up search results and a made-up AI-style answer for this industry. */
@@ -145,9 +147,13 @@ export const INDUSTRIES: readonly Industry[] = [
     group: "trades",
     icon: "Snowflake",
     path: "/hvac",
-    title: "Free Scorecard for HVAC installers | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
+    title: "HVAC and Ducted Air Conditioning Marketing | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC and ducted air conditioning installers in Australia. Checks your enquiry path, Google reviews and AI answers.",
     h1: "Turn more HVAC enquiries into installs",
+    answer: {
+      q: "What does marketing for an HVAC installer cover?",
+      a: "Marketing for an HVAC or ducted air conditioning installer covers how a homeowner finds you and asks for a quote: a website where an enquiry is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your systems and suburbs that AI assistants can quote. The free Scorecard checks all three first.",
+    },
     sub: "The free Scorecard checks the enquiry path on your website, your Google reviews beside nearby installers, and, as a bonus, what AI assistants say about ducted systems in your suburbs.",
     checks: [
       { title: "Website enquiry path", text: "We check whether a household in Brisbane's south-east can tap to call, send an enquiry and ask for a quote for a ducted system from a phone without hunting for the link." },
@@ -196,9 +202,13 @@ export const INDUSTRIES: readonly Industry[] = [
     group: "trades",
     icon: "Lightning",
     path: "/solar-and-battery",
-    title: "Free Scorecard for Solar & Battery installers | GrowVera",
+    title: "Solar & Battery Installer Marketing in Australia | GrowVera",
     metaDescription: "Free Enquiry & Visibility Scorecard for Solar & Battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
     h1: "Turn more Solar & Battery leads into installs",
+    answer: {
+      q: "What does marketing for a Solar & Battery installer cover?",
+      a: "Marketing for a Solar & Battery installer covers how a homeowner finds you and asks for a quote: a website where a quote request is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your batteries and service areas that AI assistants can quote. The free Scorecard checks all three first.",
+    },
     sub: "The free Scorecard checks your enquiry path, your Google reviews beside nearby installers, and, as a bonus, whether AI assistants name your business for Solar & Battery questions.",
     checks: [
       { title: "Website enquiry path", text: "We check whether a homeowner in Penrith or Parramatta can tap to call, send an enquiry and ask for a battery quote from a phone in a few taps." },

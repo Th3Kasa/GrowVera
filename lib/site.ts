@@ -30,7 +30,7 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = "Free Scorecard for Australian Solar & Battery and HVAC installers: enquiry path, Google reviews near you, AI assistant answers.";
+  const base = "Free Scorecard for Australian Solar & Battery and HVAC installers: your enquiry path, Google reviews and AI answers as homeowners see them.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 
@@ -52,7 +52,7 @@ export const SITE = {
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
   abn: LEGAL_IDENTITY.abn,
-  title: "Free Scorecard for Solar & Battery and HVAC installers",
+  title: "Solar & HVAC Installer Marketing: Free Scorecard",
   /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(), embedded on /book after a click. */
   bookingUrl: "https://cal.com/growvera/book-audit",
   /** The on-site booking page every "talk to Basem" link points to. */

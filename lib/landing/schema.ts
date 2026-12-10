@@ -3,8 +3,8 @@ import type { Industry } from "./industries";
 
 /**
  * JSON-LD for the industry pages. The Organization node only references the
- * site-wide @id that app/layout.tsx publishes. No street address, no ratings,
- * no reviews and no FAQ markup (spec: growvera-kit/docs/seo/industry-keywords.md).
+ * site-wide @id that app/layout.tsx publishes. No street address, no ratings
+ * and no reviews. FAQPage mirrors the visible FAQ on the page, word for word.
  */
 const orgId = `${SITE_URL}/#organization`;
 const professionalServiceId = `${SITE_URL}/#professional-service`;
@@ -48,6 +48,11 @@ export function industryStructuredData(industry: Industry) {
         { name: "Home", url: `${SITE_URL}/` },
         { name: industry.name, url },
       ]),
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: industry.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
     ],
   };
 }

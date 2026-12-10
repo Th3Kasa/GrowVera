@@ -180,7 +180,7 @@ if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-// Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Overhaul A$990 one-off · Capture & Rank A$1,350 a month · Full Pipeline A$2,450 a month.
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Conversion Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
@@ -214,8 +214,10 @@ for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricin
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
+  for (const price of ["990", "1350", "2450"]) if (!blocks.some((block) => block.includes(`"price":"${price}"`))) fail(`pricing JSON-LD Offer missing price ${price}`);
   for (const block of blocks) {
-    if (/AggregateRating|Review|"price":"(?:79|149|249|250|537|590|790|990|1350|2450)"/.test(block)) fail("pricing JSON-LD has a paid Offer, review or rating");
+    // Offers mirror the page prices (owner decision 10 Dec 2026); never ratings, reviews or a retired price.
+    if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail("pricing JSON-LD has a review, a rating or a retired price");
   }
   if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }
@@ -299,7 +301,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "9 December 2026"], ["/terms", terms, "9 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
+for (const [path, html, date] of [["/privacy", privacy, "9 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);
@@ -391,7 +393,7 @@ if (og) {
     if (title(html).replace(/&amp;/g, "&") !== expectedTitle) fail(`${path} title ${title(html)}`);
     claims(path, html);
     for (const block of jsonLdBlocks(html)) {
-      if (/AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress/.test(block)) fail(`${path} JSON-LD has a rating, review, FAQ or street address`);
+      if (/AggregateRating|"Review"|reviewRating|ratingValue|streetAddress/.test(block)) fail(`${path} JSON-LD has a rating, review or street address`);
       try {
         JSON.parse(block);
       } catch (error) {
@@ -448,7 +450,6 @@ if (og) {
     // The industry page renders no price summary now: it must not show the legacy audit price or "Contact us" while the audit is off.
     if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${path} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
     for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
-    if (html.includes("FAQPage")) fail(`${path} has FAQ rich-result markup`);
     for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);
     for (const word of RETIRED_COPY) if (word.test(html)) fail(`${path} shows retired copy ${word}`);
     const ld = jsonLdBlocks(html).map((b) => JSON.parse(b));
@@ -456,7 +457,9 @@ if (og) {
     if (!page) fail(`${path} JSON-LD missing the industry Service`);
     else {
       const types = page["@graph"].map((n) => n["@type"]);
-      if (JSON.stringify(types) !== JSON.stringify(["Organization", "ProfessionalService", "Service", "BreadcrumbList"])) fail(`${path} JSON-LD types ${types}`);
+      if (JSON.stringify(types) !== JSON.stringify(["Organization", "ProfessionalService", "Service", "BreadcrumbList", "FAQPage"])) fail(`${path} JSON-LD types ${types}`);
+      const asked = page["@graph"].find((n) => n["@type"] === "FAQPage").mainEntity.map((q) => q.name);
+      if (JSON.stringify(asked) !== JSON.stringify(industry.faqs.map((f) => f.q))) fail(`${path} FAQPage does not mirror the visible FAQ`);
       const crumbs = page["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement.map((i) => i.name);
       if (JSON.stringify(crumbs) !== JSON.stringify(["Home", industry.name])) fail(`${path} breadcrumbs ${crumbs}`);
     }

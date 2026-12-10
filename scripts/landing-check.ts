@@ -103,6 +103,8 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     metas.add(meta);
 
     if (!ind.h1.trim()) at("needs an H1");
+    const answerWords = ind.answer.a.split(/\s+/).length;
+    if (answerWords < 40 || answerWords > 60) at(`answer block is ${answerWords} words, needs 40 to 60`);
     if (ind.checks.length !== 3) at(`has ${ind.checks.length} checks, needs exactly 3`);
     if (ind.faqs.length < 6 || ind.faqs.length > 8) at(`has ${ind.faqs.length} FAQs, needs 6 to 8`);
     const answers = ind.faqs.map((f) => f.a);
