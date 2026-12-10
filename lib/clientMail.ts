@@ -77,8 +77,9 @@ export interface ClientMail {
   /**
    * Code-generated transactional mail the client is waiting for (payment
    * welcome, report delivery). Skips the 30-minute throttle so a report is
-   * never held back by the receipt sent just before it. Suppression and the
-   * daily ceiling still apply. Agents never set this.
+   * never held back by the receipt sent just before it. Suppression is not
+   * checked for this automated result the person asked for (Privacy section 4);
+   * the daily ceiling still applies. Agents never set this.
    */
   automated?: boolean;
 }
