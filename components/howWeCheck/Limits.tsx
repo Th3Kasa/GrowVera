@@ -1,17 +1,17 @@
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { h2, section } from "./styles";
+import { card, h2, section } from "./styles";
 
 export const STRAIGHT_ANSWERS = ["Checked by Basem before it's sent", "No logins needed", "Honest scope, no guarantee of rankings or installs"] as const;
 
 export default function Limits() {
   return (
-    <section aria-labelledby="hwc-limits" style={section("var(--color-bg-section)")}>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section aria-labelledby="hwc-limits" className="gv-section" style={section()}>
+      <div className="gv-container">
         <h2 id="hwc-limits" style={h2}>Straight answers before you request one</h2>
-        <ul style={{ listStyle: "none", padding: "1.25rem 1.4rem", margin: "1.25rem 0 0", background: "#ffffff", border: "1px solid #e5e5e5", borderRadius: "1rem", display: "grid", gap: "0.75rem" }}>
+        <ul className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {STRAIGHT_ANSWERS.map((line) => (
-            <li key={line} style={{ display: "flex", gap: "0.6rem", fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-              <CheckCircle size={18} weight="fill" aria-hidden="true" style={{ color: "#047857", flexShrink: 0, marginTop: "0.1rem" }} />
+            <li key={line} style={{ ...card, display: "flex", gap: "0.75rem", alignItems: "flex-start", fontSize: "1.02rem", fontWeight: 600, color: "var(--color-text)", lineHeight: 1.45 }}>
+              <CheckCircle size={22} weight="fill" aria-hidden="true" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
               {line}
             </li>
           ))}

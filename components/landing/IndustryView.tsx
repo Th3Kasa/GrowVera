@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
 import { HowItWorksSection, OfferSection } from "@/components/home/sections";
-import { BookLink, CTA, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { BookLink, CTA, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { SITE } from "@/lib/site";
@@ -36,39 +37,38 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
   /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): HVAC or Solar & Battery. */
   const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
   return (
-    <div className="home-pad" style={{ background: "var(--color-bg)" }}>
+    <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(industryStructuredData(industry)) }} />
 
       {/* 1. Hero: the trade, one line on the three checks, then step 1 of the form. */}
       <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
           <div className="lg:col-span-7">
             <Breadcrumbs industry={industry} />
-            <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "var(--step-2)", fontWeight: 600, color: "var(--ink-700)", margin: "0 0 var(--space-2)" }}>
+            <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
               <IndustryIcon name={industry.icon} size={22} />
               Built for {industry.audience}
             </p>
             <h1 id="industry-title" style={h1}>{industry.h1}</h1>
-            <p style={{ ...lead, marginBottom: "var(--space-4)" }}>{industry.sub}</p>
+            <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>{industry.sub}</p>
             <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
           </div>
-          <div className="hidden lg:block lg:col-span-5 lg:pt-24">
+          <div className="hidden lg:block lg:col-span-5">
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
         </div>
       </section>
 
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
-      <Section id="what-homeowners-check" labelledBy="checks-title" tint width="wide">
-        <h2 id="checks-title" style={h2}>What homeowners check before they call you back</h2>
-        <p style={muted}>The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed.</p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6" style={{ marginTop: "var(--space-4)" }}>
+      <Section id="what-homeowners-check" labelledBy="checks-title" tint>
+        <SectionHead id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {industry.checks.map((check, i) => (
-            <div key={check.title} style={{ padding: "var(--space-3) 0", borderTop: "2px solid var(--color-text)" }}>
-              <p style={{ ...muted, margin: 0, fontWeight: 600 }}>{i + 1}</p>
-              <h3 style={{ ...h3, fontSize: "var(--step-4)", fontWeight: 700 }}>{check.title}</h3>
+            <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
+              <span aria-hidden="true" className="gv-timeline-node" style={{ marginBottom: "0.9rem" }}>{i + 1}</span>
+              <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "var(--step-4)", fontWeight: 700 }}>{check.title}</h3>
               <p style={body}>{check.text}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
@@ -78,20 +78,21 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       </Section>
 
       {/* 3. A list of links vs a short answer, for this industry, with made-up data. */}
-      <Section id="the-shift" labelledBy="shift-title" width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
+      <Section id="the-shift" labelledBy="shift-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-4">
+            <Eyebrow>List or answer</Eyebrow>
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
-            <p style={muted}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
+            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
           </div>
-          <div className="lg:col-span-4 lg:col-start-5">
+          <div className="lg:col-span-5">
             <SearchResultsMock data={industry.shift.search} />
           </div>
-          <div className="lg:col-span-4 lg:pt-16 lg:hidden">
+          <div className="lg:hidden">
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
-          <p className="hidden lg:block lg:col-span-4" style={{ ...body, alignSelf: "center" }}>
-            Compare it with the AI-style answer near the top of this page: same fictional businesses, but a short answer that names only a few.
+          <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
+            Compare it with the AI-style answer at the top of this page: the same fictional businesses, but a short answer that names only a few.
           </p>
         </div>
       </Section>
@@ -100,36 +101,22 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <HowItWorksSection paidAudit={paidAudit} ctaHref={FORM_ANCHOR} />
       <OfferSection paidAudit={paidAudit} {...(health ? { healthText: HEALTH_PAGE_TEXT } : {})} />
 
-      {/* 6. The full form, with the trade filled in. */}
-      <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark" style={{ background: "var(--color-accent-deepest)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
-          <div className="lg:col-span-5">
-            <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
-            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: 0 }}>
-              Your trade is already picked. {freeCheckBandLine()}
-            </p>
-            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
-              Rather speak to a person? <BookLink light />
-            </p>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <ScorecardForm id="check" paidAudit={paidAudit} defaultTrade={scorecardTrade} />
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Industry FAQ (no FAQ rich-result markup on these pages). */}
-      <Section id="industry-faq" labelledBy="faq-title" width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+      {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (lib/landing/schema.ts). */}
+      <Section id="industry-faq" labelledBy="faq-title" tint>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
               <h2 id="faq-title" style={h2}>Questions from {industry.audience}</h2>
-              <p style={muted}>
+              <div data-answer-block="" style={{ borderLeft: "3px solid var(--color-accent)", paddingLeft: "1.1rem", marginTop: "1.5rem" }}>
+                <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, margin: "0 0 0.4rem" }}>{industry.answer.q}</h3>
+                <p style={{ ...body, margin: 0 }}>{industry.answer.a}</p>
+              </div>
+              <p style={{ ...muted, marginTop: "1.25rem" }}>
                 Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
               </p>
             </div>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
+          <div className="lg:col-span-8" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {industry.faqs.map((item, i) => (
               <details key={item.q} open={i === 0} className="gv-faq">
                 <summary>{item.q}</summary>
@@ -154,21 +141,47 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         </Section>
       ) : null}
 
-      {/* 9. The other installer page, kept for internal linking. */}
-      <Section id="related-pages" labelledBy="related-title" width="wide" tint={!industry.rules}>
-        <h2 id="related-title" style={{ ...h2, fontSize: "var(--step-5)" }}>Related pages</h2>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6" style={{ listStyle: "none", padding: 0, margin: "var(--space-3) 0 0" }}>
-          {related.map((r) => (
-            <li key={r.slug}>
-              <a href={r.path} className="gv-row-link" data-related-industry="">
-                <IndustryIcon name={r.icon} size={20} />
-                <span>{r.name}</span>
-                <ArrowRight size={14} weight="bold" aria-hidden="true" className="gv-row-arrow" />
-              </a>
+      {/* The full form, with the trade filled in: the last thing on the page before related links. */}
+      <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
+          <div className="lg:col-span-5">
+            <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
+            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: "1rem 0 0" }}>
+              Your trade is already picked. {freeCheckBandLine()}
+            </p>
+            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
+              Rather speak to a person? <BookLink light />
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <ScorecardForm id="check" paidAudit={paidAudit} defaultTrade={scorecardTrade} />
+          </div>
+        </div>
+      </section>
+
+      {/* The other installer page and the method, for internal linking: one row, not a sparse grid. */}
+      <section id="related-pages" aria-labelledby="related-title" style={{ padding: "2.5rem 0" }}>
+        <div className="gv-container flex flex-col md:flex-row md:items-center" style={{ gap: "1rem 2.5rem" }}>
+          <h2 id="related-title" style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0, whiteSpace: "nowrap" }}>Related pages</h2>
+          <ul className="flex flex-col sm:flex-row flex-wrap" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.5rem 2rem" }}>
+            {related.map((r) => (
+              <li key={r.slug}>
+                <a href={r.path} className="gv-link gv-link-arrow" data-related-industry="">
+                  <IndustryIcon name={r.icon} size={18} />
+                  {r.name} installer marketing
+                  <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/how-we-check" className="gv-link gv-link-arrow">How the free Scorecard is checked <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
             </li>
-          ))}
-        </ul>
-      </Section>
+            <li>
+              <a href="/seo-vs-ai-search" className="gv-link gv-link-arrow">SEO and AI search, explained <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
+            </li>
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

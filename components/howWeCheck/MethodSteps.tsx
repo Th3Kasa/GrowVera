@@ -1,9 +1,11 @@
 import { PLAN_AMOUNTS } from "@/lib/tiers";
 import { getPlan, planPriceLong } from "@/lib/plans";
-import { h2, section } from "./styles";
+import Reveal from "@/components/motion/Reveal";
+import { Eyebrow } from "@/components/home/ui";
+import { h2, muted, section } from "./styles";
 
 /** The four steps, with prices from lib/plans.ts. */
-function buildSteps() {
+export function buildSteps() {
   const free = getPlan("free");
   const overhaul = getPlan("overhaul");
   const capture = getPlan("capture");
@@ -31,21 +33,27 @@ function buildSteps() {
 export default function MethodSteps() {
   const steps = buildSteps();
   return (
-    <section aria-labelledby="hwc-steps" style={section("var(--color-bg-section)")}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="hwc-steps" style={h2}>Four steps, in order.</h2>
-        <ol className="grid grid-cols-1 md:grid-cols-2 gap-4" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
+    <section aria-labelledby="hwc-steps" className="gv-section" style={section("var(--color-bg-section)")}>
+      <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+        <div className="lg:col-span-4">
+          <Eyebrow>Four steps</Eyebrow>
+          <h2 id="hwc-steps" style={h2}>Four steps, in order.</h2>
+          <p style={muted}>Only the first step is needed. Each paid step starts with a call and a written scope.</p>
+        </div>
+        <Reveal as="ol" className="gv-timeline lg:col-span-8">
           {steps.map((s, i) => (
-            <li key={s.title} style={{ background: "#ffffff", border: "1px solid #e5e5e5", borderRadius: "1rem", padding: "1.4rem", height: "100%" }}>
-              <span aria-hidden="true" style={{ fontWeight: 800, color: "var(--color-text-faint)" }}>0{i + 1}</span>
-              <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", margin: "0.35rem 0" }}>
-                <span className="sr-only">Step {i + 1}: </span>
-                {s.title}
-              </h3>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, margin: 0 }}>{s.desc}</p>
+            <li key={s.title}>
+              <span aria-hidden="true" className="gv-timeline-node">{i + 1}</span>
+              <div style={{ paddingTop: "0.35rem" }}>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 700, color: "var(--color-text)", margin: "0 0 0.35rem" }}>
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </h3>
+                <p style={{ fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0, maxWidth: "38rem" }}>{s.desc}</p>
+              </div>
             </li>
           ))}
-        </ol>
+        </Reveal>
       </div>
     </section>
   );

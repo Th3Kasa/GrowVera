@@ -20,11 +20,12 @@ type Raw = Record<keyof StakeInputs, string>;
 /**
  * "What are leads that go cold worth to you?": the visitor's own lead numbers in,
  * their own arithmetic out (lib/stakes.ts). The leak is one input they recognise,
- * the share of leads that go cold, not a second close rate to guess. Inputs sit left in a compact grid;
- * the two headline results sit in a card on the right. Nothing is sent anywhere.
+ * the share of leads that go cold, not a second close rate to guess. Inputs sit left in an even two-column
+ * grid with A$ and % inside the fields; the results, and the next step (`cta`), sit in a card on the right.
+ * Nothing is sent anywhere.
  * Server-rendered with the defaults, so it reads sensibly before (or without) JavaScript.
  */
-export default function StakeEstimator() {
+export default function StakeEstimator({ cta }: { cta?: { href: string; label: string } } = {}) {
   const uid = useId();
   const solarQuotes = getStat("solarquotes-lead");
   const [preset, setPreset] = useState<string>(JOB_PRESETS[0].id);
@@ -50,27 +51,24 @@ export default function StakeEstimator() {
   };
   const adjusted = (k: keyof Exclude<Raw, "marginPct">) => String(inputs[k]) !== raw[k].trim();
 
-  const label: React.CSSProperties = { display: "block", fontSize: "0.92rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.4, marginBottom: "0.4rem" };
-  const hint: React.CSSProperties = { fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" };
-  const number: React.CSSProperties = { maxWidth: "10rem" };
-  const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: "0.5rem" };
-  const prefix: React.CSSProperties = { fontWeight: 700, color: "var(--color-text-muted)" };
-  const outRow: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "1rem", padding: "0.45rem 0", borderBottom: "1px solid var(--color-border)", fontSize: "0.9rem", color: "var(--color-text-muted)" };
-  const outValue: React.CSSProperties = { fontWeight: 700, color: "var(--color-text)", whiteSpace: "nowrap", textAlign: "right" };
-  const headline: React.CSSProperties = { margin: 0, fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "var(--step-5)", letterSpacing: "-0.025em", lineHeight: 1.1, color: "var(--color-text)" };
+  const label: React.CSSProperties = { display: "block", fontSize: "0.92rem", fontWeight: 600, color: "var(--color-text)", lineHeight: 1.4, marginBottom: "0.45rem" };
+  const hint: React.CSSProperties = { fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.35rem" };
+  const outRow: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "1rem", padding: "0.45rem 0", borderBottom: "1px solid var(--color-border)", fontSize: "0.88rem", color: "var(--color-text-muted)" };
+  const outValue: React.CSSProperties = { fontWeight: 600, color: "var(--color-text)", whiteSpace: "nowrap", textAlign: "right" };
+  const headline: React.CSSProperties = { margin: "0.2rem 0 0", fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-5)", letterSpacing: "-0.01em", lineHeight: 1.05, color: "var(--color-text)" };
   const chip = (active: boolean): React.CSSProperties => ({
     fontSize: "0.85rem",
-    fontWeight: 700,
-    padding: "0.4rem 0.75rem",
+    fontWeight: 600,
+    padding: "0.4rem 0.8rem",
     borderRadius: "999px",
-    border: `1px solid ${active ? "var(--color-accent-deep)" : "var(--color-border)"}`,
-    background: active ? "var(--color-accent-deep)" : "transparent",
-    color: active ? "var(--paper-100, #fff)" : "var(--color-text)",
+    border: `1px solid ${active ? "var(--color-accent-deep)" : "var(--color-border-strong)"}`,
+    background: active ? "var(--color-accent-deep)" : "var(--color-bg-card)",
+    color: active ? "#fff" : "var(--color-text)",
     cursor: "pointer",
   });
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6" data-estimator="">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch" data-estimator="">
       <div className="lg:col-span-7 gv-e1" style={{ padding: "clamp(1.25rem, 3vw, 1.75rem)" }}>
         <span style={label}>What is the job worth to you?</span>
         <div role="group" aria-label="Job type" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
@@ -84,9 +82,8 @@ export default function StakeEstimator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
           <div>
             <label htmlFor={fid("job")} style={label}>Average job value</label>
-            <div style={row}>
-              <span aria-hidden="true" style={prefix}>A$</span>
-              <input id={fid("job")} className="gv-field" style={number} type="number" inputMode="numeric" min={STAKE_LIMITS.jobValue.min} max={STAKE_LIMITS.jobValue.max} step={STAKE_LIMITS.jobValue.step} value={raw.jobValue} onChange={typedJob} aria-invalid={adjusted("jobValue") || undefined} aria-describedby={fid("job-hint")} />
+            <div className="gv-adorn gv-adorn--pre" data-adorn="A$">
+              <input id={fid("job")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.jobValue.min} max={STAKE_LIMITS.jobValue.max} step={STAKE_LIMITS.jobValue.step} value={raw.jobValue} onChange={typedJob} aria-invalid={adjusted("jobValue") || undefined} aria-describedby={fid("job-hint")} />
             </div>
             <p id={fid("job-hint")} style={hint}>
               {preset !== "custom" ? "Starting value, replace it with your average job. " : ""}
@@ -96,15 +93,14 @@ export default function StakeEstimator() {
 
           <div>
             <label htmlFor={fid("leads")} style={label}>Leads you buy a month</label>
-            <input id={fid("leads")} className="gv-field" style={number} type="number" inputMode="numeric" min={STAKE_LIMITS.leads.min} max={STAKE_LIMITS.leads.max} step={1} value={raw.leads} onChange={set("leads")} aria-invalid={adjusted("leads") || undefined} />
+            <input id={fid("leads")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.leads.min} max={STAKE_LIMITS.leads.max} step={1} value={raw.leads} onChange={set("leads")} aria-invalid={adjusted("leads") || undefined} />
             {adjusted("leads") ? <p style={hint}>Using {inputs.leads}.</p> : null}
           </div>
 
           <div>
             <label htmlFor={fid("cpl")} style={label}>Cost per lead</label>
-            <div style={row}>
-              <span aria-hidden="true" style={prefix}>A$</span>
-              <input id={fid("cpl")} className="gv-field" style={number} type="number" inputMode="numeric" min={STAKE_LIMITS.costPerLead.min} max={STAKE_LIMITS.costPerLead.max} step={1} value={raw.costPerLead} onChange={set("costPerLead")} aria-invalid={adjusted("costPerLead") || undefined} aria-describedby={fid("cpl-hint")} />
+            <div className="gv-adorn gv-adorn--pre" data-adorn="A$">
+              <input id={fid("cpl")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.costPerLead.min} max={STAKE_LIMITS.costPerLead.max} step={1} value={raw.costPerLead} onChange={set("costPerLead")} aria-invalid={adjusted("costPerLead") || undefined} aria-describedby={fid("cpl-hint")} />
             </div>
             <p id={fid("cpl-hint")} style={hint}>
               Default A$60, <a href={solarQuotes.url} target="_blank" rel="noopener noreferrer" className="gv-link">SolarQuotes&apos; published price per residential solar lead</a>.
@@ -113,18 +109,16 @@ export default function StakeEstimator() {
 
           <div>
             <label htmlFor={fid("close")} style={label}>Close rate on leads you quote</label>
-            <div style={row}>
-              <input id={fid("close")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.closeRate.min} max={STAKE_LIMITS.closeRate.max} step={STAKE_LIMITS.closeRate.step} value={raw.closeRate} onChange={set("closeRate")} aria-invalid={adjusted("closeRate") || undefined} aria-describedby={fid("close-hint")} />
-              <span aria-hidden="true" style={prefix}>%</span>
+            <div className="gv-adorn gv-adorn--post" data-adorn="%">
+              <input id={fid("close")} className="gv-field tnum" type="number" inputMode="decimal" min={STAKE_LIMITS.closeRate.min} max={STAKE_LIMITS.closeRate.max} step={STAKE_LIMITS.closeRate.step} value={raw.closeRate} onChange={set("closeRate")} aria-invalid={adjusted("closeRate") || undefined} aria-describedby={fid("close-hint")} />
             </div>
             <p id={fid("close-hint")} style={hint}>Starting value, replace it with your own close rate.</p>
           </div>
 
           <div>
             <label htmlFor={fid("cold")} style={label}>Leads that go cold</label>
-            <div style={row}>
-              <input id={fid("cold")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.coldPct.min} max={STAKE_LIMITS.coldPct.max} step={STAKE_LIMITS.coldPct.step} value={raw.coldPct} onChange={set("coldPct")} aria-invalid={adjusted("coldPct") || undefined} aria-describedby={fid("cold-hint")} />
-              <span aria-hidden="true" style={prefix}>%</span>
+            <div className="gv-adorn gv-adorn--post" data-adorn="%">
+              <input id={fid("cold")} className="gv-field tnum" type="number" inputMode="decimal" min={STAKE_LIMITS.coldPct.min} max={STAKE_LIMITS.coldPct.max} step={STAKE_LIMITS.coldPct.step} value={raw.coldPct} onChange={set("coldPct")} aria-invalid={adjusted("coldPct") || undefined} aria-describedby={fid("cold-hint")} />
             </div>
             <div role="group" aria-label="Cold-lead quick picks" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.5rem" }}>
               {COLD_PRESETS.map((v) => (
@@ -138,16 +132,15 @@ export default function StakeEstimator() {
 
           <div>
             <label htmlFor={fid("margin")} style={label}>Gross margin (optional)</label>
-            <div style={row}>
-              <input id={fid("margin")} className="gv-field" style={number} type="number" inputMode="decimal" min={STAKE_LIMITS.marginPct.min} max={STAKE_LIMITS.marginPct.max} step={STAKE_LIMITS.marginPct.step} value={raw.marginPct} placeholder="e.g. 35" onChange={set("marginPct")} aria-describedby={fid("margin-hint")} />
-              <span aria-hidden="true" style={prefix}>%</span>
+            <div className="gv-adorn gv-adorn--post" data-adorn="%">
+              <input id={fid("margin")} className="gv-field tnum" type="number" inputMode="decimal" min={STAKE_LIMITS.marginPct.min} max={STAKE_LIMITS.marginPct.max} step={STAKE_LIMITS.marginPct.step} value={raw.marginPct} placeholder="e.g. 35" onChange={set("marginPct")} aria-describedby={fid("margin-hint")} />
             </div>
             <p id={fid("margin-hint")} style={hint}>Blank skips the gross profit lines.</p>
           </div>
         </div>
       </div>
 
-      <div className="lg:col-span-5" aria-live="polite" style={{ background: "var(--paper-200)", borderLeft: "3px solid var(--color-accent)", borderRadius: "0.25rem", padding: "clamp(1.1rem, 2.5vw, 1.5rem)", alignSelf: "start" }} data-out="results">
+      <div className="lg:col-span-5 tnum flex flex-col" aria-live="polite" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border-strong)", borderTop: "3px solid var(--color-accent)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 3vw, 1.75rem)" }} data-out="results">
         <div style={{ paddingBottom: "0.9rem", borderBottom: "1px solid var(--color-border)" }}>
           <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>Spent on leads that go cold, a year</p>
           <p style={headline} data-out="cold-spend-year">{formatAudWhole(out.coldSpendPerYear)}</p>
@@ -172,6 +165,14 @@ export default function StakeEstimator() {
           ) : null}
         </div>
         <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast.</p>
+        {cta ? (
+          <div className="mt-auto" style={{ paddingTop: "1.25rem" }}>
+            <a href={cta.href} className="gv-btn gv-btn--block">
+              {cta.label}
+              <svg width="15" height="15" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M221.66 133.66l-72 72a8 8 0 0 1-11.32-11.32L196.69 136H40a8 8 0 0 1 0-16h156.69l-58.35-58.34a8 8 0 0 1 11.32-11.32l72 72a8 8 0 0 1 0 11.32z" /></svg>
+            </a>
+          </div>
+        ) : null}
       </div>
     </div>
   );

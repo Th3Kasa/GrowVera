@@ -1,5 +1,6 @@
 import { freeCheckLive } from "@/lib/freeCheck";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
+import { Eyebrow } from "@/components/home/ui";
 import { h2, section } from "./styles";
 
 /**
@@ -10,13 +11,16 @@ import { h2, section } from "./styles";
  */
 export default function SampleReport() {
   return (
-    <section aria-labelledby="hwc-example-intro" style={section()}>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 id="hwc-example-intro" style={{ ...h2, fontWeight: 700 }}>What a Scorecard looks like.</h2>
-        <p style={{ fontSize: "1rem", color: "var(--color-text-muted)", lineHeight: 1.7, maxWidth: "40rem", marginBottom: "1.75rem" }}>
-          This is the format, shown on a business that does not exist.
-        </p>
-        <div data-sample-check>
+    <section aria-labelledby="hwc-example-intro" className="gv-section" style={{ ...section("var(--color-bg-section)") }}>
+      <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-start">
+        <div className="lg:col-span-4 lg:sticky" style={{ top: "6rem" }}>
+          <Eyebrow>Worked example</Eyebrow>
+          <h2 id="hwc-example-intro" style={h2}>What a Scorecard looks like.</h2>
+          <p style={{ fontSize: "1rem", color: "var(--color-text-body)", lineHeight: 1.7, margin: 0 }}>
+            This is the format, shown on a business that does not exist.
+          </p>
+        </div>
+        <div data-sample-check className="lg:col-span-8">
           <ScorecardSample />
         </div>
       </div>
