@@ -29,8 +29,11 @@ function serve(handler: http.RequestListener): Promise<{ server: http.Server; or
 function hostile(out: string, withRefresh: boolean): string {
   return `<!doctype html><html><head>
 <base href="${out}/base/">
-${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh">` : ""}
+<base data-x=">" href="${out}/base2/">
+${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh"><meta data-x=">" http-equiv="refresh" content="1;url=${out}/refresh2">` : ""}
 <link rel="stylesheet" href="${out}/link.css">
+<link rel="prefetch" href="${out}/prefetch.js">
+<link rel="preconnect" href="${out}/">
 <style>
   @import url("${out}/import.css");
   @font-face { font-family: X; src: url(${out}/font.woff2?a=1&amp;b=2); }
@@ -45,10 +48,12 @@ ${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh">` : "
 <img srcset=${out}/unquoted.png 1x>
 <svg width="10" height="10"><use href="${out}/sprite.svg#i"></use></svg>
 <form id="f" action="${out}/form" method="post"><input name="q" value="1"></form>
+<a id="p" href="#here" ping="${out}/ping">here</a>
 <script>
   setTimeout(function () {
     try { fetch("${out}/fetch"); } catch (e) {}
     try { new Image().src = "${out}/js-image.png"; } catch (e) {}
+    try { document.getElementById("p").click(); } catch (e) {}
     try { document.getElementById("f").submit(); } catch (e) {}
   }, 300);
 </script>
@@ -57,11 +62,14 @@ ${withRefresh ? `<meta http-equiv="refresh" content="0;url=${out}/refresh">` : "
 
 async function main() {
   const outsideHits: string[] = [];
-  const outside = await serve((req, res) => {
+  const outsideServer = await serve((req, res) => {
     outsideHits.push(req.url ?? "");
     res.writeHead(200, { "content-type": "text/plain" });
     res.end("x");
   });
+  // Its own hostname (mapped to 127.0.0.1 inside Chromium), so the strip is tested on its own, not because of a shared host.
+  const outsidePort = new URL(outsideServer.origin).port;
+  const outside = { server: outsideServer.server, origin: `http://outside.test:${outsidePort}` };
   let page = "";
   let withCsp = true;
   const demo = await serve((req, res) => {
@@ -75,7 +83,7 @@ async function main() {
   });
 
   // Local servers only: no proxy, whatever the environment sets.
-  const browser = await chromium.launch({ args: ["--no-proxy-server"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  const browser = await chromium.launch({ args: ["--no-proxy-server", "--host-resolver-rules=MAP outside.test 127.0.0.1"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   const failures: string[] = [];
   try {
     // Control: no CSP and no strip. The outside origin must be reached, or this check proves nothing.
@@ -93,7 +101,7 @@ async function main() {
       withCsp = true;
     }
     for (const [name, html] of [
-      ["stripped + CSP (production)", stripThirdPartyAssets(hostile(outside.origin, true), ["growvera.com.au", "www.growvera.com.au", "127.0.0.1"])],
+      ["stripped + CSP (production)", stripThirdPartyAssets(hostile(outside.origin, true))],
       ["CSP alone (no strip)", hostile(outside.origin, false)],
     ] as const) {
       outsideHits.length = 0;

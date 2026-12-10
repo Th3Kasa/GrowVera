@@ -1,7 +1,7 @@
 # GrowVera lead-channel strategy
 
 This file is the engine's working channel playbook. It starts from researched
-benchmarks and is meant to be refreshed by `last30days` + the optimizer
+benchmarks and is meant to be refreshed by the optimizer
 (`pipeline/research/optimizer-report.md`). The data picks the winners over time.
 
 ## Starting hypothesis (cheapest high-converting first)

@@ -41,6 +41,8 @@ let failPatch = false;
 let failGet = false;
 /** Reads of these tables fail (503); other tables work. */
 let failGetTables = new Set<string>();
+/** Writes to these tables throw (a network error, not an HTTP status). */
+let throwPostTables = new Set<string>();
 /** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
 let missingFields = new Set<string>();
 let dispatches = 0;
@@ -67,6 +69,7 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   if (failing) return new Response(JSON.stringify(failure.body), { status: failure.status });
   const table = decodeURIComponent(url.pathname.split("/")[3] ?? "");
   const method = init?.method ?? "GET";
+  if (method === "POST" && throwPostTables.has(table)) throw new TypeError("fetch failed");
   if ((failGet || failGetTables.has(table)) && method === "GET") return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
   if (method === "GET") {
     const max = Number(url.searchParams.get("maxRecords") || 0);
@@ -412,6 +415,20 @@ async function main() {
     const t3 = await receipt();
     assert.ok(t3.ok, `the automated receipt the person asked for still sends (${t3.reason})`);
     failGetTables = new Set();
+
+    // The Suppression write throws (network error): the founder is still alerted, and nobody is told "you're unsubscribed".
+    mails.length = 0;
+    throwPostTables = new Set(["Suppression"]);
+    const t4 = createUnsubscribeToken("throws@example.test");
+    const oc = await unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t4)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    const ocText = await oc.text();
+    assert.equal(oc.status, 200, ocText);
+    assert.ok(!/You are unsubscribed/i.test(ocText) && /within 2 business days/.test(ocText), `one-click: neutral text (${ocText})`);
+    assert.ok(founderMails().some((m) => /Unsubscribe NOT recorded/.test(m.subject) && m.subject.includes("throws@example.test")), "the founder is alerted to add it by hand");
+    const form = await unsubscribe(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: t4 }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    const loc = form.headers.get("location") ?? "";
+    assert.ok(/status=recorded/.test(loc) && !/[?&]r=/.test(loc), `form: the neutral page, no receipt (${loc})`);
+    throwPostTables = new Set();
     console.log("✓ do-not-contact check fails closed (read outage, no CRM); an unsubscribe during an outage still records; throttle fails closed");
   }
 
@@ -767,14 +784,15 @@ async function main() {
       reset();
       const { GET: demo } = await import("../app/demo/[id]/route");
       const { OWN_HOSTS } = await import("../lib/demoAssets");
-      leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><meta http-equiv="refresh" content="0;url=https://evil.example/"></head><body><img src="${own}"></body></html>` } });
+      leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><base data-x=">" href="https://evil.example/2/"><meta http-equiv="refresh" content="0;url=https://evil.example/"><meta data-x=">" http-equiv="refresh" content="0;url=https://evil.example/x"><meta http-equiv=refresh content="0;url=https://evil.example/y"><meta name="viewport" content="width=device-width"></head><body><img src="${own}"></body></html>` } });
       const res = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1"), { params: Promise.resolve({ id: "demo-1" }) });
       const csp = res.headers.get("content-security-policy") ?? "";
       for (const h of OWN_HOSTS) assert.ok(new RegExp(`img-src [^;]*https://${h.replace(/\./g, "\\.")}`).test(csp), `img-src allows ${h}`);
       for (const d of ["default-src 'none'", "form-action 'self'", "base-uri 'none'", "frame-src 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `CSP has ${d}`);
       assert.ok(!/evil\.example/.test(csp) && !/\*/.test(csp), "no wildcard or outside host in the CSP");
       const body = await res.text();
-      assert.ok(!/<base\b/i.test(body) && !/http-equiv\s*=\s*["']?refresh/i.test(body), "base and meta refresh are stripped (CSP cannot stop navigation)");
+      assert.ok(!/<base\b/i.test(body) && !/http-equiv\s*=\s*["']?refresh/i.test(body) && !/evil\.example/.test(body), `base and meta refresh are stripped, also with a ">" inside an earlier quoted attribute (CSP cannot stop navigation): ${body}`);
+      assert.ok(body.includes('<meta name="viewport" content="width=device-width">'), "other meta tags stay");
       assert.ok(body.includes(own));
     }
     console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo sends a CSP");
