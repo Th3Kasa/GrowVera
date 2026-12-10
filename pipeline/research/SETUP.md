@@ -64,9 +64,9 @@ Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TA
 
 ## 2. Stripe
 
-1. Set `STRIPE_SECRET_KEY` (Vercel + GitHub secret, for refunds). Prices are built inline from `lib/tiers.ts`.
+1. Set `STRIPE_SECRET_KEY` (site secret + GitHub secret, for refunds; site secrets are Worker secrets on `growvera`). Prices are built inline from `lib/tiers.ts`.
 2. Webhook → `https://www.growvera.com.au/api/stripe-webhook`, events: `checkout.session.completed`, `charge.refunded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Put the signing secret in `STRIPE_WEBHOOK_SECRET`. Without it the endpoint answers 503 and Stripe keeps retrying; a bad signature gets 400.
-3. The Full Audit is sold only while `PAID_AUDIT_ENABLED` is `1` or `true` (Vercel, then redeploy; and a GitHub Actions variable). Payments that still arrive while it is off are recorded as `paid_unmatched` and alerted, never dropped.
+3. The Full Audit is sold only while `PAID_AUDIT_ENABLED` is `1` or `true` (site build env, then redeploy: the Cloudflare build env; and a GitHub Actions variable). Payments that still arrive while it is off are recorded as `paid_unmatched` and alerted, never dropped.
 4. Founding offer: create a 100%-off coupon + promotion code limited to 10 redemptions (e.g. `FIRST10`). The Acquisition bot posts it.
 
 ## 3. Answer engines
@@ -77,7 +77,7 @@ supports web search (GitHub **variable**, so it can change without code):
 `PERPLEXITY_API_KEY`/`PERPLEXITY_MODEL`, `GEMINI_API_KEY`/`GEMINI_MODEL`.
 Free checks and full audits call only **approved** engines: those with both a key
 and a model **and** listed in `PUBLIC_ENGINES` (the engines that have passed QA and
-may be named publicly; GitHub Actions **variable**, and the same value on Vercel).
+may be named publicly; GitHub Actions **variable**, and the same value in the site build env).
 A key on its own is not enough. Free (mini) checks use up to 3 approved engines
 (in the order ChatGPT, Grok, Perplexity, Gemini); full audits use every approved
 engine. The cell runner applies the same rule (`approvedEngines` in
@@ -102,7 +102,7 @@ changed. Fix the adapter in `pipeline/aeo/engines.ts`.
 ## 4. Env vars
 
 See `.env.example` for the full list. The curated list with where each one must be set (and whether it is required) is `lib/envSpec.ts`; `npm run preflight` checks it and `npm run env:check` fails CI if the code reads a variable that is not listed. Where each one goes:
-- **Vercel**: Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `UNSUBSCRIBE_SECRET` (needed before any marketing email: `openssl rand -base64 32`; never rotate it away, see `lib/unsubscribe.ts`).
+- **Site runtime** (Worker secrets on `growvera`): Airtable, Stripe, Zoho, `ADMIN_PASSWORD`, `GITHUB_DISPATCH_TOKEN`, `GITHUB_REPO`, `AGENT_TOKEN_*`, `AGENTS_ENABLED`, `NEXT_PUBLIC_SITE_URL`, `UNSUBSCRIBE_SECRET` (needed before any marketing email: `openssl rand -base64 32`; never rotate it away, see `lib/unsubscribe.ts`).
 - **GitHub Actions secrets**: Airtable, `OPENROUTER_API_KEY`, `GOOGLE_PLACES_API_KEY`, engine keys, `STRIPE_SECRET_KEY`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, `OUTREACH_ENABLED`, `DAILY_OUTREACH_CAP`.
 - **GitHub Actions variables**: engine `*_MODEL` ids, `AEO_DAILY_BUDGET_USD`, `AGENT_PERSONA_NAME`.
 
@@ -110,7 +110,7 @@ See `.env.example` for the full list. The curated list with where each one must 
 
 | Workflow | When | Does |
 |---|---|---|
-| `deliver.yml` | on dispatch + every 15 min | runs queued free checks and paid audits, emails reports |
+| `deliver.yml` | at once when the site dispatches it (`workflow_dispatch` with the `lead` input, needs `GITHUB_DISPATCH_TOKEN` with Actions: write only), plus every 3 hours at minute 17 (`17 */3 * * *`) as a safety net | runs queued free checks and paid audits, emails reports |
 | `lead-engine.yml` | by hand or agent API only (no timer) | prospects a suburb × trade, mini-audits each, drafts pitches; its cold-email step is **frozen** |
 | `optimizer.yml` | by hand only (no timer) | pauses losing outreach variants (there is no outreach data while the engine is frozen) |
 | `ci.yml` | every PR | typecheck + AEO smoke, payments and lead tests + build; required before the owner merges |
@@ -126,14 +126,16 @@ See `.env.example` for the full list. The curated list with where each one must 
 
 ## 7. Preflight (read-only readiness check)
 
-Run it before the first deploy and after any Airtable, Vercel or GitHub settings change:
+Run it before the first deploy and after any Airtable, site-host or GitHub settings change:
 
 ```bash
-vercel env pull .env.preflight.local        # Vercel variables, written to a git-ignored local file (.env*.local); delete it when done
+# Load the site variables into this shell. Cloudflare cannot read secrets back, so
+# export them from wherever you keep them (password manager) into
+# .env.preflight.local (a git-ignored file; delete it when done).
 set -a; . ./.env.preflight.local; set +a
 npm run preflight                      # checklist, exit 0 only if every required item passes
 npm run preflight -- --json            # machine output
-npm run preflight -- --only vercel     # skip GitHub-Actions-only variables (secrets cannot be read back from GitHub)
+npm run preflight -- --only site       # skip GitHub-Actions-only variables (secrets cannot be read back from GitHub)
 ```
 
 It checks the Airtable schema above (tables, fields, types) through the metadata endpoint, the variables in `lib/envSpec.ts` by name only, which answer engines have a key and a model compared with `PUBLIC_ENGINES`, that `deliver.yml` is on `origin/main`, and the payment safety rules (`PAID_AUDIT_ENABLED` on needs `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` and `NOTIFY_TO`). It makes only read requests, never prints a value, and `✗` items make it exit non-zero; `!` items are warnings. `npm run preflight:test` covers it offline in CI.

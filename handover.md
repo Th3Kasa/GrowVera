@@ -1,5 +1,25 @@
 # Handover: GrowVera design loop (10 December 2026)
 
+## Current state: hosting, deploys and CRM (10 December 2026)
+
+This section supersedes anything below about hosting or deploys.
+
+- **Hosting:** the site is moving from Vercel to Cloudflare Workers, built with vinext. The Worker is `growvera` on Cloudflare account `7a446db6…7223`. The DNS cutover is the owner's step; the runbook is `docs/hosting/cloudflare-cutover.md`.
+- **Deploys:** only through `.github/workflows/deploy-worker.yml` in GitHub Actions, never from a cloud session. A push to `claude/cloudflare-vinext` deploys the noindex preview to its own Worker, `growvera-preview` (https://growvera-preview.th3kasax.workers.dev), with its own D1 `growvera-crm-preview` and `CRM_BACKEND=d1`. The name `growvera` is for production only. The production trigger on `main` stays commented out until cutover. Both deploy scripts run `scripts/robots-guard.mjs` before uploading.
+- **`DEPLOY_ENV`** (`production` | `preview`) decides indexing and falls back to `VERCEL_ENV`. Prerendered pages read it at build time, so a build without `DEPLOY_ENV=production` is noindex.
+- **Env var places** (`lib/envSpec.ts`): `site-runtime` (Worker secret), `site-build` (Cloudflare build env), and the GitHub secret/variable places.
+- **CRM:** Airtable stays live. Cloudflare D1 (`growvera-crm`, Oceania, empty) sits behind `CRM_BACKEND=d1`, and flipping it is the owner's call. The plan is `docs/hosting/d1-plan.md`. A new table or field must land in `lib/schema.ts`, a new numbered file in `migrations/`, and `lib/d1.ts`.
+- **Merge chain:** #39 → #38 → #37; #40 can merge any time. Every PR stays a draft, and only the owner merges. Stack with merge commits: no rebase, no force-push.
+- **Owner-gated:**
+  - DNS cutover and nameservers;
+  - Worker secrets (live Stripe only after cutover);
+  - a real email send from the Worker;
+  - the separate preview Worker and D1 for testing;
+  - the auto-merge workflow fix;
+  - the `deliver.yml` schedule;
+  - the D1 import and switch;
+  - lawyer sign-off on the privacy host lines.
+
 Read this first, then `docs/design-system.md` and `docs/design-loop/bar.md`. It is written for the next session and is not served by the site.
 
 ## Where things stand
@@ -233,8 +253,8 @@ A piece is done when all three pass, or when the owner stops the run.
 ## Commands
 
 ```
-pkill -f next-server; pkill -f "next start"; VERCEL_ENV=production npx next build
-VERCEL_ENV=production nohup npx next start -p 3100 &
+pkill -f next-server; pkill -f "next start"; DEPLOY_ENV=production npx next build
+DEPLOY_ENV=production nohup npx next start -p 3100 &
 npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3100
 npx tsx scripts/link-check.mjs http://127.0.0.1:3100
 CHROMIUM_PATH=/opt/pw-browsers/chromium npx tsx scripts/lead-form-check.mjs http://127.0.0.1:3100
@@ -263,6 +283,6 @@ Review tools are in `docs/design-loop/tools/`. They are plain Node with Playwrig
 - Proof gaps, where the copy describes a mechanism instead of showing proof: there are no client results, reviews or install counts on the site.
 - Not verified here:
   - the MP4 path in Safari;
-  - Cal.com dates 27–31 on the Vercel preview;
+  - Cal.com dates 27–31 on the preview;
   - the Terms page "Last updated 10 December 2026", which needs a lawyer's review.
 - The progress page is a private artifact, slug `5c1c2353-3783-46be-8cc4-d06d3001d507`. Update it with each round's verdicts and leave cost figures out.

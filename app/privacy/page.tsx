@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy a paid plan:</strong> your name, email and phone, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
             <strong>Zoho Mail</strong> (Australia) sends and receives our email: your email address and our messages to you.
           </li>
           <li>
-            <strong>Vercel</strong> (United States) hosts the website and keeps standard request logs such as IP address, browser and page visited.
+            <strong>Vercel</strong> and <strong>Cloudflare</strong> (both United States) host the website while we move it from Vercel to Cloudflare, which serves it from data centres worldwide. Either may serve your visit, and both keep standard request logs such as IP address, browser and page visited. Cloudflare also stores enquiries and the do-not-contact list in its database (D1) for our test site, and will store the records listed under Airtable for the live site once we move them there from Airtable.
           </li>
           <li>
             <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs.
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
           </li>
           <li>
-            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email, billing details and payment.
+            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email and phone, your business name, trade, suburb and website, billing details and payment.
           </li>
         </Ul>
         <P>We may also disclose information where the law requires it, or to a buyer of the business who agrees to keep it confidential.</P>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <strong>Payments and bookings.</strong> Stripe and Cal.com set their own cookies on their own pages, under their own privacy policies.
           </li>
           <li>
-            <strong>Hosting logs.</strong> Our host, Vercel, keeps standard request logs to run and protect the site.
+            <strong>Hosting logs.</strong> Our hosts, Vercel and Cloudflare, keep standard request logs to run and protect the site while we move it from one to the other.
           </li>
         </Ul>
       </LegalSection>

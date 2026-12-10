@@ -3,7 +3,7 @@
  * the Cal.com webhook. Kept separate from pipeline/ so the Next app never pulls
  * in the pipeline's Node-only modules (Anthropic SDK, Playwright, etc.).
  */
-import { listRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
+import { listRecords, updateRecords, isConfigured, TABLES, eq, eqCi } from "./store";
 
 export interface LeadView {
   recordId: string;
@@ -42,8 +42,8 @@ function toView(rec: { id: string; fields: Record<string, unknown> }): LeadView 
 /** Fetch a lead by its stable LeadId (the /offer/[id] segment). */
 export async function getLeadByLeadId(leadId: string): Promise<LeadView | null> {
   if (!isConfigured()) return null;
-  const recs = await listRecords(AIRTABLE.tables.leads(), {
-    filterByFormula: `{LeadId} = '${escapeFormulaValue(leadId)}'`,
+  const recs = await listRecords(TABLES.leads(), {
+    where: [eq("LeadId", leadId)],
     maxRecords: 1,
   });
   return recs[0] ? toView(recs[0]) : null;
@@ -60,8 +60,8 @@ export async function findLeadForBooking(leadId?: string, email?: string): Promi
   }
   const e = email?.trim().toLowerCase();
   if (e && isConfigured()) {
-    const recs = await listRecords(AIRTABLE.tables.leads(), {
-      filterByFormula: `LOWER({Email}) = '${escapeFormulaValue(e)}'`,
+    const recs = await listRecords(TABLES.leads(), {
+      where: [eqCi("Email", e)],
       sort: [{ field: "UpdatedAt", direction: "desc" }],
       maxRecords: 1,
     });
@@ -109,5 +109,5 @@ export async function recordBooking(lead: LeadView, change: BookingChange, now =
     line = `${change.kind === "created" ? "Call booked" : "Call moved"} for ${sydneyTime(callAt ?? undefined)} Sydney time.`;
   }
   const notes = [lead.notes?.trim(), `${stamp}: ${line}`].filter(Boolean).join("\n");
-  return updateRecords(AIRTABLE.tables.leads(), [{ id: lead.recordId, fields: { ...fields, Notes: notes, UpdatedAt: now.toISOString() } }]);
+  return updateRecords(TABLES.leads(), [{ id: lead.recordId, fields: { ...fields, Notes: notes, UpdatedAt: now.toISOString() } }]);
 }

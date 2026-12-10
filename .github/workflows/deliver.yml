@@ -2,14 +2,17 @@ name: Deliver audits
 
 # The code half of the Delivery agent. Runs the queue of waiting audits
 # (free checks + paid audits): on dispatch from the website (Stripe payment,
-# check form, agent API) for speed, and hourly as a sweep so nothing is ever
-# lost if a dispatch fails. Hourly, not every 15 minutes: each run bills at
-# least one Actions minute, and dispatch already makes delivery prompt.
+# check form, agent API: workflow_dispatch with the `lead` input, so the
+# site's token needs only Actions: write) for speed, and every 3 hours as a sweep so
+# nothing is ever lost if a dispatch fails. Every 3 hours (owner decision
+# 10 Dec 2026): each idle run costs one Airtable API call (Free plan: 1,000 a
+# month; hourly alone was 720) and one Actions minute, and dispatch already
+# makes delivery prompt.
 on:
   repository_dispatch:
     types: [deliver]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       lead:
@@ -29,6 +32,12 @@ jobs:
     env:
       AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
       AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+      # CRM store: unset = Airtable. The owner sets the CRM_BACKEND variable to d1 to switch
+      # (docs/hosting/d1-plan.md); the D1 REST API then needs the three values below.
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+      CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+      CRM_BACKEND: ${{ vars.CRM_BACKEND }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # The cheap model that reads each AI answer and pulls out the businesses named (pipeline/llm.ts MODELS.cheap).
       OPENROUTER_MODEL_CHEAP: ${{ vars.OPENROUTER_MODEL_CHEAP }}

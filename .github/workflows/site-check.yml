@@ -1,0 +1,61 @@
+name: Site check
+
+# Read-only checks of a deployed copy of the site (scripts/cutover-verify.mjs):
+# indexing, apex → www, robots.txt and sitemap.xml, /admin redirect, GET /api/lead
+# refused, agent API refuses without a token, unsubscribe never claims success
+# without a receipt, and Zoho MX/SPF/DMARC/DKIM over DNS-over-HTTPS (which cloud
+# sessions cannot reach, but a runner can). GET requests only, plus one POST to
+# the agent API with an invalid token. No leads, no emails, nothing written.
+#
+#   - by hand: Actions → Site check → Run workflow, with any base URL;
+#   - daily: only once the owner sets the repository variable HEALTHCHECK_URL
+#     (for example https://www.growvera.com.au, after cutover). Until then the
+#     scheduled run does nothing. A failed run emails the repository owner
+#     through GitHub's default Actions notifications.
+#
+# Optional repository variable ZOHO_DKIM_SELECTOR adds the DKIM check.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Base URL, e.g. https://www.growvera.com.au or https://growvera-preview.th3kasax.workers.dev"
+        required: true
+      flags:
+        description: "Extra flags: --preview, --production, --skip-apex, --no-dns (space-separated)"
+        required: false
+        default: ""
+      dkim_selector:
+        description: "Zoho DKIM selector (optional; defaults to vars.ZOHO_DKIM_SELECTOR)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "41 21 * * *" # daily, 07:41 or 08:41 Sydney time
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.HEALTHCHECK_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: cutover:verify
+        env:
+          BASE_URL: ${{ inputs.base_url || vars.HEALTHCHECK_URL }}
+          FLAGS: ${{ inputs.flags }}
+          DKIM_SELECTOR: ${{ inputs.dkim_selector || vars.ZOHO_DKIM_SELECTOR }}
+        run: |
+          set -f
+          allowed=" --preview --production --skip-apex --no-dns "
+          extra=""
+          for f in $FLAGS; do
+            case "$allowed" in *" $f "*) extra="$extra $f" ;; *) echo "::error::unknown flag $f"; exit 2 ;; esac
+          done
+          case "$BASE_URL" in https://*) ;; *) echo "::error::base URL must start with https://"; exit 2 ;; esac
+          node scripts/cutover-verify.mjs "$BASE_URL" $extra ${DKIM_SELECTOR:+--dkim-selector "$DKIM_SELECTOR"}

@@ -6,7 +6,8 @@
  *   npm run cell:render -- runs/<cellId>    (re-render pages only; see render-cli.ts)
  */
 import { parseArgs } from "node:util";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadCell, writeJson } from "./cell";
 import { ClaimsError, isExpired, writePages, type CellMeta, type Findings } from "./render";
 
@@ -52,7 +53,7 @@ function cli() {
   console.log(`${cell.cellId}: QA ${cell.qa.status} by ${cell.qa.by} at ${cell.qa.at}. Pages re-rendered.`);
 }
 
-if (require.main === module) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     cli();
   } catch (err) {

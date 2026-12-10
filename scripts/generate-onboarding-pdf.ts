@@ -7,6 +7,7 @@
  * Plan wording, price, ABN and email come from lib/, never from this file.
  * Output lands in ops/onboarding/out/ (gitignored: it carries client names).
  */
+import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -25,7 +26,7 @@ export interface OnboardingInput {
   tier: OnboardingTier;
 }
 
-const REPO_ROOT = path.join(__dirname, "..");
+const REPO_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATE_PATH = path.join(REPO_ROOT, "ops", "onboarding", "template.html");
 const OUT_DIR = path.join(REPO_ROOT, "ops", "onboarding", "out");
 const FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium";
@@ -201,7 +202,7 @@ async function main(argv: string[]): Promise<void> {
   console.log(`Wrote ${written}`);
 }
 
-if (require.main === module) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).catch((err: unknown) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);

@@ -10,12 +10,12 @@ import type { SiteArtifact } from "./types";
  *   "hosted" (default in CI/GitHub Actions):
  *     Returns url = ${NEXT_PUBLIC_SITE_URL}/demo/${businessId}.
  *     The HTML is NOT written to disk — it's stored on the Lead via demoHtml
- *     and served from Airtable by the /demo/[id] Next.js route on Vercel.
+ *     and served from the CRM by the site's /demo/[id] route (the Cloudflare Worker).
  *     No per-demo deployments, no extra cost.
  *
  *   "local" (default locally when DEPLOY_TARGET is unset):
  *     Writes pipeline/output/<slug>/index.html and returns a file:// URL.
- *     Good for quick local testing without needing Vercel/Airtable round-trips.
+ *     Good for quick local testing without needing site/CRM round-trips.
  */
 export async function deploy(artifact: SiteArtifact): Promise<{ path: string; url: string; html?: string }> {
   const target = process.env.DEPLOY_TARGET ?? "local";

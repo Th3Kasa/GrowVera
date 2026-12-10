@@ -34,6 +34,8 @@ type Row = { id: string; createdTime: string; fields: Record<string, unknown> };
 const tables = new Map<string, Row[]>();
 const rows = (t: string) => tables.get(t) ?? tables.set(t, []).get(t)!;
 let failing = false;
+/** What Airtable answers while `failing` (default: a 503 outage). */
+let failure: { status: number; body: unknown } = { status: 503, body: { error: "SERVICE_UNAVAILABLE" } };
 let failPatch = false;
 /** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
 let missingFields = new Set<string>();
@@ -49,11 +51,16 @@ function matches(formula: string | null, fields: Record<string, unknown>): boole
 globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
   if (url.hostname === "api.github.com") {
+    // workflow_dispatch on deliver.yml: the token needs only Actions: write (not Contents, as repository_dispatch would).
+    assert.equal(url.pathname, "/repos/th3kasa/growvera/actions/workflows/deliver.yml/dispatches");
+    const sent = JSON.parse(String(init?.body ?? "{}"));
+    assert.equal(sent.ref, "main");
+    assert.equal(typeof sent.inputs?.lead, "string");
     dispatches++;
     return new Response(null, { status: 204 });
   }
   if (url.hostname !== "api.airtable.com") throw new Error(`unexpected network call in lead test: ${url.href}`);
-  if (failing) return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
+  if (failing) return new Response(JSON.stringify(failure.body), { status: failure.status });
   const table = decodeURIComponent(url.pathname.split("/")[3] ?? "");
   const method = init?.method ?? "GET";
   if (method === "GET") {
@@ -250,6 +257,23 @@ async function main() {
     assert.match(founderMails()[0].subject, /NOT stored/);
     for (const needle of ["fail@example.test", "Plumber", "Cronulla NSW", "example.com.au", "code: K7Q2", "result email: yes"]) assert.ok(founderMails()[0].text.includes(needle), `failure alert includes ${needle}`);
     assert.equal(dispatches, 0);
+
+    // Rate limit and the Free plan's monthly API cap: same path, the full lead reaches the founder.
+    for (const f of [
+      { status: 429, body: { errors: [{ error: "RATE_LIMIT_REACHED" }] } },
+      { status: 429, body: { errors: [{ error: "PUBLIC_API_BILLING_LIMIT_EXCEEDED", message: "billing limit exceeded" }] } },
+    ]) {
+      reset();
+      failing = true;
+      failure = f;
+      const r2 = await post(POST, base("capped@example.test"));
+      failing = false;
+      failure = { status: 503, body: { error: "SERVICE_UNAVAILABLE" } };
+      assert.equal(r2.status, 502, "visitor is told it was not stored (and to email us)");
+      assert.equal(founderMails().length, 1);
+      assert.match(founderMails()[0].subject, /NOT stored/);
+      for (const needle of ["capped@example.test", "Plumber", "Cronulla NSW"]) assert.ok(founderMails()[0].text.includes(needle), `${JSON.stringify(f.body)} alert includes ${needle}`);
+    }
 
     reset();
     delete process.env.AIRTABLE_API_KEY;

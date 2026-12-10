@@ -13,7 +13,8 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../lib/sampleCheck";
@@ -24,7 +25,7 @@ import { buildPrompts } from "../pipeline/aeo/prompts";
 import { enginesFor } from "../pipeline/aeo/engines";
 import HowWeCheckPage from "../app/how-we-check/page";
 
-const root = join(__dirname, "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENGINE_ENV = ["OPENAI_API_KEY", "OPENAI_SEARCH_MODEL", "XAI_API_KEY", "XAI_SEARCH_MODEL", "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL"];
 
 function withEnv<T>(values: Record<string, string | undefined>, fn: () => T): T {

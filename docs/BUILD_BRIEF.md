@@ -35,8 +35,8 @@ Targets: A$5,000 revenue, then Managed clients. Month-1 cash budget is A$200, so
 6. **Prices** are in AUD with the site's existing "no GST" wording. Do not add GST.
 7. **Instagram.** No cold DMs, scraping, browser bots or tools that ask for the password. One private reply per comment. Never use the Human Agent tag for automated messages. Every reel with an AI voice is flagged for the "AI info" label. Nothing is published unless it sits in `content/approved/`.
 8. **Do not automate the ChatGPT, Gemini or Perplexity apps.** The founder asks the audit questions by hand and records the answers.
-9. **Secrets** live in `.env` or Vercel environment variables, never in git, never printed. `growvera-kit` gets a read-only restricted Stripe key. The site's server key is never copied out of Vercel.
-10. **Site changes** go to `th3kasa/growvera` as a pull request with CI green. Do not merge, deploy to production, change Vercel settings, or switch on `KIT_ENABLED` or `PAID_AUDIT_ENABLED`.
+9. **Secrets** live in `.env`, Cloudflare Worker secrets, never in git, never printed. `growvera-kit` gets a read-only restricted Stripe key. The site's server key is never copied out of the site's secret store.
+10. **Site changes** go to `th3kasa/growvera` as a pull request with CI green. Do not merge, deploy to production, change hosting settings, or switch on `KIT_ENABLED` or `PAID_AUDIT_ENABLED`.
 11. **No outside actions.** Do not create accounts, spend money, email real people or post anywhere. Draft it and ask.
 12. **Email.** Marketing email goes only to people who gave their address on a GrowVera form or bought, and always carries an unsubscribe link and the sender's identity. The 389 legacy trade prospects are never emailed.
 13. **Writing.** Plain Australian English, about a grade 8 reading level, no jargon.
@@ -55,7 +55,7 @@ Targets: A$5,000 revenue, then Managed clients. Month-1 cash budget is A$200, so
 
 ## 4. Phase 0: the founder's list (not Claude Code)
 
-- Upgrade Vercel from Hobby to Pro before the first sale. Hobby is for non-commercial use only.
+- Hosting: Cloudflare Workers Paid, already paid for (cutover runbook: `docs/hosting/cloudflare-cutover.md`).
 - Create the empty private GitHub repo `growvera-kit`.
 - Find the DNS login for growvera.com.au (name servers at nameserver.net.au). Sending email from the domain needs DNS records. If the site already sends email, Phase 5 reuses that sender.
 - In Stripe, widen the product description to cover downloadable guides, and create a restricted read-only key for `growvera-kit`.

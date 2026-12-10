@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getSummary } from "@/lib/dashboard";
-import { listRecords, isConfigured, AIRTABLE } from "@/lib/airtable";
+import { listRecords, isConfigured, TABLES, eq, isEmpty, notEmpty } from "@/lib/store";
 import { formatAud } from "@/lib/tiers";
 import AdminControls from "./AdminControls";
 import { redirect } from "next/navigation";
@@ -36,8 +36,8 @@ interface ActionLead { id: string; name: string; phone: string; region?: string;
 
 async function actionQueue(): Promise<ActionLead[]> {
   if (!isConfigured()) return [];
-  const recs = await listRecords<Record<string, unknown>>(AIRTABLE.tables.leads(), {
-    filterByFormula: `AND({Status} = 'ready', {Phone} != '', {Email} = '')`,
+  const recs = await listRecords<Record<string, unknown>>(TABLES.leads(), {
+    where: [eq("Status", "ready"), notEmpty("Phone"), isEmpty("Email")],
     maxRecords: 20,
     sort: [{ field: "Score", direction: "desc" }],
     fields: ["LeadId", "Business", "Name", "Phone", "Region", "OfferUrl", "Pitch"],
@@ -57,7 +57,7 @@ async function actionQueue(): Promise<ActionLead[]> {
 
 async function recentLeads(): Promise<RecentLead[]> {
   if (!isConfigured()) return [];
-  const recs = await listRecords<Record<string, unknown>>(AIRTABLE.tables.leads(), {
+  const recs = await listRecords<Record<string, unknown>>(TABLES.leads(), {
     maxRecords: 12,
     sort: [{ field: "UpdatedAt", direction: "desc" }],
   });

@@ -1,4 +1,4 @@
-import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE, type AirtableRecord } from "../lib/airtable";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES, eq, type StoreRecord as AirtableRecord } from "../lib/store";
 import type { Business, Lead, LeadStatus } from "./types";
 
 /**
@@ -105,7 +105,7 @@ function fromRecord(rec: AirtableRecord): Lead {
 
 export class AirtableCrm {
   private entries = new Map<string, Entry>();
-  private table = AIRTABLE.tables.leads();
+  private table = TABLES.leads();
 
   async init(): Promise<void> {
     if (!isConfigured()) {
@@ -202,8 +202,8 @@ export class AirtableCrm {
  * app, e.g. the Cal webhook marking a lead Booked). */
 export async function findLeadRecordIdById(businessId: string): Promise<string | null> {
   if (!isConfigured()) return null;
-  const recs = await listRecords(AIRTABLE.tables.leads(), {
-    filterByFormula: `{LeadId} = '${escapeFormulaValue(businessId)}'`,
+  const recs = await listRecords(TABLES.leads(), {
+    where: [eq("LeadId", businessId)],
     maxRecords: 1,
   });
   return recs[0]?.id ?? null;

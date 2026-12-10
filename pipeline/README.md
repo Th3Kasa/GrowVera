@@ -75,7 +75,7 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 | `prospector.ts` | Find no-website businesses (Google Places v1 / sample) + scoring |
 | `gatherer.ts` | Normalise photos/details |
 | `builder.ts` | Bespoke site via the build model (cached design system) or template |
-| `deployer.ts` | Write site locally; seam for Vercel/Cloudflare live deploy |
+| `deployer.ts` | Write site locally; seam for a live demo deploy (hosted mode serves demos from the site's `/demo/[id]` route) |
 | `reviewer.ts` | Playwright desktop+mobile screenshots → vision-model QA |
 | `pitcher.ts` | Personalised outreach email |
 | `crm.ts` | Local-JSON CRM with dedupe + lapsed-lead detection |
@@ -84,8 +84,8 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 
 ## Next steps to productionise
 
-- Swap `deployer.ts` for a real Vercel/Cloudflare Pages deploy (free subdomains).
-- Point `crm.ts` at Supabase (reuse the REST pattern in `lib/subscriptions.ts`).
+- Swap `deployer.ts` for a real per-demo deploy (e.g. Cloudflare Workers static assets) if hosted `/demo/[id]` stops being enough.
+- Shared store: `CRM_BACKEND=d1` already points the pipeline at Cloudflare D1 through `lib/store.ts` (docs/hosting/d1-plan.md).
 - (Frozen) Cold pitches by email and the scheduled 5-touch sequence are
   retired. Consented email follows the templates in `ops/drafts/README.md`:
   one email, then at most two follow-ups (day +3, day +8).
