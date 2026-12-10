@@ -86,6 +86,17 @@ async function main() {
   const guessed = await cli.checkContact(lead, { ...base, email: "basem.guess@nepean-sun-solar.example" }, fixtureDeps());
   assert.throws(() => r.store.addContact(guessed), /not found on the page/, "a guessed address is refused");
 
+  // addressShown matches the whole address only; addContact itself checks the page is on the lead's own site.
+  {
+    const { addressShown } = require("./signals") as typeof import("./signals");
+    assert.equal(addressShown("<p>Write to myinfo@acme-solar.example today</p>", "info@acme-solar.example"), false, "myinfo@ does not confirm info@");
+    assert.equal(addressShown("<p>Email info@acme-solar.example.</p>", "info@acme-solar.example"), true);
+    assert.equal(addressShown('<a href="mailto:info@acme-solar.example">Email us</a>', "info@acme-solar.example"), true);
+    assert.equal(addressShown("<p>info@acme-solar.example.au</p>", "info@acme-solar.example"), false, "a longer domain does not match");
+    const ok = await cli.checkContact(lead, base, fixtureDeps());
+    assert.throws(() => r.store.addContact({ ...ok, pageUrl: "https://elsewhere.example/contact" }), /lead's own site/, "addContact refuses a page on another site even if a caller skips checkContact");
+  }
+
   // The site check never returns an email address (no harvesting: Spam Act Part 3).
   for (const l of r.store.leads()) assert.ok(!JSON.stringify(l.site).includes("@"), "site check output carries no address");
 
@@ -106,6 +117,16 @@ async function main() {
     assert.ok(store.events(item.leadId).some((e) => e.type === "email_sent" && e.step === "email"), "sending records email_sent");
     const due = dueTouches(store, new Date("2026-12-13T10:00:00+11:00")).due.filter((t) => t.leadId === item.leadId);
     assert.deepEqual(due.map((t) => t.step), ["followup1"], "follow-up 1 is due on day +3");
+    // The weekly cap counts first emails however they were recorded (queue or by hand).
+    const { weeklyLetterCount, WEEKLY_LETTER_CAP } = require("./queue") as typeof import("./queue");
+    const before = weeklyLetterCount(store, now);
+    assert.equal(before, 1, "the email marked sent counts once");
+    for (let i = before; i < WEEKLY_LETTER_CAP; i++) store.appendEvent({ type: "email_sent", leadId: `cap-${i}`, at: now.toISOString(), step: "email", by: "Basem" });
+    assert.equal(weeklyLetterCount(store, now), WEEKLY_LETTER_CAP);
+    const another = store.queue().find((q) => q.step === "email" && q.status === "pending_review")!;
+    store.putQueueItem({ ...another, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(another.draft), report: "" } });
+    transition(store, another.key, "approved", "Basem", now);
+    assert.throws(() => transition(store, another.key, "posted", "Basem", now), /weekly cap/, "the 21st first email in a week is refused");
   }
 
   // The site examples in ops/drafts pass, one batch per kind.

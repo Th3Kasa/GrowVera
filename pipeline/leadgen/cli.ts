@@ -36,7 +36,8 @@ import { ICP } from "./icp";
 import { buildCallCard, buildColdEmail, buildLetter, COLD_TEMPLATE, draftBody, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
 import { readyToSend } from "./send";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
-import { edit, enqueue, gatedTransition, next } from "./queue";
+import { edit, enqueue, gatedTransition, next, WEEKLY_LETTER_CAP, weeklyLetterCount } from "./queue";
+import { assertPolicyLive } from "./send";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, DNC_MAX_AGE_DAYS } from "./schedule";
 import { scoreLead } from "./score";
 import { checkSite } from "./siteCheck";
@@ -428,6 +429,8 @@ async function main(argv: string[]) {
       }
       const to: Record<string, QueueStatus> = { approve: "approved", reject: "rejected", printed: "printed", posted: "posted", cancel: "cancelled", reopen: "pending_review" };
       if (!to[action]) throw new Error(`unknown queue action ${action}`);
+      const item = store.queue().find((x) => x.key === key);
+      if (to[action] === "posted" && item && item.step !== "letter" && item.step !== "call") await assertPolicyLive();
       await gatedTransition(store, key, to[action], by(), now, { note: values.note, confirmed: values.confirmed });
       console.log(`${key} → ${to[action]}`);
       return;
@@ -476,7 +479,7 @@ async function main(argv: string[]) {
     case "consent": {
       const id = need(sub, "LEAD_ID");
       recordConsent(store, { leadId: id, channel: need(values.channel, "--channel") as "email", granted: values.granted === "yes", words: need(values.words, "--words (their words)"), by: by() }, now);
-      console.log(`consent recorded for ${id}. Put the email address on their Leads row with ConsentMarketing ticked; it is never kept in this store.`);
+      console.log(`consent recorded for ${id}. This is for EXPRESS consent only (a clear yes on a call, or a reply asking for more). Only then put their address on the Leads row with ConsentMarketing ticked; never for an address that was only copied from their website.`);
       return;
     }
     case "suppress": {
@@ -494,6 +497,7 @@ async function main(argv: string[]) {
       const id = need(sub, "LEAD_ID");
       const step = need(values.step, "--step email|followup1|followup2") as "email" | "followup1" | "followup2";
       if (!["email", "followup1", "followup2"].includes(step)) throw new Error("--step must be email, followup1 or followup2");
+      if (step === "email" && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} first contacts already sent in the last 7 days`);
       store.appendEvent({ type: "email_sent", leadId: id, at: now.toISOString(), step, by: by() });
       console.log(`${step} recorded for ${id}`);
       return;

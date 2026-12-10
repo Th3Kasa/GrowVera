@@ -81,14 +81,15 @@ export function weeklyLetterCount(store: LeadStore, now: Date): number {
   const end = now.getTime();
   const start = end - WEEK_MS;
   return store.queue().filter((q) => {
-    // First contacts only: letters, and first emails. Follow-ups do not count.
-    if (q.step !== "letter" && q.step !== "email") return false;
+    // Letters here; first emails are counted from email_sent events below, so an
+    // email recorded by hand (`email-sent`) counts too, and nothing counts twice.
+    if (q.step !== "letter") return false;
     return q.history.some((h) => {
       if (h.to !== "posted") return false;
       const t = Date.parse(h.at);
       return t >= start && t <= end;
     });
-  }).length;
+  }).length + store.events().filter((e) => e.type === "email_sent" && e.step === "email" && Date.parse(e.at) >= start && Date.parse(e.at) <= end).length;
 }
 
 /** Statuses that need a passing outreach:lint result on the current draft. */

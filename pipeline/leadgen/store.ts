@@ -157,6 +157,16 @@ export class LeadStore {
     if (!/^[^@\s<>()]+@[^@\s<>()]+\.[a-z]{2,}$/i.test(c.email)) throw new Error(`"${c.email}" is not an email address`);
     if (c.basis !== "owner" && c.basis !== "role") throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
     if (c.noRefusalStatement !== true) throw new Error("the no-refusal-statement check (Sch 2 cl 4(2)(d)) must be confirmed");
+    const lead = this.getLead(c.leadId);
+    if (!lead) throw new Error(`no lead ${c.leadId}`);
+    const host = (u: string | undefined) => {
+      try {
+        return u ? new URL(u).hostname.replace(/^www\./, "").toLowerCase() : "";
+      } catch {
+        return "";
+      }
+    };
+    if (!host(lead.site.finalUrl) || host(c.pageUrl) !== host(lead.site.finalUrl)) throw new Error(`the page must be on the lead's own site (${host(lead.site.finalUrl) || "unknown"}), not ${host(c.pageUrl) || c.pageUrl}`);
     if (!c.pageCheck.addressShown) throw new Error("the address was not found on the page given; it must be conspicuously published there");
     if (c.pageCheck.refusalPhrase) throw new Error(`the page says "${c.pageCheck.refusalPhrase}": no inferred consent (Sch 2 cl 4(2)(d))`);
     if (!c.by || /^(dry-run|bot|agent|claude)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");

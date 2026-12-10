@@ -206,6 +206,9 @@ export function refusalPhrase(html: string): string | null {
  */
 export function addressShown(html: string, email: string): boolean {
   const e = email.trim().toLowerCase();
+  const esc = e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Whole address only: "myinfo@x" must not confirm "info@x".
+  const whole = new RegExp(`(?<![a-z0-9._%+-])${esc}(?![a-z0-9._%+-]*[a-z0-9])`, "i");
   const decoded = decodeEntities(html).toLowerCase();
-  return decoded.includes(`mailto:${e}`) || visibleText(html).toLowerCase().includes(e);
+  return new RegExp(`mailto:${esc}(?![a-z0-9._%+-]*[a-z0-9])`, "i").test(decoded) || whole.test(visibleText(html));
 }
