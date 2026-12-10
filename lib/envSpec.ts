@@ -57,6 +57,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild on Vercel"),
   e("FREE_CHECK_LIVE", [B], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild on Vercel"),
   e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing"),
+  e("VERCEL", ["system"], false, "set by Vercel on every deployment; /admin/queue stays off when it is present"),
 
   // --- Email and alerts
   e("ZOHO_SMTP_PASS", [V, S], true, "SMTP password; every client email and founder alert"),
@@ -101,6 +102,8 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AEO_COST_PERPLEXITY", [G], false, "cost per query override for budgeting"),
   e("AEO_COST_GEMINI", [G], false, "cost per query override for budgeting"),
   e("CELL_MAX_COST_USD", [L], false, "cell runner: refuse a run whose estimated spend is over this many USD (default 2)"),
+  e("LEADGEN_DIR", [L], false, "installer lead system: local store folder (default pipeline/.leadgen); tests point it at a temp folder"),
+  e("LEADGEN_ADMIN", [L], false, "1 turns on /admin/queue under next dev on the founder's computer; never set on Vercel"),
   e("AEO_ALLOW_SIMULATED", [L], false, "1 lets simulated audits be emailed; leave unset in production"),
   e("AGENT_PERSONA_NAME", [G], false, "name used in agent-written email"),
 
@@ -114,7 +117,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("CATEGORY", [L], false, "lead engine run input"),
   e("LIMIT", [L], false, "lead engine run input"),
   e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
-  e("CHROMIUM_PATH", [L], false, "browser path for the form check script"),
+  e("CHROMIUM_PATH", [L], false, "browser path for the form check script and the lead system PDFs"),
   e("SHOTS_DIR", [L], false, "form check script: also save desktop and iPhone screenshots of the form and estimator to this folder"),
   e("USE_FRONTIER", [L], false, "pipeline model routing"),
   e("ANTHROPIC_API_KEY", [L], false, "pipeline model routing (OpenRouter is the default)"),

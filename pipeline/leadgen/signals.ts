@@ -8,8 +8,8 @@ import type { Signal, SiteIdentity, Trade } from "./types";
 export const STATIC_HTML_LIMIT = "Static HTML only: tags or forms injected by JavaScript are not seen.";
 
 export const TAG_PATTERNS = {
-  ads: /googleadservices\.com|AW-\d{6,}|googleads\.g\.doubleclick\.net/i,
-  meta: /connect\.facebook\.net\/[^"']{0,300}fbevents\.js|fbq\(/i,
+  ads: /googleadservices\.com|AW-\d{6,}|googleads\.g\.doubleclick\.net/,
+  meta: /connect\.facebook\.net\/[^"']{0,300}fbevents\.js|fbq\(/,
   gtm: /googletagmanager\.com\/gtm\.js|GTM-[A-Z0-9]+/,
 };
 

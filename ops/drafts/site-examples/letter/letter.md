@@ -16,7 +16,7 @@ I'm Sam Citizen from GrowVera. I work with solar and battery installers around P
 
 What I found: The home page shows your number, 02 5550 0101, as plain text. It is not set up as a tap-to-call link (the kind a phone can dial with one tap).
 
-How I checked: I loaded the home page on 10 November 2026, read its code, and opened it on my phone before writing to you. It is a snapshot of that day, checked on 10 November 2026: sites change. I have not seen your enquiries or your results, and this letter says nothing about them.
+How I checked: I loaded the home page on 10 November 2026 and read its code. It is a snapshot of that day, checked on 10 November 2026: sites change. I have not seen your enquiries or your results, and this letter says nothing about them.
 
 If you'd like the free Scorecard (your website on a phone, your Google reviews next to nearby installers, and what AI assistants say), scan the code or go to growvera.com.au/audit?c=FFPH97. I may also ring you to ask whether you'd like it emailed.
 

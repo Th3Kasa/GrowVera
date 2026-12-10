@@ -149,7 +149,7 @@ I'm ${o.sender.name} from GrowVera. I work with ${trade.plural} around ${corrido
 
 What I found: ${f.body}
 
-How I checked: I loaded the home page on ${day}, read its code, and opened it on my phone before writing to you. It is a snapshot of that day, checked on ${day}: sites change. I have not seen your enquiries or your results, and this letter says nothing about them.
+How I checked: I loaded the home page on ${day} and read its code. It is a snapshot of that day, checked on ${day}: sites change. I have not seen your enquiries or your results, and this letter says nothing about them.
 
 If you'd like the free Scorecard (your website on a phone, your Google reviews next to nearby installers, and what AI assistants say), scan the code or go to ${auditUrl(lead.code)}. I may also ring you to ask whether you'd like it emailed.
 
@@ -241,8 +241,8 @@ ${mdToHtml(draftBody(draft))}
 export async function toPdfs(jobs: { html: string; pdfPath: string }[]): Promise<void> {
   if (!jobs.length) return;
   const { chromium } = await import("playwright");
-  // PLAYWRIGHT_CHROMIUM_PATH: use an already-installed Chromium when the bundled one is missing.
-  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {});
+  // CHROMIUM_PATH: use an already-installed Chromium when the bundled one is missing.
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     const page = await browser.newPage();
     for (const j of jobs) {
