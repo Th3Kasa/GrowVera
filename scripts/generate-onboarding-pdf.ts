@@ -99,7 +99,7 @@ export function renderOnboardingHtml(input: OnboardingInput): string {
 
   const template = readFileSync(TEMPLATE_PATH, "utf8");
   const withTiers = applyTiers(template, input.tier);
-  // A replacer function keeps "$" in values (prices like A$990) from being read as a replacement pattern.
+  // A replacer function keeps "$" in values (as in prices) from being read as a replacement pattern.
   const html = withTiers.replace(/\{\{([A-Z_]+)\}\}/g, (token, key: string) => {
     if (!(key in values)) throw new Error(`onboarding template: unknown token ${token}`);
     return escapeHtml(values[key]);
