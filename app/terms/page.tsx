@@ -140,7 +140,13 @@ export default function TermsPage() {
 
       <LegalSection title="10. Privacy">
         <P>
-          We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth). If you give us your customers&apos; contact details, you confirm you have a lawful basis to do so and that contacting them complies with the Spam Act 2003 (Cth) and the Privacy Act.
+          We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth).
+        </P>
+        <P>
+          Your customer data. You control the personal information of your customers. Where our work needs it, we access it only inside systems you own, using access you give us and can remove at any time, and only to deliver the agreed work. We do not copy it into our own systems or use it for any other purpose. If we become aware of unauthorised access to it through our account, we will tell you promptly so you can meet your own obligations. When the work ends, you remove our access.
+        </P>
+        <P>
+          Follow-up and review-request messages we set up are sent from your systems, to your customers, in your name. You confirm you have a lawful basis to contact those customers and that doing so complies with the Spam Act 2003 (Cth) and the Privacy Act.
         </P>
       </LegalSection>
 
