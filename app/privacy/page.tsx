@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
           </li>
           <li>
-            <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. This stays on our own computer.
+            <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. We keep this record on our own computer. The emails we send stay in our mailbox (Zoho Mail), and if you opt out, your address goes on our do-not-contact list (section 5).
           </li>
           <li>
             <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
           <strong>Marketing email.</strong> If you use our form, we send you marketing email only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
         </P>
         <P>
-          <strong>If we contact your business first.</strong> We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says you don&apos;t want unsolicited messages at that address. Each email says where we found the address and when.
+          <strong>If we contact your business first.</strong> This is separate from the form&apos;s marketing box. We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says you don&apos;t want unsolicited messages at that address. Each email says where we found the address and when.
         </P>
         <P>Every marketing email names GrowVera and our ABN and has an unsubscribe link. To stop marketing email at any time:</P>
         <Ul>
