@@ -86,7 +86,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
               <input id={fid("job")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.jobValue.min} max={STAKE_LIMITS.jobValue.max} step={STAKE_LIMITS.jobValue.step} value={raw.jobValue} onChange={typedJob} aria-invalid={adjusted("jobValue") || undefined} aria-describedby={fid("job-hint")} />
             </div>
             <p id={fid("job-hint")} style={hint}>
-              {preset !== "custom" ? "Replace with your average job. " : ""}
+              {preset !== "custom" ? "Starting value, replace it with your average job. " : ""}
               {adjusted("jobValue") ? ` Using ${formatAudWhole(inputs.jobValue)}.` : null}
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
             <div className="gv-adorn gv-adorn--post" data-adorn="%">
               <input id={fid("close")} className="gv-field tnum" type="number" inputMode="decimal" min={STAKE_LIMITS.closeRate.min} max={STAKE_LIMITS.closeRate.max} step={STAKE_LIMITS.closeRate.step} value={raw.closeRate} onChange={set("closeRate")} aria-invalid={adjusted("closeRate") || undefined} aria-describedby={fid("close-hint")} />
             </div>
-            <p id={fid("close-hint")} style={hint}>Replace with your own close rate.</p>
+            <p id={fid("close-hint")} style={hint}>Starting value, replace it with your own close rate.</p>
           </div>
 
           <div>
