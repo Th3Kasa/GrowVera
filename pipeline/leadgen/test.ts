@@ -138,6 +138,15 @@ async function main() {
     assert.ok((await lintBatch(drafts, { today: "2026-11-12" })).ok, `ops/drafts/site-examples/${kind} passes outreach:lint`);
   }
 
+  // Letters and calls are off unless explicitly opted in (owner decision 10 Dec 2026).
+  delete process.env.LEADGEN_OPT_IN;
+  assert.throws(() => cli.requireOptIn("letters"), /switched off/);
+  assert.throws(() => cli.requireOptIn("calls"), /switched off/);
+  process.env.LEADGEN_OPT_IN = "letters";
+  assert.doesNotThrow(() => cli.requireOptIn("letters"));
+  assert.throws(() => cli.requireOptIn("calls"), /switched off/);
+  delete process.env.LEADGEN_OPT_IN;
+
   // Scoring: tier caps and freshness.
   const site = r.store.leads()[0].site;
   const stale = scoreLead({ site, reviewCount: 40, now: new Date("2026-12-30T10:00:00+11:00") });

@@ -9,14 +9,14 @@
  *   npm run leads -- emails --by Basem                     queue a first cold email for each graded lead with an evidenced address
  *   npm run leads -- followups --by Basem                  queue the day +3 and day +8 follow-ups that are due (then no more)
  *   npm run leads -- send KEY                              print an APPROVED email ready to send from your mailbox (nothing is sent)
- *   npm run leads -- letters --by Basem                    queue letters for graded leads (optional; first contact is now email)
+ *   npm run leads -- letters --by Basem                    OFF: letters (needs LEADGEN_OPT_IN=letters)
  *   npm run leads -- queue [list|next|show|approve|reject|edit|printed|posted|cancel] [KEY] --by Basem
  *        approve needs --confirmed: you opened their site on a phone and the finding is still true
  *   npm run leads -- suppress LEAD_ID --reason "asked by post not to write" --by Basem
  *   npm run leads -- email-sent LEAD_ID --step email|followup1|followup2 --by Basem
- *   npm run leads -- render KEY                            PDF of one approved letter
- *   npm run leads -- wash LEAD_ID --on-register no --by Basem    record a Do Not Call Register wash
- *   npm run leads -- callcard LEAD_ID --by Basem           call card (needs a fresh wash)
+ *   npm run leads -- render KEY                            OFF: PDF of one approved letter (needs LEADGEN_OPT_IN=letters)
+ *   npm run leads -- wash LEAD_ID --on-register no --by Basem    OFF: Do Not Call wash (needs LEADGEN_OPT_IN=calls)
+ *   npm run leads -- callcard LEAD_ID --by Basem           OFF: call card (needs LEADGEN_OPT_IN=calls and a fresh wash)
  *   npm run leads -- outcome LEAD_ID --result yes|not_now|no|wrong_number|do_not_contact [--note "..."] --by Basem
  *   npm run leads -- consent LEAD_ID --channel email --granted yes --words "..." --by Basem
  *   npm run leads -- funnel-import                          read Scorecard requests with a letter code from Airtable Leads (1-2 API calls)
@@ -261,6 +261,16 @@ export function queueColdEmail(store: LeadStore, lead: Lead, sender: Sender, con
   return enqueue(store, { leadId: lead.id, step: stepKey, template: COLD_TEMPLATE, draft, signal: signal.id, hold }, by, now);
 }
 
+/**
+ * Posted letters and calls are OFF (owner, 10 Dec 2026: no letters, "I will
+ * not cold call"). The code stays so the owner can reverse it: set
+ * LEADGEN_OPT_IN=letters and/or calls to use those commands again.
+ */
+export function requireOptIn(what: "letters" | "calls"): void {
+  const on = (process.env.LEADGEN_OPT_IN ?? "").split(",").map((s) => s.trim().toLowerCase());
+  if (!on.includes(what)) throw new Error(`${what} are switched off (owner decision 10 Dec 2026). First contact is email. To use ${what} again, set LEADGEN_OPT_IN=${what}.`);
+}
+
 // ---------- CLI
 
 function need<T>(v: T | undefined, what: string): T {
@@ -389,6 +399,7 @@ async function main(argv: string[]) {
       return;
     }
     case "letters": {
+      requireOptIn("letters");
       const sender = realSender();
       if (!sender) throw new Error("the real sender (legal name, phone, postal address) is not recorded in lib/site.ts SENDER yet. Use dry-run until it is.");
       const who = by();
@@ -437,6 +448,7 @@ async function main(argv: string[]) {
       return;
     }
     case "render": {
+      requireOptIn("letters");
       const key = need(sub, "queue item KEY");
       const q = store.queue().find((x) => x.key === key);
       if (!q || q.step !== "letter") throw new Error(`no letter ${key}`);
@@ -452,6 +464,7 @@ async function main(argv: string[]) {
       return;
     }
     case "wash": {
+      requireOptIn("calls");
       const id = need(sub, "LEAD_ID");
       const on = need(values["on-register"], "--on-register yes|no");
       store.appendEvent({ type: "dnc_wash", leadId: id, at: now.toISOString(), onRegister: on === "yes", by: by() });
@@ -459,6 +472,7 @@ async function main(argv: string[]) {
       return;
     }
     case "callcard": {
+      requireOptIn("calls");
       const id = need(sub, "LEAD_ID");
       const lead = store.getLead(id);
       if (!lead) throw new Error(`no lead ${id}`);

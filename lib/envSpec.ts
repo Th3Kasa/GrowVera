@@ -102,6 +102,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AEO_COST_GEMINI", [G], false, "cost per query override for budgeting"),
   e("CELL_MAX_COST_USD", [L], false, "cell runner: refuse a run whose estimated spend is over this many USD (default 2)"),
   e("LEADGEN_DIR", [L], false, "installer lead system: local store folder (default pipeline/.leadgen); tests point it at a temp folder"),
+  e("LEADGEN_OPT_IN", [L], false, "lead system: comma list (letters, calls) to switch posted letters or calls back on; both are off by owner decision 10 Dec 2026"),
   e("LEADGEN_ADMIN", [L], false, "1 turns on /admin/queue under next dev on the founder's computer; never set on the hosted site"),
   e("NODE_ENV", ["system"], false, "set by Next.js; /admin/queue runs only in development"),
   e("AEO_ALLOW_SIMULATED", [L], false, "1 lets simulated audits be emailed; leave unset in production"),

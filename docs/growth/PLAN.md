@@ -85,3 +85,12 @@ The owner (Basem) reversed the 11 Nov "no cold email" decision and dropped poste
 - For every address, the system keeps the evidence: the page URL, the date seen, and a record that no "no unsolicited messages" statement was next to it.
 - The approval queue stays: one email at a time, the owner presses send, and nothing is sent automatically.
 - What changes in the code is being specified against the current law text (research in `docs/growth/law-check.md`), not from memory.
+
+## Owner decision, 10 Dec 2026 (later): no letters, no cold calls
+
+Confirmed in this session and via the coordinating session: no posted letters, and "I will not cold call". Cold email to hand-copied addresses stays (above).
+
+- `letters`, `render`, `wash` (Do Not Call Register) and `callcard` refuse to run unless `LEADGEN_OPT_IN=letters` and/or `calls` is set. The code stays so the decision can be reversed. Nothing in CI produces a letter or a call list.
+- The Do Not Call Register subscription and the printing and postage costs are parked.
+- The Google Places API stays: `discover` uses it to find installers for the email flow (`GOOGLE_PLACES_API_KEY`, owner to supply when ready).
+- The sender details in `lib/site.ts SENDER` stay required: every email identifies the sender (Spam Act s17).
