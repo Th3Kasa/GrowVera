@@ -51,7 +51,7 @@ Skip the business before scoring if any of these apply.
 
 ## Pain indicators
 
-Each indicator is either **quotable** (a neutral fact we may state in a letter, with the date we saw it) or **scoring-only** (used to rank, never written in a letter).
+Each indicator is either **quotable** (a neutral fact we may state in a letter or email, with the date we saw it) or **scoring-only** (used to rank, never written in a letter).
 
 Quotable, as neutral facts:
 
@@ -82,10 +82,24 @@ Record outcomes per signal as calls and consents come in. Do not draw conclusion
 
 ## Contact rules
 
-1. **Letter first.** A posted letter is the first contact. Nothing is emailed cold.
-2. **Permission call.** On days 4 to 6 after posting, a call to a number washed against the Do Not Call Register within the last 30 days. The call asks permission to send more information. It does not sell.
-3. **Email only after express consent.** Consent is one of: the marketing box on our form, a clear yes on a call, or a reply. The consent is recorded per channel, append-only, with its date and wording.
-4. Follow-ups are at day +3 and day +8 after the first contact, then they stop.
-5. No postal address (for example, a service-area business with no shop address): hold the lead in the queue. Do not call it first without the owner's decision.
+First contact is one cold email (owner decision, 10 Dec 2026). It reverses the 11 Nov 2026 "no cold email" rule. The legal reading is in `docs/growth/law-check.md`; the plan is in `docs/growth/PLAN.md`, last section. Commands are from `pipeline/leadgen/cli.ts`.
 
-No cold email, ever (owner decision, 11 Nov 2026).
+1. **Discover and grade.** `npm run leads -- discover --trade solar --corridor penrith` (official Places API). Each lead is checked against its own website and graded.
+2. **Owner copies the address, by hand.** The owner opens the lead's own website, finds the business email on the contact page, checks there is no "no unsolicited messages" (or similar) statement next to it, and records it:
+   `npm run leads -- contact add LEAD_ID --email ADDRESS --page URL --basis owner|role --no-refusal-statement --by Basem`
+   - `--basis owner`: a sole trader's or owner's own address.
+   - `--basis role`: the business's enquiries or sales address.
+   - The system checks that the page is on the lead's own site, that the address is shown there, and that no refusal phrase is on the page. It refuses the record otherwise.
+   - The system never collects addresses itself. Software that searches for or collects addresses is address-harvesting (Spam Act Part 3).
+   - Never: a named staff member, a directory, social media, a guessed address, or a bought or scraped list.
+3. **Queue.** `npm run leads -- emails --by Basem` queues one first email for each graded lead that has an evidenced address. Items marked HELD wait for the owner's decision (for example, no usable name or postal address on the installer's own site).
+4. **Approve, one at a time.** At `/admin/queue` (`LEADGEN_ADMIN=1 npm run dev`), or `npm run leads -- queue approve KEY --confirmed --by Basem`. Before approving, the owner opens the installer's site on a phone and checks the finding is still true. There is no approve-all.
+5. **Send from the owner's own mailbox.** `npm run leads -- send KEY` prints the email and a mailto link. It sends nothing. It refuses to print until: the live Privacy Policy has the "If we contact your business first" section, `UNSUBSCRIBE_SECRET` is set, and the address is not suppressed. The owner sends the email, then runs `npm run leads -- queue posted KEY --by Basem`.
+6. **Follow-ups.** `npm run leads -- followups --by Basem` queues day +3 and day +8, and only those. Each is approved and sent the same way. No more after day +8.
+7. **Replies and opt-outs.** A STOP reply, or any other opt-out, means `npm run leads -- suppress LEAD_ID --reason "..." --by Basem`. Suppression is applied within 2 business days (the law allows 5). A bounce is suppressed with `--reason "bounced"`, and that address is never used again.
+8. **Limits.** At most 20 first contacts a week (letters posted plus first emails sent in the last 7 days; enforced in code). One email, then at most two follow-ups.
+9. **Optional, not in the main flow.** A posted letter (`npm run leads -- letters --by Basem`) and a permission call (a number washed against the Do Not Call Register within the last 30 days) are optional. The code for both remains.
+
+Each email says where the address came from and when it was seen, carries the sender block, and has the STOP line and the signed unsubscribe link (see `docs/growth/law-check.md`, rows 8, 9 and 14). No claim is made that the recipient asked for it.
+
+Cold email is allowed only as above (owner decision, 10 Dec 2026). The 11 Nov 2026 rule is superseded.

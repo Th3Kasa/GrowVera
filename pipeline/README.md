@@ -1,6 +1,9 @@
 # GrowVera Pipeline
 
-> **The cold-email step is frozen.** Owner decision 11 Nov 2026: no cold email
+> **The legacy automated cold-email step stays frozen** (it would email
+> prospects automatically, which is still not allowed). First contact by hand-approved cold email
+> to addresses copied by hand is the 10 Dec 2026 owner decision and lives in
+> `pipeline/leadgen/` (below). History: owner decision 11 Nov 2026: no cold email
 > to tradies. Emailing public-listing prospects who never asked to hear from
 > us does not meet the express-consent standard we hold ourselves to under the
 > Spam Act 2003. `outreach.ts` returns without reading the CRM or sending
@@ -8,16 +11,19 @@
 > workflow sets, and `lead-engine.yml` / `optimize.yml` no longer run on a
 > timer (start them by hand if needed). Even with the flag, `lib/clientMail.ts`
 > refuses marketing without `ConsentMarketing` and without `UNSUBSCRIBE_SECRET`.
-> First contact is now a posted letter or a Do-Not-Call-washed permission
+> On 11 Nov, first contact became a posted letter or a Do-Not-Call-washed permission
 > call, written to `ops/drafts/README.md` and checked with
 > `npm run outreach:lint`. The description below is the legacy design.
 >
 > **The installer lead system** that replaces it lives in `pipeline/leadgen/`
-> (`npm run leads`, `npm run leads:test`). See `docs/growth/PLAN.md` and
-> `ops/icp.md`. It discovers through the official Places API, checks each
-> installer's own website, scores with a reason, and prepares letters and call
-> cards for the founder to approve, print, post and call. It never posts, calls
-> or emails anyone.
+> (`npm run leads`, `npm run leads:test`). See `docs/growth/PLAN.md` (last
+> section, 10 Dec 2026) and `ops/icp.md`. It discovers through the official
+> Places API, checks and grades each installer's own website, and prepares one
+> first cold email per evidenced address. The owner copies each address by hand
+> from the installer's own website and records it with `npm run leads -- contact
+> add`; the system never collects addresses. The owner approves each email one
+> at a time and sends it from the owner's mailbox; the system never sends.
+> Posted letters and calls are optional.
 
 The autonomous acquisition engine for the AEO business. Each run finds local
 businesses in a suburb × trade, runs a real **mini-audit** of how AI assistants

@@ -18,7 +18,7 @@ the bots work. Everything in it is versioned. A bot changes it only through
 |---|---|
 | Payment → CRM stage → welcome email → delivery, and a founder alert for any payment it cannot match (`/api/stripe-webhook`) | Replying to clients, handling objections |
 | Running and emailing every queued audit (`deliver.yml`, every 15 min) | Reviewing report quality, improving the audit SOP |
-| Installer lead flow: discover (Places API) → own-site check → signals → score → letter in the approval queue (`npm run leads`, `/admin/queue`). The lead store is local, not Airtable. The founder approves, prints and posts each letter; the system never posts, calls or emails. `lead-engine.yml` is disabled (see `docs/growth/lead-engine-diagnosis.md`). Every letter, call card and consented email passes `npm run outreach:lint` (`ops/drafts/README.md`); marketing email gets a signed unsubscribe link (`lib/clientMail.ts`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target (`ops/icp.md`), what to post on X |
+| Installer lead flow: discover (Places API) → own-site check → signals → score → first cold email in the approval queue (`npm run leads`, `/admin/queue`; owner decision 10 Dec 2026, `ops/icp.md`). The lead store is local, not Airtable. The owner copies each address by hand from the installer's own site and records its evidence, approves each email, and sends it from the owner's mailbox. The system never collects addresses and never sends. `lead-engine.yml` is disabled (see `docs/growth/lead-engine-diagnosis.md`). Every email, letter and call card passes `npm run outreach:lint` (`ops/drafts/README.md`); marketing email gets a signed unsubscribe link (`lib/clientMail.ts`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target (`ops/icp.md`), what to post on X |
 | Email throttle, suppression, refund ceiling, kill switch (`lib/agentTools.ts`) | Content and research |
 
 **Hard rule for every bot:** anything that touches a client, money, or
@@ -69,7 +69,7 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 5. **Special APIs** (optional, both used in the demo): give `@aeo_expert` and `@acquisition` DataForSEO (SEO/AEO data) and Virlo (viral-content research) as connectors or API tools.
 6. **Cloud coding agents.** `@website` delegates code to a cloud coding agent (for example a Cursor cloud agent running a strong coding model). The agent opens a PR; `ci.yml` must pass before `auto-merge.yml` merges it.
 7. **Smoke test with real tools.** Ask `@ceo`: "Run a free check on <a business you know> and walk me through what each bot did." Then check the `AgentLog` and `Messages` tables.
-8. **Go live.** Have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`, installer version). Outbound is letters and permission calls drafted to `ops/drafts/README.md`, not the frozen cold-email engine: `outreach_enabled` alone sends nothing.
+8. **Go live.** Have `@acquisition` post the founding-offer X post (`skills/acquisition-playbook.md`, installer version). Outbound is one cold email per installer, sent by the owner from the owner's mailbox once the live Privacy Policy carries the first-contact section (`ops/icp.md`, Contact rules; drafts in `ops/drafts/README.md`). `outreach_enabled` alone sends nothing.
 
 ## Routines at a glance
 

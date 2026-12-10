@@ -35,6 +35,11 @@ Raw text was saved during the session but is not committed. The quotes below are
 | 14 | Privacy: GrowVera's policy says "We follow the Australian Privacy Principles" | APP 3.2 (collect only what is reasonably necessary); APP 5.1/5.2(b) (tell people when information came from someone else, and how); APP 7.8 (APP 7 does not apply to the extent the Spam Act applies) | The email says where the address came from ("I found this address on your website's contact page on <date>"). Only the business address is stored. **The Privacy Policy must be updated before the first cold email** (row 15). |
 | 15 | The published Privacy Policy must match what we do (ACL s18) | Policy today: "We send it only if you tick the box" | The Privacy Policy update is drafted in this PR. **No cold email until it is merged and live.** |
 
+## Follow-ups and replies
+
+- **Follow-ups (day +3 and day +8).** Consent inferred under cl 4(2) is consent "to the sending of commercial electronic messages to that address, so long as the messages are relevant", which covers more than one message. Each follow-up goes to the same evidenced address, is about the same subject, carries the same sender block, STOP line and unsubscribe link, and is approved one at a time. A STOP or any opt-out ends it (cl 6), and suppression is checked before each one.
+- **Replies other than an opt-out** go to the owner to answer personally. A reply asking for more is express consent; record it on their Leads row before sending anything else.
+
 ## Our own limits (policy, not law)
 
 - At most 20 first-contact emails a week, approved one at a time and sent by the owner from the owner's mailbox. Nothing is sent automatically.

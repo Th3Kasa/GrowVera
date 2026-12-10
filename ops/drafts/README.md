@@ -9,10 +9,13 @@ before anything is posted, rung or sent. The linter is `scripts/outreach-lint.ts
 
 ## The rules this enforces (owner decisions, 11 Nov 2026)
 
-- **No cold email.** First contact is a posted letter or a Do-Not-Call-washed
-  permission phone call. Email goes only to someone who gave express consent:
-  the form's marketing box, a clear yes on the phone, or a reply. Consent is
-  recorded on their Leads row (`ConsentMarketing`, `ConsentAt`, `ConsentText`).
+- **First contact (owner decision 10 Dec 2026, replacing "no cold email" of
+  11 Nov).** One `cold` email to an address copied by hand from the installer's
+  own website, under inferred consent (Spam Act Sch 2 cl 4(2); see
+  `docs/growth/law-check.md` and the `kind: cold` section below). Every other
+  email kind still needs express consent: the form's marketing box, a clear yes
+  on the phone, or a reply, recorded on their Leads row (`ConsentMarketing`,
+  `ConsentAt`, `ConsentText`). Letters and permission calls are optional.
 - **Spam Act 2003.** Every commercial email identifies the sender accurately and
   has a working unsubscribe. The law allows 5 business days to act on it; we
   remove you within 2 business days, and say so.
