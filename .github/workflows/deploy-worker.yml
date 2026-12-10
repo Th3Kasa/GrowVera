@@ -1,7 +1,8 @@
 name: Deploy Worker
 
 # Deploys the Cloudflare Worker (vinext). Until cutover only the preview runs:
-# every push to claude/cloudflare-vinext deploys growvera.th3kasax.workers.dev
+# every push to claude/cloudflare-vinext deploys the separate preview Worker
+# `growvera-preview` (growvera-preview.th3kasax.workers.dev, own D1, CRM_BACKEND=d1)
 # with DEPLOY_ENV=preview (noindex). The main / production trigger stays off
 # until the owner's cutover (docs/hosting/cloudflare-cutover.md).
 #
