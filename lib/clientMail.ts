@@ -21,7 +21,7 @@
  * Used by the delivery runner, the Stripe webhook and the agent API
  * (email.send, Client Relations role only).
  */
-import { listRecords, listRecordsStrict, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
+import { listRecordsStrict, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
 import { sendEmail } from "./notify";
 import { findClientByEmail } from "./clients";
 import { SITE } from "./site";
@@ -102,9 +102,9 @@ export async function isSuppressed(email: string): Promise<boolean> {
   return recs.length > 0;
 }
 
+/** Sends to this address in the last 24 h. Strict: throws when the store is unset or the read fails. */
 async function recentSends(email: string): Promise<{ lastAt: number | null; today: number }> {
-  if (!isConfigured()) return { lastAt: null, today: 0 };
-  const recs = await listRecords<{ SentAt?: string }>(TABLES.messages(), {
+  const recs = await listRecordsStrict<{ SentAt?: string }>(TABLES.messages(), {
     where: [eqCi("To", email), withinHours("SentAt", 24, "after")],
     fields: ["SentAt"],
   });
@@ -146,7 +146,15 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
     if (await marketingBlocked(to)) return { ok: false, reason: "no marketing consent from this person" };
   }
 
-  const { lastAt, today } = await recentSends(to);
+  let recent: { lastAt: number | null; today: number };
+  try {
+    recent = await recentSends(to);
+  } catch (err) {
+    // The throttle and the daily ceiling cannot be checked: refuse, except the automated result the person asked for.
+    if (!requestedResult) return { ok: false, reason: `could not check recent sends (${(err as Error).message}); not sending` };
+    recent = { lastAt: null, today: 0 };
+  }
+  const { lastAt, today } = recent;
   if (today >= DAILY_PER_RECIPIENT) return { ok: false, reason: `daily limit (${DAILY_PER_RECIPIENT}) reached for this recipient` };
   const throttled = mail.kind === "marketing" || (mail.kind === "transactional" && !mail.automated);
   if (throttled && lastAt && Date.now() - lastAt < THROTTLE_MINUTES * 60_000) {

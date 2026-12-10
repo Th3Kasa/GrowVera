@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             <strong>If you answer the optional questions after sending:</strong> your website and mobile number, team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
           </li>
           <li>
-            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form.
+            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form. Our hosts&apos; standard request logs (section 5) may also record the address of a page you visit, including any tags in it.
           </li>
           <li>
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
@@ -52,10 +52,10 @@ export default function PrivacyPage() {
             <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. We keep this record on our own computer. The emails we send stay in our mailbox (Zoho Mail), and if you opt out, your address goes on our do-not-contact list (section 4).
           </li>
           <li>
-            <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
+            <strong>If you book a call:</strong> your name, email, booking time and any reason you give for cancelling. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -133,13 +133,13 @@ export default function PrivacyPage() {
             <strong>AI assistant providers</strong> (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
           </li>
           <li>
-            <strong>OpenRouter (or Anthropic) and the language model used</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
+            <strong>OpenRouter (or Anthropic) and the language model used</strong> (the United States and, depending on the model, other countries including China) pick out business names from those answers. The answer text can name local businesses. When we build a demo page or draft notes about a business, they also receive its public listing details (name, category, area, address, phone, rating, review count, opening hours and photos), the checks we ran on its website and the link to its private report.
           </li>
           <li>
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
           </li>
           <li>
-            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email and phone, your business name, trade, suburb and website, billing details and payment.
+            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email and phone, your business name, trade, suburb and website, the optional business name and ABN you enter at checkout, billing details and payment.
           </li>
         </Ul>
         <P>We may also disclose information where the law requires it, or to a buyer of the business who agrees to keep it confidential.</P>

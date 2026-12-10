@@ -199,6 +199,16 @@ async function main() {
     mails.length = 0;
     const u = await oneClick(createUnsubscribeToken("gone@example.test"));
     assert.equal(u.status, 200, "unsubscribe still accepted: the founder is asked to add it by hand");
+    const uText = await u.text();
+    assert.ok(!/You are unsubscribed/i.test(uText) && /within 2 business days/.test(uText), `one-click does not claim it is done when only the founder was alerted: ${uText}`);
+    {
+      // The confirmation form: no receipt, a neutral page instead.
+      const { POST: unsubscribePost } = await import("../app/api/unsubscribe/route");
+      const tok = createUnsubscribeToken("gone2@example.test");
+      const res = await unsubscribePost(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: tok }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
+      const loc = res.headers.get("location") ?? "";
+      assert.ok(/status=recorded/.test(loc) && !/[?&]r=/.test(loc), `form unsubscribe during an outage gets no receipt: ${loc}`);
+    }
     assert.ok(mails.some((m) => m.subject.includes("Unsubscribe NOT recorded") && m.subject.includes("gone@example.test")));
 
     assert.equal((await webhook(signed("evt_d1_2"))).status, 200, "event processed; only the idempotency row is lost, and replays are guarded by Leads");
