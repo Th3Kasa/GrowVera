@@ -75,7 +75,7 @@ export default function PricingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
             <div className="lg:col-span-7">
               <Eyebrow>Pricing</Eyebrow>
-              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Not sure what you’d pay, or what you’d get?</h1>
+              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Leads going quiet? See what it costs to fix.</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
                 Every price is on this page. Start with the free Scorecard. Paid work starts after a call and a written scope you agree to.
               </p>

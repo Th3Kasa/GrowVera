@@ -12,9 +12,9 @@ export default function MethodHero() {
       <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-end">
         <div className="lg:col-span-7">
           <Eyebrow>The method</Eyebrow>
-          <h1 id="hwc-title" style={h1}>What happens after you ask for a free Scorecard?</h1>
+          <h1 id="hwc-title" style={h1}>Not sure why your leads go quiet? Here’s how we check.</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            Basem checks it by hand and emails it to you. That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
+            Ask for a free Scorecard. Basem checks your website, Google reviews and AI answers by hand, then emails it to you. That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
