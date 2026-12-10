@@ -47,4 +47,4 @@ No site files changed. The audit found no public page missing from the sitemap, 
 
 ## Search Console
 
-Search Console data is not available yet. The owner must verify the growvera.com.au domain first, using the DNS TXT record in `ops/seo/search-console.md`. Until then, this audit cannot report indexing status, impressions, clicks or rankings. Submit `https://growvera.com.au/sitemap.xml` after verification.
+Search Console data is not available yet. The owner must verify the growvera.com.au domain first, using the DNS TXT record in `ops/seo/search-console.md`. Until then, this audit cannot report indexing status, impressions, clicks or rankings. Submit `https://www.growvera.com.au/sitemap.xml` after verification.

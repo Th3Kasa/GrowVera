@@ -130,9 +130,9 @@ Do not open 3030 on the public interface.
    - Positions come from DataForSEO's `rank_absolute`, so ads and SERP features (map pack, People also ask) count as positions. Expect lower numbers than tools that use the organic-only rank, and say so if a client compares.
 2. **Domain.** Add the domain `growvera.com.au`. Use the bare domain. Keep the `www` out.
 3. **Schedule.** In Settings, set the scrape interval to **daily**. In v6.0.0 the interval is one global setting (`scrape_interval` in `SettingsType`), not per domain, so every domain on this instance is scraped daily. See `client-tracking.md` for what that means for clients.
-4. **Keywords.** Add the 28 keywords from `keywords.csv`.
+4. **Keywords.** Add all 30 rows from `keywords.csv` (28 desktop, 2 mobile).
    - The app has a CSV export. We did not find a CSV import in v6.0.0. So either paste the keywords into the add dialog one at a time, or use the REST API below.
-   - Each keyword needs: keyword, device `desktop`, country `AU`, location `Sydney,New South Wales,Australia`, and tags.
+   - Each row needs: keyword, the device from the CSV (`desktop` or `mobile`), country `AU`, location `Sydney,New South Wales,Australia`, and tags.
    - Tags are comma-separated text. Use the same tags as the CSV.
    - Scripted option (optional): the source has `POST /api/serp/keywords` with body `{ "keywords": [ { "keyword", "domain", "device", "country", "location", "tags", "sticky" } ] }`, up to 100 per call, with header `Authorization: Bearer <APIKEY>`. This route is in the source but not in the upstream API doc table. Test it with one keyword first, then delete the test row in the UI. Do not script a bulk run until one call works.
 

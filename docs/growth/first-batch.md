@@ -1,18 +1,90 @@
 # First cold-email batch: run sheet
 
-For Basem. One page. Every command below exists in `pipeline/leadgen/cli.ts`; run `npm run leads` with no arguments to see them all. Nothing here sends an email: the tool prepares each one, you send it yourself from the Zoho mailbox, then you record it.
+For Basem. Every command below exists in `pipeline/leadgen/cli.ts`; run `npm run leads` with no arguments to see them all.
 
-**First batch: at most 10 real emails.** The tool allows 20 first emails a week; stop at 10 this time so you can see how replies and bounces land before going wider.
+> **Sending: TBC.** You are deciding between today's flow (you copy each address by hand, approve each email, and send it yourself from Zoho) and an assisted-copy plus automated-send design. Steps 1–3 below hold either way. The copy, approve and send steps go here once you decide. The opt-out rules at the end hold either way.
 
-## Before you start (once)
+## Local setup (once)
 
-1. **Main is merged and live.** #39, #38 and #37 are on `main`, and www.growvera.com.au/privacy shows the heading "If we contact your business first". `send` and `queue posted` check the live page and refuse until it does.
-2. **Your sender details are in the code.** Your legal name, a phone number and a postal address must be in `lib/site.ts` (`SENDER`). Send them to Claude to add. Until they are there, `emails` stops with "the real sender … is not recorded", and approval fails.
-3. **A clean copy of main on your computer:** `git clone https://github.com/Th3Kasa/GrowVera.git`, then `cd GrowVera`, `git checkout main`, `npm ci`.
-4. **A `.env` file in that folder** (never committed; the tool reads it by itself). Type the values in yourself, never in chat:
-   - `UNSUBSCRIBE_SECRET`: the same value as the one on the Cloudflare Worker.
-   - `GOOGLE_PLACES_API_KEY`: for finding installers.
-   - The CRM, for the do-not-contact list. **After the move to Cloudflare:** `CRM_BACKEND=d1`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` and `CLOUDFLARE_D1_TOKEN`. **Before it:** `AIRTABLE_API_KEY` and `AIRTABLE_BASE_ID`. Without a CRM, `send` refuses: it cannot check who has opted out.
+### 1. Install
+
+- **Node.js 22** (the LTS version) from nodejs.org. Check: `node -v` shows `v22…`.
+- **Git** from git-scm.com, if it isn't installed already.
+
+### 2. Get the code
+
+```
+git clone https://github.com/Th3Kasa/GrowVera.git
+cd GrowVera
+git checkout main
+npm ci
+```
+
+Before each session: `git pull` then `npm ci`.
+
+### 3. The `.env` file
+
+Create a file called `.env` in the `GrowVera` folder. Git ignores it, so it is never uploaded. The tool reads it by itself. Type the values in yourself; never paste them into chat.
+
+```
+# Unsubscribe links: the same value as the Cloudflare Worker's UNSUBSCRIBE_SECRET.
+UNSUBSCRIBE_SECRET=
+
+# Finding installers (see "Google Places key" below).
+GOOGLE_PLACES_API_KEY=
+
+# The CRM. `send` refuses to get any email ready without it, because it must
+# check the do-not-contact list first.
+# After the move to Cloudflare:
+CRM_BACKEND=d1
+CLOUDFLARE_ACCOUNT_ID=
+D1_DATABASE_ID=
+CLOUDFLARE_D1_TOKEN=
+# Before the move, instead: leave CRM_BACKEND out and set
+# AIRTABLE_API_KEY=
+# AIRTABLE_BASE_ID=
+```
+
+- `D1_DATABASE_ID` is the id of `growvera-crm`, the production database, shown in Cloudflare under Storage & Databases → D1.
+- `CLOUDFLARE_D1_TOKEN` is an API token with **D1 Edit** permission only. Create it in Cloudflare under My Profile → API Tokens.
+
+### 4. Google Places key
+
+`discover` runs on your computer, so the key goes only in your `.env`. The lead tool needs no GitHub secret. (Separately, the Scorecard job, `deliver.yml`, can read a `GOOGLE_PLACES_API_KEY` GitHub secret for its Google profile checks. Without one, those checks are skipped. That is a separate choice; use a separate key if you set it.)
+
+1. Go to console.cloud.google.com and create a project, for example "GrowVera leads".
+2. Turn on billing for the project. Under Billing → Budgets & alerts, set a small monthly budget with an email alert, for example A$10.
+3. Open APIs & Services → Library, find **Places API (New)** and choose Enable.
+4. Open APIs & Services → Credentials → Create credentials → API key.
+5. Edit the key. Under API restrictions, choose "Restrict key" and tick only **Places API (New)**. Save.
+6. Put the key in `.env` as `GOOGLE_PLACES_API_KEY`.
+
+**Expected cost: unverified.** This session could not open Google's pricing page.
+
+- **Usage:** one search per area and trade, so 8 searches a week if you run all 8 weekly. Plus one "is it still open" check per email prepared, at most 20 a week. Together, roughly 120 calls a month.
+- **Price tier:** the search asks for rating, review count, phone and website. Google prices those fields at a higher tier than a plain search.
+- **Free allowance:** Google gives a free monthly allowance on each kind of call, and this volume is likely to fit inside it.
+
+Check the Places API (New) prices on Google's pricing page before you rely on that. The budget alert from step 2 is the backstop.
+
+### 5. Back up the lead records
+
+Everything the tool knows lives in the `pipeline/.leadgen/` folder:
+
+- `leads.json`: the leads;
+- `queue.json`: the drafts and their status;
+- `events.jsonl`: every send, opt-out and consent;
+- `contacts.jsonl`: each address you recorded, with where and when you saw it.
+
+Git ignores this folder, so it exists only on your computer.
+
+- **Why it matters:** `contacts.jsonl` is the proof of why each business was emailed, and the law puts that proof on us. `events.jsonl` holds every opt-out. Never edit or delete either file.
+- **How to back up:** at the end of every session, copy the whole folder somewhere safe and private, such as an encrypted USB stick or a private, encrypted cloud folder. It holds business email addresses, so not a shared drive. On a Mac:
+  ```
+  cp -R pipeline/.leadgen ~/GrowVera-backups/leadgen-$(date +%F)
+  ```
+  On Windows, copy the folder in File Explorer and add the date to the copy's name.
+- **To restore:** copy a backup back to `pipeline/.leadgen/`.
 
 ## 1. Dry run (no keys, nothing real)
 
@@ -28,90 +100,36 @@ It builds 20 practice emails for made-up businesses and should end with `outreac
 npm run leads -- discover --trade solar --corridor penrith
 ```
 
-Trades: `solar`, `hvac`. Areas: `penrith`, `blacktown`, `campbelltown`, `hills`. If one run keeps too few A or B leads, run another trade or area. Then list what was kept:
+Trades: `solar`, `hvac`. Areas: `penrith`, `blacktown`, `campbelltown`, `hills`. Each run looks at up to 20 businesses on Google and keeps the ones that fit.
+
+## 3. See the leads
 
 ```
 npm run leads -- list
 ```
 
-Each line shows the lead id (`lg-…`, used in every other command), the grade (A best, D never emailed), the website, and whether an address is recorded yet. Pick up to 10 A and B leads.
+Each line shows:
 
-## 3. Copy an address by hand and record where you saw it
+- the lead id (`lg-…`), which every other command uses;
+- the grade: A is best, and D is never emailed;
+- the website;
+- whether an address is recorded yet.
 
-For each chosen lead:
+## Copy, approve and send: TBC
 
-1. Open its website from `list`. Find the business email on the site itself (contact page, footer). Not a directory, Facebook or a staff member's personal address.
-2. Check there is nothing near that address like "no unsolicited emails" or "no marketing". If there is, skip this business.
-3. Record it:
+Waiting on your decision about assisted copy and automated sending.
 
-```
-npm run leads -- contact add lg-XXXXXXXXXXXX --email info@their-site.com.au --page https://their-site.com.au/contact --basis role --no-refusal-statement --by Basem
-```
+Before the first real email, two things must be done whichever way you choose:
 
-`--basis role` for a general address (info@, sales@); `--basis owner` for the owner's own address shown on the site. The tool opens the page itself and refuses if the address is not on it, the page is on another site, or the page says no unsolicited messages.
+- Your legal name, a phone number and a postal address must be in `lib/site.ts` (`SENDER`). Send them to Claude to add.
+- The live www.growvera.com.au/privacy page must show "If we contact your business first". The tool checks it and refuses until it does.
 
-## 4. Prepare the emails
+## Opt-outs and bounces (whichever way you choose)
 
-```
-npm run leads -- emails --by Basem
-```
-
-This writes one first email for every lead with a recorded address and skips any business Google lists as closed.
-
-## 5. Approve one email at a time
+Within 2 business days of any STOP reply, "not interested" or bounce:
 
 ```
-npm run leads -- queue next
+npm run leads -- suppress lg-XXXXXXXXXXXX --reason "replied STOP" --by Basem
 ```
 
-Read it. Open their website on your phone and check the thing the email mentions is still true. Then:
-
-```
-npm run leads -- queue approve lg-XXXXXXXXXXXX:email --confirmed --by Basem
-```
-
-Or, if anything is off: `queue reject lg-XXXXXXXXXXXX:email --by Basem`. There is no "approve all"; repeat for each one.
-
-## 6. Send it yourself, then record it
-
-```
-npm run leads -- send lg-XXXXXXXXXXXX:email
-```
-
-It checks the do-not-contact list, adds the unsubscribe link and prints the email plus a link that opens it in your mail app. **Send it from help@growvera.com.au in Zoho Mail only.** Then record it:
-
-```
-npm run leads -- queue posted lg-XXXXXXXXXXXX:email --by Basem
-```
-
-That records the send and counts it toward the weekly limit. Do not also run `email-sent` for the same email.
-
-Stop after 10.
-
-## 7. Replies, opt-outs and bounces
-
-Check the Zoho inbox every day.
-
-- **STOP, "not interested", "don't email me" (any wording):** within 2 business days,
-  ```
-  npm run leads -- suppress lg-XXXXXXXXXXXX --reason "replied STOP" --by Basem
-  ```
-  This cancels anything still queued for them and adds their address to the site's do-not-contact list. If it prints "add … by hand", add it to the Suppression table yourself.
-- **Bounce (undeliverable):** the same command with `--reason "bounced"`, so no follow-up goes to a dead address.
-- **Interested:** reply yourself from Zoho. If they clearly ask for more, record their words:
-  ```
-  npm run leads -- consent lg-XXXXXXXXXXXX --channel email --granted yes --words "yes, send me the checklist" --by Basem
-  ```
-  If a follow-up for them shows up in the queue later, reject it: you are already talking.
-- **Unsubscribe link:** nothing to do. It writes to the do-not-contact list, and `send` checks that list every time.
-
-## 8. The next day
-
-```
-npm run leads -- due
-npm run leads -- queue list
-```
-
-- `due` shows what is next and anything blocked. Follow-ups come due 3 and 8 days after the first email (then never again). When they are due: `npm run leads -- followups --by Basem`, then steps 5 and 6 for each one.
-- In Zoho: every bounce and every STOP is recorded (step 7).
-- Anything odd (an angry reply, an address that turns out to be personal): suppress it and tell Claude.
+This cancels anything still queued for that business and adds its address to the site's do-not-contact list. If the command prints "add … by hand", add the address to the Suppression table yourself. Use `--reason "bounced"` for an undeliverable address.

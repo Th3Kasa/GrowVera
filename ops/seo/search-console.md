@@ -43,8 +43,8 @@ Do not remove this TXT record later. Google checks it from time to time. Removin
 ## 4. Submit the sitemap
 
 1. Go to **Sitemaps**.
-2. Enter `https://growvera.com.au/sitemap.xml` and choose **Submit**.
-3. The site redirects the bare domain to `www`. The sitemap lists `www` URLs. That is correct. The property covers both hosts, so the sitemap is accepted.
+2. Enter `https://www.growvera.com.au/sitemap.xml` and choose **Submit**.
+3. `www` is the main address: the bare domain redirects to it, and the sitemap lists `www` URLs. The domain property covers both hosts.
 4. The status should show **Success** and a count of discovered URLs. It may take a day to fill in.
 
 ## 5. Request indexing for key pages
@@ -74,7 +74,7 @@ Write the results in a dated note. Keep it short.
 
 - [ ] Domain property for `growvera.com.au` shows as verified.
 - [ ] The TXT record is still in DNS, with no other records changed.
-- [ ] `https://growvera.com.au/sitemap.xml` is submitted and shows Success.
+- [ ] `https://www.growvera.com.au/sitemap.xml` is submitted and shows Success.
 - [ ] Request indexing was sent for the five URLs in step 5.
 - [ ] The first weekly check is written down, with the date.
 - [ ] Manual actions and Security issues both say "No issues detected".

@@ -23,7 +23,7 @@ If the property does not appear, check that you signed in with the right Google 
 ## 3. Check the sitemap
 
 1. Go to **Sitemaps** in the site's dashboard.
-2. Confirm `https://growvera.com.au/sitemap.xml` is listed. If it is missing, add it by hand and choose **Submit**.
+2. Confirm `https://www.growvera.com.au/sitemap.xml` is listed (`www` is the main address; the bare domain redirects to it). If it is missing, add it by hand and choose **Submit**.
 3. Wait for it to process. The status should not show errors.
 
 ## 4. IndexNow (optional)
