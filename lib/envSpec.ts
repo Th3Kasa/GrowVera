@@ -52,6 +52,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AIRTABLE_EXPERIMENTS_TABLE", [V], false, "table name override (default Experiments)"),
   e("CRM_BACKEND", [V, G, L], false, "CRM store: unset/auto/airtable = Airtable (default), d1 = Cloudflare D1 (docs/hosting/d1-plan.md), json = local file (pipeline only)"),
   e("D1_DATABASE_ID", [G, L], false, "growvera-crm D1 database id, for the pipeline and owner scripts (D1 REST API); the Worker uses its CRM_DB binding instead"),
+  e("D1_PREVIEW_DATABASE_ID", [G], false, "growvera-crm-preview D1 database id, for d1-import.yml when target=preview"),
   e("CLOUDFLARE_D1_TOKEN", [S, L], false, "Cloudflare API token with D1 Edit only, for the pipeline and owner scripts when CRM_BACKEND=d1"),
 
   // --- Site

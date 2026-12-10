@@ -146,6 +146,46 @@ Backups: D1 Time Travel restores the database to any minute in the last 30
 days (Workers Paid). The import script's `--dump` gives an extra point-in-time
 copy before the switch.
 
+## 6a. Airtable API budget: why the switch has a deadline
+
+Airtable's Free plan allows **1,000 API calls per workspace per month**, reset
+on the 1st ([Airtable: managing API call limits](https://support.airtable.com/docs/managing-api-call-limits-in-airtable)).
+Airtable's own pages disagree on what happens past the cap: one says a 30-day
+grace period and then blocked calls, an older one says throttling. Either way,
+a blocked write means the lead form, unsubscribe and webhook fall back to
+founder email (section 2).
+
+Calls per action, measured by counting requests against a fake Airtable
+(each list page and each write batch of up to 10 rows is one call):
+
+| Action | Calls | What |
+|---|---|---|
+| `deliver.yml`, hourly (`17 * * * *`), empty queue | 1 per run | list Leads by queue status |
+| Same, per queued audit | about 4–6 more | spend check, status updates, Messages log |
+| Lead form, new lead | 2 | find by email, create |
+| Optional questions (`/api/lead/qualify`) | about 2 | find, update |
+| Unsubscribe, new | 2 | check Suppression, create |
+| Stripe webhook | 2+ | idempotency check and record, plus Leads lookups for payments |
+| `/admin` summary | 3+ | Leads, Outreach, Settings (more pages past 100 rows each) |
+| Agent API call | about 2+ | daily-cap check and AgentLog write, plus the tool |
+
+**Monthly estimate:**
+- **Idle:** `deliver.yml` alone is 24 × 30 = **720 calls**, about 72% of the cap, before a single lead.
+- **Each lead:** about 2 (form) + 2 (questions) + about 5 (delivery) ≈ **9–10 calls**.
+- **Admin:** about 5 views a week adds about 60–100.
+
+That leaves room for roughly **20–25 leads a month** on the Free plan. Any
+agent API use, Stripe traffic or tables past 100 rows (extra list pages) shrink
+it further.
+
+**What this means for timing:** with real inbound volume the cap is reached
+within the month, so switch to D1 before the first real campaign (D1 has no
+per-call cap of this kind; reads and writes are billed on Workers Paid). If the
+switch has to wait, the cheapest stopgap is to run `deliver.yml` every 3 hours
+instead of hourly (`17 */3 * * *`, 240 calls a month), at the cost of slower
+Scorecards. That is the owner's call: the delivery promise on the site would
+need checking first.
+
 ## 7. Switching over (owner)
 
 1. `growvera-crm` exists with the migrations applied: done in this PR. Database id
@@ -153,7 +193,12 @@ copy before the switch.
    `oc`; Cloudflare reports it running in region `OC`, read replication off,
    `0001_crm.sql` applied (8 tables, 10 indexes, empty). The Worker has the
    `CRM_DB` binding to it.
-2. Run the import (section 4) and check the counts.
+2. Run the import (section 4) and check the counts. From GitHub instead of your
+   machine: Actions → "D1 import (Airtable → D1)" → Run workflow. Choose
+   preview or production; dry run is the default. A real production import
+   needs the confirm box to read `import to production`. Logs show counts only.
+   It needs the repository variables `D1_DATABASE_ID` (production) and/or
+   `D1_PREVIEW_DATABASE_ID`. The workflow can be started once this PR is on `main`.
 3. Set `CRM_BACKEND=d1` on the Worker (a secret, like the others). In GitHub:
    variables `CRM_BACKEND=d1`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID`, and the
    secret `CLOUDFLARE_D1_TOKEN` (D1 Edit only). `deliver.yml`, `lead-engine.yml`
