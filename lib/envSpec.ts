@@ -47,6 +47,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AIRTABLE_AGENTLOG_TABLE", [V], false, "table name override (default AgentLog)"),
   e("AIRTABLE_SETTINGS_TABLE", [V], false, "table name override (default Settings)"),
   e("AIRTABLE_SUPPRESSION_TABLE", [V], false, "table name override (default Suppression)"),
+  e("AIRTABLE_CONTACT_EVIDENCE_TABLE", [L], false, "table name override (default ContactEvidence); the lead collector's evidence records"),
   e("AIRTABLE_STRIPE_EVENTS_TABLE", [V], false, "table name override (default StripeEvents)"),
   e("AIRTABLE_OUTREACH_TABLE", [V], false, "table name override (default Outreach)"),
   e("AIRTABLE_EXPERIMENTS_TABLE", [V], false, "table name override (default Experiments)"),

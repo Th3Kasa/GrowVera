@@ -1,0 +1,67 @@
+name: D1 migrate
+
+# Applies pending migrations/*.sql to a D1 database (scripts/d1-migrate.ts:
+# each file once, in order, recorded in d1_migrations; additive, idempotent
+# statements only). Run by hand only, from the Actions tab.
+#
+#   - Step 1 always lists applied and pending migrations and changes nothing.
+#   - Applying needs the confirm box to read exactly "migrate <target>", for
+#     example "migrate preview" or "migrate production". Anything else stops
+#     after the status step.
+#   - Logs show migration file names only; no CRM data.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which D1 database"
+        type: choice
+        options: [preview, production]
+        default: preview
+      confirm:
+        description: 'To apply, type: migrate <target> (e.g. migrate preview). Leave empty for status only.'
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: d1-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Migrate (${{ inputs.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Database ids are not secret; they live in cloudflare.config.ts too.
+      D1_DATABASE_ID: ${{ inputs.target == 'production' && vars.D1_DATABASE_ID || vars.D1_PREVIEW_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Check settings
+        run: |
+          if [ -z "$D1_DATABASE_ID" ]; then
+            echo "::error::Set the repository variable D1_DATABASE_ID (production) or D1_PREVIEW_DATABASE_ID (preview)."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CLOUDFLARE_D1_TOKEN" ]; then
+            echo "::error::Set the repository variable CLOUDFLARE_ACCOUNT_ID and the secret CLOUDFLARE_API_TOKEN."
+            exit 1
+          fi
+      - name: Status (changes nothing)
+        run: npm run -s d1:migrate -- --status
+      - name: Apply
+        if: inputs.confirm == format('migrate {0}', inputs.target)
+        run: npm run -s d1:migrate
+      - name: Not applied
+        if: inputs.confirm != format('migrate {0}', inputs.target)
+        run: echo "Status only. To apply, run again with the confirm box set to exactly - migrate ${{ inputs.target }}"

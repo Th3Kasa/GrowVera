@@ -74,6 +74,8 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["StripeEvents", "stripe_events_eventid", `"EventId"`],
   ["Settings", "settings_key", `"Key"`],
   ["AgentLog", "agentlog_role_tool_at", `"Role", "Tool", "At"`],
+  ["ContactEvidence", "contact_evidence_email", `lower("Email")`],
+  ["ContactEvidence", "contact_evidence_leadid", `"LeadId"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */

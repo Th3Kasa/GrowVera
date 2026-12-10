@@ -159,6 +159,25 @@ CREATE TABLE IF NOT EXISTS "Experiments" (
   "extra" TEXT
 );
 
+-- Spam Act s16(5) evidence for each address the lead collector accepted (Sch 2 cl 4(2)), append-only, never edited or deleted. Without it the collector accepts nothing
+CREATE TABLE IF NOT EXISTS "ContactEvidence" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "LeadId" TEXT,
+  "Email" TEXT,
+  "Basis" TEXT,
+  "Rule" TEXT,
+  "PageUrl" TEXT,
+  "FetchedAt" TEXT,
+  "Snippet" TEXT,
+  "PageSha256" TEXT,
+  "PagesScanned" TEXT,
+  "RefusalScan" TEXT,
+  "Collector" TEXT,
+  "CreatedBy" TEXT,
+  "extra" TEXT
+);
+
 CREATE INDEX IF NOT EXISTS "leads_leadid" ON "Leads" ("LeadId");
 CREATE INDEX IF NOT EXISTS "leads_email" ON "Leads" (lower("Email"));
 CREATE INDEX IF NOT EXISTS "leads_status" ON "Leads" ("Status");
@@ -169,3 +188,5 @@ CREATE INDEX IF NOT EXISTS "messages_leadid" ON "Messages" ("LeadId");
 CREATE INDEX IF NOT EXISTS "stripe_events_eventid" ON "StripeEvents" ("EventId");
 CREATE INDEX IF NOT EXISTS "settings_key" ON "Settings" ("Key");
 CREATE INDEX IF NOT EXISTS "agentlog_role_tool_at" ON "AgentLog" ("Role", "Tool", "At");
+CREATE INDEX IF NOT EXISTS "contact_evidence_email" ON "ContactEvidence" (lower("Email"));
+CREATE INDEX IF NOT EXISTS "contact_evidence_leadid" ON "ContactEvidence" ("LeadId");

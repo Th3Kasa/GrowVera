@@ -13,6 +13,7 @@
  *   Suppression  lib/clientMail.ts, pipeline/outreach.ts
  *   Outreach     pipeline/outreach.ts, pipeline/optimizer.ts
  *   Experiments  pipeline/optimizer.ts
+ *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -203,6 +204,26 @@ export const SCHEMA: TableSpec[] = [
       f("BookingRate", "number"),
       f("Active", "checkbox"),
       f("UpdatedAt", "dateTime"),
+    ],
+  },
+  {
+    key: "contactEvidence",
+    defaultName: "ContactEvidence",
+    required: false,
+    purpose: "Spam Act s16(5) evidence for each address the lead collector accepted (Sch 2 cl 4(2)), append-only, never edited or deleted. Without it the collector accepts nothing",
+    fields: [
+      f("LeadId"),
+      f("Email"),
+      f("Basis", "select", true, "role | owner | sole"),
+      f("Rule"),
+      f("PageUrl"),
+      f("FetchedAt", "dateTime"),
+      f("Snippet", "longText"),
+      f("PageSha256"),
+      f("PagesScanned", "longText", true, "JSON list of {url, fetchedAt, sha256}"),
+      f("RefusalScan"),
+      f("Collector"),
+      f("CreatedBy"),
     ],
   },
 ];

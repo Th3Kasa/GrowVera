@@ -29,9 +29,9 @@ export function evidenceRow(c: ContactEvidence, createdBy: string): Record<strin
 /** Writes to the CRM's ContactEvidence table. false = not written (missing table, no CRM, or the write failed). */
 export const crmEvidenceWriter: EvidenceWriter = async (row) => {
   const crm = await import("../../lib/store");
-  const table = (crm.TABLES as Record<string, (() => string) | undefined>).contactEvidence;
-  if (!table || !crm.isConfigured()) return false;
-  const made = await crm.createRecords(table(), [row]);
+  if (!crm.isConfigured()) return false;
+  // Append-only: this module only ever creates rows; nothing updates or deletes evidence.
+  const made = await crm.createRecords(crm.TABLES.contactEvidence(), [row]);
   return made.length === 1;
 };
 

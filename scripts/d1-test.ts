@@ -255,10 +255,16 @@ async function main() {
     const { migrate, statements } = await import("./d1-migrate");
     const { importAll, safeDumpDir } = await import("./d1-import");
     const { d1Upsert } = await import("../lib/d1");
-    assert.equal(statements(schemaSql()).length, 8 + 10, "8 tables, 10 indexes");
+    assert.equal(statements(schemaSql()).length, 9 + 12, "9 tables, 12 indexes");
+    assert.equal(statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8")).length, 1 + 2, "0002: ContactEvidence and its 2 indexes");
+    {
+      // 0002 creates exactly what schemaSql() emits for ContactEvidence, so it is a no-op after 0001.
+      const t0002 = statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8"));
+      for (const st of t0002) assert.ok(statements(schemaSql()).includes(st), `0002 statement matches 0001: ${st.slice(0, 60)}`);
+    }
     const { db, raw } = sqliteD1("SELECT 1;");
     const quiet = () => {};
-    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql"]);
+    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql", "0002_contact_evidence.sql"]);
     assert.deepEqual(await migrate(db, { log: quiet }), [], "second run applies nothing");
 
     const airtableRows: Record<string, { id: string; createdTime: string; fields: Record<string, unknown> }[]> = {
@@ -299,6 +305,22 @@ async function main() {
     await assert.rejects(() => assertNotSuppressed("fine@example.test"), /could not read the do-not-contact list/);
     state.broken = false;
     console.log("✓ leadgen readyToSend refuses a D1-suppressed address, and refuses during a D1 outage");
+
+    // The collector's evidence record lands in D1 ContactEvidence (append-only: create only).
+    const { recordEvidence } = await import("../pipeline/leadgen/evidence");
+    const ev = {
+      leadId: "lg-test", email: "info@acme.example", basis: "role" as const, pageUrl: "https://acme.example/contact", seenAt: "2026-12-15T00:00:00.000Z",
+      noRefusalStatement: true as const, pageCheck: { fetchedAt: "2026-12-15T00:00:00.000Z", addressShown: true, refusalPhrase: null }, by: "collect.v1",
+      auto: { rule: "role address on own domain (info@)", snippet: "Email info@acme.example", pageSha256: "c".repeat(64), pagesScanned: [{ url: "https://acme.example/contact", fetchedAt: "2026-12-15T00:00:00.000Z", sha256: "c".repeat(64) }], refusalScan: "none" as const, collector: "collect.v1" },
+    };
+    await recordEvidence(ev, "collect.v1");
+    const rows = await store.listRecords(store.TABLES.contactEvidence(), { where: [store.eqCi("Email", "INFO@acme.example")] });
+    assert.equal(rows.length, 1);
+    assert.deepEqual([rows[0].fields.LeadId, rows[0].fields.Basis, rows[0].fields.RefusalScan, rows[0].fields.Collector], ["lg-test", "role", "none", "collect.v1"]);
+    state.broken = true;
+    await assert.rejects(() => recordEvidence(ev, "collect.v1"), /could not be written/, "a D1 outage means the address is not accepted");
+    state.broken = false;
+    console.log("✓ collector evidence goes to D1 ContactEvidence; an outage refuses it");
   }
 
   setD1ForTests(null);

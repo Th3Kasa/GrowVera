@@ -58,7 +58,11 @@ Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_
 ### `Experiments` (optional; written by the weekly optimizer)
 `Key`, `Channel` (single select), `Variant`, `Sent` (number), `Replied` (number), `Booked` (number), `ReplyRate` (number), `BookingRate` (number), `Active` (checkbox), `UpdatedAt` (date/time, ISO).
 
-Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE` and `AIRTABLE_EXPERIMENTS_TABLE`; preflight follows the overrides.
+### `ContactEvidence` (optional until automatic outreach is switched on)
+The lead collector's record of why each address may be emailed (Spam Act s16(5)). One row per accepted address, written before the address is used; append-only, never edited or deleted. Without this table the collector accepts nothing. Create it with these fields (all single line text unless noted):
+`LeadId`, `Email`, `Basis` (single select: `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date/time, ISO, include time), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text: JSON), `RefusalScan`, `Collector`, `CreatedBy`. On Cloudflare D1 the table comes from `migrations/0002_contact_evidence.sql` (Actions → D1 migrate).
+
+Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE`, `AIRTABLE_EXPERIMENTS_TABLE` and `AIRTABLE_CONTACT_EVIDENCE_TABLE`; preflight follows the overrides.
 
 **Token scopes** (personal access token, with the base added): `data.records:read`, `data.records:write` and `schema.bases:read` (preflight needs the last one).
 

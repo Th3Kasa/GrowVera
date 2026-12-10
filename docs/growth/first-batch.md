@@ -123,7 +123,9 @@ The tool now finds each installer's address on their own website, sends the emai
 
 1. **Your lawyer's okay in writing** on automatic collection and sending (the questions are in `docs/growth/law-check.md`, "For the owner to check").
 2. **The Privacy Policy update** (draft in `docs/growth/law-check.md`, "Privacy Policy") merged and live. The tool checks the live page and reads no installer's site until it says "our software finds it on your own website".
-3. **The CRM evidence table** (`ContactEvidence`) exists. Claude's Cloudflare session adds it; the tool accepts no address without it.
+3. **The CRM evidence table** (`ContactEvidence`) exists. The tool accepts no address without it.
+   - **On Cloudflare D1** (after the move): GitHub → Actions → **D1 migrate** → Run workflow. Pick `preview`, leave the box empty and run it once to see what is pending; then run again with the box set to `migrate preview`. Repeat with `production` and `migrate production`.
+   - **On Airtable** (before the move): in the base, add a table named `ContactEvidence` with these fields, all single line text unless noted: `LeadId`, `Email`, `Basis` (single select with options `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date, with time, ISO), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text), `RefusalScan`, `Collector`, `CreatedBy`. Then run `npm run preflight` to check it.
 4. **Your sender details** in `lib/site.ts` (`SENDER`), as before.
 5. **An outreach mailbox** in Zoho, with an app password. In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
 6. **Add to `.env`:**

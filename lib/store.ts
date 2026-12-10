@@ -39,6 +39,7 @@ export const TABLES = {
   agentLog: name("agentLog"),
   stripeEvents: name("stripeEvents"),
   settings: name("settings"),
+  contactEvidence: name("contactEvidence"),
 };
 
 /** Whether the active backend is reachable (callers degrade gracefully when not). */

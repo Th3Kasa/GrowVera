@@ -35,6 +35,7 @@ export const AIRTABLE = {
     agentLog: () => process.env.AIRTABLE_AGENTLOG_TABLE || "AgentLog",
     stripeEvents: () => process.env.AIRTABLE_STRIPE_EVENTS_TABLE || "StripeEvents",
     settings: () => process.env.AIRTABLE_SETTINGS_TABLE || "Settings",
+    contactEvidence: () => process.env.AIRTABLE_CONTACT_EVIDENCE_TABLE || "ContactEvidence",
   },
 };
 
