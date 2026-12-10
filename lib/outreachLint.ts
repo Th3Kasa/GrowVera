@@ -17,13 +17,20 @@ import { findBannedClaims } from "./claims";
 import { SENDER } from "./site";
 import { unfilledPlaceholders, UNSUBSCRIBE_TOKEN } from "./clientMail";
 
-export const KINDS = ["letter", "email", "followup", "partner", "callcard"] as const;
+export const KINDS = ["letter", "email", "followup", "partner", "callcard", "cold"] as const;
 export type DraftKind = (typeof KINDS)[number];
 /** Kinds sent by email: consent, suppression, sender block and unsubscribe apply. */
-export const EMAIL_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "partner"]);
-const SENDER_BLOCK_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "partner"]);
-const SHORT_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup"]);
-const FINDING_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "callcard"]);
+export const EMAIL_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "partner", "cold"]);
+const SENDER_BLOCK_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "partner", "cold"]);
+const SHORT_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "cold"]);
+const FINDING_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "callcard", "cold"]);
+/**
+ * "cold": first contact by email under INFERRED consent (owner decision 10 Dec
+ * 2026; Spam Act 2003 Sch 2 cl 4(2)). See docs/growth/law-check.md. The address
+ * was copied by hand from the installer's own site, and the email must say so
+ * (APP 5). It must never claim they asked for it. step 0 = first email,
+ * 1 = day +3, 2 = day +8, then no more.
+ */
 
 export const MAX_EMAIL_WORDS = 130;
 /** A finding must be under this many days old on the day the batch is linted. */
@@ -71,6 +78,8 @@ export type RuleId =
   | "letter-date"
   | "caveat"
   | "followup-step"
+  | "cold-source"
+  | "cold-opening"
   | "dnc-wash"
   | "consent"
   | "suppression"
@@ -329,6 +338,18 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
       fail("email-opening", `line 1 must be "You asked me to send this when we spoke on <date>." (or "when you filled in the form on <date>."); got ${JSON.stringify(opening.slice(0, 80))}`);
     } else if (!HAS_DATE.test(opening)) fail("email-opening", `line 1 must give the date they asked (e.g. "on 11 November")`);
   }
+  if (kind === "cold") {
+    if (!/\bI found this (?:email )?address on your website(?:'s|’s)? [^.\n]{0,40}page on [^.\n]*\d{4}\b/i.test(body.replace(/[’]/g, "'"))) {
+      fail("cold-source", `missing the source line: "I found this address on your website's contact page on <date>." (Spam Act Sch 2 cl 4(2)(b); APP 5)`);
+    }
+    if (/\byou asked\b|\bas requested\b|\byou requested\b|\bfollowing your (?:enquiry|request)\b/i.test(body)) fail("cold-opening", "a cold email must not say or imply they asked for it");
+    if (meta.findingType !== "site") fail("front-matter", 'a cold email quotes a site finding: add "findingType: site"');
+    if (meta.step !== undefined && meta.step !== "") {
+      const step = Number(meta.step);
+      if (!Number.isInteger(step) || step < 0) fail("followup-step", `step "${meta.step}" must be 0, 1 or 2`);
+      else if (step > MAX_FOLLOWUP_STEP) fail("followup-step", `step ${step}: one email and at most ${MAX_FOLLOWUP_STEP} follow-ups (day +3 and day +8), then no more`);
+    }
+  }
   if (kind === "followup") {
     const step = Number(meta.step);
     if (!meta.step) fail("followup-step", `missing "step:" (1 = day +3, 2 = day +8; there is no third)`);
@@ -384,7 +405,7 @@ export async function lintBatch(drafts: Draft[], options: LintOptions = {}): Pro
       const report = byPath.get(p.path)!;
       const to = p.meta.to?.trim();
       if (p.kind && EMAIL_KINDS.has(p.kind) && to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
-        if (await opts.crm.marketingBlocked(to)) report.failures.push({ rule: "consent", message: `${to} has no ConsentMarketing = true on a Leads row; no email without express consent` });
+        if (p.kind !== "cold" && (await opts.crm.marketingBlocked(to))) report.failures.push({ rule: "consent", message: `${to} has no ConsentMarketing = true on a Leads row; no email without express consent` });
         if (await opts.crm.isSuppressed(to)) report.failures.push({ rule: "suppression", message: `${to} is on the Suppression list` });
       }
       if (p.meta.leadId) {

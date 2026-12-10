@@ -36,40 +36,77 @@ async function main() {
   const now = new Date("2026-12-10T10:00:00+11:00");
   const r = await cli.dryRun({ now, pdf: false, log: () => {} });
 
-  assert.equal(r.queue.length, 20, "a batch of 20 letters");
-  assert.ok(r.lintLetters.ok, "letters pass outreach:lint");
-  assert.ok(r.lintCards.ok, "call cards pass outreach:lint");
-  assert.ok(r.held.held >= 1, "a lead with no postal address on its own site is held");
-  assert.ok(r.queue.filter((q) => q.hold).every((q) => q.status === "pending_review"), "held items stay in review");
+  assert.equal(r.queue.length, 20, "a batch of 20 first emails");
+  assert.ok(r.lint.ok, "first emails pass outreach:lint");
+  assert.equal(r.refused.length, 2, "two fixture addresses are refused by the consent checks");
+  assert.ok(r.refused.some((x) => /cl 4\(2\)\(d\)/.test(x)), "a contact page saying 'no unsolicited marketing' blocks inferred consent");
+  assert.ok(r.refused.some((x) => /not found on the page/.test(x)), "an address not shown on the page is refused");
 
   // Places content is never stored: no review counts, ratings, or Places-only fields.
   const stored = readFileSync(join(r.store.dir, "leads.json"), "utf8") + readFileSync(join(r.store.dir, "queue.json"), "utf8");
   for (const k of ["reviewCount", "userRatingCount", "rating", "displayName", "formattedAddress", "nationalPhoneNumber"]) assert.ok(!stored.includes(`"${k}"`), `store has no "${k}" field`);
   for (const c of candidates()) assert.ok(!stored.includes(`"${c.reviewCount}"`) && !new RegExp(`\\b${c.reviewCount} (?:Google )?reviews\\b`).test(stored), `review count of ${c.name} not stored`);
-  // A business whose site does not show its name is never named from Places.
-  const held = r.queue.find((q) => q.hold);
-  assert.ok(held, "held item exists");
-
-  // Letters: one finding, dated, specific to the installer, claims-clean, QR target.
-  const letters = readdirSync(join(r.batch, "letters")).filter((f) => f.endsWith(".md"));
-  assert.equal(letters.length, 20);
-  for (const f of letters) {
-    const text = readFileSync(join(r.batch, "letters", f), "utf8");
-    assert.deepEqual(findBannedClaims(text, { publicEnginesRaw: "" }), [], `${f} passes the claims guard`);
-    assert.match(text, /growvera\.com\.au\/audit\?c=[A-Z2-9]{6}\b/, `${f} has its /audit?c= code`);
-    assert.match(text, /\.example\b/, `${f} names the installer's own domain (fails the remove-the-name test)`);
-    assert.equal((text.match(/^What I found:/gm) ?? []).length, 1, `${f} quotes exactly one finding`);
+  // Addresses live only in the evidence log, never in leads.json.
+  assert.ok(!readFileSync(join(r.store.dir, "leads.json"), "utf8").includes("@"), "leads.json holds no email address");
+  for (const c of r.store.contacts()) {
+    assert.equal(c.basis, "role");
+    assert.ok(c.pageCheck.addressShown && !c.pageCheck.refusalPhrase && c.noRefusalStatement, "every stored address has its consent evidence");
   }
-  const html = readFileSync(join(r.batch, "letters", readdirSync(join(r.batch, "letters")).find((f) => f.endsWith(".html"))!), "utf8");
-  assert.ok(html.includes("<svg") && html.includes(cli.DRY_RUN_BANNER), "printed page has a QR code and the dry-run banner");
 
-  // A dry-run letter copied out of the dry-run folder fails lint (sample sender).
-  const leaked = await lintBatch([{ path: "ops/drafts/batches/x/letter.md", raw: r.queue.find((q) => !q.hold)!.draft }], { today: "2026-12-10" });
-  assert.ok(!leaked.ok && leaked.files[0].failures.some((f) => f.rule === "sender-block"), "a dry-run letter outside the dry-run folder fails on the sample sender");
-  // A site letter without the site caveat fails.
-  const noCaveat = r.queue[0].draft.replace(/It is a snapshot of that day, checked on [^:]+:/, "");
-  const bad = await lintBatch([{ path: join(r.batch, "letters", "x.md"), raw: noCaveat }], { today: "2026-12-10" });
-  assert.ok(bad.files[0].failures.some((f) => f.rule === "caveat"), "site letter without its caveat fails");
+  // First emails: one finding, dated, specific to the installer, source line, STOP and unsubscribe, claims-clean.
+  const emails = readdirSync(join(r.batch, "emails")).filter((f) => f.endsWith(".md"));
+  assert.equal(emails.length, 20);
+  for (const f of emails) {
+    const text = readFileSync(join(r.batch, "emails", f), "utf8");
+    assert.deepEqual(findBannedClaims(text, { publicEnginesRaw: "" }), [], `${f} passes the claims guard`);
+    assert.match(text, /growvera\.com\.au\/audit\?c=[A-Z2-9]{6}&utm_source=email/, `${f} has its /audit?c= code`);
+    assert.match(text, /\.example\b/, `${f} names the installer's own domain (fails the remove-the-name test)`);
+    assert.match(text, /I found this address on your website's contact page on \d{1,2} \w+ \d{4}\./, `${f} says where the address came from`);
+    assert.ok(text.includes("Reply STOP and I'll remove you within 2 business days.") && text.includes("{{unsubscribe_url}}"), `${f} has the STOP line and the unsubscribe link`);
+    assert.ok(!/you asked/i.test(text), `${f} does not claim they asked`);
+  }
+
+  // Lint rules for cold email.
+  const good = r.queue[0].draft;
+  const lintOne = async (raw: string) => (await lintBatch([{ path: join(r.batch, "emails", "x.md"), raw }], { today: "2026-12-10" })).files[0].failures.map((f) => f.rule);
+  assert.ok((await lintOne(good.replace(/I found this address[^\n]*\n/, ""))).includes("cold-source"), "no source line fails");
+  assert.ok((await lintOne(good.replace("I'm Sam", "You asked me to write. I'm Sam"))).includes("cold-opening"), "claiming they asked fails");
+  assert.ok((await lintOne(good.replace("step: 0", "step: 3"))).includes("followup-step"), "a third follow-up fails");
+  assert.ok((await lintOne(good.replace("Reply STOP and I'll remove you within 2 business days.", ""))).includes("opt-out"), "no STOP line fails");
+  const leaked = await lintBatch([{ path: "ops/drafts/batches/x/cold.md", raw: good }], { today: "2026-12-10" });
+  assert.ok(!leaked.ok && leaked.files[0].failures.some((f) => f.rule === "sender-block"), "a dry-run email outside the dry-run folder fails on the sample sender");
+
+  // The consent evidence gate, with the fixture site.
+  const { fixtureDeps } = require("./fixtures") as typeof import("./fixtures");
+  const lead = r.store.leads().find((l) => l.site.finalUrl?.includes("nepean-sun-solar"))!;
+  const base = { email: "hello@nepean-sun-solar.example", pageUrl: "https://nepean-sun-solar.example/contact", basis: "role" as const, noRefusalStatement: true, by: "Basem", now };
+  await assert.rejects(() => cli.checkContact(lead, { ...base, pageUrl: "https://www.facebook.com/x" }, fixtureDeps()), /own site/, "an address from another site is refused");
+  await assert.rejects(() => cli.checkContact(lead, { ...base, noRefusalStatement: false }, fixtureDeps()), /no-refusal-statement/, "the person must confirm the no-refusal check");
+  await assert.rejects(() => cli.checkContact(lead, { ...base, basis: "staff" as never }, fixtureDeps()), /--basis/, "only owner or role addresses");
+  const guessed = await cli.checkContact(lead, { ...base, email: "basem.guess@nepean-sun-solar.example" }, fixtureDeps());
+  assert.throws(() => r.store.addContact(guessed), /not found on the page/, "a guessed address is refused");
+
+  // The site check never returns an email address (no harvesting: Spam Act Part 3).
+  for (const l of r.store.leads()) assert.ok(!JSON.stringify(l.site).includes("@"), "site check output carries no address");
+
+  // Sending: approve (lint + confirmation) then mark sent; the email_sent event drives the follow-ups.
+  {
+    const { draftSha, gatedTransition, transition } = require("./queue") as typeof import("./queue");
+    const { dueTouches } = require("./schedule") as typeof import("./schedule");
+    const store = r.store;
+    const item = store.queue().find((q) => q.step === "email")!;
+    await assert.rejects(() => gatedTransition(store, item.key, "approved", "Basem", now, { confirmed: true }), /outreach:lint failed/, "the sample sender cannot be approved outside a dry run");
+    store.putQueueItem({ ...item, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(item.draft), report: "" } });
+    await assert.rejects(() => gatedTransition(store, item.key, "approved", "Basem", now, {}), /outreach:lint failed|--confirmed/, "approval needs the on-phone confirmation");
+    // Stand-in for a real-sender draft that passed lint (the gate re-lints, so stamp it again).
+    const fresh = store.queue().find((q) => q.key === item.key)!;
+    store.putQueueItem({ ...fresh, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(fresh.draft), report: "" } });
+    transition(store, item.key, "approved", "Basem", now);
+    transition(store, item.key, "posted", "Basem", now);
+    assert.ok(store.events(item.leadId).some((e) => e.type === "email_sent" && e.step === "email"), "sending records email_sent");
+    const due = dueTouches(store, new Date("2026-12-13T10:00:00+11:00")).due.filter((t) => t.leadId === item.leadId);
+    assert.deepEqual(due.map((t) => t.step), ["followup1"], "follow-up 1 is due on day +3");
+  }
 
   // The site examples in ops/drafts pass, one batch per kind.
   for (const kind of ["letter", "callcard"]) {

@@ -146,7 +146,7 @@ export async function run(): Promise<void> {
     await assert.rejects(() => gatedTransition(store, "G:letter", "approved", by, t, { confirmed: true }), /outreach:lint failed/);
     assert.equal(store.queue().find((q) => q.key === "G:letter")?.lint?.ok, false, "the failed lint is recorded on the item");
     transition(store, "G:letter", "approved", by, t); // stamped
-    assert.throws(() => enqueue(store, { leadId: "G", step: "email", template: "e", draft: "x" }, by, t), /not queued here/);
+    assert.throws(() => enqueue(store, { leadId: "G", step: "email", template: "e", draft: "x" }, by, t), /no evidenced address/, "an email needs a hand-copied, evidenced address");
   }
 
   // calling hours (Sydney)

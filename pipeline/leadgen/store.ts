@@ -12,7 +12,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import type { Lead, LeadEvent, QueueItem } from "./types";
+import type { ContactEvidence, Lead, LeadEvent, QueueItem, Step } from "./types";
+
+const EMAIL_STEPS: ReadonlySet<Step> = new Set(["email", "followup1", "followup2"]);
 
 export const STORE_DIR = process.env.LEADGEN_DIR || "pipeline/.leadgen";
 
@@ -22,19 +24,22 @@ const VALUE_EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/gi;
 const OWN_DOMAIN = /@growvera\.com\.au$/i;
 
 /** Throws if any key looks like an email field or any string holds an email address. */
-export function assertNoEmail(value: unknown, path = "$"): void {
+export function assertNoEmail(value: unknown, path = "$", allowed: ReadonlySet<string> = new Set()): void {
   if (typeof value === "string") {
-    if ((value.match(VALUE_EMAIL) ?? []).some((m) => !OWN_DOMAIN.test(m.replace(/[.,;:]+$/, "")))) throw new Error(`refused: ${path} contains an email address`);
+    if ((value.match(VALUE_EMAIL) ?? []).some((m) => {
+      const addr = m.replace(/[.,;:]+$/, "").toLowerCase();
+      return !OWN_DOMAIN.test(addr) && !allowed.has(addr);
+    })) throw new Error(`refused: ${path} contains an email address`);
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((v, i) => assertNoEmail(v, `${path}[${i}]`));
+    value.forEach((v, i) => assertNoEmail(v, `${path}[${i}]`, allowed));
     return;
   }
   if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value)) {
       if (KEY_EMAIL.test(k)) throw new Error(`refused: ${path}.${k} is an email field`);
-      assertNoEmail(v, `${path}.${k}`);
+      assertNoEmail(v, `${path}.${k}`, allowed);
     }
   }
 }
@@ -66,7 +71,7 @@ export class LeadStore {
   /** Writes leads.json and queue.json atomically (tmp file, then rename). */
   save(): void {
     assertNoEmail(this.leadList, "leads");
-    assertNoEmail(this.queueList, "queue");
+    for (const q of this.queueList) assertNoEmail(q, `queue ${q.key}`, this.allowedFor(q));
     for (const [name, data] of [
       ["leads.json", this.leadList],
       ["queue.json", this.queueList],
@@ -130,12 +135,41 @@ export class LeadStore {
 
   /** Replaces the item with the same key, or adds it. */
   putQueueItem(item: QueueItem): void {
-    assertNoEmail(item, `queue ${item.key}`);
+    assertNoEmail(item, `queue ${item.key}`, this.allowedFor(item));
     this.mutate(() => {
       const i = this.queueList.findIndex((q) => q.key === item.key);
       if (i >= 0) this.queueList[i] = item;
       else this.queueList.push(item);
     });
+  }
+
+  /** Email drafts may carry the lead's own evidenced address, and nothing else. */
+  private allowedFor(q: QueueItem): ReadonlySet<string> {
+    if (!EMAIL_STEPS.has(q.step)) return new Set();
+    return new Set(this.contacts(q.leadId).map((c) => c.email.toLowerCase()));
+  }
+
+  /**
+   * The evidence log (contacts.jsonl): the only file that holds email
+   * addresses, each typed in by a person with its consent evidence. Append-only.
+   */
+  addContact(c: ContactEvidence): void {
+    if (!/^[^@\s<>()]+@[^@\s<>()]+\.[a-z]{2,}$/i.test(c.email)) throw new Error(`"${c.email}" is not an email address`);
+    if (c.basis !== "owner" && c.basis !== "role") throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
+    if (c.noRefusalStatement !== true) throw new Error("the no-refusal-statement check (Sch 2 cl 4(2)(d)) must be confirmed");
+    if (!c.pageCheck.addressShown) throw new Error("the address was not found on the page given; it must be conspicuously published there");
+    if (c.pageCheck.refusalPhrase) throw new Error(`the page says "${c.pageCheck.refusalPhrase}": no inferred consent (Sch 2 cl 4(2)(d))`);
+    if (!c.by || /^(dry-run|bot|agent|claude)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");
+    fs.appendFileSync(this.file("contacts.jsonl"), JSON.stringify(c) + "\n");
+    // The consent basis, for the schedule and the funnel (no address in the event).
+    this.appendEvent({ type: "consent", leadId: c.leadId, at: c.seenAt, channel: "email", granted: true, words: `inferred (Spam Act Sch 2 cl 4(2)), basis ${c.basis}: address published on ${c.pageUrl}`, by: c.by });
+  }
+
+  contacts(leadId?: string): ContactEvidence[] {
+    const file = this.file("contacts.jsonl");
+    if (!fs.existsSync(file)) return [];
+    const all = fs.readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as ContactEvidence);
+    return leadId === undefined ? all : all.filter((c) => c.leadId === leadId);
   }
 
   appendEvent(e: LeadEvent): void {

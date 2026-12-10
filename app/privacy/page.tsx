@@ -13,6 +13,8 @@ export const metadata = pageMetadata({
  * legal review. It describes the consent-v3 form (lib/consent.ts): sending asks for
  * the Scorecard; the marketing box is optional and unticked. Keep it in step with
  * the form, lib/qualify.ts (the quick questions) and lib/attribution.ts (browser storage).
+ * The "If we contact your business first" text matches the cold-email rules in
+ * docs/growth/law-check.md (owner decision 10 Dec 2026) and pipeline/leadgen.
  */
 export default function PrivacyPage() {
   return (
@@ -47,6 +49,9 @@ export default function PrivacyPage() {
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
           </li>
           <li>
+            <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. This stays on our own computer.
+          </li>
+          <li>
             <strong>If you book a call:</strong> your name, email and booking time.
           </li>
           <li>
@@ -70,7 +75,8 @@ export default function PrivacyPage() {
           <li>check your website, Google reviews and AI answers, and email you the Scorecard you asked for;</li>
           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
           <li>take payment, issue refunds and keep tax records;</li>
-          <li>send marketing email, only if you ticked the optional box;</li>
+          <li>send marketing email if you ticked the optional box;</li>
+          <li>send one short email about your website, and at most two follow-ups, to a business address your own website shows (see section 4);</li>
           <li>keep a do-not-contact list so we never email an address that opted out;</li>
           <li>meet our legal duties.</li>
         </Ul>
@@ -88,6 +94,9 @@ export default function PrivacyPage() {
         </P>
         <P>
           <strong>Marketing email.</strong> We send it only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;. The box starts unticked, and you get the Scorecard whether or not you tick it.
+        </P>
+        <P>
+          <strong>If we contact your business first.</strong> We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says you don&apos;t want unsolicited messages at that address. Each email says where we found the address and when.
         </P>
         <P>Every marketing email names GrowVera and our ABN and has an unsubscribe link. To stop marketing email at any time:</P>
         <Ul>

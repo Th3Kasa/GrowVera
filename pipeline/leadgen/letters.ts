@@ -95,7 +95,7 @@ export function findingText(lead: Lead, signal: Signal): { headline: string; bod
     case "no_enquiry_form":
       return {
         headline: `${day}: what I found on the home page of ${domain}`,
-        body: `I could not find an enquiry form or an online booking link on the home page of ${domain}.`,
+        body: `I could not find an enquiry form or an online booking link on the home page.`,
       };
     case "site_unreachable":
       return {
@@ -196,10 +196,8 @@ If asked who we are: GrowVera, ABN ${SITE.abn}, Sydney. Email ${SITE.email}.
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Front-matter off, then a small markdown subset (# headings, paragraphs, line breaks). */
-export function draftBody(draft: string): string {
-  return draft.replace(/^---\n[\s\S]*?\n---\n?/, "");
-}
+import { draftBody } from "./draft";
+export { draftBody };
 
 function mdToHtml(md: string): string {
   return md
@@ -252,4 +250,94 @@ export async function toPdfs(jobs: { html: string; pdfPath: string }[]): Promise
   } finally {
     await browser.close();
   }
+}
+
+// ---------- cold email (owner decision 10 Dec 2026; docs/growth/law-check.md)
+
+export const COLD_TEMPLATE = "site-cold.v1";
+export const STOP_LINE = "Reply STOP and I'll remove you within 2 business days.";
+
+/** Where on their site the address was seen, in plain words ("contact", "home", "about us"). */
+export function pageLabel(pageUrl: string): string {
+  try {
+    const path = new URL(pageUrl).pathname.replace(/\/+$/, "");
+    if (!path) return "home";
+    const last = decodeURIComponent(path.split("/").pop() ?? "").replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ").trim().toLowerCase();
+    return /contact/.test(last) ? "contact" : last.slice(0, 30) || "home";
+  } catch {
+    return "contact";
+  }
+}
+
+/** The one link in a cold email: the Scorecard page, tagged so lib/attribution.ts records the code. */
+export function coldLink(code: string): string {
+  return `https://www.${auditUrl(code)}&utm_source=email&utm_medium=email&utm_campaign=${COLD_TEMPLATE}`;
+}
+
+export interface ColdOptions {
+  sender: Sender;
+  businessName: string;
+  contact: { email: string; pageUrl: string; seenAt: string };
+  /** 0 = first email, 1 = day +3, 2 = day +8. */
+  step: 0 | 1 | 2;
+  /** When the first email was sent (follow-ups refer to it). */
+  firstSentAt?: string;
+}
+
+/**
+ * A cold B2B email under inferred consent (Spam Act Sch 2 cl 4(2)): relevant
+ * to their business (their own website's enquiry path), says where the
+ * address came from (APP 5), names the sender with the ABN (s17), carries a
+ * STOP line and the unsubscribe link (s18), and one dated fact (ACL s18).
+ */
+export function buildColdEmail(lead: Lead, o: ColdOptions): { draft: string; signal: Signal } {
+  const signal = bestFinding(lead.site);
+  if (!signal) throw new Error(`lead ${lead.id} has no quotable finding; nothing true and specific to write`);
+  const f = findingText(lead, signal);
+  const domain = domainOf(lead.site.finalUrl);
+  const day = longDate(signal.fetchedAt);
+  const seen = longDate(o.contact.seenAt);
+  const trade = TRADE_WORDS[lead.trade];
+  const corridor = ICP.corridors[lead.corridor].label;
+  const source = `I found this address on your website's ${pageLabel(o.contact.pageUrl)} page on ${seen}.`;
+  const subject =
+    o.step === 0 ? `${domain}: something I noticed on the home page` : o.step === 1 ? `Re: ${domain}: something I noticed on the home page` : `Last note: ${domain}`;
+  const body =
+    o.step === 0
+      ? `Hi ${o.businessName},
+
+I'm ${o.sender.name} from GrowVera in Sydney. I help ${trade.plural} around ${corridor} with their website, reviews and follow-up.
+
+I checked the home page of ${domain} on ${day}. ${f.body}
+
+That's a snapshot, checked on ${day}; sites change. I haven't seen your enquiries or results.
+
+If useful, the free Scorecard checks your site on a phone, your Google reviews and AI assistant answers:
+${coldLink(lead.code)}`
+      : `Hi ${o.businessName},
+
+${o.step === 1 ? "A short follow-up" : "One last note"} on my email of ${longDate(o.firstSentAt ?? signal.fetchedAt)} about the home page of ${domain}, checked on ${day}. It's a snapshot of that day: sites change.
+
+The free Scorecard is here if it's useful:
+${coldLink(lead.code)}${o.step === 2 ? "\n\nI won't write again after this one." : ""}`;
+  const draft = `---
+kind: cold
+findingType: site
+template: ${COLD_TEMPLATE}
+to: ${o.contact.email}
+leadId: ${lead.id}
+findingDate: ${sydneyDay(signal.fetchedAt)}
+subject: ${subject}
+step: ${o.step}
+---
+${body}
+
+${source}
+
+${STOP_LINE}
+Unsubscribe: {{unsubscribe_url}}
+
+${senderBlock(o.sender, false)}
+`;
+  return { draft, signal };
 }

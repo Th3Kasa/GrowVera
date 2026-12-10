@@ -185,3 +185,27 @@ export function detectSignals(html: string, fetchedAt: string): Signal[] {
   }
   return signals;
 }
+
+/**
+ * Spam Act Sch 2 cl 4(2)(d): inferred consent fails if the address is published
+ * with "a statement to the effect that the relevant electronic account-holder
+ * does not want to receive unsolicited commercial electronic messages". This
+ * finds the common wordings; the person adding the address also confirms it.
+ */
+const REFUSAL = /\b(?:no\s+(?:unsolicited|marketing|sales|spam|solicitation)\b[^.<]{0,60}|(?:do|does)\s+not\s+(?:send|wish\s+to\s+receive|want)\b[^.<]{0,40}(?:unsolicited|marketing|sales|spam|commercial)|unsolicited\s+(?:commercial\s+)?(?:emails?|messages?|marketing)\s+(?:are\s+)?not\s+(?:wanted|accepted|welcome)|not\s+to\s+be\s+used\s+for\s+(?:marketing|sales|unsolicited))/i;
+
+export function refusalPhrase(html: string): string | null {
+  const m = visibleText(html).match(REFUSAL);
+  return m ? m[0].trim().slice(0, 120) : null;
+}
+
+/**
+ * Is this exact address shown on the page (as text or a mailto: link)? Used only
+ * to CONFIRM an address a person typed in. Nothing here searches for or
+ * collects addresses (Spam Act Part 3).
+ */
+export function addressShown(html: string, email: string): boolean {
+  const e = email.trim().toLowerCase();
+  const decoded = decodeEntities(html).toLowerCase();
+  return decoded.includes(`mailto:${e}`) || visibleText(html).toLowerCase().includes(e);
+}

@@ -7,6 +7,7 @@ import { next as nextItem } from "@/pipeline/leadgen/queue";
 import type { QueueItem, QueueStatus } from "@/pipeline/leadgen/types";
 import { approve, markPosted, markPrinted, reject, saveDraft } from "./actions";
 import { openStore, queueAvailable } from "./local";
+import { readyToSend } from "@/pipeline/leadgen/send";
 
 export const metadata: Metadata = { title: "Letter queue — GrowVera", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -124,6 +125,16 @@ async function QueueBody() {
   const held = queue.filter((q) => q.status === "pending_review" && q.hold);
   const current = nextItem(store);
   const inFlight = queue.filter((q) => q.status === "approved" || q.status === "printed");
+  // Emails are sent by Basem from Basem's own mailbox: the page builds a mailto link and sends nothing.
+  const isEmail = (q: QueueItem) => q.step !== "letter" && q.step !== "call";
+  const mail = new Map<string, { mailto?: string; error?: string }>();
+  for (const q of inFlight.filter(isEmail)) {
+    try {
+      mail.set(q.key, { mailto: (await readyToSend(q.draft)).mailto });
+    } catch (error) {
+      mail.set(q.key, { error: error instanceof Error ? error.message : String(error) });
+    }
+  }
 
   return (
     <>
@@ -143,7 +154,7 @@ async function QueueBody() {
       </div>
 
       <div style={panel}>
-        <p style={eyebrow}>Approved and printed</p>
+        <p style={eyebrow}>Approved: to send or print</p>
         {inFlight.length === 0 ? (
           <p style={{ fontSize: "0.88rem", color: "var(--color-text-muted)" }}>Nothing approved or printed yet.</p>
         ) : (
@@ -151,15 +162,21 @@ async function QueueBody() {
             {inFlight.map((q) => (
               <form
                 key={q.key}
-                action={q.status === "approved" ? markPrinted : markPosted}
+                action={q.status === "approved" && !isEmail(q) ? markPrinted : markPosted}
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.6rem", padding: "0.7rem 0.9rem", borderRadius: "0.6rem", background: "var(--color-bg-section)" }}
               >
                 <input type="hidden" name="key" value={q.key} />
                 <span style={{ fontSize: "0.85rem", color: "var(--color-text)", ...monoFont }}>
                   {q.key} <span style={{ color: "var(--color-text-faint)", fontFamily: "inherit" }}>· {STATUS_LABEL[q.status]}</span>
                 </span>
-                <button type="submit" style={primary}>
-                  {q.status === "approved" ? "Mark printed" : "Mark posted"}
+                {isEmail(q) && mail.get(q.key)?.mailto && (
+                  <a href={mail.get(q.key)!.mailto} style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-accent)" }}>
+                    Open in mail app
+                  </a>
+                )}
+                {isEmail(q) && mail.get(q.key)?.error && <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", flexBasis: "100%" }}>Not ready to send: {mail.get(q.key)!.error}</span>}
+                <button type="submit" style={primary} disabled={isEmail(q) && !mail.get(q.key)?.mailto}>
+                  {isEmail(q) ? "Mark sent" : q.status === "approved" ? "Mark printed" : "Mark posted"}
                 </button>
               </form>
             ))}

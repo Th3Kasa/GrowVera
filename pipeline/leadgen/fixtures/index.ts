@@ -24,6 +24,10 @@ interface SiteSpec {
   unrelated?: boolean;
   /** Site does not load. */
   down?: boolean;
+  /** The contact page says it does not want unsolicited marketing (Sch 2 cl 4(2)(d)). */
+  refusal?: boolean;
+  /** The contact page shows no email address at all (only a form). */
+  noEmail?: boolean;
 }
 
 interface Row {
@@ -53,9 +57,9 @@ const ROWS: Row[] = [
   { name: "Emu Plains Solar Works", slug: "emu-plains-solar", trade: "solar", corridor: "penrith", reviews: 23, phoneTail: "0103", site: { tel: false, form: false, pixel: true, address: addr(88, "Fictional", "penrith"), showPhone: true } },
   { name: "Western Air Ducted", slug: "western-air-ducted", trade: "hvac", corridor: "penrith", reviews: 31, phoneTail: "0104", site: { tel: false, form: true, address: addr(5, "Testing", "penrith"), showPhone: true } },
   { name: "Glenmore Climate", slug: "glenmore-climate", trade: "hvac", corridor: "penrith", reviews: 18, phoneTail: "0105", site: { tel: true, form: false, ads: true, gtm: true, address: addr(21, "Sample", "penrith"), showPhone: true } },
-  { name: "Seven Hills Solar", slug: "seven-hills-solar", trade: "solar", corridor: "blacktown", reviews: 55, phoneTail: "0201", site: { tel: false, form: true, gtm: true, address: addr(7, "Demo", "blacktown"), showPhone: true } },
+  { name: "Seven Hills Solar", slug: "seven-hills-solar", trade: "solar", corridor: "blacktown", reviews: 55, phoneTail: "0201", site: { tel: false, form: true, gtm: true, address: addr(7, "Demo", "blacktown"), showPhone: true, refusal: true } },
   { name: "Prospect Power & Battery", slug: "prospect-power", trade: "solar", corridor: "blacktown", reviews: 96, phoneTail: "0202", site: { tel: false, form: false, ads: true, pixel: true, address: addr(42, "Example", "blacktown"), showPhone: true } },
-  { name: "Doonside Ducted Air", slug: "doonside-ducted", trade: "hvac", corridor: "blacktown", reviews: 27, phoneTail: "0203", site: { tel: true, form: false, address: addr(9, "Fictional", "blacktown"), showPhone: true } },
+  { name: "Doonside Ducted Air", slug: "doonside-ducted", trade: "hvac", corridor: "blacktown", reviews: 27, phoneTail: "0203", site: { tel: true, form: false, address: addr(9, "Fictional", "blacktown"), showPhone: true, noEmail: true } },
   { name: "Marayong Cooling", slug: "marayong-cooling", trade: "hvac", corridor: "blacktown", reviews: 39, phoneTail: "0204", site: { tel: false, form: true, ads: true, address: addr(16, "Sample", "blacktown"), showPhone: true } },
   { name: "Quakers Solar", slug: "quakers-solar", trade: "solar", corridor: "blacktown", reviews: 15, phoneTail: "0205", site: { tel: false, form: false, address: addr(2, "Testing", "blacktown") } },
   { name: "Macarthur Solar Co", slug: "macarthur-solar", trade: "solar", corridor: "campbelltown", reviews: 74, phoneTail: "0301", site: { tel: false, form: true, ads: true, gtm: true, address: addr(30, "Demo", "campbelltown"), showPhone: true } },
@@ -101,6 +105,17 @@ export function candidates(): (Candidate & { slug: string })[] {
   }));
 }
 
+/** The address a person would copy by hand from the fixture's contact page (fictional, .example). */
+export function fixtureEmail(slug: string): string {
+  return `hello@${slug}.example`;
+}
+
+function contactHtml(r: Row): string {
+  const s = r.site!;
+  const email = s.noEmail ? "" : `<p>Email: <a href="mailto:${fixtureEmail(r.slug)}">${fixtureEmail(r.slug)}</a>${s.refusal ? " (No unsolicited marketing or sales emails, please.)" : ""}</p>`;
+  return `<!doctype html><html><head><title>Contact | ${r.name.replace(/&/g, "&amp;")}</title></head><body><h1>Contact us</h1><p>Call ${phoneOf(r.phoneTail)}</p>${email}</body></html>`;
+}
+
 function siteHtml(r: Row): string {
   const s = r.site!;
   const phone = phoneOf(r.phoneTail);
@@ -132,7 +147,8 @@ export function fixtureDeps(): FetchDeps {
       const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
       const r = bySlug.get(url.hostname.replace(/^www\./, ""));
       if (!r || r.site?.down) throw new Error("fixture: connection refused");
-      return new Response(siteHtml(r), { status: 200, headers: { "content-type": "text/html" } });
+      const html = /^\/contact\/?$/.test(url.pathname) ? contactHtml(r) : siteHtml(r);
+      return new Response(html, { status: 200, headers: { "content-type": "text/html" } });
     }) as typeof fetch,
   };
 }

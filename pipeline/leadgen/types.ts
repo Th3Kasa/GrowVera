@@ -130,6 +130,27 @@ export interface QueueItem {
   postedAt?: string;
 }
 
+/**
+ * Evidence for inferred consent (Spam Act 2003 Sch 2 cl 4(2); docs/growth/law-check.md).
+ * The ONLY record that may hold an email address. It is typed in by a person
+ * (never collected by software: Part 3), append-only, and never edited.
+ */
+export interface ContactEvidence {
+  leadId: string;
+  email: string;
+  /** cl 4(2)(a): "owner" = (v) self-employed or (ii) owner/director; "role" = (vii) the business's enquiries or sales function. */
+  basis: "owner" | "role";
+  /** The page on the installer's OWN site where the address is shown. */
+  pageUrl: string;
+  /** When the person saw it there (ISO). */
+  seenAt: string;
+  /** cl 4(2)(d): the person checked there is no "no unsolicited messages" statement near it. */
+  noRefusalStatement: true;
+  /** What the system's own check of the page found (address present, no refusal phrase). */
+  pageCheck: { fetchedAt: string; addressShown: boolean; refusalPhrase: string | null };
+  by: string;
+}
+
 export type CallResult = "yes" | "not_now" | "no" | "wrong_number" | "do_not_contact";
 export type Channel = "post" | "phone" | "email";
 

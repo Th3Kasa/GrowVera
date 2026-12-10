@@ -32,15 +32,22 @@ export interface EnqueueInput {
   hold?: string;
 }
 
-/** Steps the local queue holds. Email steps go through lib/clientMail.ts and the Leads table (consent lives there). */
-export const LOCAL_STEPS: ReadonlySet<Step> = new Set(["letter", "call"]);
+/**
+ * Steps the local queue holds. Email steps (owner decision 10 Dec 2026: first
+ * contact by cold email) need an evidenced, hand-copied address for the lead
+ * (store.addContact). "posted" on an email step means the owner sent it.
+ */
+export const LOCAL_STEPS: ReadonlySet<Step> = new Set(["letter", "call", "email", "followup1", "followup2"]);
 
 export function draftSha(draft: string): string {
   return createHash("sha256").update(draft).digest("hex");
 }
 
 export function enqueue(store: LeadStore, input: EnqueueInput, by: string, now: Date): QueueItem {
-  if (!LOCAL_STEPS.has(input.step)) throw new Error(`${input.step} is not queued here: consented email is sent through the Leads table and lib/clientMail.ts`);
+  if (!LOCAL_STEPS.has(input.step)) throw new Error(`${input.step} is not queued here`);
+  if (input.step !== "letter" && input.step !== "call" && !store.contacts(input.leadId).length) {
+    throw new Error(`${input.leadId}: no evidenced address. Add one by hand first: npm run leads -- contact add ${input.leadId} ...`);
+  }
   const key = `${input.leadId}:${input.step}`;
   if (store.queue().some((q) => q.key === key)) {
     throw new Error(`duplicate queue key ${key}: one ${input.step} per lead`);
@@ -74,7 +81,8 @@ export function weeklyLetterCount(store: LeadStore, now: Date): number {
   const end = now.getTime();
   const start = end - WEEK_MS;
   return store.queue().filter((q) => {
-    if (q.step !== "letter") return false;
+    // First contacts only: letters, and first emails. Follow-ups do not count.
+    if (q.step !== "letter" && q.step !== "email") return false;
     return q.history.some((h) => {
       if (h.to !== "posted") return false;
       const t = Date.parse(h.at);
@@ -101,11 +109,15 @@ export async function gatedTransition(
   opts: { note?: string; confirmed?: boolean; today?: string } = {},
 ): Promise<QueueItem> {
   const item = mustGet(store, key);
-  if (GATED.has(to)) {
+  if (GATED.has(to) && to !== "rejected") {
+    if (item.step !== "letter" && item.step !== "call") {
+      if (store.events(item.leadId).some((e) => e.type === "suppress")) throw new Error(`${item.leadId} is suppressed: nothing more goes to them`);
+      if (!store.contacts(item.leadId).length) throw new Error(`${item.leadId}: no evidenced address`);
+    }
     const report = await lintBatch([{ path: `queue/${key.replace(/[^A-Za-z0-9._-]/g, "_")}.md`, raw: item.draft }], { today: opts.today ?? sydneyToday(now) });
     store.putQueueItem({ ...item, lint: { ok: report.ok, at: now.toISOString(), draftSha: draftSha(item.draft), report: formatReport(report) } });
     if (!report.ok) throw new Error(`outreach:lint failed; not ${to}:\n${formatReport(report)}`);
-    if (to === "approved" && item.step === "letter" && !opts.confirmed) {
+    if (to === "approved" && (item.step === "letter" || item.step === "email") && !opts.confirmed) {
       throw new Error("approve a letter only after opening their site on a phone and confirming the finding is still true (--confirmed)");
     }
   }
@@ -123,15 +135,17 @@ export function transition(
 ): QueueItem {
   const item = mustGet(store, key);
   const from = item.status;
-  if (!ALLOWED[from].includes(to)) {
+  // Emails are not printed: approved goes straight to "posted" (sent by the owner).
+  const emailSent = from === "approved" && to === "posted" && item.step !== "letter" && item.step !== "call";
+  if (!ALLOWED[from].includes(to) && !emailSent) {
     throw new Error(`illegal transition ${key}: ${from} -> ${to}`);
   }
   if (to === "approved" && item.hold) throw new Error(`held: ${item.hold}; the owner decides`);
   if (GATED.has(to) && (!item.lint?.ok || item.lint.draftSha !== draftSha(item.draft))) {
     throw new Error(`${key}: no passing outreach:lint on the current draft; use gatedTransition (npm run leads -- queue ${to === "approved" ? "approve" : to} ...)`);
   }
-  if (to === "posted" && item.step === "letter" && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) {
-    throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} letters already posted in the last 7 days; post this one later`);
+  if (to === "posted" && (item.step === "letter" || item.step === "email") && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) {
+    throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} letters already posted or first emails already sent in the last 7 days; send this one later`);
   }
   const at = now.toISOString();
   const next: QueueItem = {
@@ -142,6 +156,9 @@ export function transition(
   };
   if (to === "posted") next.postedAt = at;
   store.putQueueItem(next);
+  if (to === "posted" && (item.step === "email" || item.step === "followup1" || item.step === "followup2")) {
+    store.appendEvent({ type: "email_sent", leadId: item.leadId, at, step: item.step, by });
+  }
   return next;
 }
 

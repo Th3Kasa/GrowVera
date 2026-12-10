@@ -4,7 +4,12 @@
  *
  *   npm run leads -- dry-run [--today YYYY-MM-DD]          offline batch of 20 from fixtures
  *   npm run leads -- discover --trade solar --corridor penrith   live Places pull (needs GOOGLE_PLACES_API_KEY)
- *   npm run leads -- letters --by Basem                    queue letters for graded leads
+ *   npm run leads -- contact add LEAD_ID --email ADDRESS --page URL --basis owner|role --no-refusal-statement --by Basem
+ *        an address YOU copied by hand from the installer's own site (Spam Act Sch 2 cl 4(2)); see docs/growth/law-check.md
+ *   npm run leads -- emails --by Basem                     queue a first cold email for each graded lead with an evidenced address
+ *   npm run leads -- followups --by Basem                  queue the day +3 and day +8 follow-ups that are due (then no more)
+ *   npm run leads -- send KEY                              print an APPROVED email ready to send from your mailbox (nothing is sent)
+ *   npm run leads -- letters --by Basem                    queue letters for graded leads (optional; first contact is now email)
  *   npm run leads -- queue [list|next|show|approve|reject|edit|printed|posted|cancel] [KEY] --by Basem
  *        approve needs --confirmed: you opened their site on a phone and the finding is still true
  *   npm run leads -- suppress LEAD_ID --reason "asked by post not to write" --by Basem
@@ -18,26 +23,28 @@
  *   npm run leads -- due | funnel | held
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { formatReport, lintBatch, sydneyToday } from "../../lib/outreachLint";
 import { CODE_ALPHABET, CODE_LENGTH } from "../cells/prospects";
-import { candidates as fixtureCandidates, fixtureDeps } from "./fixtures";
-import { defaultDeps, type FetchDeps } from "./fetchSafe";
+import { candidates as fixtureCandidates, fixtureDeps, fixtureEmail } from "./fixtures";
+import { defaultDeps, safeGet, type FetchDeps } from "./fetchSafe";
+import { addressShown, refusalPhrase } from "./signals";
 import { formatFunnel, funnel } from "./funnel";
 import { ICP } from "./icp";
-import { buildCallCard, buildLetter, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
+import { buildCallCard, buildColdEmail, buildLetter, COLD_TEMPLATE, draftBody, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
+import { readyToSend } from "./send";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
 import { edit, enqueue, gatedTransition, next } from "./queue";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, DNC_MAX_AGE_DAYS } from "./schedule";
 import { scoreLead } from "./score";
 import { checkSite } from "./siteCheck";
 import { LeadStore, STORE_DIR } from "./store";
-import type { Candidate, CallResult, Corridor, Lead, QueueStatus, Trade } from "./types";
+import type { Candidate, CallResult, ContactEvidence, Corridor, Lead, QueueStatus, Trade } from "./types";
 
 export const DRY_RUN_DIR = join(STORE_DIR, "dry-run");
-export const DRY_RUN_BANNER = "DRY RUN - SAMPLE SENDER - DO NOT POST";
+export const DRY_RUN_BANNER = "DRY RUN - SAMPLE SENDER - DO NOT SEND";
 const BATCH_SIZE = 20;
 
 /** Deterministic 6-character code from the place id (same alphabet as the cell runner). */
@@ -99,71 +106,72 @@ export async function dryRun(opts: { now?: Date; pdf?: boolean; log?: (s: string
   rmSync(DRY_RUN_DIR, { recursive: true, force: true });
   const store = new LeadStore(join(DRY_RUN_DIR, "store"));
   const batch = join(DRY_RUN_DIR, `batch-${day}`);
-  for (const d of ["letters", "callcards"]) mkdirSync(join(batch, d), { recursive: true });
+  mkdirSync(join(batch, "emails"), { recursive: true });
   const deps = fixtureDeps();
   const by = "dry-run";
 
   const rows: string[] = [];
   const assessed: Lead[] = [];
+  const names = new Map<string, string>();
   for (const c of fixtureCandidates()) {
     if (c.website && !/\.example\/?$/.test(new URL(c.website).hostname + "/") && !/facebook\.com/.test(c.website)) throw new Error(`dry run refuses a non-fixture site: ${c.website}`);
     const { lead, disqualified } = await assess(c, deps, store, now);
+    names.set(lead.id, c.name);
     // Fixture names are fictional; the report shows them so the owner can follow the batch.
     rows.push(`| ${c.name} | ${lead.code} | ${lead.site.status} | ${disqualified ? `disqualified: ${disqualified}` : `${lead.score.grade} (${lead.score.total})`} | ${lead.score.reason.replace(/\|/g, "/")} |`);
     if (disqualified) continue;
     store.upsertLead(lead);
     assessed.push(lead);
   }
-  store.save();
-  const writable = assessed.filter((l) => l.score.grade !== "D").sort((a, b) => b.score.total - a.score.total).slice(0, BATCH_SIZE);
+  const writable = assessed.filter((l) => l.score.grade !== "D").sort((a, b) => b.score.total - a.score.total);
 
-  const jobs: { html: string; pdfPath: string }[] = [];
+  // Stand-in for the person copying each address by hand from the contact page. The checks are the real ones.
+  const refused: string[] = [];
+  let queued = 0;
   for (const lead of writable) {
-    const item = queueLetter(store, lead, DRY_RUN_SENDER, by, now);
-    const base = `${lead.code}-${item.hold ? "HELD" : "letter"}`;
-    writeFileSync(join(batch, "letters", `${base}.md`), item.draft);
-    const html = await printHtml(item.draft, { code: lead.code, banner: item.hold ? `${DRY_RUN_BANNER} - HELD` : DRY_RUN_BANNER, title: `Letter ${lead.code}` });
-    writeFileSync(join(batch, "letters", `${base}.html`), html);
-    jobs.push({ html, pdfPath: join(batch, "letters", `${base}.pdf`) });
-    // Fixture wash so the call card can be shown; a real wash is recorded by the founder.
-    store.appendEvent({ type: "dnc_wash", leadId: lead.id, at: now.toISOString(), onRegister: false, by });
-    const card = buildCallCard(lead, { sender: DRY_RUN_SENDER, businessName: lead.site.identity.name ?? lead.code, dncWashedAt: day });
-    writeFileSync(join(batch, "callcards", `${lead.code}-callcard.md`), card);
-    const cardHtml = await printHtml(card, { banner: DRY_RUN_BANNER, title: `Call card ${lead.code}` });
-    jobs.push({ html: cardHtml, pdfPath: join(batch, "callcards", `${lead.code}-callcard.pdf`) });
+    if (queued >= BATCH_SIZE) break;
+    const slug = new URL(lead.site.finalUrl ?? "https://x.example/").hostname.replace(/\.example$/, "").replace(/^www\./, "");
+    const contact = await checkContact(lead, { email: fixtureEmail(slug), pageUrl: `https://${slug}.example/contact`, basis: "role", noRefusalStatement: true, by, now }, deps);
+    try {
+      store.addContact(contact);
+    } catch (err) {
+      refused.push(`| ${names.get(lead.id)} | ${lead.code} | ${(err as Error).message.replace(/\|/g, "/")} |`);
+      continue;
+    }
+    const item = queueColdEmail(store, lead, DRY_RUN_SENDER, contact, 0, by, now);
+    writeFileSync(join(batch, "emails", `${lead.code}-${item.hold ? "HELD" : "email"}.md`), item.draft);
+    queued++;
   }
-  if (opts.pdf !== false) await toPdfs(jobs);
 
-  // Every batch passes outreach:lint (letters and call cards are separate batches: one template each).
-  const lintOf = async (dir: string) => {
-    const files = writable.map((l) => l.code);
-    void files;
-    const { readdirSync } = await import("node:fs");
-    const drafts = readdirSync(join(batch, dir))
-      .filter((f) => f.endsWith(".md"))
-      .map((f) => ({ path: relative(process.cwd(), join(batch, dir, f)), raw: readFileSync(join(batch, dir, f), "utf8") }));
-    return lintBatch(drafts, { today: day, publicEnginesRaw: "" });
-  };
-  const lintLetters = await lintOf("letters");
-  const lintCards = await lintOf("callcards");
+  // Every batch passes outreach:lint.
+  const drafts = readdirSync(join(batch, "emails"))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => ({ path: relative(process.cwd(), join(batch, "emails", f)), raw: readFileSync(join(batch, "emails", f), "utf8") }));
+  const lint = await lintBatch(drafts, { today: day, publicEnginesRaw: "" });
 
-  const held = heldShare(store);
   const queue = store.queue();
-  const report = `# Dry-run batch ${day}
+  const held = queue.filter((q) => q.hold).length;
+  const report = `# Dry-run batch ${day}: first emails
 
-Offline, from fictional fixtures (pipeline/leadgen/fixtures). Sample sender (Sam Citizen, 02 5550 1234): every printed page says "${DRY_RUN_BANNER}".
-Nothing was posted, called or emailed.
+Offline, from fictional fixtures (pipeline/leadgen/fixtures). Sample sender (Sam Citizen, 02 5550 1234). Addresses are fictional (.example).
+Nothing was sent. In a real run Basem copies each address by hand and the checks below run on it (docs/growth/law-check.md).
 
-- Candidates assessed: ${fixtureCandidates().length}
-- Disqualified: ${fixtureCandidates().length - assessed.length}
-- Letters queued: ${queue.length} (cap ${BATCH_SIZE}); held for the owner (no postal address or name on their own site): ${held.held} of ${held.total} (${Math.round(held.share * 100)}%)
-- outreach:lint letters: ${lintLetters.ok ? "PASS" : "FAIL"}; call cards: ${lintCards.ok ? "PASS" : "FAIL"}
+- Candidates assessed: ${fixtureCandidates().length}; disqualified: ${fixtureCandidates().length - assessed.length}
+- First emails queued: ${queue.length} (cap ${BATCH_SIZE} a week); held for the owner: ${held}
+- Addresses refused by the consent checks: ${refused.length}
+- outreach:lint: ${lint.ok ? "PASS" : "FAIL"}
 
 ## Every candidate
 
 | Business (fictional) | Code | Site | Grade | Reason |
 |---|---|---|---|---|
 ${rows.join("\n")}
+
+## Addresses refused (Spam Act Sch 2 cl 4(2))
+
+| Business | Code | Why |
+|---|---|---|
+${refused.join("\n") || "| none | | |"}
 
 ## Queue
 
@@ -174,15 +182,13 @@ ${queue.map((q) => `| ${q.key} | ${q.status} | ${q.signal ?? ""} | ${q.hold ?? "
 ## outreach:lint
 
 \`\`\`
-${formatReport(lintLetters)}
-
-${formatReport(lintCards)}
+${formatReport(lint)}
 \`\`\`
 `;
   writeFileSync(join(batch, "REPORT.md"), report);
-  log(`Dry run: ${queue.length} letters (${held.held} held) and ${writable.length} call cards in ${batch}`);
-  log(`outreach:lint letters ${lintLetters.ok ? "PASS" : "FAIL"}, call cards ${lintCards.ok ? "PASS" : "FAIL"}`);
-  return { store, batch, lintLetters, lintCards, queue, held };
+  log(`Dry run: ${queue.length} first emails (${held} held, ${refused.length} addresses refused) in ${batch}`);
+  log(`outreach:lint ${lint.ok ? "PASS" : "FAIL"}`);
+  return { store, batch, lint, queue, held, refused };
 }
 
 // ---------- live discovery (official Places API only; nothing from Places is stored but placeId)
@@ -217,6 +223,42 @@ export async function placeStatus(placeId: string, fetchImpl: typeof fetch = fet
   return ((await res.json()) as { businessStatus?: string }).businessStatus;
 }
 
+/**
+ * Confirms an address a PERSON typed in: the page is on the lead's own site, the
+ * address is shown there, and no "no unsolicited messages" statement is on the
+ * page (Spam Act Sch 2 cl 4(2)(b), (d)). It never searches for addresses.
+ */
+export async function checkContact(
+  lead: Lead,
+  i: { email: string; pageUrl: string; basis: "owner" | "role"; noRefusalStatement: boolean; by: string; now: Date },
+  deps: FetchDeps,
+): Promise<ContactEvidence> {
+  if (i.basis !== "owner" && i.basis !== "role") throw new Error("--basis must be owner (a sole trader's or owner's own address) or role (the business's enquiries or sales address)");
+  if (!i.noRefusalStatement) throw new Error("confirm with --no-refusal-statement that you checked there is no 'no unsolicited messages' statement near the address (Sch 2 cl 4(2)(d))");
+  const own = (lead.site.finalUrl && new URL(lead.site.finalUrl).hostname.replace(/^www\./, "")) || "";
+  const pageHost = new URL(i.pageUrl).hostname.replace(/^www\./, "");
+  if (!own || pageHost !== own) throw new Error(`the page must be on their own site (${own || "unknown"}), not ${pageHost}: directories and social media do not count`);
+  const page = await safeGet(i.pageUrl, deps);
+  const fetchedAt = i.now.toISOString();
+  return {
+    leadId: lead.id,
+    email: i.email.trim(),
+    basis: i.basis,
+    pageUrl: i.pageUrl,
+    seenAt: fetchedAt,
+    noRefusalStatement: true,
+    pageCheck: { fetchedAt, addressShown: page.status < 400 && addressShown(page.html, i.email), refusalPhrase: refusalPhrase(page.html) },
+    by: i.by,
+  };
+}
+
+export function queueColdEmail(store: LeadStore, lead: Lead, sender: Sender, contact: ContactEvidence, step: 0 | 1 | 2, by: string, now: Date, firstSentAt?: string) {
+  const hold = !lead.site.identity.name || GENERIC_NAME.test(lead.site.identity.name.trim()) ? "no usable business name on their own website" : undefined;
+  const { draft, signal } = buildColdEmail(lead, { sender, businessName: lead.site.identity.name ?? "there", contact, step, firstSentAt });
+  const stepKey = step === 0 ? "email" : step === 1 ? "followup1" : "followup2";
+  return enqueue(store, { leadId: lead.id, step: stepKey, template: COLD_TEMPLATE, draft, signal: signal.id, hold }, by, now);
+}
+
 // ---------- CLI
 
 function need<T>(v: T | undefined, what: string): T {
@@ -244,6 +286,10 @@ async function main(argv: string[]) {
       confirmed: { type: "boolean", default: false },
       reason: { type: "string" },
       step: { type: "string" },
+      email: { type: "string" },
+      page: { type: "string" },
+      basis: { type: "string" },
+      "no-refusal-statement": { type: "boolean", default: false },
     },
   });
   const [cmd, sub, arg] = positionals;
@@ -277,6 +323,67 @@ async function main(argv: string[]) {
       }
       store.save();
       console.log(`${found.length} found, ${kept} stored (placeId and our own site findings only).`);
+      return;
+    }
+    case "contact": {
+      if (sub !== "add") throw new Error("usage: contact add LEAD_ID --email ... --page ... --basis owner|role --no-refusal-statement --by Basem");
+      const id = need(arg, "LEAD_ID");
+      const lead = store.getLead(id);
+      if (!lead) throw new Error(`no lead ${id}`);
+      const c = await checkContact(lead, {
+        email: need(values.email, "--email (copied by hand from their site)"),
+        pageUrl: need(values.page, "--page (the page on their own site where the address is shown)"),
+        basis: need(values.basis, "--basis owner|role") as "owner" | "role",
+        noRefusalStatement: values["no-refusal-statement"],
+        by: by(),
+        now,
+      }, defaultDeps);
+      store.addContact(c);
+      console.log(`evidence recorded for ${id} (${c.basis}, ${c.pageUrl}).`);
+      return;
+    }
+    case "emails": {
+      const sender = realSender();
+      if (!sender) throw new Error("the real sender (legal name, phone, postal address) is not recorded in lib/site.ts SENDER yet. Use dry-run until it is.");
+      const who = by();
+      const queued = new Set(store.queue().map((q) => q.key));
+      for (const lead of store.leads()) {
+        const contact = store.contacts(lead.id).at(-1);
+        if (!contact || queued.has(`${lead.id}:email`) || lead.score.grade === "D" || isSuppressed(store, lead.id)) continue;
+        const status = await placeStatus(lead.placeId);
+        if (status && status !== "OPERATIONAL") {
+          console.log(`  skip ${lead.code}: Google lists it as ${status}`);
+          continue;
+        }
+        const item = queueColdEmail(store, lead, sender, contact, 0, who, now);
+        console.log(`  queued ${item.key}${item.hold ? ` (HELD: ${item.hold})` : ""}`);
+      }
+      return;
+    }
+    case "followups": {
+      const sender = realSender();
+      if (!sender) throw new Error("record the real sender in lib/site.ts SENDER first");
+      const who = by();
+      for (const t of dueTouches(store, now).due.filter((x) => x.step === "followup1" || x.step === "followup2")) {
+        const lead = store.getLead(t.leadId);
+        const contact = store.contacts(t.leadId).at(-1);
+        const first = store.events(t.leadId).find((e) => e.type === "email_sent" && e.step === "email");
+        if (!lead || !contact || !first || store.queue().some((q) => q.key === t.key)) continue;
+        const item = queueColdEmail(store, lead, sender, contact, t.step === "followup1" ? 1 : 2, who, now, first.at);
+        console.log(`  queued ${item.key}`);
+      }
+      return;
+    }
+    case "send": {
+      const key = need(sub, "queue item KEY");
+      const q = store.queue().find((x) => x.key === key);
+      if (!q || !["email", "followup1", "followup2"].includes(q.step)) throw new Error(`no email ${key}`);
+      if (q.status !== "approved" && q.status !== "printed") throw new Error(`${key} is ${q.status}; approve it first`);
+      if (isSuppressed(store, q.leadId)) throw new Error(`${q.leadId} is suppressed`);
+      const ready = await readyToSend(q.draft);
+      console.log(ready.text);
+      console.log(`\nOpen in your mail app: ${ready.mailto}`);
+      console.log(`\nNothing was sent. After you send it from your mailbox: npm run leads -- queue posted ${key} --by Basem`);
       return;
     }
     case "letters": {
