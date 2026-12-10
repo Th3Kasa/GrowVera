@@ -70,7 +70,7 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
    - Every mail-related record must be **DNS only (grey cloud)**. Proxying
      breaks mail.
 3. Delete the imported `@` and `www` A/CNAME records that point at Vercel.
-   Step 5 recreates them as Worker custom domains.
+   Step 5 recreates www as a Worker custom domain and the apex as a proxied placeholder record plus a permanent redirect to www.
 4. Security settings for the zone: SSL/TLS mode **Full (strict)**; leave Bot
    Fight Mode **off** for now. It sets a `__cf_bm` cookie, and the privacy
    page says the site sets no tracking cookies. Ask the lawyer before turning it on.
@@ -145,13 +145,25 @@ secret and build variable).
    Check the workers.dev URL now says `index, follow`:
    `curl -s https://growvera.th3kasax.workers.dev/ | grep -o '<meta name="robots"[^>]*>'`.
 2. Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
-   **Custom domain** → `www.growvera.com.au`. Repeat for `growvera.com.au`.
-   Cloudflare creates the DNS records and certificates. (The canonical host is
-   www; the apex is served by the same Worker, as on Vercel today.)
-3. At the registrar, replace the nameservers with the two Cloudflare gives you
+   **Custom domain** → `www.growvera.com.au`. Cloudflare creates the DNS record
+   and certificate. Only www is a custom domain: www is the canonical host.
+3. **Apex → www, permanent.** Today Vercel answers `growvera.com.au` with a
+   **307** (temporary) to www; after cutover it must be a **301** that keeps the
+   path and query. Use a Cloudflare Redirect Rule (no Worker code; redirect
+   rules run before the Worker):
+   - DNS → Add record: `A`, name `@`, IPv4 `192.0.2.1`, **Proxied** (orange
+     cloud). The address is a placeholder that is never reached; the proxy
+     answers with the redirect. Do not attach the apex as a Worker custom domain.
+   - Rules → Redirect Rules → Create rule (or the "Redirect from root to WWW"
+     template): when *Hostname equals* `growvera.com.au`, then *Dynamic*
+     redirect to `concat("https://www.growvera.com.au", http.request.uri.path)`,
+     status **301**, **Preserve query string** on.
+   - SSL/TLS → Edge Certificates: the zone's Universal certificate covers the
+     apex, so `https://growvera.com.au` works before it redirects.
+4. At the registrar, replace the nameservers with the two Cloudflare gives you
    in the zone's Overview page. For `.com.au` this can take a few hours to
    propagate.
-4. While it propagates, both hosts serve the same build, so visitors see no
+5. While it propagates, both hosts serve the same build, so visitors see no
    difference.
 
 **STOP if** after propagation (`dig NS growvera.com.au +short` shows
@@ -191,6 +203,13 @@ Then by hand:
     curl -sL -o /dev/null -w "%{url_effective} %{http_code}\n" "$h/sitemap.xml"  # 200
   done
   curl -sL https://www.growvera.com.au/robots.txt   # Allow: /, Sitemap: https://www.growvera.com.au/sitemap.xml
+  ```
+  Then the apex redirect: permanent, path and query kept:
+  ```sh
+  curl -sI "https://growvera.com.au/pricing?plan=capture" | grep -iE "^HTTP|^location"
+  # HTTP/2 301   (308 is also fine; 302/307 is NOT)
+  # location: https://www.growvera.com.au/pricing?plan=capture
+  curl -sI "http://growvera.com.au/" | grep -iE "^HTTP|^location"   # also ends at https://www.growvera.com.au/
   ```
   Any `noindex` here means production was built as a preview: redeploy with
   `npm run deploy:vinext:production` at once (the guard should have stopped
@@ -233,8 +252,8 @@ API provider (needs new SPF/DKIM records).
 
 The Vercel project is untouched and still building `main`.
 
-- **Fast (minutes):** Cloudflare zone → DNS → delete the `www` and apex
-  custom-domain records (Worker → Domains & Routes → remove), add
+- **Fast (minutes):** remove the `www` custom domain (Worker → Domains & Routes),
+  disable the apex redirect rule and delete the placeholder apex `A` record, then add
   `CNAME www → cname.vercel-dns.com` and the apex `A 76.76.21.21` (check the
   values Vercel shows under Project → Domains). Proxy status **DNS only**.
 - **Full:** set the registrar's nameservers back to the old DNS host (its zone
