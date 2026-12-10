@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Counts a published figure up from zero the first time it scrolls into view.
- * The server HTML holds the final text ("44%", "A$60"), so crawlers, no-JS visitors
+ * The server HTML holds the final text ("A$60"), so crawlers, no-JS visitors
  * and reduced-motion visitors always read the real figure.
  */
 export default function CountUp({ text, duration = 900 }: { text: string; duration?: number }) {

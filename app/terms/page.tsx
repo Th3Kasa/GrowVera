@@ -7,7 +7,7 @@ import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
 export const metadata = pageMetadata({
   path: "/terms",
   title: "Terms of Service",
-  description: "Terms for GrowVera checks and audits, including refunds, Stripe payments and Australian Consumer Law.",
+  description: "Terms for the free GrowVera Scorecard and paid plans, including payments, refunds and Australian Consumer Law.",
 });
 
 export default function TermsPage() {
@@ -17,7 +17,7 @@ export default function TermsPage() {
     <LegalDocument
       page="terms"
       title="Terms of Service"
-      lede="These Terms cover the free Enquiry & Visibility Scorecard and any paid work. Prices are in Australian dollars (AUD). No GST is added to our prices, and Checkout does not add GST."
+      lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid plans. Prices are in Australian dollars (AUD), and no GST is added."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -27,13 +27,13 @@ export default function TermsPage() {
           &quot;You&quot; means the person or business that requests a check or pays for a service. Our services are for businesses. You must be 18 or older and acting for a business, not for personal, domestic or household use. If you accept for a business, you confirm you have authority to bind it.
         </P>
         <P>
-          Contact for these Terms: <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Privacy requests can also be sent to <a href="mailto:admin@growvera.com.au">admin@growvera.com.au</a>.
+          Contact for these Terms: <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>.
         </P>
       </LegalSection>
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you send the free Scorecard form, pay at Stripe Checkout, or ask us to start a paid audit. The free Scorecard form links these Terms and the Privacy Policy next to its send button. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from every page of the website.
+          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links these Terms and the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the website footer. The booking page has a shorter footer that links these Terms and the Privacy Policy. A report or preview we send you as a link is a standalone page without the footer.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -43,24 +43,18 @@ export default function TermsPage() {
       <LegalSection title="3. Services">
         <P>The services described here are:</P>
         <P>
-          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your trade, suburb, email and website, and your business name if you give it. No logins are required for the check.
+          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
         </P>
         <P>
-          (b) Full AI Visibility Audit (only if offered). A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
-        </P>
-        <P>
-          (c) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices.
-        </P>
-        <P>
-          Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of it.
+          (b) Paid plans. The 7-Day Enquiry Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. Monthly plans have a 3-month minimum, then run month to month. After the minimum, you can cancel by email, with no exit fee. The 7-Day Enquiry Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
         </P>
         <P>
-          The monthly plans in clause 3(c) are ongoing. They are cancelled as that clause says.
+          The monthly plans in clause 3(b) are ongoing. They are cancelled as that clause says.
         </P>
-        <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree. It is not sold through Checkout.</P>
+        <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree.</P>
         <P>
           We publish nothing on your website, listings or profiles, and send nothing to your customers, unless you have approved the exact wording in writing first. You remain the advertiser of your own business, including under any industry advertising rules that apply to you.
         </P>
@@ -78,17 +72,17 @@ export default function TermsPage() {
         </P>
       </LegalSection>
 
-      <LegalSection title="5. Fees and Stripe">
+      <LegalSection title="5. Fees and payment">
         <P>
-          All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Paid audits are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD: the 7-Day Enquiry Fix once, before the work starts, and a monthly plan each month. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, Stripe's payment references and the contact details Stripe returns.
         </P>
         <P>
-          Prices are GST-free. No GST is added to our prices, and Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
+          Prices are GST-free. No GST is added to our prices, and Stripe does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
         </P>
         <P>
-          A promotion code entered at Checkout can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund. A code works only if Stripe accepts it at the time you pay.
+          A promotion code, if Stripe accepts it when you pay, can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund.
         </P>
-        <P>We may change prices for new purchases. A change does not change the AUD price of a service you have already paid for. Stripe&apos;s receipt is the payment record for a Checkout payment.</P>
+        <P>We may change prices for new purchases. A change does not change the AUD price of a service you have already paid for. Stripe&apos;s receipt is the payment record.</P>
       </LegalSection>
 
       <LegalSection title="6. Refunds and cancellation">
@@ -96,17 +90,17 @@ export default function TermsPage() {
           These Terms do not promise a result, a ranking, or a share of AI answers. They do not promise a refund because a result was missed. Your rights under the Australian Consumer Law sit alongside anything in this clause and are not replaced by it. See clause 12.
         </P>
         <P>
-          If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. Checkout does not add GST, and GST is not added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
+          If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. No GST is added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
         </P>
         <P>(a) Free Scorecard. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
         <P>
-          (b) Paid audit. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
+          (b) Paid plans. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
         <P>
           (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
         <P>
-          (d) Monthly plans. Clause 3(c) sets out how a monthly plan is cancelled.
+          (d) Monthly plans. Clause 3(b) sets out how a monthly plan is cancelled.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
@@ -114,12 +108,12 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="7. What we need from you">
-        <P>You agree to give accurate business details. You do not need to give us any login to receive a check or an audit.</P>
+        <P>You agree to give accurate business details. You do not need to give us any login to receive a Scorecard.</P>
         <P>
           We do not control AI assistants, search engines, directories or review platforms. We do not promise a ranking, a share of AI answers, a volume of leads, or revenue.
         </P>
         <P>
-          We will not post fake reviews or ask for reviews in breach of a platform&apos;s rules or the Australian Consumer Law. A review campaign, if one is agreed, contacts genuine customers only, using details you provide and are allowed to share. See the Privacy Policy.
+          We will not post fake reviews or ask for reviews in breach of a platform&apos;s rules or the Australian Consumer Law. A review campaign, if one is agreed, contacts genuine customers only, from your own systems as clause 10 says.
         </P>
         <P>You are responsible for claims you make in your own marketing, including claims about being recommended by an AI assistant.</P>
       </LegalSection>
@@ -127,14 +121,14 @@ export default function TermsPage() {
       <LegalSection title="8. Intellectual property">
         <P>We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.</P>
         <P>
-          You may use your report inside your business. Pages, structured data and other content we publish for you under a written proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
+          You may use your report inside your business. Pages, structured data and other content we publish for you under a written scope or proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
         </P>
         <P>We may use de-identified, aggregated measurements to improve the method. We do not sell your report.</P>
       </LegalSection>
 
       <LegalSection title="9. Confidentiality">
         <P>
-          Each party will keep the other&apos;s non-public information confidential and will use it only to perform these Terms, unless the law requires disclosure or the information is already public through no fault of that party. AI providers who receive a question or an answer are processors under the Privacy Policy, not a licence for us to publish your non-public information.
+          Each party will keep the other&apos;s non-public information confidential and will use it only to perform these Terms, unless the law requires disclosure or the information is already public through no fault of that party. AI providers who receive a question or an answer are service providers under the Privacy Policy, not a licence for us to publish your non-public information.
         </P>
       </LegalSection>
 
@@ -153,7 +147,7 @@ export default function TermsPage() {
       <LegalSection title="11. Care and skill">
         <P>We will perform the services with due care and skill. Work we publish for you will not knowingly infringe a third party&apos;s rights.</P>
         <P>
-          Consumer guarantees under the Australian Consumer Law apply where the law says they apply. We do not exclude them. Clause 13 limits other warranties only to the extent the law allows. We do not warrant a ranking, a share of AI answers, or any other business outcome.
+          Consumer guarantees under the Australian Consumer Law apply where the law says they apply. We do not exclude them. Clause 13 limits liability only to the extent the law allows. We do not warrant a ranking, a share of AI answers, or any other business outcome.
         </P>
       </LegalSection>
 
@@ -220,11 +214,11 @@ export default function TermsPage() {
 
       <LegalSection title="19. General">
         <Ul>
-          <li>These Terms, the offer shown at Checkout, the Privacy Policy and the Disclaimer are the agreement about the services. They replace earlier representations about the same subject, except a representation the Australian Consumer Law does not allow us to exclude.</li>
+          <li>These Terms, the written scope you agree, the Privacy Policy and the Disclaimer are the agreement about the services. They replace earlier representations about the same subject, except a representation the Australian Consumer Law does not allow us to exclude.</li>
           <li>If a provision is invalid, it is read down or removed to the minimum extent needed. The rest continues.</li>
           <li>A delay in enforcing a provision is not a waiver.</li>
           <li>You may not assign these Terms without our written consent. We may assign them to a buyer of the business.</li>
-          <li>Notices: email admin@growvera.com.au, or the email we hold for you.</li>
+          <li>Notices: email help@growvera.com.au, or the email we hold for you.</li>
         </Ul>
       </LegalSection>
     </LegalDocument>

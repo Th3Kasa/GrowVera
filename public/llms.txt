@@ -6,7 +6,7 @@
 - Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. It does not time how fast a business replies to enquiries. No logins are needed, and there is no promised turnaround.
 - Prices, in Australian dollars:
   - Enquiry & Visibility Scorecard: A$0.
-  - 7-Day Conversion Fix: A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan no later than 14 days after paying for the Conversion Fix, the A$990 comes off your first month.
+  - 7-Day Enquiry Fix: A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan no later than 14 days after paying for the Enquiry Fix, the A$990 comes off your first month.
   - Local Growth & Reviews: A$1,350 a month.
   - Multi-Crew Pipeline: A$2,450 a month.
 - Scope: every paid plan starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
@@ -19,7 +19,7 @@
 ## Key pages
 
 - [Free Scorecard](https://www.growvera.com.au/audit): request a free Scorecard for your business
-- [Pricing](https://www.growvera.com.au/pricing): prices for the free Scorecard, the 7-Day Conversion Fix, Local Growth & Reviews and Multi-Crew Pipeline
+- [Pricing](https://www.growvera.com.au/pricing): prices for the free Scorecard, the 7-Day Enquiry Fix, Local Growth & Reviews and Multi-Crew Pipeline
 - [How we check](https://www.growvera.com.au/how-we-check): the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [Talk to Basem](https://www.growvera.com.au/book): book a free call with the founder
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): how homeowners research an installer, and SEO, AEO and GEO in plain words

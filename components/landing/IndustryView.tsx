@@ -125,10 +125,8 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
               <h2 id="faq-title" style={h2}>Questions from {industry.audience}</h2>
-              <div data-answer-block="" style={{ borderLeft: "3px solid var(--color-accent)", paddingLeft: "1.1rem", marginTop: "1.5rem" }}>
-                <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, margin: "0 0 0.4rem" }}>{industry.answer.q}</h3>
-                <p style={{ ...body, margin: 0 }}>{industry.answer.a}</p>
-              </div>
+              {/* The quotable short answer, as the section's lead: one Q&A style on the page (the accordion). */}
+              <p data-answer-block="" style={{ ...body, margin: "1rem 0 0" }}>{industry.answer.a}</p>
               <p style={{ ...muted, marginTop: "1.25rem" }}>
                 Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
               </p>

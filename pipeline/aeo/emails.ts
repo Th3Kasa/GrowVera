@@ -27,7 +27,7 @@ export interface Mail {
 
 /**
  * The free Scorecard email: the report link, the top fixes, then the next
- * steps: the Conversion Fix, the monthly plans and a free call with the founder
+ * steps: the Enquiry Fix, the monthly plans and a free call with the founder
  * (/book). The full audit and its checkout link appear only while
  * PAID_AUDIT_ENABLED is on.
  */
@@ -38,7 +38,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   const next =
     `What this free Scorecard cannot show you: it does not time how fast you reply to enquiries, and it asked each AI question once, while AI answers change from one run to the next.\n\n` +
     (paidAudit ? `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
-    `The 7-Day Conversion Fix (${formatAud(PLAN_AMOUNTS.overhaul)} one-off) is done-for-you work on the problems your Scorecard found. ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
+    `The 7-Day Enquiry Fix (${formatAud(PLAN_AMOUNTS.overhaul)} one-off) is done-for-you work on the problems your Scorecard found. ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
     `${OVERHAUL_CREDIT_LINE}\n\n${MIN_TERM_LINE}\n\n` +
     `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +
     (paidAudit ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +

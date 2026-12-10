@@ -22,8 +22,8 @@ import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
 import { industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
 
-/** Copy the pages in scope must not show (the Full AI Visibility Audit clause on /terms is allowed, without its price). */
-const RETIRED_COPY = [/537/, /Full AI Visibility Audit(?! \(only if offered\))/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+/** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
+const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -180,7 +180,7 @@ if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 if (!home.includes(gstLine)) fail("home page missing the GST line");
-// Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0 · 7-Day Conversion Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: Scorecard A$0 · 7-Day Enquiry Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
@@ -301,7 +301,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
+for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "10 December 2026"]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);

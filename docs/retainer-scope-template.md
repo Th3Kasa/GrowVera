@@ -14,14 +14,14 @@ Not registered for GST. No GST is added, and the price shown is the total price.
 **Scope for:** {{client business name}}, ABN {{client ABN}}
 **Contact:** {{client contact name}}, {{client email}}
 **Date:** {{date}}
-**Plan:** {{7-Day Conversion Fix | Local Growth & Reviews | Multi-Crew Pipeline}}
+**Plan:** {{7-Day Enquiry Fix | Local Growth & Reviews | Multi-Crew Pipeline}}
 
 ## 1. Price and billing
 
 Use only the block for the chosen plan and delete the others.
 
-**7-Day Conversion Fix:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
-If you start a monthly plan within 14 days of paying for the Conversion Fix, the A$990 comes off your first month.
+**7-Day Enquiry Fix:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
+If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$990 comes off your first month.
 
 **Local Growth & Reviews:** A$1,350 a month, paid by card from a payment link we send you after you agree to this scope.
 
@@ -41,7 +41,7 @@ List each item concretely: what, how often, and where it is published or sent. *
 
 Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
 
-- **7-Day Conversion Fix (A$990 one-off):**
+- **7-Day Enquiry Fix (A$990 one-off):**
   - Tap-to-call and mobile quote-path fixes
   - Google Business Profile clean-up
   - LocalBusiness structured data

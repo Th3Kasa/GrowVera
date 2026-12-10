@@ -268,7 +268,23 @@ async function main() {
       POST(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: token }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } })),
     );
     assert.equal(form.status, 303, "the page's form redirects");
-    assert.equal(new URL(form.headers.get("location")!).search, "?status=done");
+    // Deliberate change (10 Dec 2026): the redirect carries a signed receipt, and only a valid
+    // receipt shows "You're unsubscribed". Typing ?status=done alone shows the neutral page.
+    const done = new URL(form.headers.get("location")!);
+    assert.equal(done.pathname, "/unsubscribe");
+    assert.equal(done.searchParams.get("status"), "done");
+    const receipt = done.searchParams.get("r") ?? "";
+    assert.deepEqual(unsub.verifyUnsubscribeReceipt(receipt), { ok: true, email: "pat@example.test" }, "the redirect carries a valid receipt for that address");
+    assert.equal(unsub.verifyUnsubscribeToken(receipt).ok, false, "a receipt is not an unsubscribe link");
+    assert.equal(unsub.verifyUnsubscribeReceipt(token).ok, false, "an unsubscribe link is not a receipt");
+    assert.equal(unsub.verifyUnsubscribeReceipt(receipt, { now: Date.now() + (unsub.UNSUBSCRIBE_RECEIPT_TTL_SECONDS + 60) * 1000 }).ok, false, "a receipt expires");
+    const donePage = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ status: "done", r: receipt }) }));
+    assert.ok(/unsubscribed/i.test(donePage) && donePage.includes("p**@example.test"), "a valid receipt shows the done state with the masked address");
+    for (const search of [{ status: "done" }, { status: "done", r: "forged" }, { status: "done", r: unsub.createUnsubscribeReceipt("pat@example.test", { secret: "wrong" }) }]) {
+      const page = renderToStaticMarkup(await Page({ searchParams: Promise.resolve(search) }));
+      assert.ok(!/You(?:&#x27;|')re unsubscribed/.test(page), `no done state without a valid receipt (${JSON.stringify(search)})`);
+      assert.deepEqual(findBannedClaims(page), [], "neutral page passes the claims guard");
+    }
     assert.equal(suppression().length, 1, "replay adds no row");
     assert.equal(founderMails().length, 1, "replay sends no second alert");
 
