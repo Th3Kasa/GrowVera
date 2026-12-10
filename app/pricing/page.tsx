@@ -105,8 +105,10 @@ export default function PricingPage() {
       </section>
 
       {/* 2. Plan cards */}
-      <section id="plans" aria-label="Paid plans" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
+      <section id="plans" aria-labelledby="plans-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
         <div className="gv-container">
+          {/* Screen-reader heading so the plan names (h3) sit under an h2, not straight under the h1. */}
+          <h2 id="plans-title" className="sr-only">Paid plans</h2>
           <PlanCards />
         </div>
       </section>
