@@ -1,5 +1,6 @@
 import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
 import { Eyebrow, h1, lead } from "@/components/home/ui";
+import LoopVideo from "@/components/motion/LoopVideo";
 
 /** The definition a search or AI answer can quote: 40 to 60 words, plain, no claims. */
 export const SCORECARD_ANSWER =
@@ -11,15 +12,16 @@ export default function MethodHero() {
       <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-end">
         <div className="lg:col-span-7">
           <Eyebrow>The method</Eyebrow>
-          <h1 id="hwc-title" style={h1}>How it works</h1>
+          <h1 id="hwc-title" style={h1}>What happens after you ask for a free Scorecard?</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            Start with a free Scorecard. Basem checks it by hand and emails it to you. Paid work is optional, and it only starts after a written scope.
+            Basem checks it by hand and emails it to you. That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
           </p>
         </div>
         <div className="lg:col-span-5">
+          <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "10rem", margin: "0 0 0.75rem" }} />
           <div data-answer-block="" style={{ borderLeft: "3px solid var(--color-accent)", paddingLeft: "1.25rem" }}>
             <h2 style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)" }}>What is the free Scorecard?</h2>
             <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.6, color: "var(--color-text-body)" }}>{SCORECARD_ANSWER}</p>

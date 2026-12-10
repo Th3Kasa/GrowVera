@@ -1,10 +1,14 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PAID_PLANS, planCta, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import { PLAN_AMOUNTS } from "@/lib/tiers";
+import CastChip, { type CastName } from "@/components/motion/CastChip";
 
 export const TRUST_BAR = ["Written scope before you pay", "Your written OK before anything goes live", "No lock-in after month 3"] as const;
 
 const RECOMMENDED_PLAN_ID = "overhaul";
+
+/** One cast member per plan (docs/design-system.md): the enquiry, the review star, the battery that scales. */
+const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla", pipeline: "volt" };
 
 /**
  * The three paid plans as cards, in order: 7-Day Conversion Fix, Local Growth & Reviews,
@@ -16,7 +20,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-        {plans.map((plan) => {
+        {plans.map((plan, index) => {
           const recommended = plan.id === RECOMMENDED_PLAN_ID;
           const picked = highlight === plan.id;
           const cta = planCta(plan, { onBookPage });
@@ -37,7 +41,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                 minWidth: 0,
               }}
             >
-              <div style={{ minHeight: "1.6rem" }}>
+              <div style={{ minHeight: "3rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
                 {recommended ? (
                   <span data-recommended="" style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-accent)", background: "var(--color-accent-soft)", border: "1px solid var(--color-accent-border-soft)", borderRadius: 999, padding: "0.2rem 0.65rem" }}>
                     Recommended first step
@@ -45,6 +49,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                 ) : (
                   <span style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-text-muted)", padding: "0.2rem 0" }}>{monthly ? "Monthly plan" : "One-off"}</span>
                 )}
+                {PLAN_CHIP[plan.id] ? <CastChip name={PLAN_CHIP[plan.id]} size={48} phase={index / Math.max(plans.length, 1)} /> : null}
               </div>
               <div style={{ display: "grid", gap: "0.4rem" }}>
                 <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.15 }}>{plan.name}</h3>

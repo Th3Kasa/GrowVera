@@ -3,6 +3,8 @@ import BookPlan from "@/components/book/BookPlan";
 import CalendarEmbed from "@/components/book/CalendarEmbed";
 import PickTimeLink from "@/components/book/PickTimeLink";
 import FounderNote from "@/components/FounderNote";
+import CastChip from "@/components/motion/CastChip";
+import Reveal from "@/components/motion/Reveal";
 import Logo from "@/components/Logo";
 import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
@@ -67,7 +69,7 @@ export default function BookPage() {
             <FounderNote compact />
             <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, margin: "1rem 0 0" }}>
-              A free, short video call about your Scorecard, your lead sources and how quotes are followed up.
+              Not sure why quotes go quiet, or what to fix first? Talk it through with Basem on a free, short video call.
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
               <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
@@ -75,6 +77,10 @@ export default function BookPage() {
 
             <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
             <List items={ON_THE_CALL} />
+            <Reveal className="gv-said" style={{ marginTop: "1.5rem" }}>
+              <CastChip name="ping" size={56} />
+              <span className="gv-bubble">Bring a recent lead you&rsquo;d like to go through.</span>
+            </Reveal>
 
           </div>
 

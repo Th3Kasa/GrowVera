@@ -74,20 +74,20 @@ export const SEARCH_SAMPLE: SearchSample = {
     {
       title: "Sample Solar & Battery Co | Solar and batteries",
       url: "samplesolar.example",
-      snippet: "Home solar and battery installs. Request a quote online.",
+      snippet: "Solar & Battery installs. Quotes online.",
       site: SAMPLE_BUSINESSES.solar,
       rating: { score: 4.6, count: 41 },
     },
     {
       title: "Example Sun Electrical",
       url: "examplesun.example",
-      snippet: "Family electrical business. Solar, batteries and switchboards.",
+      snippet: "Solar, batteries and switchboards.",
       rating: { score: 4.8, count: 212 },
     },
     {
       title: "Compare 3 solar installers: Sample Quotes Directory",
       url: "samplequotes.example",
-      snippet: "Get up to three quotes from local installers.",
+      snippet: "Three quotes from local installers.",
     },
     {
       title: "Sample Rooftop Energy",
@@ -117,22 +117,19 @@ export interface ScorecardSampleData {
 export const SCORECARD_SAMPLE: ScorecardSampleData = {
   business: SAMPLE_BUSINESSES.solar,
   enquiry: [
-    { label: "Tap-to-call link on the home page", status: "missing", note: "The phone number is shown as text only" },
-    { label: "Enquiry form", status: "ok", note: "Found on the contact page" },
-    { label: "A clear way to ask for a quote", status: "fix", note: "The quote link sits below three screens of text on mobile" },
-    { label: "Business details in structured data", status: "missing", note: "No LocalBusiness markup found" },
+    { label: "Tap-to-call phone number", status: "missing", note: "Shown as plain text" },
+    { label: "Enquiry form", status: "ok", note: "On the contact page" },
+    { label: "Quote button", status: "fix", note: "Three screens down on a phone" },
   ],
   google: [
     { name: SAMPLE_BUSINESSES.solar2, rating: 4.8, reviews: 212 },
     { name: SAMPLE_BUSINESSES.solar3, rating: 4.7, reviews: 158 },
     { name: SAMPLE_BUSINESSES.solar, rating: 4.6, reviews: 41, isSubject: true },
-    { name: "Sample Home Power", rating: 4.9, reviews: 96 },
   ],
   ai: { questions: 5, named: 1, namedInstead: [SAMPLE_BUSINESSES.solar2, SAMPLE_BUSINESSES.solar3] },
   fixes: [
-    "Make the phone number a tap-to-call link",
-    "Put a 'Get a quote' button at the top of the home page on mobile",
+    "Make the phone number tap-to-call",
+    "Put a quote button at the top on phones",
     "Ask recent customers for a Google review",
-    "Add LocalBusiness structured data with your service area",
   ],
 };

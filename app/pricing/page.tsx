@@ -18,6 +18,7 @@ import {
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
 import { Eyebrow, h1, h2, lead } from "@/components/home/ui";
+import LoopVideo from "@/components/motion/LoopVideo";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -74,13 +75,15 @@ export default function PricingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
             <div className="lg:col-span-7">
               <Eyebrow>Pricing</Eyebrow>
-              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Clear pricing. Written scope before you pay.</h1>
+              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Not sure what you’d pay, or what you’d get?</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-                Start with the free Scorecard. Every paid plan starts with a call and a written scope.
+                Every price is on this page. Start with the free Scorecard. Paid work starts after a call and a written scope you agree to.
               </p>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
             </div>
             <div className="lg:col-span-5">
+              {/* The cast stands on the free offer, as on the home hero. Decorative. */}
+              <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band hidden sm:block" style={{ width: "78%", marginInline: "auto", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
               <div
                 aria-label="Start free"
                 role="region"
@@ -117,7 +120,7 @@ export default function PricingPage() {
             <Eyebrow>Side by side</Eyebrow>
             <h2 style={{ ...h2, marginTop: "0.75rem" }}>Compare the plans</h2>
             <p style={{ fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem", margin: "0.7rem 0 2rem" }}>
-              What each plan covers, how it is paid for and how it starts. The exact monthly work is set out in a written scope that you see before you pay.
+              A dash means not included. The exact monthly work is in a written scope you see before you pay.
             </p>
           </Reveal>
 
@@ -169,23 +172,15 @@ export default function PricingPage() {
                   ))}
                 </tbody>
               ))}
-              <tfoot>
-                <tr>
-                  <td style={{ ...cell, borderBottom: 0 }} />
-                  {PLANS.map((p, i) => {
-                    const cta = planCta(p);
-                    return (
-                      <td key={p.id} style={{ ...cell, borderBottom: 0, padding: "1rem 0.6rem", background: i === HIGHLIGHT_COL ? "var(--color-accent-card)" : undefined, borderBottomRightRadius: i === PLANS.length - 1 ? "var(--radius-1)" : undefined }}>
-                        <a href={cta.href} className="gv-link-arrow gv-link" style={{ fontSize: "0.88rem", justifyContent: "center", whiteSpace: "normal" }}>
-                          {cta.label}
-                        </a>
-                      </td>
-                    );
-                  })}
-                </tr>
-              </tfoot>
             </table>
           </div>
+
+          <p className="hidden md:flex" style={{ margin: "1.5rem 0 0", alignItems: "center", gap: "1rem", flexWrap: "wrap", fontSize: "0.98rem", color: "var(--color-text-body)" }}>
+            Not sure which fits? The Scorecard shows what to fix first.
+            <a href="/audit#check" className="gv-btn">
+              Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
+            </a>
+          </p>
 
           <div className="grid gap-4 md:hidden">
             {PLANS.map((p, i) => {

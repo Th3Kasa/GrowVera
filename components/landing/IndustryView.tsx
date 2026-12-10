@@ -2,8 +2,10 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
-import { HowItWorksSection, OfferSection } from "@/components/home/sections";
-import { BookLink, CTA, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { StepsPricingSection } from "@/components/home/sections";
+import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import CastChip, { type CastName } from "@/components/motion/CastChip";
+import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
@@ -20,6 +22,12 @@ const FORM_ANCHOR = "#check";
 const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australian health-advertising rules with you before anything is published, and nothing goes live without your written approval.";
 
 const crumbLink: CSSProperties = { color: "var(--color-text-muted)", textUnderlineOffset: "3px" };
+
+/** The trade's own characters lead the row in the closing band. */
+const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
+  solar: ["sunny", "volt", "ping", "starla", "breeze"],
+  hvac: ["breeze", "ping", "starla", "sunny", "volt"],
+};
 
 function Breadcrumbs({ industry }: { industry: Industry }) {
   return (
@@ -54,7 +62,9 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>{industry.sub}</p>
             <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
           </div>
+          {/* Desktop only, like home: the trade's pair of characters stands on the answer card. */}
           <div className="hidden lg:block lg:col-span-5">
+            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "64%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
         </div>
@@ -70,7 +80,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
 
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
-        <SectionHead id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
+        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {industry.checks.map((check, i) => (
             <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
@@ -92,7 +102,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           <div className="lg:col-span-4">
             <Eyebrow>List or answer</Eyebrow>
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
-            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
+            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
           </div>
           <div className="lg:col-span-5">
             <SearchResultsMock data={industry.shift.search} />
@@ -101,17 +111,16 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
           <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
-            Compare it with the AI-style answer at the top of this page: the same fictional businesses, but a short answer that names only a few.
+            Compare it with the AI-style answer at the top of this page: the same fictional businesses, fewer names.
           </p>
         </div>
       </Section>
 
-      {/* 4 and 5. Shared: how it works, the offer. */}
-      <HowItWorksSection paidAudit={paidAudit} ctaHref={FORM_ANCHOR} />
-      <OfferSection paidAudit={paidAudit} {...(health ? { healthText: HEALTH_PAGE_TEXT } : {})} />
+      {/* 4. Shared with home: how it works and what it costs. */}
+      <StepsPricingSection ctaHref={FORM_ANCHOR} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 
       {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (lib/landing/schema.ts). */}
-      <Section id="industry-faq" labelledBy="faq-title" tint>
+      <Section id="industry-faq" labelledBy="faq-title">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
@@ -154,6 +163,11 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-5">
+            <div aria-hidden="true" style={{ display: "flex", gap: "0.6rem", marginBottom: "1.5rem" }}>
+              {CAST_ORDER[industry.slug === "hvac" ? "hvac" : "solar"].map((name, i) => (
+                <CastChip key={name} name={name} size={52} phase={i / 5} ring />
+              ))}
+            </div>
             <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
             <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: "1rem 0 0" }}>
               Your trade is already picked. {freeCheckBandLine()}

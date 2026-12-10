@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { SITE } from "@/lib/site";
+import LoopVideo from "@/components/motion/LoopVideo";
 
 export const display = "var(--font-display), system-ui, sans-serif";
 export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -52,11 +53,11 @@ export const CTA = {
   /** Hero: just arrived. */
   hero: "Get my free Scorecard",
   /** After the stats: mid-evaluation, testing the claim on their own business. */
-  problem: "Check my own business",
+  problem: "Get my free Scorecard",
   /** After the sample findings. */
   sample: "See how the Scorecard works",
   /** How it works: convinced of the method. */
-  method: "Request my Scorecard",
+  method: "Get my free Scorecard",
   /** Industry pages: names the trade. */
   industry: (noun: string) => `Get a free Scorecard for my ${noun}`,
   /** Hesitating: would rather speak to a person. Goes to /book. */
@@ -103,7 +104,7 @@ export function CtaRow({ href = "#check", label = CTA.method, book = true }: { h
  */
 export function Section({ id, labelledBy, tint = false, children, width = "base", style }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode; width?: "narrow" | "base" | "wide"; style?: CSSProperties }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className="gv-section" style={{ background: tint ? "var(--color-bg-section)" : undefined, ...style }}>
+    <section id={id} aria-labelledby={labelledBy} className="gv-section" data-tint={tint ? "" : undefined} style={{ background: tint ? "var(--color-bg-section)" : undefined, ...style }}>
       <div className="gv-container">{width === "narrow" ? <div style={{ maxWidth: "48rem" }}>{children}</div> : children}</div>
     </section>
   );
@@ -126,6 +127,16 @@ export function SectionHead({ id, eyebrow, title, intro, light = false, center =
 }
 
 /** Bulleted list with a small square marker in ink, not a green dot. */
+/** A section head with one character loop beside it (docs/design-loop/bar.md, mechanism 1). */
+export function CastHead({ loop, side = "right", wide = false, ratio = "1 / 1", ...head }: { loop: string; side?: "left" | "right"; wide?: boolean; ratio?: string } & Parameters<typeof SectionHead>[0]) {
+  return (
+    <div className="gv-cast-head" data-side={side} data-wide={wide ? "" : undefined}>
+      <SectionHead {...head} />
+      <LoopVideo name={loop} ratio={ratio} className="gv-loop-soft" />
+    </div>
+  );
+}
+
 export function List({ items, dense = false }: { items: readonly string[]; dense?: boolean }) {
   return (
     <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: dense ? "0.45rem" : "0.65rem" }}>

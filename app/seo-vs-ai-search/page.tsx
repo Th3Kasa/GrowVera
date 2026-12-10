@@ -60,7 +60,7 @@ export default function SeoVsAiSearchPage() {
         <div className="gv-container">
           <Eyebrow>Guide</Eyebrow>
           <h1 id="seo-title" style={{ ...h1, maxWidth: "48rem" }}>How homeowners find an installer: search, reviews and AI answers</h1>
-          <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>A homeowner looking for solar, a battery or ducted air conditioning often uses all three, sometimes in the same evening. Here is how they fit together.</p>
+          <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>If homeowners can’t find you in search results, reviews or AI answers, they can call someone they did find. Here is how the three fit together, and what each one needs from you.</p>
         </div>
       </section>
 

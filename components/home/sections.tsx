@@ -1,123 +1,62 @@
-import PlanCards from "@/components/PlanCards";
+import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
-import { GST_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, getPlan, planPriceLong } from "@/lib/plans";
-import { LEGAL_IDENTITY, SITE } from "@/lib/site";
-import { freeCheckLine } from "@/lib/freeCheck";
-import { CTA, CtaRow, Eyebrow, List, Section, SectionHead, body, h2, h3, muted } from "./ui";
+import { GST_LINE, getPlan, planPriceLabel } from "@/lib/plans";
+import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 
 /**
- * Sections shared by the homepage and the industry pages
- * (app/ai-visibility/for/[slug]). One copy of the method and the offer, so a
- * change to either lands on every page that shows it.
+ * How it works and what it costs, shared by the homepage and the industry pages so a
+ * price or a step changes in one place. Four steps, each with its price; the full plan
+ * cards and the comparison table live on /pricing.
  */
 
-const freePlan = getPlan("free");
 const overhaulPlan = getPlan("overhaul");
 const capturePlan = getPlan("capture");
 const pipelinePlan = getPlan("pipeline");
 
-/** Restraints. Not deliverables. */
-export const WONT = [
-  "No fake or incentivised reviews.",
-  "No link swaps or paid links.",
-  "No photos presented as jobs that were not done.",
-  "No promise of more enquiries, more installs or a place in any search or AI answer.",
+const STEPS = [
+  { title: "Free Scorecard", price: "A$0", text: "Checked by hand by Basem and emailed to you." },
+  { title: "Quick call", price: "Free, optional", text: "Go through your Scorecard together." },
+  { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "Work list agreed in writing before you pay." },
+  {
+    title: "Monthly plan",
+    price: `${planPriceLabel(capturePlan)} or ${planPriceLabel(pipelinePlan)} a month, no GST added`,
+    text: `3-month minimum, then month to month. Start within 14 days and the ${planPriceLabel(overhaulPlan)} comes off month 1.`,
+  },
 ] as const;
 
-/** How it works: four steps, as a sticky index beside flat rows. Step 1 is expanded because it is free and first. */
-export function HowItWorksSection({ ctaHref = "#check" }: { paidAudit?: boolean; ctaHref?: string }) {
-  const steps = [
-    {
-      title: `The free ${freePlan.name}`,
-      price: "A$0",
-      text: `Send your business name and suburb. No logins. ${freeCheckLine()}`,
-      items: freePlan.includes,
-    },
-    { title: `A call with ${SITE.founderFirstName}`, text: "Optional. We go through your Scorecard, and you tell us where your leads come from and how quotes are followed up today. The Scorecard can't see that part." },
-    { title: `The ${overhaulPlan.name}, if you want it`, text: `${planPriceLong(overhaulPlan)}. One-off work on the problems your Scorecard found, with the work list agreed in writing before you pay. ${OVERHAUL_CREDIT_LINE}` },
-    { title: "A monthly plan, only if it makes sense", text: `${capturePlan.name} is ${planPriceLong(capturePlan)} and ${pipelinePlan.name} is ${planPriceLong(pipelinePlan)}, each with a written scope. ${MIN_TERM_LINE}` },
-  ];
+export function StepsPricingSection({ ctaHref = "#check", loop = "sunny", tint = false }: { ctaHref?: string; loop?: string; tint?: boolean }) {
   return (
-    <Section id="how-it-works" labelledBy="how-title" tint>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+    <Section id="how-it-works" labelledBy="how-title" tint={tint}>
+      <div id="pricing" className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8" style={{ scrollMarginTop: "6rem" }}>
         <div className="lg:col-span-4">
-          <div className="lg:sticky" style={{ top: "6rem" }}>
-            <Eyebrow>Four steps</Eyebrow>
-            <h2 id="how-title" style={h2}>How it works, in four steps</h2>
-            <p style={{ ...muted, margin: "1rem 0 0" }}>Start free. Every paid step starts with a call and a written scope. Nothing is sold from this website.</p>
-            <CtaRow href={ctaHref} label={CTA.method} />
-            <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              <a href="/how-we-check" className="gv-link">Read how the Scorecard works, with a worked example</a>
-            </p>
-          </div>
-        </div>
-        <Reveal as="ol" className="gv-timeline lg:col-span-7 lg:col-start-6">
-          {steps.map((step, i) => (
-            <li key={step.title}>
-              <span aria-hidden="true" className="gv-timeline-node">{i + 1}</span>
-              <div style={{ paddingTop: "0.35rem" }}>
-                <h3 style={{ ...h3, margin: 0 }}>
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {step.title}
-                </h3>
-                {step.price ? <p style={{ fontWeight: 600, color: "var(--color-accent-deep)", margin: "0.2rem 0 0" }}>{step.price}</p> : null}
-                <p style={{ ...body, maxWidth: "36rem", marginTop: "0.4rem" }}>{step.text}</p>
-                {step.items ? (
-                  <div style={{ marginTop: "var(--space-2)" }}>
-                    <List items={step.items} dense />
-                  </div>
-                ) : null}
-              </div>
-            </li>
-          ))}
-        </Reveal>
-      </div>
-    </Section>
-  );
-}
-
-/** Risk reversal: only what the Terms and lib/plans.ts already commit to. */
-function riskItems() {
-  return [
-    { title: "Nothing published without your written OK", text: "We publish nothing on your website, listings or profiles until you approve the exact wording in writing.", link: { href: "/terms", label: "Read the Terms" } },
-    { title: "A written scope before you pay", text: "Every paid plan starts with a call and a written scope that says what we will do. You see it before any payment." },
-    { title: `${overhaulPlan.short} credited if you continue`, text: OVERHAUL_CREDIT_LINE },
-    { title: `You deal with ${SITE.founderFirstName}`, text: `${LEGAL_IDENTITY.tradingName} · ABN ${LEGAL_IDENTITY.abn}. You talk to ${SITE.founderFirstName}, the founder.` },
-  ];
-}
-
-/** The offer: the three paid plans as cards (one source with /pricing), then the risk-reversal facts. */
-export function OfferSection(_props: { paidAudit?: boolean; healthText?: string } = {}) {
-  return (
-    <Section id="plans" labelledBy="plans-title">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-12">
-          <SectionHead id="plans-title" eyebrow="Pricing" title="What it costs" intro={`The ${freePlan.name} is free. Paid plans are arranged with a person after a call, with a written scope, and are not sold from this website. ${GST_LINE}`} />
-          <PlanCards trustBar={false} />
-          <p style={{ ...body, fontSize: "0.95rem", marginTop: "1.25rem" }}>
-            <a href="/pricing#compare" className="gv-link">Compare all four plans side by side</a>
+          <Eyebrow>How it works and pricing</Eyebrow>
+          <h2 id="how-title" style={h2}>Start free. Pay only after a written scope.</h2>
+          <p style={{ ...muted, margin: "1rem 0 0" }}>{GST_LINE}</p>
+          <p style={{ ...body, margin: "0.75rem 0 0" }}>
+            <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>
           </p>
+          <LoopVideo name={loop} ratio="1 / 1" className="gv-loop-soft" style={{ width: "min(14rem, 70%)", marginTop: "1.5rem" }} />
         </div>
-
-        <div className="lg:col-span-12" style={{ marginTop: "var(--space-4)" }}>
-          <h3 style={{ ...h3, fontSize: "var(--step-4)", fontWeight: 700, marginBottom: "var(--space-2)" }}>What you are not risking</h3>
-          <ul className="grid grid-cols-1 md:grid-cols-2" style={{ listStyle: "none", padding: 0, margin: 0, columnGap: "var(--space-4)" }}>
-            {riskItems().map((item) => (
-              <li key={item.title} style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)" }}>
-                <p style={{ fontWeight: 700, color: "var(--color-text)", margin: "0 0 0.25rem" }}>{item.title}</p>
-                <p style={body}>{item.text}</p>
-                {item.link ? (
-                  <p style={{ marginTop: "0.4rem" }}>
-                    <a href={item.link.href} className="gv-link" style={{ fontSize: "0.92rem" }}>{item.link.label}</a>
-                  </p>
-                ) : null}
+        <div className="lg:col-span-7 lg:col-start-6">
+          <Reveal as="ol" className="gv-timeline">
+            {STEPS.map((step, i) => (
+              <li key={step.title}>
+                <span aria-hidden="true" className="gv-timeline-node">{i + 1}</span>
+                <div style={{ paddingTop: "0.35rem" }}>
+                  <h3 style={{ ...h3, margin: 0 }}>
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {step.title}
+                  </h3>
+                  <p className="tnum" style={{ fontWeight: 600, color: "var(--color-accent-deep)", margin: "0.2rem 0 0.35rem", fontSize: "0.92rem" }}>{step.price}</p>
+                  <p style={{ ...body, fontSize: "0.98rem", maxWidth: "34rem" }}>{step.text}</p>
+                </div>
               </li>
             ))}
-          </ul>
-          <p style={{ ...body, marginTop: "var(--space-3)" }}>
-            <strong style={{ color: "var(--color-text)" }}>What we won&apos;t do: </strong>
-            {WONT.join(" ")}
-          </p>
+          </Reveal>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", marginTop: "2rem" }}>
+            <RunCheck href={ctaHref}>{CTA.hero}</RunCheck>
+            <a href="/pricing#compare" className="gv-link">Compare the three plans</a>
+          </div>
         </div>
       </div>
     </Section>

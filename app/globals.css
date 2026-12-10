@@ -439,6 +439,50 @@ html.gv-motion .gv-timeline[data-shown]::after { transform: scaleY(1); }
 .gv-timeline > li:last-child { padding-bottom: 0; }
 .gv-timeline-node { position: relative; z-index: 1; width: 2.5rem; height: 2.5rem; border-radius: 999px; display: grid; place-items: center; background: var(--color-bg-card); border: 2px solid var(--color-accent); color: var(--color-accent); font-family: var(--font-display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
 
+/* Character loops (components/motion/LoopVideo.tsx). Decorative: the poster shows until
+   MotionScript plays the loop; the edges fade into whatever section the loop sits on. */
+.gv-loop { position: relative; width: 100%; overflow: hidden; }
+.gv-loop video { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
+.gv-loop-soft { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 58%, transparent 100%); }
+.gv-loop-stage { border-radius: var(--radius-1); background: var(--paper-200); }
+
+/* Section head with a character loop beside it (home). Mobile: a small loop above the head. */
+.gv-cast-head { display: grid; grid-template-columns: 1fr; align-items: center; gap: 0.5rem 2.5rem; margin-bottom: var(--space-4); }
+.gv-cast-head > :first-child { margin-bottom: 0 !important; }
+.gv-cast-head > .gv-loop { order: -1; width: 8.5rem; justify-self: start; }
+@media (min-width: 768px) {
+  .gv-cast-head { grid-template-columns: minmax(0, 1fr) 13rem; }
+  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .gv-cast-head > .gv-loop { order: 0; width: 100%; justify-self: stretch; }
+  .gv-cast-head[data-side="left"] { grid-template-columns: 13rem minmax(0, 1fr); }
+  .gv-cast-head[data-side="left"] > .gv-loop { order: -1; }
+}
+@media (min-width: 1024px) {
+  .gv-cast-head { grid-template-columns: minmax(0, 1fr) 15rem; }
+  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 1fr) 22rem; }
+  .gv-cast-head[data-side="left"] { grid-template-columns: 15rem minmax(0, 1fr); }
+}
+/* The hero lineup stands on the search card: faded at the top and sides, crisp above the card. */
+.gv-loop-band { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 90%, transparent); mask-composite: intersect; }
+/* The clips are graded to one paper tone (about 247,248,243). A small brightness shift matches it to the
+   section behind: paper-100 on plain sections, paper-200 on tinted ones, so no box edge shows. */
+.gv-loop video { filter: brightness(1.011); }
+[data-tint] .gv-loop video { filter: brightness(0.986); }
+
+/* Cast chips (components/motion/CastChip.tsx): round avatars, the character bobbing inside. */
+.gv-chip { position: relative; display: inline-block; flex-shrink: 0; border-radius: 999px; overflow: hidden; background: var(--paper-200); }
+.gv-chip img { display: block; width: 100%; height: 100%; }
+.gv-chip-ring { box-shadow: 0 0 0 3px var(--accent-200); }
+html.gv-motion .gv-chip img { animation: gv-bob 2.8s ease-in-out infinite; animation-delay: var(--chip-delay, 0s); }
+@keyframes gv-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+
+/* A short line said by a chip (Notion-style bubble). Pops in once, on reveal. */
+.gv-said { display: flex; align-items: center; gap: 0.75rem; }
+.gv-bubble { position: relative; padding: 0.6rem 0.9rem; border-radius: var(--radius-inner); background: var(--color-bg-card); border: 1px solid var(--color-border-strong); font-size: 0.92rem; line-height: 1.4; color: var(--color-text); box-shadow: var(--shadow-e2); }
+.gv-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; background: inherit; border-left: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong); transform: translateY(-50%) rotate(45deg); }
+html.gv-motion .gv-said[data-reveal]:not([data-shown]) .gv-bubble { opacity: 0; transform: scale(0.92) translateX(-6px); }
+.gv-said .gv-bubble { transform-origin: left center; transition: opacity var(--dur-2) var(--ease-out) 0.25s, transform var(--dur-3) cubic-bezier(0.34, 1.4, 0.64, 1) 0.25s; }
+
 /* One-line takeaway under a pair of figures. */
 .gv-callout { display: flex; gap: 0.85rem; align-items: flex-start; padding: 1.1rem 1.35rem; background: var(--color-bg-card); border: 1px solid var(--color-border-strong); border-left: 4px solid var(--color-accent); border-radius: var(--radius-inner); }
 

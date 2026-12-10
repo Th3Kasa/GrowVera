@@ -176,7 +176,7 @@ export function checkPricing(): void {
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  assert.match(pricing, /<h1[^>]*>Clear pricing\. Written scope before you pay\.<\/h1>/);
+  assert.match(pricing, /<h1[^>]*>Not sure what you’d pay, or what you’d get\?<\/h1>/);
   assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");

@@ -48,7 +48,9 @@ Recurring patterns, and what GrowVera took:
 | Single chromatic accent (8) | Brand green only; status colours stay inside the Scorecard sample |
 | Underline-only link hover (4) | `gv-link` |
 
-Rejected as wrong for a sceptical installer audience: dark canvases, particle or 3D heroes, marquees, frosted glass, neon gradients, pill-everything.
+Rejected as wrong for a sceptical installer audience: dark canvases, particle heroes, marquees, frosted glass, neon gradients, pill-everything.
+
+Updated 10 December 2026: the first pass also rejected 3D. That is superseded by `docs/design-system.md`, which adds a small soft-3D cast built from trade objects (panel, battery, air-con unit, phone, review star) with short looping motion. The cast sits beside the copy and is never evidence, a client or a result. Particle heroes and marquees stay rejected.
 
 Section blueprint per type: hero 7/5 split; stat cards plus a callout bar; calculator with results inside the card; explainer as a 6/6 split; numbered timeline for steps; compact founder block; pricing as cards plus a grouped table; FAQ as 4/8 with a sticky intro; a dark CTA band with centred items; a four-column footer.
 

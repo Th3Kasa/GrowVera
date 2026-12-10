@@ -180,8 +180,8 @@ export function planPriceLong(plan: PublicPlan): string {
 /** Button words per paid plan, so three cards never repeat the same label. */
 const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
   overhaul: "Book a Conversion Fix call",
-  capture: "Discuss Local Growth",
-  pipeline: "Scope a Multi-Crew plan",
+  capture: "Book a Local Growth call",
+  pipeline: "Book a Multi-Crew call",
 };
 
 /** The paid plan a /book?plan= value names, or null. */

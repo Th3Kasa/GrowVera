@@ -86,7 +86,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
               <input id={fid("job")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.jobValue.min} max={STAKE_LIMITS.jobValue.max} step={STAKE_LIMITS.jobValue.step} value={raw.jobValue} onChange={typedJob} aria-invalid={adjusted("jobValue") || undefined} aria-describedby={fid("job-hint")} />
             </div>
             <p id={fid("job-hint")} style={hint}>
-              {preset !== "custom" ? "Starting value, replace it with your average job. " : ""}
+              {preset !== "custom" ? "Replace with your average job. " : ""}
               {adjusted("jobValue") ? ` Using ${formatAudWhole(inputs.jobValue)}.` : null}
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
             <div className="gv-adorn gv-adorn--post" data-adorn="%">
               <input id={fid("close")} className="gv-field tnum" type="number" inputMode="decimal" min={STAKE_LIMITS.closeRate.min} max={STAKE_LIMITS.closeRate.max} step={STAKE_LIMITS.closeRate.step} value={raw.closeRate} onChange={set("closeRate")} aria-invalid={adjusted("closeRate") || undefined} aria-describedby={fid("close-hint")} />
             </div>
-            <p id={fid("close-hint")} style={hint}>Starting value, replace it with your own close rate.</p>
+            <p id={fid("close-hint")} style={hint}>Replace with your own close rate.</p>
           </div>
 
           <div>
@@ -127,7 +127,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
                 </button>
               ))}
             </div>
-            <p id={fid("cold-hint")} style={hint}>Not called back in time, never quoted, or quoted and never followed up.</p>
+            <p id={fid("cold-hint")} style={hint}>Not called back, never quoted, or never followed up.</p>
           </div>
 
           <div>
@@ -154,12 +154,12 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
         <div style={{ marginTop: "0.6rem" }}>
           <div style={outRow}><span>Lead spend a month</span><span style={outValue} data-out="lead-spend">{formatAudWhole(out.leadSpend)}</span></div>
           <div style={outRow}><span>Cost per sale now</span><span style={outValue} data-out="cost-now">{out.costPerSaleNow == null ? "Not available" : formatAudWhole(out.costPerSaleNow)}</span></div>
-          <div style={outRow}><span>Cost per sale if every lead is followed up</span><span style={outValue} data-out="cost-all-worked">{out.costPerSaleAllWorked == null ? "Not available" : formatAudWhole(out.costPerSaleAllWorked)}</span></div>
+          <div style={outRow}><span>Cost per sale, every lead followed up</span><span style={outValue} data-out="cost-all-worked">{out.costPerSaleAllWorked == null ? "Not available" : formatAudWhole(out.costPerSaleAllWorked)}</span></div>
           <div style={outRow}><span>Leads going cold a month</span><span style={outValue} data-out="cold-leads">{formatInstalls(out.coldLeads)}</span></div>
           <div style={outRow}><span>Spent on them a month</span><span style={outValue} data-out="cold-spend-month">{formatAudWhole(out.coldSpendPerMonth)}</span></div>
           <div style={outRow}><span>Jobs they would win at {formatPercent(inputs.closeRate)}, a month</span><span style={outValue} data-out="cold-jobs">{formatInstalls(out.coldJobs)}</span></div>
-          <div style={outRow}><span>Revenue from those jobs, a month</span><span style={outValue} data-out="cold-revenue-month">{formatAudWhole(out.coldRevenuePerMonth)}</span></div>
-          <div style={out.coldGrossProfitPerMonth == null ? { ...outRow, borderBottom: "none" } : outRow}><span>Revenue from those jobs, a year</span><span style={outValue} data-out="cold-revenue-year">{formatAudWhole(out.coldRevenuePerYear)}</span></div>
+          <div style={outRow}><span>Their revenue, a month</span><span style={outValue} data-out="cold-revenue-month">{formatAudWhole(out.coldRevenuePerMonth)}</span></div>
+          <div style={out.coldGrossProfitPerMonth == null ? { ...outRow, borderBottom: "none" } : outRow}><span>Their revenue, a year</span><span style={outValue} data-out="cold-revenue-year">{formatAudWhole(out.coldRevenuePerYear)}</span></div>
           {out.coldGrossProfitPerMonth != null ? (
             <div style={{ ...outRow, borderBottom: "none" }}><span>Gross profit from those jobs, a month</span><span style={outValue} data-out="cold-gp-month">{formatAudWhole(out.coldGrossProfitPerMonth)}</span></div>
           ) : null}
