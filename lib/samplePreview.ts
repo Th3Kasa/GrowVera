@@ -1,32 +1,57 @@
 /**
- * Made-up data for the homepage mock visuals (components/visuals/*). One file,
- * so every fictional name and number is in one place.
+ * Made-up data for the mock visuals (components/visuals/*). One file, so every
+ * fictional name and number is in one place.
  *
  * Nothing here is a result, a client, a recorded AI answer or a real business.
- * Every name starts with "Sample" or "Example" so it reads as fictional. Every
- * mock that uses this data shows SAMPLE_LABEL, unblurred. No engine is named
- * and no outcome is described: the "fixes" are neutral sample actions, with no
- * claim about what they changed.
+ * Every business name and domain comes from FICTIONAL_BUSINESSES, a list of
+ * coined names checked on the date shown: no matching active name in ABN Lookup,
+ * no exact match in a web search, and the .com.au domain (plus the bare-word
+ * .com.au) not registered in the .au RDAP service. A clean check only covers
+ * that day. scripts/pricing-check.ts and scripts/landing-check.ts fail if a
+ * mock uses a name or URL that is not on this list.
  *
- * The dashboard numbers follow the Full AI Visibility Audit's own shape
- * (lib/tiers.ts OFFERS "audit"): 10 questions (4 discovery, 2 comparison,
- * 2 trust, 2 logistics), 3 AI assistants, 3 runs each = 90 answers, 30 a run.
- * scripts/pricing-check.ts asserts the totals add up.
+ * Every mock that uses this data shows SAMPLE_CAPTION once, below the card. No
+ * engine is named and no outcome is described: the "fixes" are neutral sample
+ * actions, with no claim about what they changed.
+ *
+ * The Scorecard sample follows the free Scorecard's own shape: 5 AI questions
+ * and three sections in a fixed order.
  */
 
-export const SAMPLE_LABEL = "Example only — made-up data";
+export const SAMPLE_CAPTION = "Illustrative example using fictional businesses.";
 
-/** Mixed industries, all fictional. */
+export interface FictionalBusiness {
+  name: string;
+  /** Shown as the result URL. Unregistered on checkedOn. */
+  domain: string;
+  /** ISO date of the ABN Lookup, web search and RDAP checks. */
+  checkedOn: string;
+}
+
+/** The only names and domains a mock may show. Add to it only after running the same three checks. */
+export const FICTIONAL_BUSINESSES = {
+  corawatt: { name: "Corawatt Solar", domain: "corawattsolar.com.au", checkedOn: "2026-12-10" },
+  ambergrid: { name: "Ambergrid Solar", domain: "ambergridsolar.com.au", checkedOn: "2026-12-10" },
+  fernlux: { name: "Fernlux Solar", domain: "fernluxsolar.com.au", checkedOn: "2026-12-10" },
+  solmoor: { name: "Solmoor Energy", domain: "solmoorenergy.com.au", checkedOn: "2026-12-10" },
+  gridnook: { name: "Gridnook Batteries", domain: "gridnookbatteries.com.au", checkedOn: "2026-12-10" },
+  airvane: { name: "Airvane Climate", domain: "airvaneclimate.com.au", checkedOn: "2026-12-10" },
+  tidewind: { name: "Tidewind Air", domain: "tidewindair.com.au", checkedOn: "2026-12-10" },
+  ductwell: { name: "Ductwell Air", domain: "ductwellair.com.au", checkedOn: "2026-12-10" },
+  airloft: { name: "Airloft Comfort", domain: "airloftcomfort.com.au", checkedOn: "2026-12-10" },
+  tradeshortlist: { name: "Tradeshortlist", domain: "tradeshortlist.com.au", checkedOn: "2026-12-10" },
+} as const satisfies Record<string, FictionalBusiness>;
+
+const F = FICTIONAL_BUSINESSES;
+
+/** Solar & Battery and HVAC installers, all fictional. */
 export const SAMPLE_BUSINESSES = {
-  salon: "Sample Studio A",
-  brow: "Example Brow Bar",
-  beauty: "Sample Beauty Rooms",
-  lash: "Example Lash Lounge",
-  plumber: "Sample Plumbing Co",
-  plumber2: "Example Pipe & Drain",
-  accountant: "Example Accounting Co",
-  accountant2: "Sample Tax Partners",
-  dentist: "Example Dental Studio",
+  solar: F.corawatt.name,
+  solar2: F.ambergrid.name,
+  solar3: F.fernlux.name,
+  hvac: F.airvane.name,
+  hvac2: F.tidewind.name,
+  hvac3: F.ductwell.name,
 } as const;
 
 export interface ChatSample {
@@ -35,93 +60,111 @@ export interface ChatSample {
   names: { name: string; note: string }[];
 }
 
-/** An AI-assistant style answer, for the hero and "The shift" slide. */
-export const CHAT_SAMPLES: Record<"accountant" | "salon", ChatSample> = {
-  accountant: {
-    question: "Who's a good accountant for a small business near Parramatta?",
-    intro: "Here are a few options people often mention:",
+/** An AI-assistant style answer, for the bonus AI check. */
+export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
+  solar: {
+    question: "Who installs home batteries near Penrith?",
+    intro: "Here are a few local installers homeowners commonly consider around Penrith:",
     names: [
-      { name: SAMPLE_BUSINESSES.accountant, note: "small-business tax and BAS" },
-      { name: SAMPLE_BUSINESSES.accountant2, note: "bookkeeping and payroll" },
-      { name: "Sample Ledger Group", note: "sole traders and start-ups" },
+      { name: SAMPLE_BUSINESSES.solar2, note: "solar and battery installs for homes" },
+      { name: SAMPLE_BUSINESSES.solar3, note: "batteries added to existing solar" },
+      { name: F.solmoor.name, note: "solar, batteries and EV chargers" },
     ],
   },
-  salon: {
-    question: "Where can I get brow lamination in Newtown?",
-    intro: "A few places that come up for brow lamination nearby:",
+  hvac: {
+    question: "Who installs ducted air conditioning in Blacktown?",
+    intro: "Some local businesses that come up for ducted air:",
     names: [
-      { name: SAMPLE_BUSINESSES.brow, note: "brow lamination and tinting" },
-      { name: SAMPLE_BUSINESSES.beauty, note: "brows, lashes and facials" },
-      { name: SAMPLE_BUSINESSES.lash, note: "lash lifts, books online" },
+      { name: SAMPLE_BUSINESSES.hvac2, note: "ducted installs and zoning" },
+      { name: SAMPLE_BUSINESSES.hvac3, note: "split and ducted systems" },
+      { name: F.airloft.name, note: "servicing and repairs" },
     ],
   },
 };
+
+export interface SearchSampleResult {
+  title: string;
+  url: string;
+  snippet: string;
+  /** The site's name, shown before the URL. Defaults to the title before its first " | ". */
+  site?: string;
+  /** Shown as a star line when present. */
+  rating?: { score: number; count: number };
+  /** A small square photo (public/visuals/search/*.webp, MUAPI-generated, no people or brand marks). */
+  photo?: string;
+}
 
 export interface SearchSample {
   query: string;
-  results: { title: string; url: string; snippet: string }[];
+  results: SearchSampleResult[];
 }
 
-/** A generic list of search results (no search engine's branding). */
+/** A generic list of search results (no search engine's branding). The mock shows the first three. */
 export const SEARCH_SAMPLE: SearchSample = {
-  query: "plumber near me",
+  query: "solar battery installer near me",
   results: [
-    { title: "Sample Plumbing Co | Local plumber", url: "sampleplumbing.example", snippet: "Blocked drains, hot water and leaks. Open weekdays." },
-    { title: "Example Pipe & Drain", url: "examplepipe.example", snippet: "Family plumbing business. See our services and prices." },
-    { title: "10 plumbers near you — Sample Directory", url: "sampledirectory.example", snippet: "Compare reviews, hours and service areas." },
-    { title: "Sample Hot Water Services", url: "samplehotwater.example", snippet: "Hot water repairs and installs. Request a quote." },
+    {
+      title: `${F.corawatt.name} | Solar & Battery installs`,
+      url: F.corawatt.domain,
+      snippet: "Solar & Battery installs. Quotes online.",
+      rating: { score: 4.6, count: 41 },
+      photo: "/visuals/search/rooftop-colorbond.webp",
+    },
+    {
+      title: F.ambergrid.name,
+      url: F.ambergrid.domain,
+      snippet: "Solar, batteries and switchboards.",
+      rating: { score: 4.8, count: 212 },
+      photo: "/visuals/search/battery-garage.webp",
+    },
+    {
+      title: `Compare 3 solar installers | ${F.tradeshortlist.name}`,
+      url: F.tradeshortlist.domain,
+      site: F.tradeshortlist.name,
+      snippet: "Three quotes from local installers.",
+      photo: "/visuals/search/suburb-rooftops.webp",
+    },
+    {
+      title: F.fernlux.name,
+      url: F.fernlux.domain,
+      snippet: "Battery add-ons for existing solar. Book a site visit.",
+      rating: { score: 4.7, count: 158 },
+    },
   ],
 };
 
-export type QuestionKind = "Discovery" | "Comparison" | "Trust" | "Logistics";
+export type ScorecardStatus = "ok" | "fix" | "missing";
 
-export interface DashboardSampleData {
+/**
+ * A made-up Scorecard, in the order the real one uses: the website's enquiry
+ * path, the Google profile next to nearby installers, then the bonus AI check.
+ * scripts/pricing-check.ts asserts every name reads as made up.
+ */
+export interface ScorecardSampleData {
   business: string;
-  totalAnswers: number;
-  /** Answers that named the business, per run of 30 (10 questions × 3 assistants). */
-  namedPerRun: number[];
-  answersPerRun: number;
-  /** Named in N of 9 answers (3 assistants × 3 runs), per question. */
-  questions: { kind: QuestionKind; question: string; named: number }[];
-  /** Who was named, out of 90 answers. */
-  named: { name: string; answers: number; isSubject?: boolean }[];
-  /** Neutral sample actions, ranked. No result is claimed for any of them. */
+  enquiry: { label: string; status: ScorecardStatus; note: string }[];
+  google: { name: string; rating: number; reviews: number; isSubject?: boolean }[];
+  ai: { questions: number; named: number; namedInstead: string[] };
+  /** Neutral sample actions. No result is claimed for any of them. */
   fixes: string[];
 }
 
-export const DASHBOARD_SAMPLE: DashboardSampleData = {
-  business: SAMPLE_BUSINESSES.salon,
-  totalAnswers: 90,
-  namedPerRun: [6, 8, 8],
-  answersPerRun: 30,
-  questions: [
-    { kind: "Discovery", question: "Best brow lamination near me", named: 3 },
-    { kind: "Discovery", question: "Hair salon open late in the area", named: 1 },
-    { kind: "Discovery", question: "Lash lift for sensitive eyes", named: 0 },
-    { kind: "Discovery", question: "Salon that does balayage nearby", named: 2 },
-    { kind: "Comparison", question: "Which local salon is good for brows?", named: 4 },
-    { kind: "Comparison", question: "Salon or home visit for lashes?", named: 2 },
-    { kind: "Trust", question: "Is Sample Studio A any good?", named: 5 },
-    { kind: "Trust", question: "Does Sample Studio A use patch tests?", named: 3 },
-    { kind: "Logistics", question: "Can I book a brow appointment on Sunday?", named: 2 },
-    { kind: "Logistics", question: "Salon with parking near the station", named: 0 },
+export const SCORECARD_SAMPLE: ScorecardSampleData = {
+  business: SAMPLE_BUSINESSES.solar,
+  enquiry: [
+    { label: "Tap-to-call phone number", status: "missing", note: "Shown as plain text" },
+    { label: "Enquiry form", status: "ok", note: "On the contact page" },
+    { label: "Quote button", status: "fix", note: "Three screens down on a phone" },
   ],
-  named: [
-    { name: SAMPLE_BUSINESSES.brow, answers: 41 },
-    { name: SAMPLE_BUSINESSES.beauty, answers: 33 },
-    { name: SAMPLE_BUSINESSES.salon, answers: 22, isSubject: true },
-    { name: SAMPLE_BUSINESSES.lash, answers: 17 },
+  google: [
+    { name: SAMPLE_BUSINESSES.solar2, rating: 4.8, reviews: 212 },
+    { name: SAMPLE_BUSINESSES.solar3, rating: 4.7, reviews: 158 },
+    { name: SAMPLE_BUSINESSES.solar, rating: 4.6, reviews: 41, isSubject: true },
   ],
+  ai: { questions: 5, named: 1, namedInstead: [SAMPLE_BUSINESSES.solar2, SAMPLE_BUSINESSES.solar3] },
   fixes: [
-    "Add a service page for brow lamination",
-    "Make opening hours match on the website and every listing",
-    "Name the suburbs you serve on the home page",
-    "Answer the patch-test question on the website",
+    "Make the phone number tap-to-call",
+    "Put a quote button at the top on phones",
+    "Ask recent customers for a Google review",
   ],
 };
-
-/** Named answers in total, and as a score out of 100 (the share of answers that named the business). */
-export function dashboardTotals(d: DashboardSampleData = DASHBOARD_SAMPLE): { named: number; score: number } {
-  const named = d.namedPerRun.reduce((sum, n) => sum + n, 0);
-  return { named, score: Math.round((named / d.totalAnswers) * 100) };
-}

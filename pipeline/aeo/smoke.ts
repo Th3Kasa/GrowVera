@@ -12,7 +12,9 @@ import { ANSWER_ENGINES } from "../../lib/answerEngines";
 import { runAudit } from "./audit";
 import { renderReport } from "./report";
 import { buildPrompts } from "./prompts";
-import { parseRobots } from "./technical";
+import { enquiryFacts, lookupNearby, parseRobots } from "./technical";
+import { buildFixes } from "./fixes";
+import { findBannedClaims } from "../../lib/claims";
 import { sameBusiness, locateSubject } from "./analyze";
 import { encodeAudit, decodeAudit } from "../../lib/auditStore";
 import { holdForNoApprovedEngine, NO_APPROVED_ENGINE_NOTE, planSweep, subjectOf } from "./deliver";
@@ -78,6 +80,34 @@ async function main() {
     assert.equal(back?.score.overall, r.score.overall);
     console.log(`✓ ${tier}: ${r.prompts.length} questions · share ${Math.round(r.score.shareOfAnswer * 100)}% · score ${r.score.overall} · ${r.fixes.length} fixes · ${html.length} bytes`);
   }
+  // Scorecard: enquiry path from HTML, the nearby lookup with no key, fixes from the new gaps, and the section order.
+  const withEnquiry = `<html><body><a href="/quote">Get a quote</a><a href="tel:0412345678">Call</a><form action="/enquire"><input type="tel" name="phone"></form></body></html>`;
+  assert.deepEqual(enquiryFacts(withEnquiry), { hasTapToCall: true, hasEnquiryForm: true, quotePathOnHome: true });
+  const bareHtml = `<html><body>${"<p>filler</p>".repeat(200)}<a href="/about">About us</a><form><input name="q"></form></body></html>`;
+  assert.deepEqual(enquiryFacts(bareHtml), { hasTapToCall: false, hasEnquiryForm: false, quotePathOnHome: false });
+  const lateQuote = `<html><body>${"<p>filler</p>".repeat(200)}<a href="/quote">Get a quote</a></body></html>`;
+  assert.equal(enquiryFacts(lateQuote).quotePathOnHome, false, "a quote link below the first third does not count");
+  assert.deepEqual(await lookupNearby("solar installer", "Penrith NSW", "Sample Solar"), [], "no Places key: no nearby businesses");
+
+  const sim = await runAudit(subject, "mini", { simulate: true });
+  assert.equal(sim.nearby?.length, 3, "simulated audit has 3 nearby businesses");
+  assert.ok(sim.nearby!.every((n) => n.name.startsWith("Sample")), "nearby names are made up");
+  const gapSite = { ...sim.site, reachable: true, https: true, hasTapToCall: false, hasEnquiryForm: false, quotePathOnHome: false, hasLocalBusinessSchema: true, hasFaq: true, llmsTxt: true, aiCrawlers: {} };
+  const gapInput = { ...sim, subject: { ...sim.subject, website: "https://example.com.au/" }, site: gapSite, gbp: { found: true, name: subject.business, rating: 4.5, reviews: 10, hasHours: true } };
+  const gapTitles = buildFixes({ ...gapInput, nearby: [{ name: "Sample A", reviews: 100 }, { name: "Sample B", reviews: 200 }, { name: "Sample C", reviews: 300 }] }).map((f) => f.title);
+  for (const title of ["Make your phone number a tap-to-call link", "Add an enquiry form", "Put a quote link near the top of the home page", "Close the review gap: 10 reviews vs about 200 for nearby businesses"]) {
+    assert.ok(gapTitles.includes(title), `fix from the new gaps: ${title}`);
+  }
+  assert.equal(gapTitles.filter((t) => t.startsWith("Close the review gap")).length, 1, "one review-gap fix, not two");
+
+  const page = renderReport(sim);
+  const sections = ["Your website's enquiry path", "Your Google profile against nearby installers", "AI assistant answers (a bonus)", "Your fix plan", "Every answer we recorded"].map((h) => page.indexOf(h));
+  assert.ok(sections.every((i) => i > 0) && sections.every((i, n) => n === 0 || sections[n - 1] < i), `sections in order: ${sections.join(", ")}`);
+  assert.ok(page.includes("The Scorecard does not time how fast you reply to enquiries"), "timing sentence present");
+  assert.deepEqual(findBannedClaims(page, { engines: false }), [], "report text passes the claims rules");
+  assert.ok(!page.includes("Managed month") && !page.includes("comes off your first Managed"), "no old audit-credit wording");
+  console.log("✓ scorecard: enquiry facts, nearby fallback, new-gap fixes, section order 1 → 2 → 3");
+
   await approvedEnginesOnly(subject);
   console.log("AEO smoke test passed.");
 }

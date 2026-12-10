@@ -3,7 +3,8 @@
  * Does not boot Next. The rendered HTML check is scripts/seo-html-check.mjs.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../lib/site";
 import { FAQS, paidAuditEnabled } from "../lib/tiers";
 import { findBannedClaims } from "../lib/claims";
@@ -13,8 +14,8 @@ import { checkClaims } from "./claims-check";
 import { checkHowWeCheck } from "./how-we-check-check";
 import { checkPricing } from "./pricing-check";
 import { checkLanding } from "./landing-check";
-import { INDUSTRIES, INDUSTRIES_PATH, industryPath } from "../lib/landing/industries";
-import { INDUSTRIES_DESCRIPTION, INDUSTRIES_TITLE, industriesStructuredData, industryStructuredData } from "../lib/landing/schema";
+import { INDUSTRIES, industryPath } from "../lib/landing/industries";
+import { industryStructuredData } from "../lib/landing/schema";
 
 const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
@@ -34,8 +35,8 @@ assert.ok(!/149|250|537|full audit/i.test(siteDescription(false)), "description 
 assert.ok(siteDescription(true).includes("$537 AUD") && siteDescription(true).length <= 160);
 const offersOf = (paid: boolean) =>
   ((structuredData(paid)["@graph"] as { "@type": string; offers?: { name: string; price: string }[] }[]).find((node) => node["@type"] === "Service")?.offers ?? []).map((o) => `${o.name}:${o.price}`);
-assert.deepEqual(offersOf(false), ["Free AI Visibility Check:0"], "JSON-LD omits the paid Offer while it is off");
-assert.deepEqual(offersOf(true), ["Free AI Visibility Check:0", "Full AI Visibility Audit:537"]);
+assert.deepEqual(offersOf(false), ["Enquiry & Visibility Scorecard:0"], "JSON-LD omits the paid Offer while it is off");
+assert.deepEqual(offersOf(true), ["Enquiry & Visibility Scorecard:0", "Full AI Visibility Audit:537"]);
 assert.ok(!JSON.stringify(structuredData(false)).includes("537"));
 assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
 assert.equal(forbidden.test(SITE.description), false, SITE.description);
@@ -94,35 +95,53 @@ assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap li
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
 
-// Industry pages (lib/landing/industries.ts): the index and one page per industry, after the 9 core routes
-// (the 7 original ones plus /book and /seo-vs-ai-search).
-assert.equal(urls.length, 9 + 1 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
+// Industry pages (lib/landing/industries.ts): one static route per industry, after the 9 core routes.
+assert.equal(urls.length, 9 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/book"), "sitemap lists /book");
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
-assert.equal(INDUSTRIES.length, 20);
-assert.ok(urls.includes("https://www.growvera.com.au/ai-visibility/industries"), "sitemap lists /ai-visibility/industries");
-for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au/ai-visibility/for/${industry.slug}`), `sitemap lists ${industry.slug}`);
-for (const path of [INDUSTRIES_PATH, ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
+assert.equal(INDUSTRIES.length, 2);
+for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au${industry.path}`), `sitemap lists ${industry.path}`);
+assert.ok(!urls.some((url) => url.includes("/ai-visibility")), "sitemap has no /ai-visibility URLs");
+for (const path of INDUSTRIES.map((i) => industryPath(i.slug))) {
   assert.equal(disallowed.some((rule) => path.startsWith(rule)), false, `robots blocks ${path}`);
 }
-assert.ok(INDUSTRIES_TITLE.length <= 60 && INDUSTRIES_DESCRIPTION.length <= 160);
-assert.equal(forbidden.test(`${INDUSTRIES_TITLE} ${INDUSTRIES_DESCRIPTION}`), false);
 {
-  const indexLd = JSON.stringify(industriesStructuredData());
-  assert.doesNotMatch(indexLd, /AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress|https:\/\/growvera\.com\.au/);
   for (const industry of INDUSTRIES) {
     const ld = industryStructuredData(industry);
     const nodes = ld["@graph"] as { "@type": string; "@id"?: string; serviceType?: string; provider?: { "@id": string }; areaServed?: { name: string } }[];
-    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "ProfessionalService", "Service", "BreadcrumbList"], industry.slug);
+    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "ProfessionalService", "Service", "BreadcrumbList", "FAQPage"], industry.slug);
+    const faqNode = nodes[4] as unknown as { mainEntity: { name: string }[] };
+    assert.deepEqual(faqNode.mainEntity.map((q) => q.name), industry.faqs.map((f) => f.q), `${industry.slug} FAQPage mirrors the visible FAQ`);
     assert.equal(nodes[0]["@id"], "https://www.growvera.com.au/#organization", "industry pages reference the site Organization @id");
     assert.equal(nodes[2].serviceType, `AI visibility / answer engine optimisation for ${industry.audience}`);
     assert.equal(nodes[2].provider?.["@id"], "https://www.growvera.com.au/#organization");
     assert.equal(nodes[1].areaServed?.name, "Australia");
     const text = JSON.stringify(ld);
-    assert.doesNotMatch(text, /AggregateRating|"Review"|reviewRating|ratingValue|FAQPage|streetAddress|"address"|https:\/\/growvera\.com\.au/, industry.slug);
+    assert.doesNotMatch(text, /AggregateRating|"Review"|reviewRating|ratingValue|streetAddress|"address"|https:\/\/growvera\.com\.au/, industry.slug);
     assert.equal(forbidden.test(text), false, `${industry.slug} JSON-LD claims`);
     const page = pageMetadata({ path: industryPath(industry.slug), title: industry.title, description: industry.metaDescription, vercelEnv: "production" });
-    assert.equal(page.alternates && "canonical" in page.alternates ? page.alternates.canonical : null, `/ai-visibility/for/${industry.slug}`);
+    assert.equal(page.alternates && "canonical" in page.alternates ? page.alternates.canonical : null, industry.path);
+  }
+}
+
+// Responsive visibility: an inline display style beats a Tailwind md:hidden / lg:block class
+// (that is how /pricing once showed its mobile cards on desktop). No element may carry both.
+{
+  const tsx: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (p.endsWith(".tsx")) tsx.push(p);
+    }
+  };
+  walk("app");
+  walk("components");
+  for (const file of tsx) {
+    for (const m of readFileSync(file, "utf8").matchAll(/<[A-Za-z][^<>]*?className="([^"]*)"[^<>]*?>/g)) {
+      const toggles = /(?:sm|md|lg|xl):(?:hidden|block|flex|grid)\b|(?:^|\s)hidden(?:\s|$)/.test(m[1]);
+      assert.equal(toggles && /style=\{\{[^}]*\bdisplay\s*:/.test(m[0]), false, `${file}: inline display on a responsive-visibility element (${m[1]})`);
+    }
   }
 }
 

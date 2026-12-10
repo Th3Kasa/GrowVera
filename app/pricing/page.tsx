@@ -1,21 +1,24 @@
-import type { CSSProperties, ReactNode } from "react";
-import PlanLink from "@/components/PlanLink";
-import TrustRow from "@/components/TrustRow";
+import type { CSSProperties } from "react";
+import PlanCards from "@/components/PlanCards";
+import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
+import Reveal from "@/components/motion/Reveal";
 import {
   GST_LINE,
+  PAID_PLANS,
+  PLAN_MATRIX,
   PRICING_DESCRIPTION,
   PRICING_FAQS,
   PRICING_PATH,
   PRICING_TITLE,
-  PUBLIC_PLANS,
-  type PublicPlan,
+  getPlan,
+  planCta,
   planPriceLabel,
-  planPriceNote,
   pricingStructuredData,
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
-import { paidAuditEnabled } from "@/lib/tiers";
+import { Eyebrow, h1, h2, lead } from "@/components/home/ui";
+import LoopVideo from "@/components/motion/LoopVideo";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -23,25 +26,13 @@ export const metadata = pageMetadata({
   description: PRICING_DESCRIPTION,
 });
 
-const display = "var(--font-display), system-ui, sans-serif";
-
-const plan = (id: PublicPlan["id"]) => PUBLIC_PLANS.find((p) => p.id === id)!;
-const free = plan("free");
-const audit = plan("audit");
-const managed = plan("managed");
-
-const h2: CSSProperties = {
-  fontFamily: display,
-  fontSize: "clamp(1.6rem, 3.5vw, 2.25rem)",
-  fontWeight: 800,
-  letterSpacing: "-0.03em",
-  lineHeight: 1.1,
-  color: "var(--color-text)",
-};
-
+const free = getPlan("free");
+const PLANS = [free, ...PAID_PLANS];
+/** Column the table highlights: the same plan the cards mark as the recommended first step. */
+const HIGHLIGHT_COL = 1;
 
 const cell: CSSProperties = {
-  padding: "0.7rem 0.85rem",
+  padding: "0.75rem 0.9rem",
   borderBottom: "1px solid var(--color-border)",
   fontSize: "0.9rem",
   lineHeight: 1.45,
@@ -50,259 +41,199 @@ const cell: CSSProperties = {
   color: "var(--color-text)",
 };
 
-/** Tick for an included item. The icon is decorative; the text is for screen readers. */
-function Tick({ label = "Included" }: { label?: string }) {
-  return (
-    <>
-      <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" style={{ flexShrink: 0, display: "inline-block", verticalAlign: "middle" }}>
-        <circle cx="10" cy="10" r="10" fill="var(--color-accent)" />
-        <path d="M5.8 10.3l2.7 2.7 5.7-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span className="sr-only">{label}</span>
-    </>
-  );
-}
+/** Words for the stacked (below 768px) view of the same rows. */
+const VALUE_WORDS: Record<string, string> = { tick: "Included", dash: "Not included" };
 
-function Dash() {
-  return (
-    <>
-      <span aria-hidden="true" style={{ color: "var(--color-text-faint)" }}>—</span>
-      <span className="sr-only">Not included</span>
-    </>
-  );
-}
-
-function TickList({ items }: { items: readonly string[] }) {
-  return (
-    <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.55rem" }}>
-      {items.map((item) => (
-        <li key={item} style={{ display: "flex", gap: "0.55rem", alignItems: "flex-start", fontSize: "0.92rem", lineHeight: 1.5, color: "var(--color-text)" }}>
-          <span aria-hidden="true" style={{ marginTop: "0.1rem", display: "inline-flex" }}>
-            <Tick />
-          </span>
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function PlanCard({ p, highlight, footnotes, paidAudit }: { p: PublicPlan; highlight: boolean; footnotes: readonly string[]; paidAudit: boolean }) {
-  const subHead: CSSProperties = { fontSize: "var(--step-2)", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.65rem" };
-  return (
-    <article
-      id={p.id}
-      style={{
-        position: "relative",
-        background: "var(--color-bg-card)",
-        border: highlight ? "2px solid var(--color-text)" : "1px solid var(--color-border-strong)",
-        borderRadius: "var(--radius-2)",
-        padding: "clamp(1.25rem, 3vw, 1.75rem)",
-        scrollMarginTop: "5.5rem",
-        display: "flex",
-        flexDirection: "column",
-        boxShadow: highlight ? "var(--shadow-e2)" : "none",
-      }}
-    >
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
-        <h2 style={{ fontFamily: display, fontSize: "1.25rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)" }}>{p.name}</h2>
-
-      </div>
-      <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.35rem" }}>{p.who}</p>
-      <p style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.45rem", margin: "1.1rem 0 1rem" }}>
-        <span style={{ fontFamily: display, fontSize: "var(--step-6)", fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1, color: "var(--color-text)" }}>{planPriceLabel(p)}</span>
-        <span style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", fontWeight: 600 }}>{planPriceNote(p)}</span>
-      </p>
-      <PlanLink plan={p} paidAudit={paidAudit} className={highlight ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"} />
-      {footnotes.map((line) => (
-        <p key={line} style={{ fontSize: "0.82rem", color: "var(--color-text-muted)", lineHeight: 1.45, textAlign: "center", marginTop: "0.5rem" }}>{line}</p>
-      ))}
-      <div style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)", display: "grid", gap: "1.1rem", flexGrow: 1 }}>
-        <div>
-          <h3 style={subHead}>What you get</h3>
-          <TickList items={p.includes} />
-        </div>
-        <div>
-          <h3 style={subHead}>How it works</h3>
-          <TickList items={p.how} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-type Value = "tick" | "dash" | string;
-
-interface Row {
-  label: string;
-  free: Value;
-  audit: Value;
-  managed: Value;
-}
-
-const AGREED = "Agreed in writing";
-
-const GROUPS: { title: string; rows: Row[] }[] = [
-  {
-    title: "Measurement",
-    rows: [
-      { label: "Customer-style questions", free: "Request", audit: "10", managed: AGREED },
-      { label: "AI assistants asked", free: "dash", audit: "3", managed: "dash" },
-      { label: "Times each question is asked in each assistant", free: "dash", audit: "3", managed: "dash" },
-      { label: "Recorded answers", free: "dash", audit: "90", managed: "dash" },
-    ],
-  },
-  {
-    title: "What you learn",
-    rows: [
-      { label: "Whether you were named", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Who was named instead", free: "dash", audit: "tick", managed: "dash" },
-      { label: "What the answers get wrong about you", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Which sources the answers cite", free: "dash", audit: "tick", managed: "dash" },
-    ],
-  },
-  {
-    title: "What happens next",
-    rows: [
-      { label: "Ranked list of fixes", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Results presented on a short video call", free: "dash", audit: "tick", managed: "dash" },
-      { label: "Ongoing work", free: "dash", audit: "dash", managed: AGREED },
-    ],
-  },
-];
-
-function Cell({ value, highlight }: { value: Value; highlight?: boolean }): ReactNode {
-  const style: CSSProperties = { ...cell, background: highlight ? "var(--color-accent-card)" : undefined };
-  if (value === "tick") return <td style={style}><Tick /></td>;
-  if (value === "dash") return <td style={style}><Dash /></td>;
-  return <td style={{ ...style, fontWeight: 700 }}>{value}</td>;
-}
-
-function ColumnHead({ p, label, highlight }: { p: PublicPlan; label: string; highlight?: boolean }) {
-  return (
-    <th scope="col" style={{ ...cell, verticalAlign: "bottom", background: highlight ? "var(--color-accent-card)" : "var(--color-bg-card)", borderTopLeftRadius: highlight ? "0.75rem" : undefined, borderTopRightRadius: highlight ? "0.75rem" : undefined }}>
-      <span style={{ display: "block", fontWeight: 800, color: "var(--color-text)" }}>{label}</span>
-      <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-text-muted)", marginTop: "0.15rem" }}>{planPriceLabel(p)}</span>
-    </th>
-  );
+function MatrixValue({ value }: { value: string }) {
+  if (value === "tick")
+    return (
+      <>
+        <Check size={18} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent)", display: "inline-block", verticalAlign: "middle" }} />
+        <span className="sr-only">Included</span>
+      </>
+    );
+  if (value === "dash")
+    return (
+      <>
+        <Minus size={16} aria-hidden="true" style={{ color: "var(--color-text-faint)", display: "inline-block", verticalAlign: "middle" }} />
+        <span className="sr-only">Not included</span>
+      </>
+    );
+  return <span style={{ fontWeight: 600 }}>{value}</span>;
 }
 
 export default function PricingPage() {
-  const paidAudit = paidAuditEnabled();
   const jsonLd = pricingStructuredData();
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* 1. Hero */}
-      <section
-        style={{
-          paddingTop: "clamp(6.5rem, 12vw, 9rem)",
-          paddingBottom: "clamp(2rem, 5vw, 3rem)",
-        }}
-      >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 style={{ fontFamily: display, fontSize: "var(--h1)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.05, color: "var(--color-text)" }}>
-            Pricing: A$0 to start, {planPriceLabel(audit)} for the audit
-          </h1>
-          <p style={{ fontSize: "var(--step-3)", color: "var(--ink-700)", lineHeight: 1.5, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-            Three steps for Australian local service businesses: a free check request, a one-off audit, and Managed by application.
-          </p>
-          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
+      {/* 1. Hero + start-free strip share the page container, so their left edge matches the cards. */}
+      <section style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2rem, 4vw, 2.75rem)" }}>
+        <div className="gv-container">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+            <div className="lg:col-span-7">
+              <Eyebrow>Pricing</Eyebrow>
+              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Not sure what you’d pay, or what you’d get?</h1>
+              <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
+                Every price is on this page. Start with the free Scorecard. Paid work starts after a call and a written scope you agree to.
+              </p>
+              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
+            </div>
+            <div className="lg:col-span-5">
+              {/* The cast stands on the free offer, as on the home hero. Decorative. */}
+              <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band hidden sm:block" style={{ width: "78%", marginInline: "auto", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
+              <div
+                aria-label="Start free"
+                role="region"
+                style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.25rem 1.4rem", display: "grid", gap: "0.9rem" }}
+              >
+                <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.5 }}>
+                  <b style={{ fontWeight: 700 }}>Start free:</b> {free.name}, {planPriceLabel(free)}
+                </p>
+                <div className="flex flex-wrap items-center" style={{ gap: "0.75rem 1.25rem" }}>
+                  <a href="/audit#check" className="gv-btn">
+                    Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                  </a>
+                  <a href={SITE.bookPath} className="gv-link">Talk to Basem</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 2. Plan cards */}
-      <section aria-label="Plans" style={{ paddingBottom: "clamp(1.5rem, 4vw, 2rem)" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-          <PlanCard
-            p={audit}
-            highlight
-            footnotes={[
-              `${planPriceLabel(audit)} total · no GST added · ACL rights apply`,
-              paidAudit ? "Paid by card at Stripe Checkout from the audit page." : `Not on sale from this website. Talk to ${SITE.founderFirstName} to arrange it.`,
-            ]}
-            paidAudit={paidAudit}
-          />
-          <PlanCard p={managed} highlight={false} footnotes={["Price agreed in writing · no GST added"]} paidAudit={paidAudit} />
-        </div>
-      </section>
-
-      {/* 3. Free strip and facts */}
-      <section id="free" style={{ paddingBottom: "clamp(2.5rem, 6vw, 4rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.1rem, 3vw, 1.5rem)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-            <div style={{ flex: "1 1 20rem" }}>
-              <h2 style={{ fontFamily: display, fontSize: "1.15rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--color-text)", lineHeight: 1.3 }}>
-                Not ready for an audit? Start with the {free.name}, {planPriceLabel(free)}
-              </h2>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.3rem" }}>{free.summary}</p>
-            </div>
-            <PlanLink plan={free} paidAudit={paidAudit} className="gv-btn" />
-          </div>
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <TrustRow />
-          </div>
+      <section id="plans" aria-labelledby="plans-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
+        <div className="gv-container">
+          {/* Screen-reader heading so the plan names (h3) sit under an h2, not straight under the h1. */}
+          <h2 id="plans-title" className="sr-only">Paid plans</h2>
+          <PlanCards />
         </div>
       </section>
 
       <PartnerBlock />
 
-      {/* 5. Comparison table */}
-      <section style={{ paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(2.5rem, 6vw, 4rem)" }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={h2}>The three side by side</h2>
-          <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "36rem", margin: "0.6rem 0 1.5rem" }}>
-            The free check is a request, so its column is mostly empty. Managed has no set package: its scope and price are agreed in writing.
-          </p>
-          <p className="md:hidden" style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", marginBottom: "0.6rem" }}>Swipe the table sideways to see every column.</p>
-          <div tabIndex={0} role="region" aria-label="Plan comparison table, scrolls sideways on small screens" style={{ position: "relative", overflowX: "auto", WebkitOverflowScrolling: "touch", background: "var(--color-bg-card)", border: "1px solid var(--color-border)", borderRadius: "1rem" }}>
-            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, minWidth: "36rem" }}>
-              <caption className="sr-only">What each step includes. A dash means it is not included in that column.</caption>
+      {/* 3. Comparison: a grouped table from 768px, stacked cards below it. Never both. */}
+      <section id="compare" className="gv-section" style={{ borderTop: "1px solid var(--color-border)", scrollMarginTop: "5.5rem" }}>
+        <div className="gv-container">
+          <Reveal>
+            <Eyebrow>Side by side</Eyebrow>
+            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Compare the plans</h2>
+            <p style={{ fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem", margin: "0.7rem 0 2rem" }}>
+              A dash means not included. The exact monthly work is in a written scope you see before you pay.
+            </p>
+          </Reveal>
+
+          <div className="hidden md:block" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
+            <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 0, tableLayout: "fixed" }}>
+              <caption className="sr-only">What each plan covers, grouped by area. A dash means it is not included.</caption>
+              <colgroup>
+                <col style={{ width: "28%" }} />
+                <col span={4} style={{ width: "18%" }} />
+              </colgroup>
               <thead>
                 <tr>
-                  <th scope="col" style={{ ...cell, textAlign: "left", background: "var(--color-bg-card)", borderTopLeftRadius: "1rem" }}>
+                  <th scope="col" style={{ ...cell, textAlign: "left", position: "sticky", top: "4.25rem", zIndex: 2, background: "var(--color-bg-card)", borderTopLeftRadius: "var(--radius-1)" }}>
                     <span className="sr-only">Item</span>
                   </th>
-                  <ColumnHead p={free} label="Free" />
-                  <ColumnHead p={audit} label="Full Audit" highlight />
-                  <ColumnHead p={managed} label="Managed" />
+                  {PLANS.map((p, i) => {
+                    const hl = i === HIGHLIGHT_COL;
+                    return (
+                      <th
+                        key={p.id}
+                        scope="col"
+                        data-plan-col={p.id}
+                        style={{ ...cell, verticalAlign: "bottom", position: "sticky", top: "4.25rem", zIndex: 2, background: hl ? "var(--color-accent-card)" : "var(--color-bg-card)", borderTopRightRadius: i === PLANS.length - 1 ? "var(--radius-1)" : undefined }}
+                      >
+                        {hl ? <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.2rem" }}>Recommended</span> : null}
+                        <span style={{ display: "block", fontFamily: "var(--font-display)", fontSize: "1.05rem", fontWeight: 700, color: "var(--color-text)" }}>{p.short}</span>
+                        <span className="tnum" style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-text-muted)", marginTop: "0.15rem" }}>{planPriceLabel(p)}</span>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
-              {GROUPS.map((group) => (
+              {PLAN_MATRIX.map((group) => (
                 <tbody key={group.title}>
                   <tr>
-                    <th scope="rowgroup" colSpan={4} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>
+                    <th scope="rowgroup" colSpan={5} style={{ ...cell, textAlign: "left", background: "var(--color-bg-section)", fontFamily: "var(--font-display)", fontSize: "0.95rem", fontWeight: 700, color: "var(--color-text)", paddingTop: "0.85rem" }}>
                       {group.title}
                     </th>
                   </tr>
                   {group.rows.map((row) => (
                     <tr key={row.label}>
-                      <th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 500 }}>{row.label}</th>
-                      <Cell value={row.free} />
-                      <Cell value={row.audit} highlight />
-                      <Cell value={row.managed} />
+                      <th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 500, color: "var(--color-text-body)" }}>{row.label}</th>
+                      {row.values.map((value, i) => (
+                        <td key={i} style={{ ...cell, background: i === HIGHLIGHT_COL ? "var(--color-accent-card)" : undefined }}>
+                          <MatrixValue value={value} />
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
               ))}
             </table>
           </div>
+
+          <p className="hidden md:flex" style={{ margin: "1.5rem 0 0", alignItems: "center", gap: "1rem", flexWrap: "wrap", fontSize: "0.98rem", color: "var(--color-text-body)" }}>
+            Still choosing? The Scorecard shows what to fix first.
+            <a href="/audit#check" className="gv-btn">
+              Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
+            </a>
+          </p>
+
+          <div className="grid gap-4 md:hidden">
+            {PLANS.map((p, i) => {
+              const cta = planCta(p);
+              return (
+                <article key={p.id} data-stacked-plan={p.id} style={{ background: "var(--color-bg-card)", border: i === HIGHLIGHT_COL ? "2px solid var(--color-accent)" : "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.1rem 1.1rem 1rem" }}>
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)", margin: 0 }}>
+                    {p.name} <span className="tnum" style={{ fontWeight: 600, color: "var(--color-text-muted)", fontSize: "0.9rem" }}>{planPriceLabel(p)}</span>
+                  </h3>
+                  <p style={{ margin: "0.5rem 0 0", fontSize: "0.9rem", color: "var(--color-accent-deep)", fontWeight: 600 }}>{p.fit}</p>
+                  <details className="gv-faq" style={{ marginTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
+                    <summary style={{ fontSize: "0.95rem" }}>Everything in this plan</summary>
+                    {PLAN_MATRIX.map((group) => (
+                      <div key={group.title} style={{ marginTop: "0.85rem" }}>
+                        <p style={{ margin: "0 0 0.2rem", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-accent-deep)" }}>{group.title}</p>
+                        <dl style={{ margin: 0 }}>
+                          {group.rows.map((row) => {
+                            const value = row.values[i];
+                            return (
+                              <div key={row.label} style={{ display: "flex", justifyContent: "space-between", gap: "1rem", borderTop: "1px solid var(--color-border)", padding: "0.5rem 0", fontSize: "0.88rem" }}>
+                                <dt style={{ color: "var(--color-text-muted)", minWidth: 0 }}>{row.label}</dt>
+                                <dd style={{ margin: 0, flexShrink: 0, maxWidth: "50%", textAlign: "right", fontWeight: 600, color: value === "dash" ? "var(--color-text-muted)" : "var(--color-text)" }}>{VALUE_WORDS[value] ?? value}</dd>
+                              </div>
+                            );
+                          })}
+                        </dl>
+                      </div>
+                    ))}
+                  </details>
+                  <a href={cta.href} className="gv-btn gv-btn--ghost gv-btn--block" style={{ marginTop: "1rem" }}>
+                    {cta.label} <ArrowRight size={15} weight="bold" aria-hidden="true" />
+                  </a>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 6. FAQ */}
-      <section style={{ background: "var(--color-bg-section)", paddingTop: "clamp(2.5rem, 6vw, 4rem)", paddingBottom: "clamp(3rem, 7vw, 5rem)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-6 md:gap-10">
-          <div>
-            <h2 style={h2}>Pricing questions</h2>
-            <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.6rem" }}>
+      {/* 4. FAQ */}
+      <section className="gv-section" style={{ background: "var(--color-bg-section)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+          <div className="lg:col-span-4">
+            <Eyebrow>Questions</Eyebrow>
+            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Pricing questions</h2>
+            <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.7rem" }}>
               Haven&apos;t found it? Email{" "}
               <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
             </p>
           </div>
-          <div style={{ borderTop: "1px solid var(--color-border-strong)" }}>
+          <div className="lg:col-span-8" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {PRICING_FAQS.map((item) => (
               <details key={item.q} className="gv-faq">
                 <summary>{item.q}</summary>

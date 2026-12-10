@@ -57,6 +57,20 @@ export interface SiteFacts {
   llmsTxt: boolean;
   /** Crawler user agent → allowed to fetch "/"? */
   aiCrawlers: Record<string, boolean>;
+  /** Optional so stored records made before these checks still load. */
+  /** A tel: link in the HTML. */
+  hasTapToCall?: boolean;
+  /** A <form> that holds a phone or email input. */
+  hasEnquiryForm?: boolean;
+  /** A link whose text matches quote|enquir|contact|book, in the first third of the HTML. */
+  quotePathOnHome?: boolean;
+}
+
+/** One nearby business from the Places lookup, for the Google profile comparison. */
+export interface NearbyFacts {
+  name: string;
+  rating?: number;
+  reviews?: number;
 }
 
 export interface CompetitorFacts {
@@ -92,6 +106,8 @@ export interface AuditResult {
   answers: EngineAnswer[];
   gbp: GbpFacts;
   site: SiteFacts;
+  /** Optional so stored records made before the nearby lookup still load. */
+  nearby?: NearbyFacts[];
   competitors: CompetitorFacts[];
   citedDomains: { domain: string; count: number }[];
   score: AuditScore;

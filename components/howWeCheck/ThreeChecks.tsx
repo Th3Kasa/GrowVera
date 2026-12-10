@@ -1,0 +1,31 @@
+import { FREE_CHECK_METHOD } from "@/lib/freeCheck";
+import Reveal from "@/components/motion/Reveal";
+import { Eyebrow } from "@/components/home/ui";
+import { card, h2, section } from "./styles";
+
+const TITLES = ["Website enquiry path", "Google reviews next to nearby installers", "Bonus: AI assistant answers"] as const;
+
+/** The three checks the free Scorecard runs, one sentence each, in order. */
+export default function ThreeChecks() {
+  return (
+    <section aria-labelledby="hwc-checks" className="gv-section" style={section()}>
+      <div className="gv-container">
+        <Eyebrow>What is checked</Eyebrow>
+        <h2 id="hwc-checks" style={h2}>The three checks</h2>
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
+          {TITLES.map((title, i) => (
+            <Reveal as="li" key={title} delay={i * 80} style={card}>
+              <span aria-hidden="true" className="gv-timeline-node" style={{ marginBottom: "0.9rem" }}>{i + 1}</span>
+              {/* Two lines reserved on desktop so every card's text starts at the same height. */}
+              <h3 className="md:min-h-[2.4em]" style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.2, margin: "0 0 0.4rem" }}>
+                <span className="sr-only">{i + 1}. </span>
+                {title}
+              </h3>
+              <p style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0 }}>{FREE_CHECK_METHOD[i]}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

@@ -15,6 +15,7 @@ supervised by its founder.
 | `app/api/agent/[tool]` + `lib/agentTools.ts` | Tool API the bots call, with guardrails in code |
 | `ops/` | Operating manual: bot charters, skills, routines |
 | `pipeline/research/SETUP.md` | Setup runbook (Airtable, Stripe, engines, secrets) |
+| `docs/STACK.md` | Tools in use, held for later and excluded, plus the Payment Links setup |
 
 ```bash
 npm run aeo:smoke                       # offline engine test (CI runs this)

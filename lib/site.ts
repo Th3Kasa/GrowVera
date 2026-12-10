@@ -1,7 +1,7 @@
 import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
-import { INDUSTRIES, INDUSTRIES_PATH, industryPath } from "./landing/industries";
+import { INDUSTRIES } from "./landing/industries";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -30,7 +30,7 @@ export const SITE_URL = canonicalOrigin();
 
 /** Site meta description. Names the full-audit price only while it is on sale. */
 export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string {
-  const base = "Request a free check of how AI assistants answer questions about your trade and suburb.";
+  const base = "Free Scorecard for Australian Solar & Battery and HVAC installers: your enquiry path, Google reviews and AI answers as homeowners see them.";
   return paidAudit ? `${base} Full audit ${formatAudWords(getOffer("audit")!.price)}.` : base;
 }
 
@@ -46,14 +46,13 @@ export const LEGAL_IDENTITY = {
 } as const;
 
 export const PUBLIC_IDENTITY_LINE = `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}`;
-export const PUBLIC_STATUS_LINE = `${LEGAL_IDENTITY.entityTypeLabel} · Not registered for GST · Online only`;
 
 export const SITE = {
   name: "GrowVera",
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
   abn: LEGAL_IDENTITY.abn,
-  title: "Does AI recommend your business?",
+  title: "Solar & HVAC Installer Marketing: Free Scorecard",
   /** Cal.com booking page for a call with the founder. Prefilled by lib/qualify.ts bookingLink(), embedded on /book after a click. */
   bookingUrl: "https://cal.com/growvera/book-audit",
   /** The on-site booking page every "talk to Basem" link points to. */
@@ -107,9 +106,8 @@ export const INDEXABLE_ROUTES = [
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
-  // Industry pages (app/ai-visibility): the index, then one page per industry.
-  { path: INDUSTRIES_PATH, changeFrequency: "monthly", priority: 0.7 },
-  ...INDUSTRIES.map((industry) => ({ path: industryPath(industry.slug), changeFrequency: "monthly" as const, priority: 0.6 })),
+  // Industry pages: one static route per installer (lib/landing/industries.ts).
+  ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
 ] as const;
 
 export function pageMetadata(opts: {
@@ -125,7 +123,7 @@ export function pageMetadata(opts: {
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: freeCheckLive() ? "GrowVera: request a free AI visibility check. We email you a short report." : "GrowVera: request a free AI visibility check. A request is not a finished report.",
+    alt: freeCheckLive() ? "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. We email you a link to it." : "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. A request is not a finished report.",
   };
   const openGraph: Metadata["openGraph"] = {
     title: heading,
@@ -157,7 +155,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
   const orgId = `${SITE_URL}/#organization`;
   const audit = getOffer("audit")!;
   const offers: Record<string, string>[] = [
-    { "@type": "Offer", name: "Free AI Visibility Check", price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` },
+    { "@type": "Offer", name: getOffer("mini")!.name, price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` },
   ];
   if (paidAudit) offers.push({ "@type": "Offer", name: audit.name, price: String(audit.price), priceCurrency: "AUD", url: `${SITE_URL}/#full-audit` });
   return {
@@ -184,11 +182,12 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
       {
         "@type": "Service",
         "@id": `${SITE_URL}/#service`,
-        name: "Free AI Visibility Check",
+        name: getOffer("mini")!.name,
         serviceType: "Answer engine optimisation",
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },
+        audience: { "@type": "BusinessAudience", audienceType: "Australian Solar & Battery and HVAC installers" },
         url: `${SITE_URL}/audit`,
         offers,
       },

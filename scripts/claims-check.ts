@@ -73,6 +73,13 @@ function selfTest() {
     "The Fix Sprint is closed.",
     "If it is not delivered, we make it good or credit that month.",
     "MORKOS, BASEM EZZAT",
+    // Loss claims with an amount or a number between the verb and the noun (owner rule 11 Nov 2026, widened 9 Dec 2026).
+    "You are losing $15,000 jobs a year.",
+    "Your website lost 3 leads last month.",
+    "Your phone missed 12 calls on weekends.",
+    "You are missing A$40k of work each year.",
+    "Stop wasting your paid leads.",
+    "Stop wasting leads on the wrong suburbs.",
   ];
   for (const text of bad) assert.ok(findBannedClaims(text, { engines: false }).length > 0, `guard missed: ${text}`);
   for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "fifteen", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint.", "we make it good", "credit that month", "MORKOS, BASEM EZZAT"]) {
@@ -97,6 +104,10 @@ function selfTest() {
     "Reply STOP and I'll remove you within 2 business days.",
     "Plumber One was named in 3 of the 10 answers.",
     "Book a call with Basem.",
+    // Ladder wording (owner decision 9 Dec 2026): a plain disclaimer and the minimum term pass.
+    "We do not guarantee more enquiries, more installs or a place in any search or AI answer.",
+    "Monthly plans have a 3-month minimum, then run month to month.",
+    "Monthly plans have a 3-month minimum, then run month to month. There is no exit fee.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
 
@@ -162,9 +173,9 @@ export async function checkClaims(): Promise<void> {
   scan("public ladder", publicLadderText());
   scan("pricing structured data", JSON.stringify(pricingStructuredData()));
   const pricingLd = JSON.stringify(pricingStructuredData());
-  assert.equal(pricingLd.includes("Offer"), false);
+  // Offers carry only the prices shown on /pricing (scripts/pricing-check.ts). Never rating or review markup.
   assert.equal(pricingLd.includes("AggregateRating"), false);
-  assert.equal(pricingLd.includes("Review"), false);
+  assert.equal(/"@type":"Review"/.test(pricingLd), false);
   for (const offer of OFFERS) {
     scan(`offer ${offer.id}`, [offer.name, offer.outcome, offer.desc, ...offer.includes, offer.turnaround, offer.guarantee, offer.priceNote].join("\n"));
   }

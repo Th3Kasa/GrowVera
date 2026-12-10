@@ -109,3 +109,54 @@ export function maskEmail(email: string): string {
   if (!domain) return "your address";
   return `${user.slice(0, 1)}${"*".repeat(Math.max(2, Math.min(user.length - 1, 6)))}@${domain}`;
 }
+
+/**
+ * Qualify tokens: the link-free proof that the browser that just sent a
+ * Scorecard request may add the optional answers to that same lead
+ * (app/api/lead/qualify). Same secret as the unsubscribe links (no new env
+ * var). Token: <base64url(LeadId)>.<issued-at, unix seconds>.<signature>.
+ * Signature: HMAC-SHA256(secret, "lead-qualify-v1\n<LeadId>\n<iat>"), base64url.
+ * Unlike unsubscribe links these expire after 24 hours.
+ */
+const QUALIFY_CONTEXT = "lead-qualify-v1";
+export const QUALIFY_TOKEN_TTL_SECONDS = 24 * 60 * 60;
+const LEAD_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+function signQualify(secret: string, leadId: string, iat: number): Buffer {
+  return createHmac("sha256", secret).update(`${QUALIFY_CONTEXT}\n${leadId}\n${iat}`).digest();
+}
+
+/** A qualify token for one lead, or "" when no secret is configured (the form then skips the optional questions). */
+export function createQualifyToken(leadId: string, opts: { secret?: string; now?: number } = {}): string {
+  const secret = opts.secret ?? unsubscribeSecrets()[0];
+  if (!secret || !LEAD_ID_RE.test(leadId)) return "";
+  const iat = Math.floor((opts.now ?? Date.now()) / 1000);
+  return `${Buffer.from(leadId, "utf8").toString("base64url")}.${iat}.${signQualify(secret, leadId, iat).toString("base64url")}`;
+}
+
+export type QualifyTokenCheck = { ok: true; leadId: string } | { ok: false; reason: "not_configured" | "malformed" | "bad_signature" | "expired" | "future" };
+
+export function verifyQualifyToken(token: unknown, opts: { secrets?: string[]; now?: number } = {}): QualifyTokenCheck {
+  const secrets = opts.secrets ?? unsubscribeSecrets();
+  if (!secrets.length) return { ok: false, reason: "not_configured" };
+  if (typeof token !== "string" || token.length === 0 || token.length > MAX_TOKEN_LENGTH) return { ok: false, reason: "malformed" };
+  const parts = token.split(".");
+  if (parts.length !== 3) return { ok: false, reason: "malformed" };
+  const [idPart, iatPart, sigPart] = parts;
+  if (!/^[A-Za-z0-9_-]+$/.test(idPart) || !/^\d{1,12}$/.test(iatPart) || !/^[A-Za-z0-9_-]{43}$/.test(sigPart)) return { ok: false, reason: "malformed" };
+  const leadId = Buffer.from(idPart, "base64url").toString("utf8");
+  if (!LEAD_ID_RE.test(leadId) || Buffer.from(leadId, "utf8").toString("base64url") !== idPart) return { ok: false, reason: "malformed" };
+  const got = Buffer.from(sigPart, "base64url");
+  if (got.toString("base64url") !== sigPart) return { ok: false, reason: "malformed" };
+  const iat = Number(iatPart);
+  let match = false;
+  for (const secret of secrets) {
+    const want = signQualify(secret, leadId, iat);
+    if (got.length === want.length && timingSafeEqual(got, want)) match = true;
+  }
+  if (!match) return { ok: false, reason: "bad_signature" };
+  const now = Math.floor((opts.now ?? Date.now()) / 1000);
+  if (iat > now + 300) return { ok: false, reason: "future" };
+  if (now - iat > QUALIFY_TOKEN_TTL_SECONDS) return { ok: false, reason: "expired" };
+  return { ok: true, leadId };
+}

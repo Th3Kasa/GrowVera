@@ -100,15 +100,26 @@ const base = (email: string, extra: Record<string, unknown> = {}) => ({
   capacity: "5-15",
   findsVia: "referrals",
   interest: "check",
-  consentVersion: "consent-v1",
-  consentResult: true,
+  consentVersion: "consent-v3",
+  consentMarketing: false,
+  ...extra,
+});
+
+/** Step 1 only: the four fields and the trade, as the form sends them before the optional questions. */
+const bare = (email: string, extra: Record<string, unknown> = {}) => ({
+  name: "Sam Owner",
+  business: "Cronulla Rapid Plumbing",
+  trade: "solar installer",
+  suburb: "Cronulla NSW",
+  email,
+  consentVersion: "consent-v3",
   consentMarketing: false,
   ...extra,
 });
 
 async function main() {
   const { POST } = await import("../app/api/lead/route");
-  const { CONSENT_V1 } = await import("../lib/consent");
+  const { CONSENT_LABELS } = await import("../lib/consent");
   const { findBannedClaims } = await import("../lib/claims");
   const { cleanAttribution, sourceFor, recordFirstTouch, readFirstTouch, touchFromLocation, sanitiseCode } = await import("../lib/attribution");
   const { sendClientEmail } = await import("../lib/clientMail");
@@ -137,16 +148,16 @@ async function main() {
     assert.equal(f.LandingPath, "/");
     assert.ok(f.FirstSeenAt);
     assert.equal(f.Source, "Letter", "code + utm_medium mail → Letter");
-    assert.deepEqual([f.ConsentResult, f.ConsentMarketing, f.ConsentText], [true, true, "consent-v1"]);
+    assert.deepEqual([f.ConsentResult, f.ConsentMarketing, f.ConsentText], [true, true, "consent-v3"]);
     assert.ok(!Number.isNaN(Date.parse(String(f.ConsentAt))));
     assert.ok(!Object.keys(f).some((k) => /^ip/i.test(k)), "no IP stored");
     assert.equal(dispatches, 1);
     assert.equal(founderMails().length, 1, "one founder alert");
     const t = founderMails()[0].text;
-    for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v1", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
+    for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v3", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
     assert.deepEqual(
       [f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore],
-      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free check", "B"],
+      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free Scorecard", "B"],
       "qualification answers stored as labels, with the FitScore",
     );
     assert.equal(founderMails()[0].subject, "[B] New free check request: Cronulla Rapid Plumbing (Plumber, Cronulla NSW)");
@@ -178,25 +189,28 @@ async function main() {
     console.log("✓ Source: Letter/Call → utm_source → referrer host → Direct");
   }
 
-  // ===== 4. consent
+  // ===== 4. consent: sending the form is the result consent (consent-v3); older wording is rejected
   {
     reset();
-    for (const bad of [{ consentResult: false }, { consentResult: "false" }, { consentResult: undefined }, { consentVersion: "consent-v0" }]) {
+    for (const bad of [{ consentVersion: "consent-v0" }, { consentVersion: "consent-v1" }, { consentVersion: "consent-v2" }, { consentVersion: undefined }]) {
       const r = await post(POST, base("owner4@example.test", bad));
       assert.equal(r.status, 400, JSON.stringify(bad));
-      assert.match(String(r.json.error), /tick the box|reload/i);
+      assert.match(String(r.json.error), /reload/i);
     }
     assert.equal(leads().length, 0);
     assert.equal(founderMails().length, 0);
     const r = await post(POST, base("owner4@example.test", { consentMarketing: false }));
     assert.equal(r.status, 200);
     assert.equal(leads()[0].fields.ConsentMarketing, false, "unticked marketing is stored false");
-    assert.equal(leads()[0].fields.ConsentResult, true);
+    assert.deepEqual([leads()[0].fields.ConsentResult, leads()[0].fields.ConsentText], [true, "consent-v3"], "sending is the result consent");
     const b = await post(POST, { ...base("owner4b@example.test"), consentMarketing: undefined });
     assert.equal(b.status, 200);
     assert.equal(leads()[1].fields.ConsentMarketing, false, "absent marketing is false");
-    assert.ok(!findBannedClaims(`${CONSENT_V1.result} ${CONSENT_V1.marketing}`).length, "consent labels pass the claims guard");
-    console.log("✓ consent: missing result consent → 400 (nothing stored); marketing unticked → false");
+    const c = await post(POST, base("owner4c@example.test", { consentResult: false, consentMarketing: true }));
+    assert.equal(c.status, 200, "consent-v3 has no result box to tick");
+    assert.equal(leads()[2].fields.ConsentMarketing, true);
+    assert.ok(!findBannedClaims(`${CONSENT_LABELS.result} ${CONSENT_LABELS.marketing}`).length, "consent labels pass the claims guard");
+    console.log("✓ consent-v3: sending is the result consent; marketing only when ticked; consent-v0/v1/v2 rejected");
   }
 
   // ===== 5. honeypot
@@ -403,7 +417,7 @@ async function main() {
     await post(POST, base("a@example.test", { interest: "call" }));
     await post(POST, base("c@example.test", { teamSize: "solo", jobValue: "under-500", capacity: "under-5" }));
     assert.deepEqual(founderMails().map((m) => m.subject.slice(0, 4)), ["[A] ", "[C] "]);
-    assert.deepEqual(leads().map((l) => [l.fields.FitScore, l.fields.Interest]), [["A", INTERESTS[1].label], ["C", "Just the free check"]]);
+    assert.deepEqual(leads().map((l) => [l.fields.FitScore, l.fields.Interest]), [["A", INTERESTS[1].label], ["C", "Just the free Scorecard"]]);
     assert.ok(founderMails()[0].text.startsWith("Fit: A (asked for a call)"));
     console.log(`✓ FitScore A/B/C (${cases.length} cases); subject prefixed [A]/[B]/[C]`);
   }
@@ -422,14 +436,14 @@ async function main() {
     const t = founderMails()[0].text;
     assert.match(founderMails()[0].subject, /^\[A\] New free check request/);
     assert.ok(t.includes("NOT stored on the row") && t.includes("TeamSize, JobValueBand, CapacityBand, FindsCustomersVia, Interest, FitScore"), "alert names the fields to create");
-    assert.ok(t.includes("Wants: The check, then a call"), "answers are in the alert");
+    assert.ok(t.includes("Wants: The Scorecard, then a call"), "answers are in the alert");
     console.log("✓ Leads without the qualification fields: lead stored without them, alert says so");
   }
 
   // ===== 15. the form without JavaScript: urlencoded post → 303 to /audit/received
   {
     reset();
-    const form = { ...(base("nojs@example.test") as Record<string, unknown>), consentResult: "on", consentMarketing: "on", website: "" } as Record<string, string>;
+    const form = { ...(base("nojs@example.test") as Record<string, unknown>), consentMarketing: "on", website: "" } as Record<string, string>;
     delete (form as Record<string, unknown>).attribution;
     const ok = await postForm(POST, form);
     assert.equal(ok.status, 303);
@@ -437,9 +451,7 @@ async function main() {
     assert.deepEqual([leads()[0].fields.ConsentResult, leads()[0].fields.ConsentMarketing, leads()[0].fields.FitScore], [true, true, "B"]);
     const again = await postForm(POST, form);
     assert.ok(again.location.endsWith("/audit/received?s=recent"));
-    const { consentResult: _c, ...noConsent } = form;
-    void _c;
-    assert.ok((await postForm(POST, { ...noConsent, email: "nojs2@example.test" })).location.endsWith("/audit/received?s=invalid"), "no result consent");
+    assert.ok((await postForm(POST, { ...form, email: "nojs2@example.test", consentVersion: "consent-v2" })).location.endsWith("/audit/received?s=invalid"), "out-of-date consent wording");
     assert.ok((await postForm(POST, { ...form, email: "nojs3@example.test", teamSize: "lots" })).location.endsWith("/audit/received?s=invalid"));
     failing = true;
     assert.ok((await postForm(POST, { ...form, email: "nojs4@example.test" })).location.endsWith("/audit/received?s=error"));
@@ -447,7 +459,89 @@ async function main() {
     const bot = await postForm(POST, { ...form, email: "bot2@example.test", company_url: "x" });
     assert.ok(bot.location.endsWith("/audit/received?s=ok"));
     assert.equal(leads().length, 1, "only the first form post stored a row");
+    const step1 = await postForm(POST, { ...bare("nojs5@example.test"), consentVersion: "consent-v3", consentMarketing: "" } as Record<string, string>);
+    assert.ok(step1.location.endsWith("/audit/received?s=ok"), "the step-1 post without answers is accepted");
+    assert.equal(leads()[1].fields.FitScore, undefined, "no answers, no FitScore");
     console.log("✓ no-JS form post: 303 to /audit/received?s=ok|recent|invalid|error");
+  }
+
+  // ===== 15b. the five answers are optional: step 1 stores the lead, a token lets the browser add them
+  {
+    reset();
+    const { verifyQualifyToken } = await import("../lib/unsubscribe");
+    const created = await post(POST, bare("noans@example.test", { consentMarketing: true }));
+    assert.deepEqual([created.status, created.json.queued], [200, true]);
+    assert.ok(verifyQualifyToken(created.json.qualifyToken).ok, "a token is returned when UNSUBSCRIBE_SECRET is set");
+    const f = leads()[0].fields;
+    assert.deepEqual([f.Status, f.TeamSize, f.FitScore, f.Interest, f.ConsentMarketing], ["mini_requested", undefined, undefined, undefined, true]);
+    assert.equal(founderMails()[0].subject, "[?] New free check request: Cronulla Rapid Plumbing (solar installer, Cronulla NSW)");
+    assert.ok(founderMails()[0].text.startsWith("No qualifying answers yet.\n"), "alert says there are no answers yet");
+    assert.equal(dispatches, 1);
+
+    const partial = await post(POST, bare("partial@example.test", { teamSize: "2-5" }));
+    assert.equal(partial.status, 400, "some answers but not all five");
+    assert.match(String(partial.json.error), /^Please answer "What is a typical job worth\?"/);
+    assert.equal(leads().length, 1, "a partial answer set stores nothing");
+
+    delete process.env.UNSUBSCRIBE_SECRET;
+    const unset = await post(POST, bare("nosecret@example.test"));
+    Object.assign(process.env, { UNSUBSCRIBE_SECRET: "lead-test-secret" });
+    assert.deepEqual([unset.status, unset.json.queued], [200, true]);
+    assert.equal("qualifyToken" in unset.json, false, "no token when the secret is unset");
+    console.log("✓ no answers: lead stored, [?] alert, token only when UNSUBSCRIBE_SECRET is set; partial answers → 400");
+  }
+
+  // ===== 15c. POST /api/lead/qualify: token, answers, FitScore, alert, failures
+  {
+    reset();
+    const { POST: QUALIFY } = await import("../app/api/lead/qualify/route");
+    const { createQualifyToken } = await import("../lib/unsubscribe");
+    const send = async (body: unknown) => {
+      const res = await QUALIFY(new NextRequest("https://www.growvera.com.au/api/lead/qualify", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));
+      return { status: res.status, json: (await res.json()) as Record<string, unknown> };
+    };
+    const answers = { website: "qual-example.test", phone: "0412 345 678", teamSize: "6-15", jobValue: "2000-10000", capacity: "15-40", findsVia: "google", interest: "call" };
+    const created = await post(POST, bare("qual@example.test"));
+    const token = String(created.json.qualifyToken);
+    mails.length = 0;
+
+    const ok = await send({ token, ...answers });
+    assert.deepEqual([ok.status, ok.json.ok, ok.json.fit], [200, true, "A"]);
+    const f = leads()[0].fields;
+    assert.deepEqual([f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore], ["6–15", "A$2,000–10,000", "15–40", "Google search", INTERESTS[1].label, "A"]);
+    assert.ok(String(f.Website).includes("qual-example.test"), "website stored");
+    assert.equal(f.Phone, "0412 345 678", "mobile stored");
+    assert.equal(founderMails()[0].subject, "[A] Answers for Cronulla Rapid Plumbing");
+    assert.ok(founderMails()[0].text.startsWith("Fit: A (asked for a call)"));
+
+    assert.equal((await send({ ...answers })).status, 401, "no token");
+    assert.equal((await send({ token: "nonsense", ...answers })).status, 401, "malformed token");
+    assert.equal((await send({ token: `${token.slice(0, -2)}xx`, ...answers })).status, 401, "tampered token");
+    const expired = createQualifyToken(String(f.LeadId), { now: Date.now() - 25 * 3600 * 1000 });
+    assert.equal((await send({ token: expired, ...answers })).status, 401, "token older than 24 hours");
+    assert.equal((await send({ token: createQualifyToken("web-ghost"), ...answers })).status, 404, "a lead that no longer exists");
+
+    assert.equal((await send({ token, ...answers, teamSize: "Just me" })).status, 400, "a label is not a value");
+    assert.equal((await send({ token, ...answers, website: "not a website" })).status, 400);
+    assert.equal((await send({ token, ...answers, phone: "12345" })).status, 400);
+
+    const second = await post(POST, bare("qual2@example.test"));
+    failPatch = true;
+    const down = await send({ token: String(second.json.qualifyToken), ...answers });
+    failPatch = false;
+    assert.equal(down.status, 502, "store failure");
+    assert.equal(leads().find((l) => l.fields.Email === "qual2@example.test")?.fields.FitScore, undefined, "nothing written when the store fails");
+
+    const third = await post(POST, bare("qual3@example.test"));
+    missingFields = new Set(["TeamSize"]);
+    mails.length = 0;
+    const partialStore = await send({ token: String(third.json.qualifyToken), ...answers });
+    missingFields = new Set();
+    assert.deepEqual([partialStore.status, partialStore.json.fit], [200, "A"]);
+    const row3 = leads().find((l) => l.fields.Email === "qual3@example.test")!.fields;
+    assert.deepEqual([row3.TeamSize, row3.Phone], [undefined, "0412 345 678"], "contact details stored when the answer columns are rejected");
+    assert.match(founderMails()[0].text, /The answers were NOT stored on the row/);
+    console.log("✓ qualify: token checked (missing, malformed, tampered, expired → 401; unknown lead → 404); answers + FitScore + alert; invalid → 400; store failure → 502; rejected columns → contact details kept");
   }
 
   // ===== 16. booking link: Cal.com prefill (name, email, notes)
@@ -460,7 +554,7 @@ async function main() {
     for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("attendeePhoneNumber"), false, `no phone param for ${JSON.stringify(phone)}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("attendeePhoneNumber"), "+61291234567");
     const notes = link.searchParams.get("notes") ?? "";
-    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The check, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
     assert.equal(SITE.founderFirstName, "Basem", "founder first name is the owner's decision");
     assert.ok(!findBannedClaims(QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]).join("\n")).length, "question copy passes the claims guard");

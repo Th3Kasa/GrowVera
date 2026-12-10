@@ -17,11 +17,11 @@ export default function TermsPage() {
     <LegalDocument
       page="terms"
       title="Terms of Service"
-      lede="These Terms cover the free AI Visibility Check and the paid Full AI Visibility Audit. Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST."
+      lede="These Terms cover the free Enquiry & Visibility Scorecard and any paid work. Prices are in Australian dollars (AUD). No GST is added to our prices, and Checkout does not add GST."
     >
       <LegalSection title="1. Parties">
         <P>
-          These Terms are between you and {LEGAL_PARTY_LINE} (ABN 50 329 139 726), a sole trader based in Sydney, New South Wales, Australia (&quot;GrowVera&quot;, &quot;we&quot;, &quot;us&quot;). GrowVera is a trading name, not a separate company.
+          These Terms are between you and {LEGAL_PARTY_LINE} (ABN 50 329 139 726), based in Sydney, New South Wales, Australia (&quot;GrowVera&quot;, &quot;we&quot;, &quot;us&quot;). GrowVera is a trading name, not a separate company.
         </P>
         <P>
           &quot;You&quot; means the person or business that requests a check or pays for a service. Our services are for businesses. You must be 18 or older and acting for a business, not for personal, domestic or household use. If you accept for a business, you confirm you have authority to bind it.
@@ -33,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you send the free-check form, pay at Stripe Checkout, or ask us to start a paid audit. The free-check form links these Terms and the Privacy Policy next to its send button. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from every page of the website.
+          You accept these Terms when you send the free Scorecard form, pay at Stripe Checkout, or ask us to start a paid audit. The free Scorecard form links these Terms and the Privacy Policy next to its send button. When the paid audit is offered on the site, its button sends you to Checkout. These Terms, the Privacy Policy and the Disclaimer are linked from every page of the website.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -43,13 +43,22 @@ export default function TermsPage() {
       <LegalSection title="3. Services">
         <P>The services described here are:</P>
         <P>
-          (a) Free AI Visibility Check. A short report of answers that selected assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your trade, suburb, email and website, and your business name if you give it. No logins are required for the check.
+          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to customer-style questions, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The public form collects your trade, suburb, email and website, and your business name if you give it. No logins are required for the check.
         </P>
         <P>
-          (b) Full AI Visibility Audit. A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
+          (b) Full AI Visibility Audit (only if offered). A one-off report of observations and suggestions about how configured assistants currently answer questions about the business. It is not a promise of a ranking, of being named or cited in an AI answer, of crawler access, of traffic, of enquiries, or of revenue. These Terms do not set a delivery time.
         </P>
         <P>
-          There is no ongoing retainer in the current offer list. These Terms set no retainer fee, notice period or retainer refund.
+          (c) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices.
+        </P>
+        <P>
+          Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of it.
+        </P>
+        <P>
+          Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
+        </P>
+        <P>
+          The monthly plans in clause 3(c) are ongoing. They are cancelled as that clause says.
         </P>
         <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree. It is not sold through Checkout.</P>
         <P>
@@ -74,7 +83,7 @@ export default function TermsPage() {
           All prices and all payments are in Australian dollars (AUD). The price you pay is the price shown in your report and at Stripe Checkout at the time you pay. Stripe charges that price in AUD. Paid audits are payable in full up front by card through Stripe. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, the Stripe customer id and the payment intent id.
         </P>
         <P>
-          Prices are GST-free. GrowVera is not registered for GST, and Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
+          Prices are GST-free. No GST is added to our prices, and Checkout does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
         </P>
         <P>
           A promotion code entered at Checkout can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund. A code works only if Stripe accepts it at the time you pay.
@@ -89,7 +98,7 @@ export default function TermsPage() {
         <P>
           If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. Checkout does not add GST, and GST is not added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
         </P>
-        <P>(a) Free check. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
+        <P>(a) Free Scorecard. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
         <P>
           (b) Paid audit. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. These Terms do not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.
         </P>
@@ -97,7 +106,7 @@ export default function TermsPage() {
           (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
         <P>
-          (d) Retainers. No ongoing retainer is currently offered.
+          (d) Monthly plans. Clause 3(c) sets out how a monthly plan is cancelled.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
@@ -131,7 +140,13 @@ export default function TermsPage() {
 
       <LegalSection title="10. Privacy">
         <P>
-          We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth). If you give us your customers&apos; contact details, you confirm you have a lawful basis to do so and that contacting them complies with the Spam Act 2003 (Cth) and the Privacy Act.
+          We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth).
+        </P>
+        <P>
+          Your customer data. You control the personal information of your customers. Where our work needs it, we access it only inside systems you own, using access you give us and can remove at any time, and only to deliver the agreed work. We do not copy it into our own systems or use it for any other purpose. If we become aware of unauthorised access to it through our account, we will tell you promptly so you can meet your own obligations. When the work ends, you remove our access.
+        </P>
+        <P>
+          Follow-up and review-request messages we set up are sent from your systems, to your customers, in your name. You confirm you have a lawful basis to contact those customers and that doing so complies with the Spam Act 2003 (Cth) and the Privacy Act.
         </P>
       </LegalSection>
 

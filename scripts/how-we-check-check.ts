@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../lib/sampleCheck";
+import { SCORECARD_SAMPLE } from "../lib/samplePreview";
 import { ANSWER_ENGINES } from "../lib/answerEngines";
 import { findBannedClaims, formatClaimHits } from "../lib/claims";
 import { buildPrompts } from "../pipeline/aeo/prompts";
@@ -83,6 +84,27 @@ function fixture() {
   }
 }
 
+/** The status words ScorecardSample renders for each enquiry status (components/visuals/ScorecardSample.tsx). */
+const STATUS_TEXT = { ok: "Found", fix: "Needs fix", missing: "Missing" } as const;
+
+/** Structure of the sample card: headings in order, lists, status labels and one subject row. */
+function assertScorecardStructure(label: string, card: string) {
+  let at = -1;
+  for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+    const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
+    assert.ok(i > at, `${label}: section heading "${heading}" is a heading element, in order`);
+    at = i;
+  }
+  assert.ok((card.match(/<ul\b/g) || []).length >= 2 && /<ol\b/.test(card) && /<li\b/.test(card), `${label}: the sample lists are ul and ol with li items`);
+  for (const item of SCORECARD_SAMPLE.enquiry) {
+    assert.ok(card.includes(`${item.label}</b>`), `${label}: enquiry item "${item.label}" is shown`);
+    assert.ok(card.includes(`>${STATUS_TEXT[item.status]}</span>`), `${label}: status "${STATUS_TEXT[item.status]}" is shown`);
+  }
+  assert.equal((card.match(/\(this business\)/g) || []).length, 1, `${label}: exactly one row is marked as the subject business`);
+  const subject = SCORECARD_SAMPLE.google.find((g) => g.isSubject);
+  assert.ok(subject && card.includes(`${subject.name.replace(/&/g, "&amp;")} (this business)`), `${label}: the subject row is the sample business`);
+}
+
 function render(publicEnginesRaw: string | undefined): string {
   return withEnv({ PUBLIC_ENGINES: publicEnginesRaw }, () => renderToStaticMarkup(createElement(HowWeCheckPage)));
 }
@@ -94,15 +116,22 @@ function rendered() {
     const hits = findBannedClaims(html, { publicEnginesRaw: raw });
     assert.deepEqual(hits, [], formatClaimHits(label, hits).join("\n"));
 
-    const card = html.match(/<div data-sample-check[\s\S]*?<\/table>/)?.[0] ?? "";
-    assert.ok(card.includes("Made-up example"), `${label}: sample card is not labelled "Made-up example"`);
-    assert.ok(/data-sample-ribbon[^>]*>\s*<strong[^>]*>Made-up example\.<\/strong>/.test(card), `${label}: ribbon is not the first text in the card`);
+    // The card is the Scorecard figure with its one caption (components/howWeCheck/SampleReport.tsx, components/visuals/ScorecardSample.tsx).
+    const card = html.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
+    assert.ok(card.length > 0, `${label}: sample card is rendered`);
+    assert.ok(!html.includes("data-sample-ribbon") && !/Made-up example/.test(html), `${label}: no top ribbon or "Made-up example" bar`);
+    assert.equal((card.match(/Illustrative example using fictional businesses\./g) || []).length, 1, `${label}: exactly one caption on the sample card`);
+    assertScorecardStructure(label, card);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, `${label}: one h1`);
-    assert.ok(/<caption\b/.test(html) && /<th scope="col"/.test(html) && /<th scope="row"/.test(html), `${label}: table caption and header cells`);
-    assert.ok(html.includes('href="/#check"'), `${label}: links to the form at /#check`);
+    assert.ok(html.includes('href="/audit#check"'), `${label}: links to the form at /audit#check`);
     assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);
-    assert.ok(html.includes("What a check can&#x27;t tell you") || html.includes("What a check can't tell you"), `${label}: limits list`);
-    assert.ok(/do not guarantee/.test(html) && /don(?:&#x27;|')t promise a turnaround time/.test(html), `${label}: limits wording`);
+    assert.ok(html.includes("Straight answers before you request one"), `${label}: straight-answers card`);
+    assert.ok(/Checked by Basem before it(?:&#x27;|')s sent/.test(html) && html.includes("No logins needed"), `${label}: straight-answers bullets`);
+    assert.ok(html.includes("Honest scope, no guarantee of rankings or installs"), `${label}: honest-scope bullet`);
+    assert.ok(/Get my free Scorecard/.test(html) && /Talk to Basem/.test(html), `${label}: closing band CTAs`);
+    for (const banned of ["stores a request", "does not produce a result", "promised turnaround", "Made-up example"]) {
+      assert.ok(!html.includes(banned), `${label}: "${banned}" is removed`);
+    }
 
     for (const engine of ANSWER_ENGINES) {
       assert.equal(new RegExp(`\\b${engine}\\b`).test(html), false, `${label}: ${engine} must not be named`);

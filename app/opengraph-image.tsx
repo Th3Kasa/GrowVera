@@ -2,8 +2,8 @@ import { freeCheckLive } from "@/lib/freeCheck";
 import { ImageResponse } from "next/og";
 
 export const alt = freeCheckLive()
-  ? "GrowVera: request a free AI visibility check. We email you a short report."
-  : "GrowVera: request a free AI visibility check. A request is not a finished report.";
+  ? "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. We email you a link to it."
+  : "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. A request is not a finished report.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,10 +17,10 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 32, fontWeight: 800 }}>GrowVera</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 92, fontWeight: 900, letterSpacing: -3, lineHeight: 1 }}>Does AI recommend you?</div>
-          <div style={{ fontSize: 34, color: "#BFE8D3", marginTop: 24 }}>{freeCheckLive() ? "Request a free check. We email you a short report." : "Request a free check. A request is not a finished report."}</div>
+          <div style={{ fontSize: 80, fontWeight: 900, letterSpacing: -2.5, lineHeight: 1.04 }}>How many of the leads you buy turn into installs?</div>
+          <div style={{ fontSize: 34, color: "#BFE8D3", marginTop: 24 }}>{freeCheckLive() ? "A free Scorecard for installers. We email you a link to it." : "A free Scorecard for installers. A request is not a finished report."}</div>
         </div>
-        <div style={{ fontSize: 26, color: "#7FD8AE" }}>Free · No logins · No promised turnaround</div>
+        <div style={{ fontSize: 26, color: "#7FD8AE" }}>Free · No logins · Checked by Basem</div>
       </div>
     ),
     { ...size },

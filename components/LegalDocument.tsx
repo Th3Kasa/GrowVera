@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { h1 } from "@/components/home/ui";
 
 /**
  * "Last updated" date per public legal page, Australian date order.
@@ -7,17 +8,18 @@ import type { ReactNode } from "react";
  * scripts/seo-html-check.mjs checks each rendered page against this map.
  */
 export const LEGAL_UPDATED = {
-  privacy: "18 November 2026",
-  terms: "18 November 2026",
-  disclaimer: "12 November 2026",
+  privacy: "10 December 2026",
+  terms: "10 December 2026",
+  disclaimer: "9 December 2026",
 } as const;
 export type LegalPage = keyof typeof LEGAL_UPDATED;
 
 const copy: React.CSSProperties = {
-  color: "var(--color-text-dim)",
-  fontSize: "15px",
-  lineHeight: 1.8,
-  marginBottom: "12px",
+  color: "var(--color-text-body)",
+  fontSize: "var(--step-2)",
+  lineHeight: 1.75,
+  marginBottom: "0.85rem",
+  maxWidth: "68ch",
 };
 
 export function LegalDocument({
@@ -34,27 +36,22 @@ export function LegalDocument({
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <div
-        className="legal-doc max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="legal-doc gv-container"
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
       >
+        <div style={{ maxWidth: "48rem" }}>
         <h1
-          style={{
-            fontFamily: "var(--font-display)",
-            fontWeight: 800,
-            fontSize: "clamp(2rem, 5vw, 3rem)",
-            letterSpacing: "-0.03em",
-            color: "var(--color-text-on-light)",
-            marginBottom: "10px",
-          }}
+          style={{ ...h1, marginBottom: "10px" }}
         >
           {title}
         </h1>
-        <p style={{ color: "var(--color-text-muted-alt)", fontSize: "14px", marginBottom: "8px" }}>
+        <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", marginBottom: "1rem" }}>
           {`Last updated: ${LEGAL_UPDATED[page]}`}
         </p>
-        <p style={{ ...copy, marginBottom: "36px", maxWidth: "40rem" }}>{lede}</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: "36px" }}>{children}</div>
+        <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "2.5rem", paddingBottom: "2rem", borderBottom: "1px solid var(--color-border-strong)" }}>{lede}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: "2.25rem" }}>{children}</div>
         <LegalNav />
+        </div>
       </div>
     </div>
   );
@@ -67,10 +64,11 @@ export function LegalSection({ title, children }: { title: string; children: Rea
         style={{
           fontFamily: "var(--font-display)",
           fontWeight: 700,
-          fontSize: "18px",
-          color: "var(--color-text-on-light)",
-          letterSpacing: "-0.02em",
-          marginBottom: "12px",
+          fontSize: "1.3rem",
+          color: "var(--color-text)",
+          letterSpacing: "0",
+          lineHeight: 1.25,
+          marginBottom: "0.75rem",
         }}
       >
         {title}

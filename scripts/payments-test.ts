@@ -28,6 +28,8 @@ Object.assign(process.env, {
 delete process.env.STRIPE_SECRET_KEY;
 delete process.env.PAID_AUDIT_ENABLED;
 delete process.env.STRIPE_WEBHOOK_SECRET;
+delete process.env.SUPABASE_URL;
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // ---------- fake mailer
 interface SentMail {
@@ -356,6 +358,98 @@ async function main() {
     assert.equal(storedUnsentReport(rec("audit_paid"), "full"), null, "a fresh paid audit runs");
     assert.equal(storedUnsentReport(rec("mini_unsent"), "full"), null, "tier must match");
     console.log("✓ automated report email skips the throttle; an unsent report is held and resent");
+  }
+
+  // ===== 12. Payment Link plans: capture and pipeline → retainer, overhaul → overhaul_paid; nothing emailed
+  {
+    const plan = (email: string, metadata: Record<string, string>, extra: Partial<Stripe.Checkout.Session> = {}) =>
+      sessionEvent(`evt_${email}`, {
+        id: `cs_${email}`,
+        mode: "subscription",
+        payment_intent: null,
+        subscription: "sub_plan_fixture",
+        payment_link: "plink_plan_fixture",
+        customer_details: { email, name: "Plan Buyer", phone: null } as Stripe.Checkout.Session["customer_details"],
+        metadata,
+        ...extra,
+      });
+    const before = founderMails().length;
+
+    assert.equal((await webhook(signed(plan("capture@example.test", { plan: "capture" }, { amount_total: 135000 })))).status, 200);
+    const capture = leads().find((l) => l.fields.Email === "capture@example.test");
+    assert.equal(capture?.fields.Status, "retainer", "capture link → retainer");
+    assert.ok(String(capture?.fields.Notes).includes("Plan purchased: capture.") && String(capture?.fields.Notes).includes("cs_capture@example.test"), "plan and session in Notes");
+    assert.equal(founderMails().length, before + 1, "capture: one founder alert");
+    assert.ok(founderMails().at(-1)!.subject.includes("1350.00 AUD") && founderMails().at(-1)!.text.includes("plink_plan_fixture"));
+
+    assert.equal((await webhook(signed(plan("pipeline@example.test", { plan: "pipeline" }, { amount_total: 245000 })))).status, 200);
+    const pipeline = leads().find((l) => l.fields.Email === "pipeline@example.test");
+    assert.equal(pipeline?.fields.Status, "retainer", "pipeline link → retainer");
+    assert.equal(founderMails().length, before + 2, "pipeline: one founder alert");
+
+    assert.equal((await webhook(signed(plan("overhaul@example.test", { plan: "overhaul" }, { mode: "payment", subscription: null, payment_intent: "pi_overhaul_fixture", amount_total: 99000 })))).status, 200);
+    const overhaul = leads().find((l) => l.fields.Email === "overhaul@example.test");
+    assert.equal(overhaul?.fields.Status, "overhaul_paid", "overhaul link → overhaul_paid");
+    assert.equal(founderMails().length, before + 3, "overhaul: one founder alert");
+    assert.equal(customerMails().filter((m) => ["capture@example.test", "pipeline@example.test", "overhaul@example.test"].includes(m.to)).length, 0, "no plan email to the customer");
+    assert.equal(dispatches, 1, "no delivery dispatched for plan purchases (still only the audit from step 7)");
+    console.log("✓ plan links: capture and pipeline → retainer, overhaul → overhaul_paid; one alert each; nothing emailed");
+  }
+
+  // ===== 13. Payment link with an unknown plan, or no plan → paid_unmatched (today's behaviour)
+  {
+    const before = founderMails().length;
+    const unknown = sessionEvent("evt_plan_unknown", { id: "cs_plan_unknown", payment_link: "plink_x", customer_details: { email: "unknown-plan@example.test" } as Stripe.Checkout.Session["customer_details"], metadata: { plan: "enterprise" } });
+    assert.equal((await webhook(signed(unknown))).status, 200);
+    const u = leads().find((l) => l.fields.Email === "unknown-plan@example.test");
+    assert.equal(u?.fields.Status, "paid_unmatched", "unknown plan → paid_unmatched");
+    assert.equal(founderMails().length, before + 1);
+    assert.ok(founderMails().at(-1)!.text.includes("No metadata.offer"), "unknown plan reason is the no-offer reason");
+
+    const none = sessionEvent("evt_plan_none", { id: "cs_plan_none", payment_link: "plink_x", customer_details: { email: "no-plan@example.test" } as Stripe.Checkout.Session["customer_details"], metadata: {} });
+    assert.equal((await webhook(signed(none))).status, 200);
+    assert.equal(leads().find((l) => l.fields.Email === "no-plan@example.test")?.fields.Status, "paid_unmatched", "payment link with no metadata → paid_unmatched");
+    assert.equal(founderMails().length, before + 2);
+    assert.equal(customerMails().filter((m) => m.to.endsWith("plan@example.test")).length, 0, "nothing emailed");
+    console.log("✓ payment link with unknown or no plan → paid_unmatched + alert, as before");
+  }
+
+  // ===== 14. Audit path unchanged by the plan check (metadata.offer audit, no payment_link)
+  {
+    const before = founderMails().length;
+    const audit = sessionEvent("evt_audit_path", { id: "cs_audit_path", customer_details: { email: "audit-path@example.test" } as Stripe.Checkout.Session["customer_details"], metadata: { offer: "audit", plan: "capture", trade: "Plumber", suburb: "Cronulla NSW", business: "Path Plumbing" }, payment_link: null });
+    assert.equal((await webhook(signed(audit))).status, 200);
+    assert.equal(leads().find((l) => l.fields.Email === "audit-path@example.test")?.fields.Status, "paid_unmatched", "audit while switch off → paid_unmatched, plan ignored without payment_link");
+    assert.equal(founderMails().length, before + 1);
+    assert.ok(founderMails().at(-1)!.text.includes("PAID_AUDIT_ENABLED is off"));
+    console.log("✓ audit path unchanged; plan metadata ignored without a payment_link");
+  }
+
+  // ===== 15. Subscription tier comes from metadata.plan, then offer, then tier
+  {
+    const logged: unknown[] = [];
+    const realLog = console.log;
+    console.log = (...args: unknown[]) => {
+      if (args[0] === "[subscriptions] (no Supabase configured) would upsert:") logged.push(args[1]);
+      else realLog(...args);
+    };
+    try {
+      const sub = (id: string, metadata: Record<string, string>) => ({
+        id,
+        object: "event",
+        type: "customer.subscription.created",
+        data: { object: { id: `sub_${id}`, object: "subscription", customer: "cus_sub", status: "active", metadata, current_period_end: 1800000000 } },
+      });
+      await webhook(signed({ ...sub("plan", { plan: "pipeline", offer: "audit", tier: "x" }), id: "evt_sub_plan" }));
+      await webhook(signed({ ...sub("offer", { offer: "capture", tier: "x" }), id: "evt_sub_offer" }));
+      await webhook(signed({ ...sub("tier", { tier: "overhaul" }), id: "evt_sub_tier" }));
+      await webhook(signed({ ...sub("none", {}), id: "evt_sub_none" }));
+    } finally {
+      console.log = realLog;
+    }
+    const tiers = logged.map((r) => (r as { tier: string | null }).tier);
+    assert.deepEqual(tiers, ["pipeline", "capture", "overhaul", null], "tier order: plan, offer, tier");
+    console.log("✓ subscription tier taken from metadata.plan first, then offer, then tier");
   }
 
   console.log("Payments test passed.");

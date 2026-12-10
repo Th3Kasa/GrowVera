@@ -1,0 +1,116 @@
+import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
+import { PAID_PLANS, planCta, planPriceLabel, type PublicPlan } from "@/lib/plans";
+import { PLAN_AMOUNTS } from "@/lib/tiers";
+import CastChip, { type CastName } from "@/components/motion/CastChip";
+
+export const TRUST_BAR = ["Written scope before you pay", "Your written OK before anything goes live", "No lock-in after month 3"] as const;
+
+const RECOMMENDED_PLAN_ID = "overhaul";
+
+/** One cast member per plan (docs/design-system.md): the enquiry, the review star, the battery that scales. */
+const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla", pipeline: "volt" };
+
+/**
+ * The three paid plans as cards, in order: 7-Day Conversion Fix, Local Growth & Reviews,
+ * Multi-Crew Pipeline. Prices, fit and deliverables come from lib/plans.ts and lib/tiers.ts.
+ * Hairline cards, no shadow at rest; the button sits at the bottom of every card so a row
+ * of three lines up. On /book (`onBookPage`) the buttons scroll to the calendar.
+ */
+export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trustBar = true, highlight }: { plans?: readonly PublicPlan[]; onBookPage?: boolean; trustBar?: boolean; highlight?: string | null } = {}) {
+  return (
+    <div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        {plans.map((plan, index) => {
+          const recommended = plan.id === RECOMMENDED_PLAN_ID;
+          const picked = highlight === plan.id;
+          const cta = planCta(plan, { onBookPage });
+          const monthly = plan.price.kind === "monthly";
+          return (
+            <article
+              key={plan.id}
+              data-plan-card={plan.id}
+              {...(picked ? { "data-picked": "" } : {})}
+              className="gv-lift flex flex-col"
+              style={{
+                position: "relative",
+                gap: "1.1rem",
+                padding: "clamp(1.4rem, 2.5vw, 1.75rem)",
+                background: "var(--color-bg-card)",
+                border: recommended || picked ? "2px solid var(--color-accent)" : "1px solid var(--color-border-strong)",
+                borderRadius: "var(--radius-1)",
+                minWidth: 0,
+              }}
+            >
+              <div style={{ minHeight: "3rem", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+                {recommended ? (
+                  <span data-recommended="" style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-accent)", background: "var(--color-accent-soft)", border: "1px solid var(--color-accent-border-soft)", borderRadius: 999, padding: "0.2rem 0.65rem" }}>
+                    Recommended first step
+                  </span>
+                ) : (
+                  <span style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-text-muted)", padding: "0.2rem 0" }}>{monthly ? "Monthly plan" : "One-off"}</span>
+                )}
+                {PLAN_CHIP[plan.id] ? <CastChip name={PLAN_CHIP[plan.id]} size={48} phase={index / Math.max(plans.length, 1)} /> : null}
+              </div>
+              <div style={{ display: "grid", gap: "0.4rem" }}>
+                <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.15 }}>{plan.name}</h3>
+                <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 600, color: "var(--color-accent-deep)", lineHeight: 1.4 }}>{plan.fit}</p>
+              </div>
+              <div style={{ display: "grid", gap: "0.25rem", paddingBottom: "1.1rem", borderBottom: "1px solid var(--color-border)" }}>
+                <p className="tnum" style={{ margin: 0, display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.15rem 0.45rem", color: "var(--color-text)" }}>
+                  <span style={{ fontFamily: "var(--font-display)", fontSize: "2.6rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.01em" }}>{planPriceLabel(plan)}</span>
+                  <span style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"} · no GST added</span>
+                </p>
+                {plan.price.kind === "monthly" ? (
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.price.minMonths}-month minimum, then month to month</p>
+                ) : (
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>
+                    Credited to your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.
+                  </p>
+                )}
+              </div>
+              {/* The button sits under the price, so cards of different lengths never open a gap above it. */}
+              <div>
+                <a href={cta.href} className={picked ? "gv-btn gv-btn--block" : "gv-btn gv-btn--ghost gv-btn--block"}>
+                  {cta.label}
+                  {onBookPage ? <ArrowUp size={15} weight="bold" aria-hidden="true" /> : <ArrowRight size={15} weight="bold" aria-hidden="true" />}
+                </a>
+              </div>
+              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{plan.who}</p>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.6rem" }}>
+                {plan.deliverables.map((item) => (
+                  <li key={item} style={{ display: "grid", gridTemplateColumns: "1.15rem 1fr", gap: "0.55rem", alignItems: "start", fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.45 }}>
+                    <Check size={16} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent-deep)", marginTop: "0.15rem" }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              {plan.notIncluded?.length ? (
+                <div>
+                  <p style={{ margin: "0 0 0.45rem", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Not included</p>
+                  <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.35rem" }}>
+                    {plan.notIncluded.map((item) => (
+                      <li key={item} style={{ display: "grid", gridTemplateColumns: "1.15rem 1fr", gap: "0.55rem", alignItems: "start", fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.4 }}>
+                        <Minus size={14} weight="bold" aria-hidden="true" style={{ marginTop: "0.2rem" }} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
+      </div>
+      {trustBar ? (
+        <ul data-trust-bar="" className="flex flex-wrap justify-center" style={{ listStyle: "none", margin: "1.5rem 0 0", padding: 0, gap: "0.5rem 1.75rem", fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.5 }}>
+          {TRUST_BAR.map((item) => (
+            <li key={item} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+              <Check size={15} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent-deep)" }} />
+              {item}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

@@ -1,21 +1,30 @@
 # GrowVera
 
-> GrowVera is an Australian business that works on AI search visibility (Answer Engine Optimisation, also called GEO) for Australian local service businesses. A free AI visibility check can be requested on the website.
+> GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
 
-- Who it's for: Australian local service businesses, across trades (for example plumbers, electricians and builders), professional services (for example accountants, law firms, real estate agents and brokers) and health and beauty (for example dentists, physios and salons).
-- Free AI Visibility Check: request a check by providing your business name, trade, suburb and email (website and mobile optional) and answering a few quick questions about the business. No logins are required, and a call with the founder is optional. Sending the form records a request. It does not query an assistant by itself and does not promise an emailed report or a turnaround. A finished check, if one is later prepared, is meant to cover 5 customer-style questions on up to 3 engines and to record who was named. It is not a promise that an assistant will name the business.
-- Prices: Free AI Check, A$0. Full AI Visibility Audit, A$537 one-off: 10 customer-style questions about the business's services and suburb, each asked by hand in 3 AI assistants, 3 times each, with the results presented on a short video call. It is on sale from the website only when the /audit page shows its button. Managed: no public price (contact us), by application after an audit results call, with scope and price agreed in writing before any work starts. Nothing on the pricing page takes a payment. GrowVera is not registered for GST, so no GST is added.
-- Anything beyond a report is only what is agreed in writing. Scope and terms are as agreed in writing and on the live Terms page.
-- GrowVera, ABN 50 329 139 726. Sole trader. Not registered for GST. Online only; no street address is published. Contact: help@growvera.com.au
+- Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
+- Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. It does not time how fast a business replies to enquiries. No logins are needed, and there is no promised turnaround.
+- Prices, in Australian dollars:
+  - Enquiry & Visibility Scorecard: A$0.
+  - 7-Day Conversion Fix: A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan no later than 14 days after paying for the Conversion Fix, the A$990 comes off your first month.
+  - Local Growth & Reviews: A$1,350 a month.
+  - Multi-Crew Pipeline: A$2,450 a month.
+- Scope: every paid plan starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
+- Monthly plans have a 3-month minimum, then run month to month. After the first 3 months the client can end the plan by email. There is no exit fee.
+- No outcome is promised. We do not guarantee more enquiries, more installs or a place in any search or AI answer.
+- No GST is added to our prices. The price shown is the total price. Australian Consumer Law rights apply.
+- GrowVera, ABN 50 329 139 726. Trading as GrowVera, based in Sydney, New South Wales. No GST is added to our prices. Online only; no street address is published. Contact: help@growvera.com.au
 - GrowVera is run by AI agents supervised by its founder.
 
 ## Key pages
 
-- [Free AI Visibility Check](https://www.growvera.com.au/audit): request a free check
-- [Pricing](https://www.growvera.com.au/pricing): prices for the free check, the Full Audit and Managed
-- [How we check](https://www.growvera.com.au/how-we-check): the method behind a free check, with a worked example on a made-up business
+- [Free Scorecard](https://www.growvera.com.au/audit): request a free Scorecard for your business
+- [Pricing](https://www.growvera.com.au/pricing): prices for the free Scorecard, the 7-Day Conversion Fix, Local Growth & Reviews and Multi-Crew Pipeline
+- [How we check](https://www.growvera.com.au/how-we-check): the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [Talk to Basem](https://www.growvera.com.au/book): book a free call with the founder
-- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO, AEO and GEO explained
+- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): how homeowners research an installer, and SEO, AEO and GEO in plain words
+- [Solar & Battery installers](https://www.growvera.com.au/solar-and-battery): the free Scorecard for Solar & Battery installers
+- [HVAC installers](https://www.growvera.com.au/hvac): the free Scorecard for HVAC installers
 - [Home](https://www.growvera.com.au/)
 - [Terms](https://www.growvera.com.au/terms)
 - [Privacy](https://www.growvera.com.au/privacy)

@@ -1,5 +1,7 @@
 /**
- * GrowVera offers: AI search visibility (AEO) for Australian local businesses.
+ * GrowVera offers: the free Enquiry & Visibility Scorecard (offer "mini") and the
+ * legacy one-off audit (offer "audit", off the public site since 9 Dec 2026),
+ * for Australian Solar & Battery and HVAC installers.
  *
  * Single source of truth for pricing, Stripe wiring and the copy rendered on
  * the homepage, /audit, /terms and in reports/emails. The agents (see ops/)
@@ -59,28 +61,34 @@ export const AUDIT_SLA_HOURS = { min: 2, max: 6 } as const;
 export const FOUNDING_FREE_AUDITS = 10;
 
 /**
- * Price ladder amounts that are not checkout offers, in AUD. Display only.
- * Owner decision 18 Nov 2026: Free AI Check A$0, Full AI Visibility Audit
- * (OFFERS "audit", A$537 one-off), Managed by contact, priced in writing. No monthly
- * plan amount is published, so none is stored here.
+ * The public price ladder, in AUD. Display only: none of these is a checkout
+ * offer. Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
+ * 7-Day Conversion Fix A$990 one-off, Local Growth & Reviews A$1,350 a month, Multi-Crew Pipeline
+ * A$2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
+ * sent with the written scope (docs/retainer-scope-template.md).
  */
 export const PLAN_AMOUNTS = {
-  /** A paid audit's price comes off the first Managed month if Managed starts within this many days. */
-  auditCreditDays: 30,
+  overhaul: 990,
+  capture: 1350,
+  pipeline: 2450,
+  /** The Conversion Fix price comes off the first monthly invoice if a monthly plan starts within this many days. */
+  overhaulCreditDays: 14,
+  /** Minimum term for both monthly plans, then month to month. */
+  retainerMinMonths: 3,
 } as const;
 
 export const OFFERS: Offer[] = [
   {
     id: "mini",
-    name: "Free AI Visibility Check",
+    name: "Enquiry & Visibility Scorecard",
     price: 0,
     billing: "free",
-    outcome: `See how ${formatEngineList()} answer questions about your trade and suburb.`,
-    desc: "We put customer-style questions for your trade and suburb to AI assistants and record who they name.",
+    outcome: "See what a homeowner sees when they look you up: your website's enquiry path, your Google reviews next to nearby installers, and AI answers.",
+    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers and, as a bonus, ask ${formatEngineList()} questions a homeowner would ask for your trade and suburb.`,
     includes: [
-      "Customer-style questions for your trade and suburb",
-      "Whether you were named, and who was named instead",
-      "A snapshot of public business-profile and website information",
+      "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
+      "Your Google rating and review count next to nearby installers",
+      "Whether AI assistants name you, and who they name instead (bonus)",
       "Fixes we would look at first, with no fixed count",
     ],
     // No public turnaround until the owner has timed real checks.
@@ -93,10 +101,10 @@ export const OFFERS: Offer[] = [
     name: "Full AI Visibility Audit",
     price: 537,
     billing: "one_off",
-    outcome: "Whether AI assistants name your business for 10 customer-style questions, who they name instead, and a ranked list of fixes.",
-    desc: "10 customer-style questions about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
+    outcome: "Whether AI assistants name your business for 10 questions a homeowner would ask, who they name instead, and a ranked list of fixes.",
+    desc: "10 questions a homeowner would ask about your services and suburb, each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers, presented on a short video call.",
     includes: [
-      "10 customer-style questions about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
+      "10 questions a homeowner would ask about your services and suburb: 4 discovery, 2 comparison, 2 trust, 2 logistics",
       "Each question asked by hand in 3 AI assistants, 3 times each: 90 recorded answers",
       "Whether you were named, and who was named instead",
       "What the answers get wrong about your business",
@@ -123,17 +131,15 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What do I get from the free check?", a: "We put 5 customer-style questions for your trade and suburb to AI assistants, once each, and email you a link to a short report: whether you were named, who was named instead, and fixes to look at first. There is no promised turnaround, and it is not the full audit." }
-    : { q: "Does sending the form produce a result?", a: "No. Sending the form stores a request in our records, and we follow up by email. It does not ask an assistant by itself, and it does not produce a check, an audit or a monthly report. There is no promised turnaround." },
-  { q: "What does the A$537 audit cover?", a: "10 customer-style questions about your services and suburb (4 discovery, 2 comparison, 2 trust, 2 logistics), each asked by hand in 3 AI assistants, 3 times each: 90 recorded answers. You see whether you were named, who was named instead, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call." },
-  { q: "Can you promise an AI assistant will name my business?", a: "No. Nobody can honestly promise that: answers change from one run to the next. The audit shows where you stand today and what to fix first." },
-  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and five short multiple-choice questions about your business. It does not ask for a password." },
-  { q: "Who does the work?", a: "Basem, GrowVera's founder. Audit questions are asked by hand and the answers are recorded. Nothing is published for your business without your written approval of the exact wording." },
-  { q: "What is AEO?", a: "Answer engine optimisation is the name for work on the public information AI assistants may use when someone asks who to call. The page on SEO and AI search explains how it differs from SEO." },
-  { q: "Do you build links?", a: "No. We do not swap links or pay for links." },
-  { q: "Can I cancel?", a: "No paid plan is sold on this website, so there is nothing to cancel here. A plan agreed in writing has no lock-in and no exit fee. End it by email at help@growvera.com.au." },
-  { q: "Do you charge GST?", a: "GrowVera is not registered for GST, so no GST is added. The price shown is the total price." },
-  { q: "Do you write articles or posts for me?", a: "No. This website does not draft or publish articles, profile posts or photos for a business." },
+    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 questions a homeowner would ask. It is not instant: Basem checks it and emails you a link." }
+    : { q: "When do I get my Scorecard?", a: "It is not instant. Basem checks it by hand and emails it to you." },
+  { q: "Does the Scorecard check how fast I reply to leads?", a: "No. We don't send fake enquiries to time you. On the call we ask where your leads come from and how quotes are followed up today." },
+  { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
+  { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
+  { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
+  { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Conversion Fix is one-off.` },
+  { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
+  { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
 ];
 
 export function visibleFaqs(faqs: readonly Faq[] = FAQS): Faq[] {

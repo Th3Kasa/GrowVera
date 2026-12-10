@@ -2,7 +2,7 @@
  * Step 2 of the free-check form: quick qualification answers, the FitScore
  * built from them, and the booking link shown after a request.
  *
- * Pure and client-safe: LeadForm uses the same options and score as
+ * Pure and client-safe: ScorecardForm uses the same options and score as
  * /api/lead, so the browser and the server always agree.
  *
  * FitScore (written to Leads.FitScore and prefixed to the founder alert):
@@ -50,8 +50,8 @@ export const FINDS_VIA = [
 ] as const satisfies readonly Choice[];
 
 export const INTERESTS = [
-  { value: "check", label: "Just the free check" },
-  { value: "call", label: "The check, then a call about getting recommended more often" },
+  { value: "check", label: "Just the free Scorecard" },
+  { value: "call", label: "The Scorecard, then a call about my leads and quotes" },
 ] as const satisfies readonly Choice[];
 
 export type TeamSize = (typeof TEAM_SIZES)[number]["value"];

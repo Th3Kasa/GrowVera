@@ -1,30 +1,19 @@
 import type { CSSProperties } from "react";
+import { h2 as baseH2 } from "@/components/home/ui";
 
-/** The home page's section heading and card styles, shared by the /how-we-check blocks. */
-export const display = "var(--font-display), system-ui, sans-serif";
+/** The /how-we-check blocks use the home page's heading and card styles (components/home/ui.tsx). */
+export { display } from "@/components/home/ui";
 
-export const h2: CSSProperties = {
-  fontFamily: display,
-  fontSize: "var(--h2)",
-  fontWeight: 700,
-  color: "var(--color-text)",
-  letterSpacing: "-0.025em",
-  lineHeight: 1.1,
-  marginBottom: "1rem",
-};
-
+export const h2: CSSProperties = { ...baseH2, marginBottom: "1rem" };
 
 export const card: CSSProperties = {
   background: "var(--color-bg-card)",
   border: "1px solid var(--color-border-strong)",
   borderRadius: "var(--radius-1)",
-  padding: "1.4rem",
+  padding: "clamp(1.25rem, 3vw, 1.6rem)",
 };
 
 export const muted: CSSProperties = { fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.65 };
 
-export const section = (background?: string): CSSProperties => ({
-  background,
-  paddingTop: "var(--space-section)",
-  paddingBottom: "var(--space-section)",
-});
+/** Section background only; vertical rhythm comes from the .gv-section class. */
+export const section = (background?: string): CSSProperties => ({ background });

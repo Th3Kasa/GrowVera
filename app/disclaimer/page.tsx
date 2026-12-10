@@ -20,7 +20,7 @@ export default function DisclaimerPage() {
     >
       <LegalSection title="1. What this disclaimer is">
         <P>
-          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes AI visibility checks and, where you buy one, a full audit. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
+          GrowVera (ABN 50 329 139 726), Sydney, New South Wales, Australia, publishes the free Enquiry &amp; Visibility Scorecard and, where you buy a paid plan, the work set out in its written scope. The services are delivered largely by software supervised by GrowVera&apos;s founder. This page is general information about those services. It is not legal, financial, taxation or marketing advice for your business.
         </P>
       </LegalSection>
 
@@ -35,7 +35,7 @@ export default function DisclaimerPage() {
           There is no guarantee that {assistants} will name, cite, recommend or prefer your business. Those products are run by other companies. They change their models, their browsing and their answers without notice. We do not control them. These pages do not promise that a share of AI answers will rise or reach any percentage.
         </P>
         <P>
-          Prices are in Australian dollars (AUD). GrowVera is not registered for GST, and Checkout does not add GST. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.
+          Prices are in Australian dollars (AUD). No GST is added to our prices, and Checkout does not add GST. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. See the <Link href="/terms">Terms of Service</Link>.
         </P>
       </LegalSection>
 
@@ -44,7 +44,7 @@ export default function DisclaimerPage() {
           We ask customer-style questions, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
         </P>
         <P>
-          The free check is a short run. A paid audit asks more questions, and may ask them more than once. Neither run is every question a customer might ask. These pages do not promise a delivery time.
+          The free Scorecard is a short run. Paid work asks more questions, and may ask them more than once. Neither run is every question a customer might ask. These pages do not promise a delivery time.
         </P>
         <P>
           Names extracted from an answer can be wrong. A model does that extraction, with a simple fallback if no model is configured. You should read the quoted answers, not only the score.
@@ -62,7 +62,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="6. Your decisions">
         <P>
-          You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a plumber in Cronulla) are illustrations, not findings about a real business.
+          You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a solar installer in Penrith) are illustrations, not findings about a real business.
         </P>
       </LegalSection>
 

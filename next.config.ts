@@ -6,7 +6,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return ["/receptionist", "/speed-to-lead", "/quoting", "/demo/advanced-strata", "/presence", "/engine", "/growth-partner", "/free-sample", "/offer/:id"]
       .map((source) => ({ source, destination: "/audit", permanent: true }))
-      .concat([{ source: "/services", destination: "/", permanent: true }]);
+      .concat([{ source: "/services", destination: "/", permanent: true }])
+      // Industry pages moved to their installer routes (308). Specific moves first.
+      .concat([
+        { source: "/ai-visibility/for/solar-battery", destination: "/solar-and-battery", permanent: true },
+        { source: "/ai-visibility/for/hvac", destination: "/hvac", permanent: true },
+        { source: "/ducted-air-con", destination: "/hvac", permanent: true },
+        // The retired industry index and every other removed industry page go home.
+        { source: "/ai-visibility/industries", destination: "/", permanent: true },
+        { source: "/ai-visibility/for/:slug", destination: "/", permanent: true },
+        { source: "/ai-visibility", destination: "/", permanent: true },
+      ]);
   },
   async headers() {
     return [

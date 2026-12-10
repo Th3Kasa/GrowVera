@@ -1,19 +1,21 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import HeroCheck from "@/components/home/HeroCheck";
-import LeadForm from "@/components/LeadForm";
-import { HowItWorksSection, OfferSection } from "@/components/home/sections";
-import { BookLink, CTA, CtaRow, Section, body, display, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
+import { StepsPricingSection } from "@/components/home/sections";
+import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import CastChip, { type CastName } from "@/components/motion/CastChip";
+import LoopVideo from "@/components/motion/LoopVideo";
+import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
-import SampleLabel from "@/components/visuals/SampleLabel";
 import { SITE } from "@/lib/site";
-import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
-import { INDUSTRIES_PATH, getIndustry, industryPath, isHealthIndustry, type Industry } from "@/lib/landing/industries";
+import { freeCheckBandLine } from "@/lib/freeCheck";
+import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/industries";
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
 
-/** The full free-check form on this page. Every CTA here points to it. */
+/** The full free Scorecard form on this page. Every CTA here points to it. */
 const FORM_ANCHOR = "#check";
 
 /** Health pages: the risk-reversal item in words that pass the clinic patterns (lib/clinicRules.ts). */
@@ -21,12 +23,17 @@ const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australi
 
 const crumbLink: CSSProperties = { color: "var(--color-text-muted)", textUnderlineOffset: "3px" };
 
+/** The trade's own characters lead the row in the closing band. */
+const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
+  solar: ["sunny", "volt", "ping", "starla", "breeze"],
+  hvac: ["breeze", "ping", "starla", "sunny", "volt"],
+};
+
 function Breadcrumbs({ industry }: { industry: Industry }) {
   return (
     <nav aria-label="Breadcrumb" style={{ marginBottom: "var(--space-3)" }}>
       <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
         <li><a href="/" style={crumbLink}>Home</a><span aria-hidden="true"> ›</span></li>
-        <li><a href={INDUSTRIES_PATH} style={crumbLink}>Industries</a><span aria-hidden="true"> ›</span></li>
         <li aria-current="page" style={{ color: "var(--color-text)", fontWeight: 600 }}>{industry.name}</li>
       </ol>
     </nav>
@@ -36,133 +43,98 @@ function Breadcrumbs({ industry }: { industry: Industry }) {
 export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
   const health = isHealthIndustry(industry);
-  const [firstPrompt, ...restPrompts] = industry.prompts;
-  const [mainChecks, minorChecks] = [industry.checks.slice(0, 2), industry.checks.slice(2)];
+  /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): HVAC or Solar & Battery. */
+  const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
   return (
-    <div className="home-pad" style={{ background: "var(--color-bg)" }}>
+    <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(industryStructuredData(industry)) }} />
 
-      {/* 1. Hero: the question for this industry, then step 1 of the on-page form. */}
+      {/* 1. Hero: the trade, one line on the three checks, then step 1 of the form. */}
       <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
           <div className="lg:col-span-7">
             <Breadcrumbs industry={industry} />
-            <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "var(--step-2)", fontWeight: 600, color: "var(--ink-700)", margin: "0 0 var(--space-2)" }}>
+            <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
               <IndustryIcon name={industry.icon} size={22} />
               Built for {industry.audience}
             </p>
-            <h1 id="industry-title" style={h1}>
-              Do {industry.h1Words[0]} <span className="gv-mark">recommend</span> your {industry.noun}?
-            </h1>
-            <p style={{ ...lead, marginBottom: "var(--space-4)" }}>{industry.sub}</p>
-            <HeroCheck trade={industry.trade} cta={CTA.industry(industry.noun)} live={freeCheckLive()} />
-            <p style={{ ...body, marginTop: "var(--space-2)" }}>
-              Rather talk first? <BookLink label={CTA.talkShort} />
-            </p>
+            <h1 id="industry-title" style={h1}>{industry.h1}</h1>
+            <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>{industry.sub}</p>
+            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
           </div>
-          <div className="hidden lg:block lg:col-span-5 lg:pt-24">
+          {/* Desktop only, like home: the trade's pair of characters stands on the answer card. */}
+          <div className="hidden lg:block lg:col-span-5">
+            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "74%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
         </div>
       </section>
 
-      {/* 2. What customers ask AI: one question as a pull-quote, the rest as rows. */}
-      <Section id="customer-questions" labelledBy="asks-title" tint width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-          <div className="lg:col-span-5">
-            <h2 id="asks-title" style={h2}>What customers ask AI about {industry.topic}</h2>
-            <p style={muted}>Examples of the kind of question the audit asks for {industry.audience}, written by {SITE.name}. Each is tied to a real suburb.</p>
-          </div>
-          <blockquote className="lg:col-span-7" style={{ margin: 0, paddingLeft: "var(--space-3)", borderLeft: "3px solid var(--color-accent)" }}>
-            <p style={{ fontFamily: display, fontSize: "var(--step-4)", fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.015em", color: "var(--color-text)", margin: 0 }}>&ldquo;{firstPrompt}&rdquo;</p>
-          </blockquote>
-          <ul className="lg:col-span-7 lg:col-start-6" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {restPrompts.map((prompt) => (
-              <li key={prompt} style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)", fontSize: "var(--step-2)", color: "var(--color-text)", lineHeight: 1.55 }}>
-                &ldquo;{prompt}&rdquo;
-              </li>
-            ))}
-          </ul>
+      {/* Editorial photo band: an illustrative image, captioned once, never shown as a client job. */}
+      <figure className="gv-container" style={{ margin: "0 auto", paddingBottom: "var(--space-section)" }}>
+        <div style={{ position: "relative", aspectRatio: "21 / 9", borderRadius: "var(--radius-1)", overflow: "hidden", background: "var(--color-bg-section)" }}>
+          <Image src={industry.photo.src} alt={industry.photo.alt} fill sizes="(min-width: 1280px) 1200px, 100vw" style={{ objectFit: "cover", objectPosition: "center 60%" }} />
+        </div>
+        <figcaption style={{ fontSize: "11px", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>Illustrative AI-generated image, not a client job.</figcaption>
+      </figure>
+
+      {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
+      <Section id="what-homeowners-check" labelledBy="checks-title" tint>
+        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {industry.checks.map((check, i) => (
+            <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
+              <span aria-hidden="true" className="gv-timeline-node" style={{ marginBottom: "0.9rem" }}>{i + 1}</span>
+              <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "var(--step-4)", fontWeight: 700 }}>{check.title}</h3>
+              <p style={body}>{check.text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
+          <RunCheck href={FORM_ANCHOR}>{CTA.hero}</RunCheck>
+          <BookLink label={CTA.talkShort} />
         </div>
       </Section>
 
-      {/* 3. What we check: the two that decide it, then the rest. */}
-      <Section id="what-we-check" labelledBy="checks-title" width="wide">
-        <h2 id="checks-title" style={h2}>What we check for {industry.audience}</h2>
-        <p style={muted}>The Full AI Visibility Audit looks at these for your business. The free request is where it starts.</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6" style={{ marginTop: "var(--space-4)" }}>
-          {mainChecks.map((check) => (
-            <div key={check.title} style={{ padding: "var(--space-3) 0", borderTop: "2px solid var(--color-text)" }}>
-              <h3 style={{ ...h3, fontSize: "var(--step-4)", fontWeight: 700 }}>{check.title}</h3>
-              <p style={{ ...body, maxWidth: "34rem" }}>{check.text}</p>
-            </div>
-          ))}
-          {minorChecks.map((check) => (
-            <div key={check.title} style={{ padding: "var(--space-2) 0", borderTop: "1px solid var(--color-border-strong)" }}>
-              <h3 style={h3}>{check.title}</h3>
-              <p style={{ ...body, maxWidth: "34rem" }}>{check.text}</p>
-            </div>
-          ))}
-        </div>
-        <CtaRow href={FORM_ANCHOR} label={CTA.industry(industry.noun)} />
-      </Section>
-
-      {/* 4. A list of links vs a short answer, for this industry, with made-up data. */}
-      <Section id="the-shift" labelledBy="shift-title" tint width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
+      {/* 3. A list of links vs a short answer, for this industry, with made-up data. */}
+      <Section id="the-shift" labelledBy="shift-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-4">
+            <Eyebrow>List or answer</Eyebrow>
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
-            <p style={muted}>A search shows a list of {industry.audience} to compare. An AI assistant can reply with one answer that names only a few. Nobody can promise yours will be one of them.</p>
-            <div style={{ marginTop: "var(--space-3)" }}>
-              <SampleLabel extra="the businesses, links and answer here are invented" />
-            </div>
+            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
           </div>
-          <div className="lg:col-span-4 lg:col-start-5">
+          <div className="lg:col-span-5">
             <SearchResultsMock data={industry.shift.search} />
           </div>
-          <div className="lg:col-span-4 lg:pt-16 lg:hidden">
+          <div className="lg:hidden">
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
-          <p className="hidden lg:block lg:col-span-4" style={{ ...body, alignSelf: "center" }}>
-            Compare it with the AI-style answer near the top of this page: same made-up businesses, but a short answer that names only a few.
+          <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
+            Compare it with the AI-style answer at the top of this page: the same fictional businesses, fewer names.
           </p>
         </div>
       </Section>
 
-      {/* 5–6. Shared: how it works, the offer. */}
-      <HowItWorksSection paidAudit={paidAudit} ctaHref={FORM_ANCHOR} />
-      <OfferSection paidAudit={paidAudit} {...(health ? { healthText: HEALTH_PAGE_TEXT } : {})} />
+      {/* 4. Shared with home: how it works and what it costs. */}
+      <StepsPricingSection ctaHref={FORM_ANCHOR} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 
-      {/* 7. The full free-check form, with the trade filled in. */}
-      <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark" style={{ background: "var(--color-accent-deepest)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 items-start">
-          <div className="lg:col-span-5">
-            <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Find out what AI says about your {industry.noun}</h2>
-            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: 0 }}>
-              Your trade is already filled in. {freeCheckBandLine()}
-            </p>
-            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
-              Rather speak to a person? <BookLink light />
-            </p>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <LeadForm id="check" paidAudit={paidAudit} defaultTrade={industry.trade} live={freeCheckLive()} />
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Industry FAQ (no FAQ rich-result markup on these pages). */}
-      <Section id="industry-faq" labelledBy="faq-title" width="wide">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+      {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (lib/landing/schema.ts). */}
+      <Section id="industry-faq" labelledBy="faq-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
               <h2 id="faq-title" style={h2}>Questions from {industry.audience}</h2>
-              <p style={muted}>
+              <div data-answer-block="" style={{ borderLeft: "3px solid var(--color-accent)", paddingLeft: "1.1rem", marginTop: "1.5rem" }}>
+                <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, margin: "0 0 0.4rem" }}>{industry.answer.q}</h3>
+                <p style={{ ...body, margin: 0 }}>{industry.answer.a}</p>
+              </div>
+              <p style={{ ...muted, marginTop: "1.25rem" }}>
                 Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
               </p>
             </div>
           </div>
-          <div className="lg:col-span-7 lg:col-start-6" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
+          <div className="lg:col-span-8" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {industry.faqs.map((item, i) => (
               <details key={item.q} open={i === 0} className="gv-faq">
                 <summary>{item.q}</summary>
@@ -173,7 +145,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         </div>
       </Section>
 
-      {/* 9. Advertising rules, for regulated industries. */}
+      {/* 8. Advertising rules, for regulated industries. */}
       {industry.rules ? (
         <Section id="advertising-rules" labelledBy="rules-title" tint width="narrow">
           <div style={{ paddingLeft: "var(--space-3)", borderLeft: "3px solid var(--color-text)" }}>
@@ -187,24 +159,52 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         </Section>
       ) : null}
 
-      {/* 10. Other industries: plain links, kept for internal linking. */}
-      <Section id="other-industries" labelledBy="other-title" width="wide" tint={!industry.rules}>
-        <h2 id="other-title" style={{ ...h2, fontSize: "var(--step-5)" }}>AI visibility for other local businesses</h2>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6" style={{ listStyle: "none", padding: 0, margin: "var(--space-3) 0 0" }}>
-          {related.map((r) => (
-            <li key={r.slug}>
-              <a href={industryPath(r.slug)} className="gv-row-link" data-related-industry="">
-                <IndustryIcon name={r.icon} size={20} />
-                <span>{r.name}</span>
-                <ArrowRight size={14} weight="bold" aria-hidden="true" className="gv-row-arrow" />
-              </a>
+      {/* The full form, with the trade filled in: the last thing on the page before related links. */}
+      <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
+          <div className="lg:col-span-5">
+            <div aria-hidden="true" style={{ display: "flex", gap: "0.6rem", marginBottom: "1.5rem" }}>
+              {CAST_ORDER[industry.slug === "hvac" ? "hvac" : "solar"].map((name, i) => (
+                <CastChip key={name} name={name} size={52} phase={i / 5} ring />
+              ))}
+            </div>
+            <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
+            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: "1rem 0 0" }}>
+              Your trade is already picked. {freeCheckBandLine()}
+            </p>
+            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
+              Rather speak to a person? <BookLink light />
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <ScorecardForm id="check" paidAudit={paidAudit} defaultTrade={scorecardTrade} />
+          </div>
+        </div>
+      </section>
+
+      {/* The other installer page and the method, for internal linking: one row, not a sparse grid. */}
+      <section id="related-pages" aria-labelledby="related-title" style={{ padding: "2.5rem 0" }}>
+        <div className="gv-container flex flex-col md:flex-row md:items-center" style={{ gap: "1rem 2.5rem" }}>
+          <h2 id="related-title" style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0, whiteSpace: "nowrap" }}>Related pages</h2>
+          <ul className="flex flex-col sm:flex-row flex-wrap" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.5rem 2rem" }}>
+            {related.map((r) => (
+              <li key={r.slug}>
+                <a href={r.path} className="gv-link gv-link-arrow" data-related-industry="">
+                  <IndustryIcon name={r.icon} size={18} />
+                  {r.name} installer marketing
+                  <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/how-we-check" className="gv-link gv-link-arrow">How the free Scorecard is checked <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
             </li>
-          ))}
-        </ul>
-        <p style={{ marginTop: "var(--space-3)" }}>
-          <a href={INDUSTRIES_PATH} className="gv-link">View all industries</a>
-        </p>
-      </Section>
+            <li>
+              <a href="/seo-vs-ai-search" className="gv-link gv-link-arrow">SEO and AI search, explained <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
+            </li>
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

@@ -2,18 +2,20 @@
  * Industry landing pages (lib/landing/industries.ts), run from npm run seo:check.
  *
  * For every industry: title ≤ 60 characters (warn above 60, fail above 70),
- * meta description ≤ 160 that names the industry, the free check and "improve
- * your chances", exactly 5 prompts, 3 to 4 checks, 6 to 8 FAQs, 8 related slugs
- * that exist, made-up mock names, the rules sentence on regulated pages, the
+ * meta description ≤ 160 that names the industry and the free Scorecard, an H1,
+ * exactly 3 checks (the Scorecard's three), a static route under its own path,
+ * 6 to 8 FAQs, 1 to 8 related slugs (each must exist, none repeated, none
+ * itself), made-up mock names, the rules sentence on regulated pages, the
  * truthful-claims guard (lib/claims.ts) on all copy, the clinic patterns
  * (lib/clinicRules.ts) on the health pages, and uniqueness: the Jaccard
- * similarity of any two pages' industry-specific text (sub, prompts, checks,
- * FAQ answers), on word 3-shingles, must be under 0.4.
+ * similarity of any two pages' industry-specific text (sub, checks, FAQ
+ * answers), on word 3-shingles, must be under 0.4.
  */
 import assert from "node:assert/strict";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
 import { findClinicIssues } from "../lib/clinicRules";
 import { HEALTH_SLUGS, INDUSTRIES, REGULATED_SLUGS, RULES_SENTENCE, industryCopy, industrySpecificText, type Industry } from "../lib/landing/industries";
+import { FICTIONAL_BUSINESSES } from "../lib/samplePreview";
 import { INDEXABLE_ROUTES } from "../lib/site";
 
 export const TITLE_WARN = 60;
@@ -23,11 +25,8 @@ export const META_MAX = 160;
 export const META_TARGET = 155;
 export const SIMILARITY_MAX = 0.4;
 
-/** The 20 industries in the spec (growvera-kit/docs/seo/industry-keywords.md). */
-const SPEC_SLUGS = [
-  "accountants", "builders", "chiropractors", "cleaners", "dentists", "electricians", "financial-advisers", "hair-salons", "hvac", "landscapers",
-  "law-firms", "mechanics", "med-spas", "mortgage-brokers", "painters", "physiotherapists", "plumbers", "real-estate-agents", "roofers", "vets",
-];
+/** The industries in scope: HVAC and Solar & Battery. */
+const SPEC_SLUGS = ["hvac", "solar-battery"];
 
 export function shingles(text: string, n = 3): Set<string> {
   const words = text.toLowerCase().replace(/[’']/g, "").match(/[a-z0-9$]+/g) ?? [];
@@ -73,17 +72,19 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
   const warnings: string[] = [];
   const slugs = INDUSTRIES.map((i) => i.slug);
 
-  if (JSON.stringify([...slugs].sort()) !== JSON.stringify([...SPEC_SLUGS].sort())) failures.push(`industries ${JSON.stringify(slugs)} do not match the 20 in the spec`);
+  if (JSON.stringify([...slugs].sort()) !== JSON.stringify([...SPEC_SLUGS].sort())) failures.push(`industries ${JSON.stringify(slugs)} do not match the in-scope list ${JSON.stringify(SPEC_SLUGS)}`);
   if (new Set(slugs).size !== slugs.length) failures.push("duplicate industry slug");
 
   const routes = new Set<string>(INDEXABLE_ROUTES.map((r) => r.path));
-  if (!routes.has("/ai-visibility/industries")) failures.push("INDEXABLE_ROUTES missing /ai-visibility/industries");
+  const paths = INDUSTRIES.map((i) => i.path);
+  if (new Set(paths).size !== paths.length) failures.push("duplicate industry path");
+  for (const path of paths) if (!/^\/[a-z]+(?:-[a-z]+)*$/.test(path)) failures.push(`industry path is not a single static segment: ${path}`);
 
   const titles = new Set<string>();
   const metas = new Set<string>();
   for (const ind of INDUSTRIES) {
     const at = (msg: string) => failures.push(`${ind.slug}: ${msg}`);
-    if (!routes.has(`/ai-visibility/for/${ind.slug}`)) at("not in INDEXABLE_ROUTES");
+    if (!routes.has(ind.path)) at("not in INDEXABLE_ROUTES");
     if (!/^[a-z]+(?:-[a-z]+)*$/.test(ind.slug)) at("slug is not lower-case words with hyphens");
 
     if (ind.title.length > TITLE_FAIL) at(`title is ${ind.title.length} characters (fail above ${TITLE_FAIL})`);
@@ -94,8 +95,7 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
 
     const meta = ind.metaDescription;
     if (meta.length > META_MAX) at(`meta description is ${meta.length} characters (max ${META_MAX})`);
-    if (!/free AI visibility check/i.test(meta)) at("meta description must name the free check");
-    if (!/improve your chances/i.test(meta)) at('meta description must say "improve your chances"');
+    if (!/free Enquiry & Visibility Scorecard/i.test(meta)) at("meta description must name the free Scorecard");
     if (meta.length > META_TARGET) warnings.push(`${ind.slug}: meta description is ${meta.length} characters (target ${META_TARGET})`);
     const nameWords = `${ind.audience} ${ind.noun}`.toLowerCase().split(/\s+/).filter((w) => w.length > 3 && !["and", "business", "businesses", "clinic", "practice", "firm"].includes(w));
     const stem = (w: string) => w.replace(/s$/, "").slice(0, Math.max(3, w.length - 4));
@@ -103,17 +103,17 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     if (metas.has(meta)) at("duplicate meta description");
     metas.add(meta);
 
-    if (ind.h1Words.length < 2) at("needs at least 2 rotating H1 words");
-    if (ind.prompts.length !== 5) at(`has ${ind.prompts.length} prompts, needs exactly 5`);
-    for (const p of ind.prompts) if (!p.includes("?")) at(`prompt is not a question: ${p}`);
-    if (ind.checks.length < 3 || ind.checks.length > 4) at(`has ${ind.checks.length} checks, needs 3 to 4`);
+    if (!ind.h1.trim()) at("needs an H1");
+    const answerWords = ind.answer.a.split(/\s+/).length;
+    if (answerWords < 40 || answerWords > 60) at(`answer block is ${answerWords} words, needs 40 to 60`);
+    if (ind.checks.length !== 3) at(`has ${ind.checks.length} checks, needs exactly 3`);
     if (ind.faqs.length < 6 || ind.faqs.length > 8) at(`has ${ind.faqs.length} FAQs, needs 6 to 8`);
     const answers = ind.faqs.map((f) => f.a);
     if (new Set(answers).size !== answers.length) at("FAQ answers repeat");
     if (!ind.faqs.some((f) => /^No\b/.test(f.a) && /promise .* recommended\?$/i.test(f.q))) at('needs the "Can you promise … recommended?" FAQ with an honest "No"');
     if (!ind.faqs.some((f) => /how long/i.test(f.q) && /no (?:set|fixed|promised) timeframe/i.test(f.a))) at("needs the timing FAQ with no promised timeframe");
 
-    if (ind.related.length !== 8) at(`has ${ind.related.length} related slugs, needs 8`);
+    if (ind.related.length < 1 || ind.related.length > 8) at(`has ${ind.related.length} related slugs, needs 1 to 8`);
     if (new Set(ind.related).size !== ind.related.length) at("related slugs repeat");
     for (const r of ind.related) {
       if (r === ind.slug) at("lists itself as related");
@@ -121,10 +121,17 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     }
 
     const { search, answer } = ind.shift;
-    const names = [...answer.names.map((n) => n.name), ...search.results.filter((r) => !/directory/i.test(r.title)).map((r) => r.title.split(" | ")[0])];
-    for (const n of names) if (!/^(?:Sample|Example)\b/.test(n)) at(`mock name must read as made up: ${n}`);
-    for (const r of search.results) if (!r.url.endsWith(".example")) at(`mock URL must use .example: ${r.url}`);
-    for (const r of search.results.filter((x) => /directory/i.test(x.title))) if (!/Local [a-z ]*directory/.test(r.title)) at(`directory label must be generic: ${r.title}`);
+    // Every mock name and URL comes from the one approved list (lib/samplePreview.ts FICTIONAL_BUSINESSES).
+    const approved = Object.values(FICTIONAL_BUSINESSES);
+    const directory = FICTIONAL_BUSINESSES.tradeshortlist;
+    const resultNames = search.results.map((r) => (r.url === directory.domain ? directory.name : r.title.split(" | ")[0]));
+    for (const n of [...answer.names.map((x) => x.name), ...resultNames]) if (!approved.some((b) => b.name === n)) at(`mock name is not on the approved fictional list: ${n}`);
+    for (const r of search.results) {
+      const b = approved.find((x) => x.domain === r.url);
+      if (!b) at(`mock URL is not on the approved fictional list: ${r.url}`);
+      else if (!r.title.includes(b.name)) at(`mock URL ${r.url} belongs to ${b.name}, not "${r.title}"`);
+      if (r.photo && !/^\/visuals\/search\/[a-z-]+\.webp$/.test(r.photo)) at(`mock photo must live in /visuals/search/: ${r.photo}`);
+    }
 
     const regulated = REGULATED_SLUGS.includes(ind.slug);
     if (regulated && ind.rules?.lead !== RULES_SENTENCE) at("regulated industry needs the rules sentence");

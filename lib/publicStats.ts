@@ -1,46 +1,65 @@
 /**
- * Published figures shown in the homepage "problem" section.
+ * Every published figure the public pages show, one entry each (owner rules
+ * 19 Nov and 9 Dec 2026): a named source, a date, a link and the scope it
+ * covers. These are other people's figures, not GrowVera results.
+ * scripts/pricing-check.ts fails a page that shows a figure without its
+ * source link.
  *
- * Rules (founder, 19 Nov 2026): every figure has a named source, a date and a
- * link; these are other people's figures, not GrowVera results; no AI product
- * is named on the page while PUBLIC_ENGINES is empty (lib/answerEngines.ts),
- * so the source's per-product figures are not used.
+ * Checked 9 Dec 2026 against the founder's evidence report
+ * (au-installer-pain-evidence.pdf) and a web search that returned each URL and
+ * the quoted figure. The primary pages could not be opened from the build
+ * session's network, so `checkedVia` says so. The founder opens each link
+ * before the PR is merged.
  *
- * Source, checked against the release itself on 19 Nov 2026:
- *   Roy Morgan, Article No. 10248, "13.6 million Australians now use AI tools",
- *   Tuesday 2 June 2026. Roy Morgan Single Source, January–March 2026.
- *   Base: Australians 14+, n=14,646. "AI tools" means use in an average four
- *   weeks. Quoted figures: 58% of Australians 14+ (13.6 million); 74% of
- *   25-34s; 72% of 35-49s; 50% of 50-64s.
- *
- * What it does not say: it measures general AI tool use, not how people find
- * or choose a local business, and it has no NSW breakdown. The note below
- * says so on the page.
+ * Left out on purpose:
+ *   - Service.com.au "22% hired when quoted in the first hour vs 7% at three
+ *     days": in the report, but no source page was found for it.
+ *   - Vendor close rates and cost per sale: lead sellers and agencies only.
+ *     They appear as labelled calculator assumptions (lib/stakes.ts), not as facts.
+ *   - Roy Morgan AI-tool use: true, but it does not measure how homeowners
+ *     choose an installer, and AI answers are now a bonus check.
  */
 export interface PublicStat {
+  id: string;
+  /** The figure as printed, e.g. "44%". */
   figure: string;
+  /** The sentence it sits in. */
   text: string;
+  source: string;
+  date: string;
+  url: string;
+  /** What the figure does and does not cover, shown under it. */
+  scope: string;
+  checkedVia: string;
 }
-
-export const PUBLIC_STATS_SOURCE = {
-  name: "Roy Morgan, “13.6 million Australians now use AI tools” (Roy Morgan Single Source, January–March 2026, Australians aged 14+, n=14,646)",
-  date: "2 June 2026",
-  url: "https://roymorgan-cms-prod.s3.ap-southeast-2.amazonaws.com/wp-content/uploads/2026/06/02050113/10248-Artificial-Intelligence-AI-Tools-Usage-March-2026.pdf",
-} as const;
 
 export const PUBLIC_STATS: readonly PublicStat[] = [
   {
-    figure: "58%",
-    text: "of Australians aged 14 and over, about 13.6 million people, used AI tools in an average four weeks, January to March 2026.",
+    id: "first-quote",
+    figure: "44%",
+    text: "of home jobs went to the first tradie to send a quote, even though the average job drew six quotes.",
+    source: "Service.com.au press release",
+    date: "November 2026",
+    url: "https://www.einnews.com/pr_news/957645077/first-tradie-to-quote-wins-44-of-home-jobs-service-com-au-data-shows",
+    scope: "Service.com.au marketplace data, 12 months to October 2026. All trades, not only Solar & Battery or HVAC.",
+    checkedVia: "Web search result, 9 Dec 2026. Primary page not opened from the build session.",
   },
   {
-    figure: "74% and 72%",
-    text: "of Australians aged 25–34 and 35–49, the two age groups most likely to use AI tools.",
-  },
-  {
-    figure: "50%",
-    text: "of Australians aged 50–64.",
+    id: "solarquotes-lead",
+    figure: "A$60",
+    text: "ex GST is what SolarQuotes charges an installer for one solar lead, shared with up to three installers.",
+    source: "SolarQuotes lead pricing article",
+    date: "June 2026",
+    url: "https://support.solarquotes.com.au/hc/en-us/articles/115000931934",
+    scope: "One marketplace's price. Others charge differently.",
+    checkedVia: "Web search result, 9 Dec 2026. Primary page not opened from the build session.",
   },
 ];
 
-export const PUBLIC_STATS_NOTE = "These figures measure general use of AI tools. They do not measure how people choose a local business, and they are not GrowVera results.";
+export function getStat(id: string): PublicStat {
+  const stat = PUBLIC_STATS.find((s) => s.id === id);
+  if (!stat) throw new Error(`unknown public stat: ${id}`);
+  return stat;
+}
+
+export const PUBLIC_STATS_NOTE = "These are other businesses' published figures, not GrowVera results.";

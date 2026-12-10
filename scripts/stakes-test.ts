@@ -1,89 +1,127 @@
 /**
- * Unit checks for the "What could more work be worth?" estimator maths
- * (lib/stakes.ts) and its copy (CI runs it: npm run stakes:test). Pure
- * functions; no network.
+ * Unit checks for the home-page stakes calculator maths (lib/stakes.ts) and its
+ * copy (CI runs it: npm run stakes:test). Pure functions; no network.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { capacityBand, cleanStakeInputs, estimateStakes, formatAudWhole, formatMoreJobs, jobValueBand, STAKE_DEFAULTS, STAKE_LIMITS, stakeSentences } from "../lib/stakes";
-import { CAPACITIES, JOB_VALUES } from "../lib/qualify";
+import { cleanStakeInputs, COLD_PRESETS, estimateStakes, formatAudWhole, formatInstalls, formatPercent, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS } from "../lib/stakes";
 import { findBannedClaims } from "../lib/claims";
+import { NO_OUTCOME_LINE } from "../lib/plans";
+import { getStat } from "../lib/publicStats";
 
-// Defaults: room for 4 more jobs at A$800 = A$3,200 a month, A$38,400 a year; 1 in 10 → A$320.
-assert.deepEqual(STAKE_DEFAULTS, { jobValue: 800, moreJobs: 4, aiInTen: 1 });
-assert.deepEqual(STAKE_LIMITS.jobValue, { min: 100, max: 20000, step: 50 });
-assert.deepEqual([STAKE_LIMITS.moreJobs.min, STAKE_LIMITS.moreJobs.max], [1, 40]);
-assert.deepEqual([STAKE_LIMITS.aiInTen.min, STAKE_LIMITS.aiInTen.max], [0, 10]);
-assert.deepEqual(estimateStakes(STAKE_DEFAULTS), { valuePerMonth: 3200, valuePerYear: 38400, aiValuePerMonth: 320 });
-assert.deepEqual(stakeSentences(STAKE_DEFAULTS), {
-  headline: "4 more jobs a month would be worth about A$3,200 a month (A$38,400 a year).",
-  aiLine: "At your guess, about 1 in 10 new customers start by asking an AI assistant, so roughly A$320 a month of that extra work would come from customers who asked one first.",
-});
+// Defaults and presets. No rate defaults to 0.
+assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, closeRate: 25, coldPct: 25, marginPct: null });
+assert.deepEqual(JOB_PRESETS.map((p) => [p.id, p.jobValue]), [["solar", 15000], ["aircon", 10756], ["custom", null]]);
+assert.deepEqual([...COLD_PRESETS], [15, 25, 40]);
 
-// Worked example: A$2,500 a job, room for 6 more, 3 in 10 → A$15,000 a month, A$180,000 a year, A$4,500.
-assert.deepEqual(estimateStakes({ jobValue: 2500, moreJobs: 6, aiInTen: 3 }), { valuePerMonth: 15000, valuePerYear: 180000, aiValuePerMonth: 4500 });
-
-// k = 0: no AI figure at all, and the line says so plainly.
-assert.equal(estimateStakes({ ...STAKE_DEFAULTS, aiInTen: 0 }).aiValuePerMonth, 0);
-const none = stakeSentences({ ...STAKE_DEFAULTS, aiInTen: 0 });
-assert.equal(none.aiLine, "At your guess, none of your new customers start with an AI assistant.");
-assert.ok(!/A\$/.test(none.aiLine), "k = 0 omits the AI dollar figure");
-
-// k = 10 and the largest inputs.
-assert.deepEqual(estimateStakes({ jobValue: 20000, moreJobs: 40, aiInTen: 10 }), { valuePerMonth: 800000, valuePerYear: 9600000, aiValuePerMonth: 800000 });
-assert.equal(stakeSentences({ jobValue: 20000, moreJobs: 40, aiInTen: 10 }).headline, "40 more jobs a month would be worth about A$800,000 a month (A$9,600,000 a year).");
-
-// One job reads "1 more job", never "1 more jobs".
-assert.equal(stakeSentences({ ...STAKE_DEFAULTS, moreJobs: 1 }).headline, "1 more job a month would be worth about A$800 a month (A$9,600 a year).");
-
-// Untrusted input (strings from inputs, blanks, NaN, out of range, fractions) is clamped, rounded or defaulted, never NaN.
-assert.deepEqual(cleanStakeInputs({ jobValue: "", moreJobs: "", aiInTen: "" }), STAKE_DEFAULTS, "blank inputs use the defaults");
-assert.deepEqual(cleanStakeInputs({}), STAKE_DEFAULTS);
-assert.deepEqual(cleanStakeInputs({ jobValue: "abc", moreJobs: "150", aiInTen: "-5" }), { jobValue: 800, moreJobs: 40, aiInTen: 0 });
-assert.deepEqual(cleanStakeInputs({ jobValue: "5", moreJobs: "0" }), { jobValue: 100, moreJobs: 1, aiInTen: 1 });
-assert.deepEqual(cleanStakeInputs({ jobValue: "999999", aiInTen: "11" }), { jobValue: 20000, moreJobs: 4, aiInTen: 10 });
-assert.deepEqual(cleanStakeInputs({ jobValue: "850.6", moreJobs: "2.5", aiInTen: "1.4" }), { jobValue: 851, moreJobs: 3, aiInTen: 1 }, "whole numbers only");
-assert.equal(cleanStakeInputs({ jobValue: Infinity }).jobValue, 800);
-for (const v of Object.values(estimateStakes({ jobValue: "x", moreJobs: undefined }))) assert.ok(Number.isInteger(v));
-// Any whole-dollar job value with an odd tenth still prints whole dollars.
-assert.equal(estimateStakes({ jobValue: 855, moreJobs: 1, aiInTen: 1 }).aiValuePerMonth, 86);
-
-// AUD formatting: whole dollars, always "A$", thousands separators. Jobs are always whole.
-assert.equal(formatAudWhole(320), "A$320");
-assert.equal(formatAudWhole(38400), "A$38,400");
-assert.equal(formatAudWhole(1234.5), "A$1,235");
-assert.equal(formatAudWhole(NaN), "A$0");
-assert.equal(formatMoreJobs(1), "1 more job");
-assert.equal(formatMoreJobs(4), "4 more jobs");
-assert.equal(formatMoreJobs(2.6), "3 more jobs");
-for (let k = 0; k <= 10; k++) for (const n of [1, 3, 7, 40]) {
-  const s = stakeSentences({ jobValue: 855, moreJobs: n, aiInTen: k });
-  assert.ok(!/\d\.\d/.test(s.headline + s.aiLine), "no fractional jobs or cents in the copy");
+// Hand-checked at the defaults: 30 leads x A$60 = A$1,800 a month.
+// 25% go cold: 7.5 leads, A$450 a month, A$5,400 a year spent on them.
+// At a 25% close rate those 7.5 leads would win 1.875 jobs, x A$15,000 = A$28,125 a month, A$337,500 a year.
+// Cost per sale: worked leads 22.5 x 25% = 5.625 sales, A$1,800 / 5.625 = A$320. All 30 worked: 7.5 sales, A$240.
+{
+  const e = estimateStakes(STAKE_DEFAULTS);
+  assert.equal(e.leadSpend, 1800);
+  assert.equal(e.coldLeads, 7.5);
+  assert.equal(e.coldSpendPerMonth, 450);
+  assert.equal(e.coldSpendPerYear, 5400);
+  assert.equal(e.coldJobs, 1.875);
+  assert.equal(e.coldRevenuePerMonth, 28125);
+  assert.equal(e.coldRevenuePerYear, 337500);
+  assert.equal(e.costPerSaleNow, 320);
+  assert.equal(e.costPerSaleAllWorked, 240);
+  assert.equal(e.coldGrossProfitPerMonth, null, "no margin entered: no gross profit lines");
+  assert.equal(e.coldGrossProfitPerYear, null);
 }
 
-// Bands map onto the form's step-2 values (capacity: under 5, 5–15, 15–40, 40+).
-assert.deepEqual([99, 499, 500, 1999, 2000, 10000, 10001].map(jobValueBand), ["under-500", "under-500", "500-2000", "500-2000", "2000-10000", "2000-10000", "over-10000"]);
-assert.deepEqual([1, 4, 5, 14, 15, 39, 40].map(capacityBand), ["under-5", "under-5", "5-15", "5-15", "15-40", "15-40", "40+"]);
-const jobValues = new Set<string>(JOB_VALUES.map((o) => o.value));
-const capacities = new Set<string>(CAPACITIES.map((o) => o.value));
-for (const n of [100, 800, 2500, 20000]) assert.ok(jobValues.has(jobValueBand(n)));
-for (const n of [1, 4, 10, 30, 40]) assert.ok(capacities.has(capacityBand(n)));
+// HVAC preset: 1.875 x A$10,756 = A$20,167.50 a month, A$242,010 a year.
+assert.equal(estimateStakes({ ...STAKE_DEFAULTS, jobValue: 10756 }).coldRevenuePerYear, 242010);
 
-// Copy: the estimator's own text and sentences pass the claims guard and carry the required labels.
+// Margin: 35% of A$28,125 = A$9,843.75 a month, A$118,125 a year. Zero margin is a figure, not blank.
+{
+  const e = estimateStakes({ ...STAKE_DEFAULTS, marginPct: "35" });
+  assert.equal(e.coldGrossProfitPerMonth, 9843.75);
+  assert.equal(e.coldGrossProfitPerYear, 118125);
+  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, marginPct: 0 }).coldGrossProfitPerMonth, 0);
+}
+
+// Blank margin: null, never 0 and never the default.
+assert.equal(cleanStakeInputs({ marginPct: "" }).marginPct, null);
+assert.equal(cleanStakeInputs({ marginPct: "   " }).marginPct, null);
+assert.equal(cleanStakeInputs({ marginPct: "abc" }).marginPct, null);
+assert.equal(cleanStakeInputs({}).marginPct, null);
+
+// Clamping: negatives go to the minimum, over-range goes to the maximum.
+assert.deepEqual(
+  cleanStakeInputs({ jobValue: "-5", leads: "-3", costPerLead: "-1", closeRate: "-0.2", coldPct: "-7", marginPct: "-10" }),
+  { jobValue: STAKE_LIMITS.jobValue.min, leads: 0, costPerLead: 0, closeRate: 0, coldPct: 0, marginPct: 0 },
+);
+assert.deepEqual(
+  cleanStakeInputs({ jobValue: "999999", leads: "5000", costPerLead: "9999", closeRate: "150", coldPct: "101", marginPct: "250" }),
+  { jobValue: 50000, leads: 1000, costPerLead: 1000, closeRate: 100, coldPct: 100, marginPct: 100 },
+);
+
+// Percentages above 100 clamp to 100, so cold leads never exceed the leads bought.
+assert.equal(estimateStakes({ leads: 30, coldPct: 250 }).coldLeads, 30);
+
+// NaN, blank and non-numeric input: every field except margin falls back to its default, never a silent 0.
+assert.deepEqual(cleanStakeInputs({ jobValue: "abc", leads: NaN, costPerLead: Infinity, closeRate: "x", coldPct: undefined }), STAKE_DEFAULTS);
+assert.deepEqual(cleanStakeInputs({ leads: "", closeRate: "", coldPct: "  " }), STAKE_DEFAULTS, "blank fields use the defaults, not 0");
+for (const v of Object.values(estimateStakes({ leads: "abc", closeRate: NaN, marginPct: "" }))) {
+  assert.ok(v === null || Number.isFinite(v), "no NaN in outputs");
+}
+
+// Zero close rate: no sales, so both costs per sale are null, not Infinity or NaN.
+{
+  const e = estimateStakes({ ...STAKE_DEFAULTS, closeRate: 0 });
+  assert.equal(e.coldJobs, 0);
+  assert.equal(e.coldRevenuePerYear, 0);
+  assert.equal(e.costPerSaleNow, null);
+  assert.equal(e.costPerSaleAllWorked, null);
+  assert.equal(estimateStakes({ ...STAKE_DEFAULTS, leads: 0 }).costPerSaleAllWorked, null, "no leads, no cost per sale");
+}
+
+// Every lead goes cold: no sales now, so the current cost per sale is null.
+assert.equal(estimateStakes({ ...STAKE_DEFAULTS, coldPct: 100 }).costPerSaleNow, null);
+// Nothing goes cold: both costs per sale match and nothing is spent on cold leads.
+{
+  const e = estimateStakes({ ...STAKE_DEFAULTS, coldPct: 0 });
+  assert.equal(e.coldSpendPerYear, 0);
+  assert.equal(e.costPerSaleNow, e.costPerSaleAllWorked);
+}
+
+// Rounding: rates keep one decimal; money is shown in whole dollars; counts to one decimal.
+assert.equal(cleanStakeInputs({ coldPct: "7.26" }).coldPct, 7.3);
+assert.equal(cleanStakeInputs({ closeRate: "5.04" }).closeRate, 5);
+assert.equal(cleanStakeInputs({ jobValue: "10756.4", leads: "29.6", costPerLead: "60.5" }).jobValue, 10756);
+assert.equal(cleanStakeInputs({ leads: "29.6" }).leads, 30);
+assert.equal(formatAudWhole(1200), "A$1,200");
+assert.equal(formatAudWhole(821.9178), "A$822");
+assert.equal(formatAudWhole(1234.5), "A$1,235");
+assert.equal(formatAudWhole(NaN), "A$0");
+assert.equal(formatInstalls(1.875), "1.9");
+assert.equal(formatInstalls(7.5), "7.5");
+assert.equal(formatInstalls(3), "3");
+assert.equal(formatInstalls(-0.4), "0", "counts never display as negative");
+assert.equal(formatPercent(25), "25%");
+assert.equal(formatPercent(7.3), "7.3%");
+
+// Copy: the claims guard passes on the component source and the outcome line is the shared one.
 const src = readFileSync(join(__dirname, "../components/StakeEstimator.tsx"), "utf8");
-assert.ok(src.includes("Illustrative estimate from the numbers you enter. Not a prediction and not a result for your business."));
-assert.ok(src.includes("What&apos;s a typical job worth to you?"));
-assert.ok(src.includes("How many more jobs a month could you take on?"));
-assert.ok(src.includes("Out of every 10 new customers, how many do you think ask an AI assistant first?"));
-assert.ok(src.includes("Your guess. There&apos;s no reliable figure for this yet."));
-assert.ok(src.includes("The audit records whether AI assistants name your business. The free request is where it starts."));
-assert.ok(src.includes("Use these numbers in my request"));
-const sentences = [STAKE_DEFAULTS, { ...STAKE_DEFAULTS, aiInTen: 0 }, { ...STAKE_DEFAULTS, moreJobs: 1 }].flatMap((i) => Object.values(stakeSentences(i)));
-assert.deepEqual(findBannedClaims(src + " " + sentences.join(" ")), [], "estimator copy passes the claims guard");
-const home = readFileSync(join(__dirname, "../app/page.tsx"), "utf8") + readFileSync(join(__dirname, "../components/home/HomeView.tsx"), "utf8");
-assert.ok(home.includes("What could more work be worth to you?"), "section heading");
-assert.ok(home.includes("The figure is illustrative, not a prediction."), "estimator caveat kept");
-assert.ok(!/\blosing\b|\blost\b/i.test(src + home + sentences.join(" ")), "no loss wording on the estimator or home page");
+const copy = [NO_OUTCOME_LINE, "Simple arithmetic based on your inputs, not a forecast.", getStat("solarquotes-lead").text, getStat("solarquotes-lead").scope];
+assert.equal(NO_OUTCOME_LINE, "We do not guarantee more enquiries, more installs or a place in any search or AI answer.");
+assert.ok(src.includes("What is the job worth to you?"));
+assert.ok(src.includes("Starting value, replace it with your average job."));
+assert.ok(src.includes("Starting value, replace it with your own close rate."));
+assert.ok(src.includes("Leads that go cold"), "the leak is one input the visitor recognises");
+assert.ok(!src.includes("Close rate to test"), "no second close rate to guess");
+assert.ok(src.includes('getStat("solarquotes-lead")'));
+assert.ok(src.includes("Simple arithmetic based on your inputs, not a forecast."), "one footnote, not a forecast");
+assert.ok(src.includes("Default A$60, "), "cost-per-lead hint names the default");
+assert.ok(src.includes("StatFigure") === false, "no SolarQuotes StatFigure inside the calculator");
+assert.ok(src.includes("What is the job worth to you?"));
+assert.deepEqual(findBannedClaims(src + " " + copy.join(" ")), [], "estimator copy passes the claims guard");
+assert.ok(!/\bminutes?\b|\bguarantee|\blos(?:e|ing|t)\b|\bmissed\b|costing you|wasting/i.test(src), "no banned words in the component source");
+assert.ok(!copy.some((c) => c.includes("!")), "no exclamation marks in the copy");
 
 console.log("Stakes test passed.");
