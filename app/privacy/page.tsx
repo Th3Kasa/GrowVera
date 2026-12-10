@@ -47,7 +47,7 @@ export default function PrivacyPage() {
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
           </li>
           <li>
-            <strong>If you book a call:</strong> your name, email and booking time.
+            <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. Nothing reaches Cal.com unless you open that link.
           </li>
           <li>
             <strong>If you buy a paid plan:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           <li>check your website, Google reviews and AI answers, and email you the Scorecard you asked for;</li>
           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
           <li>take payment, issue refunds and keep tax records;</li>
-          <li>send marketing email, only if you ticked the optional box;</li>
+          <li>send marketing email as section 4 describes;</li>
           <li>keep a do-not-contact list so we never email an address that opted out;</li>
           <li>meet our legal duties.</li>
         </Ul>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
           <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for, such as a booking or a receipt. These are not marketing.
         </P>
         <P>
-          <strong>Marketing email.</strong> We send it only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;. The box starts unticked, and you get the Scorecard whether or not you tick it.
+          <strong>Marketing email.</strong> If you use our form, we send you marketing email only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
         </P>
         <P>Every marketing email names GrowVera and our ABN and has an unsubscribe link. To stop marketing email at any time:</P>
         <Ul>
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
             <strong>OpenRouter and the language model it routes to</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
           </li>
           <li>
-            <strong>Cal.com</strong> (United States) books calls: your name, email and booking time, if you book.
+            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details in section 2, if you open the booking link.
           </li>
           <li>
             <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email, billing details and payment.

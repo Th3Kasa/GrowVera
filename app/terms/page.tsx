@@ -33,7 +33,7 @@ export default function TermsPage() {
 
       <LegalSection title="2. Acceptance">
         <P>
-          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy next to its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the footer of every page except the booking page, which links these Terms and the Privacy Policy.
+          You accept these Terms when you send the free Scorecard form, or when you agree a written scope for a paid plan. The free Scorecard form links the Privacy Policy below its send button. These Terms, the Privacy Policy and the Disclaimer are linked from the footer of every page except the booking page, which links these Terms and the Privacy Policy.
         </P>
         <P>
           The <Link href="/privacy">Privacy Policy</Link> and the <Link href="/disclaimer">Disclaimer</Link> form part of these Terms. If they conflict with these Terms about a refund or cancellation, these Terms prevail. Nothing in the Disclaimer removes a right the Australian Consumer Law does not allow us to remove.
@@ -43,7 +43,7 @@ export default function TermsPage() {
       <LegalSection title="3. Services">
         <P>The services described here are:</P>
         <P>
-          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
+          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
         </P>
         <P>
           (b) Paid plans. The 7-Day Conversion Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. Monthly plans have a 3-month minimum, then run month to month, and can be cancelled by email with no exit fee. The 7-Day Conversion Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
