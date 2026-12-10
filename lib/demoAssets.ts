@@ -84,11 +84,31 @@ export function isFrameRequest(secFetchDest: string | null | undefined): boolean
 const TAG_BODY = `(?:[^>"']|"[^"]*"|'[^']*')*`;
 /** The same, stopping before the next attribute name (lazy), for "the tag has this attribute somewhere". */
 const TAG_BODY_UNTIL = `(?:[^>"']|"[^"]*"|'[^']*')*?`;
-const LOADING_RELS = /\b(?:stylesheet|preconnect|preload|prefetch|dns-prefetch|icon|apple-touch-icon|manifest|modulepreload)\b/i;
+/** Named references a URL could be spelled with; numeric ones are decoded generally. */
+const NAMED_REFS: Record<string, string> = {
+  amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", colon: ":", sol: "/", bsol: "\\", period: ".", comma: ",",
+  semi: ";", quest: "?", num: "#", percnt: "%", equals: "=", lpar: "(", rpar: ")", commat: "@",
+  Tab: "\t", NewLine: "\n", nbsp: "\u00a0",
+};
+/**
+ * Decodes the character references the HTML tokenizer would decode in an
+ * attribute value (numeric, plus the named ones a URL could use), so
+ * "https&colon;&#47;&#47;host" is judged as the browser sees it.
+ */
+export function decodeAttrRefs(value: string): string {
+  return value.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([A-Za-z]+));?/g, (whole, dec?: string, hex?: string, name?: string) => {
+    if (dec || hex) {
+      const cp = dec ? parseInt(dec, 10) : parseInt(hex!, 16);
+      return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "\ufffd";
+    }
+    return name && Object.prototype.hasOwnProperty.call(NAMED_REFS, name) ? NAMED_REFS[name] : whole;
+  });
+}
 
 export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOSTS): string {
   const external = (raw: string): boolean => {
-    const url = raw.trim().replace(/&amp;/g, "&");
+    // Browsers drop tabs and newlines inside URLs, after decoding references.
+    const url = decodeAttrRefs(raw).replace(/[\t\n\r]/g, "").trim();
     if (!url || /^(?:data|blob|about|#)/i.test(url)) return false;
     if (/^(?:tel|mailto|sms):/i.test(url)) return false;
     try {
@@ -122,10 +142,10 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
     const src = attr(open, "src") ?? attr(open, "data");
     return src !== undefined && external(src) ? "" : tag;
   });
-  out = out.replace(new RegExp(`<link\\b${TAG_BODY}>`, "gi"), (tag) => {
-    const href = attr(tag, "href");
-    return href !== undefined && LOADING_RELS.test(attr(tag, "rel") ?? "") && external(href) ? "" : tag;
-  });
+  // Every <link> goes, whatever its rel or href: rel and href may be spelled with character
+  // references ("&#112;reconnect"), CSP is not proven to stop connection hints, and the builder
+  // inlines all CSS, so a demo needs none.
+  out = out.replace(new RegExp(`<link\\b${TAG_BODY}>`, "gi"), "");
   // Attributes that load on any element.
   out = out.replace(new RegExp(`<[a-z][a-z0-9-]*\\b${TAG_BODY}>`, "gi"), (tag) => {
     // ping sends a request to its URL on every click; a demo needs none.

@@ -1,4 +1,5 @@
 import { stripThirdPartyAssets } from "../lib/demoAssets";
+import { demoOwnHosts } from "../lib/demoServe";
 import { MODELS, hasLLM } from "./config";
 import { complete } from "./llm";
 import { slugify } from "./util";
@@ -189,7 +190,8 @@ export async function buildSite(business: Business, feedback?: string): Promise<
     // Belt-and-braces: don't trust the model to get the copyright year right —
     // force any "© NNNN" to the real current year regardless of prompt compliance.
     html = html.replace(/©\s*\d{4}/g, `© ${new Date().getFullYear()}`);
-    html = injectPreviewDisclaimer(stripThirdPartyAssets(html));
+    // Keep photos from our own proxy on a test or preview site too (NEXT_PUBLIC_SITE_URL).
+    html = injectPreviewDisclaimer(stripThirdPartyAssets(html, demoOwnHosts()));
     return { businessId: business.id, slug, html, generatedBy: "ai" };
   } catch (err) {
     console.warn(`  [builder] AI build failed (${(err as Error).message}); using template.`);
