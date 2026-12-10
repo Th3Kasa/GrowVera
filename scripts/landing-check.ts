@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
 import { findClinicIssues } from "../lib/clinicRules";
 import { HEALTH_SLUGS, INDUSTRIES, REGULATED_SLUGS, RULES_SENTENCE, industryCopy, industrySpecificText, type Industry } from "../lib/landing/industries";
+import { FICTIONAL_BUSINESSES } from "../lib/samplePreview";
 import { INDEXABLE_ROUTES } from "../lib/site";
 
 export const TITLE_WARN = 60;
@@ -120,10 +121,17 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     }
 
     const { search, answer } = ind.shift;
-    const names = [...answer.names.map((n) => n.name), ...search.results.filter((r) => !/directory/i.test(r.title)).map((r) => r.title.split(" | ")[0])];
-    for (const n of names) if (!/^(?:Sample|Example)\b/.test(n)) at(`mock name must read as made up: ${n}`);
-    for (const r of search.results) if (!r.url.endsWith(".example")) at(`mock URL must use .example: ${r.url}`);
-    for (const r of search.results.filter((x) => /directory/i.test(x.title))) if (!/Local [a-z ]*directory/.test(r.title)) at(`directory label must be generic: ${r.title}`);
+    // Every mock name and URL comes from the one approved list (lib/samplePreview.ts FICTIONAL_BUSINESSES).
+    const approved = Object.values(FICTIONAL_BUSINESSES);
+    const directory = FICTIONAL_BUSINESSES.tradeshortlist;
+    const resultNames = search.results.map((r) => (r.url === directory.domain ? directory.name : r.title.split(" | ")[0]));
+    for (const n of [...answer.names.map((x) => x.name), ...resultNames]) if (!approved.some((b) => b.name === n)) at(`mock name is not on the approved fictional list: ${n}`);
+    for (const r of search.results) {
+      const b = approved.find((x) => x.domain === r.url);
+      if (!b) at(`mock URL is not on the approved fictional list: ${r.url}`);
+      else if (!r.title.includes(b.name)) at(`mock URL ${r.url} belongs to ${b.name}, not "${r.title}"`);
+      if (r.photo && !/^\/visuals\/search\/[a-z-]+\.webp$/.test(r.photo)) at(`mock photo must live in /visuals/search/: ${r.photo}`);
+    }
 
     const regulated = REGULATED_SLUGS.includes(ind.slug);
     if (regulated && ind.rules?.lead !== RULES_SENTENCE) at("regulated industry needs the rules sentence");

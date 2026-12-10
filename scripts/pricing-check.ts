@@ -33,7 +33,7 @@ import AuditPage from "../app/audit/page";
 import BookPage from "../app/book/page";
 import Footer from "../components/Footer";
 import HomeView from "../components/home/HomeView";
-import { CHAT_SAMPLES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
+import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
 import { PUBLIC_STATS } from "../lib/publicStats";
 import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
 import { JOB_VALUES } from "../lib/qualify";
@@ -216,13 +216,25 @@ export function checkPricing(): void {
   const sampleNames = [
     ...Object.values(SAMPLE_BUSINESSES),
     ...Object.values(CHAT_SAMPLES).flatMap((c) => c.names.map((n) => n.name)),
-    ...SEARCH_SAMPLE.results.filter((r) => r.site).map((r) => r.site as string),
+    ...SEARCH_SAMPLE.results.map((r) => (r.url === FICTIONAL_BUSINESSES.tradeshortlist.domain ? FICTIONAL_BUSINESSES.tradeshortlist.name : (r.site ?? r.title.split(" | ")[0]))),
     SCORECARD_SAMPLE.business,
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
     ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
-  for (const name of sampleNames) assert.match(name, /^(?:Sample|Example)\b/, `sample name must read as made up: ${name}`);
-  assert.ok(SEARCH_SAMPLE.results.every((r) => r.url.endsWith(".example")), "sample URLs use the reserved .example domain");
+  // One approved list (lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names and .com.au domains checked as unregistered on the listed date.
+  const approved = Object.values(FICTIONAL_BUSINESSES);
+  for (const name of sampleNames) assert.ok(approved.some((b) => b.name === name), `sample name is on the approved fictional list: ${name}`);
+  for (const r of SEARCH_SAMPLE.results) {
+    const b = approved.find((x) => x.domain === r.url);
+    assert.ok(b, `sample URL is on the approved fictional list: ${r.url}`);
+    assert.ok(r.title.includes(b.name), `sample URL ${r.url} sits with its own business name`);
+  }
+  for (const b of approved) {
+    assert.match(b.domain, /^[a-z]+\.com\.au$/, `approved domain is a plain .com.au: ${b.domain}`);
+    assert.match(b.checkedOn, /^\d{4}-\d{2}-\d{2}$/, `approved name has a check date: ${b.name}`);
+    assert.doesNotMatch(b.name, /^(?:Sample|Example)\b/, `approved name reads like a normal business: ${b.name}`);
+  }
+  assert.equal(new Set(approved.map((b) => b.domain)).size, approved.length, "approved domains are unique");
   assert.ok(SEARCH_SAMPLE.results.length >= 3, "the search mock shows three results");
   // Scorecard sample (lib/samplePreview.ts SCORECARD_SAMPLE): one subject, numbers that agree with each other.
   const sc = SCORECARD_SAMPLE;

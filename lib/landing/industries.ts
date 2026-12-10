@@ -8,8 +8,9 @@
  *     and names the industry and the free Scorecard.
  *   - Exactly 3 checks, in the Scorecard's order: website enquiry path, Google
  *     reviews next to nearby installers, and the bonus AI assistant answers.
- *   - Mock data (shift) uses made-up names that start with "Sample" or "Example",
- *     .example URLs and generic directory labels. No real brands.
+ *   - Mock data (shift) takes every business name and URL from
+ *     FICTIONAL_BUSINESSES in lib/samplePreview.ts (coined names, checked as
+ *     unregistered on the date listed there). No real brands.
  *   - 6 to 8 FAQs with answers written for the industry. No promise of being
  *     named, no promised timeframe, no outcome stories, no counts.
  *   - Health pages (HEALTH_SLUGS) also pass lib/clinicRules.ts: no prescription
@@ -20,7 +21,7 @@
  *     (Jaccard on word 3-shingles).
  *   - Engine names are never used: the pages say "AI assistants".
  */
-import type { ChatSample, SearchSample } from "@/lib/samplePreview";
+import { FICTIONAL_BUSINESSES as F, type ChatSample, type SearchSample } from "@/lib/samplePreview";
 
 export type IndustryGroup = "trades" | "professional" | "health-beauty";
 
@@ -166,19 +167,19 @@ export const INDUSTRIES: readonly Industry[] = [
       search: {
         query: "zoned ducted air conditioning mernda",
         results: [
-          { title: "Sample Ducted Comfort | Zoned ducted installs", url: "sampleducted.example", snippet: "New ducted systems and zoning for two-storey homes." },
-          { title: "Example Climate Control", url: "exampleclimate.example", snippet: "Ducted installs and servicing. ARC licensed." },
-          { title: "Ducted air conditioning near you | Local trades directory", url: "localtradesdirectory.example", snippet: "Compare installers by suburb, licence and reviews." },
-          { title: "Sample Duct Cleaners | Ducted servicing", url: "sampleduct.example", snippet: "Duct cleaning and ducted system servicing." },
+          { title: `${F.tidewind.name} | Zoned ducted installs`, url: F.tidewind.domain, snippet: "New ducted systems and zoning for two-storey homes.", photo: "/visuals/search/condenser.webp" },
+          { title: F.ductwell.name, url: F.ductwell.domain, snippet: "Ducted installs and servicing. ARC licensed.", photo: "/visuals/search/ducted-vents.webp" },
+          { title: `Ducted air conditioning near you | ${F.tradeshortlist.name}`, url: F.tradeshortlist.domain, site: F.tradeshortlist.name, snippet: "Compare installers by suburb, licence and reviews.", photo: "/visuals/search/suburb-rooftops.webp" },
+          { title: `${F.airloft.name} | Ducted servicing`, url: F.airloft.domain, snippet: "Duct cleaning and ducted system servicing." },
         ],
       },
       answer: {
         question: "Who installs zoned ducted air conditioning near Mernda?",
         intro: "Some HVAC businesses that come up for that area:",
         names: [
-          { name: "Sample Ducted Comfort", note: "zoned ducted installs" },
-          { name: "Example Climate Control", note: "ducted installs and servicing" },
-          { name: "Sample Duct Cleaners", note: "duct cleaning and servicing" },
+          { name: F.tidewind.name, note: "zoned ducted installs" },
+          { name: F.ductwell.name, note: "ducted installs and servicing" },
+          { name: F.airloft.name, note: "duct cleaning and servicing" },
         ],
       },
     },
@@ -222,19 +223,19 @@ export const INDUSTRIES: readonly Industry[] = [
       search: {
         query: "battery installers kellyville",
         results: [
-          { title: "Sample Solar Co | Panels and battery installs", url: "samplesolar.example", snippet: "Solar panels and home batteries. Written quotes." },
-          { title: "Example Power Systems", url: "examplepower.example", snippet: "Battery-ready systems and switchboard upgrades." },
-          { title: "Solar installers near you | Local energy directory", url: "localenergydirectory.example", snippet: "Installers listed by suburb, licence and reviews." },
-          { title: "Sample Battery Works", url: "samplebattery.example", snippet: "Battery retrofits for existing solar." },
+          { title: `${F.solmoor.name} | Panels and battery installs`, url: F.solmoor.domain, snippet: "Solar panels and home batteries. Written quotes.", photo: "/visuals/search/rooftop-brick.webp" },
+          { title: F.fernlux.name, url: F.fernlux.domain, snippet: "Battery-ready systems and switchboard upgrades.", photo: "/visuals/search/switchboard.webp" },
+          { title: `Solar installers near you | ${F.tradeshortlist.name}`, url: F.tradeshortlist.domain, site: F.tradeshortlist.name, snippet: "Installers listed by suburb, licence and reviews.", photo: "/visuals/search/suburb-rooftops.webp" },
+          { title: F.gridnook.name, url: F.gridnook.domain, snippet: "Battery retrofits for existing solar." },
         ],
       },
       answer: {
         question: "Who can add a battery to existing solar in Kellyville?",
         intro: "A few businesses that come up for battery installs in that area:",
         names: [
-          { name: "Sample Solar Co", note: "panels and battery installs" },
-          { name: "Example Power Systems", note: "switchboard upgrades" },
-          { name: "Sample Battery Works", note: "battery retrofits" },
+          { name: F.solmoor.name, note: "panels and battery installs" },
+          { name: F.fernlux.name, note: "switchboard upgrades" },
+          { name: F.gridnook.name, note: "battery retrofits" },
         ],
       },
     },
