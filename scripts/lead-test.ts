@@ -794,6 +794,7 @@ async function main() {
         assert.equal(sres.headers.get("content-security-policy"), "default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'", "shell CSP");
         assert.equal(sres.headers.get("referrer-policy"), "no-referrer");
         assert.equal(sres.headers.get("x-robots-tag"), "noindex");
+        assert.equal(sres.headers.get("x-dns-prefetch-control"), "off", "shell turns DNS prefetch off");
         const sbody = await sres.text();
         assert.ok(!/<script/i.test(sbody), "the shell has no script");
         const iframes = sbody.match(/<iframe\b[^>]*>/gi) ?? [];
@@ -815,6 +816,7 @@ async function main() {
       assert.equal(res.status, 200);
       const csp = res.headers.get("content-security-policy") ?? "";
       assert.ok(csp.includes("frame-ancestors 'self'") && !csp.includes("frame-ancestors 'none'"), "the frame may be framed only by our own shell");
+      assert.equal(res.headers.get("x-dns-prefetch-control"), "off", "frame turns DNS prefetch off");
       for (const h of OWN_HOSTS) assert.ok(new RegExp(`img-src [^;]*https://${h.replace(/\./g, "\\.")}`).test(csp), `img-src allows ${h}`);
       for (const d of ["default-src 'none'", "form-action 'self'", "base-uri 'none'", "frame-src 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `CSP has ${d}`);
       assert.ok(!/evil\.example/.test(csp) && !/\*/.test(csp), "no wildcard or outside host in the CSP");
@@ -826,6 +828,16 @@ async function main() {
       // Quote-aware generic passes, ping, and CSS url() with &amp;.
       const more = stripThirdPartyAssets(`<img alt="a>b" src="https://evil.example/gt.png"><img alt="x"src="https://evil.example/nospace.png"><a href="#" ping="https://evil.example/p">x</a><a href="#"ping="https://evil.example/p2">y</a><p style="background:url(&quot;https://evil.example/a.png?x=1&amp;y=2&quot;)">z</p><script data-x=">" src="https://evil.example/s.js"></script><link title="a>b" rel="stylesheet" href="https://evil.example/c.css">`);
       assert.ok(!/evil\.example/.test(more), `quoted ">" in alt/title, attributes with no space, ping, and &amp; in CSS url() are all stripped: ${more}`);
+      // Every <link> goes (rel and href may be written with character references), and references are decoded before URLs are judged.
+      const links = stripThirdPartyAssets(`<head><link rel="preconnect" href="https://evil.example"><link rel="&#112;reconnect" href="&#104;ttps://evil.example"><link rel="dns-prefetch" href="//evil.example"><link rel="&#x64;ns-prefetch" href="//evil.example"><link rel="stylesheet" href="https://evil.example/s.css"><link rel="st&#121;lesheet" href="https://evil.example/s2.css"><link title="a>b" rel="stylesheet" href="/own.css"></head><body><img src="https:&#47;&#47;evil.example/e.png"><img src="https&colon;//evil.example/c.png"><img src="h&Tab;ttps://evil.example/t.png"><img src="/own.png"></body>`);
+      assert.ok(!/<link/i.test(links), `no <link> of any rel survives: ${links}`);
+      assert.ok(!/evil\.example/.test(links), `entity-encoded outside URLs are stripped: ${links}`);
+      assert.ok(links.includes('<img src="/own.png">'), "own relative images stay");
+      // A test or preview site keeps photos from its own proxy.
+      const { demoOwnHosts } = await import("../lib/demoServe");
+      const previewPhoto = '<img src="https://preview.example.dev/api/places-photo?name=z">';
+      assert.ok(stripThirdPartyAssets(previewPhoto, demoOwnHosts(["https://preview.example.dev"])).includes(previewPhoto), "the preview host's photo proxy stays");
+      assert.ok(!stripThirdPartyAssets(previewPhoto).includes("preview.example.dev"), "without it, another host is still stripped");
     }
     console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo is a sandboxed shell, the frame sends a CSP");
   }

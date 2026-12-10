@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { demoFrameRedirect, demoFrameResponse } from "@/lib/demoServe";
-import { loadDemoHtml, siteOrigins } from "../demoHtml";
+import { demoFrameRedirect, demoFrameResponse, siteOrigins } from "@/lib/demoServe";
+import { loadDemoHtml } from "../demoHtml";
 
 export const dynamic = "force-dynamic";
 
