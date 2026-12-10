@@ -11,6 +11,13 @@
 > First contact is now a posted letter or a Do-Not-Call-washed permission
 > call, written to `ops/drafts/README.md` and checked with
 > `npm run outreach:lint`. The description below is the legacy design.
+>
+> **The installer lead system** that replaces it lives in `pipeline/leadgen/`
+> (`npm run leads`, `npm run leads:test`). See `docs/growth/PLAN.md` and
+> `ops/icp.md`. It discovers through the official Places API, checks each
+> installer's own website, scores with a reason, and prepares letters and call
+> cards for the founder to approve, print, post and call. It never posts, calls
+> or emails anyone.
 
 The autonomous acquisition engine for the AEO business. Each run finds local
 businesses in a suburb × trade, runs a real **mini-audit** of how AI assistants

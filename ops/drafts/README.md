@@ -117,6 +117,30 @@ must have been washed against the Do Not Call Register in the last 30 days
 never on Sunday or a national public holiday. The ask is permission to email; record a yes
 in `ConsentText` with the date and their words, then tick `ConsentMarketing`.
 
+## Site-finding letters and call cards (`findingType: site`)
+
+The lead system (`npm run leads`, `pipeline/leadgen/`) writes letters about a
+dated check of the installer's OWN website, instead of AI answers. Add
+`findingType: site` to the front-matter. The rules are the same as for a letter
+above, except the caveat: say when it was **"checked on"** and that it is a
+**snapshot** of that day (sites change). "Not a ranking" is only for AI answers.
+
+- One finding per letter, the strongest quotable one: no tap-to-call link, or no
+  enquiry form or booking link. A broken or wrong website on the listing is
+  scoring-only and is never quoted (a firewall or a bad hour looks the same).
+- It names their own domain, their trade and corridor, and the number shown on
+  their page, so it reads as written for them.
+- The QR code goes to `/audit?c=CODE` tagged `utm_medium=letter`.
+- Name and postal address come from their own website, never from Google
+  Places. No name or no postal address on the site: the letter is held for the
+  owner.
+- A letter is approved only after Basem opens their site on a phone and
+  confirms the finding is still true (`--confirmed`), and only on a draft that
+  passed `outreach:lint` as a real batch (the sample sender fails there).
+
+Passing examples, one batch per kind: `ops/drafts/site-examples/letter/` and
+`ops/drafts/site-examples/callcard/` (lint them with `--today 2026-11-12`).
+
 ## Running it
 
 ```

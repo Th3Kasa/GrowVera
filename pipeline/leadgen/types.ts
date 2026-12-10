@@ -120,6 +120,8 @@ export interface QueueItem {
   signal?: SignalId;
   /** Draft text (outreach:lint format), editable until approved. */
   draft: string;
+  /** Last outreach:lint result for this exact draft (sha256). Approve/print/post need ok on the current draft. */
+  lint?: { ok: boolean; at: string; draftSha: string; report: string };
   /** Set when there is no postal address: held, never auto-scheduled. */
   hold?: string;
   history: { at: string; from: QueueStatus | null; to: QueueStatus; by: string; note?: string }[];
@@ -137,6 +139,7 @@ export type LeadEvent =
   | { type: "consent"; leadId: string; at: string; channel: Channel; granted: boolean; words: string; by: string }
   | { type: "suppress"; leadId: string; at: string; reason: string; dueBy: string; by: string }
   | { type: "dnc_wash"; leadId: string; at: string; onRegister: boolean; by: string }
+  | { type: "email_sent"; leadId: string; at: string; step: "email" | "followup1" | "followup2"; by: string }
   | { type: "qr_visit"; leadId: string; at: string }
   | { type: "scorecard"; leadId: string; at: string }
   | { type: "booked"; leadId: string; at: string }

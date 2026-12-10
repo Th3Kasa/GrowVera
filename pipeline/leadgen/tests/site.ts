@@ -45,6 +45,7 @@ function testIsPublicIp() {
   assert.equal(isPublicIp("224.0.0.1"), false);
   assert.equal(isPublicIp("255.255.255.255"), false);
   assert.equal(isPublicIp("fd12:3456::1"), false);
+  for (const ip of ["2002:a00:1::1", "2001:0:4136:e378::1", "2001:db8::1", "::a00:1"]) assert.equal(isPublicIp(ip), false, `${ip} (6to4, Teredo, documentation, IPv4-compatible) is refused`);
 }
 
 async function testSafeGetRefusals() {
@@ -137,7 +138,7 @@ async function testCheckSite() {
     assert.equal(r.status, "mismatch");
     assert.equal(r.signals.length, 1);
     assert.equal(r.signals[0].id, "site_mismatch");
-    assert.equal(r.signals[0].kind, "quotable");
+    assert.equal(r.signals[0].kind, "scoring");
     assert.equal(JSON.stringify(r).includes("99998888"), false);
   }
   // Nothing loads: unreachable with the quotable signal.

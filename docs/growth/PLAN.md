@@ -51,3 +51,27 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 ## Out of scope / needs the owner
 
 See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the real sender details in `lib/site.ts SENDER`.
+
+## Changes after the advisor review (10 Dec 2026)
+
+A Fable advisor reviewed the design and the first build. Applied:
+
+| Finding | Change |
+|---|---|
+| Our own sender email made every letter fail the email-free store | `assertNoEmail` allows `@growvera.com.au` only. Email steps are no longer queued locally: consented email goes through the Leads table and `lib/clientMail.ts`; the store records `email_sent` events. |
+| "Site did not load" could be a firewall or a bad hour; "wrong site" may be someone else's | `site_unreachable` and `site_mismatch` are scoring-only, never quoted. A listed site that redirects to Facebook counts as no own site. |
+| Letters claimed it was viewed "on a phone" after one static GET | The wording now states only what was checked (home page, code). Approval of a letter needs `--confirmed`: Basem opened the site on a phone and the finding is still true. That is also the QA record for site findings. The letter quotes the number shown on their page. |
+| Places content persisted | `inputUrl` (the Places `websiteUri`) is no longer stored; only `finalUrl` of their own site. Disqualifier wording no longer carries review thresholds. Places business status is refetched at letter time and not kept. |
+| Lint was not a gate on approval | `gatedTransition` lints the current draft as a real batch (non-exempt path) before approve, print and post, and records the result on the item. `transition` refuses those statuses without a passing lint on the current draft. |
+| The 20-a-week cap counted approvals | It counts letters posted in the last 7 days and is enforced at "posted". |
+| Call window, DNC, holidays | Days 4–6 are business days after posting. A missed window is reported, not dropped. The holiday list throws after 2027. `callcard` warns outside calling hours. A `suppress` command records opt-outs that arrive by post. |
+| SSRF | The default fetcher checks the address it actually connects to (no DNS rebinding). IPv6 allows only global unicast, minus 6to4, Teredo and documentation ranges. |
+| Store races between the CLI and `next dev` | Every write re-reads the files under a lock file. |
+| QR visits not attributed | The QR target carries `utm_source=letter&utm_medium=letter`, so `lib/attribution.ts` records "Letter". |
+| Generic page titles ("Home") as names | Held for the owner. |
+
+Not changed, for the owner to decide:
+- **Finding page.** The handover named a dated finding page at `/audit?c=CODE`. This build keeps the finding in the letter and sends the QR code to the existing Scorecard page with the code recorded. Publishing a per-prospect finding page on the web would put prospect data online; say if you want it.
+- **Consent and suppression in Airtable as the system of record.** The local event log is append-only but lives on one computer: back up `pipeline/.leadgen/events.jsonl`. The email path already reads consent from the Leads row.
+- **ABN Lookup** for the business name needs a free ABR web services GUID (owner registration). Not built.
+- **QR visits** without a form submission are not recorded anywhere (no analytics on `?c=`). The funnel counts Scorecard requests that carry the code.

@@ -83,6 +83,19 @@ Open `http://<tailscale-ip>:3030` from the laptop, with Tailscale on. Sign in wi
 
 If the container exits at start with a message about `TAILSCALE_IP`, the `.env` file is missing that value. If it exits with a bind error, the Tailscale interface is not up yet. Start Tailscale, then run `docker compose up -d` again.
 
+After a reboot Docker can start before Tailscale, and the bind then fails. Make Docker wait for Tailscale once:
+
+```
+sudo systemctl edit docker
+# add these lines, save, then:
+[Unit]
+After=tailscaled.service
+Wants=tailscaled.service
+sudo systemctl daemon-reload
+```
+
+Then reboot once and check `docker compose ps` shows the container healthy. The health check calls `/api/app/settings`, which upstream documents as a public route that answers without a login.
+
 ## Firewall and exposure
 
 The port binds to the Tailscale address only, so it does not listen on the public interface. Check this after deploy:

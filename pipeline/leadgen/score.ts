@@ -56,7 +56,8 @@ export function scoreLead(input: ScoreInput): Score {
     (input.name && isExcludedBrand(input.name) && "national brand or franchise") ||
     (site.status === "none" && "no own website") ||
     (site.status === "social" && "only a social media page, no own website") ||
-    (typeof input.reviewCount === "number" && input.reviewCount < ICP.reviews.min && `fewer than ${ICP.reviews.min} Google reviews`) ||
+    // Wording carries no count or threshold: review data is never stored.
+    (typeof input.reviewCount === "number" && input.reviewCount < ICP.reviews.min && "too few Google reviews for the ICP") ||
     (typeof input.reviewCount !== "number" && "review count unknown") ||
     undefined;
   if (dq) return { total: 0, grade: "D", lines: [{ rule: "disqualified", points: 0, reason: dq }], reason: `Not a fit: ${dq}.`, disqualified: dq };

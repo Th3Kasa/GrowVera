@@ -6,6 +6,8 @@
  * one at a time, by a named person.
  */
 
+import { createHash } from "node:crypto";
+import { formatReport, lintBatch, sydneyToday } from "../../lib/outreachLint";
 import type { LeadStore } from "./store";
 import type { QueueItem, QueueStatus, SignalId, Step } from "./types";
 
@@ -30,7 +32,15 @@ export interface EnqueueInput {
   hold?: string;
 }
 
+/** Steps the local queue holds. Email steps go through lib/clientMail.ts and the Leads table (consent lives there). */
+export const LOCAL_STEPS: ReadonlySet<Step> = new Set(["letter", "call"]);
+
+export function draftSha(draft: string): string {
+  return createHash("sha256").update(draft).digest("hex");
+}
+
 export function enqueue(store: LeadStore, input: EnqueueInput, by: string, now: Date): QueueItem {
+  if (!LOCAL_STEPS.has(input.step)) throw new Error(`${input.step} is not queued here: consented email is sent through the Leads table and lib/clientMail.ts`);
   const key = `${input.leadId}:${input.step}`;
   if (store.queue().some((q) => q.key === key)) {
     throw new Error(`duplicate queue key ${key}: one ${input.step} per lead`);
@@ -59,18 +69,48 @@ function mustGet(store: LeadStore, key: string): QueueItem {
   return item;
 }
 
-/** Letters approved (or printed/posted) with their approval in the 7 days up to `now`. */
+/** Letters POSTED in the 7 days up to `now` (the cap is on what goes in the mail). */
 export function weeklyLetterCount(store: LeadStore, now: Date): number {
   const end = now.getTime();
   const start = end - WEEK_MS;
   return store.queue().filter((q) => {
     if (q.step !== "letter") return false;
     return q.history.some((h) => {
-      if (h.to !== "approved") return false;
+      if (h.to !== "posted") return false;
       const t = Date.parse(h.at);
       return t >= start && t <= end;
     });
   }).length;
+}
+
+/** Statuses that need a passing outreach:lint result on the current draft. */
+const GATED: ReadonlySet<QueueStatus> = new Set(["approved", "printed", "posted"]);
+
+/**
+ * The gate the CLI and /admin/queue use: lint the draft as a REAL batch (a
+ * non-exempt path, so the sample sender fails), store the result on the item,
+ * then transition. A letter's approval also records that a real person
+ * confirmed the finding on the live site (`confirmed`).
+ */
+export async function gatedTransition(
+  store: LeadStore,
+  key: string,
+  to: QueueStatus,
+  by: string,
+  now: Date,
+  opts: { note?: string; confirmed?: boolean; today?: string } = {},
+): Promise<QueueItem> {
+  const item = mustGet(store, key);
+  if (GATED.has(to)) {
+    const report = await lintBatch([{ path: `queue/${key.replace(/[^A-Za-z0-9._-]/g, "_")}.md`, raw: item.draft }], { today: opts.today ?? sydneyToday(now) });
+    store.putQueueItem({ ...item, lint: { ok: report.ok, at: now.toISOString(), draftSha: draftSha(item.draft), report: formatReport(report) } });
+    if (!report.ok) throw new Error(`outreach:lint failed; not ${to}:\n${formatReport(report)}`);
+    if (to === "approved" && item.step === "letter" && !opts.confirmed) {
+      throw new Error("approve a letter only after opening their site on a phone and confirming the finding is still true (--confirmed)");
+    }
+  }
+  const note = [opts.note, to === "approved" && opts.confirmed ? `finding confirmed on the live site by ${by}` : undefined].filter(Boolean).join("; ") || undefined;
+  return transition(store, key, to, by, now, note);
 }
 
 export function transition(
@@ -86,11 +126,12 @@ export function transition(
   if (!ALLOWED[from].includes(to)) {
     throw new Error(`illegal transition ${key}: ${from} -> ${to}`);
   }
-  if (to === "approved") {
-    if (item.hold) throw new Error(`held: ${item.hold}; the owner decides`);
-    if (item.step === "letter" && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) {
-      throw new Error(`weekly letter cap of ${WEEKLY_LETTER_CAP} reached; approve next week`);
-    }
+  if (to === "approved" && item.hold) throw new Error(`held: ${item.hold}; the owner decides`);
+  if (GATED.has(to) && (!item.lint?.ok || item.lint.draftSha !== draftSha(item.draft))) {
+    throw new Error(`${key}: no passing outreach:lint on the current draft; use gatedTransition (npm run leads -- queue ${to === "approved" ? "approve" : to} ...)`);
+  }
+  if (to === "posted" && item.step === "letter" && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) {
+    throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} letters already posted in the last 7 days; post this one later`);
   }
   const at = now.toISOString();
   const next: QueueItem = {
@@ -114,6 +155,7 @@ export function edit(store: LeadStore, key: string, newDraft: string, by: string
   const next: QueueItem = {
     ...item,
     draft: newDraft,
+    lint: undefined,
     updatedAt: at,
     history: [...item.history, { at, from: "pending_review", to: "pending_review", by, note: "edited" }],
   };

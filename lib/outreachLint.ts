@@ -45,7 +45,7 @@ export const EXAMPLE_SENDER = {
 };
 // Dry-run batches from `npm run leads -- dry-run` use the sample sender and carry a
 // "DRY RUN - DO NOT POST" watermark on every printed page.
-const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/]examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/, /(^|[\\/])\.leadgen[\\/]dry-run[\\/]/];
+const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/](?:site-)?examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/, /(^|[\\/])\.leadgen[\\/]dry-run[\\/]/];
 
 export const KNOWN_KEYS = new Set(["kind", "template", "to", "leadId", "findingDate", "findingType", "subject", "step", "dncWashedAt"]);
 /**

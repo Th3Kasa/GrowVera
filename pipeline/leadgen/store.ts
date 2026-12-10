@@ -80,10 +80,40 @@ export class LeadStore {
 
   upsertLead(lead: Lead): void {
     assertNoEmail(lead, `lead ${lead.id}`);
-    const i = this.leadList.findIndex((l) => l.id === lead.id);
-    if (i >= 0) this.leadList[i] = lead;
-    else this.leadList.push(lead);
-    this.save();
+    this.mutate(() => {
+      const i = this.leadList.findIndex((l) => l.id === lead.id);
+      if (i >= 0) this.leadList[i] = lead;
+      else this.leadList.push(lead);
+    });
+  }
+
+  /**
+   * Every write re-reads the files under a lock first, so the CLI and the
+   * /admin/queue page (next dev) cannot overwrite each other's changes.
+   */
+  mutate(fn: () => void): void {
+    const lock = this.file(".lock");
+    let fd: number | undefined;
+    for (let i = 0; i < 100 && fd === undefined; i++) {
+      try {
+        fd = fs.openSync(lock, "wx");
+      } catch {
+        // A lock older than 30 s is left over from a crash.
+        try {
+          if (Date.now() - fs.statSync(lock).mtimeMs > 30_000) fs.rmSync(lock, { force: true });
+        } catch {}
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+    }
+    if (fd === undefined) throw new Error(`store is locked (${lock}); another command is writing. Try again.`);
+    try {
+      this.load();
+      fn();
+      this.save();
+    } finally {
+      fs.closeSync(fd);
+      fs.rmSync(lock, { force: true });
+    }
   }
 
   getLead(id: string): Lead | undefined {
@@ -101,10 +131,11 @@ export class LeadStore {
   /** Replaces the item with the same key, or adds it. */
   putQueueItem(item: QueueItem): void {
     assertNoEmail(item, `queue ${item.key}`);
-    const i = this.queueList.findIndex((q) => q.key === item.key);
-    if (i >= 0) this.queueList[i] = item;
-    else this.queueList.push(item);
-    this.save();
+    this.mutate(() => {
+      const i = this.queueList.findIndex((q) => q.key === item.key);
+      if (i >= 0) this.queueList[i] = item;
+      else this.queueList.push(item);
+    });
   }
 
   appendEvent(e: LeadEvent): void {

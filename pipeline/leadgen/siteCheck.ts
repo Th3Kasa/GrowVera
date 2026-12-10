@@ -102,7 +102,6 @@ export async function checkSite(
   if (start && isSocialHost(start.hostname.toLowerCase())) {
     return {
       fetchedAt,
-      inputUrl: website,
       status: "social",
       reason: "Listed link is a social or directory profile, not the business's own site",
       identity: { phones: [] },
@@ -128,20 +127,26 @@ export async function checkSite(
   if (!loaded) {
     return {
       fetchedAt,
-      inputUrl: website,
       status: "unreachable",
       reason: `None of ${variants.length} URL variants loaded`,
       identity: { phones: [] },
       signals: [
         {
           id: "site_unreachable",
-          kind: "quotable",
+          // Scoring-only: a firewall, a bot block or a bad hour looks the same as a dead site.
+          kind: "scoring",
           fetchedAt,
           detail: "The website listed on Google did not load when checked",
         },
       ],
       limits: [STATIC_HTML_LIMIT],
     };
+  }
+
+  // A listed site that redirects to a social or directory page is not an own site.
+  const landed = parseLoose(loaded.finalUrl);
+  if (landed && isSocialHost(landed.hostname.toLowerCase())) {
+    return { fetchedAt, finalUrl: loaded.finalUrl, status: "social", reason: "Listed site redirects to a social or directory profile", identity: { phones: [] }, signals: [], limits: [STATIC_HTML_LIMIT] };
   }
 
   const identity = extractIdentity(loaded.html);
@@ -157,7 +162,6 @@ export async function checkSite(
       .join("; ");
     return {
       fetchedAt,
-      inputUrl: website,
       finalUrl: loaded.finalUrl,
       status: "own",
       reason,
@@ -169,7 +173,6 @@ export async function checkSite(
 
   return {
     fetchedAt,
-    inputUrl: website,
     finalUrl: loaded.finalUrl,
     status: "mismatch",
     reason: `Site shows no matching phone number and no '${input.trade}' trade word`,
@@ -177,7 +180,8 @@ export async function checkSite(
     signals: [
       {
         id: "site_mismatch",
-        kind: "quotable",
+        // Scoring-only: the site may simply belong to someone else; never quoted to them.
+        kind: "scoring",
         fetchedAt,
         detail: "The website listed on Google does not show the business's phone number or its trade",
       },

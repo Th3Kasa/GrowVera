@@ -75,6 +75,7 @@ function sydneyWeekdayAndMinutes(date: Date): { weekday: string; minutes: number
 
 /** Mon-Fri 09:00-20:00, Sat 09:00-17:00, never Sunday or a listed public holiday (Sydney time). */
 export function callingHoursOk(date: Date): boolean {
+  assertHolidaysCover(date);
   if (isHoliday(date)) return false;
   const { weekday, minutes } = sydneyWeekdayAndMinutes(date);
   if (weekday === "Sun") return false;
@@ -100,61 +101,78 @@ function latestOf<T extends LeadEvent>(events: LeadEvent[], pred: (e: LeadEvent)
   return found;
 }
 
+/** Business days (Sydney, Mon-Fri, not national public holidays) from `from` to `to`, counting whole days after `from`. */
+export function businessDaysBetween(from: Date, to: Date): number {
+  assertHolidaysCover(to);
+  let n = 0;
+  const start = sydneyYmd(from);
+  const end = sydneyYmd(to);
+  let d = new Date(`${start}T12:00:00Z`);
+  while (true) {
+    d = new Date(d.getTime() + DAY_MS);
+    const ymd = d.toISOString().slice(0, 10);
+    if (ymd > end) break;
+    const wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6 && !NATIONAL_PUBLIC_HOLIDAYS_2026_2027.includes(ymd)) n++;
+  }
+  return n;
+}
+
+/** The holiday list must cover the date in use; extend NATIONAL_PUBLIC_HOLIDAYS_2026_2027 before 2028. */
+export function assertHolidaysCover(d: Date): void {
+  if (sydneyYmd(d) > "2027-12-31") throw new Error("the national public holiday list ends in 2027: add the next year's holidays to schedule.ts before scheduling calls");
+}
+
+/**
+ * What is due now. Calls: business days 4-6 after the letter is posted (a
+ * letter can take several business days to arrive), with a Do Not Call wash
+ * under 30 days old. A missed window is reported, never silently dropped.
+ * Email steps are reminders only: they are sent through the Leads table and
+ * lib/clientMail.ts, and recorded here as `email_sent` events.
+ */
 export function dueTouches(store: LeadStore, now: Date): DueTouches {
   const due: Touch[] = [];
   const blocked: Touch[] = [];
   const queue = store.queue();
-  const queued = new Set(queue.map((q) => q.key));
 
   for (const lead of store.leads()) {
     const events = store.events(lead.id);
     const suppressed = events.some((e) => e.type === "suppress");
-    const callResults = events.flatMap((e) => (e.type === "call" ? [e.result] : []));
+    const calls = events.filter((e) => e.type === "call");
+    const callResults = calls.flatMap((e) => (e.type === "call" ? [e.result] : []));
     if (suppressed || callResults.includes("no") || callResults.includes("do_not_contact")) continue;
 
     const letter = queue.find((q) => q.key === `${lead.id}:letter`);
-    const emailItem = queue.find((q) => q.key === `${lead.id}:email`);
-
-    // Phone call: days 4-6 after the letter is posted, with a fresh DNC wash.
     const callKey = `${lead.id}:call`;
-    if (letter?.status === "posted" && letter.postedAt && !queued.has(callKey)) {
-      const days = sydneyDayDiff(now, new Date(letter.postedAt));
-      if (days >= CALL_WINDOW.fromDay && days <= CALL_WINDOW.toDay) {
+    if (letter?.status === "posted" && letter.postedAt && calls.length === 0) {
+      const days = businessDaysBetween(new Date(letter.postedAt), now);
+      const touch = { key: callKey, leadId: lead.id, step: "call" as Step };
+      if (days > CALL_WINDOW.toDay) {
+        blocked.push({ ...touch, reason: `call window missed (business day ${days} after posting); the owner decides whether to call late` });
+      } else if (days >= CALL_WINDOW.fromDay) {
         const maxAge = DNC_MAX_AGE_DAYS * DAY_MS;
         const freshWashes = events.filter(
-          (e): e is Extract<LeadEvent, { type: "dnc_wash" }> =>
-            e.type === "dnc_wash" && now.getTime() - Date.parse(e.at) <= maxAge,
+          (e): e is Extract<LeadEvent, { type: "dnc_wash" }> => e.type === "dnc_wash" && now.getTime() - Date.parse(e.at) <= maxAge,
         );
         const latestWash = freshWashes[freshWashes.length - 1];
-        const touch = { key: callKey, leadId: lead.id, step: "call" as Step };
-        if (!latestWash) {
-          blocked.push({ ...touch, reason: "no DNC wash in the last 30 days" });
-        } else if (latestWash.onRegister) {
-          blocked.push({ ...touch, reason: "number is on the Do Not Call Register" });
-        } else {
-          due.push({ ...touch, reason: `day ${days} after the letter, DNC wash clear` });
-        }
+        if (!latestWash) blocked.push({ ...touch, reason: "no DNC wash in the last 30 days" });
+        else if (latestWash.onRegister) blocked.push({ ...touch, reason: "number is on the Do Not Call Register" });
+        else due.push({ ...touch, reason: `business day ${days} after the letter, DNC wash clear${callingHoursOk(now) ? "" : " (outside calling hours now)"}` });
       }
     }
 
     // Email: only after consent for the email channel, never before.
     const consent = latestOf(events, (e): e is Extract<LeadEvent, { type: "consent" }> => e.type === "consent" && e.channel === "email");
     if (!consent || !consent.granted) continue;
-
-    const emailKey = `${lead.id}:email`;
-    if (!queued.has(emailKey)) {
-      due.push({ key: emailKey, leadId: lead.id, step: "email", reason: "email consent granted" });
-    } else if (emailItem?.status === "posted" && emailItem.postedAt) {
-      const days = sydneyDayDiff(now, new Date(emailItem.postedAt));
-      const f1 = `${lead.id}:followup1`;
-      const f2 = `${lead.id}:followup2`;
-      if (days >= FOLLOWUP1_DAY && !queued.has(f1)) {
-        due.push({ key: f1, leadId: lead.id, step: "followup1", reason: `${days} days after the email` });
-      }
-      if (days >= FOLLOWUP2_DAY && !queued.has(f2)) {
-        due.push({ key: f2, leadId: lead.id, step: "followup2", reason: `${days} days after the email` });
-      }
+    const sent = (step: string) => events.find((e) => e.type === "email_sent" && e.step === step);
+    const email = sent("email");
+    if (!email) {
+      due.push({ key: `${lead.id}:email`, leadId: lead.id, step: "email", reason: "email consent granted: send the Scorecard email from the Leads row" });
+      continue;
     }
+    const days = sydneyDayDiff(now, new Date(email.at));
+    if (days >= FOLLOWUP1_DAY && !sent("followup1")) due.push({ key: `${lead.id}:followup1`, leadId: lead.id, step: "followup1", reason: `${days} days after the email` });
+    else if (days >= FOLLOWUP2_DAY && sent("followup1") && !sent("followup2")) due.push({ key: `${lead.id}:followup2`, leadId: lead.id, step: "followup2", reason: `${days} days after the email` });
   }
   return { due, blocked };
 }

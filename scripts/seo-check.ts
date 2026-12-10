@@ -3,7 +3,7 @@
  * Does not boot Next. The rendered HTML check is scripts/seo-html-check.mjs.
  */
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../lib/site";
 import { FAQS, paidAuditEnabled } from "../lib/tiers";
@@ -144,6 +144,75 @@ for (const path of INDUSTRIES.map((i) => industryPath(i.slug))) {
     }
   }
 }
+
+// B2 technical audit (docs/growth/seo-audit.md).
+// Static pages only: a [dynamic] segment and its subtree are skipped; (route groups) add no URL segment.
+const PRIVATE_ROUTES: Record<string, string> = {
+  "/admin": "operator dashboard, noindex in its page",
+  "/admin/login": "operator sign-in, noindex in its layout",
+  "/admin/queue": "operator letter queue (local store only), noindex in its page",
+  "/audit/received": "confirmation after a Scorecard request, noindex",
+  "/buy/success": "payment return page, noindex",
+  "/unsubscribe": "email opt-out page, noindex",
+};
+function pageRoutes(dir: string, prefix = ""): string[] {
+  const routes: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (!statSync(path).isDirectory()) {
+      if (name === "page.tsx") routes.push(prefix || "/");
+      continue;
+    }
+    if (name.includes("[") || name.startsWith("_") || name.startsWith("@")) continue;
+    routes.push(...pageRoutes(path, prefix + (/^\(.*\)$/.test(name) ? "" : `/${name}`)));
+  }
+  return routes;
+}
+const pages = pageRoutes("app");
+const indexable: string[] = INDEXABLE_ROUTES.map((route) => route.path);
+for (const route of pages) {
+  assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES, `${route} has a page file (app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
+}
+for (const path of indexable) assert.ok(pages.includes(path), `INDEXABLE_ROUTES lists ${path} but no page file exists for it`);
+for (const path of Object.keys(PRIVATE_ROUTES)) {
+  assert.ok(pages.includes(path), `PRIVATE_ROUTES lists ${path} but no page file exists for it`);
+  assert.equal(urls.includes(absoluteUrl(path)), false, `${path} is private but is in the sitemap`);
+  const segments = path.split("/").filter(Boolean);
+  const dirs = ["", ...segments.map((_, i) => `/${segments.slice(0, i + 1).join("/")}`)];
+  const noindex = dirs.some((dir) => ["page.tsx", "layout.tsx"].some((file) => {
+    const source = join("app", dir, file);
+    return existsSync(source) && /index:\s*false/.test(readFileSync(source, "utf8"));
+  }));
+  assert.ok(noindex, `${path} is private but neither its page nor a layout above it sets robots index: false`);
+}
+
+// Canonicals: every indexable page sets its canonical through pageMetadata().
+for (const route of pages.filter((path) => indexable.includes(path))) {
+  const source = join("app", route === "/" ? "" : route, "page.tsx");
+  assert.match(readFileSync(source, "utf8"), /pageMetadata\(/, `${source} does not call pageMetadata(), so it has no canonical`);
+}
+
+// Structured data: every JSON-LD root parses as JSON and declares https://schema.org.
+for (const ld of [structuredData(false), structuredData(true), ...INDUSTRIES.map((industry) => industryStructuredData(industry))]) {
+  const parsed = JSON.parse(JSON.stringify(ld)) as { "@context"?: unknown };
+  assert.equal(parsed["@context"], "https://schema.org", "JSON-LD @context");
+}
+
+// robots.txt keeps private and API paths out of crawling.
+for (const path of ["/admin", "/api/"]) assert.ok(disallowed.includes(path), `robots.ts does not disallow ${path}`);
+
+// public/llms.txt: no banned claims, and every growvera link points at an indexable route.
+const llmsUrl = new URL("../public/llms.txt", import.meta.url);
+assert.ok(existsSync(llmsUrl), "public/llms.txt is missing");
+const llms = readFileSync(llmsUrl, "utf8");
+assert.deepEqual(findBannedClaims(llms), [], "public/llms.txt has banned claims");
+const linked = [
+  ...[...llms.matchAll(/https:\/\/www\.growvera\.com\.au(\/[^\s)\]>"']*)?/g)].map((m) => m[1] ?? "/"),
+  ...[...llms.matchAll(/\]\((\/[^\s)]*)\)/g)].map((m) => m[1]),
+].map((path) => path.replace(/[?#].*$/, "").replace(/\/+$/, "") || "/");
+assert.ok(linked.length > 0, "public/llms.txt lists no growvera.com.au links");
+const brokenLinks = [...new Set(linked)].filter((path) => !indexable.includes(path));
+assert.deepEqual(brokenLinks, [], `public/llms.txt links to routes that are not in INDEXABLE_ROUTES: ${brokenLinks.join(", ")}`);
 
 checkHowWeCheck();
 checkPricing();

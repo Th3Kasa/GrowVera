@@ -58,6 +58,22 @@ export function auditUrl(code: string): string {
   return `growvera.com.au/audit?c=${code}`;
 }
 
+/** The QR target: the same page, tagged so lib/attribution.ts sourceFor() records "Letter". */
+export function qrUrl(code: string, template = LETTER_TEMPLATE): string {
+  return `https://www.${auditUrl(code)}&utm_source=letter&utm_medium=letter&utm_campaign=${template}`;
+}
+
+/** National digits to the way Australians write them: 02 4721 0000, 0412 345 678, 1300 123 456. */
+export function formatAuPhone(digits: string): string {
+  const d = digits.replace(/\D/g, "");
+  if (/^04\d{8}$/.test(d) || /^1[38]00\d{6}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+  if (/^0[2378]\d{8}$/.test(d)) return `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}`;
+  return d;
+}
+
+/** Page titles that are not a business name ("Home", "Welcome", ...). */
+export const GENERIC_NAME = /^(?:home(?:\s*page)?|welcome|index|contact(?:\s*us)?|about(?:\s*us)?|untitled|default|coming soon|website|my site)$/i;
+
 const TRADE_WORDS: Record<Lead["trade"], { short: string; plural: string }> = {
   solar: { short: "solar", plural: "solar and battery installers" },
   hvac: { short: "air conditioning", plural: "air conditioning installers" },
@@ -71,15 +87,15 @@ export function findingText(lead: Lead, signal: Signal): { headline: string; bod
   switch (signal.id) {
     case "no_tel_link":
       return {
-        headline: `${day}: what I found when I opened ${domain} on a phone`,
+        headline: `${day}: what I found on the home page of ${domain}`,
         body: shownNumber
-          ? `The home page has no tap-to-call link. Your phone number is on the page as text, so someone on a phone cannot tap it to ring you; they have to copy it or type it in.`
-          : `The home page has no tap-to-call link, so someone on a phone cannot tap to ring you from it.`,
+          ? `The home page shows your number, ${formatAuPhone(lead.site.identity.phones[0])}, as plain text. It is not set up as a tap-to-call link (the kind a phone can dial with one tap).`
+          : `The home page has no tap-to-call link (the kind of link a phone can dial with one tap).`,
       };
     case "no_enquiry_form":
       return {
         headline: `${day}: what I found on the home page of ${domain}`,
-        body: `I could not find an enquiry form or an online booking link on the home page. Someone who wants a quote can ring you, but there is no form on that page for them to leave their details.`,
+        body: `I could not find an enquiry form or an online booking link on the home page of ${domain}.`,
       };
     case "site_unreachable":
       return {
@@ -129,11 +145,11 @@ ${o.postalAddress}
 
 Hello ${o.businessName},
 
-I'm ${o.sender.name} from GrowVera. I work with ${trade.plural} around ${corridor} on their website, Google reviews and follow-up. On ${day} I checked the website on your Google listing, the way a homeowner on a phone would see it.
+I'm ${o.sender.name} from GrowVera. I work with ${trade.plural} around ${corridor} on their website, Google reviews and follow-up. On ${day} I checked the home page of the website on your Google listing.
 
 What I found: ${f.body}
 
-How I checked: I loaded the home page once on ${day} and read what it showed. It is a snapshot of that day, checked on ${day}: sites change, and anything a script adds after the page loads may not show up. I have not seen your enquiries or your results, and this letter says nothing about them.
+How I checked: I loaded the home page on ${day}, read its code, and opened it on my phone before writing to you. It is a snapshot of that day, checked on ${day}: sites change. I have not seen your enquiries or your results, and this letter says nothing about them.
 
 If you'd like the free Scorecard (your website on a phone, your Google reviews next to nearby installers, and what AI assistants say), scan the code or go to ${auditUrl(lead.code)}. I may also ring you to ask whether you'd like it emailed.
 
@@ -198,7 +214,7 @@ function mdToHtml(md: string): string {
 }
 
 export async function qrSvg(code: string): Promise<string> {
-  return QRCode.toString(`https://www.${auditUrl(code)}`, { type: "svg", errorCorrectionLevel: "M", margin: 1 });
+  return QRCode.toString(qrUrl(code), { type: "svg", errorCorrectionLevel: "M", margin: 1 });
 }
 
 /** A4 page. The QR code points to /audit?c=CODE. `banner` watermarks drafts and dry runs. */

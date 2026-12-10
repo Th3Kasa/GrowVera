@@ -5,16 +5,56 @@
  * host that resolves to a private, loopback, link-local, metadata or
  * reserved address. Redirects are followed by hand so every hop is checked.
  */
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
 
 export interface FetchDeps {
   resolve(host: string): Promise<string[]>;
   fetch: typeof fetch;
 }
 
+/**
+ * fetch() resolves the host again on its own, so a hostile DNS server could
+ * answer with a private address the second time (DNS rebinding). The default
+ * fetcher therefore connects through node:http(s) with a lookup that checks
+ * the address it actually connects to.
+ */
+function guardedLookup(hostname: string, options: object, cb: (err: Error | null, address: string | LookupAddress[], family?: number) => void) {
+  dnsLookup(hostname, { all: true }, (err, addrs) => {
+    if (err) return cb(err, "", 4);
+    const bad = addrs.find((a) => !isPublicIp(a.address));
+    if (bad) return cb(new Error(`refused: ${hostname} resolved to a non-public address`), "", 4);
+    if ((options as { all?: boolean }).all) return cb(null, addrs);
+    cb(null, addrs[0].address, addrs[0].family);
+  });
+}
+
+export function guardedFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+  const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+  const mod = url.protocol === "https:" ? https : http;
+  return new Promise((resolve, reject) => {
+    const req = mod.request(url, { method: "GET", headers: init?.headers as Record<string, string>, lookup: guardedLookup as never, signal: init?.signal ?? undefined }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (c: Buffer) => chunks.push(c));
+      res.on("end", () => {
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(res.headers)) if (typeof v === "string") headers.set(k, v);
+        const status = res.statusCode ?? 0;
+        const body = status === 204 || status === 304 || (status >= 300 && status < 400) ? null : Buffer.concat(chunks);
+        resolve(new Response(body, { status, headers }));
+      });
+      res.on("error", reject);
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
 export const defaultDeps: FetchDeps = {
   resolve: async (host) => (await lookup(host, { all: true })).map((a) => a.address),
-  fetch: (input, init) => fetch(input, init),
+  fetch: guardedFetch as typeof fetch,
 };
 
 export interface SafeGetOptions {
@@ -115,6 +155,11 @@ export function isPublicIp(ip: string): boolean {
   if ((v6[0] & 0xfe00) === 0xfc00) return false; // fc00::/7
   if ((v6[0] & 0xffc0) === 0xfe80) return false; // fe80::/10
   if ((v6[0] & 0xff00) === 0xff00) return false; // ff00::/8
+  // Only global unicast 2000::/3, minus 6to4 (2002::/16), Teredo (2001::/32) and documentation (2001:db8::/32),
+  // which can tunnel to or stand for addresses we cannot judge. Also rules out deprecated ::a.b.c.d.
+  if ((v6[0] & 0xe000) !== 0x2000) return false;
+  if (v6[0] === 0x2002) return false;
+  if (v6[0] === 0x2001 && (v6[1] === 0 || v6[1] === 0xdb8)) return false;
   return true;
 }
 

@@ -1,13 +1,14 @@
 /**
  * Offline tests for the lead store, outbox, schedule, outcomes and funnel.
- * Run: npx tsx -e "import('./pipeline/leadgen/tests/queue.ts').then(m=>m.run())"
+ * Run: npm run leads:test
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { LeadStore, assertNoEmail } from "../store";
-import { ALLOWED, edit, enqueue, next, transition, weeklyLetterCount } from "../queue";
+import { ALLOWED, draftSha, edit, enqueue, gatedTransition, next, transition as rawTransition, weeklyLetterCount } from "../queue";
+import type { QueueStatus } from "../types";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, sydneyYmd } from "../schedule";
 import { hasConsent, isSuppressed, recordCall, recordConsent } from "../outcomes";
 import { formatFunnel, funnel } from "../funnel";
@@ -50,6 +51,15 @@ function postLetter(store: LeadStore, leadId: string, t: Date): void {
   transition(store, key, "approved", by, t);
   transition(store, key, "printed", by, t);
   transition(store, key, "posted", by, t);
+}
+
+/** Stamp a passing lint on the current draft (as gatedTransition would), then transition. */
+function transition(store: LeadStore, key: string, to: QueueStatus, who: string, t: Date, note?: string) {
+  if (to === "approved" || to === "printed" || to === "posted") {
+    const it = store.queue().find((q) => q.key === key);
+    if (it) store.putQueueItem({ ...it, lint: { ok: true, at: t.toISOString(), draftSha: draftSha(it.draft), report: "" } });
+  }
+  return rawTransition(store, key, to, who, t, note);
 }
 
 const sydney = (iso: string) => new Date(iso); // all test times carry +11:00 (AEDT)
@@ -116,12 +126,27 @@ export async function run(): Promise<void> {
     for (let i = 0; i < 21; i++) {
       addLead(store, `W${i}`);
       letterFor(store, `W${i}`, t);
+      transition(store, `W${i}:letter`, "approved", by, t);
+      transition(store, `W${i}:letter`, "printed", by, t);
     }
-    for (let i = 0; i < 20; i++) transition(store, `W${i}:letter`, "approved", by, t);
+    for (let i = 0; i < 20; i++) transition(store, `W${i}:letter`, "posted", by, t);
     assert.equal(weeklyLetterCount(store, t), 20);
-    assert.throws(() => transition(store, "W20:letter", "approved", by, t), /weekly letter cap of 20/);
+    assert.throws(() => transition(store, "W20:letter", "posted", by, t), /weekly cap: 20 letters already posted/);
     // a week later the window has rolled over
-    assert.doesNotThrow(() => transition(store, "W20:letter", "approved", by, new Date(t.getTime() + 7 * DAY + 1000)));
+    assert.doesNotThrow(() => transition(store, "W20:letter", "posted", by, new Date(t.getTime() + 7 * DAY + 1000)));
+  }
+
+  // the lint gate: no approval without a passing lint on the CURRENT draft; email is not queued locally
+  {
+    const store = tmpStore();
+    const t = sydney("2026-12-07T10:00:00+11:00");
+    addLead(store, "G");
+    letterFor(store, "G", t);
+    assert.throws(() => rawTransition(store, "G:letter", "approved", by, t), /no passing outreach:lint/);
+    await assert.rejects(() => gatedTransition(store, "G:letter", "approved", by, t, { confirmed: true }), /outreach:lint failed/);
+    assert.equal(store.queue().find((q) => q.key === "G:letter")?.lint?.ok, false, "the failed lint is recorded on the item");
+    transition(store, "G:letter", "approved", by, t); // stamped
+    assert.throws(() => enqueue(store, { leadId: "G", step: "email", template: "e", draft: "x" }, by, t), /not queued here/);
   }
 
   // calling hours (Sydney)
@@ -144,7 +169,8 @@ export async function run(): Promise<void> {
     store.appendEvent({ type: "dnc_wash", leadId: "L3", at: "2026-11-05T10:00:00+11:00", onRegister: false, by });
     store.appendEvent({ type: "dnc_wash", leadId: "L4", at: "2026-12-03T10:00:00+11:00", onRegister: false, by });
 
-    const day5 = sydney("2026-12-06T10:00:00+11:00");
+    // posted Tue 1 Dec; business days: 2,3,4 Dec = 1-3; 7,8,9 Dec = 4-6; 10 Dec = 7
+    const day5 = sydney("2026-12-08T10:00:00+11:00");
     const r5 = dueTouches(store, day5);
     assert.ok(r5.due.some((t) => t.key === "L1:call"), "day 5 with fresh wash is due");
     assert.ok(r5.blocked.some((t) => t.key === "L2:call" && t.reason === "no DNC wash in the last 30 days"));
@@ -153,8 +179,9 @@ export async function run(): Promise<void> {
 
     const day3 = dueTouches(store, sydney("2026-12-04T10:00:00+11:00"));
     assert.ok(!day3.due.some((t) => t.step === "call") && !day3.blocked.some((t) => t.step === "call"), "day 3: not due");
-    const day7 = dueTouches(store, sydney("2026-12-08T10:00:00+11:00"));
-    assert.ok(!day7.due.some((t) => t.step === "call") && !day7.blocked.some((t) => t.step === "call"), "day 7: not due");
+    const day7 = dueTouches(store, sydney("2026-12-10T10:00:00+11:00"));
+    assert.ok(!day7.due.some((t) => t.step === "call"), "business day 7: not due");
+    assert.ok(day7.blocked.some((t) => t.key === "L1:call" && /window missed/.test(t.reason)), "a missed window is reported, not dropped");
   }
 
   // consent -> email -> followups at +3 and +8, then nothing
@@ -165,21 +192,18 @@ export async function run(): Promise<void> {
     const d0 = dueTouches(store, sydney("2026-12-01T09:30:00+11:00"));
     assert.ok(d0.due.some((t) => t.key === "E:email"), "email due immediately after consent");
 
-    enqueue(store, { leadId: "E", step: "email", template: "email.v1", draft: "hi" }, by, sydney("2026-12-01T09:30:00+11:00"));
     const emailAt = sydney("2026-12-01T10:30:00+11:00");
-    transition(store, "E:email", "approved", by, emailAt);
-    transition(store, "E:email", "printed", by, emailAt);
-    transition(store, "E:email", "posted", by, emailAt);
+    store.appendEvent({ type: "email_sent", leadId: "E", at: emailAt.toISOString(), step: "email", by });
 
     const none = (t: Date) => dueTouches(store, t).due.filter((x) => x.leadId === "E" && x.step !== "email");
     assert.equal(none(sydney("2026-12-03T10:30:00+11:00")).length, 0, "day 2: no followup");
     const f1 = none(sydney("2026-12-04T10:30:00+11:00"));
     assert.deepEqual(f1.map((x) => x.key), ["E:followup1"], "day 3: followup1");
-    enqueue(store, { leadId: "E", step: "followup1", template: "email.v1", draft: "f1" }, by, sydney("2026-12-04T11:00:00+11:00"));
+    store.appendEvent({ type: "email_sent", leadId: "E", at: sydney("2026-12-04T11:00:00+11:00").toISOString(), step: "followup1", by });
     assert.equal(none(sydney("2026-12-08T10:30:00+11:00")).length, 0, "followup1 is not repeated");
     const f2 = none(sydney("2026-12-09T10:30:00+11:00"));
     assert.deepEqual(f2.map((x) => x.key), ["E:followup2"], "day 8: followup2");
-    enqueue(store, { leadId: "E", step: "followup2", template: "email.v1", draft: "f2" }, by, sydney("2026-12-09T11:00:00+11:00"));
+    store.appendEvent({ type: "email_sent", leadId: "E", at: sydney("2026-12-09T11:00:00+11:00").toISOString(), step: "followup2", by });
     assert.equal(none(sydney("2026-12-30T10:30:00+11:00")).length, 0, "then nothing");
   }
 

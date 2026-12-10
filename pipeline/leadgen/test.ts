@@ -17,6 +17,18 @@ async function main() {
   await require("./tests/site").run();
   await require("./tests/queue").run();
   await require("../tests/airtableProbe").run();
+  await require("./tests/study").run();
+
+  // DNS rebinding: the default fetcher checks the address it connects to.
+  {
+    const http = require("node:http") as typeof import("node:http");
+    const server = http.createServer((_q, r) => r.end("private")).listen(0, "127.0.0.1");
+    await new Promise((ok) => server.once("listening", ok));
+    const port = (server.address() as { port: number }).port;
+    const { guardedFetch } = require("./fetchSafe") as typeof import("./fetchSafe");
+    await assert.rejects(() => guardedFetch(`http://localhost:${port}/`), /non-public/, "guardedFetch refuses a host that resolves to loopback at connect time");
+    server.close();
+  }
 
   // End to end: the dry run, in a temp store, without PDFs (CI has no browser download).
   const cli = require("./cli") as typeof import("./cli");
@@ -59,13 +71,20 @@ async function main() {
   const bad = await lintBatch([{ path: join(r.batch, "letters", "x.md"), raw: noCaveat }], { today: "2026-12-10" });
   assert.ok(bad.files[0].failures.some((f) => f.rule === "caveat"), "site letter without its caveat fails");
 
+  // The site examples in ops/drafts pass, one batch per kind.
+  for (const kind of ["letter", "callcard"]) {
+    const dir = join(__dirname, "../../ops/drafts/site-examples", kind);
+    const drafts = readdirSync(dir).map((f) => ({ path: `ops/drafts/site-examples/${kind}/${f}`, raw: readFileSync(join(dir, f), "utf8") }));
+    assert.ok((await lintBatch(drafts, { today: "2026-11-12" })).ok, `ops/drafts/site-examples/${kind} passes outreach:lint`);
+  }
+
   // Scoring: tier caps and freshness.
   const site = r.store.leads()[0].site;
   const stale = scoreLead({ site, reviewCount: 40, now: new Date("2026-12-30T10:00:00+11:00") });
   assert.equal(stale.grade, "D", "a 20-day-old site check is capped at D");
   assert.match(stale.cap ?? "", /14-day rule/);
   assert.ok(!JSON.stringify(scoreLead({ site, reviewCount: 47, now })).includes("47"), "score output never carries the review count");
-  assert.equal(scoreLead({ site, reviewCount: 5, now }).disqualified, "fewer than 10 Google reviews");
+  assert.equal(scoreLead({ site, reviewCount: 5, now }).disqualified, "too few Google reviews for the ICP");
 
   // --by must be a real person.
   assert.equal(cli.leadCode("FIXTURE_x"), cli.leadCode("FIXTURE_x"), "codes are stable");
