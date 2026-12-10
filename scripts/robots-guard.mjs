@@ -33,6 +33,8 @@ if (binding !== mode) problems.push(`Worker binding DEPLOY_ENV is ${JSON.stringi
 // Preview and production are separate Workers (cloudflare.config.ts).
 const wantName = mode === "production" ? "growvera" : "growvera-preview";
 if (config.name !== wantName) problems.push(`Worker name is ${JSON.stringify(config.name)}, expected "${wantName}" for a ${mode} deploy`);
+// Production must not also be served on workers.dev or version preview URLs (a second indexable copy with live keys).
+if (mode === "production" && (config.workersDev !== false || config.previewUrls !== false)) problems.push(`production Worker must have workersDev and previewUrls false (got ${config.workersDev}, ${config.previewUrls})`);
 
 const cacheDir = join(OUT, "assets/_vinext/static-cache");
 const pages = existsSync(cacheDir) ? readdirSync(cacheDir).filter((f) => f.endsWith(".html")) : [];
