@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
+import { stripThirdPartyAssets } from "@/lib/demoAssets";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return new NextResponse("Demo not found", { status: 404 });
   }
 
-  return new NextResponse(html, {
+  // Older stored demos may still name web fonts or placeholder images: strip them as they are served.
+  return new NextResponse(stripThirdPartyAssets(html), {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",

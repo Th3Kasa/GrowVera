@@ -57,7 +57,7 @@ escalate to `@ceo` (never straight to the founder) unless a rule in
 ## Setup, in order (about 2 hours)
 
 1. **Deploy the code side first.** Follow `pipeline/research/SETUP.md` (Airtable tables, Stripe webhook, engine keys, GitHub secrets). Then run one live mini-audit locally and look at the report.
-2. **Create agent tokens.** One per bot: `openssl rand -base64 32`. Set them as site secrets named `AGENT_TOKEN_<ROLE>`: Worker secrets on the Cloudflare Worker (`growvera`).
+2. **Create agent tokens.** Don't set any `AGENT_TOKEN_*` until /privacy section 5 names the agent platform and its country (preflight warns). The agent API stays off until then. One per bot: `openssl rand -base64 32`. Set them as site secrets named `AGENT_TOKEN_<ROLE>`: Worker secrets on the Cloudflare Worker (`growvera`).
 3. **Create the bots** in Grokbot, in this order: `ceo`, `client_relations`, `delivery`, `aeo_expert`, `acquisition`, `sop`, `writing`, `website`. For each one:
    - name it exactly as above, and pin `ceo`, `client_relations` and `delivery`
    - paste the **Boot prompt** from its charter as the first message

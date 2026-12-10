@@ -1,3 +1,4 @@
+import { stripThirdPartyAssets } from "../lib/demoAssets";
 import { MODELS, hasLLM } from "./config";
 import { complete } from "./llm";
 import { slugify } from "./util";
@@ -12,7 +13,7 @@ const DESIGN_SYSTEM = `You are a senior brand designer and front-end engineer at
 
 OUTPUT RULES (strict):
 - Return ONE complete, valid HTML5 document and nothing else. No markdown, no code fences, no commentary.
-- Inline ALL CSS in a single <style> tag, plus a small inline <script> for scroll-reveal/micro-interactions if used. You may load Google Fonts via <link>. No CSS/JS frameworks, no external icon libraries.
+- Inline ALL CSS in a single <style> tag, plus a small inline <script> for scroll-reveal/micro-interactions if used. Do NOT load anything from another site: no Google Fonts or other web fonts, no external stylesheets, scripts, icon libraries or placeholder images (each one would send visitors' IP addresses to a third party). Use system font stacks only (e.g. ui-serif, Georgia, serif for headings; system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif for text). Use only the photo URLs provided.
 - Mobile-first and fully responsive, including a persistent mobile bottom call bar. Semantic, accessible, fast.
 - Footer copyright year must read exactly "${new Date().getFullYear()}" — never write any other year.
 
@@ -67,6 +68,8 @@ DESIGN DIRECTION:
  * adequate bottom padding on small screens regardless of what the CSS did. This
  * clears both the call bar and this disclaimer badge.
  */
+export { stripThirdPartyAssets };
+
 function injectPreviewDisclaimer(html: string): string {
   const badge = `<div id="gv-preview-badge">Preview concept — your full custom website is designed with you once you come on board.</div>
 <style>#gv-preview-badge{position:fixed;right:14px;bottom:14px;z-index:2147483647;max-width:300px;background:rgba(17,17,19,.93);color:#fff;font:500 12px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:9px 13px;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.30);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}@media(max-width:767px){body{padding-bottom:148px!important}#gv-preview-badge{left:14px;right:14px;bottom:84px;max-width:none;text-align:center}}</style>`;
@@ -89,14 +92,13 @@ function renderTemplate(b: Business): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${b.name} — ${b.category} in ${b.region}</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
 <style>
   :root{--ink:#16201c;--bg:#f6f4ee;--accent:#1a5c3a;--muted:#5b615c}
   *{box-sizing:border-box;margin:0}
-  body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
-  h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05}
+  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  h1,h2{font-family:ui-serif,Georgia,'Times New Roman',serif;letter-spacing:-.02em;line-height:1.05}
   header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;background:rgba(246,244,238,.9);backdrop-filter:blur(8px);border-bottom:1px solid #e4e0d6;z-index:10}
-  .brand{font-family:Fraunces;font-weight:800;font-size:1.2rem}
+  .brand{font-family:ui-serif,Georgia,serif;font-weight:800;font-size:1.2rem}
   .btn{background:var(--accent);color:#fff;padding:.6rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:600;font-size:.9rem}
   .hero{display:grid;gap:2rem;padding:3.5rem 1.25rem;max-width:1100px;margin:0 auto;align-items:center}
   @media(min-width:820px){.hero{grid-template-columns:1.1fr 1fr}}
@@ -187,7 +189,7 @@ export async function buildSite(business: Business, feedback?: string): Promise<
     // Belt-and-braces: don't trust the model to get the copyright year right —
     // force any "© NNNN" to the real current year regardless of prompt compliance.
     html = html.replace(/©\s*\d{4}/g, `© ${new Date().getFullYear()}`);
-    html = injectPreviewDisclaimer(html);
+    html = injectPreviewDisclaimer(stripThirdPartyAssets(html));
     return { businessId: business.id, slug, html, generatedBy: "ai" };
   } catch (err) {
     console.warn(`  [builder] AI build failed (${(err as Error).message}); using template.`);

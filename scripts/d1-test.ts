@@ -299,6 +299,14 @@ async function main() {
     await assert.rejects(() => assertNotSuppressed("fine@example.test"), /could not read the do-not-contact list/);
     state.broken = false;
     console.log("✓ leadgen readyToSend refuses a D1-suppressed address, and refuses during a D1 outage");
+
+    // Client and agent mail: a D1 outage refuses every send except the automated result the person asked for.
+    const { sendClientEmail } = await import("../lib/clientMail");
+    state.broken = true;
+    const r = await sendClientEmail({ to: "client@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
+    assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `D1 outage refuses (${r.reason})`);
+    state.broken = false;
+    console.log("✓ sendClientEmail fails closed during a D1 outage");
   }
 
   setD1ForTests(null);
