@@ -91,6 +91,11 @@ export async function POST(request: NextRequest) {
   const outcome = await suppress(check.email);
   console.log(`[unsubscribe] ${maskEmail(check.email)}: ${outcome}`);
   if (outcome === "failed") return plain(503, "We could not record that just now. Please try again, reply STOP to the email, or write to help@growvera.com.au.");
+  // The receipt ("You're unsubscribed") only when the address is really on the list. If only the founder was
+  // alerted to add it by hand, say what is true: the request is in, and removal follows within 2 business days.
+  if (outcome === "alerted") {
+    return fromPage ? redirect(request, "?status=recorded") : plain(200, "We have your request and will remove you within 2 business days, so GrowVera stops sending you marketing email.");
+  }
   return fromPage
     ? redirect(request, `?status=done&r=${encodeURIComponent(createUnsubscribeReceipt(check.email))}`)
     : plain(200, "You are unsubscribed from GrowVera marketing email.");

@@ -39,6 +39,8 @@ let failure: { status: number; body: unknown } = { status: 503, body: { error: "
 let failPatch = false;
 /** Only reads fail (a 503 on GET): writes still land. */
 let failGet = false;
+/** Reads of these tables fail (503); other tables work. */
+let failGetTables = new Set<string>();
 /** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
 let missingFields = new Set<string>();
 let dispatches = 0;
@@ -65,7 +67,7 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   if (failing) return new Response(JSON.stringify(failure.body), { status: failure.status });
   const table = decodeURIComponent(url.pathname.split("/")[3] ?? "");
   const method = init?.method ?? "GET";
-  if (failGet && method === "GET") return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
+  if ((failGet || failGetTables.has(table)) && method === "GET") return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
   if (method === "GET") {
     const max = Number(url.searchParams.get("maxRecords") || 0);
     const found = rows(table).filter((r) => matches(url.searchParams.get("filterByFormula"), r.fields));
@@ -401,7 +403,16 @@ async function main() {
     const rec = await receipt();
     assert.ok(rec.ok, `the automated receipt the person asked for skips the check and still sends (${rec.reason})`);
     Object.assign(process.env, saved);
-    console.log("✓ do-not-contact check fails closed (read outage, no CRM); an unsubscribe during an outage still records");
+    // The throttle and the 6-a-day ceiling fail closed too: Messages unreadable, Suppression fine.
+    failGetTables = new Set(["Messages"]);
+    const t1 = await agentMail();
+    assert.ok(!t1.ok && /could not check recent sends/.test(t1.reason ?? ""), `Messages unreadable: refused (${t1.reason})`);
+    const t2 = await marketing();
+    assert.ok(!t2.ok && /could not check recent sends/.test(t2.reason ?? ""), `marketing refused too (${t2.reason})`);
+    const t3 = await receipt();
+    assert.ok(t3.ok, `the automated receipt the person asked for still sends (${t3.reason})`);
+    failGetTables = new Set();
+    console.log("✓ do-not-contact check fails closed (read outage, no CRM); an unsubscribe during an outage still records; throttle fails closed");
   }
 
 
@@ -716,9 +727,16 @@ async function main() {
     const { buildSite, stripThirdPartyAssets } = await import("../pipeline/builder");
     const { gather } = await import("../pipeline/gatherer");
     const { SAMPLE_BUSINESSES } = await import("../pipeline/sampleData");
-    const foreign = (html: string) => [...html.matchAll(/(?:src|href)\s*=\s*["'](https?:\/\/[^"']+)["']|url\(\s*["']?(https?:\/\/[^"')]+)|@import\s+["'](https?:[^"']+)/gi)]
-      .map((m) => m[1] ?? m[2] ?? m[3])
-      .filter((u) => !/^https:\/\/(?:www\.)?growvera\.com\.au\//.test(u));
+    // Any absolute or protocol-relative URL in a loading position, other than our own site.
+    const foreign = (html: string) => {
+      const urls: string[] = [];
+      for (const m of html.matchAll(/\s(?:src|poster|data|background|xlink:href)\s*=\s*["']?([^"'\s>]+)/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/\ssrcset\s*=\s*["']([^"']+)["']/gi)) urls.push(...m[1].split(",").map((s) => s.trim().split(/\s+/)[0]));
+      for (const m of html.matchAll(/<link\b[^>]*\shref\s*=\s*["']([^"']+)["']/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/url\(\s*["']?([^"')]+)/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/@import\s+(?:url\()?["']?([^"')\s;]+)/gi)) urls.push(m[1]);
+      return urls.filter((u) => /^(?:https?:)?\/\//i.test(u.trim()) && !/^(?:https?:)?\/\/(?:www\.)?growvera\.com\.au\//i.test(u.trim()));
+    };
     for (const b of SAMPLE_BUSINESSES) {
       const g = gather(b);
       assert.ok(g.photos.every((p) => !/picsum/.test(p)), "no placeholder image host");
@@ -726,9 +744,24 @@ async function main() {
       assert.equal(site.generatedBy, "template", "no LLM call leaves this test (the fetch stub refuses it)");
       assert.deepEqual(foreign(site.html), [], `demo template loads nothing from another site: ${foreign(site.html).join(", ")}`);
     }
-    const ai = `<html><head><link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet"><link rel="preconnect" href="https://fonts.gstatic.com"><style>@import url("https://fonts.googleapis.com/x");</style><script src="https://cdn.example.com/a.js"></script></head><body><img src="https://picsum.photos/1/2"><img src="https://www.growvera.com.au/api/places-photo?name=y"><a href="tel:0255501234">Call</a></body></html>`;
+    const own = "https://www.growvera.com.au/api/places-photo?name=y";
+    const ai = [
+      `<html><head><link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet"><link rel="preconnect" href="//fonts.gstatic.com">`,
+      `<style>@import url("https://fonts.googleapis.com/x"); @import '//cdn.example.com/b.css'; @font-face{font-family:X;src:url(https://fonts.gstatic.com/x.woff2) format("woff2")} .hero{background:url('//images.example.com/h.jpg')} .own{background:url("${own}")}</style>`,
+      `<script src="https://cdn.example.com/a.js"></script><script src='//cdn.example.com/c.js'></script></head>`,
+      `<body style="background-image:url(https://picsum.photos/9/9)"><div style='background: url(&quot;https://picsum.photos/8/8&quot;)'>x</div>`,
+      `<img src="https://picsum.photos/1/2"><img src=//picsum.photos/3/4><img src="${own}" srcset="https://picsum.photos/5/5 2x, ${own} 1x">`,
+      `<picture><source srcset="//images.example.com/a.webp 1x" type="image/webp"><source src="https://images.example.com/s.jpg"></picture>`,
+      `<video poster="https://images.example.com/p.jpg" src="https://media.example.com/v.mp4"><source src="//media.example.com/v.webm"></video><audio src="https://media.example.com/a.mp3"></audio>`,
+      `<iframe src="https://www.youtube.com/embed/x"></iframe><svg><image href="https://images.example.com/i.png"/></svg>`,
+      `<a href="https://example.com/a-link-loads-nothing">their site</a><a href="tel:0255501234">Call</a></body></html>`,
+    ].join("");
+    assert.ok(foreign(ai).length >= 15, `the sample covers every case (${foreign(ai).length})`);
     assert.deepEqual(foreign(stripThirdPartyAssets(ai)), [], "an AI-built page is stripped of fonts, scripts and outside images");
-    assert.ok(stripThirdPartyAssets(ai).includes("places-photo?name=y"), "our own photo proxy stays");
+    const cleaned = stripThirdPartyAssets(ai);
+    assert.equal((cleaned.match(/places-photo\?name=y/g) ?? []).length, 3, "our own photo proxy stays (img src, srcset, CSS url)");
+    assert.ok(cleaned.includes('href="https://example.com/a-link-loads-nothing"') && cleaned.includes('href="tel:0255501234"'), "plain links, which load nothing, stay");
+    assert.ok(!/<iframe|youtube/i.test(cleaned));
     console.log("✓ demo sites load no third-party fonts, scripts or placeholder images");
   }
 
