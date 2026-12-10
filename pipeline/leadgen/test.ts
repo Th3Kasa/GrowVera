@@ -255,6 +255,19 @@ async function main() {
     assert.ok(!/https?:\/\/|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(out), "no URL or email address of any kind in the log");
   }
 
+  // Follow-ups are new messages (no In-Reply-To), so no subject may pretend to be a reply ("Re:").
+  {
+    const { buildColdEmail, DRY_RUN_SENDER } = await import("./letters");
+    const lead = r.store.leads().find((l) => l.site.finalUrl)!;
+    const contact = { email: "info@example.test", pageUrl: `${lead.site.finalUrl}contact`, seenAt: "2026-12-10T00:00:00.000Z" };
+    for (const step of [0, 1, 2] as const) {
+      const { draft } = buildColdEmail(lead, { sender: DRY_RUN_SENDER, businessName: "there", contact, step, firstSentAt: "2026-12-10T00:00:00.000Z" });
+      const subject = draft.match(/^subject:\s*(.*)$/m)?.[1] ?? "";
+      assert.ok(subject && !/^\W*(?:re|fwd?)\s*:/i.test(subject), `step ${step} subject does not pose as a reply: ${subject}`);
+      if (step === 1) assert.match(subject, /^Following up: /, "follow-up 1 says it is a follow-up");
+    }
+  }
+
   // redact and installRedactingConsole directly: the real syncSuppression lines, an Error, a URL, a lead name and new-gTLD hosts.
   {
     const { redact, installRedactingConsole } = await import("./log");

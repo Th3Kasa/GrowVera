@@ -301,7 +301,7 @@ export function buildColdEmail(lead: Lead, o: ColdOptions): { draft: string; sig
   const corridor = ICP.corridors[lead.corridor].label;
   const source = `I found this address on your website's ${pageLabel(o.contact.pageUrl)} page on ${seen}.`;
   const subject =
-    o.step === 0 ? `${domain}: something I noticed on the home page` : o.step === 1 ? `Re: ${domain}: something I noticed on the home page` : `Last note: ${domain}`;
+    o.step === 0 ? `${domain}: something I noticed on the home page` : o.step === 1 ? `Following up: ${domain}: something I noticed on the home page` : `Last note: ${domain}`;
   const body =
     o.step === 0
       ? `Hi ${o.businessName},
