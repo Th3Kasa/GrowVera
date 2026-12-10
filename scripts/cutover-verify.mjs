@@ -1,7 +1,8 @@
 /**
  * Cutover verification (runbook step 7): the checks to run once
  * www.growvera.com.au is served by the Cloudflare Worker. Read-only: GET and
- * HEAD requests and DNS-over-HTTPS lookups only. It never submits a form,
+ * HEAD requests and DNS-over-HTTPS lookups only, plus one POST to the agent API
+ * with a deliberately invalid token (refused at auth). It never submits a form,
  * never unsubscribes, never sends email and writes nothing.
  *
  *   npm run cutover:verify -- https://www.growvera.com.au
@@ -102,6 +103,14 @@ await run("/admin without cookie → /admin/login", async () => {
 await run("GET /api/lead refused", async () => {
   const res = await get(base + "/api/lead");
   record("GET /api/lead refused", res.status >= 400 && res.status < 500, `${res.status}`);
+});
+
+// 5b. The agent API refuses callers without a valid token (AGENTS_ENABLED defaults on;
+// AGENT_TOKEN_* is the real gate). The POST is rejected at auth, before any tool runs.
+await run("Agent API refuses without a token", async () => {
+  const list = await get(base + "/api/agent/tools");
+  const send = await get(base + "/api/agent/email.send", { method: "POST", headers: { authorization: "Bearer cutover-verify-not-a-token-000000", "content-type": "application/json" }, body: "{}" });
+  record("Agent API refuses without a token", [401, 403].includes(list.status) && [401, 403].includes(send.status), `GET /api/agent/tools ${list.status}; POST /api/agent/email.send (bad token) ${send.status}`);
 });
 
 // 6. /unsubscribe without a receipt never claims it worked.

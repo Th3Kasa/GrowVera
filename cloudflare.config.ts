@@ -35,6 +35,13 @@ export default defineConfig({
     name: WORKER_NAME,
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-10",
+    // Production is served only on www.growvera.com.au (a custom domain attached
+    // in the dashboard; this config declares no domains, so a deploy leaves it
+    // alone). No workers.dev copy and no version preview URLs: that would be a
+    // second, indexable copy running with live keys. The preview keeps its
+    // workers.dev URL, which is how it is tested.
+    workersDev: !isProduction,
+    previewUrls: !isProduction,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

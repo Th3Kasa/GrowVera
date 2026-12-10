@@ -113,7 +113,7 @@ See `.env.example` for the full list. The curated list with where each one must 
 | `deliver.yml` | at once when the site dispatches it (`workflow_dispatch` with the `lead` input, needs `GITHUB_DISPATCH_TOKEN` with Actions: write only), plus every 3 hours at minute 17 (`17 */3 * * *`) as a safety net | runs queued free checks and paid audits, emails reports |
 | `lead-engine.yml` | by hand or agent API only (no timer) | prospects a suburb × trade, mini-audits each, drafts pitches; its cold-email step is **frozen** |
 | `optimizer.yml` | by hand only (no timer) | pauses losing outreach variants (there is no outreach data while the engine is frozen) |
-| `ci.yml` | every PR | typecheck + AEO smoke, payments and lead tests + build; auto-merge requires it |
+| `ci.yml` | every PR | typecheck + AEO smoke, payments and lead tests + build; required before the owner merges |
 
 ## 6. Safety
 

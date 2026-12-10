@@ -55,7 +55,7 @@ export default function PrivacyPage() {
             <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy a paid plan:</strong> your name, email and phone, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -139,7 +139,7 @@ export default function PrivacyPage() {
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
           </li>
           <li>
-            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email, billing details and payment.
+            <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email and phone, your business name, trade, suburb and website, billing details and payment.
           </li>
         </Ul>
         <P>We may also disclose information where the law requires it, or to a buyer of the business who agrees to keep it confidential.</P>
