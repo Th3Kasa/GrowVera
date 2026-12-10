@@ -443,7 +443,8 @@ html.gv-motion .gv-timeline[data-shown]::after { transform: scaleY(1); }
    MotionScript plays the loop; the edges fade into whatever section the loop sits on. */
 .gv-loop { position: relative; width: 100%; overflow: hidden; }
 .gv-loop video { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
-.gv-loop-soft { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 52%, #000 58%, transparent 100%); }
+/* closest-side: the fade reaches full transparency exactly at the box edge, so no edge of the clip can show. */
+.gv-loop-soft { -webkit-mask-image: radial-gradient(closest-side, #000 64%, transparent 100%); mask-image: radial-gradient(closest-side, #000 64%, transparent 100%); }
 .gv-loop-stage { border-radius: var(--radius-1); background: var(--paper-200); }
 
 /* Section head with a character loop beside it (home). Mobile: a small loop above the head. */
@@ -451,16 +452,17 @@ html.gv-motion .gv-timeline[data-shown]::after { transform: scaleY(1); }
 .gv-cast-head > :first-child { margin-bottom: 0 !important; }
 .gv-cast-head > .gv-loop { order: -1; width: 8.5rem; justify-self: start; }
 @media (min-width: 768px) {
-  .gv-cast-head { grid-template-columns: minmax(0, 1fr) 13rem; }
-  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 1fr) 19rem; }
+  /* The loop sits next to the heading, not pushed to the far edge of the row. */
+  .gv-cast-head { grid-template-columns: minmax(0, 40rem) 13rem; justify-content: start; column-gap: 3rem; }
+  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 40rem) 19rem; }
   .gv-cast-head > .gv-loop { order: 0; width: 100%; justify-self: stretch; }
-  .gv-cast-head[data-side="left"] { grid-template-columns: 13rem minmax(0, 1fr); }
+  .gv-cast-head[data-side="left"] { grid-template-columns: 13rem minmax(0, 40rem); }
   .gv-cast-head[data-side="left"] > .gv-loop { order: -1; }
 }
 @media (min-width: 1024px) {
-  .gv-cast-head { grid-template-columns: minmax(0, 1fr) 15rem; }
-  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 1fr) 22rem; }
-  .gv-cast-head[data-side="left"] { grid-template-columns: 15rem minmax(0, 1fr); }
+  .gv-cast-head { grid-template-columns: minmax(0, 40rem) 15rem; column-gap: 4rem; }
+  .gv-cast-head[data-wide] { grid-template-columns: minmax(0, 40rem) 22rem; }
+  .gv-cast-head[data-side="left"] { grid-template-columns: 15rem minmax(0, 40rem); }
 }
 /* The hero lineup stands on the search card: faded at the top and sides, crisp above the card. */
 .gv-loop-band { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 90%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 26%, #000 90%, transparent); mask-composite: intersect; }

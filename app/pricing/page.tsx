@@ -176,7 +176,7 @@ export default function PricingPage() {
           </div>
 
           <p className="hidden md:flex" style={{ margin: "1.5rem 0 0", alignItems: "center", gap: "1rem", flexWrap: "wrap", fontSize: "0.98rem", color: "var(--color-text-body)" }}>
-            Not sure which fits? The Scorecard shows what to fix first.
+            Still choosing? The Scorecard shows what to fix first.
             <a href="/audit#check" className="gv-btn">
               Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>

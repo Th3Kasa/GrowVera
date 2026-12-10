@@ -6,6 +6,7 @@ import ScorecardForm from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
+import ScorecardPeek from "@/components/visuals/ScorecardPeek";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
@@ -48,23 +49,26 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(HOME_FAQS)) }} />
 
-      {/* 1. Hero: the pain, then the free Scorecard and what it gives you. */}
+      {/* 1. Hero. Left: the pain, then a preview of the Scorecard. Right: the one ask, with the cast standing on it. */}
       <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(6.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-stretch">
-          <div className="lg:col-span-7">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-6 items-start">
+          <div className="lg:col-span-6">
             <Eyebrow>For Solar &amp; Battery and HVAC installers</Eyebrow>
             <h1 id="home-title" style={h1}>
               Paying for leads that <span className="gv-mark">never call you back</span>?
             </h1>
-            <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>
-              Before they reply, homeowners look you up. Get a free Scorecard of what they find, checked by hand by Basem, and know what to fix first.
+            <p style={{ ...lead, margin: "1.1rem 0 0" }}>
+              Before they reply, homeowners look you up. Your free Scorecard shows what they find, and what to fix first.
             </p>
-            <ScorecardForm id="check" paidAudit={paidAudit} />
+            {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
+            <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
+              <ScorecardPeek />
+            </div>
           </div>
-          {/* Desktop only: on mobile the cast and mock would push the form below the fold. */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col" style={{ paddingTop: "0.5rem" }}>
-            <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "76%", marginInline: "auto", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
-            <SearchResultsMock />
+          <div className="lg:col-span-6">
+            {/* Decorative. Kept smaller than the H1 so it never becomes the largest paint. */}
+            <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
+            <ScorecardForm id="check" paidAudit={paidAudit} />
           </div>
         </div>
       </section>
@@ -111,7 +115,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "11rem", marginTop: "1.25rem" }} />
           </div>
           <div className="lg:col-span-6" style={{ display: "grid", gap: "1.5rem" }}>
-            {/* The hero shows the search mock on desktop, so here it is mobile-only. */}
+            {/* Mobile only: on desktop the hero Scorecard preview already shows the reviews comparison. */}
             <div className="lg:hidden">
               <SearchResultsMock />
             </div>

@@ -15,7 +15,7 @@ function Panel({ title, children, className }: { title: string; children: ReactN
   );
 }
 
-const STATUS: Record<ScorecardStatus, { text: string; bg: string; color: string }> = {
+export const STATUS: Record<ScorecardStatus, { text: string; bg: string; color: string }> = {
   missing: { text: "Missing", bg: "#fef2f2", color: "#b91c1c" },
   fix: { text: "Needs fix", bg: "#fffbeb", color: "#b45309" },
   ok: { text: "Found", bg: "#ecfdf5", color: "#047857" },

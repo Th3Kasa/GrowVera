@@ -11,12 +11,12 @@ Five characters made from the things an installer sells, plus the enquiry and th
 | Sunny | Rooftop solar panel | Forest green cells `#0F5132`, mint grid lines and frame `#BFF1D3` | Tilts toward the light, then settles |
 | Volt | Home battery | White body, mint charge bar | Charge bar fills and glows |
 | Breeze | Air-con outdoor unit | White body, mint fan grille | Fan turns, a soft mint ribbon of air drifts out |
-| Ping | Phone (the enquiry) | Forest green body, mint screen, one blank speech bubble | A small happy wiggle, as if a message just arrived |
+| Ping | Phone (the enquiry) | Forest green body, mint screen with a blank speech bubble on it | A small happy wiggle, and a second blank bubble pops up beside it, as if a message just arrived |
 | Starla | Review star | Warm yellow `#F2B544` | Squash-and-stretch pop |
 
 Rules that never bend:
-- **Faces:** two small glossy black dot eyes only, which close to short lines for a blink. Ping's eyes sit on its screen; nothing else appears there except its blank speech bubble. No mouths, noses, eyebrows, hands, arms or human proportions. No antennas, metal joints or anything robotic.
-- **Words and marks:** no text, numbers, logos, brand names or real product designs on any character.
+- **Faces:** two small glossy black dot eyes only, which close to short lines for a blink. Ping's eyes sit on its screen; nothing else appears there except its blank speech bubble. The bubble that pops up beside Ping is blank too. No mouths, noses, eyebrows, hands, arms or human proportions. No antennas, metal joints or anything robotic.
+- **Words and marks:** no text, numbers, logos, brand names or real product designs on any character. A speech bubble drawn in the page (`gv-said`) may hold one short line of page copy beside a chip; it is HTML text next to the character, never baked into the art.
 - **Not evidence:** characters never stand in for a client, a result, a review score or Basem. The star is a review prompt, never a rating.
 - **Copy:** copy about the cast is ungendered (it, they).
 
@@ -25,7 +25,7 @@ Rules that never bend:
 - **Finish:** soft matte clay, rounded toy-like forms, slightly squashed proportions, stub feet.
 - **Light:** soft studio key from the top left, gentle contact shadow below. Glow marks energy and nothing else:
   - Volt's bar, which warms from mint to a pale glow when full;
-  - a short mint spark along the solar cable;
+  - a short mint spark that lands on the solar panel and runs down its cable to Volt;
   - Sunny's sunlit sheen as it tilts toward the sun.
 
   No rim lights or lens flares anywhere else.
@@ -53,8 +53,8 @@ Rules that never bend:
 
 ## 4. Placement
 
-- **One character moment per section, at most.** A loop or a still sits beside the copy, never behind or on top of it.
-- **The hero loop** sits beside the form and never pushes the form below the first screen at 1280.
+- **One character moment per section, at most.** A loop or a still sits next to the copy it belongs to: beside the heading, or directly under the copy in the same column. Never behind it or on top of it, and never pushed to the far edge of the row.
+- **The hero loop** stands on the top edge of the form card, the one ask, and never pushes the submit button below the first screen at 1280×800. It stays smaller than the H1 so it is never the largest paint.
 - **Accessibility:** loops are decorative (`aria-hidden`), with no caption. They never use `figcaption[data-sample-label]`, which is kept for the illustrative mockups only.
 - **Photos:** the editorial photos keep their single 11px caption.
 

@@ -27,7 +27,7 @@ export default function AuditPage() {
           <ScrollReveal className="lg:self-end">
             <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
-              Not sure what homeowners find when they look you up? The Scorecard checks your website on a phone, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem checks every Scorecard by hand before it is emailed to you.
+              Homeowners look you up before they call back. The Scorecard checks your website on a phone, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem checks every Scorecard by hand before it is emailed to you.
             </p>
             <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What happens next</h2>
             <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>

@@ -64,7 +64,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           </div>
           {/* Desktop only, like home: the trade's pair of characters stands on the answer card. */}
           <div className="hidden lg:block lg:col-span-5">
-            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "64%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
+            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "74%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
         </div>

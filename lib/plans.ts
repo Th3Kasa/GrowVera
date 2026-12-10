@@ -92,7 +92,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     deliverables: [
       "Tap-to-call and a quote button above the fold on your core pages",
       "One-time Google Business Profile clean-up",
-      "LocalBusiness and Service structured data",
+      "Your business details and services tagged so Google can read them",
       "A written 90-day priority action list",
     ],
     notIncluded: ["Ongoing lead follow-up", "Review requests", "New local pages", "Monthly reporting"],
@@ -113,7 +113,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     fit: "1 to 2 crews, one main lead channel, one core region",
     price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
     deliverables: [
-      "Quote and missed-enquiry follow-up for your main lead channel",
+      "Follow-up on quotes and missed enquiries from your main lead source",
       "Google review requests after each install, with reply drafts",
       "Four Google Business Profile updates a month",
       "One local service or suburb page a month, written for search and AI answers",
@@ -136,9 +136,9 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
       "Everything in Local Growth & Reviews",
       "Enquiry capture and routing across all your lead sources: SolarQuotes, Hipages, Google and Meta ads, web forms and phone",
       "Follow-up on stalled and old quotes at 14, 30 and 60 days",
-      "Three to four suburb, system-brand and comparison pages a month, with FAQ markup",
-      "Directory and citation consistency",
-      "Rank and AI-answer tracking across your suburbs",
+      "Three to four new pages a month for suburbs, system brands and comparisons, each answering common questions",
+      "The same name, address and phone on every directory",
+      "Tracking where you show in Google and AI answers, suburb by suburb",
       "Ongoing improvements to your quote pages",
       `Fortnightly review calls and priority access to ${SITE.founderFirstName}`,
     ],
@@ -230,7 +230,7 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
   {
     title: "Lead follow-up and pipeline",
     rows: [
-      { label: "Quote and missed-enquiry follow-up", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
+      { label: "Follow-up on quotes and missed enquiries", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
       { label: "Routing across SolarQuotes, Hipages, ads, web forms and phone", values: ["dash", "dash", "dash", "tick"] },
       { label: "Stalled and old quotes followed up at 14, 30 and 60 days", values: ["dash", "dash", "dash", "tick"] },
     ],
@@ -240,8 +240,8 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
     rows: [
       { label: "Google Business Profile", values: ["Checked", "One-time clean-up", "4 updates a month", "4 updates a month"] },
       { label: "Review requests after each install, with reply drafts", values: ["dash", "dash", "tick", "tick"] },
-      { label: "LocalBusiness and Service structured data", values: ["dash", "tick", "tick", "tick"] },
-      { label: "Directory and citation consistency", values: ["dash", "dash", "dash", "tick"] },
+      { label: "Business details tagged for Google", values: ["dash", "tick", "tick", "tick"] },
+      { label: "Same details on every directory", values: ["dash", "dash", "dash", "tick"] },
     ],
   },
   {
@@ -249,14 +249,14 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
     rows: [
       { label: "AI assistant answers checked", values: ["Bonus check", "dash", "Monthly", "Monthly, across suburbs"] },
       { label: "New local pages for search and AI answers", values: ["dash", "dash", "1 a month", "3 to 4 a month"] },
-      { label: "FAQ markup on new pages", values: ["dash", "dash", "dash", "tick"] },
+      { label: "Common questions answered on new pages", values: ["dash", "dash", "dash", "tick"] },
     ],
   },
   {
     title: `Reporting and access to ${SITE.founderFirstName}`,
     rows: [
       { label: "Written action list", values: ["Top fixes", "90-day plan", "Monthly", "Monthly"] },
-      { label: "Rank and AI-answer tracking", values: ["dash", "dash", "Core region", "Every suburb you cover"] },
+      { label: "Tracking in Google and AI answers", values: ["dash", "dash", "Core region", "Every suburb you cover"] },
       { label: `Review calls with ${SITE.founderFirstName}`, values: ["Optional first call", "dash", "Monthly", "Fortnightly, priority access"] },
     ],
   },
