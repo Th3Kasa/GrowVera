@@ -206,13 +206,13 @@ async function onUnmatched(session: Stripe.Checkout.Session, reason: string) {
   });
 }
 
-/** A paid plan from a Payment Link. Conversion Fix is one-off; capture and pipeline are retainers. */
+/** A paid plan from a Payment Link. Enquiry Fix is one-off; capture and pipeline are retainers. */
 async function onPlanPurchased(session: Stripe.Checkout.Session, plan: PlanPurchase) {
   const overhaul = plan === "overhaul";
   await recordPayment(session, overhaul ? "overhaul_paid" : "retainer", `Plan purchased: ${plan}.`, {
-    title: overhaul ? "Conversion Fix bought" : `${plan} retainer bought`,
+    title: overhaul ? "Enquiry Fix bought" : `${plan} retainer bought`,
     next: overhaul
-      ? "Nothing was emailed to the customer. Deliver the Conversion Fix by hand, then move the Status on."
+      ? "Nothing was emailed to the customer. Deliver the Enquiry Fix by hand, then move the Status on."
       : "Nothing was emailed to the customer. Set up the retainer by hand, then check the Stripe subscription.",
   });
 }

@@ -145,6 +145,7 @@ Round 1 failed everywhere, partly because its screenshots were taken before reve
    - "7-Day Conversion Fix", "Local Growth & Reviews", "Multi-Crew Pipeline", "Website enquiry path", "one main lead channel" and "Enquiry capture and routing" read as jargon.
    - Plan ids `free | overhaul | capture | pipeline` must not change (Stripe). Display names are locked by `scripts/pricing-check.ts`, `lib/plans.ts` and the payments tests: grep before renaming.
    - The option that keeps names: add a plain one-line "what it fixes" under each name.
+   - Update, 10 December 2026: the owner renamed the "7-Day Conversion Fix" to the "7-Day Enquiry Fix" (id `overhaul` unchanged).
 3. **Pricing H1 should name the pain (P4 Brief).** Update the H1 assertion at `scripts/pricing-check.ts:179` with it. I already changed that assertion once and it's disclosed.
 4. **StepsPricing on home has two asks on one screen (P3 Brief).** The paid plans sit next to the free CTA. Keep one primary button per screen.
 5. **Calculator defaults read as results (P2 Brief, rule 3).** Label the default figures (A$5,400, A$337,500) as an example until the visitor types. `lead-form-check` asserts the sentence "Simple arithmetic based on your inputs, not a forecast.", so keep it.

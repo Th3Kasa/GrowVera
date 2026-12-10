@@ -11,7 +11,7 @@ const RECOMMENDED_PLAN_ID = "overhaul";
 const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla", pipeline: "volt" };
 
 /**
- * The three paid plans as cards, in order: 7-Day Conversion Fix, Local Growth & Reviews,
+ * The three paid plans as cards, in order: 7-Day Enquiry Fix, Local Growth & Reviews,
  * Multi-Crew Pipeline. Prices, fit and deliverables come from lib/plans.ts and lib/tiers.ts.
  * Hairline cards, no shadow at rest; the button sits at the bottom of every card so a row
  * of three lines up. On /book (`onBookPage`) the buttons scroll to the calendar.
