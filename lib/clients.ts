@@ -14,7 +14,7 @@
  * Outbound prospects keep the pipeline stages (found … ready → pitched).
  */
 import { randomBytes } from "node:crypto";
-import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE, type AirtableRecord } from "./airtable";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES, eq, eqCi, oneOf, type StoreRecord as AirtableRecord } from "./store";
 
 export type ClientStatus =
   | "New"
@@ -98,7 +98,7 @@ export interface ClientFields {
 
 export type ClientRecord = AirtableRecord<ClientFields>;
 
-const table = () => AIRTABLE.tables.leads();
+const table = () => TABLES.leads();
 
 export function newLeadId(prefix = "web"): string {
   return `${prefix}-${randomBytes(6).toString("hex")}`;
@@ -111,7 +111,7 @@ export function newReportKey(): string {
 export async function getClient(leadId: string): Promise<ClientRecord | null> {
   if (!isConfigured() || !leadId) return null;
   const recs = await listRecords<ClientFields>(table(), {
-    filterByFormula: `{LeadId} = '${escapeFormulaValue(leadId)}'`,
+    where: [eq("LeadId", leadId)],
     maxRecords: 1,
   });
   return recs[0] ?? null;
@@ -120,7 +120,7 @@ export async function getClient(leadId: string): Promise<ClientRecord | null> {
 export async function findClientByEmail(email: string): Promise<ClientRecord | null> {
   if (!isConfigured() || !email) return null;
   const recs = await listRecords<ClientFields>(table(), {
-    filterByFormula: `LOWER({Email}) = '${escapeFormulaValue(email.toLowerCase().trim())}'`,
+    where: [eqCi("Email", email)],
     maxRecords: 1,
     sort: [{ field: "UpdatedAt", direction: "desc" }],
   });
@@ -129,8 +129,7 @@ export async function findClientByEmail(email: string): Promise<ClientRecord | n
 
 export async function listByStatus(statuses: string[]): Promise<ClientRecord[]> {
   if (!isConfigured() || statuses.length === 0) return [];
-  const formula = `OR(${statuses.map((s) => `{Status} = '${escapeFormulaValue(s)}'`).join(",")})`;
-  return listRecords<ClientFields>(table(), { filterByFormula: formula });
+  return listRecords<ClientFields>(table(), { where: [oneOf("Status", statuses)] });
 }
 
 export async function createClient(fields: ClientFields): Promise<ClientRecord | null> {

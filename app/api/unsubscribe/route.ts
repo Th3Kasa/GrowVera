@@ -15,7 +15,7 @@
  * 400. No cookies, no tracking, nothing logged but the outcome.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { AIRTABLE, createRecords } from "@/lib/airtable";
+import { TABLES, createRecords } from "@/lib/store";
 import { isSuppressed } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
 import { maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 /** Records the address in Suppression once. Returns what happened. */
 async function suppress(email: string): Promise<"new" | "already" | "alerted" | "failed"> {
   if (await isSuppressed(email)) return "already";
-  const created = await createRecords(AIRTABLE.tables.suppression(), [{ Email: email }]);
+  const created = await createRecords(TABLES.suppression(), [{ Email: email }]);
   const stored = created.length === 1;
   const when = new Date().toISOString();
   const alerted = stored

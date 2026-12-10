@@ -1,4 +1,4 @@
-import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "../lib/airtable";
+import { listRecords, createRecords, isConfigured, TABLES, oneOf } from "../lib/store";
 import { sendClientEmail } from "../lib/clientMail";
 import { isOutreachEnabled } from "../lib/settings";
 import type { Lead, LeadStore } from "./types";
@@ -37,7 +37,7 @@ function dailyCap(): number {
 async function suppressedEmails(): Promise<Set<string>> {
   const set = new Set<string>();
   if (!isConfigured()) return set;
-  const recs = await listRecords<{ Email?: string }>(AIRTABLE.tables.suppression());
+  const recs = await listRecords<{ Email?: string }>(TABLES.suppression());
   for (const r of recs) {
     const e = r.fields?.Email;
     if (typeof e === "string" && e) set.add(e.toLowerCase().trim());
@@ -52,8 +52,7 @@ async function emailsForLeads(leadIds: string[]): Promise<Map<string, string>> {
   // Airtable OR() formula, chunked to keep the URL sane.
   for (let i = 0; i < leadIds.length; i += 25) {
     const chunk = leadIds.slice(i, i + 25);
-    const formula = `OR(${chunk.map((id) => `{LeadId}='${escapeFormulaValue(id)}'`).join(",")})`;
-    const recs = await listRecords<{ LeadId?: string; Email?: string }>(AIRTABLE.tables.leads(), { filterByFormula: formula });
+    const recs = await listRecords<{ LeadId?: string; Email?: string }>(TABLES.leads(), { where: [oneOf("LeadId", chunk)] });
     for (const r of recs) {
       const id = r.fields?.LeadId;
       const email = r.fields?.Email;
@@ -65,7 +64,7 @@ async function emailsForLeads(leadIds: string[]): Promise<Map<string, string>> {
 
 async function logOutreach(lead: Lead, channel: string, email: string): Promise<void> {
   if (!isConfigured()) return;
-  await createRecords(AIRTABLE.tables.outreach(), [
+  await createRecords(TABLES.outreach(), [
     {
       LeadId: lead.business.id,
       Business: lead.business.name,

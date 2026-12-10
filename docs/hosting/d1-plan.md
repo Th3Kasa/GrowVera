@@ -148,10 +148,16 @@ copy before the switch.
 
 ## 7. Switching over (owner)
 
-1. `growvera-crm` exists with the migrations applied (done in the PR).
+1. `growvera-crm` exists with the migrations applied: done in this PR. Database id
+   `aedd7e0a-a887-4469-83fa-bde6df64f90d`, created 10 Dec 2026 with location hint
+   `oc`; Cloudflare reports it running in region `OC`, read replication off,
+   `0001_crm.sql` applied (8 tables, 10 indexes, empty). The Worker has the
+   `CRM_DB` binding to it.
 2. Run the import (section 4) and check the counts.
-3. Set `CRM_BACKEND=d1` on the Worker (a secret, like the others), and in GitHub
-   Actions (variable) with the three REST values above.
+3. Set `CRM_BACKEND=d1` on the Worker (a secret, like the others). In GitHub:
+   variables `CRM_BACKEND=d1`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID`, and the
+   secret `CLOUDFLARE_D1_TOKEN` (D1 Edit only). `deliver.yml`, `lead-engine.yml`
+   and `optimize.yml` already pass them through.
 4. Submit a test lead, an unsubscribe with a test token and a Stripe test-mode
    webhook; check each row in the D1 console.
 5. Run the import once more to catch anything that landed in Airtable in between.

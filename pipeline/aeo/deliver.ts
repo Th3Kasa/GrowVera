@@ -18,7 +18,7 @@
  * report without paying for the audit again.
  */
 import "../env";
-import { listRecords, isConfigured, AIRTABLE } from "../../lib/airtable";
+import { listRecords, isConfigured, TABLES, notEmpty, withinHours } from "../../lib/store";
 import { listByStatus, getClient, updateClient, QUEUE_STATUSES, UNSENT_STATUS, type ClientFields, type ClientRecord } from "../../lib/clients";
 import { decodeAudit } from "../../lib/auditStore";
 import { sendClientEmail } from "../../lib/clientMail";
@@ -40,8 +40,8 @@ const budget = () => Number(process.env.AEO_DAILY_BUDGET_USD || 50);
 
 async function spentToday(): Promise<number> {
   if (!isConfigured()) return 0;
-  const recs = await listRecords<{ AuditCostUsd?: number }>(AIRTABLE.tables.leads(), {
-    filterByFormula: `AND({AuditAt} != '', DATETIME_DIFF(NOW(), DATETIME_PARSE({AuditAt}), 'hours') < 24)`,
+  const recs = await listRecords<{ AuditCostUsd?: number }>(TABLES.leads(), {
+    where: [notEmpty("AuditAt"), withinHours("AuditAt", 24)],
     fields: ["AuditCostUsd"],
   });
   return recs.reduce((s, r) => s + (r.fields?.AuditCostUsd ?? 0), 0);

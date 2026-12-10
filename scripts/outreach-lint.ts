@@ -17,7 +17,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isConfigured } from "../lib/airtable";
+import { isConfigured } from "../lib/store";
 import { isSuppressed, marketingBlocked } from "../lib/clientMail";
 import { getClient } from "../lib/clients";
 import { formatReport, lintBatch, type CrmChecks, type Draft } from "../lib/outreachLint";

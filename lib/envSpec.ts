@@ -50,7 +50,9 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AIRTABLE_STRIPE_EVENTS_TABLE", [V], false, "table name override (default StripeEvents)"),
   e("AIRTABLE_OUTREACH_TABLE", [V], false, "table name override (default Outreach)"),
   e("AIRTABLE_EXPERIMENTS_TABLE", [V], false, "table name override (default Experiments)"),
-  e("CRM_BACKEND", [L], false, "force the pipeline CRM backend (auto when Airtable keys are present)"),
+  e("CRM_BACKEND", [V, G, L], false, "CRM store: unset/auto/airtable = Airtable (default), d1 = Cloudflare D1 (docs/hosting/d1-plan.md), json = local file (pipeline only)"),
+  e("D1_DATABASE_ID", [G, L], false, "growvera-crm D1 database id, for the pipeline and owner scripts (D1 REST API); the Worker uses its CRM_DB binding instead"),
+  e("CLOUDFLARE_D1_TOKEN", [S, L], false, "Cloudflare API token with D1 Edit only, for the pipeline and owner scripts when CRM_BACKEND=d1"),
 
   // --- Site
   e("NEXT_PUBLIC_SITE_URL", [B, V], false, "canonical origin; defaults to https://www.growvera.com.au"),
@@ -119,7 +121,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
   e("CHROMIUM_PATH", [L], false, "browser path for the form check script"),
   e("CLOUDFLARE_API_TOKEN", [S], false, "deploy-worker.yml: Cloudflare API token (Workers Scripts Edit, D1 Edit, Account Settings Read on the one account). Without it the deploy job skips"),
-  e("CLOUDFLARE_ACCOUNT_ID", [G], false, "deploy-worker.yml: Cloudflare account id the Worker deploys to"),
+  e("CLOUDFLARE_ACCOUNT_ID", [G, L], false, "Cloudflare account id: deploy-worker.yml, and the D1 REST API for the pipeline and owner scripts"),
   e("EXPECT_ROBOTS", [L], false, "scripts/hosting-check.mjs: noindex when the candidate is a preview deploy (default index)"),
   e("VINEXT_LOCAL_SECRETS", [L], false, "1 = cloudflare.config.ts declares each name in .dev.vars as a secret, so `vite preview` can test a local Worker build with fake values. Never for a deploy"),
   e("SHOTS_DIR", [L], false, "form check script: also save desktop and iPhone screenshots of the form and estimator to this folder"),

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "@/lib/airtable";
+import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     return new NextResponse("Demo service unavailable", { status: 503 });
   }
 
-  const recs = await listRecords<{ DemoHtml?: string }>(AIRTABLE.tables.leads(), {
-    filterByFormula: `{LeadId} = '${escapeFormulaValue(id)}'`,
+  const recs = await listRecords<{ DemoHtml?: string }>(TABLES.leads(), {
+    where: [eq("LeadId", id)],
     maxRecords: 1,
     fields: ["DemoHtml"],
   });

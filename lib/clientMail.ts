@@ -21,7 +21,7 @@
  * Used by the delivery runner, the Stripe webhook and the agent API
  * (email.send, Client Relations role only).
  */
-import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
+import { listRecords, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
 import { sendEmail } from "./notify";
 import { findClientByEmail } from "./clients";
 import { SITE } from "./site";
@@ -90,8 +90,8 @@ export interface MailResult {
 
 export async function isSuppressed(email: string): Promise<boolean> {
   if (!isConfigured()) return false;
-  const recs = await listRecords(AIRTABLE.tables.suppression(), {
-    filterByFormula: `LOWER({Email}) = '${escapeFormulaValue(email.toLowerCase().trim())}'`,
+  const recs = await listRecords(TABLES.suppression(), {
+    where: [eqCi("Email", email)],
     maxRecords: 1,
   });
   return recs.length > 0;
@@ -99,8 +99,8 @@ export async function isSuppressed(email: string): Promise<boolean> {
 
 async function recentSends(email: string): Promise<{ lastAt: number | null; today: number }> {
   if (!isConfigured()) return { lastAt: null, today: 0 };
-  const recs = await listRecords<{ SentAt?: string }>(AIRTABLE.tables.messages(), {
-    filterByFormula: `AND(LOWER({To}) = '${escapeFormulaValue(email.toLowerCase().trim())}', IS_AFTER({SentAt}, DATEADD(NOW(), -1, 'days')))`,
+  const recs = await listRecords<{ SentAt?: string }>(TABLES.messages(), {
+    where: [eqCi("To", email), withinHours("SentAt", 24, "after")],
     fields: ["SentAt"],
   });
   const times = recs.map((r) => Date.parse(r.fields?.SentAt ?? "")).filter((n) => !Number.isNaN(n));
@@ -145,7 +145,7 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   if (!sent) return { ok: false, reason: "SMTP not configured or send failed" };
 
   if (isConfigured()) {
-    await createRecords(AIRTABLE.tables.messages(), [
+    await createRecords(TABLES.messages(), [
       {
         To: to,
         LeadId: mail.leadId ?? "",

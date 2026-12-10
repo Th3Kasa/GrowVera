@@ -8,7 +8,7 @@
  * alerted. The Leads row checks (payment intent, session id in Notes) are the
  * second line against duplicates.
  */
-import { listRecords, createRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
+import { listRecords, createRecords, isConfigured, TABLES, eq } from "./store";
 
 export interface StripeEventRef {
   id: string;
@@ -20,8 +20,8 @@ export interface StripeEventRef {
 export async function eventProcessed(eventId: string): Promise<boolean> {
   if (!isConfigured()) return false;
   try {
-    const recs = await listRecords(AIRTABLE.tables.stripeEvents(), {
-      filterByFormula: `{EventId} = '${escapeFormulaValue(eventId)}'`,
+    const recs = await listRecords(TABLES.stripeEvents(), {
+      where: [eq("EventId", eventId)],
       maxRecords: 1,
       fields: ["EventId"],
     });
@@ -39,7 +39,7 @@ export async function recordEventProcessed(event: StripeEventRef): Promise<boole
     return false;
   }
   try {
-    const [rec] = await createRecords(AIRTABLE.tables.stripeEvents(), [
+    const [rec] = await createRecords(TABLES.stripeEvents(), [
       { EventId: event.id, Type: event.type, ObjectId: event.objectId ?? "", ReceivedAt: new Date().toISOString() },
     ]);
     if (!rec) console.error("[stripe-events] could not store event id (is the StripeEvents table set up?):", event.id);

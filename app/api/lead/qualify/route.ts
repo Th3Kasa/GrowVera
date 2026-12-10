@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isConfigured } from "@/lib/airtable";
+import { isConfigured } from "@/lib/store";
 import { getClient, updateClient, type ClientFields } from "@/lib/clients";
 import { isAuPhone } from "@/lib/intake";
 import { notifyFounder } from "@/lib/notify";

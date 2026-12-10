@@ -34,6 +34,9 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
       DEPLOY_ENV: bindings.text(deployEnv),
+      // CRM store when CRM_BACKEND=d1 (docs/hosting/d1-plan.md). Unused while
+      // CRM_BACKEND is unset/airtable, which stays the default until the owner flips it.
+      CRM_DB: bindings.d1({ id: "aedd7e0a-a887-4469-83fa-bde6df64f90d" }),
       ...localSecrets,
       // App secrets (lib/envSpec.ts, place "site-runtime") are NOT declared here:
       // a declared bindings.secret() with no value fails the deploy. Set them on

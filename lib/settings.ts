@@ -5,15 +5,15 @@
  *
  * Outreach is OFF unless explicitly enabled, so nothing sends by accident.
  */
-import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "./airtable";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES, eq } from "./store";
 
-const TABLE = () => AIRTABLE.tables.settings();
+const TABLE = () => TABLES.settings();
 const OUTREACH_KEY = "outreach_enabled";
 
 async function readFlag(key: string): Promise<string | null> {
   if (!isConfigured()) return null;
   const recs = await listRecords<{ Key?: string; Value?: string }>(TABLE(), {
-    filterByFormula: `{Key} = '${escapeFormulaValue(key)}'`,
+    where: [eq("Key", key)],
     maxRecords: 1,
   });
   return recs[0]?.fields?.Value ?? null;
@@ -22,7 +22,7 @@ async function readFlag(key: string): Promise<string | null> {
 async function writeFlag(key: string, value: string): Promise<void> {
   if (!isConfigured()) return;
   const recs = await listRecords(TABLE(), {
-    filterByFormula: `{Key} = '${escapeFormulaValue(key)}'`,
+    where: [eq("Key", key)],
     maxRecords: 1,
   });
   if (recs[0]) {

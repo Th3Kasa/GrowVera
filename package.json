@@ -31,7 +31,11 @@
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
     "deploy:vinext": "vinext-cloudflare deploy",
-    "deploy:vinext:production": "DEPLOY_ENV=production vinext-cloudflare deploy"
+    "deploy:vinext:production": "DEPLOY_ENV=production vinext-cloudflare deploy",
+    "d1:schema": "tsx scripts/d1-schema.ts",
+    "d1:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/d1-test.ts",
+    "d1:migrate": "tsx scripts/d1-migrate.ts",
+    "d1:import": "tsx scripts/d1-import.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",

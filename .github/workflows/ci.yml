@@ -73,6 +73,8 @@ jobs:
           node-version: "22"
           cache: "npm"
       - run: npm ci
+      - name: D1 CRM backend (offline, in-memory SQLite stand-in; needs Node 22)
+        run: npm run d1:test
       - name: Fake local Worker secrets (test values only)
         run: |
           printf 'STRIPE_WEBHOOK_SECRET=whsec_ci_local_only\nUNSUBSCRIBE_SECRET=ci-local-only\n' > .dev.vars
