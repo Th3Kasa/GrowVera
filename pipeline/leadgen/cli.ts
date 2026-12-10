@@ -20,10 +20,11 @@
  *   npm run leads -- outcome LEAD_ID --result yes|not_now|no|wrong_number|do_not_contact [--note "..."] --by Basem
  *   npm run leads -- consent LEAD_ID --channel email --granted yes --words "..." --by Basem
  *   npm run leads -- funnel-import                          read Scorecard requests with a letter code from Airtable Leads (1-2 API calls)
- *   npm run leads -- due | funnel | held
+ *   npm run leads -- list                                  each lead: id, code, grade, website, whether an address is recorded
+  npm run leads -- due | funnel | held
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { formatReport, lintBatch, sydneyToday } from "../../lib/outreachLint";
@@ -279,6 +280,8 @@ function need<T>(v: T | undefined, what: string): T {
 }
 
 async function main(argv: string[]) {
+  // The owner's local .env (UNSUBSCRIBE_SECRET, GOOGLE_PLACES_API_KEY, the CRM vars). Values already set win.
+  if (existsSync(".env")) process.loadEnvFile(".env");
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
@@ -548,6 +551,15 @@ async function main(argv: string[]) {
         if (r.fields.Status === "won" && !have.has("paid")) (store.appendEvent({ type: "paid", leadId: id, at: now.toISOString() }), added++);
       }
       console.log(`${rows.length} coded Leads rows read, ${added} funnel events added.`);
+      return;
+    }
+    case "list": {
+      // Read-only: the lead id to use in other commands, and the site to open to find the address by hand.
+      for (const l of store.leads()) {
+        const has = store.contacts(l.id).length ? "address recorded" : "no address yet";
+        const off = isSuppressed(store, l.id) ? "  SUPPRESSED" : "";
+        console.log(`${l.id}  ${l.code}  ${l.score.grade}  ${l.trade}/${l.corridor}  ${l.site.finalUrl ?? "(no site)"}  ${has}${off}`);
+      }
       return;
     }
     case "funnel":

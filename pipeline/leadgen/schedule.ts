@@ -167,7 +167,7 @@ export function dueTouches(store: LeadStore, now: Date): DueTouches {
     const sent = (step: string) => events.find((e) => e.type === "email_sent" && e.step === step);
     const email = sent("email");
     if (!email) {
-      due.push({ key: `${lead.id}:email`, leadId: lead.id, step: "email", reason: "email consent granted: send the Scorecard email from the Leads row" });
+      due.push({ key: `${lead.id}:email`, leadId: lead.id, step: "email", reason: consent.words.startsWith("inferred") ? "address recorded: queue the first email (npm run leads -- emails), then approve it in the queue" : "express consent: send the Scorecard email from the Leads row" });
       continue;
     }
     const days = sydneyDayDiff(now, new Date(email.at));
