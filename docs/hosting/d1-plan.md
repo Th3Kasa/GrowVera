@@ -87,7 +87,7 @@ a write fails), which now cover a D1 failure the same way.
 | Site on the Cloudflare Worker | the `CRM_DB` D1 **binding** (`cloudflare.config.ts`), read through `cloudflare:workers` | none: the binding is the permission |
 | GitHub Actions pipeline (`deliver.yml`, `lead-engine.yml`, `optimize.yml`) | **D1 REST API** (`POST /accounts/{id}/d1/database/{db}/query`) | GH secret `CLOUDFLARE_D1_TOKEN` (D1 Edit only), GH variables `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` |
 | Owner scripts (import, migrate) | D1 REST API | same three, in the owner's shell |
-| Site on Vercel (until cutover) | not supported: keep `CRM_BACKEND=airtable` on Vercel | |
+| Site under plain `next start` (not the Worker) | not supported: keep `CRM_BACKEND=airtable` there | |
 
 **Why REST for the pipeline, not the agent API.** The pipeline already calls
 the store API directly (`pipeline/airtableCrm.ts`, `aeo/deliver.ts`,

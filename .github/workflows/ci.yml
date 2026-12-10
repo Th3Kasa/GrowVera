@@ -59,7 +59,7 @@ jobs:
           kill "$(cat /tmp/next-seo.pid)" || true
 
   worker:
-    # The Cloudflare Workers build (vinext) that replaces Vercel at cutover
+    # The Cloudflare Workers build (vinext) that serves the site
     # (docs/hosting/cloudflare-cutover.md). Built and served locally in workerd
     # with `vite preview`; nothing is deployed and no real secret is used.
     name: Worker build (vinext)

@@ -10,7 +10,7 @@ import type { SiteArtifact } from "./types";
  *   "hosted" (default in CI/GitHub Actions):
  *     Returns url = ${NEXT_PUBLIC_SITE_URL}/demo/${businessId}.
  *     The HTML is NOT written to disk — it's stored on the Lead via demoHtml
- *     and served from the CRM by the site's /demo/[id] route (the Cloudflare Worker; Vercel until the DNS cutover).
+ *     and served from the CRM by the site's /demo/[id] route (the Cloudflare Worker).
  *     No per-demo deployments, no extra cost.
  *
  *   "local" (default locally when DEPLOY_TARGET is unset):

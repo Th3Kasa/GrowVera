@@ -7,9 +7,8 @@ import { INDUSTRIES } from "./landing/industries";
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
  *
  * https://www.growvera.com.au is the live preferred host (owner-confirmed).
- * The apex → www redirect lives outside this repo: a Vercel domain setting (307)
- * until the DNS cutover, then a permanent Cloudflare Redirect Rule (301,
- * docs/hosting/cloudflare-cutover.md §5). Do not "fix" it in code. An env value of either host still
+ * The apex → www redirect lives outside this repo: a permanent Cloudflare
+ * Redirect Rule (301, docs/hosting/cloudflare-cutover.md §5). Do not "fix" it in code. An env value of either host still
  * resolves here so a stale apex default cannot publish the wrong canonical.
  */
 export const CANONICAL_HOST = "www.growvera.com.au";

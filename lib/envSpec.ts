@@ -6,11 +6,11 @@
  * under the wrong place.
  *
  * Places:
- *   site-runtime    read by the running site (all environments): Vercel project env
- *                   until cutover, then a Cloudflare Worker secret (docs/hosting/cloudflare-cutover.md)
+ *   site-runtime    read by the running site (all environments): a Cloudflare Worker
+ *                   secret (docs/hosting/cloudflare-cutover.md)
  *   site-build      must be present at BUILD time too: public pages are prerendered
  *                   during the build, so a change needs a rebuild and redeploy
- *                   (Vercel project env, or the Cloudflare build environment)
+ *                   (the Cloudflare build environment)
  *   gh-secret       GitHub Actions repository secret
  *   gh-variable     GitHub Actions repository variable
  *   local           only read when running a pipeline command by hand
@@ -137,8 +137,8 @@ export const ENV_SPEC: EnvSpec[] = [
 export const ENV_BY_NAME = new Map(ENV_SPEC.map((s) => [s.name, s]));
 
 export const PLACE_LABELS: Record<EnvPlace, string> = {
-  "site-runtime": "Site runtime (Vercel env / Worker secret)",
-  "site-build": "Site build (Vercel env / Cloudflare build env)",
+  "site-runtime": "Site runtime (Worker secret)",
+  "site-build": "Site build (Cloudflare build env)",
   "gh-secret": "GitHub Actions secret",
   "gh-variable": "GitHub Actions variable",
   local: "Local / manual runs",

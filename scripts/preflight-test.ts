@@ -223,8 +223,8 @@ async function main() {
     assert.equal(item(unknown, "workflows..github/workflows/deliver.yml").status, "fail");
   }
 
-  // --only site (and its old name, vercel) skips Actions-only variables and engines.
-  for (const only of ["site", "vercel"] as const) {
+  // --only site skips Actions-only variables and engines.
+  for (const only of ["site"] as const) {
     const env = fullEnv();
     for (const k of ["OPENAI_API_KEY", "OPENROUTER_API_KEY", "XAI_API_KEY"]) delete env[k];
     const { impl } = fakeFetch(() => ({ status: 200, body: { tables: completeBase() } }));

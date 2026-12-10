@@ -112,7 +112,7 @@ export function d1Configured(): boolean {
 }
 
 async function workerBinding(): Promise<D1Like | null> {
-  // A variable specifier keeps Next/Turbopack (Vercel) from resolving this
+  // A variable specifier keeps Next/Turbopack from resolving this
   // Workers-only module; vinext/workerd resolve it at runtime.
   const spec = "cloudflare:workers";
   try {

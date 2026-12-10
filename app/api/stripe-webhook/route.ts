@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   let event: Stripe.Event;
   try {
     // Async + Web Crypto: the sync verifier needs Node's crypto HMAC, which
-    // Cloudflare Workers do not run synchronously. Works on Node/Vercel too.
+    // Cloudflare Workers do not run synchronously. Works on Node too.
     event = await Stripe.webhooks.constructEventAsync(body, sig ?? "", secret, undefined, cryptoProvider);
   } catch (err) {
     console.error("[GrowVera] webhook signature verification failed:", (err as Error).message);

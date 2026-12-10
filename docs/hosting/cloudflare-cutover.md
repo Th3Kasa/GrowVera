@@ -85,8 +85,8 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 Every variable `lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
 **secret**, even the non-sensitive ones. A deploy removes plain-text variables
-that `cloudflare.config.ts` does not declare, but keeps secrets. Copy values
-from the Vercel project (Settings → Environment Variables → Production).
+that `cloudflare.config.ts` does not declare, but keeps secrets. Use the values
+the live site runs with today (from your password manager).
 
 Production secrets go on the Worker **`growvera`** only, never on `growvera-preview`
 (the preview is a separate Worker with its own test-only secrets).
@@ -106,7 +106,7 @@ Needed for instant delivery: `GITHUB_DISPATCH_TOKEN` (and `GITHUB_REPO` if not
 `th3kasa/growvera`). Without it the site cannot start `deliver.yml` the moment a
 request arrives, and Scorecards wait for the hourly sweep at minute 17.
 
-Set if Vercel has them today:
+Set if the live site uses them today:
 `UNSUBSCRIBE_SECRET` (needed for any marketing email), `STRIPE_SECRET_KEY`,
 `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_AUDIT`, `ZOHO_SMTP_USER`,
 `ZOHO_SMTP_HOST`, `ZOHO_SMTP_PORT`, `NOTIFY_FROM`, `GITHUB_DISPATCH_TOKEN`,
@@ -132,9 +132,9 @@ the Worker:
 |---|---|
 | `DEPLOY_ENV` | `production` (anything else builds a noindex preview) |
 | `PUBLIC_ENGINES` | same as the GitHub Actions variable |
-| `PAID_AUDIT_ENABLED` | same as Vercel |
-| `FREE_CHECK_LIVE` | same as Vercel |
-| `NEXT_PUBLIC_SITE_URL` | same as Vercel, or unset (defaults to `https://www.growvera.com.au`) |
+| `PAID_AUDIT_ENABLED` | same as the live site today |
+| `FREE_CHECK_LIVE` | same as the live site today |
+| `NEXT_PUBLIC_SITE_URL` | same as the live site today, or unset (defaults to `https://www.growvera.com.au`) |
 
 `PAID_AUDIT_ENABLED` and `NEXT_PUBLIC_SITE_URL` go in **both** places (Worker
 secret and build variable).
@@ -288,16 +288,13 @@ where noted.
 Code and docs (one small PR):
 - Delete `vercel.json`.
 - Drop the `VERCEL_ENV` fallback: `deployEnv()` in `lib/site.ts`, the
-  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the preflight `--only vercel`
-  alias in `scripts/preflight.ts` (and its line in `scripts/preflight-test.ts`).
+  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the `VERCEL_ENV` mentions in
+  `scripts/seo-html-check.mjs` and this runbook's Before/After table.
 - Remove the `.vercel` entry from `.gitignore`.
 - Remove Vercel from the privacy page host lines (Section 5 host bullet,
   Section 6 "Hosting logs"). That's a public-copy change: the lawyer sees it
   first, and "Last updated" changes with it.
-- Remove Vercel from `docs/data-deletion.md` (request logs line) and from
-  the "until the DNS cutover" notes in `ops/README.md`,
-  `ops/agents/website.md`, `pipeline/research/SETUP.md`, `docs/BUILD_BRIEF.md`,
-  `.env.example`, `lib/freeCheck.ts`, `lib/site.ts` and `pipeline/deployer.ts`.
+- Remove Vercel from `docs/data-deletion.md` (request logs line).
 
 Dashboards:
 - **GitHub:** disconnect the Vercel GitHub integration from this repository.
