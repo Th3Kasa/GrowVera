@@ -83,6 +83,8 @@ jobs:
           DEPLOY_ENV: production
           VINEXT_LOCAL_SECRETS: "1"
         run: npx vite build
+      - name: Robots guard (production build must be index, follow)
+        run: node scripts/robots-guard.mjs production
       - name: Worker bundle size (paid plan limit 10 MB compressed)
         run: |
           tar czf /tmp/bundle.tgz -C .cloudflare/output/v1/workers/default/bundle .

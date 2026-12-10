@@ -138,6 +138,10 @@ secret and build variable).
    npm ci
    DEPLOY_ENV=production PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
    ```
+   The script builds, then runs `scripts/robots-guard.mjs production`, which
+   refuses to upload unless the Worker's `DEPLOY_ENV` binding is `production`
+   and every prerendered public page says `index, follow`. (A build made without
+   `DEPLOY_ENV=production` would otherwise ship the whole site noindex.)
    Check the workers.dev URL now says `index, follow`:
    `curl -s https://growvera.th3kasax.workers.dev/ | grep -o '<meta name="robots"[^>]*>'`.
 2. Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
@@ -177,6 +181,20 @@ node scripts/hosting-check.mjs https://www.growvera.com.au
 ```
 
 Then by hand:
+
+- **Indexing (do this first).** On both the apex and www:
+  ```sh
+  for h in https://growvera.com.au https://www.growvera.com.au; do
+    curl -sL "$h/" | grep -o '<meta name="robots"[^>]*>'      # must be: index, follow
+    curl -sL "$h/pricing" | grep -o '<meta name="robots"[^>]*>' # must be: index, follow
+    curl -sL -o /dev/null -w "%{url_effective} %{http_code}\n" "$h/robots.txt"   # 200
+    curl -sL -o /dev/null -w "%{url_effective} %{http_code}\n" "$h/sitemap.xml"  # 200
+  done
+  curl -sL https://www.growvera.com.au/robots.txt   # Allow: /, Sitemap: https://www.growvera.com.au/sitemap.xml
+  ```
+  Any `noindex` here means production was built as a preview: redeploy with
+  `npm run deploy:vinext:production` at once (the guard should have stopped
+  it; if it did not, roll back, step 8).
 
 - **Email (Zoho).** Send a test to and from `help@growvera.com.au` and
   `admin@growvera.com.au`. At https://mxtoolbox.com/SuperTool.aspx check MX,

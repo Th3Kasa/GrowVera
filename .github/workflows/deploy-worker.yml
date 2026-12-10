@@ -12,7 +12,8 @@ name: Deploy Worker
 on:
   push:
     branches: [claude/cloudflare-vinext]
-  # Cutover: uncomment, and set DEPLOY_ENV to production for main below.
+  # Cutover: uncomment, and run `npm run deploy:vinext:production` for main below
+# (its robots guard refuses to upload unless every prerendered page is index, follow).
   # push:
   #   branches: [main]
 
@@ -44,7 +45,7 @@ jobs:
           cache: "npm"
       - if: env.HAS_TOKEN == 'true'
         run: npm ci
-      - name: Build and deploy (DEPLOY_ENV=preview, no app secrets)
+      - name: Build, robots guard, deploy (DEPLOY_ENV=preview, no app secrets)
         if: env.HAS_TOKEN == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
