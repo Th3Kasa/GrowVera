@@ -46,7 +46,6 @@ export type IndustryIconName =
   | "Plant"
   | "Scales"
   | "Wrench"
-  | "Sparkle"
   | "Key"
   | "PaintRoller"
   | "PersonSimpleWalk"

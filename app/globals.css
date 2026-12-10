@@ -292,8 +292,8 @@ p { text-wrap: pretty; }
 @media (min-width: 768px) { .gv-e1, .gv-e2 { padding: 2rem; } }
 a.gv-e1 { transition: border-color var(--dur-1) ease; }
 a.gv-e1:hover { border-color: var(--color-border-input); }
-.gv-lift { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-1) ease; }
-.gv-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-e2); border-color: var(--color-border-input); }
+.gv-lift { transition: box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-1) ease; }
+.gv-lift:hover { box-shadow: var(--shadow-e2); border-color: var(--color-border-input); }
 /* /book: the plan named by ?plan= gets a ring (components/book/BookPlan.tsx). */
 [data-plan-card][data-picked] { box-shadow: 0 0 0 3px var(--color-accent), var(--shadow-e2); }
 

@@ -18,7 +18,6 @@ import {
   Scissors,
   Signpost,
   Snowflake,
-  Sparkle,
   Tooth,
   Wrench,
 } from "@phosphor-icons/react/dist/ssr";
@@ -42,7 +41,6 @@ const ICONS: Record<IndustryIconName, ComponentType<IconProps>> = {
   Scissors,
   Signpost,
   Snowflake,
-  Sparkle,
   Tooth,
   Wrench,
 };

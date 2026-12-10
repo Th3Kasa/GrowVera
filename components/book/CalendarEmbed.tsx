@@ -42,7 +42,7 @@ export default function CalendarEmbed({ url, title, planNames }: { url: string; 
       {open ? (
         <div style={{ position: "relative" }}>
           {loaded ? null : (
-            <div aria-hidden="true" data-calendar-skeleton="" className="animate-pulse" style={{ position: "absolute", inset: 0, padding: "1.25rem", display: "grid", gap: "0.9rem", alignContent: "start", background: "var(--color-bg-card)" }}>
+            <div aria-hidden="true" data-calendar-skeleton="" className="motion-safe:animate-pulse" style={{ position: "absolute", inset: 0, padding: "1.25rem", display: "grid", gap: "0.9rem", alignContent: "start", background: "var(--color-bg-card)" }}>
               <div style={{ height: "2.25rem", width: "45%", borderRadius: "0.5rem", background: "var(--paper-200)" }} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0.5rem" }}>
                 {Array.from({ length: 35 }, (_, i) => (

@@ -1,83 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { h1 } from "@/components/home/ui";
+import { CTA, h1 } from "@/components/home/ui";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "The page you were looking for isn't here. Head back home or get a free AI check.",
+  description: "The page you were looking for isn't here. Head back home or get your free Scorecard.",
 };
 
-/**
- * Branded 404. Nav + footer come from the root layout automatically, so this
- * renders only the centred content between them. Light theme, tokens only.
- */
+/** Branded 404. Nav and footer come from the root layout, so this renders only the centred content. */
 export default function NotFound() {
   return (
-    <section
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        minHeight: "68vh",
-        padding: "6rem 1.5rem",
-        background: "var(--color-bg)",
-      }}
-    >
-      <p
-        style={{
-          fontSize: "var(--step-1)",
-          textTransform: "uppercase",
-          letterSpacing: "0.2em",
-          fontWeight: 600,
-          color: "var(--color-accent)",
-          marginBottom: "1rem",
-        }}
-      >
-        Page not found
-      </p>
-
-      <h1
-        style={{ ...h1, marginBottom: "1rem", maxWidth: "18ch" }}
-      >
-        We can&rsquo;t find that page.
-      </h1>
-
-      <p
-        style={{
-          fontSize: "1.05rem",
-          color: "var(--color-text-muted)",
-          lineHeight: 1.6,
-          maxWidth: "42ch",
-          marginBottom: "2.25rem",
-        }}
-      >
-        It may have moved when we updated the site.
-      </p>
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold transition-all duration-200"
-          style={{
-            background: "var(--color-accent)",
-            color: "var(--color-on-accent)",
-          }}
-        >
-          Back to home
-        </Link>
-        <Link
-          href="/audit"
-          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold transition-all duration-200"
-          style={{
-            background: "transparent",
-            color: "var(--color-text)",
-            border: "1px solid var(--color-overlay-strong)",
-          }}
-        >
-          Get your free AI check
-        </Link>
+    <section className="gv-container" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", minHeight: "68vh", paddingTop: "6rem", paddingBottom: "6rem" }}>
+      <p className="gv-eyebrow">Page not found</p>
+      <h1 style={{ ...h1, marginBottom: "1rem", maxWidth: "18ch" }}>We can&rsquo;t find that page.</h1>
+      <p style={{ fontSize: "1.05rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "42ch", marginBottom: "2rem" }}>It may have moved when we updated the site.</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", justifyContent: "center", alignItems: "center" }}>
+        <Link href="/audit#check" className="gv-btn">{CTA.hero}</Link>
+        <Link href="/" className="gv-link">Back to home</Link>
       </div>
     </section>
   );
