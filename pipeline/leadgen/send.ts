@@ -1,5 +1,8 @@
 /**
- * Getting an APPROVED email ready for Basem to send from Basem's own mailbox.
+ * Getting an APPROVED email ready for Basem to send from GrowVera's Zoho Mail
+ * mailbox, help@growvera.com.au (SENDER.email in lib/site.ts; outreach:lint
+ * rejects a draft whose sender block names any other address). The mailto:
+ * link cannot pick the From account: send it from that Zoho mailbox only.
  * Nothing here sends anything. Kept free of heavy dependencies because the
  * /admin/queue page imports it.
  */
@@ -18,6 +21,18 @@ export async function assertPolicyLive(fetchImpl: typeof fetch = fetch): Promise
   }
 }
 
+/**
+ * Refuses an address on the site's do-not-contact list, on whichever CRM
+ * backend is active (Airtable or D1, through lib/store). Fails closed: with no
+ * CRM configured the check cannot run, so nothing is marked ready.
+ */
+export async function assertNotSuppressed(to: string): Promise<void> {
+  const crm = await import("../../lib/store");
+  if (!crm.isConfigured()) throw new Error(`the CRM (${crm.backend()}) is not configured here, so the do-not-contact list cannot be checked for ${to}; not marking it ready`);
+  const hit = await crm.listRecords(crm.TABLES.suppression(), { where: [crm.eqCi("Email", to)], maxRecords: 1 });
+  if (hit.length) throw new Error(`${to} is on the do-not-contact list (${crm.backend()} Suppression); not sending`);
+}
+
 /** Fill the signed unsubscribe link and build a mailto: for the owner's own mail app. Sends nothing. */
 export async function readyToSend(draft: string): Promise<{ to: string; subject: string; text: string; mailto: string }> {
   const meta = Object.fromEntries([...draft.matchAll(/^(\w+):\s*(.*)$/gm)].slice(0, 12).map((m) => [m[1], m[2].trim()]));
@@ -26,11 +41,7 @@ export async function readyToSend(draft: string): Promise<{ to: string; subject:
   await assertPolicyLive();
   const { unsubscribeConfigured, createUnsubscribeToken, unsubscribePageUrl } = await import("../../lib/unsubscribe");
   if (!unsubscribeConfigured()) throw new Error("UNSUBSCRIBE_SECRET is not set here, so the email cannot carry a working unsubscribe link (the Privacy Policy promises one). Set it in .env (same value as the site).");
-  const { isConfigured } = await import("../../lib/airtable");
-  if (isConfigured()) {
-    const { isSuppressed: onSuppressionList } = await import("../../lib/clientMail");
-    if (await onSuppressionList(to)) throw new Error(`${to} is on the Airtable Suppression list (they unsubscribed through the site)`);
-  }
+  await assertNotSuppressed(to);
   const text = draftBody(draft).replace("{{unsubscribe_url}}", unsubscribePageUrl(createUnsubscribeToken(to))).trim();
   const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   return { to, subject, text, mailto };

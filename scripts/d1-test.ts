@@ -260,6 +260,17 @@ async function main() {
     console.log("✓ d1:migrate applies once; d1:import is idempotent, keeps ids and refuses in-repo dumps");
   }
 
+  // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1
+  {
+    const { db } = sqliteD1();
+    setD1ForTests(db);
+    const { assertNotSuppressed } = await import("../pipeline/leadgen/send");
+    await store.createRecords(store.TABLES.suppression(), [{ Email: "stopped@example.test" }]);
+    await assert.rejects(() => assertNotSuppressed("Stopped@Example.test"), /do-not-contact list \(d1/);
+    await assertNotSuppressed("fine@example.test");
+    console.log("✓ leadgen readyToSend refuses a D1-suppressed address");
+  }
+
   setD1ForTests(null);
   console.log("d1 test passed");
 }

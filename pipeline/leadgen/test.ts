@@ -16,7 +16,7 @@ import { guardedFetch } from "./fetchSafe";
 import { addressShown } from "./signals";
 import { draftSha, gatedTransition, transition, weeklyLetterCount, WEEKLY_LETTER_CAP } from "./queue";
 import { dueTouches } from "./schedule";
-import { syncSuppression } from "./send";
+import { assertNotSuppressed, syncSuppression } from "./send";
 import { run as siteTests } from "./tests/site";
 import { run as queueTests } from "./tests/queue";
 import { run as studyTests } from "./tests/study";
@@ -180,6 +180,30 @@ async function main() {
       const lines = await syncSuppression(["A@b.example", "a@b.example"], "replied STOP");
       assert.equal(posted.length, 1, "one Suppression row per address, case-insensitive");
       assert.ok(posted[0].includes("a@b.example") && /added to the do-not-contact list/.test(lines[0]));
+    } finally {
+      globalThis.fetch = saved.f;
+      for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+  // The do-not-contact check before an email is marked ready: Airtable here, D1 in scripts/d1-test.ts; no store fails closed.
+  {
+    const saved = { k: process.env.AIRTABLE_API_KEY, b: process.env.AIRTABLE_BASE_ID, be: process.env.CRM_BACKEND, f: globalThis.fetch };
+    try {
+      delete process.env.CRM_BACKEND;
+      delete process.env.AIRTABLE_API_KEY;
+      delete process.env.AIRTABLE_BASE_ID;
+      await assert.rejects(() => assertNotSuppressed("a@b.example"), /not configured/, "no CRM: refuse rather than skip the check");
+      process.env.AIRTABLE_API_KEY = "test-only";
+      process.env.AIRTABLE_BASE_ID = "appTEST";
+      globalThis.fetch = (async (u: unknown) => {
+        const hit = decodeURIComponent(String(u)).toLowerCase().includes("stopped@b.example");
+        return new Response(JSON.stringify({ records: hit ? [{ id: "rec1", fields: { Email: "stopped@b.example" }, createdTime: "" }] : [] }), { status: 200 });
+      }) as typeof fetch;
+      await assert.rejects(() => assertNotSuppressed("Stopped@b.example"), /do-not-contact list \(airtable/, "an Airtable Suppression row blocks the email");
+      await assertNotSuppressed("fine@b.example");
     } finally {
       globalThis.fetch = saved.f;
       for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {

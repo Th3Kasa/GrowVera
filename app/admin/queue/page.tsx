@@ -171,7 +171,7 @@ async function QueueBody() {
                 </span>
                 {isEmail(q) && mail.get(q.key)?.mailto && (
                   <a href={mail.get(q.key)!.mailto} style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-accent)" }}>
-                    Open in mail app
+                    Open in mail app (send from help@growvera.com.au)
                   </a>
                 )}
                 {isEmail(q) && mail.get(q.key)?.error && <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", flexBasis: "100%" }}>Not ready to send: {mail.get(q.key)!.error}</span>}
