@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SCORECARD_SAMPLE, type ScorecardStatus } from "@/lib/samplePreview";
-import SampleLabel, { mockCard, mockWrap, mono } from "./SampleLabel";
+import SampleLabel, { mockCard, mockWrap } from "./SampleLabel";
 
-const panel: CSSProperties = { background: "#ffffff", border: "1px solid #e5e5e5", borderRadius: "0.75rem", padding: "1rem", minWidth: 0 };
-const panelTitle: CSSProperties = { margin: "0 0 0.7rem", fontFamily: mono, fontSize: "11px", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#525252" };
+/** A part of the Scorecard: a divider above it, no card of its own. */
+const panel: CSSProperties = { padding: "1rem 0 0.25rem", borderTop: "1px solid var(--color-border)", minWidth: 0 };
+const panelTitle: CSSProperties = { margin: "0 0 0.75rem", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-text-muted)" };
 
 function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
@@ -22,8 +23,8 @@ const STATUS: Record<ScorecardStatus, { text: string; bg: string; color: string 
 
 function Bar({ value, max, strong }: { value: number; max: number; strong?: boolean }) {
   return (
-    <span aria-hidden="true" style={{ display: "block", height: "0.55rem", borderRadius: 999, background: "#f0f0f0", overflow: "hidden" }}>
-      <span style={{ display: "block", height: "100%", width: `${Math.max(2, (value / max) * 100)}%`, borderRadius: 999, background: strong ? "#0f5132" : "#a3a3a3" }} />
+    <span aria-hidden="true" style={{ display: "block", height: "0.55rem", borderRadius: 999, background: "var(--paper-200)", overflow: "hidden" }}>
+      <span style={{ display: "block", height: "100%", width: `${Math.max(2, (value / max) * 100)}%`, borderRadius: 999, background: strong ? "var(--color-accent)" : "var(--ink-300)" }} />
     </span>
   );
 }
@@ -38,18 +39,18 @@ export default function ScorecardSample() {
   const maxReviews = Math.max(...d.google.map((g) => g.reviews));
   return (
     <figure style={mockWrap} aria-label={`Sample Scorecard for ${d.business}, illustrative example.`}>
-      <div style={{ ...mockCard, padding: "clamp(0.9rem, 2.5vw, 1.4rem)" }}>
-        <p style={{ margin: "0 0 0.9rem", fontWeight: 700, fontSize: "1rem", color: "#171717" }}>{d.business}</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div style={{ ...mockCard, padding: "clamp(1rem, 2.5vw, 1.5rem)" }}>
+        <p style={{ margin: "0 0 0.9rem", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1.1rem", color: "var(--color-text)" }}>{d.business}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
           <Panel title="1. Website enquiry path">
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.6rem" }}>
               {d.enquiry.map((e) => (
                 <li key={e.label} style={{ display: "grid", gridTemplateColumns: "5rem 1fr", gap: "0.6rem", alignItems: "start" }}>
                   <span style={{ fontSize: "0.75rem", fontWeight: 600, textAlign: "center", padding: "0.2rem 0.3rem", borderRadius: "0.35rem", background: STATUS[e.status].bg, color: STATUS[e.status].color }}>{STATUS[e.status].text}</span>
-                  <span style={{ fontSize: "0.88rem", color: "#171717", lineHeight: 1.4 }}>
+                  <span style={{ fontSize: "0.88rem", color: "var(--color-text)", lineHeight: 1.4 }}>
                     <b style={{ fontWeight: 650 }}>{e.label}</b>
                     <br />
-                    <span style={{ color: "#525252" }}>{e.note}</span>
+                    <span style={{ color: "var(--color-text-muted)" }}>{e.note}</span>
                   </span>
                 </li>
               ))}
@@ -58,8 +59,8 @@ export default function ScorecardSample() {
           <Panel title="2. Google reviews, next to nearby installers">
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.55rem" }}>
               {d.google.map((g) => (
-                <li key={g.name} style={{ display: "grid", gap: "0.25rem", ...(g.isSubject ? { background: "#f0f7f2", borderRadius: "0.4rem", padding: "0.35rem 0.45rem", margin: "0 -0.45rem" } : {}) }}>
-                  <span style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "0.85rem", color: "#171717", fontWeight: g.isSubject ? 700 : 500 }}>
+                <li key={g.name} style={{ display: "grid", gap: "0.25rem", ...(g.isSubject ? { background: "var(--color-accent-soft)", borderRadius: "0.4rem", padding: "0.35rem 0.45rem", margin: "0 -0.45rem" } : {}) }}>
+                  <span style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "0.85rem", color: "var(--color-text)", fontWeight: g.isSubject ? 700 : 500 }}>
                     <span>{g.name}{g.isSubject ? " (this business)" : ""}</span>
                     <span style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}>{g.rating.toFixed(1)} · {g.reviews} reviews</span>
                   </span>
@@ -69,14 +70,14 @@ export default function ScorecardSample() {
             </ul>
           </Panel>
           <Panel title="3. Bonus: AI assistant answers" className="md:col-span-2">
-            <p style={{ margin: 0, fontSize: "0.9rem", color: "#171717", lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.5 }}>
               Named in <b>{d.ai.named} of {d.ai.questions}</b> customer-style questions. Named instead: {d.ai.namedInstead.join(", ")}.
             </p>
           </Panel>
           <Panel title="Fixes to look at first (sample)" className="md:col-span-2">
             <ol style={{ listStyle: "decimal", margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.35rem" }}>
               {d.fixes.map((f) => (
-                <li key={f} style={{ fontSize: "0.9rem", color: "#171717", lineHeight: 1.45 }}>{f}</li>
+                <li key={f} style={{ fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.45 }}>{f}</li>
               ))}
             </ol>
           </Panel>

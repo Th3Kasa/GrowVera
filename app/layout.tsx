@@ -5,11 +5,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AttributionCapture from "@/components/AttributionCapture";
 import HideOnFocusPages from "@/components/ChromeGate";
+import MotionScript from "@/components/motion/MotionScript";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
 
-// Self-hosted (latin subset, SIL OFL 1.1; see app/fonts/LICENSE-DM-Sans.txt) so builds
-// never fetch fonts from Google. One family: DM Sans. globals.css maps --font-display to it.
+// Self-hosted (latin subset, SIL OFL 1.1; see app/fonts/LICENSE-DM-Sans.txt and
+// LICENSE-Barlow.txt) so builds never fetch fonts from Google. DM Sans for body and UI;
+// Barlow (a grotesk drawn from highway signage) for headlines, prices and figures.
 const bodyFont = localFont({
   src: [
     { path: "./fonts/dm-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
@@ -18,6 +20,16 @@ const bodyFont = localFont({
     { path: "./fonts/dm-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-body",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
+const displayFont = localFont({
+  src: [
+    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-heading",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
@@ -46,7 +58,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-AU" className={bodyFont.variable}>
+    <html lang="en-AU" className={`${bodyFont.variable} ${displayFont.variable}`}>
+      <head>
+        <MotionScript />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <AttributionCapture />

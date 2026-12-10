@@ -10,9 +10,9 @@ export const h1: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--h1)",
   fontWeight: 700,
-  letterSpacing: "-0.025em",
-  lineHeight: 1.1,
-  color: "#0a0a0a",
+  letterSpacing: "-0.015em",
+  lineHeight: 1.04,
+  color: "var(--color-text)",
   margin: "0 0 var(--space-3)",
 };
 
@@ -20,17 +20,17 @@ export const h2: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--h2)",
   fontWeight: 700,
-  color: "#0a0a0a",
-  letterSpacing: "-0.025em",
-  lineHeight: 1.1,
+  color: "var(--color-text)",
+  letterSpacing: "-0.01em",
+  lineHeight: 1.08,
   margin: "0 0 var(--space-2)",
 };
 
 export const h3: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--step-3)",
-  fontWeight: 650,
-  letterSpacing: "-0.005em",
+  fontWeight: 600,
+  letterSpacing: "0",
   color: "var(--color-text)",
   lineHeight: 1.3,
   margin: "0 0 0.35rem",
@@ -41,8 +41,8 @@ export const label: CSSProperties = { fontSize: "var(--step-1)", fontWeight: 600
 
 /** Captions and secondary text. Never lighter than #737373. */
 export const muted: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.65, maxWidth: "40rem", margin: 0 };
-export const lead: CSSProperties = { fontSize: "var(--step-3)", color: "#404040", lineHeight: 1.5, maxWidth: "36rem", margin: 0 };
-export const body: CSSProperties = { fontSize: "var(--step-2)", color: "#404040", lineHeight: 1.65, margin: 0 };
+export const lead: CSSProperties = { fontSize: "var(--step-3)", color: "var(--color-text-body)", lineHeight: 1.5, maxWidth: "36rem", margin: 0 };
+export const body: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.65, margin: 0 };
 
 /**
  * CTA labels by reader state, so no two positions repeat the same words.
@@ -71,7 +71,8 @@ export function RunCheck({ href = "#check", children = CTA.method, variant = "pr
   const cls = variant === "primary" ? "gv-btn" : variant === "ghost" ? "gv-btn gv-btn--ghost" : "gv-btn gv-btn--light";
   return (
     <a href={href} className={cls}>
-      {children} <ArrowRight size={15} weight="bold" aria-hidden="true" />
+      {children}
+      <ArrowRight size={15} weight="bold" aria-hidden="true" />
     </a>
   );
 }
@@ -95,14 +96,32 @@ export function CtaRow({ href = "#check", label = CTA.method, book = true }: { h
   );
 }
 
-const WIDTH = { narrow: "max-w-4xl", base: "max-w-6xl", wide: "max-w-7xl" } as const;
-
-/** Section wrapper: one vertical rhythm, an optional paper-200 band and a container width. */
-export function Section({ id, labelledBy, tint = false, children, width = "base", style }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode; width?: keyof typeof WIDTH; style?: CSSProperties }) {
+/**
+ * Section wrapper: one container (.gv-container, 72rem), one vertical rhythm and an
+ * optional paper-200 band. `width="narrow"` keeps the same container and left edge but
+ * caps the content at 48rem, so a prose section still lines up with its neighbours.
+ */
+export function Section({ id, labelledBy, tint = false, children, width = "base", style }: { id?: string; labelledBy: string; tint?: boolean; children: ReactNode; width?: "narrow" | "base" | "wide"; style?: CSSProperties }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} style={{ background: tint ? "var(--color-bg-section)" : undefined, paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)", ...style }}>
-      <div className={`${WIDTH[width]} mx-auto px-4 sm:px-6 lg:px-8`}>{children}</div>
+    <section id={id} aria-labelledby={labelledBy} className="gv-section" style={{ background: tint ? "var(--color-bg-section)" : undefined, ...style }}>
+      <div className="gv-container">{width === "narrow" ? <div style={{ maxWidth: "48rem" }}>{children}</div> : children}</div>
     </section>
+  );
+}
+
+/** Short sentence-case marker above a section heading. One per section. */
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <p className="gv-eyebrow">{children}</p>;
+}
+
+/** Section heading block: optional eyebrow, the h2 and an optional intro line, capped for reading. */
+export function SectionHead({ id, eyebrow, title, intro, light = false, center = false }: { id: string; eyebrow?: string; title: ReactNode; intro?: ReactNode; light?: boolean; center?: boolean }) {
+  return (
+    <div style={{ maxWidth: "44rem", marginBottom: "var(--space-4)", ...(center ? { marginInline: "auto", textAlign: "center" } : {}) }}>
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+      <h2 id={id} style={{ ...h2, ...(light ? { color: "#fff" } : {}) }}>{title}</h2>
+      {intro ? <p style={{ ...lead, fontSize: "var(--step-2)", color: light ? "var(--color-on-dark-92)" : "var(--color-text-body)", ...(center ? { marginInline: "auto" } : {}) }}>{intro}</p> : null}
+    </div>
   );
 }
 

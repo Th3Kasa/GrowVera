@@ -190,7 +190,7 @@ export default function ScorecardForm({
     return (
       <div id={id} style={card} data-booking={strong ? "primary" : "soft"} data-state={sent.recent ? "recent" : "received"}>
         <CheckCircle size={36} weight="fill" aria-hidden="true" style={{ color: "var(--color-accent)", marginBottom: "0.75rem" }} />
-        <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.35rem", fontWeight: 800, color: "var(--color-text)", marginBottom: "0.5rem" }}>
+        <h3 ref={doneHeading} tabIndex={-1} style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.35rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.5rem" }}>
           {sent.recent ? "We already have your request." : `Thanks. ${founder} will check your Scorecard and email it to you.`}
         </h3>
         {sent.recent ? (
@@ -206,7 +206,7 @@ export default function ScorecardForm({
         {showQualify && (
           <form onSubmit={onQualify} style={{ marginTop: "1.25rem", paddingTop: "1.25rem", borderTop: "1px solid var(--color-border)", display: "grid", gap: "1rem" }}>
             <div>
-              <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.25rem" }}>Want a sharper Scorecard?</p>
+              <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.25rem" }}>Want a sharper Scorecard?</p>
               <p style={small}>Answer 5 quick questions (60 sec). Both answers below are optional.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
@@ -236,7 +236,7 @@ export default function ScorecardForm({
           {qualStatus === "sent" && <p style={{ color: "var(--color-text-muted)", fontSize: "0.92rem", marginBottom: "0.75rem" }}>Thanks, your answers are in.</p>}
           {strong ? (
             <>
-              <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: pick a time with {founder}.</p>
+              <p style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "var(--color-text)", marginBottom: "0.4rem" }}>Next: pick a time with {founder}.</p>
               <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, marginBottom: "1rem" }}>
                 Go through the Scorecard for {sent.who.business || "your business"}, where your leads come from, and whether paid work makes sense. The call is free and there is no obligation.
               </p>

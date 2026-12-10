@@ -30,7 +30,7 @@ export default function HowWeHelp({ heading = "What happens next" }: { heading?:
       <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.8rem" }}>
         {STEPS.map((s, i) => (
           <li key={s.title} style={{ display: "grid", gridTemplateColumns: "1.9rem 1fr", gap: "0.7rem", alignItems: "start" }}>
-            <span aria-hidden="true" style={{ width: "1.9rem", height: "1.9rem", borderRadius: 999, background: "var(--color-accent-soft)", color: "var(--color-accent-deep)", fontWeight: 800, fontSize: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span aria-hidden="true" style={{ width: "1.9rem", height: "1.9rem", borderRadius: 999, background: "var(--color-accent-soft)", color: "var(--color-accent-deep)", fontWeight: 700, fontSize: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {i + 1}
             </span>
             <div>

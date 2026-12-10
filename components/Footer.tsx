@@ -20,7 +20,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
 }
 
 /**
- * Dark footer, three columns: brand, navigate, industries and legal.
+ * Dark footer, four columns on desktop: brand and ABN, navigate, industries, legal and contact.
  * The bottom bar is the trading name and ABN only (no street address, no phone, no GST wording).
  */
 export default function Footer() {
@@ -43,22 +43,25 @@ export default function Footer() {
   const heading = { color: "#fff" } as const;
   return (
     <footer className="relative" style={{ background: "var(--ink-900)", color: "#fff", marginTop: 0 }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          <div>
-            <a href="/" className="inline-block mb-3" aria-label="GrowVera home"><Logo size="lg" /></a>
+      <div className="gv-container">
+        <div className="py-16 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
+          <div className="col-span-2 lg:col-span-4">
+            <a href="/" className="inline-block mb-4" aria-label="GrowVera home"><Logo size="lg" /></a>
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>
               Helping Australian Solar & Battery and HVAC installers turn more enquiries into booked jobs.
             </p>
+            <p className="text-sm mt-4" style={{ color: "var(--color-on-dark-text-muted)" }}>ABN {SITE.abn}</p>
           </div>
-          <div>
+          <div className="lg:col-span-3 lg:col-start-5">
             <h2 className="text-sm font-semibold mb-4" style={heading}>Navigate</h2>
             <LinkList links={navigate} />
           </div>
-          <div>
+          <div className="lg:col-span-2">
             <h2 className="text-sm font-semibold mb-4" style={heading}>Industries</h2>
             <LinkList links={industries} />
-            <h2 className="text-sm font-semibold mt-8 mb-4" style={heading}>Legal</h2>
+          </div>
+          <div className="col-span-2 sm:col-span-1 lg:col-span-3 lg:col-start-10">
+            <h2 className="text-sm font-semibold mb-4" style={heading}>Legal &amp; contact</h2>
             <LinkList links={legal} />
           </div>
         </div>
