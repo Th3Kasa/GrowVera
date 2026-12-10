@@ -118,6 +118,8 @@ export const ENV_SPEC: EnvSpec[] = [
   e("LIMIT", [L], false, "lead engine run input"),
   e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
   e("CHROMIUM_PATH", [L], false, "browser path for the form check script"),
+  e("CLOUDFLARE_API_TOKEN", [S], false, "deploy-worker.yml: Cloudflare API token (Workers Scripts Edit, D1 Edit, Account Settings Read on the one account). Without it the deploy job skips"),
+  e("CLOUDFLARE_ACCOUNT_ID", [G], false, "deploy-worker.yml: Cloudflare account id the Worker deploys to"),
   e("EXPECT_ROBOTS", [L], false, "scripts/hosting-check.mjs: noindex when the candidate is a preview deploy (default index)"),
   e("VINEXT_LOCAL_SECRETS", [L], false, "1 = cloudflare.config.ts declares each name in .dev.vars as a secret, so `vite preview` can test a local Worker build with fake values. Never for a deploy"),
   e("SHOTS_DIR", [L], false, "form check script: also save desktop and iPhone screenshots of the form and estimator to this folder"),
