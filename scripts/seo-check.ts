@@ -155,6 +155,14 @@ const PRIVATE_ROUTES: Record<string, string> = {
   "/buy/success": "payment return page, noindex",
   "/unsubscribe": "email opt-out page, noindex",
 };
+/**
+ * Dynamic page routes, each with why it is not in the sitemap. Every one must
+ * set robots index: false in its source (a study page only drops it once the
+ * owner approves that study; see content/studies/README.md).
+ */
+const DYNAMIC_ROUTES: Record<string, string> = {
+  "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
+};
 function pageRoutes(dir: string, prefix = ""): string[] {
   const routes: string[] = [];
   for (const name of readdirSync(dir)) {
@@ -163,12 +171,20 @@ function pageRoutes(dir: string, prefix = ""): string[] {
       if (name === "page.tsx") routes.push(prefix || "/");
       continue;
     }
-    if (name.includes("[") || name.startsWith("_") || name.startsWith("@")) continue;
+    if (name.startsWith("_") || name.startsWith("@")) continue;
     routes.push(...pageRoutes(path, prefix + (/^\(.*\)$/.test(name) ? "" : `/${name}`)));
   }
   return routes;
 }
-const pages = pageRoutes("app");
+const allPages = pageRoutes("app");
+const dynamicPages = allPages.filter((route) => route.includes("["));
+for (const route of dynamicPages) {
+  assert.ok(route in DYNAMIC_ROUTES, `${route} is a dynamic page route but is not listed in DYNAMIC_ROUTES (scripts/seo-check.ts) with its reason`);
+  assert.match(readFileSync(join("app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} must set robots index: false`);
+  assert.equal(urls.some((u) => u.includes(route.split("/[")[0] + "/")), false, `${route} pages must not be in the sitemap`);
+}
+for (const route of Object.keys(DYNAMIC_ROUTES)) assert.ok(dynamicPages.includes(route), `DYNAMIC_ROUTES lists ${route} but no page file exists for it`);
+const pages = allPages.filter((route) => !route.includes("["));
 const indexable: string[] = INDEXABLE_ROUTES.map((route) => route.path);
 for (const route of pages) {
   assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES, `${route} has a page file (app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
