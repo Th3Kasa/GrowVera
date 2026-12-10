@@ -40,7 +40,7 @@ async function act(formData: FormData, done: string, work: Work): Promise<void> 
   if (!(await isAdminRequest())) redirect("/admin/login");
   let to = `/admin/queue?ok=${encodeURIComponent(done)}`;
   try {
-    const store = openStore();
+    const store = await openStore();
     const key = text(formData, "key");
     if (!key) throw new Error("missing queue key");
     await work(store, key, new Date());

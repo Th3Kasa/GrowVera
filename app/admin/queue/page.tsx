@@ -114,8 +114,8 @@ export default async function QueuePage(props: { searchParams: Promise<{ ok?: st
   );
 }
 
-function QueueBody() {
-  const store = openStore();
+async function QueueBody() {
+  const store = await openStore();
   const queue = store.queue();
 
   const counts = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<QueueStatus, number>;
