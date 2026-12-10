@@ -19,12 +19,14 @@ on:
   push:
     # main runs the production job only while vars.DEPLOY_ON_PUSH == 'true'.
     branches: [claude/cloudflare-vinext, main]
-  # Production by hand (cutover step 5.1): Actions → Deploy Worker → Run workflow,
-  # branch main, type deploy-production.
+  # By hand: Actions → Deploy Worker → Run workflow, then
+  #   - deploy-preview:    any branch → the test site growvera-preview (test keys only),
+  #                        so a PR can be tried before it reaches main;
+  #   - deploy-production: branch main → the production Worker growvera (cutover step 5.1).
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type deploy-production to deploy the production Worker "growvera" from main'
+        description: 'Type deploy-preview (any branch → test site growvera-preview) or deploy-production (main only → growvera)'
         required: true
         default: ""
       dkim_selector:
@@ -42,7 +44,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Worker (preview)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/claude/cloudflare-vinext'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/claude/cloudflare-vinext') || (github.event_name == 'workflow_dispatch' && inputs.confirm == 'deploy-preview')
     # Pinned: Playwright and friends lag ubuntu-latest; keep runners consistent.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -73,7 +75,8 @@ jobs:
     name: Deploy Worker (production)
     # Manual run from main with the typed confirmation, or a push to main once the
     # owner has set the repository variable DEPLOY_ON_PUSH=true (cutover step 6).
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ON_PUSH == 'true')
+    # Any other confirm text (a typo) runs this job and fails at the first step, so it never passes silently.
+    if: (github.event_name == 'workflow_dispatch' && inputs.confirm != 'deploy-preview') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ON_PUSH == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -84,7 +87,7 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
         run: |
           if [ "$REF" != "refs/heads/main" ]; then echo "::error::Production deploys only from main (this run: $REF)"; exit 1; fi
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CONFIRM" != "deploy-production" ]; then echo "::error::Type deploy-production in the confirm box to deploy"; exit 1; fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CONFIRM" != "deploy-production" ]; then echo "::error::Type deploy-production (production, from main) or deploy-preview (test site, any branch)"; exit 1; fi
       - name: Credentials present?
         env:
           HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}

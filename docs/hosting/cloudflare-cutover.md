@@ -508,8 +508,40 @@ For each plan, in the Stripe dashboard in **live** mode:
    `4242 4242 4242 4242` on the preview's test webhook): the founder alert says
    "Enquiry Fix bought" or "`<plan>` retainer bought".
 
-The 3-month minimum and the Enquiry Fix credit are in the written scope, not in
-Stripe: a Payment Link cannot enforce them.
+The 3-month minimum is in the written scope, not in Stripe: a Payment Link
+cannot enforce it.
+
+**The Enquiry Fix credit** (`overhaulCreditDays: 14` in `lib/tiers.ts`: the
+A$990 comes off the first monthly invoice if a monthly plan starts within 14
+days). A Payment Link cannot apply it by itself. Recommended, one-time setup
+plus one code per client:
+1. Once: Product catalog → Coupons → New: **A$990 off** (amount, currency AUD),
+   duration **Once** (a subscription coupon with duration once applies to the
+   first invoice only), name "Enquiry Fix credit".
+2. Once: on the two monthly Payment Links, turn on **Allow promotion codes**
+   (`allow_promotion_codes`).
+3. Per client, when you send the monthly link: on that coupon → Promotion codes →
+   New: a code such as `FIX-<CLIENT>`, **Limit to 1 redemption**, **expires** 14
+   days after their Enquiry Fix payment date. Send the code with the link.
+
+Checked in Stripe's docs: Payment Links accept promotion codes, a promotion code
+can be capped at one redemption, and promotion codes (not coupons) can be
+restricted to one customer. Not confirmed: whether a Payment Link checkout
+reuses the customer from the Enquiry Fix payment, so restricting the code to a
+customer may not match; the one-use cap and the expiry are enough. Alternative
+without codes: after the first monthly invoice is paid, refund A$990 on it
+(Payments → the payment → Refund → partial), which is simpler but moves money
+twice.
+
+## Testing a branch on the test site (after this PR merges)
+
+The preview Worker deploys on every push to `claude/cloudflare-vinext` until
+this PR merges and that branch is deleted. After that, to try any branch on
+`https://growvera-preview.th3kasax.workers.dev` before it reaches `main`:
+GitHub → Actions → **Deploy Worker** → Run workflow → pick the branch → type
+`deploy-preview`. It builds with `DEPLOY_ENV=preview` (noindex) and deploys only
+`growvera-preview`, which holds test-mode keys and its own D1. It cannot touch
+production: that needs `deploy-production` and refuses any branch but `main`.
 
 ## Reference
 
