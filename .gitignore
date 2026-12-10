@@ -56,3 +56,6 @@ next-env.d.ts
 
 # Cloudflare local secrets (vite dev / vite preview)
 .dev.vars*
+
+# onboarding PDFs carry real client names
+/ops/onboarding/out/

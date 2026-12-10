@@ -67,6 +67,8 @@ export const ALLOWED_PHRASES: RegExp[] = [
   // Spam Act unsubscribe commitment (the Act allows 5 business days; the owner promises 2).
   /\bremove(?:d)?\s+(?:you|your\s+address|it)\s+within\s+2\s+business\s+days\b/gi,
   /\bremovals?\s+(?:are|is)\s+(?:actioned|processed|honoured)\s+within\s+2\s+business\s+days\b/gi,
+  // Page 2 title of the client onboarding PDF (owner decision 10 Dec 2026, ops/onboarding/).
+  /\b10-minute\s+setup\s+checklist\b/gi,
   // The playbook file name, when another playbook points to it.
   /\brefunds-guarantee\.md\b/gi,
 ];
