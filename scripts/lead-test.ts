@@ -782,11 +782,39 @@ async function main() {
     // The /demo route: a Content-Security-Policy built from our own hosts, and no navigation tags.
     {
       reset();
-      const { GET: demo } = await import("../app/demo/[id]/route");
+      const { GET: shell } = await import("../app/demo/[id]/route");
+      const { GET: demo } = await import("../app/demo/[id]/frame/route");
       const { OWN_HOSTS } = await import("../lib/demoAssets");
       leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><base data-x=">" href="https://evil.example/2/"><meta http-equiv="refresh" content="0;url=https://evil.example/"><meta data-x=">" http-equiv="refresh" content="0;url=https://evil.example/x"><meta http-equiv=refresh content="0;url=https://evil.example/y"><meta http-equiv="re&#102;resh" content="0;url=https://evil.example/a"><meta http-equiv="&#x52;efresh" content="0;url=https://evil.example/b"><meta http-equiv="refresh " content="0;url=https://evil.example/c"><meta http-equiv content="0;url=https://evil.example/d"><meta name="description" data-http-equiv="x" content="kept"><meta name="viewport" content="width=device-width"></head><body><img src="${own}"></body></html>` } });
-      const res = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1"), { params: Promise.resolve({ id: "demo-1" }) });
+      const ctx = { params: Promise.resolve({ id: "demo-1" }) };
+      // The shell: no script, frames only our own origin, one sandboxed iframe without allow-same-origin.
+      {
+        const sres = await shell(new NextRequest("https://www.growvera.com.au/demo/demo-1"), ctx);
+        assert.equal(sres.status, 200);
+        assert.equal(sres.headers.get("content-security-policy"), "default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'", "shell CSP");
+        assert.equal(sres.headers.get("referrer-policy"), "no-referrer");
+        assert.equal(sres.headers.get("x-robots-tag"), "noindex");
+        const sbody = await sres.text();
+        assert.ok(!/<script/i.test(sbody), "the shell has no script");
+        const iframes = sbody.match(/<iframe\b[^>]*>/gi) ?? [];
+        assert.equal(iframes.length, 1, "one iframe");
+        assert.match(iframes[0], /\ssandbox="allow-scripts allow-top-navigation-to-custom-protocols"/, "sandboxed: scripts and tel:/mailto: only");
+        assert.ok(!/allow-same-origin|allow-top-navigation(?!-to-custom-protocols)|allow-popups|allow-forms/.test(iframes[0]), "no allow-same-origin, top navigation, popups or forms");
+        assert.match(iframes[0], /\ssrc="\/demo\/demo-1\/frame"/);
+        const missing = await shell(new NextRequest("https://www.growvera.com.au/demo/nope"), { params: Promise.resolve({ id: "nope" }) });
+        assert.equal(missing.status, 404, "no shell for a demo that does not exist");
+      }
+      // The frame, opened top-level (or by a browser that sends no Sec-Fetch-Dest), goes to the shell.
+      for (const dest of [undefined, "document", "empty"]) {
+        const r = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1/frame", { headers: dest ? { "sec-fetch-dest": dest } : {} }), ctx);
+        assert.equal(r.status, 302, `frame with Sec-Fetch-Dest ${dest ?? "(none)"} redirects`);
+        assert.equal(r.headers.get("location"), "/demo/demo-1");
+        assert.ok(!(await r.text()).includes("evil"), "the redirect carries no demo HTML");
+      }
+      const res = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1/frame", { headers: { "sec-fetch-dest": "iframe" } }), ctx);
+      assert.equal(res.status, 200);
       const csp = res.headers.get("content-security-policy") ?? "";
+      assert.ok(csp.includes("frame-ancestors 'self'") && !csp.includes("frame-ancestors 'none'"), "the frame may be framed only by our own shell");
       for (const h of OWN_HOSTS) assert.ok(new RegExp(`img-src [^;]*https://${h.replace(/\./g, "\\.")}`).test(csp), `img-src allows ${h}`);
       for (const d of ["default-src 'none'", "form-action 'self'", "base-uri 'none'", "frame-src 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `CSP has ${d}`);
       assert.ok(!/evil\.example/.test(csp) && !/\*/.test(csp), "no wildcard or outside host in the CSP");
@@ -795,8 +823,11 @@ async function main() {
       assert.ok(body.includes('<meta name="viewport" content="width=device-width">'), "other meta tags stay");
       assert.ok(body.includes('<meta name="description" data-http-equiv="x" content="kept">'), "a data-http-equiv attribute is not an http-equiv meta");
       assert.ok(body.includes(own));
+      // Quote-aware generic passes, ping, and CSS url() with &amp;.
+      const more = stripThirdPartyAssets(`<img alt="a>b" src="https://evil.example/gt.png"><img alt="x"src="https://evil.example/nospace.png"><a href="#" ping="https://evil.example/p">x</a><a href="#"ping="https://evil.example/p2">y</a><p style="background:url(&quot;https://evil.example/a.png?x=1&amp;y=2&quot;)">z</p><script data-x=">" src="https://evil.example/s.js"></script><link title="a>b" rel="stylesheet" href="https://evil.example/c.css">`);
+      assert.ok(!/evil\.example/.test(more), `quoted ">" in alt/title, attributes with no space, ping, and &amp; in CSS url() are all stripped: ${more}`);
     }
-    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo sends a CSP");
+    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo is a sandboxed shell, the frame sends a CSP");
   }
 
   console.log("Lead test passed.");

@@ -21,7 +21,7 @@ export const OWN_HOSTS = ["growvera.com.au", "www.growvera.com.au"];
  * including a preview host) or data: URIs. Inline styles and scripts are the
  * demo's own. Nothing may frame, post a form to or set a base for another site.
  */
-export function demoCsp(extraOrigins: string[] = []): string {
+export function demoCsp(extraOrigins: string[] = [], frameAncestors = "'none'"): string {
   const own = ["'self'", ...OWN_HOSTS.map((h) => `https://${h}`), ...extraOrigins].join(" ");
   return [
     "default-src 'none'",
@@ -34,11 +34,51 @@ export function demoCsp(extraOrigins: string[] = []): string {
     "form-action 'self'",
     "base-uri 'none'",
     "frame-src 'none'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${frameAncestors}`,
     "object-src 'none'",
     "manifest-src 'none'",
     "worker-src 'none'",
   ].join("; ");
+}
+
+/**
+ * Demo pages are shown inside a sandboxed iframe (app/demo/[id] is the shell,
+ * app/demo/[id]/frame the page). A top-level page can always navigate itself
+ * with script (location.href, onload, a click), so the demo never runs
+ * top-level: the sandbox stops it navigating the visitor's tab, and the
+ * shell's frame-src 'self' stops the frame navigating itself to another site.
+ * tel: and mailto: links still work. Never add allow-same-origin: with
+ * allow-scripts the frame could remove its own sandbox.
+ */
+export const DEMO_SANDBOX = "allow-scripts allow-top-navigation-to-custom-protocols";
+
+/** CSP for the shell: no script, it may frame only our own origin, and nothing may frame it. */
+export function demoShellCsp(): string {
+  return [
+    "default-src 'none'",
+    "frame-src 'self'",
+    "style-src 'unsafe-inline'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+/** CSP for the framed demo page: the demo CSP, framable only by our own shell. */
+export function demoFrameCsp(extraOrigins: string[] = []): string {
+  return demoCsp(extraOrigins, "'self'");
+}
+
+/** The shell page: one full-viewport sandboxed iframe. frameSrc must be a same-origin path. */
+export function demoShellHtml(frameSrc: string): string {
+  const src = frameSrc.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Website demo</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe sandbox="${DEMO_SANDBOX}" src="${src}" title="Website demo"></iframe></body></html>`;
+}
+
+/** The framed page is served only into an iframe; anything else (a direct open, or no header) goes to the shell. */
+export function isFrameRequest(secFetchDest: string | null | undefined): boolean {
+  return (secFetchDest ?? "").toLowerCase() === "iframe";
 }
 /** The inside of a tag, where quoted attribute values may contain ">" (quote-aware). */
 const TAG_BODY = `(?:[^>"']|"[^"]*"|'[^']*')*`;
@@ -59,7 +99,7 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
     }
   };
   const attr = (tag: string, name: string): string | undefined => {
-    const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+    const m = tag.match(new RegExp(`(?<=[\\s"'/])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
     return m ? (m[1] ?? m[2] ?? m[3]) : undefined;
   };
 
@@ -71,37 +111,41 @@ export function stripThirdPartyAssets(html: string, ownHosts: string[] = OWN_HOS
   // ("re&#102;resh"), so matching the word "refresh" can never be complete. A demo needs none.
   out = out.replace(new RegExp(`<meta\\b${TAG_BODY_UNTIL}(?<=[\\s"'/])http-equiv(?=[\\s=/>])${TAG_BODY}>`, "gi"), "");
   // Whole elements that only load something.
-  out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, (tag) => {
-    const src = attr(tag.slice(0, tag.indexOf(">") + 1), "src");
+  // Opening-tag end found quote-aware, so a ">" in a quoted attribute does not cut the tag short.
+  const openTag = (tag: string): string => tag.match(new RegExp(`^<${TAG_BODY}>`))?.[0] ?? tag;
+  out = out.replace(new RegExp(`<script\\b${TAG_BODY}>[\\s\\S]*?<\\/script\\s*>`, "gi"), (tag) => {
+    const src = attr(openTag(tag), "src");
     return src !== undefined && external(src) ? "" : tag;
   });
-  out = out.replace(/<(iframe|frame|object|embed)\b[^>]*>(?:[\s\S]*?<\/\1\s*>)?/gi, (tag) => {
-    const open = tag.slice(0, tag.indexOf(">") + 1);
+  out = out.replace(new RegExp(`<(iframe|frame|object|embed)\\b${TAG_BODY}>(?:[\\s\\S]*?<\\/\\1\\s*>)?`, "gi"), (tag) => {
+    const open = openTag(tag);
     const src = attr(open, "src") ?? attr(open, "data");
     return src !== undefined && external(src) ? "" : tag;
   });
-  out = out.replace(/<link\b[^>]*>/gi, (tag) => {
+  out = out.replace(new RegExp(`<link\\b${TAG_BODY}>`, "gi"), (tag) => {
     const href = attr(tag, "href");
     return href !== undefined && LOADING_RELS.test(attr(tag, "rel") ?? "") && external(href) ? "" : tag;
   });
   // Attributes that load on any element.
-  out = out.replace(/<[a-z][a-z0-9-]*\b[^>]*>/gi, (tag) => {
-    let t = tag.replace(/\s(src|poster|data|background|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (whole, _name: string, a?: string, b?: string, c?: string) =>
+  out = out.replace(new RegExp(`<[a-z][a-z0-9-]*\\b${TAG_BODY}>`, "gi"), (tag) => {
+    // ping sends a request to its URL on every click; a demo needs none.
+    let t = tag.replace(/(?<=[\s"'/])ping\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    t = t.replace(/(?<=[\s"'/])(src|poster|data|background|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (whole, _name: string, a?: string, b?: string, c?: string) =>
       external(a ?? b ?? c ?? "") ? "" : whole,
     );
-    t = t.replace(/\s(srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_whole, name: string, a?: string, b?: string) => {
+    t = t.replace(/(?<=[\s"'/])(srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_whole, name: string, a?: string, b?: string) => {
       const kept = (a ?? b ?? "")
         .split(",")
         .map((s) => s.trim())
         .filter((cand) => cand && !external(cand.split(/\s+/)[0]));
-      return kept.length ? ` ${name}="${kept.join(", ")}"` : "";
+      return kept.length ? `${name}="${kept.join(", ")}"` : "";
     });
     // <image href> in SVG loads too.
-    if (/^<image\b/i.test(t)) t = t.replace(/\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (whole, a?: string, b?: string) => (external(a ?? b ?? "") ? "" : whole));
+    if (/^<image\b/i.test(t)) t = t.replace(/(?<=[\s"'/])href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (whole, a?: string, b?: string) => (external(a ?? b ?? "") ? "" : whole));
     return t;
   });
   // CSS: @import and url(…) wherever they appear (style blocks and style attributes).
   out = out.replace(/@import\s+(?:url\(\s*)?(["']?)([^"')\s;]+)\1\s*\)?[^;]*;?/gi, (rule, _q: string, url: string) => (external(url) ? "" : rule));
-  out = out.replace(/url\(\s*(?:&quot;|["'])?\s*([^"')&]+?)\s*(?:&quot;|["'])?\s*\)/gi, (whole, url: string) => (external(url) ? "url()" : whole));
+  out = out.replace(/url\(\s*(?:&quot;|["'])?\s*((?:(?!&quot;)[^"')])+?)\s*(?:&quot;|["'])?\s*\)/gi, (whole, url: string) => (external(url.replace(/&amp;/g, "&")) ? "url()" : whole));
   return out;
 }
