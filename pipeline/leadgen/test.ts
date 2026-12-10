@@ -16,6 +16,7 @@ import { guardedFetch } from "./fetchSafe";
 import { addressShown } from "./signals";
 import { draftSha, gatedTransition, transition, weeklyLetterCount, WEEKLY_LETTER_CAP } from "./queue";
 import { dueTouches } from "./schedule";
+import { syncSuppression } from "./send";
 import { run as siteTests } from "./tests/site";
 import { run as queueTests } from "./tests/queue";
 import { run as studyTests } from "./tests/study";
@@ -157,6 +158,36 @@ async function main() {
 
   // --by must be a real person.
   assert.equal(cli.leadCode("FIXTURE_x"), cli.leadCode("FIXTURE_x"), "codes are stable");
+  // Opt-outs reach the site's do-not-contact list (the store /api/unsubscribe writes to), with no network when the CRM is unset.
+  {
+    const saved = { k: process.env.AIRTABLE_API_KEY, b: process.env.AIRTABLE_BASE_ID, be: process.env.CRM_BACKEND, f: globalThis.fetch };
+    try {
+      delete process.env.CRM_BACKEND;
+      delete process.env.AIRTABLE_API_KEY;
+      delete process.env.AIRTABLE_BASE_ID;
+      assert.match((await syncSuppression([], "x"))[0], /no email address/);
+      assert.match((await syncSuppression(["a@b.example"], "x"))[0], /by hand/, "unset CRM falls back to the manual reminder");
+      process.env.AIRTABLE_API_KEY = "test-only";
+      process.env.AIRTABLE_BASE_ID = "appTEST";
+      const posted: string[] = [];
+      globalThis.fetch = (async (_u: unknown, init?: { method?: string; body?: string }) => {
+        if (init?.method === "POST") {
+          posted.push(init.body ?? "");
+          return new Response(JSON.stringify({ records: [{ id: "rec1", fields: { Email: "a@b.example" }, createdTime: "" }] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ records: [] }), { status: 200 });
+      }) as typeof fetch;
+      const lines = await syncSuppression(["A@b.example", "a@b.example"], "replied STOP");
+      assert.equal(posted.length, 1, "one Suppression row per address, case-insensitive");
+      assert.ok(posted[0].includes("a@b.example") && /added to the do-not-contact list/.test(lines[0]));
+    } finally {
+      globalThis.fetch = saved.f;
+      for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
   console.log("leadgen tests: ok");
 }
 

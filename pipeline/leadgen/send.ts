@@ -36,3 +36,31 @@ export async function readyToSend(draft: string): Promise<{ to: string; subject:
   return { to, subject, text, mailto };
 }
 
+
+/**
+ * Puts a lead's evidenced addresses on the site's do-not-contact list
+ * (Suppression), through the same CRM store /api/unsubscribe writes to, so a
+ * STOP reply or a phone opt-out reaches it like the unsubscribe link does.
+ * Returns one line per address; never throws.
+ */
+export async function syncSuppression(emails: string[], reason: string): Promise<string[]> {
+  const unique = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  if (!unique.length) return ["no email address on file for this lead, so nothing goes to the do-not-contact list (a phone-only opt-out stays in the local log)"];
+  const crm = await import("../../lib/store");
+  if (!crm.isConfigured()) return unique.map((e) => `CRM not configured here: add ${e} to the Suppression table by hand within 2 business days`);
+  const out: string[] = [];
+  for (const email of unique) {
+    try {
+      const existing = await crm.listRecords(crm.TABLES.suppression(), { where: [crm.eqCi("Email", email)], maxRecords: 1 });
+      if (existing.length) {
+        out.push(`${email} is already on the do-not-contact list`);
+        continue;
+      }
+      const made = await crm.createRecords(crm.TABLES.suppression(), [{ Email: email }]);
+      out.push(made.length ? `${email} added to the do-not-contact list (${reason})` : `could NOT add ${email}: add it to the Suppression table by hand within 2 business days`);
+    } catch (err) {
+      out.push(`could NOT add ${email} (${(err as Error).message}): add it to the Suppression table by hand within 2 business days`);
+    }
+  }
+  return out;
+}

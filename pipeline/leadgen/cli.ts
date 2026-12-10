@@ -34,7 +34,7 @@ import { addressShown, refusalPhrase } from "./signals";
 import { formatFunnel, funnel } from "./funnel";
 import { ICP } from "./icp";
 import { buildCallCard, buildColdEmail, buildLetter, COLD_TEMPLATE, draftBody, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
-import { readyToSend } from "./send";
+import { readyToSend, syncSuppression } from "./send";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
 import { edit, enqueue, gatedTransition, next, WEEKLY_LETTER_CAP, weeklyLetterCount } from "./queue";
 import { assertPolicyLive } from "./send";
@@ -489,6 +489,7 @@ async function main(argv: string[]) {
       const id = need(sub, "LEAD_ID");
       recordCall(store, { leadId: id, result: need(values.result, "--result") as CallResult, note: values.note, by: by() }, now);
       console.log(`call recorded for ${id}${isSuppressed(store, id) ? " (SUPPRESSED: nothing more goes to them)" : ""}`);
+      if (isSuppressed(store, id)) for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), "opted out on a call")) console.log(line);
       return;
     }
     case "consent": {
@@ -505,7 +506,8 @@ async function main(argv: string[]) {
       for (const q of store.queue().filter((x) => x.leadId === id && !["posted", "rejected", "cancelled"].includes(x.status))) {
         await gatedTransition(store, q.key, "cancelled", who, now, { note: `suppressed: ${reason}` });
       }
-      console.log(`${id} suppressed. If they are also in the Airtable Leads or Suppression table, add them there too.`);
+      console.log(`${id} suppressed in the local log.`);
+      for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), reason)) console.log(line);
       return;
     }
     case "email-sent": {

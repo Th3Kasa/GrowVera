@@ -92,10 +92,10 @@ export default function PrivacyPage() {
           <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for. These are not marketing.
         </P>
         <P>
-          <strong>Marketing email.</strong> If you use our form, we send you marketing email only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
+          <strong>Marketing email.</strong> If you use our form, we add you to our marketing emails only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
         </P>
         <P>
-          <strong>If we contact your business first.</strong> This is separate from the form&apos;s marketing box. We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says you don&apos;t want unsolicited messages at that address. Each email says where we found the address and when.
+          <strong>If we contact your business first.</strong> This is separate from the form&apos;s marketing box. We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says, near that address, that you don&apos;t want unsolicited messages there. Each email says where we found the address and when.
         </P>
         <P>Every marketing email names GrowVera and our ABN and has an unsubscribe link. To stop marketing email at any time:</P>
         <Ul>
@@ -190,7 +190,7 @@ export default function PrivacyPage() {
           We may need to confirm who you are first. We aim to respond within 30 days. If we can&apos;t do what you ask, for example because tax law requires us to keep a payment record, we will tell you why.
         </P>
         <P>
-          When we delete your record, we remove your enquiry, your Scorecard and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
+          When we delete your record, we remove your enquiry, your Scorecard, your first-contact record (the business email, page and date) and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
         </P>
         <P>
           <strong>Complaints.</strong> Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> with &quot;Privacy complaint&quot; in the subject. We will reply within 30 days. If you are not satisfied, you can complain to the OAIC at oaic.gov.au or on 1300 363 992.
