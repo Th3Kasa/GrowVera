@@ -12,17 +12,25 @@ No code change is needed. Verification is one DNS TXT record.
 2. Choose **Domain** (not URL prefix). Enter `growvera.com.au`. Do not include `https://` or `www`.
 3. Google shows a TXT verification record. It looks like `google-site-verification=...`. Keep this page open.
 
-## 2. Add the TXT record at the DNS host
+## 2. Add the TXT record in Cloudflare
 
-1. Find where DNS for growvera.com.au is hosted. Check the domain registrar first. If the nameservers point to Vercel, use Vercel → Project or Team → **Domains** → growvera.com.au → **DNS Records**.
-2. Add a record:
+GrowVera's DNS moves to Cloudflare at the cutover (`docs/hosting/cloudflare-cutover.md`, on the Cloudflare branch). Do this step **after the cutover**, in the Cloudflare zone for `growvera.com.au`. If you verify before the cutover, the record must also be copied into Cloudflare, or the property drops when the nameservers change.
+
+**Option A: you add it (about two minutes)**
+
+1. Cloudflare dashboard → the `growvera.com.au` zone → **DNS** → **Records** → **Add record**.
+2. Fill in:
    - Type: `TXT`
-   - Host or name: `@` (or leave blank if the host field does not accept `@`)
-   - Value: the full `google-site-verification=...` string, copied exactly from Search Console. No quotes unless the DNS host adds them itself.
-   - TTL: the default is fine.
-3. Save.
+   - Name: `@`
+   - Content: the full `google-site-verification=...` string, copied exactly from Search Console. No quotes.
+   - TTL: Auto.
+3. Choose **Save**.
 
-Do not change or delete any other record. Do not paste the value anywhere else.
+**Option B: a Claude session adds it**
+
+The TXT value is not a secret. Paste it to a Claude session that has the Cloudflare connector (its token has DNS Edit). Ask it to add one TXT record named `@` with that value in the `growvera.com.au` zone, and to touch nothing else. The same Cloudflare account also holds unrelated zones (`thesurvivalbudget.com` and `.com.au`), which must not be changed.
+
+Either way: do not change or delete any other record.
 
 ## 3. Verify
 

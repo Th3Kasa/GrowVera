@@ -48,3 +48,7 @@ Once a week, look at the dashboard for:
 - [ ] The sitemap is listed with a status that shows no errors.
 - [ ] IndexNow is either skipped or enabled with the developer's knowledge.
 - [ ] The first weekly check is written down, with the date.
+
+## If the import is not offered
+
+Bing can also verify the domain with its own DNS record. Bing shows a CNAME or TXT value; add it in the Cloudflare `growvera.com.au` zone the same way as in `search-console.md` step 2 (by hand, or by pasting the value to a Claude session with the Cloudflare connector). Do this after the Cloudflare cutover.

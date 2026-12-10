@@ -18,7 +18,7 @@ Client suburb-level tracking is a separate design. See [client-tracking.md](./cl
 | `.env.example` | Settings template. Copy to `.env` on the VPS and fill in. |
 | `.gitignore` | Keeps `.env`, `data/` and `backups/` out of git. |
 | `backup.sh` | Nightly database and settings backup, 14-day retention. |
-| `keywords.csv` | 28 GrowVera search terms for DataForSEO, Sydney. Reference list for the add step. |
+| `keywords.csv` | 30 GrowVera search terms (28 desktop, 2 mobile) for DataForSEO, Sydney. Reference list for the add step. |
 | `client-tracking.md` | Design for per-client suburb tracking. Not built yet. |
 
 ## Prerequisites
@@ -118,6 +118,11 @@ Do not open 3030 on the public interface.
 
 ## First-time setup in the app
 
+0. **DataForSEO account and top-up (owner, before step 1).**
+   1. Sign up at dataforseo.com with the business email.
+   2. In the dashboard, add funds: the minimum is US$50 (about A$76; check the current price before paying). Pay by card; keep the invoice for tax.
+   3. Open **API Access**. Copy the API login and password. Use them only in SerpBear's settings, never in chat, git or this repo.
+   4. Expected spend for GrowVera's 30 keywords scraped daily: under US$1 a month (an estimate from DataForSEO's published standard-queue price). The US$50 lasts years at that rate. Set a low-balance email alert in the dashboard if one is offered.
 1. **Scraper (DataForSEO).** Go to Settings → Scraper. Choose DataForSEO. In the API key field, enter `login:password` from the DataForSEO dashboard. The login and password are on the API access page.
    - DataForSEO is pay-as-you-go with a **US$50 minimum top-up**. This is an owner decision. Do not top up without Basem's go-ahead.
    - Check the balance on the domain card after the first scrape.
