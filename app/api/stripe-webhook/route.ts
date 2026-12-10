@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { upsertSubscription } from "@/lib/subscriptions";
 import { upsertClient, updateClient, createClient, getClient, findClientByEmail, newLeadId, type ClientFields, type ClientRecord, type ClientStatus } from "@/lib/clients";
-import { listRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "@/lib/airtable";
+import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
 import { sendClientEmail } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
 import { dispatchDelivery } from "@/lib/dispatch";
@@ -11,6 +11,8 @@ import { paidAuditEnabled } from "@/lib/tiers";
 import { auditPaidWelcome } from "@/pipeline/aeo/emails";
 
 export const runtime = "nodejs";
+
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
 export const dynamic = "force-dynamic";
 
 /**
@@ -46,7 +48,9 @@ export async function POST(request: NextRequest) {
 
   let event: Stripe.Event;
   try {
-    event = Stripe.webhooks.constructEvent(body, sig ?? "", secret);
+    // Async + Web Crypto: the sync verifier needs Node's crypto HMAC, which
+    // Cloudflare Workers do not run synchronously. Works on Node/Vercel too.
+    event = await Stripe.webhooks.constructEventAsync(body, sig ?? "", secret, undefined, cryptoProvider);
   } catch (err) {
     console.error("[GrowVera] webhook signature verification failed:", (err as Error).message);
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
@@ -255,7 +259,7 @@ async function onRefunded(charge: Stripe.Charge) {
   const pi = idOf(charge.payment_intent);
   const amount = money(charge.amount_refunded, charge.currency);
   const [rec] = pi && isConfigured()
-    ? await listRecords<ClientFields>(AIRTABLE.tables.leads(), { filterByFormula: `{AuditPaymentIntent} = '${escapeFormulaValue(pi)}'`, maxRecords: 1 })
+    ? await listRecords<ClientFields>(TABLES.leads(), { where: [eq("AuditPaymentIntent", pi)], maxRecords: 1 })
     : [];
   if (rec && rec.fields.Status !== "refunded") {
     await updateClient(rec.id, { Status: "refunded", Notes: note(rec, `Refund recorded by Stripe (${amount}).`) });

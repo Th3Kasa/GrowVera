@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isConfigured } from "@/lib/airtable";
+import { isConfigured } from "@/lib/store";
 import { findClientByEmail, createClient, updateClient, newLeadId, type ClientFields } from "@/lib/clients";
 import { dispatchDelivery } from "@/lib/dispatch";
 import { INTAKE_FIELDS, validateIntake, type Intake } from "@/lib/intake";

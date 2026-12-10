@@ -1,0 +1,270 @@
+/**
+ * Offline regression for the D1 CRM backend (docs/hosting/d1-plan.md).
+ *
+ * D1 is stood in for by an in-memory SQLite database (node:sqlite, Node 22+)
+ * running the committed migration. SMTP is a fake transport; any network call
+ * fails the test. Covers: the migration matches lib/schema.ts, the Airtable
+ * formulas are unchanged, every filter on D1, and the three writes that must
+ * never be lost (lead form, unsubscribe, Stripe webhook), including a D1 outage.
+ *
+ *   npm run d1:test
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import nodemailer from "nodemailer";
+import Stripe from "stripe";
+import { NextRequest } from "next/server";
+import { MIGRATION } from "./d1-schema";
+
+// node:sqlite (Node 22+); @types/node 20 has no types for it.
+interface SqliteStmt { all(...p: unknown[]): unknown[]; get(...p: unknown[]): unknown; run(...p: unknown[]): unknown }
+const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (path: string) => { exec(sql: string): void; prepare(sql: string): SqliteStmt } };
+
+Object.assign(process.env, {
+  CRM_BACKEND: "d1",
+  ZOHO_SMTP_PASS: "fake",
+  NOTIFY_TO: "founder@example.test",
+  UNSUBSCRIBE_SECRET: "d1-test-secret",
+  STRIPE_WEBHOOK_SECRET: "whsec_d1_test",
+});
+delete process.env.AIRTABLE_API_KEY;
+delete process.env.AIRTABLE_BASE_ID;
+
+const mails: { to: string; subject: string; text: string }[] = [];
+(nodemailer as unknown as { createTransport: unknown }).createTransport = () => ({
+  sendMail: async (m: { to: string; subject: string; text: string }) => {
+    mails.push(m);
+    return { messageId: "fake" };
+  },
+});
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  throw new Error(`unexpected network call in d1 test: ${String(input)}`);
+}) as typeof fetch;
+
+import type { D1Like, D1Stmt } from "../lib/d1";
+
+/** A D1-shaped wrapper over node:sqlite. `broken` makes every query throw, like an outage. */
+function sqliteD1(sql = readFileSync(MIGRATION, "utf8")) {
+  const raw = new DatabaseSync(":memory:");
+  raw.exec(sql);
+  const state = { broken: false };
+  const norm = (v: unknown) => (typeof v === "boolean" ? (v ? 1 : 0) : v);
+  const stmt = (q: string, params: unknown[] = []): D1Stmt & { exec: () => unknown } => ({
+    bind: (...values: unknown[]) => stmt(q, values),
+    async all<T>() {
+      if (state.broken) throw new Error("D1_ERROR: simulated outage");
+      return { results: raw.prepare(q).all(...params.map(norm)) as T[] };
+    },
+    async run() {
+      if (state.broken) throw new Error("D1_ERROR: simulated outage");
+      return raw.prepare(q).run(...params.map(norm));
+    },
+    exec: () => raw.prepare(q).run(...params.map(norm)),
+  });
+  const db: D1Like = {
+    prepare: (q) => stmt(q),
+    async batch(statements) {
+      if (state.broken) throw new Error("D1_ERROR: simulated outage");
+      raw.exec("BEGIN");
+      try {
+        const out = statements.map((s) => (s as ReturnType<typeof stmt>).exec());
+        raw.exec("COMMIT");
+        return out;
+      } catch (err) {
+        raw.exec("ROLLBACK");
+        throw err;
+      }
+    },
+  };
+  return { db, raw, state };
+}
+
+async function main() {
+  const { schemaSql, setD1ForTests, restD1 } = await import("../lib/d1");
+  const store = await import("../lib/store");
+  const { toFormula, eq, eqCi, oneOf, isEmpty, notEmpty, withinHours } = await import("../lib/storeWhere");
+
+  // ===== 1. the committed migration is exactly lib/schema.ts
+  assert.equal(readFileSync(MIGRATION, "utf8"), schemaSql(), "migrations/0001_crm.sql is stale: run `npm run d1:schema`");
+  console.log("✓ migration matches lib/schema.ts");
+
+  // ===== 2. Airtable formulas are unchanged by the store (what the code sent before)
+  const pins: [string | undefined, string | undefined][] = [
+    [toFormula([eq("LeadId", "L-1'x")])!, `{LeadId} = 'L-1\\'x'`],
+    [toFormula([eqCi("Email", " Sam@Example.TEST ")])!, `LOWER({Email}) = 'sam@example.test'`],
+    [toFormula([eqCi("To", "a@b.c"), withinHours("SentAt", 24, "after")])!, `AND(LOWER({To}) = 'a@b.c', IS_AFTER({SentAt}, DATEADD(NOW(), -1, 'days')))`],
+    [toFormula([eq("Role", "ceo"), eq("Tool", "x"), eq("Ok", 1), withinHours("At", 24)])!, `AND({Role} = 'ceo', {Tool} = 'x', {Ok} = 1, DATETIME_DIFF(NOW(), DATETIME_PARSE({At}), 'hours') < 24)`],
+    [toFormula([oneOf("Status", ["a", "b"])])!, `OR({Status} = 'a',{Status} = 'b')`],
+    [toFormula([notEmpty("AuditAt"), withinHours("AuditAt", 24)])!, `AND({AuditAt} != '', DATETIME_DIFF(NOW(), DATETIME_PARSE({AuditAt}), 'hours') < 24)`],
+    [toFormula([eq("Status", "ready"), notEmpty("Phone"), isEmpty("Email")])!, `AND({Status} = 'ready', {Phone} != '', {Email} = '')`],
+    [toFormula([]), undefined],
+  ];
+  for (const [got, want] of pins) assert.equal(got, want);
+  console.log("✓ Airtable formulas unchanged");
+
+  // ===== 3. the store on D1: writes, reads, every filter, unknown fields
+  {
+    const { db, raw } = sqliteD1();
+    setD1ForTests(db);
+    assert.equal(store.backend(), "d1");
+    assert.equal(store.isConfigured(), true);
+    assert.equal(store.TABLES.leads(), "Leads");
+
+    const old = new Date(Date.now() - 48 * 3600_000).toISOString();
+    const created = await store.createRecords<Record<string, unknown>>(store.TABLES.leads(), [
+      { LeadId: "L-1", Email: "Sam@Example.test", Status: "ready", Phone: "0400", ConsentMarketing: true, AuditAt: new Date().toISOString(), AuditCostUsd: 1.5, Score: 3 },
+      { LeadId: "L-2", Email: "pat@example.test", Status: "ready", Phone: "", ConsentMarketing: false, AuditAt: old, Score: 9, NotInSchema: "kept", Nested: { a: 1 } },
+      { LeadId: "L-3", Status: "won" },
+    ]);
+    assert.equal(created.length, 3);
+    assert.match(created[0].id, /^rec[A-Za-z0-9]{14}$/);
+
+    const byId = await store.listRecords(store.TABLES.leads(), { where: [eq("LeadId", "L-2")] });
+    assert.equal(byId.length, 1);
+    assert.deepEqual(byId[0].fields, { LeadId: "L-2", Email: "pat@example.test", Status: "ready", AuditAt: old, Score: 9, NotInSchema: "kept", Nested: { a: 1 } }, "empty values and unticked boxes left out; unknown fields kept");
+
+    assert.equal((await store.listRecords("Leads", { where: [eqCi("Email", "SAM@example.TEST ")] }))[0].fields.LeadId, "L-1");
+    assert.equal((await store.listRecords("Leads", { where: [eqCi("Email", "sam@example.test")] }))[0].fields.ConsentMarketing, true);
+    assert.deepEqual((await store.listRecords("Leads", { where: [oneOf("Status", ["won", "lost"])] })).map((r) => r.fields.LeadId), ["L-3"]);
+    assert.deepEqual((await store.listRecords("Leads", { where: [eq("Status", "ready"), notEmpty("Phone")] })).map((r) => r.fields.LeadId), ["L-1"]);
+    assert.deepEqual((await store.listRecords("Leads", { where: [isEmpty("Email")] })).map((r) => r.fields.LeadId), ["L-3"]);
+    assert.deepEqual((await store.listRecords("Leads", { where: [notEmpty("AuditAt"), withinHours("AuditAt", 24)] })).map((r) => r.fields.LeadId), ["L-1"]);
+    assert.deepEqual((await store.listRecords("Leads", { where: [eq("NotInSchema", "kept")] })).map((r) => r.fields.LeadId), ["L-2"], "filter on an extra field");
+    assert.deepEqual((await store.listRecords("Leads", { sort: [{ field: "Score", direction: "desc" }], maxRecords: 2, fields: ["LeadId"] })).map((r) => r.fields), [{ LeadId: "L-2" }, { LeadId: "L-1" }]);
+    assert.deepEqual((await store.listRecords("Leads", { where: [oneOf("Status", [])] })), []);
+    assert.equal((await store.listRecords("Leads", { where: [eq("LeadId", "x' OR 1=1 --")] })).length, 0, "values are bound, not spliced");
+
+    assert.equal(await store.updateRecords<Record<string, unknown>>("Leads", [{ id: created[1].id, fields: { Status: "won", ConsentMarketing: true, NotInSchema: "changed", Another: 2 } }]), true);
+    const after = (await store.listRecords("Leads", { where: [eq("LeadId", "L-2")] }))[0].fields;
+    assert.deepEqual([after.Status, after.ConsentMarketing, after.NotInSchema, after.Another, after.Nested], ["won", true, "changed", 2, { a: 1 }]);
+    assert.equal((raw.prepare(`SELECT count(*) n FROM "Leads"`).get() as { n: number }).n, 3);
+    console.log("✓ store on D1: create, read, filters, sort, unknown fields, update");
+  }
+
+  // ===== 4. the writes that must never be lost
+  const { createUnsubscribeToken } = await import("../lib/unsubscribe");
+  const { POST: unsubscribe } = await import("../app/api/unsubscribe/route");
+  const { POST: lead } = await import("../app/api/lead/route");
+  const { POST: webhook } = await import("../app/api/stripe-webhook/route");
+  const { isSuppressed } = await import("../lib/clientMail");
+  const oneClick = (t: string) =>
+    unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
+  const leadBody = (email: string) => ({ name: "Sam Owner", business: "Cronulla Rapid Solar", trade: "solar installer", suburb: "Cronulla NSW", email, consentVersion: "consent-v3", consentMarketing: false });
+  const postLead = (email: string) => lead(new NextRequest("https://www.growvera.com.au/api/lead", { method: "POST", body: JSON.stringify(leadBody(email)), headers: { "content-type": "application/json" } }));
+  const signed = (id: string) => {
+    const payload = JSON.stringify({ id, object: "event", type: "growvera.check", data: { object: { id: "obj_1" } } });
+    return new NextRequest("https://www.growvera.com.au/api/stripe-webhook", { method: "POST", body: payload, headers: { "stripe-signature": Stripe.webhooks.generateTestHeaderString({ payload, secret: "whsec_d1_test" }), "content-type": "application/json" } });
+  };
+
+  {
+    const { db, raw } = sqliteD1();
+    setD1ForTests(db);
+    mails.length = 0;
+
+    // Lead form → one Leads row with consent-v3, one founder alert.
+    const r = await postLead("owner@example.test");
+    assert.equal(r.status, 200, await r.clone().text());
+    const rows = raw.prepare(`SELECT "Email", "Status", "ConsentText", "ConsentMarketing" FROM "Leads"`).all() as Record<string, unknown>[];
+    assert.equal(rows.length, 1);
+    assert.deepEqual([rows[0].Email, rows[0].Status, rows[0].ConsentText, rows[0].ConsentMarketing], ["owner@example.test", "mini_requested", "consent-v3", 0]);
+    assert.ok(mails.some((m) => m.to === "founder@example.test"), "founder alert sent");
+
+    // Unsubscribe → one Suppression row; a replay adds nothing.
+    const token = createUnsubscribeToken("Leaver@Example.test");
+    assert.equal((await oneClick(token)).status, 200);
+    assert.equal((await oneClick(token)).status, 200);
+    assert.equal((raw.prepare(`SELECT count(*) n FROM "Suppression"`).get() as { n: number }).n, 1);
+    assert.equal(await isSuppressed("leaver@example.test"), true);
+
+    // Stripe webhook → event recorded; a replay is a duplicate.
+    assert.equal((await webhook(signed("evt_d1_1"))).status, 200);
+    const replay = await webhook(signed("evt_d1_1"));
+    assert.deepEqual(await replay.json(), { received: true, duplicate: true });
+    assert.equal((raw.prepare(`SELECT count(*) n FROM "StripeEvents"`).get() as { n: number }).n, 1);
+    console.log("✓ lead form, unsubscribe and Stripe webhook write to D1 (replays add nothing)");
+  }
+
+  {
+    // D1 outage: nothing throws, and each path falls back as it does on Airtable.
+    const { db, state } = sqliteD1();
+    setD1ForTests(db);
+    state.broken = true;
+    mails.length = 0;
+
+    const r = await postLead("outage@example.test");
+    assert.equal(r.status, 502);
+    assert.ok(mails.some((m) => m.subject.includes("Lead NOT stored") && m.text.includes("outage@example.test")), "founder gets the full lead by email");
+
+    mails.length = 0;
+    const u = await oneClick(createUnsubscribeToken("gone@example.test"));
+    assert.equal(u.status, 200, "unsubscribe still accepted: the founder is asked to add it by hand");
+    assert.ok(mails.some((m) => m.subject.includes("Unsubscribe NOT recorded") && m.subject.includes("gone@example.test")));
+
+    assert.equal((await webhook(signed("evt_d1_2"))).status, 200, "event processed; only the idempotency row is lost, and replays are guarded by Leads");
+    console.log("✓ D1 outage: lead and unsubscribe fall back to founder email, nothing throws");
+  }
+
+  // ===== 5. REST adapter (pipeline): request shape and result parsing
+  {
+    const calls: { url: string; body: { sql: string; params: unknown[] }; auth: string | null }[] = [];
+    const fake = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)), auth: new Headers(init.headers).get("authorization") });
+      return Response.json({ success: true, errors: [], result: [{ results: [{ id: "rec1", createdTime: "t", LeadId: "L-9" }], success: true }] });
+    }) as unknown as typeof fetch;
+    const rest = restD1({ accountId: "acc", databaseId: "db1", token: "tok", fetchImpl: fake });
+    const out = await rest.prepare("SELECT * FROM Leads WHERE LeadId = ?").bind("L-9").all();
+    assert.deepEqual(out.results, [{ id: "rec1", createdTime: "t", LeadId: "L-9" }]);
+    assert.equal(calls[0].url, "https://api.cloudflare.com/client/v4/accounts/acc/d1/database/db1/query");
+    assert.deepEqual(calls[0].body, { sql: "SELECT * FROM Leads WHERE LeadId = ?", params: ["L-9"] });
+    assert.equal(calls[0].auth, "Bearer tok");
+    const failing = restD1({ accountId: "a", databaseId: "b", token: "c", fetchImpl: (async () => Response.json({ success: false, errors: [{ message: "no such table" }] }, { status: 400 })) as unknown as typeof fetch });
+    await assert.rejects(failing.prepare("SELECT 1").all(), /no such table/);
+    console.log("✓ D1 REST adapter");
+  }
+
+  // ===== 6. owner scripts: migrate once, import is idempotent, dumps never land in the repo
+  {
+    const { migrate, statements } = await import("./d1-migrate");
+    const { importAll, safeDumpDir } = await import("./d1-import");
+    const { d1Upsert } = await import("../lib/d1");
+    assert.equal(statements(schemaSql()).length, 8 + 10, "8 tables, 10 indexes");
+    const { db, raw } = sqliteD1("SELECT 1;");
+    const quiet = () => {};
+    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql"]);
+    assert.deepEqual(await migrate(db, { log: quiet }), [], "second run applies nothing");
+
+    const airtableRows: Record<string, { id: string; createdTime: string; fields: Record<string, unknown> }[]> = {
+      Leads: [
+        { id: "recAAAAAAAAAAAAAA1", createdTime: "2026-11-01T00:00:00.000Z", fields: { LeadId: "L-1", Email: "a@example.test", ConsentMarketing: true, Legacy: "x" } },
+        { id: "recAAAAAAAAAAAAAA2", createdTime: "2026-11-02T00:00:00.000Z", fields: { LeadId: "L-2" } },
+      ],
+      Suppression: [{ id: "recSSSSSSSSSSSSSS1", createdTime: "2026-11-03T00:00:00.000Z", fields: { Email: "stop@example.test" } }],
+    };
+    const deps = { list: async (t: string) => airtableRows[t] ?? [], db, log: quiet };
+    const dry = await importAll(deps, { dryRun: true });
+    assert.equal((raw.prepare(`SELECT count(*) n FROM "Leads"`).get() as { n: number }).n, 0, "dry run writes nothing");
+    assert.equal(dry.counts.find((c) => c.table === "Leads")?.airtable, 2);
+    const first = await importAll(deps);
+    assert.deepEqual(first.mismatch, []);
+    airtableRows.Leads[1].fields.Status = "won";
+    const second = await importAll(deps);
+    assert.deepEqual(second.mismatch, []);
+    assert.equal((raw.prepare(`SELECT count(*) n FROM "Leads"`).get() as { n: number }).n, 2, "re-run upserts, no duplicates");
+    const l1 = raw.prepare(`SELECT "id", "createdTime", "ConsentMarketing", "extra", "Status" FROM "Leads" ORDER BY "id"`).all() as Record<string, unknown>[];
+    assert.deepEqual([l1[0].id, l1[0].createdTime, l1[0].ConsentMarketing, l1[0].extra, l1[1].Status], ["recAAAAAAAAAAAAAA1", "2026-11-01T00:00:00.000Z", 1, JSON.stringify({ Legacy: "x" }), "won"]);
+    assert.throws(() => safeDumpDir("."), /outside the repository/);
+    assert.throws(() => safeDumpDir("docs/backup"), /outside the repository/);
+    assert.ok(safeDumpDir("/tmp/gv-backup-test").startsWith("/tmp/"));
+    await d1Upsert(db, "Settings", []);
+    console.log("✓ d1:migrate applies once; d1:import is idempotent, keeps ids and refuses in-repo dumps");
+  }
+
+  setD1ForTests(null);
+  console.log("d1 test passed");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

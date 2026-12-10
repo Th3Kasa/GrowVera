@@ -56,7 +56,7 @@ const FAQ = [
  * site footer (components/ChromeGate.tsx), one job: book the call.
  */
 export default function BookPage() {
-  const firstQuote = getStat("first-quote");
+  const leadPrice = getStat("solarquotes-lead");
   return (
     <div style={{ background: "var(--color-bg)" }}>
       {/* Hero, the calendar, and the one job of this page: book the call. */}
@@ -72,7 +72,7 @@ export default function BookPage() {
               Quotes going quiet and no time to work out why? Talk it through with Basem on a free, short video call.
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
-              <PickTimeLink targetId="book-call" className="gv-btn">Pick a time</PickTimeLink>
+              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Pick a time</PickTimeLink>
             </div>
 
             <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
@@ -109,10 +109,10 @@ export default function BookPage() {
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
           <div className="lg:col-span-5">
             <h2 id="book-why" style={h2}>Why speed and follow-up matter</h2>
-            <p style={muted}>A shared lead goes to more than one installer. Who gets back first, and who follows up the quote, decides a lot of jobs.</p>
+            <p style={muted}>A shared lead goes to more than one installer, so the homeowner compares the replies. A quick answer and a follow-up on the quote keep you in that comparison.</p>
           </div>
           <div className="lg:col-span-7">
-            <StatFigure stat={firstQuote} size="small" />
+            <StatFigure stat={leadPrice} size="small" />
             <p style={{ ...body, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>{PUBLIC_STATS_NOTE}</p>
           </div>
         </div>

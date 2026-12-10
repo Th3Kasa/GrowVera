@@ -1,11 +1,13 @@
 /**
  * Read-only readiness check. Run it before the first deploy, or after any
- * change to Airtable, Vercel or GitHub settings:
+ * change to Airtable, site hosting (Vercel or the Cloudflare Worker) or GitHub settings:
  *
  *   vercel env pull .env.preflight.local && set -a && . ./.env.preflight.local && set +a
+ *   (Cloudflare secrets cannot be read back: after cutover, export the same names
+ *   into the shell from wherever you keep them; `npx cf workers secrets list` shows names only.)
  *   npm run preflight                 # checklist, exit 0 only if every required item passes
  *   npm run preflight -- --json       # machine output
- *   npm run preflight -- --only vercel   # skip variables that live only in GitHub Actions
+ *   npm run preflight -- --only site     # skip variables that live only in GitHub Actions (alias: --only vercel)
  *
  * What it checks
  *   1. Airtable: tables, fields and field types against lib/schema.ts, through
@@ -19,6 +21,8 @@
  * It never writes anywhere and never prints a value from the environment. Every
  * network request below is a plain read.
  */
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, tableName, typeMatches } from "../lib/schema";
 import { ENV_SPEC, PLACE_LABELS, type EnvPlace, type EnvSpec } from "../lib/envSpec";
@@ -48,8 +52,8 @@ export type WorkflowLookup = { state: "ok"; text: string } | { state: "missing" 
 
 export interface Options {
   env: EnvMap;
-  /** "vercel" skips variables that only live in GitHub Actions, "actions" the reverse. */
-  only?: "all" | "vercel" | "actions";
+  /** "site" skips variables that only live in GitHub Actions, "actions" the reverse. "vercel" is the old name for "site". */
+  only?: "all" | "site" | "vercel" | "actions";
   fetchImpl?: typeof fetch;
   workflow?: (path: string) => Promise<WorkflowLookup>;
 }
@@ -180,7 +184,7 @@ async function checkAirtable(o: Required<Pick<Options, "env" | "fetchImpl">>): P
 
 function inScope(spec: EnvSpec, only: Options["only"]): EnvPlace[] {
   const places = spec.places.filter((p) => p !== "local" && p !== "system");
-  if (only === "vercel") return places.filter((p) => p === "vercel-runtime" || p === "vercel-build");
+  if (only === "site" || only === "vercel") return places.filter((p) => p === "site-runtime" || p === "site-build");
   if (only === "actions") return places.filter((p) => p === "gh-secret" || p === "gh-variable");
   return places;
 }
@@ -213,8 +217,8 @@ const ENGINE_ENV: Record<AnswerEngineLabel, [string, string]> = {
 };
 
 function checkEngines(env: EnvMap, only: Options["only"]): Item[] {
-  if (only === "vercel") {
-    return [{ section: "engines", id: "engines.skipped", status: "info", title: "Engine keys live in GitHub Actions; skipped with --only vercel" }];
+  if (only === "site" || only === "vercel") {
+    return [{ section: "engines", id: "engines.skipped", status: "info", title: `Engine keys live in GitHub Actions; skipped with --only ${only}` }];
   }
   const items: Item[] = [];
   const live: AnswerEngineLabel[] = [];
@@ -378,7 +382,7 @@ export function render(report: Report): string {
     if (section === "env") {
       const groups = new Map<EnvPlace, Item[]>();
       for (const i of items) for (const p of (i.data?.places as EnvPlace[]) ?? []) groups.set(p, [...(groups.get(p) ?? []), i]);
-      for (const place of ["vercel-runtime", "vercel-build", "gh-secret", "gh-variable"] as EnvPlace[]) {
+      for (const place of ["site-runtime", "site-build", "gh-secret", "gh-variable"] as EnvPlace[]) {
         const g = groups.get(place);
         if (!g) continue;
         lines.push(`  ${PLACE_LABELS[place]}`);
@@ -403,8 +407,8 @@ async function main() {
   const argv = process.argv.slice(2);
   const onlyIdx = argv.indexOf("--only");
   const onlyArg = onlyIdx >= 0 ? argv[onlyIdx + 1] : "all";
-  if (!["all", "vercel", "actions"].includes(onlyArg)) {
-    console.error("--only takes vercel, actions or all");
+  if (!["all", "site", "vercel", "actions"].includes(onlyArg)) {
+    console.error("--only takes site, actions or all (vercel = site)");
     process.exit(2);
   }
   const report = await runPreflight({ env: process.env, only: onlyArg as Options["only"] });
@@ -412,7 +416,7 @@ async function main() {
   process.exit(report.ok ? 0 : 1);
 }
 
-if (require.main === module) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
     console.error("preflight crashed:", (err as Error).message);
     process.exit(2);

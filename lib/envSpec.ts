@@ -6,9 +6,11 @@
  * under the wrong place.
  *
  * Places:
- *   vercel-runtime  Vercel project env, read by the running site (all environments)
- *   vercel-build    Vercel project env that must be present at BUILD time too:
- *                   public pages are rendered during the build, so a change needs a redeploy
+ *   site-runtime    read by the running site (all environments): Vercel project env
+ *                   until cutover, then a Cloudflare Worker secret (docs/hosting/cloudflare-cutover.md)
+ *   site-build      must be present at BUILD time too: public pages are prerendered
+ *                   during the build, so a change needs a rebuild and redeploy
+ *                   (Vercel project env, or the Cloudflare build environment)
  *   gh-secret       GitHub Actions repository secret
  *   gh-variable     GitHub Actions repository variable
  *   local           only read when running a pipeline command by hand
@@ -16,7 +18,7 @@
  */
 import { ROLES } from "./agentAuth";
 
-export type EnvPlace = "vercel-runtime" | "vercel-build" | "gh-secret" | "gh-variable" | "local" | "system";
+export type EnvPlace = "site-runtime" | "site-build" | "gh-secret" | "gh-variable" | "local" | "system";
 
 export interface EnvSpec {
   name: string;
@@ -28,8 +30,8 @@ export interface EnvSpec {
   dynamic?: boolean;
 }
 
-const V = "vercel-runtime" as const;
-const B = "vercel-build" as const;
+const V = "site-runtime" as const;
+const B = "site-build" as const;
 const S = "gh-secret" as const;
 const G = "gh-variable" as const;
 const L = "local" as const;
@@ -48,15 +50,19 @@ export const ENV_SPEC: EnvSpec[] = [
   e("AIRTABLE_STRIPE_EVENTS_TABLE", [V], false, "table name override (default StripeEvents)"),
   e("AIRTABLE_OUTREACH_TABLE", [V], false, "table name override (default Outreach)"),
   e("AIRTABLE_EXPERIMENTS_TABLE", [V], false, "table name override (default Experiments)"),
-  e("CRM_BACKEND", [L], false, "force the pipeline CRM backend (auto when Airtable keys are present)"),
+  e("CRM_BACKEND", [V, G, L], false, "CRM store: unset/auto/airtable = Airtable (default), d1 = Cloudflare D1 (docs/hosting/d1-plan.md), json = local file (pipeline only)"),
+  e("D1_DATABASE_ID", [G, L], false, "growvera-crm D1 database id, for the pipeline and owner scripts (D1 REST API); the Worker uses its CRM_DB binding instead"),
+  e("D1_PREVIEW_DATABASE_ID", [G], false, "growvera-crm-preview D1 database id, for d1-import.yml when target=preview"),
+  e("CLOUDFLARE_D1_TOKEN", [S, L], false, "Cloudflare API token with D1 Edit only, for the pipeline and owner scripts when CRM_BACKEND=d1"),
 
   // --- Site
   e("NEXT_PUBLIC_SITE_URL", [B, V], false, "canonical origin; defaults to https://www.growvera.com.au"),
   e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
-  e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild on Vercel"),
-  e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild on Vercel"),
-  e("FREE_CHECK_LIVE", [B], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild on Vercel"),
-  e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing"),
+  e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild of the site"),
+  e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild of the site"),
+  e("FREE_CHECK_LIVE", [B], false, "1 or true: the site says the free check emails a report (lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild of the site"),
+  e("DEPLOY_ENV", [B, V], false, "production or preview; preview pages are noindex. Set on the Cloudflare Worker AND at build time (prerendered pages); falls back to VERCEL_ENV"),
+  e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing until cutover (DEPLOY_ENV wins when set)"),
 
   // --- Email and alerts
   e("ZOHO_SMTP_PASS", [V, S], true, "SMTP password; every client email and founder alert"),
@@ -119,6 +125,10 @@ export const ENV_SPEC: EnvSpec[] = [
   e("LIMIT", [L], false, "lead engine run input"),
   e("DEPLOY_TARGET", [L], false, "pipeline demo-site deploy target (default local)"),
   e("CHROMIUM_PATH", [L], false, "browser path for the form check script and the lead system PDFs"),
+  e("CLOUDFLARE_API_TOKEN", [S], false, "deploy-worker.yml: Cloudflare API token (Workers Scripts Edit, D1 Edit, Account Settings Read on the one account). Without it the deploy job skips"),
+  e("CLOUDFLARE_ACCOUNT_ID", [G, L], false, "Cloudflare account id: deploy-worker.yml, and the D1 REST API for the pipeline and owner scripts"),
+  e("EXPECT_ROBOTS", [L], false, "scripts/hosting-check.mjs: noindex when the candidate is a preview deploy (default index)"),
+  e("VINEXT_LOCAL_SECRETS", [L], false, "1 = cloudflare.config.ts declares each name in .dev.vars as a secret, so `vite preview` can test a local Worker build with fake values. Never for a deploy"),
   e("SHOTS_DIR", [L], false, "form check script: also save desktop and iPhone screenshots of the form and estimator to this folder"),
   e("USE_FRONTIER", [L], false, "pipeline model routing"),
   e("ANTHROPIC_API_KEY", [L], false, "pipeline model routing (OpenRouter is the default)"),
@@ -133,8 +143,8 @@ export const ENV_SPEC: EnvSpec[] = [
 export const ENV_BY_NAME = new Map(ENV_SPEC.map((s) => [s.name, s]));
 
 export const PLACE_LABELS: Record<EnvPlace, string> = {
-  "vercel-runtime": "Vercel runtime",
-  "vercel-build": "Vercel build",
+  "site-runtime": "Site runtime (Vercel env / Worker secret)",
+  "site-build": "Site build (Vercel env / Cloudflare build env)",
   "gh-secret": "GitHub Actions secret",
   "gh-variable": "GitHub Actions variable",
   local: "Local / manual runs",

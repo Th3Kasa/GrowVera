@@ -29,7 +29,12 @@ jobs:
       # --- Airtable CRM ---
       AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
       AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
-      CRM_BACKEND: airtable
+      # CRM store: unset = Airtable. The owner sets the CRM_BACKEND variable to d1 to switch
+      # (docs/hosting/d1-plan.md); the D1 REST API then needs the three values below.
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+      CLOUDFLARE_D1_TOKEN: ${{ secrets.CLOUDFLARE_D1_TOKEN }}
+      CRM_BACKEND: ${{ vars.CRM_BACKEND || 'airtable' }}
       # --- LLM (OpenRouter — cheapest-first open models) ---
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # --- Prospecting ---

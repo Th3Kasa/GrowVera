@@ -21,7 +21,7 @@ export function freeCheckMethod(_live: boolean = freeCheckLive()): readonly stri
 
 /**
  * Whether the free check runs by itself and emails a report (pipeline/aeo/deliver.ts
- * via .github/workflows/deliver.yml). Owner switch, Vercel build env FREE_CHECK_LIVE:
+ * via .github/workflows/deliver.yml). Owner switch, site build env FREE_CHECK_LIVE (Cloudflare build env; Vercel until the DNS cutover):
  * only "1" or "true" turn it on. Until it is on, every request is held and the
  * site keeps the "we follow up by email" wording.
  */

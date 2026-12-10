@@ -18,6 +18,9 @@ export function queueAvailable(): boolean {
  * loads it.
  */
 export async function openStore(): Promise<LeadStore> {
+  // Checked inline (not via queueAvailable) so production builds, where NODE_ENV is a
+  // compile-time constant, drop the import below and its node:fs code from the bundle.
+  if (process.env.NODE_ENV !== "development") throw new Error("The letter queue runs on Basem's computer, not on this host.");
   if (!queueAvailable()) throw new Error("The letter queue runs on Basem's computer, not on this host.");
   const { LeadStore } = await import("@/pipeline/leadgen/store");
   return new LeadStore();

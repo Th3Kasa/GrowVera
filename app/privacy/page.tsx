@@ -37,13 +37,13 @@ export default function PrivacyPage() {
         <P>We collect only what we need to run the Scorecard, deliver paid work and stay in touch when you ask us to.</P>
         <Ul>
           <li>
-            <strong>When you send the free Scorecard form:</strong> your trade, business name, suburb, name and email (required); your mobile number and website (optional); and whether you ticked the marketing box, with the version of the form you saw.
+            <strong>When you send the free Scorecard form:</strong> your trade, business name, suburb, name and email, and whether you ticked the marketing box, with the version of the form you saw.
           </li>
           <li>
-            <strong>If you answer the quick questions after sending:</strong> team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
+            <strong>If you answer the optional questions after sending:</strong> your website and mobile number, team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
           </li>
           <li>
-            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any short code on a letter or call). This stays in your browser and reaches us only if you send the form.
+            <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form.
           </li>
           <li>
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
@@ -52,10 +52,10 @@ export default function PrivacyPage() {
             <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. This stays on our own computer.
           </li>
           <li>
-            <strong>If you book a call:</strong> your name, email and booking time.
+            <strong>If you book a call:</strong> your name, email and booking time. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
           </li>
           <li>
-            <strong>If you buy paid work:</strong> your name, email, phone, billing details, the amount paid and a payment reference.
+            <strong>If you buy a paid plan:</strong> your name, email and phone, the amount paid and a payment reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
             <strong>If you email us:</strong> whatever you include.
@@ -75,13 +75,12 @@ export default function PrivacyPage() {
           <li>check your website, Google reviews and AI answers, and email you the Scorecard you asked for;</li>
           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
           <li>take payment, issue refunds and keep tax records;</li>
-          <li>send marketing email if you ticked the optional box;</li>
-          <li>send one short email about your website, and at most two follow-ups, to a business address your own website shows (see section 4);</li>
-          <li>keep a do-not-contact list so we never email an address that opted out;</li>
+          <li>send marketing email as section 4 describes;</li>
+          <li>keep a do-not-contact list so we never send marketing email to an address that opted out;</li>
           <li>meet our legal duties.</li>
         </Ul>
         <P>
-          <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who installs home batteries in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
+          <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who is the best solar installer in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
         </P>
         <P>
           <strong>What we don&apos;t do.</strong> We don&apos;t sell, rent or trade personal information. We don&apos;t buy lists. We don&apos;t write or post reviews.
@@ -90,10 +89,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="4. Email from us">
         <P>
-          <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for, such as a booking or a receipt. These are not marketing.
+          <strong>The Scorecard and service emails.</strong> Sending the form asks us to email your Scorecard. We also send emails about work you asked for. These are not marketing.
         </P>
         <P>
-          <strong>Marketing email.</strong> We send it only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;. The box starts unticked, and you get the Scorecard whether or not you tick it.
+          <strong>Marketing email.</strong> If you use our form, we send you marketing email only if you tick the box &quot;Also send me occasional emails about enquiries, quotes and Google reviews&quot;, or later agree to it on a call or in a reply. The box starts unticked, and you get the Scorecard whether or not you tick it.
         </P>
         <P>
           <strong>If we contact your business first.</strong> We may send one short email, and at most two follow-ups, to a business email address that your business shows on its own website, about that business&apos;s website. We don&apos;t if your website says you don&apos;t want unsolicited messages at that address. Each email says where we found the address and when.
@@ -121,7 +120,7 @@ export default function PrivacyPage() {
             <strong>Zoho Mail</strong> (Australia) sends and receives our email: your email address and our messages to you.
           </li>
           <li>
-            <strong>Vercel</strong> (United States) hosts the website and keeps standard request logs such as IP address, browser and page visited.
+            <strong>Cloudflare</strong> (United States) hosts the website, serving it from data centres worldwide. While we finish moving the site there, <strong>Vercel</strong> (United States) also serves it. Both keep standard request logs such as IP address, browser and page visited.
           </li>
           <li>
             <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs.
@@ -133,10 +132,10 @@ export default function PrivacyPage() {
             <strong>AI assistant providers</strong> (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
           </li>
           <li>
-            <strong>OpenRouter and the language model it routes to</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
+            <strong>OpenRouter (or Anthropic) and the language model used</strong> (United States, and possibly other countries depending on the model) pick out business names from those answers. The answer text can name local businesses.
           </li>
           <li>
-            <strong>Cal.com</strong> (United States) books calls: your name, email and booking time, if you book.
+            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
           </li>
           <li>
             <strong>Stripe</strong> (United States) takes card payments and refunds: your name, email, billing details and payment.
@@ -161,7 +160,7 @@ export default function PrivacyPage() {
             <strong>Payments and bookings.</strong> Stripe and Cal.com set their own cookies on their own pages, under their own privacy policies.
           </li>
           <li>
-            <strong>Hosting logs.</strong> Our host, Vercel, keeps standard request logs to run and protect the site.
+            <strong>Hosting logs.</strong> Our hosts, Cloudflare and, until our move to it is complete, Vercel, keep standard request logs to run and protect the site.
           </li>
         </Ul>
       </LegalSection>
@@ -191,7 +190,7 @@ export default function PrivacyPage() {
           We may need to confirm who you are first. We aim to respond within 30 days. If we can&apos;t do what you ask, for example because tax law requires us to keep a payment record, we will tell you why.
         </P>
         <P>
-          When we delete your record, we remove your enquiry and Scorecard from our systems and our mailbox. We keep only your email address on the do-not-contact list, so we never email you again. Stripe keeps its own payment records under its own obligations.
+          When we delete your record, we remove your enquiry, your Scorecard and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
         </P>
         <P>
           <strong>Complaints.</strong> Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> with &quot;Privacy complaint&quot; in the subject. We will reply within 30 days. If you are not satisfied, you can complain to the OAIC at oaic.gov.au or on 1300 363 992.

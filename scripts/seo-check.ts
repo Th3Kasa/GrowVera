@@ -52,7 +52,7 @@ for (const env of [undefined, "production", "development", ""]) {
 const preview = publicRobots("preview");
 assert.deepEqual(preview, { index: false, follow: false });
 
-const home = pageMetadata({ path: "/", description: SITE.description, vercelEnv: "production" });
+const home = pageMetadata({ path: "/", description: SITE.description, deployEnv: "production" });
 assert.equal(home.alternates && "canonical" in home.alternates ? home.alternates.canonical : null, "/");
 assert.equal(home.openGraph && "url" in home.openGraph ? home.openGraph.url : null, "/");
 assert.equal(home.robots && typeof home.robots === "object" && "index" in home.robots ? home.robots.index : null, true);
@@ -61,13 +61,13 @@ const audit = pageMetadata({
   path: "/audit",
   title: "Free AI Visibility Check",
   description: "Request page",
-  vercelEnv: "production",
+  deployEnv: "production",
 });
 assert.equal(audit.alternates && "canonical" in audit.alternates ? audit.alternates.canonical : null, "/audit");
 assert.equal(audit.openGraph && "url" in audit.openGraph ? audit.openGraph.url : null, "/audit");
 assert.notEqual(audit.description, SITE.description);
 
-const previewHome = pageMetadata({ path: "/", description: SITE.description, vercelEnv: "preview" });
+const previewHome = pageMetadata({ path: "/", description: SITE.description, deployEnv: "preview" });
 assert.equal(previewHome.robots && typeof previewHome.robots === "object" && "index" in previewHome.robots ? previewHome.robots.index : null, false);
 
 const graph = structuredData()["@graph"] as { "@type": string }[];
@@ -119,7 +119,7 @@ for (const path of INDUSTRIES.map((i) => industryPath(i.slug))) {
     const text = JSON.stringify(ld);
     assert.doesNotMatch(text, /AggregateRating|"Review"|reviewRating|ratingValue|streetAddress|"address"|https:\/\/growvera\.com\.au/, industry.slug);
     assert.equal(forbidden.test(text), false, `${industry.slug} JSON-LD claims`);
-    const page = pageMetadata({ path: industryPath(industry.slug), title: industry.title, description: industry.metaDescription, vercelEnv: "production" });
+    const page = pageMetadata({ path: industryPath(industry.slug), title: industry.title, description: industry.metaDescription, deployEnv: "production" });
     assert.equal(page.alternates && "canonical" in page.alternates ? page.alternates.canonical : null, industry.path);
   }
 }

@@ -1,7 +1,7 @@
 import "./env";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { listRecords, createRecords, updateRecords, escapeFormulaValue, isConfigured, AIRTABLE } from "../lib/airtable";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES } from "../lib/store";
 
 /**
  * Self-improvement loop. Reads real outcomes (Outreach sends + which leads
@@ -35,8 +35,8 @@ async function run() {
   }
 
   const [outreach, leads] = await Promise.all([
-    listRecords<Record<string, unknown>>(AIRTABLE.tables.outreach()),
-    listRecords<Record<string, unknown>>(AIRTABLE.tables.leads()),
+    listRecords<Record<string, unknown>>(TABLES.outreach()),
+    listRecords<Record<string, unknown>>(TABLES.leads()),
   ]);
 
   // Which leads have booked? (ground truth from the Cal webhook)
@@ -64,7 +64,7 @@ async function run() {
   }
 
   // Upsert each (channel, variant) into Experiments and decide active/paused.
-  const existing = await listRecords<{ Key?: string }>(AIRTABLE.tables.experiments());
+  const existing = await listRecords<{ Key?: string }>(TABLES.experiments());
   const byKey = new Map(existing.map((r) => [r.fields?.Key, r.id]));
 
   const rows: { k: string; channel: string; variant: string; st: Stat; bookingRate: number; active: boolean }[] = [];
@@ -90,8 +90,8 @@ async function run() {
     else creates.push(fields);
   }
 
-  if (creates.length) await createRecords(AIRTABLE.tables.experiments(), creates);
-  if (updates.length) await updateRecords(AIRTABLE.tables.experiments(), updates);
+  if (creates.length) await createRecords(TABLES.experiments(), creates);
+  if (updates.length) await updateRecords(TABLES.experiments(), updates);
 
   const paused = rows.filter((r) => !r.active);
   console.log(`[optimizer] rolled up ${rows.length} channel/variant combos · ${paused.length} paused for underperformance.`);

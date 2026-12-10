@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ANSWER_ENGINE_LABELS } from "../../lib/answerEngines";
 import type { Engine } from "../aeo/engines";
 import { runCell, selectEngines } from "./cell";
@@ -17,7 +18,7 @@ import { applyQa } from "./qa";
 import { parseQuestionSet, loadQuestionSet } from "./questions";
 import { ClaimsError, FINDING_MAX_AGE_DAYS, isExpired, watermarkFor, type CellMeta } from "./render";
 
-const HERE = __dirname;
+const HERE = dirname(fileURLToPath(import.meta.url));
 const guard = (): never => {
   throw new Error("real network call attempted in an offline test");
 };

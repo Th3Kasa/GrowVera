@@ -46,7 +46,7 @@ jobs:
         env:
           # Production indexing is what www must serve. Preview noindex is
           # covered by seo:check without baking it into this build.
-          VERCEL_ENV: production
+          DEPLOY_ENV: production
         run: npx next build
       - name: Rendered SEO regression
         run: |
@@ -59,3 +59,55 @@ jobs:
           npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
           npx tsx scripts/link-check.mjs http://127.0.0.1:3456
           kill "$(cat /tmp/next-seo.pid)" || true
+
+  worker:
+    # The Cloudflare Workers build (vinext) that replaces Vercel at cutover
+    # (docs/hosting/cloudflare-cutover.md). Built and served locally in workerd
+    # with `vite preview`; nothing is deployed and no real secret is used.
+    name: Worker build (vinext)
+    # Pinned: Playwright 1.60 cannot install Chromium on ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: D1 CRM backend (offline, in-memory SQLite stand-in; needs Node 22)
+        run: npm run d1:test
+      - name: Fake local Worker secrets (test values only)
+        run: |
+          printf 'STRIPE_WEBHOOK_SECRET=whsec_ci_local_only\nUNSUBSCRIBE_SECRET=ci-local-only\n' > .dev.vars
+      - name: Build
+        env:
+          DEPLOY_ENV: production
+          VINEXT_LOCAL_SECRETS: "1"
+        run: npx vite build
+      - name: Robots guard (production build must be index, follow)
+        run: node scripts/robots-guard.mjs production
+      - name: Worker bundle size (paid plan limit 10 MB compressed)
+        run: |
+          tar czf /tmp/bundle.tgz -C .cloudflare/output/v1/workers/default/bundle .
+          size=$(stat -c %s /tmp/bundle.tgz)
+          echo "Worker bundle: $((size / 1024)) KiB gzipped"
+          test "$size" -lt 9000000
+          if grep -rlE "puppeteer|@sparticuz|playwright-core" .cloudflare/output/v1/workers/default/bundle; then echo "pipeline-only package in the Worker bundle"; exit 1; fi
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Rendered checks against the Worker (vite preview / workerd)
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:4173/ && break
+            sleep 1
+          done
+          npx tsx scripts/seo-html-check.mjs http://127.0.0.1:4173
+          npx tsx scripts/link-check.mjs http://127.0.0.1:4173
+          node scripts/lead-form-check.mjs http://127.0.0.1:4173
+          STRIPE_WEBHOOK_SECRET=whsec_ci_local_only node scripts/stripe-webhook-check.mjs http://127.0.0.1:4173
+          node scripts/hosting-check.mjs http://127.0.0.1:4173
+      - name: Preview log
+        if: failure()
+        run: tail -100 /tmp/preview.log || true

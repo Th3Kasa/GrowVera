@@ -14,7 +14,7 @@
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
-import { listRecords, createRecords, isConfigured, AIRTABLE, escapeFormulaValue } from "./airtable";
+import { listRecords, createRecords, isConfigured, TABLES, eq, withinHours, type Where } from "./store";
 import { getClient, updateClient, listByStatus, type ClientFields } from "./clients";
 import { sendClientEmail } from "./clientMail";
 import { refundAudit } from "./refund";
@@ -76,8 +76,8 @@ const REPO_PATHS: Partial<Record<Role, RegExp[]>> = {
 
 async function countToday(role: Role, tool: string): Promise<number> {
   if (!isConfigured()) return 0;
-  const recs = await listRecords(AIRTABLE.tables.agentLog(), {
-    filterByFormula: `AND({Role} = '${role}', {Tool} = '${escapeFormulaValue(tool)}', {Ok} = 1, DATETIME_DIFF(NOW(), DATETIME_PARSE({At}), 'hours') < 24)`,
+  const recs = await listRecords(TABLES.agentLog(), {
+    where: [eq("Role", role), eq("Tool", tool), eq("Ok", 1), withinHours("At", 24)],
     fields: ["At"],
   });
   return recs.length;
@@ -85,7 +85,7 @@ async function countToday(role: Role, tool: string): Promise<number> {
 
 async function log(role: Role, tool: string, args: Args, res: ToolResult) {
   if (!isConfigured()) return;
-  await createRecords(AIRTABLE.tables.agentLog(), [
+  await createRecords(TABLES.agentLog(), [
     {
       At: new Date().toISOString(),
       Role: role,
@@ -156,7 +156,7 @@ export const TOOLS: Record<string, Tool> = {
       const statuses = Array.isArray(args.status) ? args.status.map(String) : args.status ? [String(args.status)] : [];
       const recs = statuses.length
         ? await listByStatus(statuses)
-        : await listRecords<ClientFields>(AIRTABLE.tables.leads(), { maxRecords: Math.min(Number(args.limit) || 50, 200), sort: [{ field: "UpdatedAt", direction: "desc" }] });
+        : await listRecords<ClientFields>(TABLES.leads(), { maxRecords: Math.min(Number(args.limit) || 50, 200), sort: [{ field: "UpdatedAt", direction: "desc" }] });
       return ok({ count: recs.length, leads: recs.slice(0, 200).map((r) => slim(r.fields)) });
     },
   },
@@ -166,8 +166,8 @@ export const TOOLS: Record<string, Tool> = {
     async run(args) {
       const c = await getClient(str(args.leadId, 100));
       if (!c) return bad("lead not found", 404);
-      const messages = await listRecords(AIRTABLE.tables.messages(), {
-        filterByFormula: `{LeadId} = '${escapeFormulaValue(c.fields.LeadId ?? "")}'`,
+      const messages = await listRecords(TABLES.messages(), {
+        where: [eq("LeadId", c.fields.LeadId ?? "")],
         sort: [{ field: "SentAt", direction: "desc" }],
         maxRecords: 20,
         fields: ["SentAt", "Subject", "Kind", "Sender"],
@@ -215,8 +215,8 @@ export const TOOLS: Record<string, Tool> = {
     readOnly: true,
     async run(args) {
       const leadId = str(args.leadId, 100);
-      const recs = await listRecords(AIRTABLE.tables.messages(), {
-        ...(leadId ? { filterByFormula: `{LeadId} = '${escapeFormulaValue(leadId)}'` } : {}),
+      const recs = await listRecords(TABLES.messages(), {
+        ...(leadId ? { where: [eq("LeadId", leadId)] } : {}),
         sort: [{ field: "SentAt", direction: "desc" }],
         maxRecords: Math.min(Number(args.limit) || 30, 100),
       });
@@ -308,10 +308,10 @@ export const TOOLS: Record<string, Tool> = {
     roles: ["ceo", "sop"],
     readOnly: true,
     async run(args) {
-      const parts: string[] = [];
-      if (args.role) parts.push(`{Role} = '${escapeFormulaValue(str(args.role, 40))}'`);
-      const recs = await listRecords(AIRTABLE.tables.agentLog(), {
-        ...(parts.length ? { filterByFormula: parts[0] } : {}),
+      const parts: Where = [];
+      if (args.role) parts.push(eq("Role", str(args.role, 40)));
+      const recs = await listRecords(TABLES.agentLog(), {
+        ...(parts.length ? { where: parts } : {}),
         sort: [{ field: "At", direction: "desc" }],
         maxRecords: Math.min(Number(args.limit) || 50, 200),
       });

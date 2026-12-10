@@ -5,12 +5,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, runPreflight, scrub, type EnvMap, type Report, type WorkflowLookup } from "./preflight";
 import { CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, SCHEMA, tableName, type ExpectedType } from "../lib/schema";
 import { ENV_SPEC } from "../lib/envSpec";
 
-const ROOT = join(__dirname, "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MINIMAL_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => k === "PATH" || k === "HOME")) as NodeJS.ProcessEnv;
 const BASE = "appSENTINELbase0000";
 const TYPE_OF: Record<ExpectedType, string> = { text: "singleLineText", longText: "multilineText", number: "number", checkbox: "checkbox", dateTime: "dateTime", select: "singleSelect" };
@@ -45,7 +46,7 @@ const wfOk = async (path: string): Promise<WorkflowLookup> => ({
   text: path.includes("deliver") ? "on:\n  repository_dispatch:\n    types: [deliver]" : "on:\n  workflow_dispatch:",
 });
 
-/** Every variable that has a Vercel or GitHub home gets a sentinel value. */
+/** Every variable that has a site or GitHub home gets a sentinel value. */
 function fullEnv(): EnvMap {
   const env: EnvMap = {};
   for (const s of ENV_SPEC) if (s.places.some((p) => p !== "local" && p !== "system")) env[s.name] = `SENTINEL_${s.name}_s3cr3t`;
@@ -222,12 +223,12 @@ async function main() {
     assert.equal(item(unknown, "workflows..github/workflows/deliver.yml").status, "fail");
   }
 
-  // --only vercel skips Actions-only variables and engines.
-  {
+  // --only site (and its old name, vercel) skips Actions-only variables and engines.
+  for (const only of ["site", "vercel"] as const) {
     const env = fullEnv();
     for (const k of ["OPENAI_API_KEY", "OPENROUTER_API_KEY", "XAI_API_KEY"]) delete env[k];
     const { impl } = fakeFetch(() => ({ status: 200, body: { tables: completeBase() } }));
-    const report = await runPreflight({ env, only: "vercel", fetchImpl: impl, workflow: wfOk });
+    const report = await runPreflight({ env, only, fetchImpl: impl, workflow: wfOk });
     assert.ok(!report.items.some((i) => i.id === "env.OPENAI_API_KEY"));
     assert.equal(item(report, "engines.skipped").status, "info");
     assert.equal(report.ok, true);

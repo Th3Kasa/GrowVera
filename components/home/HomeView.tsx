@@ -42,7 +42,6 @@ const LOOKUPS = [
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
 
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
-  const firstQuote = getStat("first-quote");
   const leadPrice = getStat("solarquotes-lead");
 
   return (
@@ -73,17 +72,12 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </section>
 
-      {/* 2. The pain, in two published figures. */}
+      {/* 2. The pain, in one published figure. */}
       <Section id="why" labelledBy="why-title" tint>
-        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="Homeowners get several quotes. The first reply often wins." />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <Reveal className="gv-e1" style={card}>
-            <StatFigure stat={firstQuote} size="small" />
-          </Reveal>
-          <Reveal className="gv-e1" style={card} delay={80}>
-            <StatFigure stat={leadPrice} size="small" />
-          </Reveal>
-        </div>
+        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." />
+        <Reveal className="gv-e1" style={{ ...card, maxWidth: "40rem" }}>
+          <StatFigure stat={leadPrice} size="small" />
+        </Reveal>
       </Section>
 
       {/* 3. The pain in the visitor's own numbers; the next step sits under the result. */}

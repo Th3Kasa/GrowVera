@@ -50,6 +50,12 @@ next-env.d.ts
 
 # cell runner output: raw answers and findings carry business names and phone numbers
 /runs/
+/dist/
+.vinext/
+.cloudflare/
+
+# Cloudflare local secrets (vite dev / vite preview)
+.dev.vars*
 
 # lead generation store: prospect site findings, queue, outcomes (local only)
 /pipeline/.leadgen/

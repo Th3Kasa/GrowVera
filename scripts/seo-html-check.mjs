@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 /**
- * Rendered regression against a running `next start`.
- * Expects a production-like build (VERCEL_ENV is not "preview"), built with the
+ * Rendered regression against a running `next start` or the vinext Worker build (`vite preview`).
+ * Expects a production-like build (DEPLOY_ENV, or VERCEL_ENV, is not "preview"), built with the
  * same PUBLIC_ENGINES value this script sees. Run through tsx so it can share
  * the truthful-claims guard in lib/claims.ts:
  *
@@ -22,8 +22,8 @@ import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
 import { industryPath } from "../lib/landing/industries.ts";
 import { visibleText } from "../lib/claims.ts";
 
-/** Copy the pages in scope must not show (the Full AI Visibility Audit clause on /terms is allowed, without its price). */
-const RETIRED_COPY = [/537/, /Full AI Visibility Audit(?! \(only if offered\))/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+/** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
+const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -301,7 +301,7 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "9 December 2026"]]) {
+for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "10 December 2026"]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);

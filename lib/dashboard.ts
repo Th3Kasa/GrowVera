@@ -4,7 +4,7 @@
  * so the dashboard renders before all keys are wired.
  */
 import { getStripe } from "./stripe";
-import { listRecords, isConfigured, AIRTABLE } from "./airtable";
+import { listRecords, isConfigured, TABLES } from "./store";
 import { isOutreachEnabled } from "./settings";
 
 export interface DashboardSummary {
@@ -63,8 +63,8 @@ export async function getSummary(): Promise<DashboardSummary> {
   const airtableOk = isConfigured();
   const [stripe, leads, outreach, outreachEnabled] = await Promise.all([
     stripeStats(),
-    airtableOk ? listRecords<Record<string, unknown>>(AIRTABLE.tables.leads()) : Promise.resolve([]),
-    airtableOk ? listRecords<Record<string, unknown>>(AIRTABLE.tables.outreach()) : Promise.resolve([]),
+    airtableOk ? listRecords<Record<string, unknown>>(TABLES.leads()) : Promise.resolve([]),
+    airtableOk ? listRecords<Record<string, unknown>>(TABLES.outreach()) : Promise.resolve([]),
     isOutreachEnabled(),
   ]);
 

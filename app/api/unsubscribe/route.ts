@@ -6,7 +6,8 @@
  *   POST /api/unsubscribe?t=TOKEN  with body "List-Unsubscribe=One-Click"
  *        (RFC 8058 one-click, sent by the mail client) → 200 text.
  *   POST /api/unsubscribe          form from the confirmation page (field t)
- *        → 303 to /unsubscribe?status=done.
+ *        → 303 to /unsubscribe?status=done&r=RECEIPT (lib/unsubscribe.ts), so
+ *        the page shows "unsubscribed" only after this handler recorded it.
  *
  * A valid token adds the address to Suppression once (a replay adds nothing)
  * and alerts the founder. If the row cannot be written, the founder alert asks
@@ -15,10 +16,10 @@
  * 400. No cookies, no tracking, nothing logged but the outcome.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { AIRTABLE, createRecords } from "@/lib/airtable";
+import { TABLES, createRecords } from "@/lib/store";
 import { isSuppressed } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
-import { maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
+import { createUnsubscribeReceipt, maskEmail, verifyUnsubscribeToken } from "@/lib/unsubscribe";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
 /** Records the address in Suppression once. Returns what happened. */
 async function suppress(email: string): Promise<"new" | "already" | "alerted" | "failed"> {
   if (await isSuppressed(email)) return "already";
-  const created = await createRecords(AIRTABLE.tables.suppression(), [{ Email: email }]);
+  const created = await createRecords(TABLES.suppression(), [{ Email: email }]);
   const stored = created.length === 1;
   const when = new Date().toISOString();
   const alerted = stored
@@ -88,7 +89,9 @@ export async function POST(request: NextRequest) {
   const outcome = await suppress(check.email);
   console.log(`[unsubscribe] ${maskEmail(check.email)}: ${outcome}`);
   if (outcome === "failed") return plain(503, "We could not record that just now. Please try again, reply STOP to the email, or write to help@growvera.com.au.");
-  return fromPage ? redirect(request, "?status=done") : plain(200, "You are unsubscribed from GrowVera marketing email.");
+  return fromPage
+    ? redirect(request, `?status=done&r=${encodeURIComponent(createUnsubscribeReceipt(check.email))}`)
+    : plain(200, "You are unsubscribed from GrowVera marketing email.");
 }
 
 /** 400 for a bad token from the confirmation form, with a link to the page that explains it. */

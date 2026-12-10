@@ -4,6 +4,7 @@
  *
  *   npm run onboarding:check
  */
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -12,7 +13,7 @@ import { getPlan, planPriceLong, OVERHAUL_CREDIT_LINE, MIN_TERM_LINE } from "../
 import { SITE } from "../lib/site";
 import { ONBOARDING_TIERS, renderOnboardingHtml, writeOnboardingPdf, type OnboardingInput, type OnboardingTier } from "./generate-onboarding-pdf";
 
-const OUT_DIR = path.join(__dirname, "..", "ops", "onboarding", "out");
+const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ops", "onboarding", "out");
 const failures: string[] = [];
 
 async function check(label: string, fn: () => void | Promise<void>): Promise<void> {
