@@ -311,7 +311,8 @@ export default function ScorecardForm({
         Prefer to chat first? <a href={SITE.bookPath} className="gv-link">Talk to {founder}</a>
       </p>
       <p style={{ ...small, fontSize: "0.75rem", marginTop: "0.6rem" }}>
-        By sending, you ask us to email your Scorecard. See our <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a>.
+        {/* The first sentence is the recorded consent-v3 wording (lib/consent.ts CONSENT_V3.result): never edit it in place. */}
+        By sending, you ask us to email your Scorecard. See our <a href="/terms" className="gv-link" style={{ fontWeight: 600 }}>Terms</a> and <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a>.
       </p>
 
       {paidAudit && (
