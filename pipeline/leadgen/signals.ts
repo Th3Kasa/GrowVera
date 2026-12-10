@@ -192,7 +192,7 @@ export function detectSignals(html: string, fetchedAt: string): Signal[] {
  * does not want to receive unsolicited commercial electronic messages". This
  * finds the common wordings; the person adding the address also confirms it.
  */
-const REFUSAL = /\b(?:no\s+(?:unsolicited|marketing|sales|spam|solicitation)\b[^.<]{0,60}|(?:do|does)\s+not\s+(?:send|wish\s+to\s+receive|want)\b[^.<]{0,40}(?:unsolicited|marketing|sales|spam|commercial)|unsolicited\s+(?:commercial\s+)?(?:emails?|messages?|marketing)\s+(?:are\s+)?not\s+(?:wanted|accepted|welcome)|not\s+to\s+be\s+used\s+for\s+(?:marketing|sales|unsolicited))/i;
+const REFUSAL = /\b(?:no\s+(?:unsolicited|marketing|sales|spam|solicitation)\b[^.<]{0,60}|(?:do|does)\s+not\s+(?:send|wish\s+to\s+receive|want)\b[^.<]{0,40}(?:unsolicited|marketing|sales|spam|commercial)|unsolicited\s+(?:commercial\s+)?(?:emails?|messages?|marketing)\s+(?:are\s+)?not\s+(?:wanted|accepted|welcome)|not\s+to\s+be\s+used\s+for\s+(?:marketing|sales|unsolicited)|unsolicited\b[^.<]{0,60}?\b(?:e-?mails?|marketing|sales|offers?|solicitations?|messages?|approaches|calls?)\b|\b(?:e-?mails?|marketing|sales|offers?|messages?|approaches)\b[^.<]{0,60}?\bunsolicited\b|no\s+cold\s+(?:calls?|calling|e-?mails?|outreach|approaches|pitches)|no\s+(?:agencies|marketers|telemarketers|recruiters|sales\s+(?:calls|reps|people|pitches))\b|(?:do|does|will)\s+not\s+accept\s+(?:sales|marketing|advertising|unsolicited)|not\s+for\s+(?:marketing|sales|advertising)\s+(?:purposes|enquiries|e-?mails|approaches))/i;
 
 export function refusalPhrase(html: string): string | null {
   const m = visibleText(html).match(REFUSAL);

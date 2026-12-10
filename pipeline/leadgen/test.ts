@@ -21,6 +21,7 @@ import { run as siteTests } from "./tests/site";
 import { run as queueTests } from "./tests/queue";
 import { run as studyTests } from "./tests/study";
 import { run as probeTests } from "../tests/airtableProbe";
+import { run as autoTests } from "./tests/auto";
 
 async function main() {
   // storeDir() reads LEADGEN_DIR at call time.
@@ -30,6 +31,7 @@ async function main() {
   await queueTests();
   await probeTests();
   await studyTests();
+  await autoTests();
 
   // DNS rebinding: the default fetcher checks the address it connects to.
   {
@@ -103,7 +105,8 @@ async function main() {
     assert.throws(() => r.store.addContact({ ...ok, pageUrl: "https://elsewhere.example/contact" }), /lead's own site/, "addContact refuses a page on another site even if a caller skips checkContact");
   }
 
-  // The site check never returns an email address (no harvesting: Spam Act Part 3).
+  // The site check and lead records carry no address: addresses live only in the evidenced contact record
+  // (the collector's full s16(5) record or a hand-entered one; tests/auto.ts).
   for (const l of r.store.leads()) assert.ok(!JSON.stringify(l.site).includes("@"), "site check output carries no address");
 
   // Sending: approve (lint + confirmation) then mark sent; the email_sent event drives the follow-ups.

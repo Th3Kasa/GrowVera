@@ -158,7 +158,7 @@ export class LeadStore {
    */
   addContact(c: ContactEvidence): void {
     if (!/^[^@\s<>()]+@[^@\s<>()]+\.[a-z]{2,}$/i.test(c.email)) throw new Error(`"${c.email}" is not an email address`);
-    if (c.basis !== "owner" && c.basis !== "role") throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
+    if (c.basis !== "owner" && c.basis !== "role" && !(c.basis === "sole" && c.auto)) throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
     if (c.noRefusalStatement !== true) throw new Error("the no-refusal-statement check (Sch 2 cl 4(2)(d)) must be confirmed");
     const lead = this.getLead(c.leadId);
     if (!lead) throw new Error(`no lead ${c.leadId}`);
@@ -172,7 +172,13 @@ export class LeadStore {
     if (!host(lead.site.finalUrl) || host(c.pageUrl) !== host(lead.site.finalUrl)) throw new Error(`the page must be on the lead's own site (${host(lead.site.finalUrl) || "unknown"}), not ${host(c.pageUrl) || c.pageUrl}`);
     if (!c.pageCheck.addressShown) throw new Error("the address was not found on the page given; it must be conspicuously published there");
     if (c.pageCheck.refusalPhrase) throw new Error(`the page says "${c.pageCheck.refusalPhrase}": no inferred consent (Sch 2 cl 4(2)(d))`);
-    if (!c.by || /^(dry-run|bot|agent|claude)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");
+    if (c.auto) {
+      // Collector: the full s16(5) record or nothing (cl 4(2) fields, the page and the scan).
+      const a = c.auto;
+      if (!a.rule || !a.snippet || !/^[0-9a-f]{64}$/.test(a.pageSha256) || a.refusalScan !== "none" || !a.pagesScanned.length || !a.pagesScanned.some((p) => p.url === c.pageUrl) || !a.collector)
+        throw new Error(`incomplete evidence record for ${c.leadId}: rule, snippet, page sha256, pages scanned and the refusal scan are all required`);
+      if (a.pagesScanned.some((p) => host(p.url) !== host(lead.site.finalUrl))) throw new Error("the collector read a page off the lead's own site");
+    } else if (!c.by || /^(dry-run|bot|agent|claude|collect\.v\d+)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");
     fs.appendFileSync(this.file("contacts.jsonl"), JSON.stringify(c) + "\n");
     // The consent basis, for the schedule and the funnel (no address in the event).
     this.appendEvent({ type: "consent", leadId: c.leadId, at: c.seenAt, channel: "email", granted: true, words: `inferred (Spam Act Sch 2 cl 4(2)), basis ${c.basis}: address published on ${c.pageUrl}`, by: c.by });

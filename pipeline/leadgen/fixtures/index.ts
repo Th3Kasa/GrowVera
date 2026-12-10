@@ -131,7 +131,7 @@ function siteHtml(r: Row): string {
   const phoneHtml = s.showPhone === false ? "" : s.tel ? `<a href="tel:0255501${r.phoneTail.slice(1)}">${phone}</a>` : `<span class="phone">Call ${phone}</span>`;
   const form = s.form ? `<form action="/enquire" method="post"><input name="name"><input name="phone"><textarea name="message"></textarea><button>Get a quote</button></form>` : "";
   const foot = s.address ? `<footer><p>${s.address}</p><p>ABN 12 345 678 901</p></footer>` : `<footer><p>Servicing ${SUBURB[r.corridor].suburb} and surrounds</p></footer>`;
-  return `<!doctype html><html><head>${head}</head><body><header>${phoneHtml}</header><main><h1>${trade}</h1><p>Local ${trade.toLowerCase()} installer.</p>${form}</main>${foot}</body></html>`;
+  return `<!doctype html><html><head>${head}</head><body><header>${phoneHtml}<nav><a href="/contact">Contact</a></nav></header><main><h1>${trade}</h1><p>Local ${trade.toLowerCase()} installer.</p>${form}</main>${foot}</body></html>`;
 }
 
 /** FetchDeps that serve fixture sites and refuse everything else. */

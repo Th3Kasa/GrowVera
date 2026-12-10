@@ -21,6 +21,12 @@ export const ALLOWED: Record<QueueStatus, QueueStatus[]> = {
 };
 
 export const WEEKLY_LETTER_CAP = 20;
+
+/** First contacts per 7 days: LEADGEN_WEEKLY_CAP when set (the outreach ramp), else WEEKLY_LETTER_CAP. */
+export function weeklyCap(): number {
+  const n = Number(process.env.LEADGEN_WEEKLY_CAP);
+  return Number.isInteger(n) && n > 0 ? n : WEEKLY_LETTER_CAP;
+}
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface EnqueueInput {
@@ -145,8 +151,8 @@ export function transition(
   if (GATED.has(to) && (!item.lint?.ok || item.lint.draftSha !== draftSha(item.draft))) {
     throw new Error(`${key}: no passing outreach:lint on the current draft; use gatedTransition (npm run leads -- queue ${to === "approved" ? "approve" : to} ...)`);
   }
-  if (to === "posted" && (item.step === "letter" || item.step === "email") && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) {
-    throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} letters already posted or first emails already sent in the last 7 days; send this one later`);
+  if (to === "posted" && (item.step === "letter" || item.step === "email") && weeklyLetterCount(store, now) >= weeklyCap()) {
+    throw new Error(`weekly cap: ${weeklyCap()} letters already posted or first emails already sent in the last 7 days; send this one later`);
   }
   const at = now.toISOString();
   const next: QueueItem = {
