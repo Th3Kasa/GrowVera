@@ -76,6 +76,7 @@ export default function PrivacyPage() {
           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
           <li>take payment, issue refunds and keep tax records;</li>
           <li>send marketing email as section 4 describes;</li>
+          <li>email a business at the address its own website shows, about that website (section 4);</li>
           <li>keep a do-not-contact list so we never send marketing email to an address that opted out;</li>
           <li>meet our legal duties.</li>
         </Ul>
@@ -106,7 +107,7 @@ export default function PrivacyPage() {
           </li>
         </Ul>
         <P>
-          We remove you within 2 business days. We keep your address on a do-not-contact list so it is never emailed marketing again. You will still get a Scorecard or receipt you ask for.
+          We remove you within 2 business days. If you tell us by phone, we record it, and if we hold your email address it goes on the do-not-contact list too. We keep your address on a do-not-contact list so it is never emailed marketing again. You will still get a Scorecard or receipt you ask for.
         </P>
       </LegalSection>
 
@@ -190,7 +191,7 @@ export default function PrivacyPage() {
           We may need to confirm who you are first. We aim to respond within 30 days. If we can&apos;t do what you ask, for example because tax law requires us to keep a payment record, we will tell you why.
         </P>
         <P>
-          When we delete your record, we remove your enquiry, your Scorecard, your first-contact record (the business email, page and date) and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. Stripe keeps its own payment records under its own obligations.
+          When we delete your record, we remove your enquiry, your Scorecard and our emails with you from our systems and our mailbox, except payment and tax records the law requires us to keep. We keep your email address on the do-not-contact list, so it never gets marketing email again. If we contacted your business first, we keep the record of where and when we found its address, because we must be able to show why we emailed; we use it for nothing else. Stripe keeps its own payment records under its own obligations.
         </P>
         <P>
           <strong>Complaints.</strong> Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> with &quot;Privacy complaint&quot; in the subject. We will reply within 30 days. If you are not satisfied, you can complain to the OAIC at oaic.gov.au or on 1300 363 992.
