@@ -2,7 +2,7 @@
 
 For Basem. Every command below exists in `pipeline/leadgen/cli.ts`; run `npm run leads` with no arguments to see them all.
 
-> **Sending: TBC.** You are deciding between today's flow (you copy each address by hand, approve each email, and send it yourself from Zoho) and an assisted-copy plus automated-send design. Steps 1–3 below hold either way. The copy, approve and send steps go here once you decide. The opt-out rules at the end hold either way.
+> **Automatic outreach** (owner decision, 10 Dec 2026): the tool finds addresses on installers' own websites and sends by itself during business hours, **off until you switch it on**. Setup first, then "Automatic outreach" below.
 
 ## Local setup (once)
 
@@ -115,18 +115,71 @@ Each line shows:
 - the website;
 - whether an address is recorded yet.
 
-## Copy, approve and send: TBC
+## Automatic outreach
 
-Waiting on your decision about assisted copy and automated sending.
+The tool now finds each installer's address on their own website, sends the emails itself during business hours, and stops by itself on any reply, bounce or unsubscribe. It starts **off**.
 
-Before the first real email, two things must be done whichever way you choose:
+### Before you switch it on (once)
 
-- Your legal name, a phone number and a postal address must be in `lib/site.ts` (`SENDER`). Send them to Claude to add.
-- The live www.growvera.com.au/privacy page must show "If we contact your business first". The tool checks it and refuses until it does.
+1. **Your lawyer's okay in writing** on automatic collection and sending (the questions are in `docs/growth/law-check.md`, "For the owner to check").
+2. **The Privacy Policy update** (draft in `docs/growth/law-check.md`, "Privacy Policy") merged and live. The tool checks the live page and reads no installer's site until it says "our software finds it on your own website".
+3. **The CRM evidence table** (`ContactEvidence`) exists. Claude's Cloudflare session adds it; the tool accepts no address without it.
+4. **Your sender details** in `lib/site.ts` (`SENDER`), as before.
+5. **An outreach mailbox** in Zoho, with an app password. In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
+6. **Add to `.env`:**
+   ```
+   OUTREACH_SMTP_USER=        # the outreach mailbox address
+   OUTREACH_SMTP_PASS=        # its Zoho app password
+   OUTREACH_DKIM_SELECTOR=    # from Zoho Mail admin, Email Authentication
+   # OUTREACH_DOMAIN=         # only if the mailbox is on a different domain to the one to check
+   LEADGEN_DAILY_CAP=10       # week 1
+   LEADGEN_WEEKLY_CAP=50      # 5 days at the daily cap
+   LEADGEN_AUTOSEND=batch     # off | batch | auto
+   NOTIFY_TO=                 # where the daily summary goes
+   ```
 
-## Opt-outs and bounces (whichever way you choose)
+### Every week
 
-Within 2 business days of any STOP reply, "not interested" or bounce:
+```
+npm run leads -- outreach discover
+```
+
+This finds installers in every area and trade (`LEADGEN_AREAS`, `LEADGEN_TRADES` choose others). About 8 Google calls.
+
+### Every day
+
+Keep this running on your computer during business hours (or schedule `outreach tick` every 5 minutes):
+
+```
+npm run leads -- outreach loop
+```
+
+Each minute it reads the outreach inbox, then, Monday to Friday 9am to 5pm only:
+- finds addresses for new leads on their own websites, and skips any business that says it doesn't want unsolicited email;
+- prepares first emails and the day +3 and +8 follow-ups;
+- sends one at a time, a few minutes apart, up to the daily cap, re-checking each finding on their live site first.
+
+**`batch` mode:** each morning, approve the day's emails with one command:
+
+```
+npm run leads -- outreach approve-batch --by Basem
+```
+
+**`auto` mode:** the same for the first 10 sending days, then it approves by itself. Switch to `auto` once you're happy with what `batch` sends.
+
+**After 5pm on any day it sent**, you get a summary email: what was sent, who replied (answer those yourself), what bounced or opted out, and what was skipped and why.
+
+### Raising the volume
+
+Week 1 at 10 a day. Each week, raise `LEADGEN_DAILY_CAP` by 5 to 10 (and `LEADGEN_WEEKLY_CAP` to 5 times it) if bounces stayed under 2% and nobody complained. If either goes wrong, set `LEADGEN_AUTOSEND=off` and tell Claude.
+
+### Turning it off
+
+Set `LEADGEN_AUTOSEND=off` in `.env`. Nothing more is approved or sent; the inbox is still read, so replies and opt-outs still stop sequences.
+
+## Opt-outs and bounces you handle yourself
+
+The outreach loop handles replies, opt-outs and bounces that reach the outreach mailbox. For anything that reaches you another way (a phone call, your own inbox), within 2 business days:
 
 ```
 npm run leads -- suppress lg-XXXXXXXXXXXX --reason "replied STOP" --by Basem

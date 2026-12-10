@@ -38,6 +38,23 @@ export async function assertNotSuppressed(to: string): Promise<void> {
   if (hit.length) throw new Error(`${to} is on the do-not-contact list (${crm.backend()} Suppression); not sending`);
 }
 
+/**
+ * The phrase the live Privacy Policy must carry before the collector reads any
+ * site (APP 5 and ACL s18: today the policy says a person copies each address by
+ * hand). Draft wording for the lawyer: docs/growth/law-check.md, "Privacy Policy".
+ */
+export const COLLECTION_PHRASE = "our software finds it on your own website";
+
+export async function assertCollectionPolicyLive(fetchImpl: typeof fetch = fetch): Promise<void> {
+  const res = await fetchImpl("https://www.growvera.com.au/privacy", { headers: { "user-agent": "GrowVeraLeadgen/1.0" } }).catch((e: Error) => {
+    throw new Error(`could not read the live Privacy Policy (${e.message}); not collecting`);
+  });
+  const html = (await res.text()).replace(/&#x27;|&apos;|&#39;|’/g, "'");
+  if (!res.ok || !html.includes(COLLECTION_PHRASE)) {
+    throw new Error(`the live Privacy Policy does not yet say how addresses are collected automatically ("${COLLECTION_PHRASE}"). Merge and deploy that change first; until then the collector reads no site.`);
+  }
+}
+
 /** Fill the signed unsubscribe link and build a mailto: for the owner's own mail app. Sends nothing. */
 export async function readyToSend(draft: string): Promise<{ to: string; subject: string; text: string; mailto: string }> {
   const meta = Object.fromEntries([...draft.matchAll(/^(\w+):\s*(.*)$/gm)].slice(0, 12).map((m) => [m[1], m[2].trim()]));

@@ -15,6 +15,7 @@ import { LeadStore, assertNoEmail } from "../store";
 import type { FetchDeps } from "../fetchSafe";
 import type { Lead } from "../types";
 import { collectAddresses } from "../cli";
+import { assertCollectionPolicyLive } from "../send";
 
 const HOME_FOOT = "<footer>Solar panels and home batteries installed across Penrith. ABN 12 345 678 901</footer>";
 
@@ -107,6 +108,13 @@ export async function run(): Promise<void> {
     assert.ok(!r.ok && /trade words/.test(r.skip));
   }
 
+  // ---- no collection until the live Privacy Policy describes it
+  await assert.rejects(
+    () => assertCollectionPolicyLive((async () => new Response("<p>A person copies the address by hand</p>", { status: 200 })) as unknown as typeof fetch),
+    /does not yet say how addresses are collected/,
+  );
+  await assertCollectionPolicyLive((async () => new Response(`<p>If we contact your business first, our software finds it on your own website.</p>`, { status: 200 })) as unknown as typeof fetch);
+
   // ---- evidence: CRM first, and the full record or nothing
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "leadgen-auto-"));
   const store = new LeadStore(dir);
@@ -116,14 +124,14 @@ export async function run(): Promise<void> {
   const deps = web({ "acme.example": { "/": home(), "/contact-us": "<p>Email info@acme.example</p>", "/about": "<p>About</p>" } });
   const now = new Date("2026-12-15T00:00:00Z");
   {
-    const lines = await collectAddresses(store, now, 1, deps, async () => false);
+    const lines = await collectAddresses(store, now, 1, deps, async () => false, async () => {});
     assert.match(lines[0], /not accepted/, "no CRM evidence write: not accepted");
     assert.equal(store.contacts().length, 0);
     assert.ok(!store.events().some((e) => e.type === "collect"), "a failed evidence write is retried later, not marked as tried");
   }
   const rows: Record<string, unknown>[] = [];
   {
-    await collectAddresses(store, now, 1, deps, async (row) => (rows.push(row), true));
+    await collectAddresses(store, now, 1, deps, async (row) => (rows.push(row), true), async () => {});
     assert.equal(store.contacts().length, 1, "accepted after the CRM write");
     for (const k of ["LeadId", "Email", "Basis", "Rule", "PageUrl", "FetchedAt", "Snippet", "PageSha256", "PagesScanned", "RefusalScan", "Collector", "CreatedBy"]) assert.ok(rows[0][k], `evidence row has ${k}`);
   }

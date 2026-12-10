@@ -44,7 +44,7 @@ import { recordEvidence, type EvidenceWriter } from "./evidence";
 import { outreachConfig, ownerApprovesToday, realDeps, tick } from "./autosend";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
 import { edit, enqueue, gatedTransition, next, weeklyCap, weeklyLetterCount } from "./queue";
-import { assertPolicyLive } from "./send";
+import { assertCollectionPolicyLive, assertPolicyLive } from "./send";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, DNC_MAX_AGE_DAYS } from "./schedule";
 import { scoreLead } from "./score";
 import { checkSite } from "./siteCheck";
@@ -305,8 +305,9 @@ export function queueFollowups(store: LeadStore, sender: Sender, who: string, no
  * were not tried before. Evidence goes to the CRM first; only then is the
  * address recorded locally for the queue. Returns log lines.
  */
-export async function collectAddresses(store: LeadStore, now: Date, limit: number, deps: FetchDeps = defaultDeps, write?: EvidenceWriter): Promise<string[]> {
+export async function collectAddresses(store: LeadStore, now: Date, limit: number, deps: FetchDeps = defaultDeps, write?: EvidenceWriter, policyLive: () => Promise<void> = assertCollectionPolicyLive): Promise<string[]> {
   const log: string[] = [];
+  await policyLive();
   const tried = new Set(store.events().filter((e) => e.type === "collect").map((e) => e.leadId));
   const todo = store.leads().filter((l) => !store.contacts(l.id).length && !tried.has(l.id) && l.score.grade !== "D" && l.site.status === "own" && !isSuppressed(store, l.id)).slice(0, limit);
   for (const lead of todo) {
@@ -466,10 +467,20 @@ async function main(argv: string[]) {
       const sender = realSender();
       if (!sender) throw new Error("record the real sender in lib/site.ts SENDER first");
       const deps = await realDeps(cfg);
-      const queueDue = async () => [...(await collectAddresses(store, new Date(), 5)), ...(await queueFirstEmails(store, sender, "outreach", new Date())), ...queueFollowups(store, sender, "outreach", new Date())];
+      const queueDue = async () => {
+        // A refusal to collect (e.g. the Privacy Policy is not updated yet) must not stop sends to addresses already evidenced.
+        const collected = await collectAddresses(store, new Date(), 5).catch((err: Error) => [`collector: ${err.message}`]);
+        return [...collected, ...(await queueFirstEmails(store, sender, "outreach", new Date())), ...queueFollowups(store, sender, "outreach", new Date())];
+      };
       for (;;) {
-        const r = await tick(store, cfg, deps, new Date(), queueDue);
-        console.log(`${new Date().toISOString()}  ${r.status}${r.sent ? ` ${r.sent}` : ""}${r.inbox.length ? `\n  ${r.inbox.join("\n  ")}` : ""}`);
+        try {
+          const r = await tick(store, cfg, deps, new Date(), queueDue);
+          console.log(`${new Date().toISOString()}  ${r.status}${r.sent ? ` ${r.sent}` : ""}${r.inbox.length ? `\n  ${r.inbox.join("\n  ")}` : ""}`);
+        } catch (err) {
+          // Fail closed for this run only (nothing was sent); try again next minute.
+          console.error(`${new Date().toISOString()}  stopped this run: ${(err as Error).message}`);
+          if (action === "tick") throw err;
+        }
         if (action === "tick") return;
         await new Promise((res) => setTimeout(res, 60_000));
       }

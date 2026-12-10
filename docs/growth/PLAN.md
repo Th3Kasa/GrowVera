@@ -94,3 +94,17 @@ Confirmed in this session and via the coordinating session: no posted letters, a
 - The Do Not Call Register subscription and the printing and postage costs are parked.
 - The Google Places API stays: `discover` uses it to find installers for the email flow (`GOOGLE_PLACES_API_KEY`, owner to supply when ready).
 - The sender details in `lib/site.ts SENDER` stay required: every email identifies the sender (Spam Act s17).
+
+## Owner decision, 10 Dec 2026 (latest): automatic collection and sending
+
+The owner asked for "the least amount of human interaction while still staying safe and legal", reports that their lawyer okayed collecting published business addresses (not yet in writing), and confirmed in this session: "Build it as described". This reverses two 11 Nov rules (no email harvesting, no auto-sending) for first contact with installers. Built on `claude/outreach-auto`, a separate draft PR stacked on #37.
+
+| Piece | Where | Rule it meets |
+|---|---|---|
+| Collector: own site only, at most 4 pages, every hop refused off-host; role address or the only published address; refusal scan of every page; ICP trade words; fails closed | `pipeline/leadgen/collect.ts` | Spam Act s22(2), Sch 2 cl 4(2)(a)–(g) |
+| Evidence record to the CRM `ContactEvidence` table first, never the repo | `pipeline/leadgen/evidence.ts` | s16(5) |
+| No collection until the live Privacy Policy describes it | `assertCollectionPolicyLive` in `send.ts` | APP 5, ACL s18 |
+| Sender: kill switch `LEADGEN_AUTOSEND` off/batch/auto (default off); batch approval for the first 10 sending days; business hours; daily cap and random gaps; SPF/DKIM/DMARC; finding re-check; strict suppression; RFC 8058 one-click unsubscribe; inbox read first (reply stops, opt-out or bounce suppresses); daily summary | `pipeline/leadgen/autosend.ts` | s17, s18, Sch 2 cl 6, ACL s18/s29 |
+| CLI: `collect`, `outreach status / discover / approve-batch / tick / loop` | `pipeline/leadgen/cli.ts` | — |
+
+Before switching it on (owner): the lawyer's okay in writing; the Privacy wording in `law-check.md` merged and live; the CRM `ContactEvidence` table (Cloudflare session, #38); an outreach mailbox with SPF, DKIM and DMARC; and the Zoho acceptable-use policy and sending limits checked (not reachable from the build session).
