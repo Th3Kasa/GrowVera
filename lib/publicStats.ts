@@ -34,16 +34,10 @@ export interface PublicStat {
 }
 
 export const PUBLIC_STATS: readonly PublicStat[] = [
-  {
-    id: "first-quote",
-    figure: "44%",
-    text: "of home jobs went to the first tradie to send a quote, even though the average job drew six quotes.",
-    source: "Service.com.au press release",
-    date: "November 2026",
-    url: "https://www.einnews.com/pr_news/957645077/first-tradie-to-quote-wins-44-of-home-jobs-service-com-au-data-shows",
-    scope: "Service.com.au marketplace data, 12 months to October 2026. All trades, not only Solar & Battery or HVAC.",
-    checkedVia: "Web search result, 9 Dec 2026. Primary page not opened from the build session.",
-  },
+  // "first-quote" (44% of home jobs went to the first tradie to quote, Service.com.au) was removed
+  // on 10 December 2026: its only source is a wire-service press release, and no Service.com.au page
+  // states the figure. To restore it, add the entry back with the primary Service.com.au URL and
+  // render it with getStat("first-quote") (see git history for the old entry and its two placements).
   {
     id: "solarquotes-lead",
     figure: "A$60",
