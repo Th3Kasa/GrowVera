@@ -1,6 +1,6 @@
 # Law check: cold B2B email to installers
 
-Prepared 10 Dec 2026 for the owner's decision of the same day: first contact by cold email, to addresses copied by hand. Updated the same day for the owner's later decision: addresses collected automatically from the installer's own website, and sending automated after a batch-approval period (`pipeline/leadgen/collect.ts`, `autosend.ts`). The owner reports that their lawyer okayed collecting published business addresses; **that is not yet in writing**, and getting it in writing comes before outreach is switched on. This is a reading of the law as published, not legal advice.
+Prepared 10 Dec 2026 for the owner's decision of the same day: first contact by cold email, to addresses copied by hand. Updated the same day for the owner's later decision: addresses collected automatically from the installer's own website, and sending automated after a batch-approval period (`pipeline/leadgen/collect.ts`, `autosend.ts`). The owner reports that their lawyer okayed collecting published business addresses, and on 11 Dec 2026 that **the lawyer's okay is now in writing** (kept by the owner, not in this public repository). This is a reading of the law as published, not legal advice.
 
 ## Sources
 
@@ -60,7 +60,7 @@ For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the
 
 ## For the owner to check (not verifiable here)
 
-0. **The lawyer's okay in writing**, on: automated collection from installers' own sites (s22(2)), the acceptance rules in row 3 (especially the "only address on the site, including free-mail" rule), automatic sending after batch approval, and the Privacy wording above.
+0. **Done 11 Dec 2026 (owner-reported): the lawyer's okay in writing**, on: automated collection from installers' own sites (s22(2)), the acceptance rules in row 3 (especially the "only address on the site, including free-mail" rule), automatic sending after batch approval, and the Privacy wording above.
 
 1. ACMA's spam guidance, especially "inferred consent" and "business-to-business": acma.gov.au/avoid-sending-spam.
 2. OAIC APP Guidelines, Chapter 7: whether OAIC sees any APP 7 duty beyond the Spam Act for emails to sole traders.
