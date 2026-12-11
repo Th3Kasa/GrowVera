@@ -38,7 +38,10 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
       secure: true,
       auth: { user, pass },
     });
-    await transport.sendMail({ from: `GrowVera <${user}>`, to, subject, text, ...(opts.headers ? { headers: opts.headers } : {}) });
+    const info = await transport.sendMail({ from: `GrowVera <${user}>`, to, subject, text, ...(opts.headers ? { headers: opts.headers } : {}) });
+    // Proof that Zoho took the message, so a missing alert can be traced: the
+    // Message-ID and Zoho's SMTP reply. No address or subject (they carry personal details).
+    console.log("[notify] sent:", info.messageId, String(info.response ?? "").slice(0, 120));
     return true;
   } catch (err) {
     console.error("[notify] send failed:", err);
