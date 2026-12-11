@@ -97,7 +97,7 @@ Confirmed in this session and via the coordinating session: no posted letters, a
 
 ## Owner decision, 10 Dec 2026 (latest): automatic collection and sending
 
-The owner asked for "the least amount of human interaction while still staying safe and legal", reports that their lawyer okayed collecting published business addresses (Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients.), and confirmed in this session: "Build it as described". This reverses two 11 Nov rules (no email harvesting, no auto-sending) for first contact with installers. Built on `claude/outreach-auto`, a separate draft PR stacked on #37.
+The owner asked for "the least amount of human interaction while still staying safe and legal", decided to collect published business addresses before a full legal review, at the owner's risk (owner decision, 11 Dec 2026; no legal okay is claimed, and a review is planned once there are paying clients), and confirmed in this session: "Build it as described". This reverses two 11 Nov rules (no email harvesting, no auto-sending) for first contact with installers. Built on `claude/outreach-auto`, a separate draft PR stacked on #37.
 
 | Piece | Where | Rule it meets |
 |---|---|---|
