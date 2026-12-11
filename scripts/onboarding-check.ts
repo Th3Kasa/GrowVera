@@ -60,14 +60,14 @@ const REQUIRED_TEXT = [
 const TIER_CHECKS: Record<OnboardingTier, { includes: string[]; excludes: string[] }> = {
   overhaul: {
     includes: [OVERHAUL_CREDIT_LINE, "Send your logo"],
-    excludes: [MIN_TERM_LINE, "Tell us your main lead source", "Give us access to your CRM"],
+    excludes: [MIN_TERM_LINE, "Tell us your main lead source", "Give us access to your CRM", "Add us to every lead source"],
   },
   capture: {
     includes: [MIN_TERM_LINE, "Tell us your main lead source"],
-    excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Give us access to your CRM"],
+    excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Give us access to your CRM", "Add us to every lead source"],
   },
   pipeline: {
-    includes: [MIN_TERM_LINE, "Give us access to your CRM"],
+    includes: [MIN_TERM_LINE, "Give us access to your CRM", "Add us to every lead source"],
     excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Tell us your main lead source"],
   },
 };
