@@ -62,12 +62,14 @@ Legal name: <the legal name on the ABN record>
 ABN: 50 329 139 726
 Phone: <an Australian number>
 Email: help@growvera.com.au        (letters; any growvera.com.au address)
-Postal address: <PO Box or street, suburb, STATE postcode>
+Postal address: <PO Box or street, suburb, STATE postcode>   (optional)
 ```
 
 The ABN must be GrowVera's (`SITE.abn` in `lib/site.ts`). Once the owner records
-the legal name in `SENDER` (`lib/sender.ts`) and the phone and postal address in `SENDER_PHONE` / `SENDER_POSTAL_ADDRESS` (never in the repo), the
-linter requires those exact values; until then it checks their shape and warns.
+the legal name in `SENDER` (`lib/sender.ts`) and the phone in `SENDER_PHONE` (never in the repo), the
+linter requires those exact values; until then it checks their shape and warns. The postal
+address line is optional: a block without it passes, a block with it needs a state and
+postcode, and once `SENDER_POSTAL_ADDRESS` is set every block must carry that exact address.
 The examples use sample details (Sam Citizen, 02 5550 1234, an ACMA number
 range reserved for fiction). They fail anywhere outside the examples and the
 fixtures, so a copied example cannot go out with them.

@@ -126,14 +126,14 @@ The tool now finds each installer's address on their own website, sends the emai
 3. **The CRM evidence table** (`ContactEvidence`) exists. The tool accepts no address without it.
    - **On Cloudflare D1** (after the move): GitHub → Actions → **D1 migrate** → Run workflow. Pick `preview`, leave the box empty and run it once to see what is pending; then run again with the box set to `migrate preview`. Repeat with `production` and `migrate production`.
    - **On Airtable** (before the move): in the base, add a table named `ContactEvidence` with these fields, all single line text unless noted: `LeadId`, `Email`, `Basis` (single select with options `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date, with time, ISO), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text), `RefusalScan`, `Collector`, `CreatedBy`. Then run `npm run preflight` to check it.
-4. **Your sender details.** The legal name is in `lib/sender.ts`. Your phone and postal address go **only** into two GitHub Actions secrets, `SENDER_PHONE` and `SENDER_POSTAL_ADDRESS` (or your local `.env`), never into the repository: it is public. The postal address needs a state and postcode ("PO Box 1, Sydney NSW 2001"). Nothing is drafted or sent until both are set, and the public run logs mask both.
+4. **Your sender details.** The legal name is in `lib/sender.ts`. Your phone goes **only** into the GitHub Actions secret `SENDER_PHONE` (or your local `.env`), never into the repository: it is public. Nothing is drafted or sent until it is set, and the public run logs mask it. A postal address is optional (your decision, 11 Dec 2026): the Spam Act asks for who is sending and an accurate way to contact them, which the name, ABN, phone and reply address give. If you ever add one, it goes in `SENDER_POSTAL_ADDRESS` with a state and postcode ("PO Box 1, Sydney NSW 2001"), and every email then prints it.
 5. **A separate outreach domain and mailbox** (your decision, 10 Dec 2026; the domain isn't bought yet). Add the domain to Zoho, create the mailbox with an app password, and set up SPF, DKIM and DMARC for that domain. Every email still names GrowVera and its ABN. Then warm it up slowly (see Raising the volume). In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
 6. **Add to `.env`:**
    ```
    OUTREACH_SMTP_USER=        # the outreach mailbox address
    OUTREACH_SMTP_PASS=        # its Zoho app password
    SENDER_PHONE=              # your phone, for the sender block (never commit it)
-   SENDER_POSTAL_ADDRESS=     # e.g. PO Box 1, Sydney NSW 2001 (never commit it)
+   SENDER_POSTAL_ADDRESS=     # optional; e.g. PO Box 1, Sydney NSW 2001 (never commit it)
    OUTREACH_DKIM_SELECTOR=    # from Zoho Mail admin, Email Authentication
    # OUTREACH_DOMAIN=         # only if the domain to check differs from the mailbox's
    LEADGEN_DAILY_CAP=10       # week 1
@@ -147,7 +147,7 @@ The tool now finds each installer's address on their own website, sends the emai
 The **Outreach** workflow (GitHub → Actions) does everything below on a schedule. It keeps its records in the CRM, not on your computer.
 
 1. **Database tables:** Actions → **D1 migrate** → run for `preview`, then `production` (it adds `ContactEvidence`, `ProspectLeads`, `OutreachQueue` and `OutreachEvents`). On Airtable instead, create those tables as `pipeline/research/SETUP.md` lists.
-2. **Secrets** (Settings → Secrets and variables → Actions → Secrets): `OUTREACH_SMTP_USER`, `OUTREACH_SMTP_PASS`, `SENDER_PHONE`, `SENDER_POSTAL_ADDRESS`, `UNSUBSCRIBE_SECRET` (same as the Worker), `GOOGLE_PLACES_API_KEY`. These are usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, and the Airtable ones if you're still on Airtable.
+2. **Secrets** (Settings → Secrets and variables → Actions → Secrets): `OUTREACH_SMTP_USER`, `OUTREACH_SMTP_PASS`, `SENDER_PHONE`, `UNSUBSCRIBE_SECRET` (same as the Worker), `GOOGLE_PLACES_API_KEY`; `SENDER_POSTAL_ADDRESS` only if you want a postal address in the emails. These are usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, and the Airtable ones if you're still on Airtable.
 3. **Variables** (same page → Variables): `OUTREACH_DKIM_SELECTOR`, `OUTREACH_DOMAIN` (if different from the mailbox's), `LEADGEN_DAILY_CAP` (10), `LEADGEN_WEEKLY_CAP` (50), and last of all **`LEADGEN_AUTOSEND`** = `batch`. Until that variable says `batch` or `auto`, the workflow does nothing.
 4. **Each morning in batch mode:** Actions → **Outreach** → Run workflow → action `approve-batch`, by `Basem`. That's the one click.
 5. **To stop everything:** set `LEADGEN_AUTOSEND` to `off` (or delete it).

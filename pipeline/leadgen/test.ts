@@ -268,9 +268,9 @@ async function main() {
     }
   }
 
-  // The sender's phone and postal address come only from SENDER_PHONE / SENDER_POSTAL_ADDRESS: fail closed, and masked in public logs.
+  // The sender's phone (required) and postal address (optional) come only from SENDER_PHONE / SENDER_POSTAL_ADDRESS: fail closed on the phone, and masked in public logs.
   {
-    const { realSender } = await import("./letters");
+    const { realSender, buildColdEmail } = await import("./letters");
     const { senderProblems, SENDER } = await import("../../lib/sender");
     const { LEGAL_PARTY_NAME: OPERATOR_NAME } = await import("../../lib/legalParty");
     const { EXAMPLE_SENDER } = await import("../../lib/outreachLint");
@@ -285,10 +285,26 @@ async function main() {
     try {
       assert.equal(SENDER.legalName, OPERATOR_NAME);
       set(undefined, undefined);
-      assert.equal(realSender(), undefined, "no phone or address: no real sender");
-      assert.ok(senderProblems().some((p) => p.includes("SENDER_PHONE")) && senderProblems().some((p) => p.includes("SENDER_POSTAL_ADDRESS")));
-      set(EXAMPLE_SENDER.phone, undefined);
-      assert.equal(realSender(), undefined, "address missing: no real sender");
+      assert.equal(realSender(), undefined, "no phone: no real sender");
+      assert.ok(senderProblems().some((p) => p.includes("SENDER_PHONE")), "the missing phone is named");
+      assert.ok(!senderProblems().some((p) => p.includes("SENDER_POSTAL_ADDRESS")), "a missing postal address is not a problem");
+      set(undefined, EXAMPLE_SENDER.postalAddress);
+      assert.equal(realSender(), undefined, "an address without a phone is still no real sender");
+      // Another number in the ACMA fiction range, so the linter's "sample value" rule doesn't fire.
+      set("02 5550 9876", undefined);
+      const noAddress = realSender();
+      assert.ok(noAddress && noAddress.phone === "02 5550 9876" && noAddress.postalAddress === "", "phone without address: a real sender, with no postal address");
+      {
+        // The email built for it has no postal line, and the linter passes its sender block (real-draft path, checked against the recorded sender).
+        const lead = r.store.leads().find((l) => l.site.finalUrl)!;
+        const contact = { email: "info@example.test", pageUrl: `${lead.site.finalUrl}contact`, seenAt: "2026-12-10T00:00:00.000Z" };
+        const { draft } = buildColdEmail(lead, { sender: noAddress!, businessName: "there", contact, step: 0, firstSentAt: "2026-12-10T00:00:00.000Z" });
+        assert.ok(!/^Postal address:/m.test(draft), "no postal line when none is set");
+        assert.match(draft, /^Phone: 02 5550 9876$/m, "the phone line is there");
+        const report = await lintBatch([{ path: join(r.batch, "emails", "nopostal.md"), raw: draft }], { today: "2026-12-10" });
+        const senderFails = report.files.flatMap((f) => f.failures).filter((f) => f.rule === "sender-block");
+        assert.deepEqual(senderFails, [], `sender block without a postal line passes: ${JSON.stringify(senderFails)}`);
+      }
       set(EXAMPLE_SENDER.phone, "PO Box 1234, Sydney");
       assert.equal(realSender(), undefined, "an address without state and postcode is refused");
       set("12345", EXAMPLE_SENDER.postalAddress);

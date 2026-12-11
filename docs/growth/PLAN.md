@@ -50,7 +50,7 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 
 ## Out of scope / needs the owner
 
-See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the sender's phone and postal address as the `SENDER_PHONE` and `SENDER_POSTAL_ADDRESS` secrets.
+See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the sender's phone as the `SENDER_PHONE` secret (a postal address in `SENDER_POSTAL_ADDRESS` is optional since 11 Dec 2026).
 
 ## Changes after the advisor review (10 Dec 2026)
 
@@ -93,7 +93,7 @@ Confirmed in this session and via the coordinating session: no posted letters, a
 - `letters`, `render`, `wash` (Do Not Call Register) and `callcard` refuse to run unless `LEADGEN_OPT_IN=letters` and/or `calls` is set. The code stays so the decision can be reversed. Nothing in CI produces a letter or a call list.
 - The Do Not Call Register subscription and the printing and postage costs are parked.
 - The Google Places API stays: `discover` uses it to find installers for the email flow (`GOOGLE_PLACES_API_KEY`, owner to supply when ready).
-- The sender details (`lib/sender.ts SENDER`; phone and postal address from secrets) stay required: every email identifies the sender (Spam Act s17).
+- The sender details (`lib/sender.ts SENDER`; phone from a secret) stay required: every email identifies the sender and how to contact them (Spam Act s17). A postal address is optional (owner decision, 11 Dec 2026) and printed only when `SENDER_POSTAL_ADDRESS` is set.
 
 ## Owner decision, 10 Dec 2026 (latest): automatic collection and sending
 

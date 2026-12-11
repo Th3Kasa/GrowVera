@@ -267,9 +267,12 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
       ["name", "Name"],
       ["legalName", "Legal name"],
       ["phone", "Phone"],
-      ["postalAddress", "Postal address"],
     ];
     if (kind === "letter") need.push(["email", "Email"]);
+    // The postal address is optional (owner decision, 11 Dec 2026; s17 needs identity and a way to
+    // make contact, which the lines above give). If the block has one, it is checked like the rest;
+    // if the sender has one recorded, the block must carry it.
+    if (sender.postalAddress !== undefined || SENDER.postalAddress) need.push(["postalAddress", "Postal address"]);
     for (const [key, label] of need) {
       const value = sender[key];
       if (!value || unfilledPlaceholders(value).length) {
@@ -387,10 +390,10 @@ export async function lintBatch(drafts: Draft[], options: LintOptions = {}): Pro
   const versions = [...new Set(files.map((f) => f.template).filter((t): t is string => !!t))];
   if (versions.length > 1) batch.push({ rule: "template-versions", message: `${versions.length} template versions in one batch (${versions.join(", ")}); a batch uses one version` });
 
-  if (!SENDER.legalName || !SENDER.phone || !SENDER.postalAddress) {
+  if (!SENDER.legalName || !SENDER.phone) {
     if (files.some((f) => f.kind && SENDER_BLOCK_KINDS.has(f.kind))) {
-      const unset = (["legalName", "phone", "postalAddress"] as const).filter((k) => !SENDER[k]).map((k) => `SENDER.${k}`);
-      warnings.push(`${unset.join(", ")} not set (SENDER_PHONE / SENDER_POSTAL_ADDRESS), so those sender details were checked for shape only, not against the real values`);
+      const unset = (["legalName", "phone"] as const).filter((k) => !SENDER[k]).map((k) => `SENDER.${k}`);
+      warnings.push(`${unset.join(", ")} not set (SENDER_PHONE), so those sender details were checked for shape only, not against the real values`);
     }
   }
 
