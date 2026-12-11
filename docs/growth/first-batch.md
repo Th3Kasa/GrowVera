@@ -183,7 +183,7 @@ Each minute it reads the outreach inbox, then, Monday to Friday 9am to 5pm only:
 npm run leads -- outreach approve-batch --by Basem
 ```
 
-**`auto` mode:** the same for the first 10 sending days, then it approves by itself. Switch to `auto` once you're happy with what `batch` sends.
+**`auto` mode:** the same for the first `LEADGEN_BATCH_DAYS` sending days (default 10; the owner chose 2 on 11 Dec 2026), then it approves by itself. Switch to `auto` once you're happy with what `batch` sends.
 
 **After 5pm on any day it sent**, you get a summary email: what was sent, who replied (answer those yourself), what bounced or opted out, and what was skipped and why.
 
