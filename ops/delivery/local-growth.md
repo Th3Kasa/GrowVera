@@ -96,9 +96,9 @@ PLAN_MATRIX: "AI assistant answers checked: Monthly"; "Tracking in Google and AI
 - **Client provides:** the core region and main services, agreed in the scope.
 - **Steps:**
   1. Run the AI check: `npm run aeo -- --name "…" --suburb "…" --trade "…" --website … --tier mini`. It needs approved engines (`PUBLIC_ENGINES`). With none approved, the check is held and this step is manual: record the answers by hand from each assistant, with the date.
-  2. Record Google positions for the agreed searches in the core region. SerpBear is set up in `ops/vps/serpbear/` after #37 merges; until then, record them by hand from a clean browser and note the location.
+  2. Record Google positions for the agreed searches in the core region. Client tracking in SerpBear is designed in `ops/vps/serpbear/client-tracking.md` but not built yet. Until it is, record them by hand from a clean browser and note the location.
   3. Compare with last month and write three plain lines on what moved.
-- **Tools:** `npm run aeo`, `pipeline/aeo/technical.ts` checks, SerpBear (after #37 merges).
+- **Tools:** `npm run aeo`, `pipeline/aeo/technical.ts` checks, SerpBear once client tracking is built (`ops/vps/serpbear/client-tracking.md`).
 - **How often:** monthly.
 - **Done when:** the check is saved, dated, and in the monthly report.
 - **Measured by:** the saved check itself. Show only what the records show.

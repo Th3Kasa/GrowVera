@@ -90,7 +90,7 @@ PLAN_MATRIX: "Same details on every directory".
 PLAN_MATRIX: "Tracking in Google and AI answers: Every suburb you cover"; "AI assistant answers checked: Monthly, across suburbs".
 
 - **Steps:** as item 5 in `local-growth.md`, for each suburb in the scope.
-  - Google positions per suburb come from SerpBear (`ops/vps/serpbear/`, after #37 merges). Until then they are recorded by hand.
+  - Google positions per suburb come from SerpBear once client tracking is built (design: `ops/vps/serpbear/client-tracking.md`, one domain per client, keywords are service × suburb). Until then they are recorded by hand.
   - AI answers come from `npm run aeo` per suburb when engines are approved, otherwise by hand.
 - **How often:** monthly.
 - **Done when:** a dated table with one row per suburb is in the report.

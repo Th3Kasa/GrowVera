@@ -28,7 +28,7 @@ Save each item with its date, in a private place (not this repository).
 |---|---|---|
 | Scorecard on growvera.com.au | `npm run aeo -- --name "GrowVera" --suburb "Sydney NSW" --trade "Marketing" --website growvera.com.au --tier mini`. The suburb and trade are placeholders; the owner confirms them before the first run. The site and crawler checks run without logins. The AI part needs approved engines (`PUBLIC_ENGINES`); with none, record AI answers by hand. | `pipeline/aeo/` |
 | Search Console | Export impressions, clicks and top queries for the last 3 months. | Google Search Console (manual) |
-| Google positions | After #37 merges, add GrowVera's target searches to SerpBear (`ops/vps/serpbear/`). Until then, record them by hand from a clean browser, noting the location. | SerpBear (after #37) |
+| Google positions | Add GrowVera's target searches to SerpBear on the VPS (`ops/vps/serpbear/README.md`). Until it's running, record them by hand from a clean browser, noting the location. | SerpBear |
 | AI check | The same questions each month, to each approved assistant. Save the answers. | `npm run aeo`, or manual |
 | Enquiries by source | Count free-check enquiries by first-touch source: the `utm_*` fields, referrer and code stored with each lead (`lib/attribution.ts`). | GrowVera CRM (manual export of totals) |
 
@@ -71,4 +71,6 @@ Most of it. The only repo commands that do part of this work are:
 - `lib/claims.ts` (the wording check);
 - `lib/attribution.ts` (first-touch source on GrowVera's own forms).
 
-SerpBear arrives with #37. Everything else in the checklists is marked manual.
+- SerpBear (`ops/vps/serpbear/`), for GrowVera's own Google positions.
+
+Client tracking in SerpBear is a design only (`ops/vps/serpbear/client-tracking.md`). Everything else in the checklists is marked manual.
