@@ -24,7 +24,7 @@ Everything in `local-growth.md`, plus:
 - User access to each lead source they use: SolarQuotes, Hipages, Google and Meta ads accounts, web forms and the phone system or call tracking, as each allows.
 - User access to their CRM or quoting tool, so stalled quotes can be followed up inside it.
 
-**Onboarding conflict (needs an owner decision):** the onboarding PDF currently asks pipeline clients to export open quotes as a CSV and share it as a link. Terms clause 10 says customer data is reached only inside the client's own systems and is never copied into ours. Recommended fix: replace that checklist item with "Give us user access to your CRM or quoting tool". Until the owner decides, don't accept customer CSV files.
+**Customer data (Terms clause 10):** the onboarding PDF asks pipeline clients for user access to their CRM or quoting tool, not for exports. We work inside the client's systems and copy nothing out. Don't accept customer CSV files, spreadsheets or exports, even if a client offers them.
 
 ## 1. Enquiry capture and routing across every lead source
 
