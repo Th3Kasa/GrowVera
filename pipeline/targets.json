@@ -1,262 +1,34 @@
 [
   {
+    "region": "Penrith NSW",
+    "category": "solar installer"
+  },
+  {
     "region": "Blacktown NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Penrith NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Windsor NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Penrith NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Penrith NSW",
-    "category": "Tiler"
+    "category": "solar installer"
   },
   {
     "region": "Campbelltown NSW",
-    "category": "Handyman"
+    "category": "solar installer"
   },
   {
-    "region": "Campbelltown NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Campbelltown NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Lawn mowing"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Tiler"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Rubbish removal"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Camden NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Windsor NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Windsor NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Wollongong NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Wollongong NSW",
-    "category": "Mobile mechanic"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Mobile mechanic"
+    "region": "Castle Hill NSW",
+    "category": "solar installer"
   },
   {
     "region": "Penrith NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Penrith NSW",
-    "category": "Carpenter"
+    "category": "ducted air conditioning installer"
   },
   {
     "region": "Blacktown NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Lawn mowing"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Tiler"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Electrician"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Katoomba NSW",
-    "category": "Fencing contractor"
-  },
-  {
-    "region": "Katoomba NSW",
-    "category": "Electrician"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Tiler"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Electrician"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Camden NSW",
-    "category": "Lawn mowing"
-  },
-  {
-    "region": "Camden NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Windsor NSW",
-    "category": "Tiler"
-  },
-  {
-    "region": "Windsor NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Tiler"
-  },
-  {
-    "region": "Penrith NSW",
-    "category": "Plumber"
+    "category": "ducted air conditioning installer"
   },
   {
     "region": "Campbelltown NSW",
-    "category": "Fencing contractor"
+    "category": "ducted air conditioning installer"
   },
   {
-    "region": "Campbelltown NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Pressure washing"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Plumber"
-  },
-  {
-    "region": "Blacktown NSW",
-    "category": "Electrician"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Fencing contractor"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Pressure washing"
-  },
-  {
-    "region": "Liverpool NSW",
-    "category": "Plumber"
-  },
-  {
-    "region": "Katoomba NSW",
-    "category": "Handyman"
-  },
-  {
-    "region": "Katoomba NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Katoomba NSW",
-    "category": "Carpenter"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Lawn mowing"
-  },
-  {
-    "region": "Richmond NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Wollongong NSW",
-    "category": "Gardener"
-  },
-  {
-    "region": "Wollongong NSW",
-    "category": "Pressure washing"
-  },
-  {
-    "region": "Wollongong NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Rubbish removal"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Painter"
-  },
-  {
-    "region": "Gosford NSW",
-    "category": "Plumber"
+    "region": "Castle Hill NSW",
+    "category": "ducted air conditioning installer"
   }
 ]

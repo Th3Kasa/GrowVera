@@ -1,0 +1,223 @@
+/**
+ * Offline tests for the lead generation system (npm run leads:test, in CI).
+ * No network: fixtures and stub fetchers only.
+ */
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { findBannedClaims } from "../../lib/claims";
+import { lintBatch } from "../../lib/outreachLint";
+import http from "node:http";
+import { candidates, fixtureDeps } from "./fixtures";
+import * as cli from "./cli";
+import { scoreLead } from "./score";
+import { guardedFetch } from "./fetchSafe";
+import { addressShown } from "./signals";
+import { draftSha, gatedTransition, transition, weeklyLetterCount, WEEKLY_LETTER_CAP } from "./queue";
+import { dueTouches } from "./schedule";
+import { assertNotSuppressed, syncSuppression } from "./send";
+import { run as siteTests } from "./tests/site";
+import { run as queueTests } from "./tests/queue";
+import { run as studyTests } from "./tests/study";
+import { run as probeTests } from "../tests/airtableProbe";
+
+async function main() {
+  // storeDir() reads LEADGEN_DIR at call time.
+  process.env.LEADGEN_DIR = join(mkdtempSync(join(tmpdir(), "leadgen-")), ".leadgen");
+  // Each area's own tests.
+  await siteTests();
+  await queueTests();
+  await probeTests();
+  await studyTests();
+
+  // DNS rebinding: the default fetcher checks the address it connects to.
+  {
+    const server = http.createServer((_q, r) => r.end("private")).listen(0, "127.0.0.1");
+    await new Promise((ok) => server.once("listening", ok));
+    const port = (server.address() as { port: number }).port;
+    await assert.rejects(() => guardedFetch(`http://localhost:${port}/`), /non-public/, "guardedFetch refuses a host that resolves to loopback at connect time");
+    server.close();
+  }
+
+  // End to end: the dry run, in a temp store, without PDFs (CI has no browser download).
+  const now = new Date("2026-12-10T10:00:00+11:00");
+  const r = await cli.dryRun({ now, pdf: false, log: () => {} });
+
+  assert.equal(r.queue.length, 20, "a batch of 20 first emails");
+  assert.ok(r.lint.ok, "first emails pass outreach:lint");
+  assert.equal(r.refused.length, 2, "two fixture addresses are refused by the consent checks");
+  assert.ok(r.refused.some((x) => /cl 4\(2\)\(d\)/.test(x)), "a contact page saying 'no unsolicited marketing' blocks inferred consent");
+  assert.ok(r.refused.some((x) => /not found on the page/.test(x)), "an address not shown on the page is refused");
+
+  // Places content is never stored: no review counts, ratings, or Places-only fields.
+  const stored = readFileSync(join(r.store.dir, "leads.json"), "utf8") + readFileSync(join(r.store.dir, "queue.json"), "utf8");
+  for (const k of ["reviewCount", "userRatingCount", "rating", "displayName", "formattedAddress", "nationalPhoneNumber"]) assert.ok(!stored.includes(`"${k}"`), `store has no "${k}" field`);
+  for (const c of candidates()) assert.ok(!stored.includes(`"${c.reviewCount}"`) && !new RegExp(`\\b${c.reviewCount} (?:Google )?reviews\\b`).test(stored), `review count of ${c.name} not stored`);
+  // Addresses live only in the evidence log, never in leads.json.
+  assert.ok(!readFileSync(join(r.store.dir, "leads.json"), "utf8").includes("@"), "leads.json holds no email address");
+  for (const c of r.store.contacts()) {
+    assert.equal(c.basis, "role");
+    assert.ok(c.pageCheck.addressShown && !c.pageCheck.refusalPhrase && c.noRefusalStatement, "every stored address has its consent evidence");
+  }
+
+  // First emails: one finding, dated, specific to the installer, source line, STOP and unsubscribe, claims-clean.
+  const emails = readdirSync(join(r.batch, "emails")).filter((f) => f.endsWith(".md"));
+  assert.equal(emails.length, 20);
+  for (const f of emails) {
+    const text = readFileSync(join(r.batch, "emails", f), "utf8");
+    assert.deepEqual(findBannedClaims(text, { publicEnginesRaw: "" }), [], `${f} passes the claims guard`);
+    assert.match(text, /growvera\.com\.au\/audit\?c=[A-Z2-9]{6}&utm_source=email/, `${f} has its /audit?c= code`);
+    assert.match(text, /\.example\b/, `${f} names the installer's own domain (fails the remove-the-name test)`);
+    assert.match(text, /I found this address on your website's contact page on \d{1,2} \w+ \d{4}\./, `${f} says where the address came from`);
+    assert.ok(text.includes("Reply STOP and I'll remove you within 2 business days.") && text.includes("{{unsubscribe_url}}"), `${f} has the STOP line and the unsubscribe link`);
+    assert.ok(!/you asked/i.test(text), `${f} does not claim they asked`);
+  }
+
+  // Lint rules for cold email.
+  const good = r.queue[0].draft;
+  const lintOne = async (raw: string) => (await lintBatch([{ path: join(r.batch, "emails", "x.md"), raw }], { today: "2026-12-10" })).files[0].failures.map((f) => f.rule);
+  assert.ok((await lintOne(good.replace(/I found this address[^\n]*\n/, ""))).includes("cold-source"), "no source line fails");
+  assert.ok((await lintOne(good.replace("I'm Sam", "You asked me to write. I'm Sam"))).includes("cold-opening"), "claiming they asked fails");
+  assert.ok((await lintOne(good.replace("step: 0", "step: 3"))).includes("followup-step"), "a third follow-up fails");
+  assert.ok((await lintOne(good.replace("Reply STOP and I'll remove you within 2 business days.", ""))).includes("opt-out"), "no STOP line fails");
+  const leaked = await lintBatch([{ path: "ops/drafts/batches/x/cold.md", raw: good }], { today: "2026-12-10" });
+  assert.ok(!leaked.ok && leaked.files[0].failures.some((f) => f.rule === "sender-block"), "a dry-run email outside the dry-run folder fails on the sample sender");
+
+  // The consent evidence gate, with the fixture site.
+  const lead = r.store.leads().find((l) => l.site.finalUrl?.includes("nepean-sun-solar"))!;
+  const base = { email: "hello@nepean-sun-solar.example", pageUrl: "https://nepean-sun-solar.example/contact", basis: "role" as const, noRefusalStatement: true, by: "Basem", now };
+  await assert.rejects(() => cli.checkContact(lead, { ...base, pageUrl: "https://www.facebook.com/x" }, fixtureDeps()), /own site/, "an address from another site is refused");
+  await assert.rejects(() => cli.checkContact(lead, { ...base, noRefusalStatement: false }, fixtureDeps()), /no-refusal-statement/, "the person must confirm the no-refusal check");
+  await assert.rejects(() => cli.checkContact(lead, { ...base, basis: "staff" as never }, fixtureDeps()), /--basis/, "only owner or role addresses");
+  const guessed = await cli.checkContact(lead, { ...base, email: "basem.guess@nepean-sun-solar.example" }, fixtureDeps());
+  assert.throws(() => r.store.addContact(guessed), /not found on the page/, "a guessed address is refused");
+
+  // addressShown matches the whole address only; addContact itself checks the page is on the lead's own site.
+  {
+    assert.equal(addressShown("<p>Write to myinfo@acme-solar.example today</p>", "info@acme-solar.example"), false, "myinfo@ does not confirm info@");
+    assert.equal(addressShown("<p>Email info@acme-solar.example.</p>", "info@acme-solar.example"), true);
+    assert.equal(addressShown('<a href="mailto:info@acme-solar.example">Email us</a>', "info@acme-solar.example"), true);
+    assert.equal(addressShown("<p>info@acme-solar.example.au</p>", "info@acme-solar.example"), false, "a longer domain does not match");
+    const ok = await cli.checkContact(lead, base, fixtureDeps());
+    assert.throws(() => r.store.addContact({ ...ok, pageUrl: "https://elsewhere.example/contact" }), /lead's own site/, "addContact refuses a page on another site even if a caller skips checkContact");
+  }
+
+  // The site check never returns an email address (no harvesting: Spam Act Part 3).
+  for (const l of r.store.leads()) assert.ok(!JSON.stringify(l.site).includes("@"), "site check output carries no address");
+
+  // Sending: approve (lint + confirmation) then mark sent; the email_sent event drives the follow-ups.
+  {
+    const store = r.store;
+    const item = store.queue().find((q) => q.step === "email")!;
+    await assert.rejects(() => gatedTransition(store, item.key, "approved", "Basem", now, { confirmed: true }), /outreach:lint failed/, "the sample sender cannot be approved outside a dry run");
+    store.putQueueItem({ ...item, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(item.draft), report: "" } });
+    await assert.rejects(() => gatedTransition(store, item.key, "approved", "Basem", now, {}), /outreach:lint failed|--confirmed/, "approval needs the on-phone confirmation");
+    // Stand-in for a real-sender draft that passed lint (the gate re-lints, so stamp it again).
+    const fresh = store.queue().find((q) => q.key === item.key)!;
+    store.putQueueItem({ ...fresh, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(fresh.draft), report: "" } });
+    transition(store, item.key, "approved", "Basem", now);
+    transition(store, item.key, "posted", "Basem", now);
+    assert.ok(store.events(item.leadId).some((e) => e.type === "email_sent" && e.step === "email"), "sending records email_sent");
+    const due = dueTouches(store, new Date("2026-12-13T10:00:00+11:00")).due.filter((t) => t.leadId === item.leadId);
+    assert.deepEqual(due.map((t) => t.step), ["followup1"], "follow-up 1 is due on day +3");
+    // The weekly cap counts first emails however they were recorded (queue or by hand).
+    const before = weeklyLetterCount(store, now);
+    assert.equal(before, 1, "the email marked sent counts once");
+    for (let i = before; i < WEEKLY_LETTER_CAP; i++) store.appendEvent({ type: "email_sent", leadId: `cap-${i}`, at: now.toISOString(), step: "email", by: "Basem" });
+    assert.equal(weeklyLetterCount(store, now), WEEKLY_LETTER_CAP);
+    const another = store.queue().find((q) => q.step === "email" && q.status === "pending_review")!;
+    store.putQueueItem({ ...another, lint: { ok: true, at: now.toISOString(), draftSha: draftSha(another.draft), report: "" } });
+    transition(store, another.key, "approved", "Basem", now);
+    assert.throws(() => transition(store, another.key, "posted", "Basem", now), /weekly cap/, "the 21st first email in a week is refused");
+  }
+
+  // The site examples in ops/drafts pass, one batch per kind.
+  for (const kind of ["letter", "callcard"]) {
+    const dir = join(process.cwd(), "ops/drafts/site-examples", kind);
+    const drafts = readdirSync(dir).map((f) => ({ path: `ops/drafts/site-examples/${kind}/${f}`, raw: readFileSync(join(dir, f), "utf8") }));
+    assert.ok((await lintBatch(drafts, { today: "2026-11-12" })).ok, `ops/drafts/site-examples/${kind} passes outreach:lint`);
+  }
+
+  // Letters and calls are off unless explicitly opted in (owner decision 10 Dec 2026).
+  delete process.env.LEADGEN_OPT_IN;
+  assert.throws(() => cli.requireOptIn("letters"), /switched off/);
+  assert.throws(() => cli.requireOptIn("calls"), /switched off/);
+  process.env.LEADGEN_OPT_IN = "letters";
+  assert.doesNotThrow(() => cli.requireOptIn("letters"));
+  assert.throws(() => cli.requireOptIn("calls"), /switched off/);
+  delete process.env.LEADGEN_OPT_IN;
+
+  // Scoring: tier caps and freshness.
+  const site = r.store.leads()[0].site;
+  const stale = scoreLead({ site, reviewCount: 40, now: new Date("2026-12-30T10:00:00+11:00") });
+  assert.equal(stale.grade, "D", "a 20-day-old site check is capped at D");
+  assert.match(stale.cap ?? "", /14-day rule/);
+  assert.ok(!JSON.stringify(scoreLead({ site, reviewCount: 47, now })).includes("47"), "score output never carries the review count");
+  assert.equal(scoreLead({ site, reviewCount: 5, now }).disqualified, "too few Google reviews for the ICP");
+
+  // --by must be a real person.
+  assert.equal(cli.leadCode("FIXTURE_x"), cli.leadCode("FIXTURE_x"), "codes are stable");
+  // Opt-outs reach the site's do-not-contact list (the store /api/unsubscribe writes to), with no network when the CRM is unset.
+  {
+    const saved = { k: process.env.AIRTABLE_API_KEY, b: process.env.AIRTABLE_BASE_ID, be: process.env.CRM_BACKEND, f: globalThis.fetch };
+    try {
+      delete process.env.CRM_BACKEND;
+      delete process.env.AIRTABLE_API_KEY;
+      delete process.env.AIRTABLE_BASE_ID;
+      assert.match((await syncSuppression([], "x"))[0], /no email address/);
+      assert.match((await syncSuppression(["a@b.example"], "x"))[0], /by hand/, "unset CRM falls back to the manual reminder");
+      process.env.AIRTABLE_API_KEY = "test-only";
+      process.env.AIRTABLE_BASE_ID = "appTEST";
+      const posted: string[] = [];
+      globalThis.fetch = (async (_u: unknown, init?: { method?: string; body?: string }) => {
+        if (init?.method === "POST") {
+          posted.push(init.body ?? "");
+          return new Response(JSON.stringify({ records: [{ id: "rec1", fields: { Email: "a@b.example" }, createdTime: "" }] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ records: [] }), { status: 200 });
+      }) as typeof fetch;
+      const lines = await syncSuppression(["A@b.example", "a@b.example"], "replied STOP");
+      assert.equal(posted.length, 1, "one Suppression row per address, case-insensitive");
+      assert.ok(posted[0].includes("a@b.example") && /added to the do-not-contact list/.test(lines[0]));
+    } finally {
+      globalThis.fetch = saved.f;
+      for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+  // The do-not-contact check before an email is marked ready: Airtable here, D1 in scripts/d1-test.ts; no store fails closed.
+  {
+    const saved = { k: process.env.AIRTABLE_API_KEY, b: process.env.AIRTABLE_BASE_ID, be: process.env.CRM_BACKEND, f: globalThis.fetch };
+    try {
+      delete process.env.CRM_BACKEND;
+      delete process.env.AIRTABLE_API_KEY;
+      delete process.env.AIRTABLE_BASE_ID;
+      await assert.rejects(() => assertNotSuppressed("a@b.example"), /not configured/, "no CRM: refuse rather than skip the check");
+      process.env.AIRTABLE_API_KEY = "test-only";
+      process.env.AIRTABLE_BASE_ID = "appTEST";
+      globalThis.fetch = (async (u: unknown) => {
+        const hit = decodeURIComponent(String(u)).toLowerCase().includes("stopped@b.example");
+        return new Response(JSON.stringify({ records: hit ? [{ id: "rec1", fields: { Email: "stopped@b.example" }, createdTime: "" }] : [] }), { status: 200 });
+      }) as typeof fetch;
+      await assert.rejects(() => assertNotSuppressed("Stopped@b.example"), /do-not-contact list \(airtable/, "an Airtable Suppression row blocks the email");
+      await assertNotSuppressed("fine@b.example");
+      globalThis.fetch = (async () => new Response("upstream error", { status: 503 })) as typeof fetch;
+      await assert.rejects(() => assertNotSuppressed("fine@b.example"), /could not read the do-not-contact list/, "an Airtable outage refuses rather than reads as clear");
+    } finally {
+      globalThis.fetch = saved.f;
+      for (const [k, v] of [["AIRTABLE_API_KEY", saved.k], ["AIRTABLE_BASE_ID", saved.b], ["CRM_BACKEND", saved.be]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+  console.log("leadgen tests: ok");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

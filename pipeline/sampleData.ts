@@ -3,11 +3,11 @@ import { stableId } from "./util";
 
 /**
  * Offline sample prospects — used when GOOGLE_PLACES_API_KEY is not set so the
- * whole pipeline runs end-to-end with no external dependencies. Photos are
- * deterministic placeholders that resolve when online.
+ * whole pipeline runs end-to-end with no external dependencies. No photos.
  */
-function photo(seed: string): string {
-  return `https://picsum.photos/seed/${seed}/1200/800`;
+/** No outside image host (it would get every demo visitor's IP address): sample businesses have no photos. */
+function photo(_seed: string): string {
+  return "";
 }
 
 const raw: Omit<Business, "id" | "score">[] = [

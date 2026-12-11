@@ -1,0 +1,44 @@
+# SerpBear (v-serpbear) for GrowVera rank tracking.
+#
+# Version: v6.0.0, released 8 Nov 2026. Licence: MIT.
+# Image: vontainment/v-serpbear, pinned by digest so a re-tag cannot change what runs.
+#
+# Network: the port is published on TAILSCALE_IP only (set in .env), so the app is
+# reachable over Tailscale and not from the public interface. Do not change this to 0.0.0.0.
+#
+# To update the pin:
+#   1. docker pull vontainment/v-serpbear:6.0.0
+#      (or the new tag, e.g. 6.0.1)
+#   2. docker inspect --format '{{index .RepoDigests 0}}' vontainment/v-serpbear:6.0.0
+#      This prints vontainment/v-serpbear@sha256:<digest>
+#   3. Copy the new sha256 value into the image line below, and update the tag to match.
+#   4. Read the upstream CHANGELOG first. Then run: docker compose up -d
+#      Run ./backup.sh before any update.
+
+services:
+  serpbear:
+    image: vontainment/v-serpbear:6.0.0@sha256:06599cad9e167d86c735bed8118f69153454e4710e887cbbfabe06030ef2dd52
+    container_name: serpbear
+    restart: unless-stopped
+    shm_size: 1024MB
+    env_file: .env
+    # Binds to the Tailscale address only. TAILSCALE_IP must be set in .env.
+    # Compose stops with an error if it is missing.
+    ports:
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env}:3030:3000"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/app/settings"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    read_only: false
+    security_opt:
+      - no-new-privileges:true

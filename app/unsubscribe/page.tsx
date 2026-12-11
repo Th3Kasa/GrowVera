@@ -70,6 +70,16 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
     );
   }
 
+  // The founder was alerted to add the address by hand (the list could not be written just then). Unsigned, so it claims nothing about any address.
+  if (status === "recorded") {
+    return (
+      <Shell title="We have your request">
+        <p style={para}>We&apos;ll remove you within 2 business days, so {SITE.name} stops sending you marketing email. If you asked us for a free Scorecard, we still send it, because you requested it.</p>
+        <p style={para}>If marketing email from us reaches you after that, reply STOP or write to {mail}.</p>
+      </Shell>
+    );
+  }
+
   const check = t ? verifyUnsubscribeToken(t) : null;
 
   if (check?.ok) {
