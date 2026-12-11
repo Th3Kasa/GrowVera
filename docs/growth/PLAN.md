@@ -50,7 +50,7 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 
 ## Out of scope / needs the owner
 
-See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the real sender details in `lib/site.ts SENDER`.
+See the owner checklist in the PR body: the Airtable plan and key, re-enabling `lead-engine.yml`, `GOOGLE_PLACES_API_KEY`, confirming the place ID exemption, the DNC Register Type A subscription, Search Console DNS, Google Business Profile, deploying v-serpbear, the DataForSEO top-up, and the sender's phone and postal address as the `SENDER_PHONE` and `SENDER_POSTAL_ADDRESS` secrets.
 
 ## Changes after the advisor review (10 Dec 2026)
 
@@ -93,4 +93,18 @@ Confirmed in this session and via the coordinating session: no posted letters, a
 - `letters`, `render`, `wash` (Do Not Call Register) and `callcard` refuse to run unless `LEADGEN_OPT_IN=letters` and/or `calls` is set. The code stays so the decision can be reversed. Nothing in CI produces a letter or a call list.
 - The Do Not Call Register subscription and the printing and postage costs are parked.
 - The Google Places API stays: `discover` uses it to find installers for the email flow (`GOOGLE_PLACES_API_KEY`, owner to supply when ready).
-- The sender details in `lib/site.ts SENDER` stay required: every email identifies the sender (Spam Act s17).
+- The sender details (`lib/sender.ts SENDER`; phone and postal address from secrets) stay required: every email identifies the sender (Spam Act s17).
+
+## Owner decision, 10 Dec 2026 (latest): automatic collection and sending
+
+The owner asked for "the least amount of human interaction while still staying safe and legal", reports that their lawyer okayed collecting published business addresses (Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients.), and confirmed in this session: "Build it as described". This reverses two 11 Nov rules (no email harvesting, no auto-sending) for first contact with installers. Built on `claude/outreach-auto`, a separate draft PR stacked on #37.
+
+| Piece | Where | Rule it meets |
+|---|---|---|
+| Collector: own site only, at most 4 pages, every hop refused off-host; role address or the only published address; refusal scan of every page; ICP trade words; fails closed | `pipeline/leadgen/collect.ts` | Spam Act s22(2), Sch 2 cl 4(2)(a)–(g) |
+| Evidence record to the CRM `ContactEvidence` table first, never the repo | `pipeline/leadgen/evidence.ts` | s16(5) |
+| No collection until the live Privacy Policy describes it | `assertCollectionPolicyLive` in `send.ts` | APP 5, ACL s18 |
+| Sender: kill switch `LEADGEN_AUTOSEND` off/batch/auto (default off); batch approval for the first 10 sending days; business hours; daily cap and random gaps; SPF/DKIM/DMARC; finding re-check; strict suppression; RFC 8058 one-click unsubscribe; inbox read first (reply stops, opt-out or bounce suppresses); daily summary | `pipeline/leadgen/autosend.ts` | s17, s18, Sch 2 cl 6, ACL s18/s29 |
+| CLI: `collect`, `outreach status / discover / approve-batch / tick / loop` | `pipeline/leadgen/cli.ts` | — |
+
+Before switching it on (owner): Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients. Then: the Privacy wording in `law-check.md` merged and live; the CRM `ContactEvidence` table (Cloudflare session, #38); an outreach mailbox with SPF, DKIM and DMARC; and the Zoho acceptable-use policy and sending limits checked (not reachable from the build session).

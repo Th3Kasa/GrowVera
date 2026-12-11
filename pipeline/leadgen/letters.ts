@@ -10,7 +10,8 @@
  * come from the installer's OWN website, never from Places.
  */
 import QRCode from "qrcode";
-import { SENDER, SITE } from "../../lib/site";
+import { SITE } from "../../lib/site";
+import { SENDER, senderProblems } from "../../lib/sender";
 import { EXAMPLE_SENDER } from "../../lib/outreachLint";
 import { ICP } from "./icp";
 import { bestFinding } from "./score";
@@ -28,9 +29,9 @@ export interface Sender {
   email: string;
 }
 
-/** The real sender from lib/site.ts SENDER, or undefined until the owner records it. */
+/** The real sender (legal name in lib/site.ts; phone and postal address from SENDER_PHONE / SENDER_POSTAL_ADDRESS), or undefined if any is missing or malformed. */
 export function realSender(): Sender | undefined {
-  if (!SENDER.legalName || !SENDER.phone || !SENDER.postalAddress) return undefined;
+  if (senderProblems().length) return undefined;
   return { name: SITE.founderFirstName, legalName: SENDER.legalName, phone: SENDER.phone, postalAddress: SENDER.postalAddress, email: SENDER.email };
 }
 
@@ -301,7 +302,7 @@ export function buildColdEmail(lead: Lead, o: ColdOptions): { draft: string; sig
   const corridor = ICP.corridors[lead.corridor].label;
   const source = `I found this address on your website's ${pageLabel(o.contact.pageUrl)} page on ${seen}.`;
   const subject =
-    o.step === 0 ? `${domain}: something I noticed on the home page` : o.step === 1 ? `Re: ${domain}: something I noticed on the home page` : `Last note: ${domain}`;
+    o.step === 0 ? `${domain}: something I noticed on the home page` : o.step === 1 ? `Following up: ${domain}: something I noticed on the home page` : `Last note: ${domain}`;
   const body =
     o.step === 0
       ? `Hi ${o.businessName},

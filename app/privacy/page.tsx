@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
           </li>
           <li>
-            <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows, with the page and the date we saw it there. A person copies the address by hand; we don&apos;t use software to collect addresses, and we don&apos;t use addresses from directories, social media or bought lists. We keep this record on our own computer. The emails we send stay in our mailbox (Zoho Mail), and if you opt out, your address goes on our do-not-contact list (section 4).
+            <strong>If we contact your business first:</strong> your business name and phone and the checks we ran on your public website, and the business email address your website shows. Either a person copies it from your website, or our software finds it on your own website: the software reads only your site (your home page and up to three of your contact, enquiry, quote or about pages on the same site), takes only an address published there for contacting the business, and skips your business if your site says you don&apos;t want unsolicited messages or anything about the address is unclear. We don&apos;t use addresses from directories, social media or bought lists, and we don&apos;t guess addresses or test whether they work. We keep the page, the date and a short extract of the text around the address in our records (Airtable or Cloudflare, section 5) as our record of why we emailed. The emails we send stay in our mailbox (Zoho Mail), and if you opt out, your address goes on our do-not-contact list (section 4).
           </li>
           <li>
             <strong>If you book a call:</strong> your name, email, booking time and any reason you give for cancelling. After you send the form, the &quot;Pick a time&quot; link opens Cal.com with your name, email, mobile number (if you gave one) and a short note (business name, trade, suburb and your answers to the optional questions) already filled in. On the booking page, the plan you picked (if any) is added to the booking notes. Nothing reaches Cal.com unless you open a booking link or calendar.
@@ -115,16 +115,16 @@ export default function PrivacyPage() {
         <P>We share personal information only with the service providers that help us run GrowVera, and only what each one needs.</P>
         <Ul>
           <li>
-            <strong>Airtable</strong> (United States) stores enquiries, client records, the do-not-contact list and email logs: your form details, answers, Scorecard and payment references.
+            <strong>Airtable</strong> (United States) stores enquiries, client records, the do-not-contact list and email logs: your form details, answers, Scorecard and payment references. For a business we contact first, it also stores the business details, the email address and the record of where and when we found it.
           </li>
           <li>
-            <strong>Zoho Mail</strong> (Australia) sends and receives our email: your email address and our messages to you.
+            <strong>Zoho Mail</strong> (Australia) sends and receives our email, including from the separate address we use to contact businesses first: your email address and our messages to you.
           </li>
           <li>
             <strong>Vercel</strong> and <strong>Cloudflare</strong> (both United States) host the website while we move it from Vercel to Cloudflare, which serves it from data centres worldwide. Either may serve your visit, and both keep standard request logs such as IP address, browser and page visited. Cloudflare also stores enquiries and the do-not-contact list in its database (D1) for our test site, and will store the records listed under Airtable for the live site once we move them there from Airtable.
           </li>
           <li>
-            <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs.
+            <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs. It also runs our software for contacting businesses first, which handles the business&apos;s public details, its email address, the record of where we found it and the emails we send and receive while it runs. We keep those details out of its run logs.
           </li>
           <li>
             <strong>Google Places</strong> (United States) looks up your public Google Business Profile from your business name and suburb.

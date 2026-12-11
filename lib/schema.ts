@@ -13,6 +13,8 @@
  *   Suppression  lib/clientMail.ts, pipeline/outreach.ts
  *   Outreach     pipeline/outreach.ts, pipeline/optimizer.ts
  *   Experiments  pipeline/optimizer.ts
+ *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
+ *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -204,6 +206,47 @@ export const SCHEMA: TableSpec[] = [
       f("Active", "checkbox"),
       f("UpdatedAt", "dateTime"),
     ],
+  },
+  {
+    key: "contactEvidence",
+    defaultName: "ContactEvidence",
+    required: false,
+    purpose: "Spam Act s16(5) evidence for each address the lead collector accepted (Sch 2 cl 4(2)), append-only, never edited or deleted. Without it the collector accepts nothing",
+    fields: [
+      f("LeadId"),
+      f("Email"),
+      f("Basis", "select", true, "role | owner | sole"),
+      f("Rule"),
+      f("PageUrl"),
+      f("FetchedAt", "dateTime"),
+      f("Snippet", "longText"),
+      f("PageSha256"),
+      f("PagesScanned", "longText", true, "JSON list of {url, fetchedAt, sha256}"),
+      f("RefusalScan"),
+      f("Collector"),
+      f("CreatedBy"),
+    ],
+  },
+  {
+    key: "prospectLeads",
+    defaultName: "ProspectLeads",
+    required: false,
+    purpose: "installer prospects found by the lead system (Places place id and own-site findings only, no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Data", "longText", true, "the lead as JSON (pipeline/leadgen/types.ts Lead)"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachQueue",
+    defaultName: "OutreachQueue",
+    required: false,
+    purpose: "first emails and follow-ups with their review status, used when outreach runs on GitHub Actions",
+    fields: [f("Key"), f("LeadId"), f("Status"), f("Data", "longText", true, "the queue item as JSON"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachEvents",
+    defaultName: "OutreachEvents",
+    required: false,
+    purpose: "append-only outreach log (sends, replies, opt-outs, collector results; no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Type"), f("At", "dateTime"), f("Data", "longText", true, "the event as JSON")],
   },
 ];
 

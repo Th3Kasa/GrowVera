@@ -10,8 +10,8 @@ before anything is posted, rung or sent. The linter is `scripts/outreach-lint.ts
 ## The rules this enforces (owner decisions, 11 Nov 2026)
 
 - **First contact (owner decision 10 Dec 2026, replacing "no cold email" of
-  11 Nov).** One `cold` email to an address copied by hand from the installer's
-  own website, under inferred consent (Spam Act Sch 2 cl 4(2); see
+  11 Nov).** One `cold` email to an address copied by hand from, or found by the
+  collector on, the installer's own website, under inferred consent (Spam Act Sch 2 cl 4(2); see
   `docs/growth/law-check.md` and the `kind: cold` section below). Every other
   email kind still needs express consent: the form's marketing box, a clear yes
   on the phone, or a reply, recorded on their Leads row (`ConsentMarketing`,
@@ -66,7 +66,7 @@ Postal address: <PO Box or street, suburb, STATE postcode>
 ```
 
 The ABN must be GrowVera's (`SITE.abn` in `lib/site.ts`). Once the owner records
-the legal name, phone and postal address in `SENDER` in `lib/site.ts`, the
+the legal name in `SENDER` (`lib/sender.ts`) and the phone and postal address in `SENDER_PHONE` / `SENDER_POSTAL_ADDRESS` (never in the repo), the
 linter requires those exact values; until then it checks their shape and warns.
 The examples use sample details (Sam Citizen, 02 5550 1234, an ACMA number
 range reserved for fiction). They fail anywhere outside the examples and the

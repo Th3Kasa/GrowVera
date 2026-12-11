@@ -6,7 +6,7 @@ These guides are for Basem, the owner. Each one is a set of manual steps in a we
 | --- | --- | --- |
 | [search-console.md](./search-console.md) | Google Search Console: domain property, DNS verification, sitemap, indexing checks, weekly checks | Under an hour, plus the DNS wait |
 | [bing-webmaster.md](./bing-webmaster.md) | Bing Webmaster Tools: import from Search Console, sitemap check | A short sitting |
-| [google-business-profile.md](./google-business-profile.md) | Google Business Profile as a service-area business, and how to ask for reviews | About an hour, plus verification wait |
+| [google-business-profile.md](./google-business-profile.md) | A client installer's profile: manager access, service-area set-up, the one-time clean-up, monthly updates, review requests and measurement. GrowVera has no profile of its own (owner decision 11 Dec 2026). | Per client: the clean-up once, then monthly |
 
 ## Order
 

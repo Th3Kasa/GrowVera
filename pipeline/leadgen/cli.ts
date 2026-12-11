@@ -21,6 +21,9 @@
  *   npm run leads -- consent LEAD_ID --channel email --granted yes --words "..." --by Basem
  *   npm run leads -- funnel-import                          read Scorecard requests with a letter code from Airtable Leads (1-2 API calls)
  *   npm run leads -- list                                  each lead: id, code, grade, website, whether an address is recorded
+  npm run leads -- collect [--limit 20]                  find each lead's address on its OWN website (evidence to the CRM first)
+  npm run leads -- outreach status|discover|approve-batch --by Basem|tick|loop
+       automatic outreach (LEADGEN_AUTOSEND=off|batch|auto; off by default): docs/growth/first-batch.md
   npm run leads -- due | funnel | held
  */
 import { createHash } from "node:crypto";
@@ -36,9 +39,15 @@ import { formatFunnel, funnel } from "./funnel";
 import { ICP } from "./icp";
 import { buildCallCard, buildColdEmail, buildLetter, COLD_TEMPLATE, draftBody, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
 import { readyToSend, syncSuppression } from "./send";
+import { collectAddress, COLLECTOR_VERSION } from "./collect";
+import { recordEvidence, type EvidenceWriter } from "./evidence";
+import { outreachConfig, ownerApprovesToday, realDeps, tick } from "./autosend";
+import { openCrmStore, type CrmSession } from "./crmStore";
+import { installRedactingConsole, publicLogs } from "./log";
+import { senderProblems } from "../../lib/sender";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
-import { edit, enqueue, gatedTransition, next, WEEKLY_LETTER_CAP, weeklyLetterCount } from "./queue";
-import { assertPolicyLive } from "./send";
+import { edit, enqueue, gatedTransition, next, weeklyCap, weeklyLetterCount } from "./queue";
+import { assertCollectionPolicyLive, assertPolicyLive } from "./send";
 import { addBusinessDays, callingHoursOk, dueTouches, heldShare, DNC_MAX_AGE_DAYS } from "./schedule";
 import { scoreLead } from "./score";
 import { checkSite } from "./siteCheck";
@@ -262,6 +271,70 @@ export function queueColdEmail(store: LeadStore, lead: Lead, sender: Sender, con
   return enqueue(store, { leadId: lead.id, step: stepKey, template: COLD_TEMPLATE, draft, signal: signal.id, hold }, by, now);
 }
 
+/** Queues a first email for each graded lead with an evidenced address (skips closed businesses). Returns log lines. */
+export async function queueFirstEmails(store: LeadStore, sender: Sender, who: string, now: Date): Promise<string[]> {
+  const log: string[] = [];
+  const queued = new Set(store.queue().map((q) => q.key));
+  for (const lead of store.leads()) {
+    const contact = store.contacts(lead.id).at(-1);
+    if (!contact || queued.has(`${lead.id}:email`) || lead.score.grade === "D" || isSuppressed(store, lead.id)) continue;
+    const status = await placeStatus(lead.placeId);
+    if (status && status !== "OPERATIONAL") {
+      log.push(`skip ${lead.code}: Google lists it as ${status}`);
+      continue;
+    }
+    const item = queueColdEmail(store, lead, sender, contact, 0, who, now);
+    log.push(`queued ${item.key}${item.hold ? ` (HELD: ${item.hold})` : ""}`);
+  }
+  return log;
+}
+
+/** Queues the day +3 and day +8 follow-ups that are due (none after a reply, bounce or opt-out). */
+export function queueFollowups(store: LeadStore, sender: Sender, who: string, now: Date): string[] {
+  const log: string[] = [];
+  for (const t of dueTouches(store, now).due.filter((x) => x.step === "followup1" || x.step === "followup2")) {
+    const lead = store.getLead(t.leadId);
+    const contact = store.contacts(t.leadId).at(-1);
+    const first = store.events(t.leadId).find((e) => e.type === "email_sent" && e.step === "email");
+    if (!lead || !contact || !first || isSuppressed(store, t.leadId) || store.queue().some((q) => q.key === t.key)) continue;
+    const item = queueColdEmail(store, lead, sender, contact, t.step === "followup1" ? 1 : 2, who, now, first.at);
+    log.push(`queued ${item.key}`);
+  }
+  return log;
+}
+
+/**
+ * Runs the collector on up to `limit` graded leads that have no address yet and
+ * were not tried before. Evidence goes to the CRM first; only then is the
+ * address recorded locally for the queue. Returns log lines.
+ */
+export async function collectAddresses(store: LeadStore, now: Date, limit: number, deps: FetchDeps = defaultDeps, write?: EvidenceWriter, policyLive: () => Promise<void> = assertCollectionPolicyLive): Promise<string[]> {
+  const log: string[] = [];
+  await policyLive();
+  const tried = new Set(store.events().filter((e) => e.type === "collect").map((e) => e.leadId));
+  const todo = store.leads().filter((l) => !store.contacts(l.id).length && !tried.has(l.id) && l.score.grade !== "D" && l.site.status === "own" && !isSuppressed(store, l.id)).slice(0, limit);
+  for (const lead of todo) {
+    const r = await collectAddress(lead, deps, () => now);
+    const at = now.toISOString();
+    if (!r.ok) {
+      const reason = r.refusal ? `${r.skip}: "${r.refusal}"` : r.skip;
+      store.appendEvent({ type: "collect", leadId: lead.id, at, accepted: false, reason, by: COLLECTOR_VERSION });
+      log.push(`skip ${lead.code}: ${reason}`);
+      continue;
+    }
+    try {
+      await recordEvidence(r.evidence, COLLECTOR_VERSION, write);
+      store.addContact(r.evidence);
+      store.appendEvent({ type: "collect", leadId: lead.id, at, accepted: true, reason: r.evidence.auto!.rule, by: COLLECTOR_VERSION });
+      log.push(`address for ${lead.code} (${r.evidence.auto!.rule})`);
+    } catch (err) {
+      // No evidence in the CRM: not accepted, and not marked as tried, so it is retried later.
+      log.push(`not accepted for ${lead.code}: ${(err as Error).message}`);
+    }
+  }
+  return log;
+}
+
 /**
  * Posted letters and calls are OFF (owner, 10 Dec 2026: no letters, "I will
  * not cold call"). The code stays so the owner can reverse it: set
@@ -278,6 +351,9 @@ function need<T>(v: T | undefined, what: string): T {
   if (v === undefined || v === "") throw new Error(`missing ${what}`);
   return v;
 }
+
+/** The redacting console is installed once per process (nested runs reuse it). */
+let redacting = false;
 
 async function main(argv: string[]) {
   // The owner's local .env (UNSUBSCRIBE_SECRET, GOOGLE_PLACES_API_KEY, the CRM vars). Values already set win.
@@ -305,6 +381,8 @@ async function main(argv: string[]) {
       page: { type: "string" },
       basis: { type: "string" },
       "no-refusal-statement": { type: "boolean", default: false },
+      limit: { type: "string" },
+      store: { type: "string" },
     },
   });
   const [cmd, sub, arg] = positionals;
@@ -319,12 +397,28 @@ async function main(argv: string[]) {
     await dryRun({ now, pdf: !values["no-pdf"] });
     return;
   }
-  const store = new LeadStore();
+  const useCrm = values.store === "crm" || process.env.LEADGEN_STORE === "crm";
+  let opened: LeadStore | undefined;
+  if (publicLogs() && !redacting) {
+    redacting = true;
+    installRedactingConsole(() => (opened ? opened.leads().flatMap((l) => [l.site.identity.name ?? "", ...opened!.contacts(l.id).map((c) => c.email)]) : []));
+  }
+  const session = useCrm ? await openCrmStore() : undefined;
+  const store = session?.store ?? new LeadStore();
+  opened = store;
+  try {
+    await runCommand(store, session);
+  } finally {
+    // Write what this run changed, even when it stopped part-way (a send attempt must never be lost).
+    await session?.flush();
+  }
+  return;
 
+  async function runCommand(store: LeadStore, session: CrmSession | undefined): Promise<void> {
   switch (cmd) {
     case "discover": {
       const trade = need(values.trade, "--trade solar|hvac") as Trade;
-      const corridor = need(values.corridor, "--corridor penrith|blacktown|campbelltown|hills") as Corridor;
+      const corridor = need(values.corridor, `--corridor ${Object.keys(ICP.corridors).join("|")}`) as Corridor;
       if (!ICP.trades[trade] || !ICP.corridors[corridor]) throw new Error("unknown trade or corridor (see ops/icp.md)");
       const found = await placesSearch(trade, corridor);
       let kept = 0;
@@ -359,35 +453,63 @@ async function main(argv: string[]) {
     }
     case "emails": {
       const sender = realSender();
-      if (!sender) throw new Error("the real sender (legal name, phone, postal address) is not recorded in lib/site.ts SENDER yet. Use dry-run until it is.");
-      const who = by();
-      const queued = new Set(store.queue().map((q) => q.key));
-      for (const lead of store.leads()) {
-        const contact = store.contacts(lead.id).at(-1);
-        if (!contact || queued.has(`${lead.id}:email`) || lead.score.grade === "D" || isSuppressed(store, lead.id)) continue;
-        const status = await placeStatus(lead.placeId);
-        if (status && status !== "OPERATIONAL") {
-          console.log(`  skip ${lead.code}: Google lists it as ${status}`);
-          continue;
-        }
-        const item = queueColdEmail(store, lead, sender, contact, 0, who, now);
-        console.log(`  queued ${item.key}${item.hold ? ` (HELD: ${item.hold})` : ""}`);
-      }
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      for (const line of await queueFirstEmails(store, sender, by(), now)) console.log(`  ${line}`);
       return;
     }
     case "followups": {
       const sender = realSender();
-      if (!sender) throw new Error("record the real sender in lib/site.ts SENDER first");
-      const who = by();
-      for (const t of dueTouches(store, now).due.filter((x) => x.step === "followup1" || x.step === "followup2")) {
-        const lead = store.getLead(t.leadId);
-        const contact = store.contacts(t.leadId).at(-1);
-        const first = store.events(t.leadId).find((e) => e.type === "email_sent" && e.step === "email");
-        if (!lead || !contact || !first || store.queue().some((q) => q.key === t.key)) continue;
-        const item = queueColdEmail(store, lead, sender, contact, t.step === "followup1" ? 1 : 2, who, now, first.at);
-        console.log(`  queued ${item.key}`);
-      }
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      for (const line of queueFollowups(store, sender, by(), now)) console.log(`  ${line}`);
       return;
+    }
+    case "collect": {
+      const limit = Number(values.limit ?? 20);
+      for (const line of await collectAddresses(store, now, Number.isInteger(limit) && limit > 0 ? limit : 20)) console.log(`  ${line}`);
+      return;
+    }
+    case "outreach": {
+      const action = sub ?? "status";
+      const cfg = outreachConfig();
+      if (action === "approve-batch") {
+        const who = by();
+        if (/^outreach$/i.test(who)) throw new Error("approve-batch needs a real person's name (--by, or the workflow's 'by' box)");
+        const r = await ownerApprovesToday(store, who, now);
+        console.log(`${r.approved.length} approved${r.failed.length ? `, ${r.failed.length} not approved:\n  ${r.failed.join("\n  ")}` : ""}`);
+        return;
+      }
+      if (action === "discover") {
+        const areas = (process.env.LEADGEN_AREAS || Object.keys(ICP.corridors).join(",")).split(",").map((s) => s.trim()).filter(Boolean) as Corridor[];
+        const trades = (process.env.LEADGEN_TRADES || Object.keys(ICP.trades).join(",")).split(",").map((s) => s.trim()).filter(Boolean) as Trade[];
+        for (const trade of trades) for (const corridor of areas) await main(["discover", "--trade", trade, "--corridor", corridor, ...(session ? ["--store", "crm"] : [])]);
+        return;
+      }
+      if (action === "status") {
+        console.log(`mode ${cfg.mode}; daily cap ${cfg.dailyCap}; weekly cap ${weeklyCap()}; batch days ${cfg.batchDays}; sender ${cfg.smtp.user || "(OUTREACH_SMTP_USER not set)"}; domain ${cfg.domain || "?"}; DKIM selector ${cfg.dkimSelector || "(not set)"}`);
+        return;
+      }
+      if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop");
+      const sender = realSender();
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (session && action === "loop") throw new Error("with --store crm, run `outreach tick` on a schedule (one tick per run)");
+      const deps = { ...(await realDeps(cfg)), ...(session ? { persist: () => session.flush() } : {}) };
+      const queueDue = async () => {
+        // A refusal to collect (e.g. the Privacy Policy is not updated yet) must not stop sends to addresses already evidenced.
+        const collected = await collectAddresses(store, new Date(), 5).catch((err: Error) => [`collector: ${err.message}`]);
+        return [...collected, ...(await queueFirstEmails(store, sender, "outreach", new Date())), ...queueFollowups(store, sender, "outreach", new Date())];
+      };
+      for (;;) {
+        try {
+          const r = await tick(store, cfg, deps, new Date(), queueDue);
+          console.log(`${new Date().toISOString()}  ${r.status}${r.sent ? ` ${r.sent}` : ""}${r.inbox.length ? `\n  ${r.inbox.join("\n  ")}` : ""}`);
+        } catch (err) {
+          // Fail closed for this run only (nothing was sent); try again next minute.
+          console.error(`${new Date().toISOString()}  stopped this run: ${(err as Error).message}`);
+          if (action === "tick") throw err;
+        }
+        if (action === "tick") return;
+        await new Promise((res) => setTimeout(res, 60_000));
+      }
     }
     case "send": {
       const key = need(sub, "queue item KEY");
@@ -404,7 +526,7 @@ async function main(argv: string[]) {
     case "letters": {
       requireOptIn("letters");
       const sender = realSender();
-      if (!sender) throw new Error("the real sender (legal name, phone, postal address) is not recorded in lib/site.ts SENDER yet. Use dry-run until it is.");
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
       const who = by();
       const queued = new Set(store.queue().map((q) => q.key));
       for (const lead of store.leads()) {
@@ -483,7 +605,7 @@ async function main(argv: string[]) {
       if (!w) throw new Error(`no Do Not Call Register wash in the last ${DNC_MAX_AGE_DAYS} days for ${id}. Wash first.`);
       if (w.type === "dnc_wash" && w.onRegister) throw new Error(`${id} is on the Do Not Call Register. Do not call.`);
       const sender = realSender();
-      if (!sender) throw new Error("record the real sender in lib/site.ts SENDER first");
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
       if (!callingHoursOk(now)) console.warn("Outside calling hours now (9am-8pm weekdays, 9am-5pm Saturday, never Sunday or a national public holiday). Do not call until then.");
       console.log(buildCallCard(lead, { sender, businessName: lead.site.identity.name ?? lead.code, dncWashedAt: w.at.slice(0, 10) }));
       return;
@@ -517,7 +639,7 @@ async function main(argv: string[]) {
       const id = need(sub, "LEAD_ID");
       const step = need(values.step, "--step email|followup1|followup2") as "email" | "followup1" | "followup2";
       if (!["email", "followup1", "followup2"].includes(step)) throw new Error("--step must be email, followup1 or followup2");
-      if (step === "email" && weeklyLetterCount(store, now) >= WEEKLY_LETTER_CAP) throw new Error(`weekly cap: ${WEEKLY_LETTER_CAP} first contacts already sent in the last 7 days`);
+      if (step === "email" && weeklyLetterCount(store, now) >= weeklyCap()) throw new Error(`weekly cap: ${weeklyCap()} first contacts already sent in the last 7 days`);
       store.appendEvent({ type: "email_sent", leadId: id, at: now.toISOString(), step, by: by() });
       console.log(`${step} recorded for ${id}`);
       return;
@@ -567,6 +689,7 @@ async function main(argv: string[]) {
       return;
     default:
       console.log(readFileSync(join(process.cwd(), "pipeline/leadgen/cli.ts"), "utf8").match(/\/\*\*([\s\S]*?)\*\//)?.[1].replace(/^ \* ?/gm, "") ?? "");
+  }
   }
 }
 

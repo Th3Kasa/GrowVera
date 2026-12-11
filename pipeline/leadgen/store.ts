@@ -52,32 +52,52 @@ function readJson<T>(file: string, fallback: T): T {
   return JSON.parse(fs.readFileSync(file, "utf8")) as T;
 }
 
-export class LeadStore {
-  private leadList: Lead[] = [];
-  private queueList: QueueItem[] = [];
+/**
+ * Where the store keeps its data. The file backend (pipeline/.leadgen/) is the
+ * local mode; pipeline/leadgen/crmStore.ts keeps the same data in the CRM for
+ * outreach on GitHub Actions (loaded at the start of a run, written at the end).
+ */
+export interface StoreBackend {
+  /** A label for messages and the dry-run check (the folder, for files). */
+  readonly label: string;
+  readLeads(): Lead[];
+  readQueue(): QueueItem[];
+  writeLeadsQueue(leads: Lead[], queue: QueueItem[]): void;
+  readContacts(): ContactEvidence[];
+  appendContact(c: ContactEvidence): void;
+  readEvents(): LeadEvent[];
+  appendEvent(e: LeadEvent): void;
+  /** Runs fn while no other writer can change leads or the queue. */
+  withLock(fn: () => void): void;
+}
 
-  constructor(readonly dir: string = storeDir()) {
-    fs.mkdirSync(dir, { recursive: true });
-    this.load();
+const readLines = <T>(file: string): T[] =>
+  fs.existsSync(file)
+    ? fs
+        .readFileSync(file, "utf8")
+        .split("\n")
+        .filter((line) => line.trim() !== "")
+        .map((line) => JSON.parse(line) as T)
+    : [];
+
+export class FileBackend implements StoreBackend {
+  constructor(readonly label: string = storeDir()) {
+    fs.mkdirSync(label, { recursive: true });
   }
-
   private file(name: string): string {
-    return path.join(this.dir, name);
+    return path.join(this.label, name);
   }
-
-  /** (Re)reads leads.json and queue.json. A missing file is an empty store. */
-  load(): void {
-    this.leadList = readJson<Lead[]>(this.file("leads.json"), []);
-    this.queueList = readJson<QueueItem[]>(this.file("queue.json"), []);
+  readLeads(): Lead[] {
+    return readJson<Lead[]>(this.file("leads.json"), []);
   }
-
+  readQueue(): QueueItem[] {
+    return readJson<QueueItem[]>(this.file("queue.json"), []);
+  }
   /** Writes leads.json and queue.json atomically (tmp file, then rename). */
-  save(): void {
-    assertNoEmail(this.leadList, "leads");
-    for (const q of this.queueList) assertNoEmail(q, `queue ${q.key}`, this.allowedFor(q));
+  writeLeadsQueue(leads: Lead[], queue: QueueItem[]): void {
     for (const [name, data] of [
-      ["leads.json", this.leadList],
-      ["queue.json", this.queueList],
+      ["leads.json", leads],
+      ["queue.json", queue],
     ] as const) {
       const target = this.file(name);
       const tmp = `${target}.tmp`;
@@ -85,21 +105,23 @@ export class LeadStore {
       fs.renameSync(tmp, target);
     }
   }
-
-  upsertLead(lead: Lead): void {
-    assertNoEmail(lead, `lead ${lead.id}`);
-    this.mutate(() => {
-      const i = this.leadList.findIndex((l) => l.id === lead.id);
-      if (i >= 0) this.leadList[i] = lead;
-      else this.leadList.push(lead);
-    });
+  readContacts(): ContactEvidence[] {
+    return readLines<ContactEvidence>(this.file("contacts.jsonl"));
   }
-
+  appendContact(c: ContactEvidence): void {
+    fs.appendFileSync(this.file("contacts.jsonl"), JSON.stringify(c) + "\n");
+  }
+  readEvents(): LeadEvent[] {
+    return readLines<LeadEvent>(this.file("events.jsonl"));
+  }
+  appendEvent(e: LeadEvent): void {
+    fs.appendFileSync(this.file("events.jsonl"), JSON.stringify(e) + "\n");
+  }
   /**
    * Every write re-reads the files under a lock first, so the CLI and the
    * /admin/queue page (next dev) cannot overwrite each other's changes.
    */
-  mutate(fn: () => void): void {
+  withLock(fn: () => void): void {
     const lock = this.file(".lock");
     let fd: number | undefined;
     for (let i = 0; i < 100 && fd === undefined; i++) {
@@ -115,13 +137,58 @@ export class LeadStore {
     }
     if (fd === undefined) throw new Error(`store is locked (${lock}); another command is writing. Try again.`);
     try {
-      this.load();
       fn();
-      this.save();
     } finally {
       fs.closeSync(fd);
       fs.rmSync(lock, { force: true });
     }
+  }
+}
+
+export class LeadStore {
+  private leadList: Lead[] = [];
+  private queueList: QueueItem[] = [];
+  readonly backend: StoreBackend;
+
+  constructor(dirOrBackend: string | StoreBackend = storeDir()) {
+    this.backend = typeof dirOrBackend === "string" ? new FileBackend(dirOrBackend) : dirOrBackend;
+    this.load();
+  }
+
+  /** The folder (file mode) or the backend's label. */
+  get dir(): string {
+    return this.backend.label;
+  }
+
+  /** (Re)reads leads and the queue. A missing file is an empty store. */
+  load(): void {
+    this.leadList = this.backend.readLeads();
+    this.queueList = this.backend.readQueue();
+  }
+
+  /** Writes leads and the queue. */
+  save(): void {
+    assertNoEmail(this.leadList, "leads");
+    for (const q of this.queueList) assertNoEmail(q, `queue ${q.key}`, this.allowedFor(q));
+    this.backend.writeLeadsQueue(this.leadList, this.queueList);
+  }
+
+  upsertLead(lead: Lead): void {
+    assertNoEmail(lead, `lead ${lead.id}`);
+    this.mutate(() => {
+      const i = this.leadList.findIndex((l) => l.id === lead.id);
+      if (i >= 0) this.leadList[i] = lead;
+      else this.leadList.push(lead);
+    });
+  }
+
+  /** Re-reads under the backend's lock, applies fn, and saves. */
+  mutate(fn: () => void): void {
+    this.backend.withLock(() => {
+      this.load();
+      fn();
+      this.save();
+    });
   }
 
   getLead(id: string): Lead | undefined {
@@ -158,7 +225,7 @@ export class LeadStore {
    */
   addContact(c: ContactEvidence): void {
     if (!/^[^@\s<>()]+@[^@\s<>()]+\.[a-z]{2,}$/i.test(c.email)) throw new Error(`"${c.email}" is not an email address`);
-    if (c.basis !== "owner" && c.basis !== "role") throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
+    if (c.basis !== "owner" && c.basis !== "role" && !(c.basis === "sole" && c.auto)) throw new Error('basis must be "owner" or "role" (Spam Act Sch 2 cl 4(2)(a))');
     if (c.noRefusalStatement !== true) throw new Error("the no-refusal-statement check (Sch 2 cl 4(2)(d)) must be confirmed");
     const lead = this.getLead(c.leadId);
     if (!lead) throw new Error(`no lead ${c.leadId}`);
@@ -172,33 +239,31 @@ export class LeadStore {
     if (!host(lead.site.finalUrl) || host(c.pageUrl) !== host(lead.site.finalUrl)) throw new Error(`the page must be on the lead's own site (${host(lead.site.finalUrl) || "unknown"}), not ${host(c.pageUrl) || c.pageUrl}`);
     if (!c.pageCheck.addressShown) throw new Error("the address was not found on the page given; it must be conspicuously published there");
     if (c.pageCheck.refusalPhrase) throw new Error(`the page says "${c.pageCheck.refusalPhrase}": no inferred consent (Sch 2 cl 4(2)(d))`);
-    if (!c.by || /^(dry-run|bot|agent|claude)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");
-    fs.appendFileSync(this.file("contacts.jsonl"), JSON.stringify(c) + "\n");
+    if (c.auto) {
+      // Collector: the full s16(5) record or nothing (cl 4(2) fields, the page and the scan).
+      const a = c.auto;
+      if (!a.rule || !a.snippet || !/^[0-9a-f]{64}$/.test(a.pageSha256) || a.refusalScan !== "none" || !a.pagesScanned.length || !a.pagesScanned.some((p) => p.url === c.pageUrl) || !a.collector)
+        throw new Error(`incomplete evidence record for ${c.leadId}: rule, snippet, page sha256, pages scanned and the refusal scan are all required`);
+      if (a.pagesScanned.some((p) => host(p.url) !== host(lead.site.finalUrl))) throw new Error("the collector read a page off the lead's own site");
+    } else if (!c.by || /^(dry-run|bot|agent|claude|collect\.v\d+)$/i.test(c.by) && !this.dir.includes(".leadgen/dry-run")) throw new Error("a real person must add the address (--by)");
+    this.backend.appendContact(c);
     // The consent basis, for the schedule and the funnel (no address in the event).
     this.appendEvent({ type: "consent", leadId: c.leadId, at: c.seenAt, channel: "email", granted: true, words: `inferred (Spam Act Sch 2 cl 4(2)), basis ${c.basis}: address published on ${c.pageUrl}`, by: c.by });
   }
 
   contacts(leadId?: string): ContactEvidence[] {
-    const file = this.file("contacts.jsonl");
-    if (!fs.existsSync(file)) return [];
-    const all = fs.readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as ContactEvidence);
+    const all = this.backend.readContacts();
     return leadId === undefined ? all : all.filter((c) => c.leadId === leadId);
   }
 
   appendEvent(e: LeadEvent): void {
     assertNoEmail(e, `event ${e.type}`);
-    fs.appendFileSync(this.file("events.jsonl"), JSON.stringify(e) + "\n");
+    this.backend.appendEvent(e);
   }
 
-  /** All events, or only those for one lead, in file (write) order. */
+  /** All events, or only those for one lead, in write order. */
   events(leadId?: string): LeadEvent[] {
-    const file = this.file("events.jsonl");
-    if (!fs.existsSync(file)) return [];
-    const all = fs
-      .readFileSync(file, "utf8")
-      .split("\n")
-      .filter((line) => line.trim() !== "")
-      .map((line) => JSON.parse(line) as LeadEvent);
+    const all = this.backend.readEvents();
     return leadId === undefined ? all : all.filter((e) => e.leadId === leadId);
   }
 }

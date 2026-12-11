@@ -58,7 +58,25 @@ Clients: `New` → `mini_requested` → `mini_sent` → `audit_paid` → `audit_
 ### `Experiments` (optional; written by the weekly optimizer)
 `Key`, `Channel` (single select), `Variant`, `Sent` (number), `Replied` (number), `Booked` (number), `ReplyRate` (number), `BookingRate` (number), `Active` (checkbox), `UpdatedAt` (date/time, ISO).
 
-Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE` and `AIRTABLE_EXPERIMENTS_TABLE`; preflight follows the overrides.
+### `ContactEvidence` (optional until automatic outreach is switched on)
+The lead collector's record of why each address may be emailed (Spam Act s16(5)). One row per accepted address, written before the address is used; append-only, never edited or deleted. Without this table the collector accepts nothing. Create it with these fields (all single line text unless noted):
+`LeadId`, `Email`, `Basis` (single select: `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date/time, ISO, include time), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text: JSON), `RefusalScan`, `Collector`, `CreatedBy`. On Cloudflare D1 the table comes from `migrations/0002_contact_evidence.sql` (Actions → D1 migrate).
+
+**Outreach store tables** (optional; only when outreach runs on GitHub Actions).
+The lead system's own store, kept in the CRM so scheduled jobs can run it (pipeline/leadgen/crmStore.ts). No email address is stored in `ProspectLeads` or `OutreachEvents`; `OutreachQueue` holds the email drafts.
+
+### `ProspectLeads`
+`LeadId`, `Data` (long text: JSON), `UpdatedAt` (date/time, ISO).
+
+### `OutreachQueue`
+`Key`, `LeadId`, `Status`, `Data` (long text: JSON), `UpdatedAt` (date/time, ISO).
+
+### `OutreachEvents`
+`LeadId`, `Type`, `At` (date/time, ISO), `Data` (long text: JSON). Append-only.
+
+On Cloudflare D1 these come from `migrations/0003_outreach_store.sql` (Actions → D1 migrate).
+
+Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE`, `AIRTABLE_EXPERIMENTS_TABLE`, `AIRTABLE_CONTACT_EVIDENCE_TABLE`, `AIRTABLE_PROSPECT_LEADS_TABLE`, `AIRTABLE_OUTREACH_QUEUE_TABLE` and `AIRTABLE_OUTREACH_EVENTS_TABLE`; preflight follows the overrides.
 
 **Token scopes** (personal access token, with the base added): `data.records:read`, `data.records:write` and `schema.bases:read` (preflight needs the last one).
 

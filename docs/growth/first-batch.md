@@ -2,7 +2,7 @@
 
 For Basem. Every command below exists in `pipeline/leadgen/cli.ts`; run `npm run leads` with no arguments to see them all.
 
-> **Sending: TBC.** You are deciding between today's flow (you copy each address by hand, approve each email, and send it yourself from Zoho) and an assisted-copy plus automated-send design. Steps 1–3 below hold either way. The copy, approve and send steps go here once you decide. The opt-out rules at the end hold either way.
+> **Automatic outreach** (owner decision, 10 Dec 2026): the tool finds addresses on installers' own websites and sends by itself during business hours, **off until you switch it on**. Setup first, then "Automatic outreach" below.
 
 ## Local setup (once)
 
@@ -61,7 +61,7 @@ CLOUDFLARE_D1_TOKEN=
 
 **Expected cost: unverified.** This session could not open Google's pricing page.
 
-- **Usage:** one search per area and trade, so 8 searches a week if you run all 8 weekly. Plus one "is it still open" check per email prepared, at most 20 a week. Together, roughly 120 calls a month.
+- **Usage:** one search per area and trade: 8 areas × 2 trades = 16 searches a week if you run them all weekly. Plus one "is it still open" check per first email prepared (up to the weekly cap: 20 a week to start, 50 at 10 a day). Together, roughly 150 calls a month to start and about 290 at 10 emails a day.
 - **Price tier:** the search asks for rating, review count, phone and website. Google prices those fields at a higher tier than a plain search.
 - **Free allowance:** Google gives a free monthly allowance on each kind of call, and this volume is likely to fit inside it.
 
@@ -115,18 +115,89 @@ Each line shows:
 - the website;
 - whether an address is recorded yet.
 
-## Copy, approve and send: TBC
+## Automatic outreach
 
-Waiting on your decision about assisted copy and automated sending.
+The tool now finds each installer's address on their own website, sends the emails itself during business hours, and stops by itself on any reply, bounce or unsubscribe. It starts **off**.
 
-Before the first real email, two things must be done whichever way you choose:
+### Before you switch it on (once)
 
-- Your legal name, a phone number and a postal address must be in `lib/site.ts` (`SENDER`). Send them to Claude to add.
-- The live www.growvera.com.au/privacy page must show "If we contact your business first". The tool checks it and refuses until it does.
+1. **Legal review:** Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients. The questions for that review are in `docs/growth/law-check.md`, "For the owner to check".
+2. **The Privacy Policy update** (in this PR, `app/privacy/page.tsx`; summary in `docs/growth/law-check.md`, "Privacy Policy") merged and live. The tool checks the live page and reads no installer's site until it says "our software finds it on your own website". When #42 merges, set `LEGAL_UPDATED.privacy` in `components/LegalDocument.tsx` to the real merge date (it shows the date #37 changed the policy until then).
+3. **The CRM evidence table** (`ContactEvidence`) exists. The tool accepts no address without it.
+   - **On Cloudflare D1** (after the move): GitHub → Actions → **D1 migrate** → Run workflow. Pick `preview`, leave the box empty and run it once to see what is pending; then run again with the box set to `migrate preview`. Repeat with `production` and `migrate production`.
+   - **On Airtable** (before the move): in the base, add a table named `ContactEvidence` with these fields, all single line text unless noted: `LeadId`, `Email`, `Basis` (single select with options `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date, with time, ISO), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text), `RefusalScan`, `Collector`, `CreatedBy`. Then run `npm run preflight` to check it.
+4. **Your sender details.** The legal name is in `lib/sender.ts`. Your phone and postal address go **only** into two GitHub Actions secrets, `SENDER_PHONE` and `SENDER_POSTAL_ADDRESS` (or your local `.env`), never into the repository: it is public. The postal address needs a state and postcode ("PO Box 1, Sydney NSW 2001"). Nothing is drafted or sent until both are set, and the public run logs mask both.
+5. **A separate outreach domain and mailbox** (your decision, 10 Dec 2026; the domain isn't bought yet). Add the domain to Zoho, create the mailbox with an app password, and set up SPF, DKIM and DMARC for that domain. Every email still names GrowVera and its ABN. Then warm it up slowly (see Raising the volume). In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
+6. **Add to `.env`:**
+   ```
+   OUTREACH_SMTP_USER=        # the outreach mailbox address
+   OUTREACH_SMTP_PASS=        # its Zoho app password
+   SENDER_PHONE=              # your phone, for the sender block (never commit it)
+   SENDER_POSTAL_ADDRESS=     # e.g. PO Box 1, Sydney NSW 2001 (never commit it)
+   OUTREACH_DKIM_SELECTOR=    # from Zoho Mail admin, Email Authentication
+   # OUTREACH_DOMAIN=         # only if the domain to check differs from the mailbox's
+   LEADGEN_DAILY_CAP=10       # week 1
+   LEADGEN_WEEKLY_CAP=50      # 5 days at the daily cap
+   LEADGEN_AUTOSEND=batch     # off | batch | auto
+   NOTIFY_TO=                 # where the daily summary goes
+   ```
 
-## Opt-outs and bounces (whichever way you choose)
+### Run it on GitHub (recommended: your computer can be off)
 
-Within 2 business days of any STOP reply, "not interested" or bounce:
+The **Outreach** workflow (GitHub → Actions) does everything below on a schedule. It keeps its records in the CRM, not on your computer.
+
+1. **Database tables:** Actions → **D1 migrate** → run for `preview`, then `production` (it adds `ContactEvidence`, `ProspectLeads`, `OutreachQueue` and `OutreachEvents`). On Airtable instead, create those tables as `pipeline/research/SETUP.md` lists.
+2. **Secrets** (Settings → Secrets and variables → Actions → Secrets): `OUTREACH_SMTP_USER`, `OUTREACH_SMTP_PASS`, `SENDER_PHONE`, `SENDER_POSTAL_ADDRESS`, `UNSUBSCRIBE_SECRET` (same as the Worker), `GOOGLE_PLACES_API_KEY`. These are usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, and the Airtable ones if you're still on Airtable.
+3. **Variables** (same page → Variables): `OUTREACH_DKIM_SELECTOR`, `OUTREACH_DOMAIN` (if different from the mailbox's), `LEADGEN_DAILY_CAP` (10), `LEADGEN_WEEKLY_CAP` (50), and last of all **`LEADGEN_AUTOSEND`** = `batch`. Until that variable says `batch` or `auto`, the workflow does nothing.
+4. **Each morning in batch mode:** Actions → **Outreach** → Run workflow → action `approve-batch`, by `Basem`. That's the one click.
+5. **To stop everything:** set `LEADGEN_AUTOSEND` to `off` (or delete it).
+
+It runs every 30 minutes on weekdays (it only sends 9am–5pm Sydney time), finds new installers every Monday morning, and emails you the summary after 5pm. The run logs are public (the repository is public), so they show only counts and codes, never a business's name, address or website.
+
+The rest of this section is the same thing on your own computer, if you ever want to run it locally.
+
+### Every week
+
+```
+npm run leads -- outreach discover
+```
+
+This finds installers in all 8 areas and both trades (`LEADGEN_AREAS`, `LEADGEN_TRADES` narrow it). 16 Google calls.
+
+### Every day
+
+Keep this running on your computer during business hours (or schedule `outreach tick` every 5 minutes):
+
+```
+npm run leads -- outreach loop
+```
+
+Each minute it reads the outreach inbox, then, Monday to Friday 9am to 5pm only:
+- finds addresses for new leads on their own websites, and skips any business that says it doesn't want unsolicited email;
+- prepares first emails and the day +3 and +8 follow-ups;
+- sends one at a time, a few minutes apart, up to the daily cap, re-checking each finding on their live site first.
+
+**`batch` mode:** each morning, approve the day's emails with one command:
+
+```
+npm run leads -- outreach approve-batch --by Basem
+```
+
+**`auto` mode:** the same for the first 10 sending days, then it approves by itself. Switch to `auto` once you're happy with what `batch` sends.
+
+**After 5pm on any day it sent**, you get a summary email: what was sent, who replied (answer those yourself), what bounced or opted out, and what was skipped and why.
+
+### Raising the volume
+
+Week 1 at 10 a day. Each week, raise `LEADGEN_DAILY_CAP` by 5 to 10 (and `LEADGEN_WEEKLY_CAP` to 5 times it) if bounces stayed under 2% and nobody complained. If either goes wrong, set `LEADGEN_AUTOSEND=off` and tell Claude.
+
+### Turning it off
+
+Set `LEADGEN_AUTOSEND=off` in `.env`. Nothing more is approved or sent; the inbox is still read, so replies and opt-outs still stop sequences.
+
+## Opt-outs and bounces you handle yourself
+
+The outreach loop handles replies, opt-outs and bounces that reach the outreach mailbox. For anything that reaches you another way (a phone call, your own inbox), within 2 business days:
 
 ```
 npm run leads -- suppress lg-XXXXXXXXXXXX --reason "replied STOP" --by Basem

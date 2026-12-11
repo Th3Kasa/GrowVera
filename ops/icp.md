@@ -19,8 +19,12 @@ Sydney growth corridors. Each corridor is searched by its `searchArea`, and the 
 | Blacktown | Blacktown NSW | Blacktown, Marsden Park, Rouse Hill, Schofields, Doonside |
 | Campbelltown | Campbelltown NSW | Campbelltown, Ingleburn, Leumeah, Minto, Macquarie Fields |
 | The Hills | Castle Hill NSW | Castle Hill, Baulkham Hills, Kellyville, Bella Vista, Norwest |
+| Liverpool | Liverpool NSW | Liverpool, Casula, Prestons, Moorebank, Hoxton Park |
+| Cabramatta and Fairfield | Fairfield NSW | Fairfield, Cabramatta, Canley Vale, Bonnyrigg, Smithfield |
+| Gosford and the Central Coast | Gosford NSW | Gosford, Erina, Terrigal, Wyong, Tuggerah |
+| Wollongong and the Illawarra | Wollongong NSW | Wollongong, Shellharbour, Corrimal, Dapto, Thirroul |
 
-That is 2 trades × 4 corridors = 8 targets, listed in `pipeline/targets.json`.
+The last four were added by the owner on 10 Dec 2026, with surrounding suburbs. For the lead system that is 2 trades × 8 corridors = 16 searches (`pipeline/leadgen/icp.ts`; `LEADGEN_AREAS` and `LEADGEN_TRADES` narrow a run). The cell runner's `pipeline/targets.json` still lists the first 4 corridors.
 
 ## Fit
 
@@ -90,8 +94,8 @@ First contact is one cold email (owner decision, 10 Dec 2026). It reverses the 1
    - `--basis owner`: a sole trader's or owner's own address.
    - `--basis role`: the business's enquiries or sales address.
    - The system checks that the page is on the lead's own site, that the address is shown there, and that no refusal phrase is on the page. It refuses the record otherwise.
-   - The system never collects addresses itself. Software that searches for or collects addresses is address-harvesting (Spam Act Part 3).
-   - Never: a named staff member, a directory, social media, a guessed address, or a bought or scraped list.
+   - Or the collector finds it (owner decision 10 Dec 2026, later): `npm run leads -- collect` reads at most 4 pages of the lead's own site and accepts only a role address on its own domain or the only address published there, skipping any site with a refusal statement. It is address-harvesting software under Spam Act s4, lawful only under s22(2) because every email it feeds has inferred consent; `docs/growth/law-check.md` rows 3–5 and 12.
+   - Never: a named staff member when a role address exists, a directory, social media, a guessed address, or a bought list or one scraped from anywhere but the installer's own site.
 3. **Queue.** `npm run leads -- emails --by Basem` queues one first email for each graded lead that has an evidenced address. Items marked HELD wait for the owner's decision (for example, no usable name or postal address on the installer's own site).
 4. **Approve, one at a time.** At `/admin/queue` (`LEADGEN_ADMIN=1 npm run dev`), or `npm run leads -- queue approve KEY --confirmed --by Basem`. Before approving, the owner opens the installer's site on a phone and checks the finding is still true. There is no approve-all.
 5. **Send from the owner's own mailbox.** `npm run leads -- send KEY` prints the email and a mailto link. It sends nothing. It refuses to print until: the live Privacy Policy has the "If we contact your business first" section, `UNSUBSCRIBE_SECRET` is set, and the address is not suppressed. The owner sends the email, then runs `npm run leads -- queue posted KEY --by Basem`.

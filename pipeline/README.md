@@ -2,7 +2,8 @@
 
 > **The legacy automated cold-email step stays frozen** (it would email
 > prospects automatically, which is still not allowed). First contact by hand-approved cold email
-> to addresses copied by hand is the 10 Dec 2026 owner decision and lives in
+> to addresses copied by hand (or found by the collector on the installer's own site, with
+> automatic sending behind `LEADGEN_AUTOSEND`, off by default) is the 10 Dec 2026 owner decision and lives in
 > `pipeline/leadgen/` (below). History: owner decision 11 Nov 2026: no cold email
 > to tradies. Emailing public-listing prospects who never asked to hear from
 > us does not meet the express-consent standard we hold ourselves to under the

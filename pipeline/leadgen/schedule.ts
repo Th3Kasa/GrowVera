@@ -83,6 +83,15 @@ export function callingHoursOk(date: Date): boolean {
   return minutes >= 9 * 60 && minutes < 20 * 60;
 }
 
+/** Automatic outreach sends only Mon-Fri 09:00-17:00 Sydney time (AEST/AEDT), never on a listed public holiday. */
+export function sendingHoursOk(date: Date): boolean {
+  assertHolidaysCover(date);
+  if (isHoliday(date)) return false;
+  const { weekday, minutes } = sydneyWeekdayAndMinutes(date);
+  if (weekday === "Sat" || weekday === "Sun") return false;
+  return minutes >= 9 * 60 && minutes < 17 * 60;
+}
+
 /** Adds n business days (Mon-Fri, excluding listed holidays), keeping the time of day. */
 export function addBusinessDays(from: Date, n: number): Date {
   let d = new Date(from.getTime());
@@ -170,6 +179,8 @@ export function dueTouches(store: LeadStore, now: Date): DueTouches {
       due.push({ key: `${lead.id}:email`, leadId: lead.id, step: "email", reason: consent.words.startsWith("inferred") ? "address recorded: queue the first email (npm run leads -- emails), then approve it in the queue" : "express consent: send the Scorecard email from the Leads row" });
       continue;
     }
+    // Any reply or bounce ends the sequence: no follow-up goes to someone who answered.
+    if (events.some((e) => e.type === "reply")) continue;
     const days = sydneyDayDiff(now, new Date(email.at));
     if (days >= FOLLOWUP1_DAY && !sent("followup1")) due.push({ key: `${lead.id}:followup1`, leadId: lead.id, step: "followup1", reason: `${days} days after the email` });
     else if (days >= FOLLOWUP2_DAY && sent("followup1") && !sent("followup2")) due.push({ key: `${lead.id}:followup2`, leadId: lead.id, step: "followup2", reason: `${days} days after the email` });

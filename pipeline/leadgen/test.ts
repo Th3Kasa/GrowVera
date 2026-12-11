@@ -21,6 +21,7 @@ import { run as siteTests } from "./tests/site";
 import { run as queueTests } from "./tests/queue";
 import { run as studyTests } from "./tests/study";
 import { run as probeTests } from "../tests/airtableProbe";
+import { run as autoTests } from "./tests/auto";
 
 async function main() {
   // storeDir() reads LEADGEN_DIR at call time.
@@ -30,6 +31,7 @@ async function main() {
   await queueTests();
   await probeTests();
   await studyTests();
+  await autoTests();
 
   // DNS rebinding: the default fetcher checks the address it connects to.
   {
@@ -103,7 +105,8 @@ async function main() {
     assert.throws(() => r.store.addContact({ ...ok, pageUrl: "https://elsewhere.example/contact" }), /lead's own site/, "addContact refuses a page on another site even if a caller skips checkContact");
   }
 
-  // The site check never returns an email address (no harvesting: Spam Act Part 3).
+  // The site check and lead records carry no address: addresses live only in the evidenced contact record
+  // (the collector's full s16(5) record or a hand-entered one; tests/auto.ts).
   for (const l of r.store.leads()) assert.ok(!JSON.stringify(l.site).includes("@"), "site check output carries no address");
 
   // Sending: approve (lint + confirmation) then mark sent; the email_sent event drives the follow-ups.
@@ -214,6 +217,141 @@ async function main() {
       }
     }
   }
+  // The outreach workflow: kill switch, least privilege, and run steps that only call npm (nothing printed by hand).
+  {
+    const wf = readFileSync(".github/workflows/outreach.yml", "utf8");
+    assert.match(wf, /^\s+if: vars\.LEADGEN_AUTOSEND == 'batch' \|\| vars\.LEADGEN_AUTOSEND == 'auto'$/m, "every run is behind the kill switch");
+    assert.match(wf, /^permissions:\n\s+contents: read$/m);
+    assert.match(wf, /^concurrency:\n\s+group: outreach\n\s+cancel-in-progress: false$/m, "runs never overlap (the CRM store is last-writer-wins)");
+    const runs = [...wf.matchAll(/^\s+(?:- )?run: (.+)$/gm)].map((m) => m[1].trim());
+    assert.deepEqual(runs, ["npm ci", `npm run -s leads -- outreach "$ACTION" --by "\${BY:-outreach}"`], "only npm steps; inputs reach the shell as env, never interpolated");
+    assert.ok(!/echo|printenv|set -x|cat /i.test(runs.join("\n")));
+  }
+
+  // Public Actions logs: no prospect address, name, domain or URL reaches CLI output.
+  {
+    const { spawnSync } = await import("node:child_process");
+    const store = r.store;
+    const secrets = new Set<string>();
+    for (const l of store.leads()) {
+      if (l.site.identity.name) secrets.add(l.site.identity.name.toLowerCase());
+      if (l.site.finalUrl) secrets.add(new URL(l.site.finalUrl).hostname.replace(/^www\./, "").toLowerCase());
+    }
+    for (const c of store.contacts()) secrets.add(c.email.toLowerCase());
+    assert.ok(secrets.size > 20, "the fixture store has names, domains and addresses to leak");
+    const key = store.queue()[0].key;
+    const run = (...args: string[]) => {
+      const p = spawnSync(process.execPath, ["--import", "tsx", "pipeline/leadgen/cli.ts", ...args], {
+        encoding: "utf8",
+        env: { ...process.env, GITHUB_ACTIONS: "true", LEADGEN_DIR: store.dir, GOOGLE_PLACES_API_KEY: "", AIRTABLE_API_KEY: "", AIRTABLE_BASE_ID: "", CRM_BACKEND: "" },
+        timeout: 60_000,
+      });
+      return `${p.stdout}\n${p.stderr}`;
+    };
+    const out = [run("list"), run("queue", "list"), run("queue", "show", key), run("queue", "next"), run("due"), run("funnel"), run("collect", "--limit", "3"), run("outreach", "status"), run("outreach", "tick")].join("\n").toLowerCase();
+    assert.ok(out.includes(key.toLowerCase()), "opaque queue keys are still logged");
+    const leaked = [...secrets].filter((s) => out.includes(s));
+    assert.deepEqual(leaked, [], `prospect details reached the public log: ${leaked.slice(0, 5).join(", ")}`);
+    assert.ok(!/https?:\/\/|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(out), "no URL or email address of any kind in the log");
+  }
+
+  // Follow-ups are new messages (no In-Reply-To), so no subject may pretend to be a reply ("Re:").
+  {
+    const { buildColdEmail, DRY_RUN_SENDER } = await import("./letters");
+    const lead = r.store.leads().find((l) => l.site.finalUrl)!;
+    const contact = { email: "info@example.test", pageUrl: `${lead.site.finalUrl}contact`, seenAt: "2026-12-10T00:00:00.000Z" };
+    for (const step of [0, 1, 2] as const) {
+      const { draft } = buildColdEmail(lead, { sender: DRY_RUN_SENDER, businessName: "there", contact, step, firstSentAt: "2026-12-10T00:00:00.000Z" });
+      const subject = draft.match(/^subject:\s*(.*)$/m)?.[1] ?? "";
+      assert.ok(subject && !/^\W*(?:re|fwd?)\s*:/i.test(subject), `step ${step} subject does not pose as a reply: ${subject}`);
+      if (step === 1) assert.match(subject, /^Following up: /, "follow-up 1 says it is a follow-up");
+    }
+  }
+
+  // The sender's phone and postal address come only from SENDER_PHONE / SENDER_POSTAL_ADDRESS: fail closed, and masked in public logs.
+  {
+    const { realSender } = await import("./letters");
+    const { senderProblems, SENDER } = await import("../../lib/sender");
+    const { LEGAL_PARTY_NAME: OPERATOR_NAME } = await import("../../lib/legalParty");
+    const { EXAMPLE_SENDER } = await import("../../lib/outreachLint");
+    const { installRedactingConsole } = await import("./log");
+    const saved = { phone: process.env.SENDER_PHONE, address: process.env.SENDER_POSTAL_ADDRESS };
+    const set = (phone?: string, address?: string) => {
+      if (phone === undefined) delete process.env.SENDER_PHONE;
+      else process.env.SENDER_PHONE = phone;
+      if (address === undefined) delete process.env.SENDER_POSTAL_ADDRESS;
+      else process.env.SENDER_POSTAL_ADDRESS = address;
+    };
+    try {
+      assert.equal(SENDER.legalName, OPERATOR_NAME);
+      set(undefined, undefined);
+      assert.equal(realSender(), undefined, "no phone or address: no real sender");
+      assert.ok(senderProblems().some((p) => p.includes("SENDER_PHONE")) && senderProblems().some((p) => p.includes("SENDER_POSTAL_ADDRESS")));
+      set(EXAMPLE_SENDER.phone, undefined);
+      assert.equal(realSender(), undefined, "address missing: no real sender");
+      set(EXAMPLE_SENDER.phone, "PO Box 1234, Sydney");
+      assert.equal(realSender(), undefined, "an address without state and postcode is refused");
+      set("12345", EXAMPLE_SENDER.postalAddress);
+      assert.equal(realSender(), undefined, "a phone that is not Australian is refused");
+      set(EXAMPLE_SENDER.phone, EXAMPLE_SENDER.postalAddress);
+      const s = realSender();
+      assert.ok(s && s.phone === EXAMPLE_SENDER.phone && s.postalAddress === EXAMPLE_SENDER.postalAddress && s.legalName === OPERATOR_NAME, "both set: the sender reads them at run time");
+      // Masked on the public log in any spacing; the rest of the line stays.
+      const captured: string[] = [];
+      const realLog = console.log;
+      console.log = (...a: unknown[]) => captured.push(a.join(" "));
+      const restore = installRedactingConsole();
+      try {
+        console.log(`sender block: ${EXAMPLE_SENDER.phone} / ${EXAMPLE_SENDER.postalAddress}`);
+        console.log("phone 0255501234, +61 2 5550 1234; address po box 1234,  sydney nsw 2001");
+        console.log(new Error(`SMTP rejected sender ${EXAMPLE_SENDER.postalAddress}`));
+      } finally {
+        restore();
+        console.log = realLog;
+      }
+      const out = captured.join("\n");
+      assert.equal(captured.length, 3);
+      assert.ok(!/5550|1234|PO Box|po box|NSW 2001|nsw 2001/i.test(out), `sender phone and address are masked: ${out}`);
+      assert.ok(out.includes("sender block:") && out.includes("SMTP rejected sender"), "the rest of each line is kept");
+    } finally {
+      set(saved.phone, saved.address);
+    }
+  }
+
+  // redact and installRedactingConsole directly: the real syncSuppression lines, an Error, a URL, a lead name and new-gTLD hosts.
+  {
+    const { redact, installRedactingConsole } = await import("./log");
+    const secrets = ["x@y.com", "X@Y.Com.Au", "x@gmail.com", "sunrise.solar", "bobsair.energy", "https://acme-solar.com.au/contact", "Acme Solar Pty Ltd", "acme-solar.com.au"];
+    const lines = [
+      "x@y.com added to the do-not-contact list (asked to stop)",
+      "could NOT add X@Y.Com.Au (Airtable 503): add it to the Suppression table by hand within 2 business days",
+      "CRM not configured here: add x@gmail.com to the Suppression table by hand within 2 business days",
+      "checked https://acme-solar.com.au/contact for Acme Solar Pty Ltd",
+      "skipped sunrise.solar and bobsair.energy (refusal statement)",
+    ];
+    const captured: string[] = [];
+    const realLog = console.log;
+    const realError = console.error;
+    console.log = (...a: unknown[]) => captured.push(a.join(" "));
+    console.error = (...a: unknown[]) => captured.push(a.join(" "));
+    const restore = installRedactingConsole(() => ["Acme Solar Pty Ltd"]);
+    try {
+      for (const l of lines) console.log(l);
+      console.error(new Error("fetch failed for acme-solar.com.au (x@y.com)"));
+      console.log({ site: "https://sunrise.solar/", email: "x@gmail.com" });
+    } finally {
+      restore();
+      console.log = realLog;
+      console.error = realError;
+    }
+    const out = captured.join("\n").toLowerCase();
+    assert.equal(captured.length, lines.length + 2, "every line was captured");
+    const leaked = secrets.filter((x) => out.includes(x.toLowerCase()));
+    assert.deepEqual(leaked, [], `redaction let through: ${leaked.join(", ")}\n${out}`);
+    assert.ok(out.includes("added to the do-not-contact list") && out.includes("within 2 business days"), "the rest of each line is kept");
+    assert.equal(redact("queued lg-3f9a for step email (12 today)"), "queued lg-3f9a for step email (12 today)", "ids, counts and statuses pass");
+  }
+
   console.log("leadgen tests: ok");
 }
 

@@ -10,7 +10,7 @@
  */
 
 export type Trade = "solar" | "hvac";
-export type Corridor = "penrith" | "blacktown" | "campbelltown" | "hills";
+export type Corridor = "penrith" | "blacktown" | "campbelltown" | "hills" | "liverpool" | "fairfield" | "centralcoast" | "illawarra";
 
 /** One Places result, IN MEMORY ONLY. Never written to disk. */
 export interface Candidate {
@@ -138,8 +138,11 @@ export interface QueueItem {
 export interface ContactEvidence {
   leadId: string;
   email: string;
-  /** cl 4(2)(a): "owner" = (v) self-employed or (ii) owner/director; "role" = (vii) the business's enquiries or sales function. */
-  basis: "owner" | "role";
+  /**
+   * cl 4(2)(a): "owner" = (v) self-employed or (ii) owner/director; "role" = (vii) the business's enquiries or
+   * sales function; "sole" = the only address the business publishes on its own site (collector only).
+   */
+  basis: "owner" | "role" | "sole";
   /** The page on the installer's OWN site where the address is shown. */
   pageUrl: string;
   /** When the person saw it there (ISO). */
@@ -149,6 +152,15 @@ export interface ContactEvidence {
   /** What the system's own check of the page found (address present, no refusal phrase). */
   pageCheck: { fetchedAt: string; addressShown: boolean; refusalPhrase: string | null };
   by: string;
+  /** Set when the collector (pipeline/leadgen/collect.ts) found the address: the s16(5) evidence record. */
+  auto?: {
+    rule: string;
+    snippet: string;
+    pageSha256: string;
+    pagesScanned: { url: string; fetchedAt: string; sha256: string }[];
+    refusalScan: "none";
+    collector: string;
+  };
 }
 
 export type CallResult = "yes" | "not_now" | "no" | "wrong_number" | "do_not_contact";
@@ -162,6 +174,12 @@ export type LeadEvent =
   | { type: "dnc_wash"; leadId: string; at: string; onRegister: boolean; by: string }
   | { type: "email_sent"; leadId: string; at: string; step: "email" | "followup1" | "followup2"; by: string }
   | { type: "qr_visit"; leadId: string; at: string }
+  /** The outreach mailbox got a reply (or a bounce) for this lead: the sequence stops. No address is kept here. */
+  | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string }
+  /** Written (and saved) just before an automatic send, so a crash can never lead to a second send. */
+  | { type: "send_attempt"; leadId: string; at: string; key: string; by: string }
+  /** The collector's result for this lead: accepted (evidence in the CRM) or why it was skipped. */
+  | { type: "collect"; leadId: string; at: string; accepted: boolean; reason: string; by: string }
   | { type: "scorecard"; leadId: string; at: string }
   | { type: "booked"; leadId: string; at: string }
   | { type: "paid"; leadId: string; at: string };

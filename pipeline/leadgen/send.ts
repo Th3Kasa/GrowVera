@@ -1,6 +1,6 @@
 /**
  * Getting an APPROVED email ready for Basem to send from GrowVera's Zoho Mail
- * mailbox, help@growvera.com.au (SENDER.email in lib/site.ts; outreach:lint
+ * mailbox, help@growvera.com.au (SENDER.email in lib/sender.ts; outreach:lint
  * rejects a draft whose sender block names any other address). The mailto:
  * link cannot pick the From account: send it from that Zoho mailbox only.
  * Nothing here sends anything. Kept free of heavy dependencies because the
@@ -36,6 +36,23 @@ export async function assertNotSuppressed(to: string): Promise<void> {
     throw new Error(`could not read the do-not-contact list (${(err as Error).message}); not marking ${to} ready`);
   }
   if (hit.length) throw new Error(`${to} is on the do-not-contact list (${crm.backend()} Suppression); not sending`);
+}
+
+/**
+ * The phrase the live Privacy Policy must carry before the collector reads any
+ * site (APP 5 and ACL s18: today the policy says a person copies each address by
+ * hand). Draft wording for the lawyer: docs/growth/law-check.md, "Privacy Policy".
+ */
+export const COLLECTION_PHRASE = "our software finds it on your own website";
+
+export async function assertCollectionPolicyLive(fetchImpl: typeof fetch = fetch): Promise<void> {
+  const res = await fetchImpl("https://www.growvera.com.au/privacy", { headers: { "user-agent": "GrowVeraLeadgen/1.0" } }).catch((e: Error) => {
+    throw new Error(`could not read the live Privacy Policy (${e.message}); not collecting`);
+  });
+  const html = (await res.text()).replace(/&#x27;|&apos;|&#39;|’/g, "'");
+  if (!res.ok || !html.includes(COLLECTION_PHRASE)) {
+    throw new Error(`the live Privacy Policy does not yet say how addresses are collected automatically ("${COLLECTION_PHRASE}"). Merge and deploy that change first; until then the collector reads no site.`);
+  }
 }
 
 /** Fill the signed unsubscribe link and build a mailto: for the owner's own mail app. Sends nothing. */

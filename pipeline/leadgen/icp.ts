@@ -40,6 +40,27 @@ export const ICP = {
       searchArea: "Castle Hill NSW",
       suburbs: ["Castle Hill", "Baulkham Hills", "Kellyville", "Bella Vista", "Norwest"],
     },
+    // Added by the owner, 10 Dec 2026, with surrounding suburbs.
+    liverpool: {
+      label: "Liverpool",
+      searchArea: "Liverpool NSW",
+      suburbs: ["Liverpool", "Casula", "Prestons", "Moorebank", "Hoxton Park"],
+    },
+    fairfield: {
+      label: "Cabramatta and Fairfield",
+      searchArea: "Fairfield NSW",
+      suburbs: ["Fairfield", "Cabramatta", "Canley Vale", "Bonnyrigg", "Smithfield"],
+    },
+    centralcoast: {
+      label: "Gosford and the Central Coast",
+      searchArea: "Gosford NSW",
+      suburbs: ["Gosford", "Erina", "Terrigal", "Wyong", "Tuggerah"],
+    },
+    illawarra: {
+      label: "Wollongong and the Illawarra",
+      searchArea: "Wollongong NSW",
+      suburbs: ["Wollongong", "Shellharbour", "Corrimal", "Dapto", "Thirroul"],
+    },
   },
   reviews: {
     /** Fewer than this many reviews disqualifies. Scoring only: never stored or quoted (Google Maps Platform Terms 3.2.3). */

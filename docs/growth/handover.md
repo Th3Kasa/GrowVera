@@ -150,3 +150,5 @@
 Re-check these prices before quoting them anywhere public.
 
 > Note, 10 Dec 2026 (later): the hosting row above was updated after the owner moved hosting to Cloudflare. The DataForSEO row was corrected the same day: v-serpbear 6.0.0 calls the live endpoint, not the standard queue. The rest of this handover is as received.
+
+> Note, 10 Dec 2026 (latest): the owner reversed "no email harvesting" and "no auto-sending" for first contact with installers: addresses are collected automatically from the installer's own website and sending is automated after a batch-approval period, under Spam Act s22(2). See `docs/growth/PLAN.md` (last section) and `docs/growth/law-check.md` (row 12). The rules above are otherwise as received.
