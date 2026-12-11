@@ -46,7 +46,7 @@ Filled from the codebase, never typed in:
 | Checklist 4a: Logo and job photos | IF IN SCOPE | no | no |
 | Checklist 4b: Main lead source and reviews | no | IF IN SCOPE | no |
 | Checklist 4c: Every lead source and reviews | no | no | IF IN SCOPE |
-| Checklist 5: Open quotes CSV | no | no | IF IN SCOPE |
+| Checklist 5: CRM or quoting-tool access | no | no | IF IN SCOPE |
 
 ---
 
@@ -96,7 +96,7 @@ We publish nothing on your website, listings or profiles, and send nothing to yo
 - [ ] *(overhaul)* `IF IN SCOPE` **Send your logo and a few job photos.** Your own photos of real installs, with customer details and house numbers out of shot.
 - [ ] *(capture)* `IF IN SCOPE` **Tell us your main lead source and how you ask for reviews now.** For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.
 - [ ] *(pipeline)* `IF IN SCOPE` **List every lead source and how you ask for reviews now.** Web forms, phone, ads and quote sites, plus who sends review requests.
-- [ ] *(pipeline)* `IF IN SCOPE` **Export your open quotes as a CSV.** From your CRM or quoting tool: first name, suburb, quote date, system and status only. Share it as a file link, not an email attachment.
+- [ ] *(pipeline)* `IF IN SCOPE` **Give us access to your CRM or quoting tool.** Invite [EMAIL] as a user. We work inside it and copy nothing out.
 
 ## What happens next
 
