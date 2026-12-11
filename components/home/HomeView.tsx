@@ -10,6 +10,7 @@ import ScorecardPeek from "@/components/visuals/ScorecardPeek";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
+import { freeCheckLive } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead, muted } from "./ui";
 import { StepsPricingSection } from "./sections";
@@ -23,7 +24,7 @@ import { StepsPricingSection } from "./sections";
 
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
-  { q: "How long does the free Scorecard take?", a: "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
+  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then Basem sends it to you by email. No fixed time." : "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is for the call." },
   { q: "Do I need to give you website or Google logins?", a: "No." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
@@ -129,7 +130,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <p style={{ ...body, margin: "1rem 0 1.5rem" }}>One page in plain words, with the first fixes to make.</p>
             <Reveal className="gv-said" style={{ margin: "0 0 1.5rem" }}>
               <CastChip name="ping" size={56} />
-              <span className="gv-bubble">Basem checks every Scorecard by hand.</span>
+              <span className="gv-bubble">{freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand."}</span>
             </Reveal>
             <RunCheck href="#check">{CTA.hero}</RunCheck>
           </div>
@@ -174,7 +175,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           </div>
           <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>See what homeowners see when they look you up.</h2>
           <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: "1rem 0 1.75rem" }}>
-            Free, checked by hand by Basem. No logins, no obligation.
+            {freeCheckLive() ? "Free, sent to you by Basem." : "Free, checked by hand by Basem."} No logins, no obligation.
           </p>
           <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
         </div>

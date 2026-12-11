@@ -38,6 +38,10 @@ import { PUBLIC_STATS } from "../lib/publicStats";
 import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
 import { JOB_VALUES } from "../lib/qualify";
 import { FREE_CHECK_METHOD } from "../lib/sampleCheck";
+import { freeCheckLive } from "../lib/freeCheck";
+
+/** A claim that a person checks the free Scorecard by hand: true only while the free check is held. */
+const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
 
 /** Prices and names that must not reach a public page while the audit is off or the old ladder is retired. */
@@ -272,7 +276,11 @@ export function checkPricing(): void {
   assertNoRetiredCopy("audit page", audit);
   assert.doesNotMatch(audit, /refund/i);
   assert.match(audit, /<h1[^>]*>Get your free Scorecard<\/h1>/, "audit page H1 is the free Scorecard");
-  assert.ok(audit.includes("Basem checks every Scorecard by hand before it is emailed to you"), "audit page says Basem checks each Scorecard");
+  if (freeCheckLive()) {
+    // Fully automatic (owner decision, 11 Dec 2026): it is sent from Basem, and nothing may say it is checked by hand.
+    assert.ok(audit.includes("Basem sends it to you by email."), "live: audit page says Basem sends the Scorecard");
+    assert.doesNotMatch(audit, BY_HAND_CLAIM, "live: audit page never says the Scorecard is checked by hand");
+  } else assert.ok(audit.includes("Basem checks every Scorecard by hand before it is emailed to you"), "audit page says Basem checks each Scorecard");
   assert.ok(audit.includes("Paid work only starts after a written scope you agree to."), "audit page says paid work follows a written scope");
   assert.match(audit, /href="\/pricing"[^>]*>See pricing</, "audit page links to the pricing page for prices");
   assert.doesNotMatch(audit, /ACL rights apply|Prices have no GST|Talk to Basem first/, "audit page has no cold disclaimer or old price line");
@@ -282,6 +290,9 @@ export function checkPricing(): void {
   figureGate("/audit", audit);
 
   const book = renderToStaticMarkup(createElement(BookPage));
+  if (freeCheckLive()) {
+    for (const [name, html] of [["home", home], ["book page", book]] as const) assert.doesNotMatch(html, BY_HAND_CLAIM, `live: ${name} never says the Scorecard is checked by hand`);
+  }
   assertClean("book page", book);
   assertNoRetiredCopy("book page", book);
   assert.doesNotMatch(book, /refund/i);
