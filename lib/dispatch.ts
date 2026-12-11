@@ -11,6 +11,9 @@
  */
 const repo = () => process.env.GITHUB_REPO || "th3kasa/growvera";
 
+/** Sent on every GitHub API call from the site (GitHub requires a User-Agent). */
+export const GITHUB_USER_AGENT = "GrowVera-site (+https://www.growvera.com.au)";
+
 async function gh(path: string, body: unknown): Promise<boolean> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) {
@@ -25,6 +28,9 @@ async function gh(path: string, body: unknown): Promise<boolean> {
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         "Content-Type": "application/json",
+        // GitHub refuses API calls without a User-Agent (403 "administrative rules").
+        // Node's fetch adds one; a Cloudflare Worker's fetch does not.
+        "User-Agent": GITHUB_USER_AGENT,
       },
       body: JSON.stringify(body),
     });

@@ -18,7 +18,7 @@ import { listRecords, createRecords, isConfigured, TABLES, eq, withinHours, type
 import { getClient, updateClient, listByStatus, type ClientFields } from "./clients";
 import { sendClientEmail } from "./clientMail";
 import { refundAudit } from "./refund";
-import { dispatchDelivery, dispatchLeadEngine } from "./dispatch";
+import { dispatchDelivery, dispatchLeadEngine, GITHUB_USER_AGENT } from "./dispatch";
 import { getSetting, setSetting, agentsEnabled } from "./settings";
 import { getSummary } from "./dashboard";
 import { notifyFounder } from "./notify";
@@ -112,7 +112,7 @@ async function proposeRepoChange(role: Role, args: Args): Promise<ToolResult> {
   const gh = async (p: string, init: RequestInit = {}) => {
     const res = await fetch(`https://api.github.com/repos/${repo}${p}`, {
       ...init,
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", "User-Agent": GITHUB_USER_AGENT },
     });
     return { res, json: (await res.json().catch(() => ({}))) as Record<string, unknown> };
   };

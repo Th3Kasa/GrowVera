@@ -42,6 +42,17 @@ export default defineConfig({
     // workers.dev URL, which is how it is tested.
     workersDev: !isProduction,
     previewUrls: !isProduction,
+    // Workers Logs, so a failed save, email or dispatch shows its error (the
+    // site logs no personal details; lib/notify.ts and app/api/lead). Declared
+    // here because a deploy applies this config: a dashboard-only toggle would be
+    // switched off by the next deploy. Query strings are redacted so report
+    // keys (?k=) and link tokens never reach the logs.
+    observability: {
+      enabled: true,
+      headSamplingRate: 1,
+      redactQueryString: true,
+      logs: { enabled: true, headSamplingRate: 1, invocationLogs: true },
+    },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
