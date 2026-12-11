@@ -25,11 +25,12 @@ export interface Sender {
   name: string;
   legalName: string;
   phone: string;
+  /** Optional: empty when SENDER_POSTAL_ADDRESS is not set, and the block then has no postal line. */
   postalAddress: string;
   email: string;
 }
 
-/** The real sender (legal name in lib/site.ts; phone and postal address from SENDER_PHONE / SENDER_POSTAL_ADDRESS), or undefined if any is missing or malformed. */
+/** The real sender (legal name in lib/site.ts; phone from SENDER_PHONE; optional postal address from SENDER_POSTAL_ADDRESS), or undefined if the phone is missing or either is malformed. */
 export function realSender(): Sender | undefined {
   if (senderProblems().length) return undefined;
   return { name: SITE.founderFirstName, legalName: SENDER.legalName, phone: SENDER.phone, postalAddress: SENDER.postalAddress, email: SENDER.email };
@@ -120,9 +121,9 @@ export interface LetterOptions {
   postalAddress: string;
 }
 
-/** Sender block lines, labelled the way outreach:lint reads them. */
+/** Sender block lines, labelled the way outreach:lint reads them. The postal line only when one is set. */
 function senderBlock(s: Sender, withEmail: boolean): string {
-  return [`Name: ${s.name}`, `Legal name: ${s.legalName}`, `ABN: ${SITE.abn}`, `Phone: ${s.phone}`, ...(withEmail ? [`Email: ${s.email}`] : []), `Postal address: ${s.postalAddress}`].join("\n");
+  return [`Name: ${s.name}`, `Legal name: ${s.legalName}`, `ABN: ${SITE.abn}`, `Phone: ${s.phone}`, ...(withEmail ? [`Email: ${s.email}`] : []), ...(s.postalAddress ? [`Postal address: ${s.postalAddress}`] : [])].join("\n");
 }
 
 export function buildLetter(lead: Lead, o: LetterOptions): { draft: string; signal: Signal } {

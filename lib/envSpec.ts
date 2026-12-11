@@ -124,7 +124,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("OUTREACH_SMTP_USER", [L, S], false, "the outreach mailbox address (Zoho); also its IMAP login, read for replies and bounces"),
   e("OUTREACH_SMTP_PASS", [L, S], false, "the outreach mailbox's app password (Zoho); local .env only"),
   e("SENDER_PHONE", [L, S], false, "automatic outreach: the sender's phone for each email's sender block; never in the repo, logs or website (masked in Actions logs)"),
-  e("SENDER_POSTAL_ADDRESS", [L, S], false, "automatic outreach: the sender's postal address with state and postcode; never in the repo, logs or website (masked in Actions logs)"),
+  e("SENDER_POSTAL_ADDRESS", [L, S], false, "automatic outreach, optional: the sender's postal address with state and postcode, printed in the sender block only when set; never in the repo, logs or website (masked in Actions logs)"),
   e("OUTREACH_SMTP_HOST", [L], false, "default smtp.zoho.com.au"),
   e("OUTREACH_SMTP_PORT", [L], false, "default 465"),
   e("OUTREACH_IMAP_HOST", [L], false, "default imap.zoho.com.au"),

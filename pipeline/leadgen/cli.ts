@@ -453,13 +453,13 @@ async function main(argv: string[]) {
     }
     case "emails": {
       const sender = realSender();
-      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       for (const line of await queueFirstEmails(store, sender, by(), now)) console.log(`  ${line}`);
       return;
     }
     case "followups": {
       const sender = realSender();
-      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       for (const line of queueFollowups(store, sender, by(), now)) console.log(`  ${line}`);
       return;
     }
@@ -490,7 +490,7 @@ async function main(argv: string[]) {
       }
       if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop");
       const sender = realSender();
-      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       if (session && action === "loop") throw new Error("with --store crm, run `outreach tick` on a schedule (one tick per run)");
       const deps = { ...(await realDeps(cfg)), ...(session ? { persist: () => session.flush() } : {}) };
       const queueDue = async () => {
@@ -526,7 +526,7 @@ async function main(argv: string[]) {
     case "letters": {
       requireOptIn("letters");
       const sender = realSender();
-      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       const who = by();
       const queued = new Set(store.queue().map((q) => q.key));
       for (const lead of store.leads()) {
@@ -605,7 +605,7 @@ async function main(argv: string[]) {
       if (!w) throw new Error(`no Do Not Call Register wash in the last ${DNC_MAX_AGE_DAYS} days for ${id}. Wash first.`);
       if (w.type === "dnc_wash" && w.onRegister) throw new Error(`${id} is on the Do Not Call Register. Do not call.`);
       const sender = realSender();
-      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE and SENDER_POSTAL_ADDRESS (GitHub Actions secrets, or .env locally). Use dry-run until then.`);
+      if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       if (!callingHoursOk(now)) console.warn("Outside calling hours now (9am-8pm weekdays, 9am-5pm Saturday, never Sunday or a national public holiday). Do not call until then.");
       console.log(buildCallCard(lead, { sender, businessName: lead.site.identity.name ?? lead.code, dncWashedAt: w.at.slice(0, 10) }));
       return;

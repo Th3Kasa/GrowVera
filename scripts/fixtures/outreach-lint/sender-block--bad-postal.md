@@ -31,5 +31,6 @@ Legal name: Sam Citizen
 ABN: 50 329 139 726
 Phone: 02 5550 1234
 Email: help@growvera.com.au
+Postal address: PO Box 1234, Sydney
 
 Don't want mail from me? Tell me and I won't write again.

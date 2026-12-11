@@ -337,12 +337,12 @@ function checkPayments(env: EnvMap, only: Options["only"]): Item[] {
   return needs.map(([name, why]) => ({ section: "payments" as const, id: `payments.${name}`, status: "warn" as const, title: `PAID_AUDIT_ENABLED is on but ${name} is not set: ${why}` }));
 }
 
-/** Automatic outreach on: every email needs the sender's phone and postal address (secrets, never in the repo). */
+/** Automatic outreach on: every email needs the sender's phone; the postal address is optional (secrets, never in the repo). */
 function checkSender(env: EnvMap): Item[] {
   const mode = (env.LEADGEN_AUTOSEND ?? "").trim().toLowerCase();
   if (mode !== "batch" && mode !== "auto") return [];
   const problems = senderProblems({ legalName: LEGAL_PARTY_NAME, phone: (env.SENDER_PHONE ?? "").trim(), postalAddress: (env.SENDER_POSTAL_ADDRESS ?? "").trim() });
-  if (!problems.length) return [{ section: "outreach", id: "outreach.sender", status: "pass", title: "Sender phone and postal address are set (values not shown)" }];
+  if (!problems.length) return [{ section: "outreach", id: "outreach.sender", status: "pass", title: (env.SENDER_POSTAL_ADDRESS ?? "").trim() ? "Sender phone and postal address are set (values not shown)" : "Sender phone is set (values not shown); no postal address, which is optional" }];
   return [{ section: "outreach", id: "outreach.sender", status: "fail", title: `LEADGEN_AUTOSEND is ${mode} but the sender block is incomplete: nothing will be sent`, details: problems }];
 }
 
