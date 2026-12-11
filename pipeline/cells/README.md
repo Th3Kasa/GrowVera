@@ -14,7 +14,7 @@ It is never sent by email (owner decision, 11 Nov 2026).
 | `PUBLIC_ENGINES` | Comma list of engines that have passed QA, e.g. `ChatGPT,Perplexity`. Set it in your shell too. Only these engines are run and named. |
 | A question set | `pipeline/cells/questions/<trade>.v<N>.json` (see `questions/README.md`). The shipped `plumber.v1.json` is a **sample**; use the TM-2 set. |
 | A prospect CSV | `business,website,phone,address,suburb,trade`. Publicly listed business details only. **No email column**: a CSV with one (or an email address in any cell) is rejected. |
-| A QA pass | Michael marks the cell `pass` or `fail` (below). |
+| A QA pass | Basem marks the cell `pass` or `fail` (below). |
 
 An engine is used only if it has both a key and a model id **and** is in
 `PUBLIC_ENGINES`. `--engines` can narrow the list but cannot add to it; asking for an
@@ -41,11 +41,11 @@ engine with no key, or not in `PUBLIC_ENGINES`, is refused.
    Either way the cell is saved and marked **incomplete**: pages carry an
    "INCOMPLETE - DO NOT SEND" watermark and QA cannot pass it. Rerun it.
 
-3. QA (Michael). Look at `runs/<cellId>/raw.json` against `findings.json`, then:
+3. QA (Basem). Look at `runs/<cellId>/raw.json` against `findings.json`, then:
 
    ```
-   npm run cell:qa -- runs/<cellId> --status pass --by Michael
-   npm run cell:qa -- runs/<cellId> --status fail --by Michael --reason "Q3 answered for the wrong suburb"
+   npm run cell:qa -- runs/<cellId> --status pass --by Basem
+   npm run cell:qa -- runs/<cellId> --status fail --by Basem --reason "Q3 answered for the wrong suburb"
    ```
 
    A cell with ambiguous name matches (below) only passes with `--accept-ambiguous`,

@@ -301,7 +301,14 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
 // Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-for (const [path, html, date] of [["/privacy", privacy, "10 December 2026"], ["/terms", terms, "10 December 2026"], ["/disclaimer", disclaimer, "10 December 2026"]]) {
+// The dates come from LEGAL_UPDATED in components/LegalDocument.tsx, so bumping one there is all it takes.
+const legalSrc = readFileSync(new URL("../components/LegalDocument.tsx", import.meta.url), "utf8");
+const legalDate = (page) => {
+  const m = legalSrc.match(new RegExp(`\\b${page}:\\s*"([^"]+)"`));
+  if (!m) fail(`LEGAL_UPDATED.${page} not found in components/LegalDocument.tsx`);
+  return m ? m[1] : "";
+};
+for (const [path, html, date] of [["/privacy", privacy, legalDate("privacy")], ["/terms", terms, legalDate("terms")], ["/disclaimer", disclaimer, legalDate("disclaimer")]]) {
   if (!html.includes(`Last updated: ${date}`)) fail(`${path} missing last updated date ${date}`);
   if (!html.includes('href="/privacy"') || !html.includes('href="/terms"') || !html.includes('href="/disclaimer"')) {
     fail(`${path} missing legal cross-links`);

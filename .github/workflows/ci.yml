@@ -33,6 +33,8 @@ jobs:
         run: npm run outreach:test
       - name: Cell runner (offline, mocked engines, no network)
         run: npm run cell:test
+      - name: Lead generation system (offline fixtures, no network, no Places key)
+        run: npm run leads:test
       - name: SEO metadata regression
         run: npm run seo:check
       - name: Env var list matches the code (drift guard)
@@ -93,6 +95,8 @@ jobs:
           if grep -rlE "puppeteer|@sparticuz|playwright-core" .cloudflare/output/v1/workers/default/bundle; then echo "pipeline-only package in the Worker bundle"; exit 1; fi
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+      - name: Demo pages load nothing from another site (real Chromium, Content-Security-Policy)
+        run: npm run demo:csp
       - name: Rendered checks against the Worker (vite preview / workerd)
         run: |
           npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &

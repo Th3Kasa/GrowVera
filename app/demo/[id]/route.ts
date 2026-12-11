@@ -1,36 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
+import { demoShellResponse } from "@/lib/demoServe";
+import { loadDemoHtml } from "./demoHtml";
 
 export const dynamic = "force-dynamic";
 
+/** The demo link: a script-free shell that shows the demo in a sandboxed iframe (lib/demoAssets.ts, DEMO_SANDBOX). */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!id) return new NextResponse("Not found", { status: 404 });
 
-  if (!id) {
-    return new NextResponse("Not found", { status: 404 });
-  }
+  const html = await loadDemoHtml(id);
+  if (html === "unavailable") return new NextResponse("Demo service unavailable", { status: 503 });
+  if (!html) return new NextResponse("Demo not found", { status: 404 });
 
-  if (!isConfigured()) {
-    return new NextResponse("Demo service unavailable", { status: 503 });
-  }
-
-  const recs = await listRecords<{ DemoHtml?: string }>(TABLES.leads(), {
-    where: [eq("LeadId", id)],
-    maxRecords: 1,
-    fields: ["DemoHtml"],
-  });
-
-  const html = recs[0]?.fields?.DemoHtml;
-  if (!html) {
-    return new NextResponse("Demo not found", { status: 404 });
-  }
-
-  return new NextResponse(html, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "X-Robots-Tag": "noindex",
-      "Cache-Control": "no-store",
-    },
-  });
+  const r = demoShellResponse(id);
+  return new NextResponse(r.body, { status: r.status, headers: r.headers });
 }

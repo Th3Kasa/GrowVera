@@ -21,7 +21,7 @@
  * Used by the delivery runner, the Stripe webhook and the agent API
  * (email.send, Client Relations role only).
  */
-import { listRecords, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
+import { listRecordsStrict, createRecords, isConfigured, TABLES, eqCi, withinHours } from "./store";
 import { sendEmail } from "./notify";
 import { findClientByEmail } from "./clients";
 import { SITE } from "./site";
@@ -77,8 +77,9 @@ export interface ClientMail {
   /**
    * Code-generated transactional mail the client is waiting for (payment
    * welcome, report delivery). Skips the 30-minute throttle so a report is
-   * never held back by the receipt sent just before it. Suppression and the
-   * daily ceiling still apply. Agents never set this.
+   * never held back by the receipt sent just before it. Suppression is not
+   * checked for this automated result the person asked for (Privacy section 4);
+   * the daily ceiling still applies. Agents never set this.
    */
   automated?: boolean;
 }
@@ -88,18 +89,23 @@ export interface MailResult {
   reason?: string;
 }
 
+/**
+ * On the do-not-contact list? Strict: throws when the store is not configured
+ * or the read fails (a missing or renamed table included), so callers fail
+ * closed. "We never send marketing email to an address that opted out" rests
+ * on this.
+ */
 export async function isSuppressed(email: string): Promise<boolean> {
-  if (!isConfigured()) return false;
-  const recs = await listRecords(TABLES.suppression(), {
+  const recs = await listRecordsStrict(TABLES.suppression(), {
     where: [eqCi("Email", email)],
     maxRecords: 1,
   });
   return recs.length > 0;
 }
 
+/** Sends to this address in the last 24 h. Strict: throws when the store is unset or the read fails. */
 async function recentSends(email: string): Promise<{ lastAt: number | null; today: number }> {
-  if (!isConfigured()) return { lastAt: null, today: 0 };
-  const recs = await listRecords<{ SentAt?: string }>(TABLES.messages(), {
+  const recs = await listRecordsStrict<{ SentAt?: string }>(TABLES.messages(), {
     where: [eqCi("To", email), withinHours("SentAt", 24, "after")],
     fields: ["SentAt"],
   });
@@ -123,7 +129,16 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   const to = mail.to.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, reason: "invalid recipient" };
   const requestedResult = mail.kind === "transactional" && mail.automated === true;
-  if (!requestedResult && (await isSuppressed(to))) return { ok: false, reason: "recipient is on the suppression list" };
+  if (!requestedResult) {
+    // Only the automated result the person asked for (a receipt, the requested check) skips this.
+    let suppressed: boolean;
+    try {
+      suppressed = await isSuppressed(to);
+    } catch (err) {
+      return { ok: false, reason: `could not check the do-not-contact list (${(err as Error).message}); not sending` };
+    }
+    if (suppressed) return { ok: false, reason: "recipient is on the suppression list" };
+  }
 
   if (mail.kind === "marketing") {
     if (!unsubscribeConfigured()) return { ok: false, reason: UNSUBSCRIBE_NOT_CONFIGURED };
@@ -132,7 +147,15 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
     if (await marketingBlocked(to)) return { ok: false, reason: "no marketing consent from this person" };
   }
 
-  const { lastAt, today } = await recentSends(to);
+  let recent: { lastAt: number | null; today: number };
+  try {
+    recent = await recentSends(to);
+  } catch (err) {
+    // The throttle and the daily ceiling cannot be checked: refuse, except the automated result the person asked for.
+    if (!requestedResult) return { ok: false, reason: `could not check recent sends (${(err as Error).message}); not sending` };
+    recent = { lastAt: null, today: 0 };
+  }
+  const { lastAt, today } = recent;
   if (today >= DAILY_PER_RECIPIENT) return { ok: false, reason: `daily limit (${DAILY_PER_RECIPIENT}) reached for this recipient` };
   const throttled = mail.kind === "marketing" || (mail.kind === "transactional" && !mail.automated);
   if (throttled && lastAt && Date.now() - lastAt < THROTTLE_MINUTES * 60_000) {

@@ -57,5 +57,8 @@ next-env.d.ts
 # Cloudflare local secrets (vite dev / vite preview)
 .dev.vars*
 
+# lead generation store: prospect site findings, queue, outcomes (local only)
+/pipeline/.leadgen/
+
 # onboarding PDFs carry real client names
 /ops/onboarding/out/

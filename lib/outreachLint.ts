@@ -17,13 +17,20 @@ import { findBannedClaims } from "./claims";
 import { SENDER } from "./site";
 import { unfilledPlaceholders, UNSUBSCRIBE_TOKEN } from "./clientMail";
 
-export const KINDS = ["letter", "email", "followup", "partner", "callcard"] as const;
+export const KINDS = ["letter", "email", "followup", "partner", "callcard", "cold"] as const;
 export type DraftKind = (typeof KINDS)[number];
 /** Kinds sent by email: consent, suppression, sender block and unsubscribe apply. */
-export const EMAIL_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "partner"]);
-const SENDER_BLOCK_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "partner"]);
-const SHORT_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup"]);
-const FINDING_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "callcard"]);
+export const EMAIL_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "partner", "cold"]);
+const SENDER_BLOCK_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "partner", "cold"]);
+const SHORT_KINDS: ReadonlySet<DraftKind> = new Set(["email", "followup", "cold"]);
+const FINDING_KINDS: ReadonlySet<DraftKind> = new Set(["letter", "email", "followup", "callcard", "cold"]);
+/**
+ * "cold": first contact by email under INFERRED consent (owner decision 10 Dec
+ * 2026; Spam Act 2003 Sch 2 cl 4(2)). See docs/growth/law-check.md. The address
+ * was copied by hand from the installer's own site, and the email must say so
+ * (APP 5). It must never claim they asked for it. step 0 = first email,
+ * 1 = day +3, 2 = day +8, then no more.
+ */
 
 export const MAX_EMAIL_WORDS = 130;
 /** A finding must be under this many days old on the day the batch is linted. */
@@ -43,9 +50,18 @@ export const EXAMPLE_SENDER = {
   phone: "02 5550 1234",
   postalAddress: "PO Box 1234, Sydney NSW 2001",
 };
-const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/]examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/];
+// Dry-run batches from `npm run leads -- dry-run` use the sample sender and carry a
+// "DRY RUN - DO NOT POST" watermark on every printed page.
+const EXAMPLE_DIRS = [/(^|[\\/])ops[\\/]drafts[\\/](?:site-)?examples[\\/]/, /(^|[\\/])scripts[\\/]fixtures[\\/]outreach-lint[\\/]/, /(^|[\\/])\.leadgen[\\/]dry-run[\\/]/];
 
-export const KNOWN_KEYS = new Set(["kind", "template", "to", "leadId", "findingDate", "subject", "step", "dncWashedAt"]);
+export const KNOWN_KEYS = new Set(["kind", "template", "to", "leadId", "findingDate", "findingType", "subject", "step", "dncWashedAt"]);
+/**
+ * What the quoted finding is. "ai" (default): a cell run of AI answers, which
+ * needs the "snapshot, not a ranking" caveat. "site": a dated check of the
+ * installer's own website (pipeline/leadgen), which needs "checked on <date>"
+ * and "snapshot" (a site can change the next day) but is not a ranking of anyone.
+ */
+export const FINDING_TYPES = ["ai", "site"] as const;
 
 export type RuleId =
   | "front-matter"
@@ -62,6 +78,8 @@ export type RuleId =
   | "letter-date"
   | "caveat"
   | "followup-step"
+  | "cold-source"
+  | "cold-opening"
   | "dnc-wash"
   | "consent"
   | "suppression"
@@ -226,6 +244,7 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
     if (!meta.to) fail("front-matter", `missing "to:" (every ${kind} needs its recipient, so consent and suppression can be checked)`);
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(meta.to)) fail("front-matter", `"to: ${meta.to}" is not an email address`);
   }
+  if (meta.findingType && !(FINDING_TYPES as readonly string[]).includes(meta.findingType)) fail("front-matter", `findingType "${meta.findingType}" must be one of ${FINDING_TYPES.join(", ")}`);
   if (SHORT_KINDS.has(kind) && !meta.subject) fail("front-matter", `missing "subject:" (it must refer to the call or form where they asked for this)`);
 
   // placeholders (front-matter values and body)
@@ -309,13 +328,27 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   if (kind === "letter") {
     const headline = (firstLines[0] ?? "").replace(/^#+\s*/, "");
     if (!HAS_DATE.test(headline)) fail("letter-date", `the first line must be a dated headline (e.g. "12 November 2026: what AI assistants said about plumbers in Cronulla"); got ${JSON.stringify(headline.slice(0, 80))}`);
-    if (!/snapshot/i.test(body) || !/not a ranking/i.test(body)) fail("caveat", `missing the method caveat: answers change between runs; this is a snapshot, not a ranking`);
+    if (meta.findingType === "site") {
+      if (!/snapshot/i.test(body) || !/\bchecked on\b/i.test(body)) fail("caveat", `missing the site-check caveat: say when it was "checked on" and that it is a snapshot of that day (sites change)`);
+    } else if (!/snapshot/i.test(body) || !/not a ranking/i.test(body)) fail("caveat", `missing the method caveat: answers change between runs; this is a snapshot, not a ranking`);
   }
   if (kind === "email") {
     const opening = firstLines.find((l) => !/^(?:hi|hello|g'?day|dear)\b[^.!?]{0,40},?$/i.test(l.replace(/[’]/g, "'"))) ?? "";
     if (!/^you asked me to send this when (?:we spoke|you (?:filled in|used|sent) (?:the|our) (?:form|check form)|you replied)\b/i.test(opening.replace(/[’]/g, "'"))) {
       fail("email-opening", `line 1 must be "You asked me to send this when we spoke on <date>." (or "when you filled in the form on <date>."); got ${JSON.stringify(opening.slice(0, 80))}`);
     } else if (!HAS_DATE.test(opening)) fail("email-opening", `line 1 must give the date they asked (e.g. "on 11 November")`);
+  }
+  if (kind === "cold") {
+    if (!/\bI found this (?:email )?address on your website(?:'s|’s)? [^.\n]{0,40}page on [^.\n]*\d{4}\b/i.test(body.replace(/[’]/g, "'"))) {
+      fail("cold-source", `missing the source line: "I found this address on your website's contact page on <date>." (Spam Act Sch 2 cl 4(2)(b); APP 5)`);
+    }
+    if (/\byou asked\b|\bas requested\b|\byou requested\b|\bfollowing your (?:enquiry|request)\b/i.test(body)) fail("cold-opening", "a cold email must not say or imply they asked for it");
+    if (meta.findingType !== "site") fail("front-matter", 'a cold email quotes a site finding: add "findingType: site"');
+    if (meta.step !== undefined && meta.step !== "") {
+      const step = Number(meta.step);
+      if (!Number.isInteger(step) || step < 0) fail("followup-step", `step "${meta.step}" must be 0, 1 or 2`);
+      else if (step > MAX_FOLLOWUP_STEP) fail("followup-step", `step ${step}: one email and at most ${MAX_FOLLOWUP_STEP} follow-ups (day +3 and day +8), then no more`);
+    }
   }
   if (kind === "followup") {
     const step = Number(meta.step);
@@ -372,7 +405,7 @@ export async function lintBatch(drafts: Draft[], options: LintOptions = {}): Pro
       const report = byPath.get(p.path)!;
       const to = p.meta.to?.trim();
       if (p.kind && EMAIL_KINDS.has(p.kind) && to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
-        if (await opts.crm.marketingBlocked(to)) report.failures.push({ rule: "consent", message: `${to} has no ConsentMarketing = true on a Leads row; no email without express consent` });
+        if (p.kind !== "cold" && (await opts.crm.marketingBlocked(to))) report.failures.push({ rule: "consent", message: `${to} has no ConsentMarketing = true on a Leads row; no email without express consent` });
         if (await opts.crm.isSuppressed(to)) report.failures.push({ rule: "suppression", message: `${to} is on the Suppression list` });
       }
       if (p.meta.leadId) {

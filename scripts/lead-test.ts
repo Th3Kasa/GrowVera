@@ -37,6 +37,12 @@ let failing = false;
 /** What Airtable answers while `failing` (default: a 503 outage). */
 let failure: { status: number; body: unknown } = { status: 503, body: { error: "SERVICE_UNAVAILABLE" } };
 let failPatch = false;
+/** Only reads fail (a 503 on GET): writes still land. */
+let failGet = false;
+/** Reads of these tables fail (503); other tables work. */
+let failGetTables = new Set<string>();
+/** Writes to these tables throw (a network error, not an HTTP status). */
+let throwPostTables = new Set<string>();
 /** Fields the fake base does not have: a write naming one gets Airtable's 422 UNKNOWN_FIELD_NAME. */
 let missingFields = new Set<string>();
 let dispatches = 0;
@@ -63,6 +69,8 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   if (failing) return new Response(JSON.stringify(failure.body), { status: failure.status });
   const table = decodeURIComponent(url.pathname.split("/")[3] ?? "");
   const method = init?.method ?? "GET";
+  if (method === "POST" && throwPostTables.has(table)) throw new TypeError("fetch failed");
+  if ((failGet || failGetTables.has(table)) && method === "GET") return new Response(JSON.stringify({ error: "SERVICE_UNAVAILABLE" }), { status: 503 });
   if (method === "GET") {
     const max = Number(url.searchParams.get("maxRecords") || 0);
     const found = rows(table).filter((r) => matches(url.searchParams.get("filterByFormula"), r.fields));
@@ -367,6 +375,61 @@ async function main() {
     assert.equal((await send("stranger@example.test")).ok, false, "an address with no Leads row is blocked");
     assert.ok((await sendClientEmail({ to: "optout@example.test", subject: "Report", text: "x", kind: "transactional", automated: true, sender: "delivery" })).ok, "the requested result still sends");
     console.log("✓ marketing send: default deny; allowed only with ConsentMarketing; result email unaffected");
+  }
+
+  // ===== the do-not-contact check fails closed; an opt-out is never lost
+  {
+    reset();
+    await post(POST, base("optin2@example.test", { consentMarketing: true }));
+    mails.length = 0;
+    const marketing = () => sendClientEmail({ to: "optin2@example.test", subject: "Hello", text: "x", kind: "marketing", sender: "acquisition" });
+    const agentMail = () => sendClientEmail({ to: "optin2@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
+    const receipt = () => sendClientEmail({ to: "optin2@example.test", subject: "Receipt", text: "x", kind: "transactional", automated: true, sender: "delivery" });
+    failGet = true;
+    for (const [name, send] of [["marketing", marketing], ["agent-written", agentMail]] as const) {
+      const r = await send();
+      assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `Airtable 503: ${name} email refused (${r.reason})`);
+    }
+    assert.equal(mails.length, 0);
+    const { createUnsubscribeToken } = await import("../lib/unsubscribe");
+    const { POST: unsubscribe } = await import("../app/api/unsubscribe/route");
+    const t = createUnsubscribeToken("outage@example.test");
+    const u = await unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    assert.ok(u.status < 500);
+    assert.ok(rows("Suppression").some((r) => r.fields.Email === "outage@example.test"), "an unsubscribe during a read outage is still recorded");
+    failGet = false;
+    const saved = { ...AIRTABLE_ENV };
+    delete process.env.AIRTABLE_API_KEY;
+    delete process.env.AIRTABLE_BASE_ID;
+    const r = await agentMail();
+    assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `no CRM configured: refused (${r.reason})`);
+    const rec = await receipt();
+    assert.ok(rec.ok, `the automated receipt the person asked for skips the check and still sends (${rec.reason})`);
+    Object.assign(process.env, saved);
+    // The throttle and the 6-a-day ceiling fail closed too: Messages unreadable, Suppression fine.
+    failGetTables = new Set(["Messages"]);
+    const t1 = await agentMail();
+    assert.ok(!t1.ok && /could not check recent sends/.test(t1.reason ?? ""), `Messages unreadable: refused (${t1.reason})`);
+    const t2 = await marketing();
+    assert.ok(!t2.ok && /could not check recent sends/.test(t2.reason ?? ""), `marketing refused too (${t2.reason})`);
+    const t3 = await receipt();
+    assert.ok(t3.ok, `the automated receipt the person asked for still sends (${t3.reason})`);
+    failGetTables = new Set();
+
+    // The Suppression write throws (network error): the founder is still alerted, and nobody is told "you're unsubscribed".
+    mails.length = 0;
+    throwPostTables = new Set(["Suppression"]);
+    const t4 = createUnsubscribeToken("throws@example.test");
+    const oc = await unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t4)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    const ocText = await oc.text();
+    assert.equal(oc.status, 200, ocText);
+    assert.ok(!/You are unsubscribed/i.test(ocText) && /within 2 business days/.test(ocText), `one-click: neutral text (${ocText})`);
+    assert.ok(founderMails().some((m) => /Unsubscribe NOT recorded/.test(m.subject) && m.subject.includes("throws@example.test")), "the founder is alerted to add it by hand");
+    const form = await unsubscribe(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: t4 }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
+    const loc = form.headers.get("location") ?? "";
+    assert.ok(/status=recorded/.test(loc) && !/[?&]r=/.test(loc), `form: the neutral page, no receipt (${loc})`);
+    throwPostTables = new Set();
+    console.log("✓ do-not-contact check fails closed (read outage, no CRM); an unsubscribe during an outage still records; throttle fails closed");
   }
 
 
@@ -674,6 +737,109 @@ async function main() {
     const ping = await call({ triggerEvent: "PING", payload: {} });
     assert.deepEqual([ping.status, ping.json.ignored], [200, "PING"]);
     console.log("✓ Cal.com webhook: signed only; booked/moved/cancelled recorded without touching Status");
+  }
+
+  // ===== demo sites load nothing from other sites (Privacy Policy names no font or image host)
+  {
+    const { buildSite, stripThirdPartyAssets } = await import("../pipeline/builder");
+    const { gather } = await import("../pipeline/gatherer");
+    const { SAMPLE_BUSINESSES } = await import("../pipeline/sampleData");
+    // Any absolute or protocol-relative URL in a loading position, other than our own site.
+    const foreign = (html: string) => {
+      const urls: string[] = [];
+      for (const m of html.matchAll(/\s(?:src|poster|data|background|xlink:href)\s*=\s*["']?([^"'\s>]+)/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/\ssrcset\s*=\s*["']([^"']+)["']/gi)) urls.push(...m[1].split(",").map((s) => s.trim().split(/\s+/)[0]));
+      for (const m of html.matchAll(/<link\b[^>]*\shref\s*=\s*["']([^"']+)["']/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/url\(\s*["']?([^"')]+)/gi)) urls.push(m[1]);
+      for (const m of html.matchAll(/@import\s+(?:url\()?["']?([^"')\s;]+)/gi)) urls.push(m[1]);
+      return urls.filter((u) => /^(?:https?:)?\/\//i.test(u.trim()) && !/^(?:https?:)?\/\/(?:www\.)?growvera\.com\.au\//i.test(u.trim()));
+    };
+    for (const b of SAMPLE_BUSINESSES) {
+      const g = gather(b);
+      assert.ok(g.photos.every((p) => !/picsum/.test(p)), "no placeholder image host");
+      const site = await buildSite({ ...g, photos: [...g.photos, "https://www.growvera.com.au/api/places-photo?name=x&w=1200"] });
+      assert.equal(site.generatedBy, "template", "no LLM call leaves this test (the fetch stub refuses it)");
+      assert.deepEqual(foreign(site.html), [], `demo template loads nothing from another site: ${foreign(site.html).join(", ")}`);
+    }
+    const own = "https://www.growvera.com.au/api/places-photo?name=y";
+    const ai = [
+      `<html><head><link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet"><link rel="preconnect" href="//fonts.gstatic.com">`,
+      `<style>@import url("https://fonts.googleapis.com/x"); @import '//cdn.example.com/b.css'; @font-face{font-family:X;src:url(https://fonts.gstatic.com/x.woff2) format("woff2")} .hero{background:url('//images.example.com/h.jpg')} .own{background:url("${own}")}</style>`,
+      `<script src="https://cdn.example.com/a.js"></script><script src='//cdn.example.com/c.js'></script></head>`,
+      `<body style="background-image:url(https://picsum.photos/9/9)"><div style='background: url(&quot;https://picsum.photos/8/8&quot;)'>x</div>`,
+      `<img src="https://picsum.photos/1/2"><img src=//picsum.photos/3/4><img src="${own}" srcset="https://picsum.photos/5/5 2x, ${own} 1x">`,
+      `<picture><source srcset="//images.example.com/a.webp 1x" type="image/webp"><source src="https://images.example.com/s.jpg"></picture>`,
+      `<video poster="https://images.example.com/p.jpg" src="https://media.example.com/v.mp4"><source src="//media.example.com/v.webm"></video><audio src="https://media.example.com/a.mp3"></audio>`,
+      `<iframe src="https://www.youtube.com/embed/x"></iframe><svg><image href="https://images.example.com/i.png"/></svg>`,
+      `<a href="https://example.com/a-link-loads-nothing">their site</a><a href="tel:0255501234">Call</a></body></html>`,
+    ].join("");
+    assert.ok(foreign(ai).length >= 15, `the sample covers every case (${foreign(ai).length})`);
+    assert.deepEqual(foreign(stripThirdPartyAssets(ai)), [], "an AI-built page is stripped of fonts, scripts and outside images");
+    const cleaned = stripThirdPartyAssets(ai);
+    assert.equal((cleaned.match(/places-photo\?name=y/g) ?? []).length, 3, "our own photo proxy stays (img src, srcset, CSS url)");
+    assert.ok(cleaned.includes('href="https://example.com/a-link-loads-nothing"') && cleaned.includes('href="tel:0255501234"'), "plain links, which load nothing, stay");
+    assert.ok(!/<iframe|youtube/i.test(cleaned));
+    // The /demo route: a Content-Security-Policy built from our own hosts, and no navigation tags.
+    {
+      reset();
+      const { GET: shell } = await import("../app/demo/[id]/route");
+      const { GET: demo } = await import("../app/demo/[id]/frame/route");
+      const { OWN_HOSTS } = await import("../lib/demoAssets");
+      leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><base data-x=">" href="https://evil.example/2/"><meta http-equiv="refresh" content="0;url=https://evil.example/"><meta data-x=">" http-equiv="refresh" content="0;url=https://evil.example/x"><meta http-equiv=refresh content="0;url=https://evil.example/y"><meta http-equiv="re&#102;resh" content="0;url=https://evil.example/a"><meta http-equiv="&#x52;efresh" content="0;url=https://evil.example/b"><meta http-equiv="refresh " content="0;url=https://evil.example/c"><meta http-equiv content="0;url=https://evil.example/d"><meta name="description" data-http-equiv="x" content="kept"><meta name="viewport" content="width=device-width"></head><body><img src="${own}"></body></html>` } });
+      const ctx = { params: Promise.resolve({ id: "demo-1" }) };
+      // The shell: no script, frames only our own origin, one sandboxed iframe without allow-same-origin.
+      {
+        const sres = await shell(new NextRequest("https://www.growvera.com.au/demo/demo-1"), ctx);
+        assert.equal(sres.status, 200);
+        assert.equal(sres.headers.get("content-security-policy"), "default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'", "shell CSP");
+        assert.equal(sres.headers.get("referrer-policy"), "no-referrer");
+        assert.equal(sres.headers.get("x-robots-tag"), "noindex");
+        assert.equal(sres.headers.get("x-dns-prefetch-control"), "off", "shell turns DNS prefetch off");
+        const sbody = await sres.text();
+        assert.ok(!/<script/i.test(sbody), "the shell has no script");
+        const iframes = sbody.match(/<iframe\b[^>]*>/gi) ?? [];
+        assert.equal(iframes.length, 1, "one iframe");
+        assert.match(iframes[0], /\ssandbox="allow-scripts allow-top-navigation-to-custom-protocols"/, "sandboxed: scripts and tel:/mailto: only");
+        assert.ok(!/allow-same-origin|allow-top-navigation(?!-to-custom-protocols)|allow-popups|allow-forms/.test(iframes[0]), "no allow-same-origin, top navigation, popups or forms");
+        assert.match(iframes[0], /\ssrc="\/demo\/demo-1\/frame"/);
+        const missing = await shell(new NextRequest("https://www.growvera.com.au/demo/nope"), { params: Promise.resolve({ id: "nope" }) });
+        assert.equal(missing.status, 404, "no shell for a demo that does not exist");
+      }
+      // The frame, opened top-level (or by a browser that sends no Sec-Fetch-Dest), goes to the shell.
+      for (const dest of [undefined, "document", "empty"]) {
+        const r = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1/frame", { headers: dest ? { "sec-fetch-dest": dest } : {} }), ctx);
+        assert.equal(r.status, 302, `frame with Sec-Fetch-Dest ${dest ?? "(none)"} redirects`);
+        assert.equal(r.headers.get("location"), "/demo/demo-1");
+        assert.ok(!(await r.text()).includes("evil"), "the redirect carries no demo HTML");
+      }
+      const res = await demo(new NextRequest("https://www.growvera.com.au/demo/demo-1/frame", { headers: { "sec-fetch-dest": "iframe" } }), ctx);
+      assert.equal(res.status, 200);
+      const csp = res.headers.get("content-security-policy") ?? "";
+      assert.ok(csp.includes("frame-ancestors 'self'") && !csp.includes("frame-ancestors 'none'"), "the frame may be framed only by our own shell");
+      assert.equal(res.headers.get("x-dns-prefetch-control"), "off", "frame turns DNS prefetch off");
+      for (const h of OWN_HOSTS) assert.ok(new RegExp(`img-src [^;]*https://${h.replace(/\./g, "\\.")}`).test(csp), `img-src allows ${h}`);
+      for (const d of ["default-src 'none'", "form-action 'self'", "base-uri 'none'", "frame-src 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `CSP has ${d}`);
+      assert.ok(!/evil\.example/.test(csp) && !/\*/.test(csp), "no wildcard or outside host in the CSP");
+      const body = await res.text();
+      assert.ok(!/<base\b/i.test(body) && !/(?<=[\s"'/])http-equiv/i.test(body) && !/evil\.example/.test(body), `base and meta refresh are stripped, also with a ">" inside an earlier quoted attribute (CSP cannot stop navigation): ${body}`);
+      assert.ok(body.includes('<meta name="viewport" content="width=device-width">'), "other meta tags stay");
+      assert.ok(body.includes('<meta name="description" data-http-equiv="x" content="kept">'), "a data-http-equiv attribute is not an http-equiv meta");
+      assert.ok(body.includes(own));
+      // Quote-aware generic passes, ping, and CSS url() with &amp;.
+      const more = stripThirdPartyAssets(`<img alt="a>b" src="https://evil.example/gt.png"><img alt="x"src="https://evil.example/nospace.png"><a href="#" ping="https://evil.example/p">x</a><a href="#"ping="https://evil.example/p2">y</a><p style="background:url(&quot;https://evil.example/a.png?x=1&amp;y=2&quot;)">z</p><script data-x=">" src="https://evil.example/s.js"></script><link title="a>b" rel="stylesheet" href="https://evil.example/c.css">`);
+      assert.ok(!/evil\.example/.test(more), `quoted ">" in alt/title, attributes with no space, ping, and &amp; in CSS url() are all stripped: ${more}`);
+      // Every <link> goes (rel and href may be written with character references), and references are decoded before URLs are judged.
+      const links = stripThirdPartyAssets(`<head><link rel="preconnect" href="https://evil.example"><link rel="&#112;reconnect" href="&#104;ttps://evil.example"><link rel="dns-prefetch" href="//evil.example"><link rel="&#x64;ns-prefetch" href="//evil.example"><link rel="stylesheet" href="https://evil.example/s.css"><link rel="st&#121;lesheet" href="https://evil.example/s2.css"><link title="a>b" rel="stylesheet" href="/own.css"></head><body><img src="https:&#47;&#47;evil.example/e.png"><img src="https&colon;//evil.example/c.png"><img src="h&Tab;ttps://evil.example/t.png"><img src="/own.png"></body>`);
+      assert.ok(!/<link/i.test(links), `no <link> of any rel survives: ${links}`);
+      assert.ok(!/evil\.example/.test(links), `entity-encoded outside URLs are stripped: ${links}`);
+      assert.ok(links.includes('<img src="/own.png">'), "own relative images stay");
+      // A test or preview site keeps photos from its own proxy.
+      const { demoOwnHosts } = await import("../lib/demoServe");
+      const previewPhoto = '<img src="https://preview.example.dev/api/places-photo?name=z">';
+      assert.ok(stripThirdPartyAssets(previewPhoto, demoOwnHosts(["https://preview.example.dev"])).includes(previewPhoto), "the preview host's photo proxy stays");
+      assert.ok(!stripThirdPartyAssets(previewPhoto).includes("preview.example.dev"), "without it, another host is still stripped");
+    }
+    console.log("✓ demo sites load no third-party fonts, scripts or placeholder images; /demo is a sandboxed shell, the frame sends a CSP");
   }
 
   console.log("Lead test passed.");

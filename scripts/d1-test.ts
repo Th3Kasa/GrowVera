@@ -199,6 +199,16 @@ async function main() {
     mails.length = 0;
     const u = await oneClick(createUnsubscribeToken("gone@example.test"));
     assert.equal(u.status, 200, "unsubscribe still accepted: the founder is asked to add it by hand");
+    const uText = await u.text();
+    assert.ok(!/You are unsubscribed/i.test(uText) && /within 2 business days/.test(uText), `one-click does not claim it is done when only the founder was alerted: ${uText}`);
+    {
+      // The confirmation form: no receipt, a neutral page instead.
+      const { POST: unsubscribePost } = await import("../app/api/unsubscribe/route");
+      const tok = createUnsubscribeToken("gone2@example.test");
+      const res = await unsubscribePost(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: tok }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
+      const loc = res.headers.get("location") ?? "";
+      assert.ok(/status=recorded/.test(loc) && !/[?&]r=/.test(loc), `form unsubscribe during an outage gets no receipt: ${loc}`);
+    }
     assert.ok(mails.some((m) => m.subject.includes("Unsubscribe NOT recorded") && m.subject.includes("gone@example.test")));
 
     assert.equal((await webhook(signed("evt_d1_2"))).status, 200, "event processed; only the idempotency row is lost, and replays are guarded by Leads");
@@ -285,6 +295,28 @@ async function main() {
     assert.ok(safeDumpDir("/tmp/gv-backup-test").startsWith("/tmp/"));
     await d1Upsert(db, "Settings", []);
     console.log("✓ d1:migrate applies once; d1:import is idempotent, keeps ids and refuses in-repo dumps");
+  }
+
+  // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1
+  {
+    const { db, state } = sqliteD1();
+    setD1ForTests(db);
+    const { assertNotSuppressed } = await import("../pipeline/leadgen/send");
+    await store.createRecords(store.TABLES.suppression(), [{ Email: "stopped@example.test" }]);
+    await assert.rejects(() => assertNotSuppressed("Stopped@Example.test"), /do-not-contact list \(d1/);
+    await assertNotSuppressed("fine@example.test");
+    state.broken = true;
+    await assert.rejects(() => assertNotSuppressed("fine@example.test"), /could not read the do-not-contact list/);
+    state.broken = false;
+    console.log("✓ leadgen readyToSend refuses a D1-suppressed address, and refuses during a D1 outage");
+
+    // Client and agent mail: a D1 outage refuses every send except the automated result the person asked for.
+    const { sendClientEmail } = await import("../lib/clientMail");
+    state.broken = true;
+    const r = await sendClientEmail({ to: "client@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
+    assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `D1 outage refuses (${r.reason})`);
+    state.broken = false;
+    console.log("✓ sendClientEmail fails closed during a D1 outage");
   }
 
   setD1ForTests(null);
