@@ -2,7 +2,7 @@
 
 Plan id `pipeline`. Monthly, with the minimum term in `lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `lib/plans.ts` disagree, `lib/plans.ts` wins: fix this file.
 
-**Everything in `local-growth.md` applies here too.** Run all six items from that file, with these changes:
+**Everything in `local-growth.md` applies here too.** Run all eight items from that file, with these changes:
 
 - Follow-up covers every lead source, not just the main one.
 - The visibility check covers every suburb the client serves.
@@ -120,3 +120,12 @@ PLAN_MATRIX: "Review calls: Fortnightly, priority access".
 - **Tools:** Cal.com. Manual.
 - **How often:** every two weeks.
 - **Done when:** the call is held and the notes are sent.
+
+## 8. Tap-to-call and a quote button above the fold on core pages
+
+PLAN_MATRIX: "Tap-to-call and quote button fixed on core pages" (ticked for this plan; Local Growth shows "Add the Enquiry Fix").
+
+- **Steps:** as item 1 in `enquiry-fix.md`. It's included in this plan, not an add-on. If the client already bought the Enquiry Fix, check it still works and log the result instead.
+- **How often:** once, then kept working through the monthly enquiry-path check (`local-growth.md` item 7).
+- **Done when:** as in `enquiry-fix.md` item 1.
+- **Manual today:** all of it except the re-run site check.

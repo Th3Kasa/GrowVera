@@ -118,6 +118,36 @@ PLAN_MATRIX: "Review calls: Monthly"; "Written action list: Monthly".
 - **Measured by:** not measured.
 - **Manual today:** all of it.
 
+## 7. The enquiry path checked each month
+
+PLAN_MATRIX: "Enquiry path checked" (ticked for every plan).
+
+- **Client provides:** nothing new; website access is already in place.
+- **Steps:**
+  1. Re-run the site check: `npm run aeo -- --name "…" --suburb "…" --trade "…" --website … --tier mini` (`checkSite` in `pipeline/aeo/technical.ts`).
+  2. On a phone, test tap-to-call and the quote form on the core pages. Ask the client to confirm the test enquiry arrived.
+  3. Log the result with its date. Anything broken goes into next month's plan, or is fixed now with the client's written OK.
+- **Tools:** `npm run aeo` (site check). The phone test is manual.
+- **How often:** monthly.
+- **Done when:** the check and the phone test are logged and dated.
+- **Measured by:** the dated log.
+- **Manual today:** the phone test and the fixes.
+
+## 8. Business details and services tagged so Google can read them
+
+PLAN_MATRIX: "Business details tagged for Google" (ticked for this plan and Multi-Crew).
+
+- **Client provides:** website user access, and any change to services, hours or areas served.
+- **Steps:**
+  1. If the client didn't buy the Enquiry Fix, do the first set-up as in `enquiry-fix.md` item 3.
+  2. Each month, re-run Google's Rich Results Test and the Schema Markup Validator on the core pages.
+  3. When services, hours or areas change, update the markup and the Google profile to match. Get written OK on the facts.
+- **Tools:** `npm run aeo` (site check), and Google's free testing tools.
+- **How often:** set up once, then checked monthly and updated on change.
+- **Done when:** both validators pass and the facts match the profile, logged with the date.
+- **Measured by:** validator results saved with the date.
+- **Manual today:** writing and updating the markup.
+
 ## Monthly report outline
 
 Use the same outline every month:

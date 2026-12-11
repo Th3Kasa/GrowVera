@@ -26,7 +26,7 @@ Save each item with its date, in a private place (not this repository).
 
 | What | How | Tool |
 |---|---|---|
-| Scorecard on growvera.com.au | `npm run aeo -- --name "GrowVera" --suburb "Sydney NSW" --trade "Marketing" --website growvera.com.au --tier mini`. The site and crawler checks run without logins. The AI part needs approved engines (`PUBLIC_ENGINES`); with none, record AI answers by hand. | `pipeline/aeo/` |
+| Scorecard on growvera.com.au | `npm run aeo -- --name "GrowVera" --suburb "Sydney NSW" --trade "Marketing" --website growvera.com.au --tier mini`. The suburb and trade are placeholders; the owner confirms them before the first run. The site and crawler checks run without logins. The AI part needs approved engines (`PUBLIC_ENGINES`); with none, record AI answers by hand. | `pipeline/aeo/` |
 | Search Console | Export impressions, clicks and top queries for the last 3 months. | Google Search Console (manual) |
 | Google positions | After #37 merges, add GrowVera's target searches to SerpBear (`ops/vps/serpbear/`). Until then, record them by hand from a clean browser, noting the location. | SerpBear (after #37) |
 | AI check | The same questions each month, to each approved assistant. Save the answers. | `npm run aeo`, or manual |
