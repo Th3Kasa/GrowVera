@@ -76,8 +76,12 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
    - DMARC, Zoho verification, Google verification: identical.
    - Every mail-related record must be **DNS only (grey cloud)**. Proxying
      breaks mail.
-3. Delete the imported `@` and `www` A/CNAME records that point at Vercel.
-   Step 5 recreates www as a Worker custom domain and the apex as a proxied placeholder record plus a permanent redirect to www.
+3. **Keep** the imported `@` A and `www` CNAME records that point at Vercel, set
+   to **DNS only (grey cloud)**, and write down their exact values (for the
+   rollback in step 8). They keep the site on Vercel through the nameserver
+   switch. Step 5 replaces them only once the zone is **Active**: a Worker
+   custom domain needs an active zone, and cannot be added while a CNAME exists
+   on the same hostname (Cloudflare docs, Workers → Custom Domains).
 4. Security settings for the zone: SSL/TLS mode **Full (strict)**; leave Bot
    Fight Mode **off** for now. It sets a `__cf_bm` cookie, and the privacy
    page says the site sets no tracking cookies. Ask the lawyer before turning it on.
@@ -90,7 +94,7 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 6. **DNSSEC.** Run `dig DS growvera.com.au +short`. If it prints nothing,
    DNSSEC is off: nothing to do. If it prints a DS record, DNSSEC is on at the
    registrar for the current DNS host: **turn it off at the registrar and wait
-   for the DS record's TTL (usually 1 day) before step 5.4**, or the domain stops
+   for the DS record's TTL (usually 1 day) before step 5.2**, or the domain stops
    resolving when the nameservers change. Re-enable it with Cloudflare's DS
    record (zone → DNS → Settings → DNSSEC) after step 7.
 7. Do **not** change nameservers yet.
@@ -121,8 +125,8 @@ locked and cannot be revealed, so each comes from its source:
 |---|---|---|
 | 1 | `AIRTABLE_API_KEY` | A new personal access token: airtable.com/create/tokens → Create token, scopes `data.records:read`, `data.records:write`, `schema.bases:read`, access to the GrowVera base only. GitHub Actions uses the same key: put the new token in the repo secret `AIRTABLE_API_KEY` too, then delete the old token once the cutover holds. |
 | 2 | `ZOHO_SMTP_PASS` | A new Zoho app password: accounts.zoho.com → Security → App Passwords → Generate. GitHub Actions sends Scorecards with the same password: update the repo secret `ZOHO_SMTP_PASS` too, then revoke the old one once the cutover holds. (The founder-email test on the preview already used one; a separate one for production makes revoking easy.) |
-| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it **before the nameserver switch** (step 5.4): see "Stripe during the switch" below. |
-| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. The endpoint URL does not change, so this is the same secret Vercel uses. Set it **before the nameserver switch** (step 5.4). |
+| 3 | `STRIPE_SECRET_KEY` | Stripe Dashboard (live mode) → Developers → API keys → Secret key → Reveal, or a new restricted key with the same permissions. Set it **before the nameserver switch** (step 5.2): see "Stripe during the switch" below. |
+| 4 | `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard (live mode) → Developers → Webhooks → the live endpoint → Signing secret → Reveal. The endpoint URL does not change, so this is the same secret Vercel uses. Set it **before the nameserver switch** (step 5.2). |
 | 5 | `CAL_WEBHOOK_SECRET` | Pick a new random value (`openssl rand -base64 32`). Set it on the Worker on **day 1**. Change it in Cal.com (Settings → Developer → Webhooks → the GrowVera webhook → Secret) only **after** the nameservers have moved and `dig NS growvera.com.au +short` shows Cloudflare (step 7): until then Vercel answers most bookings with the old secret, and changing Cal.com early would make Vercel refuse them. See "Cal.com during the switch" below. |
 | 6 | `ADMIN_PASSWORD` | Your own, the one you use for `/admin` today, or a new one. |
 | 7 | `UNSUBSCRIBE_SECRET` | A new value is safe (`openssl rand -base64 32`). See the note below. |
@@ -228,7 +232,12 @@ Cloud sessions cannot read or set Actions variables, so these are yours to set
 variable). If you ever switch `PAID_AUDIT_ENABLED` on, set it in **both**
 places: the repository variable (build) and a Worker secret (runtime).
 
-## 5. Attach the domains, then switch nameservers (day 2, inside a quiet hour)
+## 5. Deploy, switch nameservers, then attach the domains (inside a quiet hour)
+
+Order: deploy production (1), switch nameservers (2), wait for **Active** (3),
+then attach www (4) and the apex redirect (5). Attaching www before the zone is
+Active is not possible, and deleting the Vercel records early would leave www
+with no record.
 
 1. **Deploy production once, from GitHub (recommended).** After this PR is on
    `main`, and with the step 4 secrets on the Worker: GitHub → Actions →
@@ -242,9 +251,16 @@ places: the repository variable (build) and a Worker secret (runtime).
    - runs `scripts/robots-guard.mjs production`, which refuses to upload unless
      the Worker is `growvera`, its `DEPLOY_ENV` binding is `production` and every
      prerendered public page says `index, follow`;
-   - deploys, then runs `cutover:verify` on `https://growvera.th3kasax.workers.dev`
-     (blocking) and on `https://www.growvera.com.au` (report only: until DNS
-     moves, www is still Vercel and the apex answers 307).
+   - deploys, then runs `cutover:verify` on `https://www.growvera.com.au`. The
+     production Worker has no workers.dev address, so www is the only public
+     check. It is report-only (it never fails the run) until you set
+     `DEPLOY_ON_PUSH=true` at step 6: before DNS moves, www is still Vercel
+     and the apex answers 307. The robots guard above is the blocking check.
+
+   Run this **before** adding the step 4 secrets if the `growvera` Worker still
+   holds an older build: that build may still have its workers.dev address on,
+   and secrets added to it would be reachable there until this deploy turns it
+   off. Saving a secret afterwards needs no redeploy.
 
    Alternative, from your own machine (a clean checkout of `main`, logged in
    with `npx cf auth login`):
@@ -252,19 +268,26 @@ places: the repository variable (build) and a Worker secret (runtime).
    npm ci
    PUBLIC_ENGINES=… PAID_AUDIT_ENABLED=… FREE_CHECK_LIVE=… npm run deploy:vinext:production
    ```
-2. **You click** (the deploy token has no rights on the new zone):
+2. At the registrar, replace the nameservers with the two Cloudflare gives you
+   in the zone's Overview page (check DNSSEC first, step 3.6). Vercel keeps
+   serving through the imported records, so nothing changes for visitors yet.
+3. Wait until the zone shows **Active** (Cloudflare emails you; minutes to a
+   few hours for `.com.au`). `dig NS growvera.com.au +short` shows Cloudflare.
+4. **www → Worker** (you click; the deploy token has no rights on the zone).
+   First DNS → Records → delete the `www` CNAME (Vercel). Then straight away:
    Workers & Pages → `growvera` → Settings → Domains & Routes → Add →
    **Custom domain** → `www.growvera.com.au` → Add domain. Cloudflare creates the
-   DNS record and certificate. Only www is a custom domain: www is the canonical
-   host. Alternative: extend the deploy token with Zone → DNS Edit, Zone → Workers
+   DNS record and certificate. www is unanswered only for the seconds between
+   the two clicks. Only www is a custom domain: www is the canonical host.
+   Alternative: extend the deploy token with Zone → DNS Edit, Zone → Workers
    Routes Edit and Zone → Single Redirect Edit, scoped to **growvera.com.au only**,
-   and the cloud agent does items 2 and 3 with your go.
-3. **Apex → www, permanent** (you click, or the extended token above).
-   Today Vercel answers `growvera.com.au` with a
-   **307** (temporary) to www; after cutover it must be a **301** that keeps the
-   path and query. Use a Cloudflare Redirect Rule (no Worker code; redirect
-   rules run before the Worker):
-   - DNS → Add record: `A`, name `@`, IPv4 `192.0.2.1`, **Proxied** (orange
+   and the cloud agent does items 4 and 5 with your go.
+5. **Apex → www, permanent** (you click, or the extended token above). Until
+   now the apex record still points at Vercel, which answers with a **307**
+   (temporary) to www, and www is now the Worker, so nothing is broken. It must
+   become a **301** that keeps the path and query. Use a Cloudflare Redirect
+   Rule (no Worker code; redirect rules run before the Worker):
+   - DNS → edit the `@` record: `A`, IPv4 `192.0.2.1`, **Proxied** (orange
      cloud). The address is a placeholder that is never reached; the proxy
      answers with the redirect. Do not attach the apex as a Worker custom domain.
    - Rules → Redirect Rules → Create rule (or the "Redirect from root to WWW"
@@ -273,11 +296,6 @@ places: the repository variable (build) and a Worker secret (runtime).
      status **301**, **Preserve query string** on.
    - SSL/TLS → Edge Certificates: the zone's Universal certificate covers the
      apex, so `https://growvera.com.au` works before it redirects.
-4. At the registrar, replace the nameservers with the two Cloudflare gives you
-   in the zone's Overview page. For `.com.au` this can take a few hours to
-   propagate.
-5. While it propagates, both hosts serve the same build, so visitors see no
-   difference.
 
 **STOP if** after propagation (`dig NS growvera.com.au +short` shows
 Cloudflare) any check in step 7 fails. Rollback is in step 8.
@@ -403,8 +421,8 @@ reach: roll back hosting only before F1, or export D1 first.
 
 - **Fast (minutes):** remove the `www` custom domain (Worker → Domains & Routes),
   disable the apex redirect rule and delete the placeholder apex `A` record, then add
-  `CNAME www → cname.vercel-dns.com` and the apex `A 76.76.21.21` (check the
-  values Vercel shows under Project → Domains). Proxy status **DNS only**.
+  the `www` CNAME and apex `A` records you wrote down at step 3.3 (the values
+  Vercel uses for this domain, not generic examples). Proxy status **DNS only**.
 - **Full:** set the registrar's nameservers back to the old DNS host (its zone
   is still there; raise its TTLs back afterwards).
 - Set `DEPLOY_ON_PUSH` back to unset (GitHub → Settings → Secrets and
