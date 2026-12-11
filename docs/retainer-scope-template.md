@@ -42,24 +42,35 @@ List each item concretely: what, how often, and where it is published or sent. *
 Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
 
 - **7-Day Enquiry Fix (A$990 one-off):**
-  - Tap-to-call and mobile quote-path fixes
-  - Google Business Profile clean-up
-  - LocalBusiness structured data
-  - Written priority action summary
+  - Tap-to-call and a quote button above the fold on your core pages
+  - One-time Google Business Profile clean-up
+  - Your business details and services tagged so Google can read them
+  - A written 90-day priority action list
 - **Local Growth & Reviews (A$1,350 a month):**
-  - Enquiry and quote follow-up improvements
-  - Ongoing Google review request system
-  - Google Business Profile updates
-  - Monthly search and AI visibility tracking
+  - The enquiry path on your website checked each month
+  - Follow-up on quotes and missed enquiries from your main lead source
+  - Google review requests after each install, with reply drafts
+  - Four Google Business Profile updates a month
+  - Your business details and services tagged so Google can read them
+  - One local service or suburb page a month, written for search and AI answers
+  - A monthly search and AI visibility check across your core region
+  - A written monthly action list
+  - A monthly review call with Basem
 - **Multi-Crew Pipeline (A$2,450 a month):**
   - Everything in Local Growth & Reviews
-  - Enquiry coverage across lead sources
-  - Stalled-quote follow-up
-  - Multi-crew and multi-suburb coverage
+  - Tap-to-call and a quote button above the fold on your core pages
+  - Follow-up on quotes and missed enquiries from every lead source
+  - Enquiry capture and routing across all your lead sources: SolarQuotes, Hipages, Google and Meta ads, web forms and phone
+  - Follow-up on stalled and old quotes at 14, 30 and 60 days
+  - Three to four new pages a month for suburbs, system brands and comparisons, each answering common questions
+  - The same name, address and phone on every directory
+  - Tracking where you show in Google and AI answers, suburb by suburb
+  - Ongoing improvements to your quote pages
+  - Fortnightly review calls and priority access to Basem
 
 | # | Work | How often | Where | You provide |
 |---|---|---|---|---|
-| 1 | {{e.g. Fix the website enquiry path: tap-to-call link, quote button on mobile, LocalBusiness structured data}} | {{once / monthly}} | {{site}} | {{website login or developer contact}} |
+| 1 | {{e.g. Tap-to-call and a quote button above the fold on your core pages; your business details and services tagged so Google can read them}} | {{once / monthly}} | {{site}} | {{website login or developer contact}} |
 | 2 | {{…}} | | | |
 
 **Not included:** {{list anything the client might assume is included, e.g. ad spend, buying leads, writing reviews, website hosting}}.
