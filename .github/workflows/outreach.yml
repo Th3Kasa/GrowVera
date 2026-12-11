@@ -63,6 +63,9 @@ jobs:
       UNSUBSCRIBE_SECRET: ${{ secrets.UNSUBSCRIBE_SECRET }}
       OUTREACH_SMTP_USER: ${{ secrets.OUTREACH_SMTP_USER }}
       OUTREACH_SMTP_PASS: ${{ secrets.OUTREACH_SMTP_PASS }}
+      # The sender block's phone and postal address: secrets only, never in the repo; masked in these public logs.
+      SENDER_PHONE: ${{ secrets.SENDER_PHONE }}
+      SENDER_POSTAL_ADDRESS: ${{ secrets.SENDER_POSTAL_ADDRESS }}
       OUTREACH_DOMAIN: ${{ vars.OUTREACH_DOMAIN }}
       OUTREACH_DKIM_SELECTOR: ${{ vars.OUTREACH_DKIM_SELECTOR }}
       ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}

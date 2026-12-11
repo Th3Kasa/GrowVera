@@ -65,21 +65,6 @@ export const SITE = {
 } as const;
 
 /**
- * Who is writing, for letters and marketing email (Spam Act 2003: accurate
- * sender identification). The draft linter (`npm run outreach:lint`) requires
- * an exact match for every field set here. legalName, phone and postalAddress
- * are not recorded in the code yet: until the owner fills them in, the linter
- * checks the draft's values for shape only and warns.
- */
-export const SENDER: Readonly<{ abn: string; email: string; legalName: string; phone: string; postalAddress: string }> = {
-  abn: SITE.abn,
-  email: SITE.email,
-  legalName: "",
-  phone: "",
-  postalAddress: "",
-};
-
-/**
  * Which deployment this is: DEPLOY_ENV (host-neutral, set on the Cloudflare
  * Worker and at build time) wins, then Vercel's VERCEL_ENV so the Vercel
  * project keeps working until cutover. Unset = production-like.

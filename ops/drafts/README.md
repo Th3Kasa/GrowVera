@@ -66,7 +66,7 @@ Postal address: <PO Box or street, suburb, STATE postcode>
 ```
 
 The ABN must be GrowVera's (`SITE.abn` in `lib/site.ts`). Once the owner records
-the legal name, phone and postal address in `SENDER` in `lib/site.ts`, the
+the legal name in `SENDER` (`lib/sender.ts`) and the phone and postal address in `SENDER_PHONE` / `SENDER_POSTAL_ADDRESS` (never in the repo), the
 linter requires those exact values; until then it checks their shape and warns.
 The examples use sample details (Sam Citizen, 02 5550 1234, an ACMA number
 range reserved for fiction). They fail anywhere outside the examples and the

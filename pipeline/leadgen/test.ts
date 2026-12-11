@@ -268,6 +268,56 @@ async function main() {
     }
   }
 
+  // The sender's phone and postal address come only from SENDER_PHONE / SENDER_POSTAL_ADDRESS: fail closed, and masked in public logs.
+  {
+    const { realSender } = await import("./letters");
+    const { senderProblems, SENDER } = await import("../../lib/sender");
+    const { LEGAL_PARTY_NAME: OPERATOR_NAME } = await import("../../lib/legalParty");
+    const { EXAMPLE_SENDER } = await import("../../lib/outreachLint");
+    const { installRedactingConsole } = await import("./log");
+    const saved = { phone: process.env.SENDER_PHONE, address: process.env.SENDER_POSTAL_ADDRESS };
+    const set = (phone?: string, address?: string) => {
+      if (phone === undefined) delete process.env.SENDER_PHONE;
+      else process.env.SENDER_PHONE = phone;
+      if (address === undefined) delete process.env.SENDER_POSTAL_ADDRESS;
+      else process.env.SENDER_POSTAL_ADDRESS = address;
+    };
+    try {
+      assert.equal(SENDER.legalName, OPERATOR_NAME);
+      set(undefined, undefined);
+      assert.equal(realSender(), undefined, "no phone or address: no real sender");
+      assert.ok(senderProblems().some((p) => p.includes("SENDER_PHONE")) && senderProblems().some((p) => p.includes("SENDER_POSTAL_ADDRESS")));
+      set(EXAMPLE_SENDER.phone, undefined);
+      assert.equal(realSender(), undefined, "address missing: no real sender");
+      set(EXAMPLE_SENDER.phone, "PO Box 1234, Sydney");
+      assert.equal(realSender(), undefined, "an address without state and postcode is refused");
+      set("12345", EXAMPLE_SENDER.postalAddress);
+      assert.equal(realSender(), undefined, "a phone that is not Australian is refused");
+      set(EXAMPLE_SENDER.phone, EXAMPLE_SENDER.postalAddress);
+      const s = realSender();
+      assert.ok(s && s.phone === EXAMPLE_SENDER.phone && s.postalAddress === EXAMPLE_SENDER.postalAddress && s.legalName === OPERATOR_NAME, "both set: the sender reads them at run time");
+      // Masked on the public log in any spacing; the rest of the line stays.
+      const captured: string[] = [];
+      const realLog = console.log;
+      console.log = (...a: unknown[]) => captured.push(a.join(" "));
+      const restore = installRedactingConsole();
+      try {
+        console.log(`sender block: ${EXAMPLE_SENDER.phone} / ${EXAMPLE_SENDER.postalAddress}`);
+        console.log("phone 0255501234, +61 2 5550 1234; address po box 1234,  sydney nsw 2001");
+        console.log(new Error(`SMTP rejected sender ${EXAMPLE_SENDER.postalAddress}`));
+      } finally {
+        restore();
+        console.log = realLog;
+      }
+      const out = captured.join("\n");
+      assert.equal(captured.length, 3);
+      assert.ok(!/5550|1234|PO Box|po box|NSW 2001|nsw 2001/i.test(out), `sender phone and address are masked: ${out}`);
+      assert.ok(out.includes("sender block:") && out.includes("SMTP rejected sender"), "the rest of each line is kept");
+    } finally {
+      set(saved.phone, saved.address);
+    }
+  }
+
   // redact and installRedactingConsole directly: the real syncSuppression lines, an Error, a URL, a lead name and new-gTLD hosts.
   {
     const { redact, installRedactingConsole } = await import("./log");

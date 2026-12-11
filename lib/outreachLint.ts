@@ -14,7 +14,7 @@
  * tests can fake them.
  */
 import { findBannedClaims } from "./claims";
-import { SENDER } from "./site";
+import { SENDER } from "./sender";
 import { unfilledPlaceholders, UNSUBSCRIBE_TOKEN } from "./clientMail";
 
 export const KINDS = ["letter", "email", "followup", "partner", "callcard", "cold"] as const;
@@ -260,7 +260,7 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   const abnHere = [...body.matchAll(/\bABN\b[\s:*_]*([0-9][0-9 ]{9,16}[0-9])/gi)].map((m) => digits(m[1]));
   const needBlock = SENDER_BLOCK_KINDS.has(kind);
   if (!abnHere.length) fail("sender-block", `missing ABN (expected "ABN: ${SENDER.abn}")`);
-  for (const abn of abnHere) if (abn !== digits(SENDER.abn)) fail("sender-block", `ABN ${abn} does not match GrowVera's ABN ${SENDER.abn} (lib/site.ts)`);
+  for (const abn of abnHere) if (abn !== digits(SENDER.abn)) fail("sender-block", `ABN ${abn} does not match GrowVera's ABN ${SENDER.abn} (lib/site.ts LEGAL_IDENTITY)`);
   if (needBlock) {
     const exampleOk = EXAMPLE_DIRS.some((re) => re.test(p.path));
     const need: [string, string][] = [
@@ -286,7 +286,7 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
       const recorded = (SENDER as Record<string, string>)[key];
       if (recorded && !exampleOk) {
         const same = key === "phone" ? digits(value) === digits(recorded) : squash(value) === squash(recorded);
-        if (!same) fail("sender-block", `"${label}: ${value}" does not match lib/site.ts SENDER.${key} ("${recorded}")`);
+        if (!same) fail("sender-block", `"${label}: ${value}" does not match the recorded sender ${key === "legalName" ? "legal name" : key} (value not shown)`);
       }
     }
   }
@@ -390,7 +390,7 @@ export async function lintBatch(drafts: Draft[], options: LintOptions = {}): Pro
   if (!SENDER.legalName || !SENDER.phone || !SENDER.postalAddress) {
     if (files.some((f) => f.kind && SENDER_BLOCK_KINDS.has(f.kind))) {
       const unset = (["legalName", "phone", "postalAddress"] as const).filter((k) => !SENDER[k]).map((k) => `SENDER.${k}`);
-      warnings.push(`${unset.join(", ")} not recorded in lib/site.ts, so those sender details were checked for shape only, not against the real values`);
+      warnings.push(`${unset.join(", ")} not set (SENDER_PHONE / SENDER_POSTAL_ADDRESS), so those sender details were checked for shape only, not against the real values`);
     }
   }
 

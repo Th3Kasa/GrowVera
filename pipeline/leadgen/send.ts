@@ -1,6 +1,6 @@
 /**
  * Getting an APPROVED email ready for Basem to send from GrowVera's Zoho Mail
- * mailbox, help@growvera.com.au (SENDER.email in lib/site.ts; outreach:lint
+ * mailbox, help@growvera.com.au (SENDER.email in lib/sender.ts; outreach:lint
  * rejects a draft whose sender block names any other address). The mailto:
  * link cannot pick the From account: send it from that Zoho mailbox only.
  * Nothing here sends anything. Kept free of heavy dependencies because the

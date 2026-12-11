@@ -28,13 +28,15 @@ import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, tableName
 import { ENV_SPEC, PLACE_LABELS, type EnvPlace, type EnvSpec } from "../lib/envSpec";
 import { ANSWER_ENGINE_LABELS, publicEngines, type AnswerEngineLabel } from "../lib/answerEngines";
 import { paidAuditEnabled } from "../lib/tiers";
+import { senderProblems } from "../lib/sender";
+import { LEGAL_PARTY_NAME } from "../lib/legalParty";
 
 export type EnvMap = Record<string, string | undefined>;
 
 export type Status = "pass" | "fail" | "warn" | "info";
 
 export interface Item {
-  section: "airtable" | "env" | "engines" | "workflows" | "payments" | "agents";
+  section: "airtable" | "env" | "engines" | "workflows" | "payments" | "agents" | "outreach";
   id: string;
   status: Status;
   title: string;
@@ -335,6 +337,15 @@ function checkPayments(env: EnvMap, only: Options["only"]): Item[] {
   return needs.map(([name, why]) => ({ section: "payments" as const, id: `payments.${name}`, status: "warn" as const, title: `PAID_AUDIT_ENABLED is on but ${name} is not set: ${why}` }));
 }
 
+/** Automatic outreach on: every email needs the sender's phone and postal address (secrets, never in the repo). */
+function checkSender(env: EnvMap): Item[] {
+  const mode = (env.LEADGEN_AUTOSEND ?? "").trim().toLowerCase();
+  if (mode !== "batch" && mode !== "auto") return [];
+  const problems = senderProblems({ legalName: LEGAL_PARTY_NAME, phone: (env.SENDER_PHONE ?? "").trim(), postalAddress: (env.SENDER_POSTAL_ADDRESS ?? "").trim() });
+  if (!problems.length) return [{ section: "outreach", id: "outreach.sender", status: "pass", title: "Sender phone and postal address are set (values not shown)" }];
+  return [{ section: "outreach", id: "outreach.sender", status: "fail", title: `LEADGEN_AUTOSEND is ${mode} but the sender block is incomplete: nothing will be sent`, details: problems }];
+}
+
 /** The agent API sends client data to an outside agent platform: /privacy must name it first. */
 function checkAgents(env: EnvMap): Item[] {
   const tokens = Object.keys(env).filter((k) => k.startsWith("AGENT_TOKEN_") && present(env, k));
@@ -364,6 +375,7 @@ export async function runPreflight(opts: Options): Promise<Report> {
   items.push(...(await checkWorkflows({ env, fetchImpl, workflow: opts.workflow })));
   items.push(...checkPayments(env, only));
   items.push(...checkAgents(env));
+  items.push(...checkSender(env));
 
   const clean = JSON.parse(scrub(JSON.stringify(items), env)) as Item[];
   const summary = { pass: 0, fail: 0, warn: 0, info: 0 };
@@ -381,6 +393,7 @@ const SECTION_TITLES: Record<Item["section"], string> = {
   workflows: "Workflows on the default branch",
   payments: "Payment safety",
   agents: "Agent API",
+  outreach: "Automatic outreach",
 };
 
 export function render(report: Report): string {
