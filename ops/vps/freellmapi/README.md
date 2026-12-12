@@ -2,7 +2,7 @@
 
 ## Purpose
 
-freellmapi is the production drafting worker for GrowVera's outbound pipeline. It gives the pipeline one OpenAI-compatible API and one key, and routes each request to a model provider.
+freellmapi gives GrowVera one OpenAI-compatible API and one key in front of free model providers. Basem's decision (12 Dec 2026): it is used only for work with no prospect or client data, and never for sending. Anything touching prospect or client data starts at Claude Haiku 5.5 (`docs/ops/model-routing.md`; WS4 applies the same rule to outbound).
 
 The pipeline pins every request to `gemini-3.8-flash`. Kimi is the fallback that WS4 chose. Never send `model: "auto"`.
 

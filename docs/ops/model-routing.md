@@ -4,22 +4,27 @@
 - **Scope:** client work. That means review replies, Business Profile posts, local pages and monthly report text.
 - **Not in scope:** outbound email. WS4 builds the same ladder in code for outbound (`plans/2027-launch/ws4-outbound.md`). Its caps are separate from the caps below.
 
+## Basem's decision (12 Dec 2026)
+
+Claude Haiku 5.5 is the first model for anything that touches prospect or client data, or that sends anything. freellmapi is used only for work with no such data. Every item in scope here (review replies, posts, local pages, report text) carries client data, so client work starts at Haiku.
+
 ## The ladder
 
 Move down the table only when a rung is stuck (see below).
 
 | Rung | Model id | Used for |
 |---|---|---|
-| 1 | freellmapi, model `gemini-3.8-flash` | First draft, public facts only |
-| 2 | `claude-haiku-5-5` | Fallback draft. Start point for any item with client data |
-| 3 | `claude-sonnet-5-5` | Drafts that Haiku fails. Also the checker (see the gate) |
-| 4 | `claude-opus-5-5` | Stuck items only. Needs a written reason in the incident log |
-| 5 | `claude-fable-5-2` | Emergencies only. Never for routine items |
+| 1 | `claude-haiku-5-5` | First draft of every client item |
+| 2 | `claude-sonnet-5-5` | Drafts that Haiku fails. Also the checker on every client item (see the gate) |
+| 3 | `claude-opus-5-5` | Stuck items only. Needs a written reason in the incident log |
+| 4 | `claude-fable-5-2` | Emergencies only. Never for routine items |
 
-### freellmapi (rung 1)
+### freellmapi (outside the client ladder)
+
+Use freellmapi only for tasks with no client or prospect data at all: for example a generic template, a summary of public industry news, or internal notes with no names. If you are unsure whether a task carries such data, it does: use Haiku.
 
 - Pinned to `gemini-3.8-flash`. Never send `auto`. Setup is in `ops/vps/freellmapi/README.md`.
-- The pin is strict. freellmapi will not fail over to another model. A 404 means the model is down, so the item moves to Haiku.
+- The pin is strict. freellmapi will not fail over to another model. A 404 means the model is down, so the task moves to Haiku.
 - Free-tier capacity: community reports say about 20 requests a day per Google project. Check the real limit in Google AI Studio before relying on any number.
 - Do not add more Google projects to multiply the quota. That may breach Google's terms.
 
@@ -35,9 +40,9 @@ freellmapi runs on Google's free tier. Under Google's unpaid terms, Google may u
 
 | Input | On freellmapi? | Start at |
 |---|---|---|
-| The business's own public facts (name, services, suburbs served, public web content) | Yes | Rung 1 |
-| Public reviews, with the reviewer's name and any other identifying detail removed | Yes | Rung 1 |
-| Client customers' personal data from a CRM, job software or inbox (names, phone numbers, emails, addresses, enquiry text) | No | Rung 2 (Haiku) |
+| Work with no client or prospect data (generic templates, public industry news) | Yes | freellmapi, then Haiku if it fails |
+| Any client's or prospect's facts, even public ones (name, services, suburbs, website, reviews) | No | Rung 1 (Haiku) |
+| Client customers' personal data from a CRM, job software or inbox (names, phone numbers, emails, addresses, enquiry text) | No | Rung 1 (Haiku), and send only what the task needs |
 
 - Send each task only the facts it needs.
 - Whether a sole trader's name counts as personal information is a WS3 and legal question. Until it is answered, treat it as personal information.
@@ -58,19 +63,19 @@ Two tries per rung. Fable gets one try, then Basem.
 - Output fails its format check twice.
 - Sonnet's check fails twice.
 - A task runs past its time box. TODO(Basem): time box for each item type.
-- freellmapi is down for over 1 hour. Send the whole queue to Haiku.
+- For no-data tasks on freellmapi: freellmapi down for over 1 hour sends those tasks to Haiku.
 
 ## Caps (Basem sets these)
 
 No cap numbers are set yet. Do not guess them.
 
-| Rung | Daily cap | Unit |
+| Model | Daily cap | Unit |
 |---|---|---|
-| 1 freellmapi | TODO(Basem) | requests per day |
-| 2 Haiku | TODO(Basem) | US$ per day |
-| 3 Sonnet | TODO(Basem) | US$ per day |
-| 4 Opus | TODO(Basem) | US$ per day (each use needs a written reason) |
-| 5 Fable | TODO(Basem) | US$ per day (emergencies only) |
+| freellmapi (no-data tasks only) | TODO(Basem) | requests per day |
+| 1 Haiku | TODO(Basem) | US$ per day |
+| 2 Sonnet | TODO(Basem) | US$ per day |
+| 3 Opus | TODO(Basem) | US$ per day (each use needs a written reason) |
+| 4 Fable | TODO(Basem) | US$ per day (emergencies only) |
 
 ## Alerts
 
