@@ -4,6 +4,8 @@ Reacher checks whether an email address can receive mail. The GrowVera pipeline 
 
 This folder holds the deployment files. It has no secrets. Real values live in `/opt/reacher/.env` on the VPS.
 
+> **Do not deploy yet.** The live privacy policy says GrowVera does not test whether email addresses work (WS3, 12 Dec 2026). Reacher stays off until Basem approves it and the privacy policy is changed to cover address verification. These files are ready for that day; nothing here may run before it.
+
 ## Purpose
 
 - Check addresses one at a time, against the receiving mail server.
