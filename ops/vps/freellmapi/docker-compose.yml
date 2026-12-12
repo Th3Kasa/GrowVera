@@ -21,6 +21,8 @@
 #   5. Copy the new tag and sha256 value into the image line below.
 #   6. Run: docker compose up -d
 #   7. Run ./healthcheck.sh.
+#   8. To roll back, put the old tag and digest back and run docker compose up -d. Migrations
+#      may have run, so also restore the pre-update backup (README.md, "Updates and rollback").
 
 services:
   freellmapi:
