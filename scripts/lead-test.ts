@@ -631,6 +631,90 @@ async function main() {
     console.log("✓ qualify: token checked (missing, malformed, tampered, expired → 401; unknown lead → 404); answers + FitScore + alert; invalid → 400; store failure → 502; rejected columns → contact details kept");
   }
 
+  // ===== 15d. Scorecard v2: numbers, the response-test tick-box, the scorecard name
+  {
+    reset();
+    const { POST: QUALIFY } = await import("../src/app/api/lead/qualify/route");
+    const { RESPONSE_TEST_LABEL } = await import("../src/lib/qualify");
+    const send = async (body: unknown) => {
+      const res = await QUALIFY(new NextRequest("https://www.growvera.com.au/api/lead/qualify", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));
+      return { status: res.status, json: (await res.json()) as Record<string, unknown> };
+    };
+    const answers = { teamSize: "2-5", jobValue: "2000-10000", capacity: "5-15", findsVia: "google", interest: "check" };
+    const numbers = { avgJobValue: "15,000", leadsPerMonth: "30", leadSpendPerMonth: "1800", jobsWonPerMonth: "3" };
+    const DAY = 86_400_000;
+    const row = (email: string) => leads().find((l) => l.fields.Email === email)!.fields;
+
+    // (a) the tick-box: consent with the exact wording and time, the test due 1 to 7 days later, and the alert says so
+    const a = await post(POST, bare("v2a@example.test"));
+    mails.length = 0;
+    assert.equal((await send({ token: String(a.json.qualifyToken), ...answers, responseTest: "on" })).status, 200);
+    const fa = row("v2a@example.test");
+    assert.equal(fa.ResponseTestConsent, true);
+    assert.equal(new Date(String(fa.ResponseTestConsentAt)).toISOString(), fa.ResponseTestConsentAt, "consent time is ISO");
+    assert.equal(fa.ResponseTestConsentText, RESPONSE_TEST_LABEL);
+    const due = Date.parse(String(fa.ResponseTestAt)) - Date.parse(String(fa.ResponseTestConsentAt));
+    assert.ok(due >= DAY && due <= 7 * DAY, `test due 1 to 7 days after consent (${due} ms)`);
+    assert.match(founderMails()[0].text, /Response test: consented at .*send the labelled test enquiry .*\(Sydney time\)/);
+    assert.match(founderMails()[0].text, /Never call\./);
+    console.log("✓ response test: consent, wording, test time 1 to 7 days out, alert says Never call");
+
+    // (b) unticked: none of the consent fields are written
+    const b = await post(POST, bare("v2b@example.test"));
+    assert.equal((await send({ token: String(b.json.qualifyToken), ...answers })).status, 200);
+    const fb = row("v2b@example.test");
+    assert.deepEqual([fb.ResponseTestConsent, fb.ResponseTestConsentAt, fb.ResponseTestConsentText, fb.ResponseTestAt, fb.ScorecardAnswers], [undefined, undefined, undefined, undefined, undefined], "no consent, no numbers: nothing written");
+    console.log("✓ response test unticked: no consent fields written");
+
+    // (c) numbers: stored as JSON, and the alert prices the leak (A$1,800 over 3 jobs is A$600 a job won)
+    const c = await post(POST, bare("v2c@example.test"));
+    mails.length = 0;
+    assert.equal((await send({ token: String(c.json.qualifyToken), ...answers, ...numbers })).status, 200);
+    assert.equal(row("v2c@example.test").ScorecardAnswers, JSON.stringify({ avgJobValue: 15000, leadsPerMonth: 30, leadSpendPerMonth: 1800, jobsWonPerMonth: 3 }));
+    assert.match(founderMails()[0].text, /Leak \(their numbers\):\n  Cost per job won: A\$600\n/);
+    assert.ok(founderMails()[0].text.includes("A$600"), "cost per job won in the alert");
+    console.log("✓ numbers: stored as JSON with only the given values; alert shows the leak");
+
+    // (d) a decimal is refused: 400, and nothing is written for this lead
+    const d = await post(POST, bare("v2d@example.test"));
+    const dRes = await send({ token: String(d.json.qualifyToken), ...answers, leadsPerMonth: "1.5" });
+    assert.equal(dRes.status, 400);
+    assert.match(String(dRes.json.error), /"New leads a month"/);
+    assert.deepEqual([row("v2d@example.test").TeamSize, row("v2d@example.test").ScorecardAnswers], [undefined, undefined], "bad numbers store nothing");
+    console.log("✓ bad number: 400 and nothing written");
+
+    // (e) the store rejects ScorecardAnswers: the answers still go in, and the alert says the numbers were not stored
+    const e = await post(POST, bare("v2e@example.test"));
+    missingFields = new Set(["ScorecardAnswers"]);
+    mails.length = 0;
+    const eRes = await send({ token: String(e.json.qualifyToken), ...answers, ...numbers });
+    missingFields = new Set();
+    assert.equal(eRes.status, 200);
+    const fe = row("v2e@example.test");
+    assert.deepEqual([fe.TeamSize, fe.ScorecardAnswers], ["2–5", undefined], "answers stored, numbers not");
+    assert.match(founderMails()[0].text, /The numbers and response-test consent were NOT stored on the row/);
+    assert.doesNotMatch(founderMails()[0].text, /The answers were NOT stored/, "the answers themselves were stored");
+    console.log("✓ rejected numbers column: answers kept, alert says the numbers were NOT stored");
+
+    // (f) /api/lead: the scorecard name is kept only when it is one of the two known names
+    reset();
+    const okName = await post(POST, bare("sc1@example.test", { scorecardName: "Lost-Job Scorecard" }));
+    assert.deepEqual([okName.status, okName.json.queued], [200, true]);
+    assert.equal(row("sc1@example.test").ScorecardName, "Lost-Job Scorecard");
+    assert.ok(founderMails()[0].text.includes("Scorecard name: Lost-Job Scorecard"), "the alert names the scorecard");
+    const badName = await post(POST, bare("sc2@example.test", { scorecardName: "Hacked" }));
+    assert.deepEqual([badName.status, badName.json.queued], [200, true]);
+    assert.equal(row("sc2@example.test").ScorecardName, undefined, "an unknown name is ignored");
+    assert.ok(founderMails()[1].text.includes("Scorecard name: -"));
+    // A store that rejects the column keeps the lead (the retry drops ScorecardName)
+    missingFields = new Set(["ScorecardName"]);
+    const retry = await post(POST, bare("sc3@example.test", { scorecardName: "Enquiry & Visibility Scorecard" }));
+    missingFields = new Set();
+    assert.deepEqual([retry.status, retry.json.queued], [200, true]);
+    assert.equal(row("sc3@example.test").ScorecardName, undefined, "retry without the column");
+    console.log("✓ scorecardName: the two known names are stored, others ignored, and a rejected column is dropped on retry");
+  }
+
   // ===== 16. booking link: Cal.com prefill (name, email, notes)
   {
     const link = new URL(bookingLink(SITE.bookingUrl, { name: "Pat Owner", email: "pat@example.test", phone: "0412 345 678", business: "Cronulla Rapid Plumbing", trade: "Plumber", suburb: "Cronulla NSW" }, { teamSize: "6-15", jobValue: "2000-10000", capacity: "5-15", findsVia: "directories", interest: "call" }));

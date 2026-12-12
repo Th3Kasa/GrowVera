@@ -21,7 +21,7 @@ const STEPS = [
   {
     title: "Monthly plan",
     price: `${planPriceLabel(capturePlan)} or ${planPriceLabel(pipelinePlan)} a month, no GST added`,
-    text: `3-month minimum, then month to month. Start within 14 days and the ${planPriceLabel(overhaulPlan)} comes off month 1.`,
+    text: `3-month minimum, then month to month. Start either monthly plan within 14 days and the ${planPriceLabel(overhaulPlan)} comes off month 1.`,
   },
 ] as const;
 

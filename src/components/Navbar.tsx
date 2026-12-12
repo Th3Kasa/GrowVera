@@ -16,7 +16,9 @@ const NAV_LINKS = [
   { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
 ] as const;
 const CHECK_LABEL = "Get my free Scorecard";
-const CHECK_HREF = "/#check";
+/** The one off-page Scorecard target. On the home page the button stays on the page, at the hero form. */
+const CHECK_HREF = "/audit#check";
+const checkHref = (pathname: string | null) => (pathname === "/" ? "#check" : CHECK_HREF);
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -84,7 +86,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={CHECK_HREF} className="gv-btn gv-btn--sm max-[419px]:!hidden whitespace-nowrap px-3 sm:px-[1.05rem]">
+            <a href={checkHref(pathname)} className="gv-btn gv-btn--sm max-[419px]:!hidden whitespace-nowrap px-3 sm:px-[1.05rem]">
               {CHECK_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>
             <button
@@ -105,7 +107,7 @@ export default function Navbar() {
       {menuOpen && (
         <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4rem", background: "var(--color-bg)" }}>
           <ul className="flex flex-col px-6 py-6 gap-1" style={{ listStyle: "none", margin: 0 }}>
-            {[...NAV_LINKS, { label: CHECK_LABEL, href: CHECK_HREF }].map((link) => (
+            {[...NAV_LINKS, { label: CHECK_LABEL, href: checkHref(pathname) }].map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}

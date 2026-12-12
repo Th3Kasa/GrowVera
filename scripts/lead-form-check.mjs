@@ -12,10 +12,20 @@
  * estimator, the form's optional questions and the confirmation.
  */
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
+
+// The exact copy the form shows, read from src/lib/qualify.ts so this check cannot drift from it.
+const qualifySource = readFileSync(new URL("../src/lib/qualify.ts", import.meta.url), "utf8");
+const constant = (name) => {
+  const m = qualifySource.match(new RegExp(`export const ${name} = "([^"]+)"`));
+  if (!m) throw new Error(`${name} not found in src/lib/qualify.ts`);
+  return m[1];
+};
+const RESPONSE_TEST_LABEL = constant("RESPONSE_TEST_LABEL");
+const NUMBERS_LEGEND = constant("SCORECARD_NUMBERS_LEGEND");
 
 const base = process.argv[2] || "http://127.0.0.1:3456";
 const shots = process.env.SHOTS_DIR || "";
@@ -88,6 +98,9 @@ async function answerQuestions(page, a = {}) {
   for (const id of ["check-business", "check-suburb", "check-name", "check-email"]) assert.equal(await visible(page, `#${id}`), true, `${id} shown on step 1`);
   assert.equal(await page.isChecked('input[name="trade"][value="solar installer"]'), true, "Solar & Battery is the default trade");
   assert.equal(await page.locator("label.gv-choice:has(input[name=trade])").count(), 2, "two trade pills");
+  const tradeText = (await page.locator("form#check fieldset:has(input[name=trade])").innerText()).replace(/\s+/g, " ");
+  assert.ok(tradeText.includes("Solar & Battery HVAC"), `trade labels read "Solar & Battery HVAC" (got "${tradeText}")`);
+  assert.ok(!tradeText.includes("BatteryHVAC"), "the trade labels are not run together");
   assert.equal(await page.locator("text=online or national").count(), 0, "no online or national box");
   assert.equal(await page.locator("text=Continue to 5 questions").count(), 0, "no step-2 button");
   assert.equal(await page.locator("input[name=consentResult]").count(), 0, "no separate result box");
@@ -111,16 +124,30 @@ async function answerQuestions(page, a = {}) {
   assert.deepEqual([p.consentVersion, p.consentMarketing], ["consent-v3", true]);
   assert.deepEqual([p.business, p.trade, p.suburb, p.name, p.email], ["Cronulla Rapid Plumbing", "air conditioning installer", "Cronulla NSW", "Pat Owner", "owner@example.test"], "four fields and the trade string, no answers");
   assert.equal(p.teamSize, undefined, "the first request carries no answers");
+  assert.ok(["Enquiry & Visibility Scorecard", "Lost-Job Scorecard"].includes(p.scorecardName), "step 1 sends the scorecard name");
   console.log("✓ step 1: four fields and the trade toggle post to /api/lead with consent-v3");
 
   // The optional questions: website and mobile, then the five answers, with the token from the first request.
   await page.waitForSelector("text=Want a sharper Scorecard?");
+  // Scorecard v2: the numbers group (no battery field for HVAC) and the response-test box, unticked
+  assert.equal(await page.locator(`legend:text-is("${NUMBERS_LEGEND}")`).count(), 1, "the numbers group is shown");
+  assert.equal(await page.locator("#check-n-openBatteryQuotes").count(), 0, "the battery field is asked only of Solar & Battery");
+  assert.equal(await page.isChecked("#check-response-test"), false, "the response-test box starts unticked");
+  assert.equal((await page.locator("label:has(#check-response-test)").innerText()).replace(/\s+/g, " ").trim(), RESPONSE_TEST_LABEL, "the response-test box has the exact label");
   await page.click('button:has-text("Send answers")');
   assert.equal(state.qualifyPosts.length, 0, "unanswered questions block the answers");
   await page.fill("#check-q-website", "not a website");
   await page.click('button:has-text("Send answers")');
   assert.equal(state.qualifyPosts.length, 0, "a bad website blocks the answers");
   await page.fill("#check-q-website", "example.com.au");
+  await answerQuestions(page, { teamSize: "6–15", jobValue: "A$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
+  await page.fill("#check-n-avgJobValue", "1.5");
+  await page.click('button:has-text("Send answers")');
+  assert.equal(state.qualifyPosts.length, 0, "a decimal in the numbers is refused before the post");
+  assert.match(await page.textContent("#check [role=alert]"), /whole number/);
+  await page.fill("#check-n-avgJobValue", "10,000");
+  await page.fill("#check-n-leadsPerMonth", "30");
+  await page.check("#check-response-test");
   await page.fill("#check-q-phone", "0412 345 678");
   await answerQuestions(page, { teamSize: "6–15", jobValue: "A$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
   await page.click('button:has-text("Send answers")');
@@ -128,6 +155,8 @@ async function answerQuestions(page, a = {}) {
   assert.equal(state.qualifyPosts.length, 1);
   const q = state.qualifyPosts[0];
   assert.deepEqual([q.token, q.website, q.phone, q.teamSize, q.jobValue, q.capacity, q.findsVia, q.interest], ["test-token", "example.com.au", "0412 345 678", "6-15", "2000-10000", "15-40", "google", "call"]);
+  assert.equal(q.responseTest, "on", "the ticked response-test box is posted as on");
+  assert.deepEqual([q.avgJobValue, q.leadsPerMonth], [10000, 30], "the numbers are posted as whole numbers");
   assert.equal(await page.locator("#check").getAttribute("data-booking"), "primary", "asked for a call gives the primary booking button");
   assert.match(await page.locator("#check-book").textContent(), /Pick a time with Basem/);
   const href = new URL(await page.locator("#check-book").getAttribute("href"));
@@ -201,9 +230,11 @@ async function answerQuestions(page, a = {}) {
   await fillStep1(c.page);
   await c.page.click("button[type=submit]");
   await c.page.waitForSelector("text=Want a sharper Scorecard?");
+  assert.equal(await c.page.locator("#check-n-openBatteryQuotes").count(), 1, "Solar & Battery is asked about battery quotes");
   await answerQuestions(c.page, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5", interest: "Just the free Scorecard" });
   await c.page.click('button:has-text("Send answers")');
   await c.page.waitForSelector("text=Thanks, your answers are in.");
+  assert.equal(c.state.qualifyPosts[0].responseTest, undefined, "an unticked box is not posted");
   assert.equal(await c.page.locator("#check").getAttribute("data-booking"), "soft", "C fit gets the softer booking");
   assert.ok(await c.page.locator("#check-book").isVisible());
   console.log("✓ C fit gets the softer booking button");

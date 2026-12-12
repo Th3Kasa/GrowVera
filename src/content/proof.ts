@@ -92,6 +92,8 @@ export const PROOF = {
   founderPhoto: null as FounderPhoto | null,
   /** Owner-supplied bio. Hidden until then. */
   founderBio: null as string | null,
+  /** Full name as Basem wants it shown. Blocked by the legal-name rule in src/lib/claims.ts until Basem decides (WS1 PR). */
+  founderName: null as string | null,
   socialLinks: [] as readonly SocialLink[],
 };
 

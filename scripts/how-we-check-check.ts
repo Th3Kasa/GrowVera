@@ -7,7 +7,7 @@
  *   - each "thing to look at" is a check the real report runs
  *   - the server-rendered page carries "Made-up example" inside the sample,
  *     names no engine with PUBLIC_ENGINES unset (and only the allowed ones when
- *     set), links to /#check and passes the truthful-claims guard
+ *     set), links to /audit#check and passes the truthful-claims guard
  *
  * The rendered-HTML version against `next start` is in scripts/seo-html-check.mjs.
  */

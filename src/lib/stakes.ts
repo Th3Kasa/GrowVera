@@ -19,6 +19,7 @@
  * in the component as values to replace with the visitor's own. No rate defaults to 0.
  */
 import { formatAud } from "./tiers";
+import type { ScorecardNumbers } from "./qualify";
 
 export interface StakeInputs {
   /** Average job value, whole A$. */
@@ -154,4 +155,45 @@ export function formatInstalls(n: number): string {
 /** Percent as typed, without trailing zeros: "5%", "7.3%". */
 export function formatPercent(n: number): string {
   return `${new Intl.NumberFormat("en-AU", { maximumFractionDigits: 1 }).format(n)}%`;
+}
+
+/**
+ * Cost per job won: spend divided by jobs won. Null when no jobs were won, or
+ * when either input is not a finite number.
+ */
+export function costPerJobWon(spend: number, jobs: number): number | null {
+  if (!Number.isFinite(spend) || !Number.isFinite(jobs) || jobs <= 0) return null;
+  return spend / jobs;
+}
+
+export interface ScorecardLeak {
+  leadSpend: number | null;
+  costPerJobWon: number | null;
+  unwonLeads: number | null;
+  unwonSpend: number | null;
+  jobValueAtStake: number | null;
+}
+
+/**
+ * Arithmetic on the visitor's own numbers, for the Scorecard. Not a forecast:
+ * nothing here is a benchmark or a prediction of what they would win.
+ *   unwonLeads       new leads that did not become a job (never below 0)
+ *   unwonSpend       the spend on those leads, at the average cost per lead
+ *   jobValueAtStake  average job x unwon leads x close rate (jobs won / leads)
+ */
+export function scorecardLeak(n: ScorecardNumbers): ScorecardLeak {
+  const leads = n.leadsPerMonth ?? null;
+  const spend = n.leadSpendPerMonth ?? null;
+  const jobs = n.jobsWonPerMonth ?? null;
+  const unwonLeads = leads != null && jobs != null ? Math.max(0, leads - jobs) : null;
+  const closeRate = leads != null && leads > 0 && jobs != null ? jobs / leads : null;
+  const avg = n.avgJobValue ?? null;
+  return {
+    leadSpend: spend,
+    costPerJobWon: spend != null && jobs != null ? costPerJobWon(spend, jobs) : null,
+    unwonLeads,
+    unwonSpend: unwonLeads != null && spend != null && leads != null && leads > 0 ? unwonLeads * (spend / leads) : null,
+    // Multiply before dividing so 15,000 x 27 x 3 / 30 is exact.
+    jobValueAtStake: avg != null && unwonLeads != null && jobs != null && leads != null && leads > 0 ? (avg * unwonLeads * jobs) / leads : null,
+  };
 }

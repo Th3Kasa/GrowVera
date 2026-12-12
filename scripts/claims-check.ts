@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../src/lib/claims";
+import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../src/lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../src/lib/answerEngines";
 import { FAQS, OFFERS } from "../src/lib/tiers";
 import { publicLadderText, pricingStructuredData } from "../src/lib/plans";
@@ -111,6 +111,27 @@ function selfTest() {
     "Monthly plans have a 3-month minimum, then run month to month. There is no exit fee.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
+
+  // Approved sentences (allowlist in src/lib/claims.ts): each passes as written.
+  assert.equal(APPROVED_SENTENCES.length, 3, "approved sentence list changed");
+  for (const sentence of APPROVED_SENTENCES) assert.deepEqual(findBannedClaims(sentence, { engines: false }), [], `approved sentence failed: ${sentence}`);
+  // Each variant must still fail: one word changed, a truncated sentence, or the wrong promise.
+  const enquiryFix = APPROVED_SENTENCES[0];
+  const scorecardLine = APPROVED_SENTENCES[2];
+  const variants = [
+    enquiryFix.replace("within 7 days", "within 5 days"),
+    enquiryFix.replace("we refund the late part", "we refund in full"),
+    "Delivery guarantee: more enquiries within 7 days.",
+    "We guarantee more installs.",
+    "Your Scorecard is emailed within 2 business days.",
+    "on time or we refund in full",
+    "Delivery guarantee: the agreed work list is delivered within 7 days of scope sign-off, on time or we refund every cent.",
+    scorecardLine.replace("within 2 business days", "within 5 business days"),
+  ];
+  for (const variant of variants) assert.ok(findBannedClaims(variant, { engines: false }).length > 0, `approved-sentence variant passed: ${variant}`);
+  // An approved sentence inside a paragraph with clean text passes.
+  const embedded = `<p>Stop the Leaks is A$990 one-off.</p><p>${enquiryFix}</p><p>Book a call with Basem.</p>`;
+  assert.deepEqual(findBannedClaims(embedded, { engines: false }), [], "approved sentence embedded in clean page text must pass");
 
   assert.deepEqual(publicEngines(""), []);
   assert.deepEqual(publicEngines(" chatgpt, Perplexity ,Bard,ChatGPT"), ["ChatGPT", "Perplexity"]);
