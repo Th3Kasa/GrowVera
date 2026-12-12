@@ -1,6 +1,6 @@
 # Multi-Crew Pipeline: delivery checklist
 
-Plan id `pipeline`. Monthly, with the minimum term in `lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `lib/plans.ts` disagree, `lib/plans.ts` wins: fix this file.
+Plan id `pipeline`. Monthly, with the minimum term in `src/lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `src/lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `src/lib/plans.ts` disagree, `src/lib/plans.ts` wins: fix this file.
 
 **Everything in `local-growth.md` applies here too.** Run all eight items from that file, with these changes:
 
@@ -40,7 +40,7 @@ PLAN_MATRIX: "Routing across SolarQuotes, Hipages, ads, web forms and phone".
 - **Tools:** the client's CRM and each lead source's settings. No GrowVera tool. Manual.
 - **How often:** set up once, then checked monthly and fixed when a source changes.
 - **Done when:** every source lands in one place with the agreed routing, tested and approved.
-- **Measured by:** monthly enquiry counts by source, read from the client's tool (totals only, dated). For web forms and ads, tag each link with `utm_source` and `utm_medium` (for example `?utm_source=google&utm_medium=cpc`) so the client's tool can record the source. `lib/attribution.ts` does this for GrowVera's own site only.
+- **Measured by:** monthly enquiry counts by source, read from the client's tool (totals only, dated). For web forms and ads, tag each link with `utm_source` and `utm_medium` (for example `?utm_source=google&utm_medium=cpc`) so the client's tool can record the source. `src/lib/attribution.ts` does this for GrowVera's own site only.
 - **Manual today:** all of it.
 
 ## 2. Follow-up on stalled and old quotes at 14, 30 and 60 days
@@ -63,7 +63,7 @@ PLAN_MATRIX: "Stalled and old quotes followed up at 14, 30 and 60 days".
 PLAN_MATRIX: "New local pages for search and AI answers: 3 to 4 a month"; "Common questions answered on new pages".
 
 - **Steps:** as item 4 in `local-growth.md`, three or four times a month. Each page also answers the common questions for its topic, in short plain answers that use the client's own facts.
-- **Tools:** `findBannedClaims` (`lib/claims.ts`) for the wording check; the client's website editor. Manual.
+- **Tools:** `findBannedClaims` (`src/lib/claims.ts`) for the wording check; the client's website editor. Manual.
 - **How often:** three to four a month.
 - **Done when:** the approved pages are live, linked and logged.
 - **Measured by:** each page's impressions and clicks in the client's Search Console, if they shared it.

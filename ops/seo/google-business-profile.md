@@ -2,7 +2,7 @@
 
 > **GrowVera has no profile of its own** (owner decision, 11 Dec 2026). All GrowVera's work is by phone and video. Google's guidelines (support.google.com/business/answer/3038177, read 11 Dec 2026) allow a profile only for a business that customers visit, or that travels to its customers.
 
-This runbook is the procedure for an **installer client's** profile. It is part of these plans (`lib/plans.ts`):
+This runbook is the procedure for an **installer client's** profile. It is part of these plans (`src/lib/plans.ts`):
 
 - **7-Day Enquiry Fix:** the one-time clean-up (section 3).
 - **Local Growth & Reviews** and **Multi-Crew Pipeline:** four profile updates a month (section 4), plus review requests after each install, with reply drafts (section 5).
@@ -76,7 +76,7 @@ The business name, phone number, website and (where shown) address must match ac
 - **The profile's own numbers:** the profile's performance view in Google (searches, views, calls, website clicks, direction requests, as Google shows them). Record them monthly in the client's report, as Google reports them, with the date range.
 - **A tagged website link:** set the profile's website link to the client's site with
   `?utm_source=google&utm_medium=organic&utm_campaign=gbp`
-  so the client's own website analytics can show visits and enquiries that came from the profile. Note: GrowVera's `lib/attribution.ts` records these tags only for visits to **growvera.com.au**. It does not run on a client's website. If we built or manage the client's enquiry form, make sure the form keeps the tags with each enquiry; otherwise report only what the client's own analytics shows.
+  so the client's own website analytics can show visits and enquiries that came from the profile. Note: GrowVera's `src/lib/attribution.ts` records these tags only for visits to **growvera.com.au**. It does not run on a client's website. If we built or manage the client's enquiry form, make sure the form keeps the tags with each enquiry; otherwise report only what the client's own analytics shows.
 - Report numbers as they are. Do not describe a change as caused by our work unless the client's data shows it.
 
 ## Done when (each client)

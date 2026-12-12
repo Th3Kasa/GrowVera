@@ -1,0 +1,208 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
+import { StepsPricingSection } from "@/components/home/sections";
+import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import CastChip, { type CastName } from "@/components/motion/CastChip";
+import LoopVideo from "@/components/motion/LoopVideo";
+import Reveal from "@/components/motion/Reveal";
+import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
+import SearchResultsMock from "@/components/visuals/SearchResultsMock";
+import { SITE } from "@/lib/site";
+import { freeCheckBandLine } from "@/lib/freeCheck";
+import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/industries";
+import { industryStructuredData } from "@/lib/landing/schema";
+import IndustryIcon from "./IndustryIcon";
+
+/** The full free Scorecard form on this page. Every CTA here points to it. */
+const FORM_ANCHOR = "#check";
+
+/** Health pages: the risk-reversal item in words that pass the clinic patterns (src/lib/clinicRules.ts). */
+const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australian health-advertising rules with you before anything is published, and nothing goes live without your written approval.";
+
+const crumbLink: CSSProperties = { color: "var(--color-text-muted)", textUnderlineOffset: "3px" };
+
+/** The trade's own characters lead the row in the closing band. */
+const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
+  solar: ["sunny", "volt", "ping", "starla", "breeze"],
+  hvac: ["breeze", "ping", "starla", "sunny", "volt"],
+};
+
+function Breadcrumbs({ industry }: { industry: Industry }) {
+  return (
+    <nav aria-label="Breadcrumb" style={{ marginBottom: "var(--space-3)" }}>
+      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
+        <li><a href="/" style={crumbLink}>Home</a><span aria-hidden="true"> ›</span></li>
+        <li aria-current="page" style={{ color: "var(--color-text)", fontWeight: 600 }}>{industry.name}</li>
+      </ol>
+    </nav>
+  );
+}
+
+export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
+  const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
+  const health = isHealthIndustry(industry);
+  /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): HVAC or Solar & Battery. */
+  const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
+  return (
+    <div style={{ background: "var(--color-bg)" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(industryStructuredData(industry)) }} />
+
+      {/* 1. Hero: the trade, one line on the three checks, then step 1 of the form. */}
+      <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
+          <div className="lg:col-span-7">
+            <Breadcrumbs industry={industry} />
+            <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
+              <IndustryIcon name={industry.icon} size={22} />
+              Built for {industry.audience}
+            </p>
+            <h1 id="industry-title" style={h1}>{industry.h1}</h1>
+            <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>{industry.sub}</p>
+            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
+          </div>
+          {/* Desktop only, like home: the trade's pair of characters stands on the answer card. */}
+          <div className="hidden lg:block lg:col-span-5">
+            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "74%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
+            <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial photo band: an illustrative image, captioned once, never shown as a client job. */}
+      <figure className="gv-container" style={{ margin: "0 auto", paddingBottom: "var(--space-section)" }}>
+        <div style={{ position: "relative", aspectRatio: "21 / 9", borderRadius: "var(--radius-1)", overflow: "hidden", background: "var(--color-bg-section)" }}>
+          <Image src={industry.photo.src} alt={industry.photo.alt} fill sizes="(min-width: 1280px) 1200px, 100vw" style={{ objectFit: "cover", objectPosition: "center 60%" }} />
+        </div>
+        <figcaption style={{ fontSize: "11px", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>Illustrative AI-generated image, not a client job.</figcaption>
+      </figure>
+
+      {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
+      <Section id="what-homeowners-check" labelledBy="checks-title" tint>
+        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {industry.checks.map((check, i) => (
+            <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
+              <span aria-hidden="true" className="gv-timeline-node" style={{ marginBottom: "0.9rem" }}>{i + 1}</span>
+              <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontSize: "var(--step-4)", fontWeight: 700 }}>{check.title}</h3>
+              <p style={body}>{check.text}</p>
+            </Reveal>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
+          <RunCheck href={FORM_ANCHOR}>{CTA.hero}</RunCheck>
+          <BookLink label={CTA.talkShort} />
+        </div>
+      </Section>
+
+      {/* 3. A list of links vs a short answer, for this industry, with made-up data. */}
+      <Section id="the-shift" labelledBy="shift-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
+          <div className="lg:col-span-4">
+            <Eyebrow>List or answer</Eyebrow>
+            <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
+            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
+          </div>
+          <div className="lg:col-span-5">
+            <SearchResultsMock data={industry.shift.search} />
+          </div>
+          <div className="lg:hidden">
+            <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
+          </div>
+          <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
+            Compare it with the AI-style answer at the top of this page: the same fictional businesses, fewer names.
+          </p>
+        </div>
+      </Section>
+
+      {/* 4. Shared with home: how it works and what it costs. */}
+      <StepsPricingSection ctaHref={FORM_ANCHOR} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
+
+      {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (src/lib/landing/schema.ts). */}
+      <Section id="industry-faq" labelledBy="faq-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
+          <div className="lg:col-span-4">
+            <div className="lg:sticky" style={{ top: "6rem" }}>
+              <h2 id="faq-title" style={h2}>Questions from {industry.audience}</h2>
+              {/* The quotable short answer, as the section's lead: one Q&A style on the page (the accordion). */}
+              <p data-answer-block="" style={{ ...body, margin: "1rem 0 0" }}>{industry.answer.a}</p>
+              <p style={{ ...muted, marginTop: "1.25rem" }}>
+                Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
+              </p>
+            </div>
+          </div>
+          <div className="lg:col-span-8" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
+            {industry.faqs.map((item, i) => (
+              <details key={item.q} open={i === 0} className="gv-faq">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* 8. Advertising rules, for regulated industries. */}
+      {industry.rules ? (
+        <Section id="advertising-rules" labelledBy="rules-title" tint width="narrow">
+          <div style={{ paddingLeft: "var(--space-3)", borderLeft: "3px solid var(--color-text)" }}>
+            <h2 id="rules-title" style={{ ...h3, fontSize: "var(--step-4)", fontWeight: 700 }}>Your industry&apos;s advertising rules</h2>
+            <p style={{ ...body, color: "var(--color-text)" }}>{industry.rules.lead}</p>
+            <p style={{ ...body, marginTop: "0.6rem" }}>{industry.rules.detail}</p>
+            <p style={{ marginTop: "0.8rem" }}>
+              <a href="/terms" className="gv-link">Read the Terms</a>
+            </p>
+          </div>
+        </Section>
+      ) : null}
+
+      {/* The full form, with the trade filled in: the last thing on the page before related links. */}
+      <section id="free-check" aria-labelledby="find-out-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
+          <div className="lg:col-span-5">
+            <div aria-hidden="true" style={{ display: "flex", gap: "0.6rem", marginBottom: "1.5rem" }}>
+              {CAST_ORDER[industry.slug === "hvac" ? "hvac" : "solar"].map((name, i) => (
+                <CastChip key={name} name={name} size={52} phase={i / 5} ring />
+              ))}
+            </div>
+            <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
+            <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: "1rem 0 0" }}>
+              Your trade is already picked. {freeCheckBandLine()}
+            </p>
+            <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
+              Rather speak to a person? <BookLink light />
+            </p>
+          </div>
+          <div className="lg:col-span-7">
+            <ScorecardForm id="check" paidAudit={paidAudit} defaultTrade={scorecardTrade} />
+          </div>
+        </div>
+      </section>
+
+      {/* The other installer page and the method, for internal linking: one row, not a sparse grid. */}
+      <section id="related-pages" aria-labelledby="related-title" style={{ padding: "2.5rem 0" }}>
+        <div className="gv-container flex flex-col md:flex-row md:items-center" style={{ gap: "1rem 2.5rem" }}>
+          <h2 id="related-title" style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0, whiteSpace: "nowrap" }}>Related pages</h2>
+          <ul className="flex flex-col sm:flex-row flex-wrap" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.5rem 2rem" }}>
+            {related.map((r) => (
+              <li key={r.slug}>
+                <a href={r.path} className="gv-link gv-link-arrow" data-related-industry="">
+                  <IndustryIcon name={r.icon} size={18} />
+                  {r.name} installer marketing
+                  <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/how-we-check" className="gv-link gv-link-arrow">How the free Scorecard is checked <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
+            </li>
+            <li>
+              <a href="/seo-vs-ai-search" className="gv-link gv-link-arrow">SEO and AI search, explained <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  );
+}

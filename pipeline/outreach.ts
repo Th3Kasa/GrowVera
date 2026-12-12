@@ -1,6 +1,6 @@
-import { listRecords, createRecords, isConfigured, TABLES, oneOf } from "../lib/store";
-import { sendClientEmail } from "../lib/clientMail";
-import { isOutreachEnabled } from "../lib/settings";
+import { listRecords, createRecords, isConfigured, TABLES, oneOf } from "../src/lib/store";
+import { sendClientEmail } from "../src/lib/clientMail";
+import { isOutreachEnabled } from "../src/lib/settings";
 import type { Lead, LeadStore } from "./types";
 
 /**
@@ -9,7 +9,7 @@ import type { Lead, LeadStore } from "./types";
  * nothing unless OUTREACH_ENGINE_V2=1, which no workflow sets; first contact is
  * a posted letter or a Do-Not-Call-washed permission call, and email follows
  * only express consent (see ops/drafts/README.md). Even with the flag, every
- * send still goes through lib/clientMail.ts, which refuses marketing without
+ * send still goes through src/lib/clientMail.ts, which refuses marketing without
  * ConsentMarketing = true and without UNSUBSCRIBE_SECRET.
  *
  * Autonomous outreach — with hard guardrails. Sends the drafted pitch for

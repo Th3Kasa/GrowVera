@@ -1,6 +1,6 @@
 # GrowVera operating manual: the Grokbot team
 
-GrowVera sells **AI search visibility (AEO)** (see `lib/tiers.ts` for the offer
+GrowVera sells **AI search visibility (AEO)** (see `src/lib/tiers.ts` for the offer
 ladder). Its outbound is aimed at **solar & battery and ducted-HVAC installers**
 in Sydney growth corridors (`ops/icp.md`; plan `docs/growth/PLAN.md`). It is run
 by a team of Grokbot bots supervised by the founder. This folder is the single source of truth for how
@@ -18,8 +18,8 @@ the bots work. Everything in it is versioned. A bot changes it only through
 |---|---|
 | Payment → CRM stage → welcome email → delivery, and a founder alert for any payment it cannot match (`/api/stripe-webhook`) | Replying to clients, handling objections |
 | Running and emailing every queued audit (`deliver.yml`, every 15 min) | Reviewing report quality, improving the audit SOP |
-| Installer lead flow: discover (Places API) → own-site check → signals → score → first cold email in the approval queue (`npm run leads`, `/admin/queue`; owner decision 10 Dec 2026, `ops/icp.md`). The lead store is local, not Airtable. The owner copies each address by hand from the installer's own site and records its evidence, approves each email, and sends it from the owner's mailbox. The system never collects addresses and never sends. `lead-engine.yml` is disabled (see `docs/growth/lead-engine-diagnosis.md`). Every email, letter and call card passes `npm run outreach:lint` (`ops/drafts/README.md`); marketing email gets a signed unsubscribe link (`lib/clientMail.ts`) | Pricing and offer experiments (PRs to `lib/tiers.ts`), which suburbs/trades to target (`ops/icp.md`), what to post on X |
-| Email throttle, suppression, refund ceiling, kill switch (`lib/agentTools.ts`) | Content and research |
+| Installer lead flow: discover (Places API) → own-site check → signals → score → first cold email in the approval queue (`npm run leads`, `/admin/queue`; owner decision 10 Dec 2026, `ops/icp.md`). The lead store is local, not Airtable. The owner copies each address by hand from the installer's own site and records its evidence, approves each email, and sends it from the owner's mailbox. The system never collects addresses and never sends. `lead-engine.yml` is disabled (see `docs/growth/lead-engine-diagnosis.md`). Every email, letter and call card passes `npm run outreach:lint` (`ops/drafts/README.md`); marketing email gets a signed unsubscribe link (`src/lib/clientMail.ts`) | Pricing and offer experiments (PRs to `src/lib/tiers.ts`), which suburbs/trades to target (`ops/icp.md`), what to post on X |
+| Email throttle, suppression, refund ceiling, kill switch (`src/lib/agentTools.ts`) | Content and research |
 
 **Hard rule for every bot:** anything that touches a client, money, or
 production goes through the GrowVera agent API (`/api/agent/<tool>`). Never

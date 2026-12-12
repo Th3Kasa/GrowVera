@@ -1,8 +1,8 @@
 /**
- * Drift guard for lib/envSpec.ts (CI runs it: npm run env:check).
+ * Drift guard for src/lib/envSpec.ts (CI runs it: npm run env:check).
  *
  * Fails when:
- *  - code under app/ lib/ pipeline/ scripts/ components/ (plus proxy.ts and
+ *  - code under src/app/ src/lib/ pipeline/ scripts/ src/components/ (plus src/proxy.ts and
  *    next.config.ts) reads process.env.NAME or process.env["NAME"] and NAME is
  *    not in the curated list;
  *  - a workflow passes secrets.NAME / vars.NAME that is missing from the list
@@ -12,13 +12,13 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ENV_BY_NAME, ENV_SPEC } from "../lib/envSpec";
+import { ENV_BY_NAME, ENV_SPEC } from "../src/lib/envSpec";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DIRS = ["app", "lib", "pipeline", "scripts", "components"];
-const FILES = ["proxy.ts", "next.config.ts", "vite.config.ts", "cloudflare.config.ts"];
+const DIRS = ["src/app", "src/lib", "pipeline", "scripts", "src/components"];
+const FILES = ["src/proxy.ts", "next.config.ts", "vite.config.ts", "cloudflare.config.ts"];
 const EXT = /\.(ts|tsx|mjs|js)$/;
-const SELF = new Set(["lib/envSpec.ts", "scripts/env-check.ts"]);
+const SELF = new Set(["src/lib/envSpec.ts", "scripts/env-check.ts"]);
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -39,7 +39,7 @@ for (const [file, src] of text) {
   for (const m of src.matchAll(/process\.env(?:\.([A-Z][A-Z0-9_]*)|\[\s*["'`]([A-Z][A-Z0-9_]*)["'`]\s*\])/g)) {
     const name = (m[1] ?? m[2]) as string;
     referenced.add(name);
-    if (!ENV_BY_NAME.has(name)) problems.push(`${file} reads process.env.${name}, which is not in lib/envSpec.ts`);
+    if (!ENV_BY_NAME.has(name)) problems.push(`${file} reads process.env.${name}, which is not in src/lib/envSpec.ts`);
   }
 }
 
@@ -53,8 +53,8 @@ for (const name of readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
     referenced.add(varName);
     const spec = ENV_BY_NAME.get(varName);
     const place = kind === "secrets" ? "gh-secret" : "gh-variable";
-    if (!spec) problems.push(`.github/workflows/${name} uses ${kind}.${varName}, which is not in lib/envSpec.ts`);
-    else if (!spec.places.includes(place)) problems.push(`.github/workflows/${name} uses ${kind}.${varName}, but lib/envSpec.ts does not list ${varName} as ${place}`);
+    if (!spec) problems.push(`.github/workflows/${name} uses ${kind}.${varName}, which is not in src/lib/envSpec.ts`);
+    else if (!spec.places.includes(place)) problems.push(`.github/workflows/${name} uses ${kind}.${varName}, but src/lib/envSpec.ts does not list ${varName} as ${place}`);
   }
 }
 
@@ -62,7 +62,7 @@ for (const name of readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
 const everything = [...text.values()].join("\n");
 for (const spec of ENV_SPEC) {
   if (spec.dynamic || referenced.has(spec.name)) continue;
-  if (!new RegExp(`\\b${spec.name}\\b`).test(everything)) problems.push(`lib/envSpec.ts lists ${spec.name}, but nothing in the code or workflows references it`);
+  if (!new RegExp(`\\b${spec.name}\\b`).test(everything)) problems.push(`src/lib/envSpec.ts lists ${spec.name}, but nothing in the code or workflows references it`);
 }
 
 if (problems.length) {

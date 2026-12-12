@@ -101,11 +101,11 @@ const quiet = async <T>(fn: () => Promise<T>): Promise<T> => {
 };
 
 async function main() {
-  const lint = await import("../lib/outreachLint");
+  const lint = await import("../src/lib/outreachLint");
   const cli = await import("./outreach-lint");
-  const unsub = await import("../lib/unsubscribe");
-  const mail = await import("../lib/clientMail");
-  const { findBannedClaims } = await import("../lib/claims");
+  const unsub = await import("../src/lib/unsubscribe");
+  const mail = await import("../src/lib/clientMail");
+  const { findBannedClaims } = await import("../src/lib/claims");
 
   // ===== 1. every example passes (one batch, one template version)
   {
@@ -224,7 +224,7 @@ async function main() {
   // ===== 6. the endpoint: GET never suppresses; POST/one-click does, once; founder alerted
   {
     reset();
-    const { GET, POST } = await import("../app/api/unsubscribe/route");
+    const { GET, POST } = await import("../src/app/api/unsubscribe/route");
     const token = unsub.createUnsubscribeToken("pat@example.test");
     const url = (t: string) => `https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`;
     const oneClick = (t: string) =>
@@ -234,7 +234,7 @@ async function main() {
     assert.equal(g.status, 303);
     assert.equal(new URL(g.headers.get("location")!).pathname, "/unsubscribe");
     assert.equal(new URL(g.headers.get("location")!).searchParams.get("t"), token, "GET hands the token to the confirmation page");
-    const { default: Page } = await import("../app/unsubscribe/page");
+    const { default: Page } = await import("../src/app/unsubscribe/page");
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ t: token }) }));
     assert.ok(html.includes('method="post"') && html.includes('action="/api/unsubscribe"'), "page shows a POST form");
     assert.ok(html.includes("p**@example.test") && !html.includes("pat@example.test"), "page masks the address");
@@ -351,7 +351,7 @@ async function main() {
     assert.equal(mails.at(-1)?.text, "Report.");
 
     // Unsubscribe through the endpoint, then try again.
-    const { POST } = await import("../app/api/unsubscribe/route");
+    const { POST } = await import("../src/app/api/unsubscribe/route");
     const t = decodeURIComponent(link[2]);
     await quiet(() => POST(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } })));
     assert.equal(suppression().length, 1);

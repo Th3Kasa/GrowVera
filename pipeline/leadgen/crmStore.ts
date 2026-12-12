@@ -1,5 +1,5 @@
 /**
- * The lead store in the CRM (D1 or Airtable, through lib/store), for outreach
+ * The lead store in the CRM (D1 or Airtable, through src/lib/store), for outreach
  * on GitHub Actions: nothing lives on the owner's computer.
  *
  * A run loads everything with strict reads (a failed read stops the run before
@@ -11,14 +11,14 @@
  * Tables: ProspectLeads, OutreachQueue, OutreachEvents, ContactEvidence, and
  * one Settings row (Key "leadgen_outreach_state") for the sender's state.
  */
-import type { StoreRecord } from "../../lib/store";
+import type { StoreRecord } from "../../src/lib/store";
 import { setStateIO, type OutreachState } from "./autosend";
 import { LeadStore, type StoreBackend } from "./store";
 import type { ContactEvidence, Lead, LeadEvent, QueueItem } from "./types";
 
 export const STATE_KEY = "leadgen_outreach_state";
 
-type Crm = typeof import("../../lib/store");
+type Crm = typeof import("../../src/lib/store");
 
 /** A ContactEvidence row back to the store's record. */
 export function contactFromRow(f: Record<string, unknown>): ContactEvidence {
@@ -115,7 +115,7 @@ export interface CrmSession {
 const parse = <T>(r: StoreRecord<Record<string, unknown>>): T => JSON.parse(String(r.fields.Data ?? "null")) as T;
 
 export async function openCrmStore(crm?: Crm): Promise<CrmSession> {
-  const c = crm ?? (await import("../../lib/store"));
+  const c = crm ?? (await import("../../src/lib/store"));
   if (!c.isConfigured()) throw new Error(`the CRM (${c.backend()}) is not configured; outreach on Actions needs it`);
   const [leadRows, queueRows, eventRows, contactRows, stateRows] = await Promise.all([
     c.listRecordsStrict(c.TABLES.prospectLeads()),

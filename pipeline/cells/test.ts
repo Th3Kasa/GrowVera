@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ANSWER_ENGINE_LABELS } from "../../lib/answerEngines";
+import { ANSWER_ENGINE_LABELS } from "../../src/lib/answerEngines";
 import type { Engine } from "../aeo/engines";
 import { runCell, selectEngines } from "./cell";
 import { mentionsDomain } from "./match";

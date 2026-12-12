@@ -10,7 +10,7 @@
 > Spam Act 2003. `outreach.ts` returns without reading the CRM or sending
 > anything unless `OUTREACH_ENGINE_V2=1`, which no
 > workflow sets, and `lead-engine.yml` / `optimize.yml` no longer run on a
-> timer (start them by hand if needed). Even with the flag, `lib/clientMail.ts`
+> timer (start them by hand if needed). Even with the flag, `src/lib/clientMail.ts`
 > refuses marketing without `ConsentMarketing` and without `UNSUBSCRIBE_SECRET`.
 > On 11 Nov, first contact became a posted letter or a Do-Not-Call-washed permission
 > call, written to `ops/drafts/README.md` and checked with
@@ -99,7 +99,7 @@ when its key is present; Anthropic is used only as the frontier fallback/opt-in.
 ## Next steps to productionise
 
 - Swap `deployer.ts` for a real per-demo deploy (e.g. Cloudflare Workers static assets) if hosted `/demo/[id]` stops being enough.
-- Shared store: `CRM_BACKEND=d1` already points the pipeline at Cloudflare D1 through `lib/store.ts` (docs/hosting/d1-plan.md).
+- Shared store: `CRM_BACKEND=d1` already points the pipeline at Cloudflare D1 through `src/lib/store.ts` (docs/hosting/d1-plan.md).
 - (Frozen) Cold pitches by email and the scheduled 5-touch sequence are
   retired. Consented email follows the templates in `ops/drafts/README.md`:
   one email, then at most two follow-ups (day +3, day +8).

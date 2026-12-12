@@ -30,7 +30,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
-import { formatReport, lintBatch, sydneyToday } from "../../lib/outreachLint";
+import { formatReport, lintBatch, sydneyToday } from "../../src/lib/outreachLint";
 import { CODE_ALPHABET, CODE_LENGTH } from "../cells/prospects";
 import { candidates as fixtureCandidates, fixtureDeps, fixtureEmail } from "./fixtures";
 import { defaultDeps, safeGet, type FetchDeps } from "./fetchSafe";
@@ -44,7 +44,7 @@ import { recordEvidence, type EvidenceWriter } from "./evidence";
 import { outreachConfig, ownerApprovesToday, realDeps, tick } from "./autosend";
 import { openCrmStore, type CrmSession } from "./crmStore";
 import { installRedactingConsole, publicLogs } from "./log";
-import { senderProblems } from "../../lib/sender";
+import { senderProblems } from "../../src/lib/sender";
 import { recordCall, recordConsent, isSuppressed } from "./outcomes";
 import { edit, enqueue, gatedTransition, next, weeklyCap, weeklyLetterCount } from "./queue";
 import { assertCollectionPolicyLive, assertPolicyLive } from "./send";
@@ -657,9 +657,9 @@ async function main(argv: string[]) {
     }
     case "funnel-import": {
       // Read-only, a few calls: Leads rows that carry a prospect code. No email address is copied.
-      const { listRecords, isConfigured, AIRTABLE } = await import("../../lib/airtable");
+      const { listRecords, isConfigured, AIRTABLE } = await import("../../src/lib/airtable");
       if (!isConfigured()) throw new Error("AIRTABLE_API_KEY and AIRTABLE_BASE_ID are needed to read the Leads table");
-      // No formula string: read three fields and filter here, so a CRM backend swap stays inside lib/airtable.ts.
+      // No formula string: read three fields and filter here, so a CRM backend swap stays inside src/lib/airtable.ts.
       const rows = (await listRecords<{ Code?: string; BookedAt?: string; Status?: string }>(AIRTABLE.tables.leads(), { fields: ["Code", "BookedAt", "Status"] })).filter((r) => r.fields.Code);
       const byCode = new Map(store.leads().map((l) => [l.code, l.id]));
       let added = 0;

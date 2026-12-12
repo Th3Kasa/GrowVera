@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { OUTPUT_DIR } from "../config";
-import { encodeAudit } from "../../lib/auditStore";
-import { updateClient, newReportKey, reportUrl, type ClientRecord, type ClientFields } from "../../lib/clients";
+import { encodeAudit } from "../../src/lib/auditStore";
+import { updateClient, newReportKey, reportUrl, type ClientRecord, type ClientFields } from "../../src/lib/clients";
 import type { AuditResult } from "./types";
 
 /**

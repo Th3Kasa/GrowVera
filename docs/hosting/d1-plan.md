@@ -14,7 +14,7 @@ and none may be.
 
 ## 1. Schema as SQL migrations
 
-`lib/schema.ts` stays the single source of truth for both backends.
+`src/lib/schema.ts` stays the single source of truth for both backends.
 `scripts/d1-schema.ts` turns it into SQL; `migrations/0001_crm.sql` is the
 generated output, committed, and `npm run d1:test` fails if the two drift.
 
@@ -26,7 +26,7 @@ table has:
 |---|---|---|
 | `id` | `TEXT PRIMARY KEY` | Airtable-style record id. Imported rows keep their Airtable `rec…` id, so anything that stored one still resolves. New rows get `rec` + 14 random characters. |
 | `createdTime` | `TEXT` | ISO time, like Airtable's `createdTime`. |
-| one column per field in `lib/schema.ts` | see below | Same names as the Airtable fields (quoted identifiers), so code and the D1 console use the names the owner already knows. |
+| one column per field in `src/lib/schema.ts` | see below | Same names as the Airtable fields (quoted identifiers), so code and the D1 console use the names the owner already knows. |
 | `extra` | `TEXT` (JSON) | Any field a write names that the schema does not list. See "Never lose a write". |
 
 Field types: `text`, `longText`, `select`, `dateTime` → `TEXT` (date-times are
@@ -36,7 +36,7 @@ ISO strings, as the code already writes them); `number` → `REAL`; `checkbox` �
 `Suppression(lower(Email))`, `Messages(lower("To"), SentAt)`,
 `StripeEvents(EventId)`, `Settings(Key)`, `AgentLog(Role, Tool, At)`.
 
-Later schema changes: add the field to `lib/schema.ts`, run
+Later schema changes: add the field to `src/lib/schema.ts`, run
 `npm run d1:schema` to regenerate, and commit a new numbered migration that
 adds the column (`ALTER TABLE … ADD COLUMN`). Migrations are applied with
 `npm run d1:migrate` (REST, see section 3) and are additive only.
@@ -44,23 +44,23 @@ adds the column (`ALTER TABLE … ADD COLUMN`). Migrations are applied with
 ## 2. One store API for both backends
 
 Today 13 files call `listRecords` / `createRecords` / `updateRecords` from
-`lib/airtable.ts` and build 24 Airtable `filterByFormula` strings by hand. A
+`src/lib/airtable.ts` and build 24 Airtable `filterByFormula` strings by hand. A
 formula string cannot run on SQL, so the change is:
 
-- **`lib/store.ts`** exports the same three functions plus `isConfigured()`
+- **`src/lib/store.ts`** exports the same three functions plus `isConfigured()`
   and the table names. It picks the backend from `CRM_BACKEND`: `d1` → D1;
   anything else (unset, `auto`, `airtable`) → Airtable, exactly as today.
 - **Filters become data, not strings.** `where: [eq("LeadId", id)]` instead of
   `` filterByFormula: `{LeadId} = '${escapeFormulaValue(id)}'` ``. The whole
   vocabulary the 24 queries need is six operators: `eq`, `eqCi` (case-insensitive
   email match), `oneOf`, `isEmpty`, `notEmpty`, `withinHours`, ANDed together.
-  `lib/storeWhere.ts` translates them to an Airtable formula (byte-for-byte
+  `src/lib/storeWhere.ts` translates them to an Airtable formula (byte-for-byte
   the formulas the code sends today; a test pins each one) and to parameterised
   SQL (no string concatenation of values, so no injection).
 - `sort`, `maxRecords` and `fields` keep their meaning on both backends.
 - Reads return the same `{ id, createdTime, fields }` shape. As Airtable does,
   empty values and unticked checkboxes are left out of `fields`.
-- `lib/airtable.ts` stays as the Airtable REST client underneath; nothing else
+- `src/lib/airtable.ts` stays as the Airtable REST client underneath; nothing else
   imports it directly any more.
 
 Call sites change their import and their filter, nothing else. The lead form,

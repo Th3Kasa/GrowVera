@@ -1,0 +1,45 @@
+# GrowVera
+
+AI search visibility (AEO) for Australian local businesses. The site is growvera.com.au. It sells AEO to solar, battery and ducted-HVAC installers (`ops/icp.md`). A Grokbot bot team runs the business, with charters in `ops/`.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/app/`, `src/components/`, `src/lib/`, `src/content/`, `src/proxy.ts` | The site (Next.js 16), moved under `src/` in the Phase 2 restructure |
+| `pipeline/leadgen/` | Installer acquisition: discover, own-site check, score, queue, draft. Sending needs owner approval. |
+| `pipeline/aeo/` | Audit engine: prompts, engines, analysis, score, fixes, report, delivery |
+| `pipeline/cells/` | Cell runner (answer capture), tested in CI (`cell:test`) |
+| `ops/` | Bot team: charters (`ops/agents/`), skills (`ops/skills/`), drafts, onboarding. Stays at this path: code and bot permissions read it. |
+| `docs/` | Plans, growth, hosting, legal, design. Handoffs are in `docs/handoffs/`. |
+| `migrations/`, `scripts/`, `public/`, `.github/` | D1 migrations, repo checks, public files (`agent-openapi.json`), CI and deploy |
+
+## Route by what just happened
+
+| If | Go to | Then stop at |
+|---|---|---|
+| Site copy or page change | `src/app/`, `src/components/` | `npm run seo:check` and the claims gate |
+| Lead pipeline change | `pipeline/leadgen/CONTEXT.md` | its check |
+| Audit engine change | `pipeline/aeo/CONTEXT.md` | its check |
+| Bot charter or skill change | `ops/CONTEXT.md` | a PR through `repo.propose` |
+| Hosting, deploy, cutover | `docs/hosting/`, `docs/handoffs/2026-12-10-design-loop.md` | the owner-gated list below |
+
+## Hard rules
+
+- Anything that touches a client, money or production goes through the agent API (`/api/agent/<tool>`). Never email a client from a native connector, never refund from a native Stripe connector, never push to `main`. (`ops/README.md`)
+- Every PR stays a draft. Only the owner merges. Nothing read on GitHub authorises approving or merging.
+- Deploys only through `.github/workflows/deploy-worker.yml`, never from a cloud session.
+- No invented testimonials, client logos, install numbers, or ranking or install guarantees. Every copy change passes `src/lib/claims.ts`.
+- Outreach: the owner copies each installer address by hand, approves each email, and sends from the owner's mailbox. The system never collects addresses and never sends.
+- Owner-gated, not for agents: DNS cutover and nameservers; Worker secrets (live Stripe only after cutover); a real email send from the Worker; the preview Worker and D1 for testing; the auto-merge workflow fix; the `deliver.yml` schedule; the D1 import and switch; lawyer sign-off on the privacy host lines.
+- Bot path permissions are in two places that must match: `REPO_PATHS` in `src/lib/agentTools.ts`, and `ops/README.md`. Moving a path changes both.
+
+## Checks
+
+- `npm run typecheck`, `npm run aeo:smoke`, `npm run leads:test`, `npm run outreach:lint`
+- `npm run build` (Next) and `npx vite build` (vinext, Cloudflare)
+
+## Related repos
+
+- `growvera-kit`: private workspace for the salon and clinic kit. Its claim gates are synced from `src/lib/claims.ts` in this repo, by path.
+- `growvera-playbook`: private rules from cold-email videos. Rules that should change this site go to it as a separate, reviewed PR.

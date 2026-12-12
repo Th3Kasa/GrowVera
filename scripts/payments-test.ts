@@ -136,15 +136,15 @@ const leads = () => rows("Leads");
 const events = () => rows("StripeEvents");
 
 async function main() {
-  const { POST: webhook } = await import("../app/api/stripe-webhook/route");
-  const { POST: checkout } = await import("../app/api/checkout/route");
-  const { GET: buy } = await import("../app/buy/[offer]/route");
-  const { structuredData, SITE } = await import("../lib/site");
-  const { getStripe } = await import("../lib/stripe");
-  const { sendClientEmail } = await import("../lib/clientMail");
+  const { POST: webhook } = await import("../src/app/api/stripe-webhook/route");
+  const { POST: checkout } = await import("../src/app/api/checkout/route");
+  const { GET: buy } = await import("../src/app/buy/[offer]/route");
+  const { structuredData, SITE } = await import("../src/lib/site");
+  const { getStripe } = await import("../src/lib/stripe");
+  const { sendClientEmail } = await import("../src/lib/clientMail");
   const { storedUnsentReport } = await import("../pipeline/aeo/deliver");
   const { runAudit } = await import("../pipeline/aeo/audit");
-  const { encodeAudit } = await import("../lib/auditStore");
+  const { encodeAudit } = await import("../src/lib/auditStore");
 
   const checkoutReq = (body: Record<string, string>) =>
     checkout(new NextRequest("https://www.growvera.com.au/api/checkout", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));

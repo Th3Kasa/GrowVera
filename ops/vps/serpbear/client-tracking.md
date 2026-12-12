@@ -4,7 +4,7 @@ Status: design only. Nothing here is built or live.
 
 ## Why
 
-`lib/plans.ts` promises: "Tracking where you show in Google and AI answers, suburb by suburb". This document sets out how the VPS SerpBear can deliver the Google part for each client, and where the AI answers part comes from.
+`src/lib/plans.ts` promises: "Tracking where you show in Google and AI answers, suburb by suburb". This document sets out how the VPS SerpBear can deliver the Google part for each client, and where the AI answers part comes from.
 
 ## Model
 

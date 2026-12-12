@@ -7,7 +7,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { formatReport, lintBatch, sydneyToday } from "../../lib/outreachLint";
+import { formatReport, lintBatch, sydneyToday } from "../../src/lib/outreachLint";
 import type { LeadStore } from "./store";
 import type { QueueItem, QueueStatus, SignalId, Step } from "./types";
 

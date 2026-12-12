@@ -1,5 +1,5 @@
-import { stripThirdPartyAssets } from "../lib/demoAssets";
-import { demoOwnHosts } from "../lib/demoServe";
+import { stripThirdPartyAssets } from "../src/lib/demoAssets";
+import { demoOwnHosts } from "../src/lib/demoServe";
 import { MODELS, hasLLM } from "./config";
 import { complete } from "./llm";
 import { slugify } from "./util";

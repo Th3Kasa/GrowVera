@@ -27,9 +27,9 @@ Targets: A$5,000 revenue, then Managed clients. Month-1 cash budget is A$200, so
 
 ## 2. Rules for every session
 
-1. **Claim only what GrowVera delivers today.** All public copy must pass `lib/claims.ts`, the pricing checks and `docs/deliverable-check.md`. Never edit or bypass a gate to make copy pass. If a gate blocks naming ChatGPT, Gemini or Perplexity, stop and ask.
+1. **Claim only what GrowVera delivers today.** All public copy must pass `src/lib/claims.ts`, the pricing checks and `docs/deliverable-check.md`. Never edit or bypass a gate to make copy pass. If a gate blocks naming ChatGPT, Gemini or Perplexity, stop and ask.
 2. **No outcome promises.** Never say an assistant will name a business. No ranking, booking, revenue or health claims. Use "improve your chances".
-3. **No invented proof.** No testimonials, client counts, logos, case studies or result numbers unless they are in `content/proof.ts` with a consent date. Every statistic carries its source and date. If there is no proof yet, leave the proof block out.
+3. **No invented proof.** No testimonials, client counts, logos, case studies or result numbers unless they are in `src/content/proof.ts` with a consent date. Every statistic carries its source and date. If there is no proof yet, leave the proof block out.
 4. **No fake urgency.** No resetting timers, no "only 3 left", no compare-at price that was never charged. A launch price needs a real end date.
 5. **Refunds.** State a plain 30-day refund. Never write "no refunds".
 6. **Prices** are in AUD with the site's existing "no GST" wording. Do not add GST.
@@ -69,7 +69,7 @@ Targets: A$5,000 revenue, then Managed clients. Month-1 cash budget is A$200, so
 
 Build:
 - `CLAUDE.md`: section 1 to 3 of this brief, the avatar, the KPI table from Phase 7 and the approval matrix.
-- `brand/`: `voice.md`, `avatar.md`, `banned-claims.md` (copied from the site's `lib/claims.ts` and `docs/deliverable-check.md`, with the source commit noted), `hook-bank.md`.
+- `brand/`: `voice.md`, `avatar.md`, `banned-claims.md` (copied from the site's `src/lib/claims.ts` and `docs/deliverable-check.md`, with the source commit noted), `hook-bank.md`.
 - `.claude/agents/`: `scriptwriter.md`, `producer.md`, `publisher.md`, `support.md`, `cro.md`, `analyst.md`, `qa.md`, `audit-assistant.md`. Each states role, what it knows, what it may do, what it must ask for, and rules 1 to 12.
 - `.claude/commands/`: stubs for `/daily`, `/new-reel`, `/weekly-review`, `/new-audit`.
 - Folders: `product/`, `audit/`, `managed/`, `content/{raw,scripts,queue,approved,published}/`, `scripts/`, `emails/`, `data/`, `docs/`. Add `.env.example` and a `.gitignore` that excludes `.env`.
@@ -92,7 +92,7 @@ Build:
 
 Limits printed in every report: answers vary run to run; this is a sample on one date, not a ranking; no one can guarantee a mention; the fixes are what visible businesses tend to have, not proven causes; the supporting studies are vendor studies of US businesses.
 
-Also: read `lib/tiers.ts` in the site repo and report any gap between what the site says the Full Audit covers and this method.
+Also: read `src/lib/tiers.ts` in the site repo and report any gap between what the site says the Full Audit covers and this method.
 
 Done when: the sample client runs from `new_audit.py` to a PDF, and unit tests prove the three scores against hand-worked numbers.
 
@@ -115,11 +115,11 @@ Done when: both PDFs render, links resolve, the lint passes, and the founder has
 ### Phase 4: site pages (`th3kasa/growvera`)
 
 Build, on one branch, as a draft PR:
-- `app/ai-kit/page.tsx`, sales page. Order: proof block (only consented, dated screenshots, otherwise omitted) → H1 "Check if ChatGPT recommends your [salon]. Then work a 7-day plan to improve your chances." → "A$37 one-time · instant download · 30-day refund · no GST" → button → 5 named pains, each answered → how it works in 3 steps → what's inside, day by day → who it's from → FAQ → final button → sticky bar. Refund policy, terms and a contact email on the page.
-- `app/ai-kit/test/page.tsx`, the free self-test. The owner enters service and suburb, the page builds 5 prompts with copy buttons, the owner pastes them into the assistants and ticks named or not named, and the page shows the score. GrowVera queries nothing. Optional email capture with a consent line. Keep it separate from the existing Free AI Visibility Check form.
-- `app/ai-kit/thanks/page.tsx`: download, what to do first, and an audit offer that renders only when `PAID_AUDIT_ENABLED` is on. Not indexed.
+- `src/app/ai-kit/page.tsx`, sales page. Order: proof block (only consented, dated screenshots, otherwise omitted) → H1 "Check if ChatGPT recommends your [salon]. Then work a 7-day plan to improve your chances." → "A$37 one-time · instant download · 30-day refund · no GST" → button → 5 named pains, each answered → how it works in 3 steps → what's inside, day by day → who it's from → FAQ → final button → sticky bar. Refund policy, terms and a contact email on the page.
+- `src/app/ai-kit/test/page.tsx`, the free self-test. The owner enters service and suburb, the page builds 5 prompts with copy buttons, the owner pastes them into the assistants and ticks named or not named, and the page shows the score. GrowVera queries nothing. Optional email capture with a consent line. Keep it separate from the existing Free AI Visibility Check form.
+- `src/app/ai-kit/thanks/page.tsx`: download, what to do first, and an audit offer that renders only when `PAID_AUDIT_ENABLED` is on. Not indexed.
 - Store leads wherever the existing check form stores them (confirm where), adding source, UTM values, score and consent time.
-- Add the indexable routes to `INDEXABLE_ROUTES` in `lib/site.ts`. Add the kit and bump to `lib/plans.ts` and `/pricing` so the pricing checks pass.
+- Add the indexable routes to `INDEXABLE_ROUTES` in `src/lib/site.ts`. Add the kit and bump to `src/lib/plans.ts` and `/pricing` so the pricing checks pass.
 - Capture UTM values and carry them into Checkout metadata.
 - Mobile first: most visitors arrive in Instagram's in-app browser.
 - Load an analytics pixel only if its environment variable is set, and update the privacy page in the same PR.
@@ -131,7 +131,7 @@ Done when: CI and all copy gates pass untouched, the pages work at phone width, 
 Build:
 - Extend `/api/checkout` to sell the kit behind `KIT_ENABLED`, default off, following the pattern used for `PAID_AUDIT_ENABLED`. Off means no purchase is possible.
 - Stripe Checkout for the A$37 kit with the A$17 bump as an optional item. Wallets on. Descriptor shows GrowVera.
-- `app/api/stripe/webhook/`: verify the signature, handle `checkout.session.completed`, be idempotent, create a download link that expires after 7 days, and email it. Add a "send my link again" form.
+- `src/app/api/stripe/webhook/`: verify the signature, handle `checkout.session.completed`, be idempotent, create a download link that expires after 7 days, and email it. Add a "send my link again" form.
 - Email: reuse the site's existing sender if there is one. Otherwise propose Resend on the free tier and list the DNS records the founder must add.
 - `emails/`: drafts of the delivery email and a 7-day buyer sequence that mirrors the kit, with the audit offer on day 7. Propose the cheapest way to send the sequence and wait for approval before building it.
 - A test-mode script that buys the kit and checks the email and link. `docs/refunds.md` for the founder.
@@ -166,12 +166,12 @@ Done when: `/daily` runs from `claude -p "/daily"` on sample data and the checks
 Starts only after the founder confirms 5 free audits are done and timed.
 
 Build:
-- Site PR: test the existing `/buy/audit` flow in test mode on a preview deployment. Propose copy that states delivery in 3 business days on a 20-minute results call, and reconcile it with `AUDIT_SLA_HOURS` and `lib/tiers.ts`. Add an intake form and a booking link the founder supplies. The founder switches the flag.
+- Site PR: test the existing `/buy/audit` flow in test mode on a preview deployment. Propose copy that states delivery in 3 business days on a 20-minute results call, and reconcile it with `AUDIT_SLA_HOURS` and `src/lib/tiers.ts`. Add an intake form and a booking link the founder supplies. The founder switches the flag.
 - `managed/scope.md`, a draft for the founder to edit: monthly re-test of 25 questions on 3 assistants, a review-request system run for the client, Google Business Profile kept current, 2 service-and-suburb pages a month, listing corrections, a one-page report and a 20-minute call. About 6 to 8 hours per client a month, so cap at 8 to 10 clients.
 - `managed/proposal-template.md`, `managed/monthly-report.html`, and `managed/terms-draft.md` (month to month or a stated minimum, cancel in writing, no promise of a mention). The terms are a draft for the founder to have checked, not legal advice.
 - `managed/retest.py`: reuses the Phase 2 scoring for the monthly 25-question re-test.
 - Site PR, only after the founder approves the scope: Managed copy that matches the scope exactly and passes the gates. Managed stays by application. The founding price appears in proposals only.
-- A case study is added to `content/proof.ts` only with a consent date, dated before and after, and no causal claim.
+- A case study is added to `src/content/proof.ts` only with a consent date, dated before and after, and no causal claim.
 
 Done when: the audit can be bought in test mode on a preview, the Managed pack renders a sample proposal and report, and both PRs are open.
 

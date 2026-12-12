@@ -1,6 +1,6 @@
 # Local Growth & Reviews: delivery checklist
 
-Plan id `capture`. Monthly, with the minimum term in `lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `lib/plans.ts` disagree, `lib/plans.ts` wins: fix this file.
+Plan id `capture`. Monthly, with the minimum term in `src/lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `src/lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `src/lib/plans.ts` disagree, `src/lib/plans.ts` wins: fix this file.
 
 Rules for every item:
 
@@ -81,12 +81,12 @@ PLAN_MATRIX: "New local pages for search and AI answers: 1 a month".
 - **Steps:**
   1. Pick the page from the client's priority suburbs and services, and from questions customers ask.
   2. Draft it. Use only facts the client gave or approved, with no claims the client can't back up. Add a short answer near the top and the business details.
-  3. Run the draft against `lib/claims.ts` rules. Get written OK.
+  3. Run the draft against `src/lib/claims.ts` rules. Get written OK.
   4. Publish it on the client's site, link to it from a related page, and submit it in the client's Search Console if they gave access.
-- **Tools:** the client's website editor. `findBannedClaims` in `lib/claims.ts` for the wording check. The page writing is manual.
+- **Tools:** the client's website editor. `findBannedClaims` in `src/lib/claims.ts` for the wording check. The page writing is manual.
 - **How often:** one a month.
 - **Done when:** the approved page is live, linked and logged with its URL and date.
-- **Measured by:** the page's search impressions and clicks in the client's Search Console, if they shared it. Tag any links we add elsewhere to the page with `?utm_source=growvera&utm_medium=…&utm_campaign=…` so the client's analytics can tell those visits apart. `lib/attribution.ts` only records GrowVera's own forms.
+- **Measured by:** the page's search impressions and clicks in the client's Search Console, if they shared it. Tag any links we add elsewhere to the page with `?utm_source=growvera&utm_medium=…&utm_campaign=…` so the client's analytics can tell those visits apart. `src/lib/attribution.ts` only records GrowVera's own forms.
 - **Manual today:** all of it.
 
 ## 5. A monthly search and AI visibility check

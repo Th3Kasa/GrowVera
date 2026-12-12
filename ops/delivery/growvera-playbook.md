@@ -30,7 +30,7 @@ Save each item with its date, in a private place (not this repository).
 | Search Console | Export impressions, clicks and top queries for the last 3 months. | Google Search Console (manual) |
 | Google positions | Add GrowVera's target searches to SerpBear on the VPS (`ops/vps/serpbear/README.md`). Until it's running, record them by hand from a clean browser, noting the location. | SerpBear |
 | AI check | The same questions each month, to each approved assistant. Save the answers. | `npm run aeo`, or manual |
-| Enquiries by source | Count free-check enquiries by first-touch source: the `utm_*` fields, referrer and code stored with each lead (`lib/attribution.ts`). | GrowVera CRM (manual export of totals) |
+| Enquiries by source | Count free-check enquiries by first-touch source: the `utm_*` fields, referrer and code stored with each lead (`src/lib/attribution.ts`). | GrowVera CRM (manual export of totals) |
 
 ## Step 2: Monthly steps on GrowVera
 
@@ -43,13 +43,13 @@ Save each item with its date, in a private place (not this repository).
 | Review requests and reply drafts | Stand-in: a sample request and reply on test data. | Stand-in |
 | Follow-up on quotes and missed enquiries | Stand-in: the follow-up sequence run on test leads in a test pipeline. | Stand-in |
 | Routing across lead sources | Stand-in: test enquiries from labelled sample sources. | Stand-in |
-| 1 new page a month (Local Growth) or 3 to 4 a month (Multi-Crew) | Real pages on growvera.com.au, written to the same rules and checked with `lib/claims.ts`. | Real |
+| 1 new page a month (Local Growth) or 3 to 4 a month (Multi-Crew) | Real pages on growvera.com.au, written to the same rules and checked with `src/lib/claims.ts`. | Real |
 | Directory details match | Real for the directories GrowVera is listed on; log each. | Real |
 | Search and AI visibility check | Real: Step 1 checks, re-run monthly. | Real |
 | Quote-page improvements | Real: one logged change a month to /book or the free-check form, with before and after enquiry counts. | Real |
 | Review calls | Not applicable to GrowVera itself. | n/a |
 
-Tag every link GrowVera places elsewhere with `utm_source`, `utm_medium` and `utm_campaign`, for example `?utm_source=newsletter&utm_medium=email&utm_campaign=dec-2026`. `lib/attribution.ts` then records where each free-check enquiry came from.
+Tag every link GrowVera places elsewhere with `utm_source`, `utm_medium` and `utm_campaign`, for example `?utm_source=newsletter&utm_medium=email&utm_campaign=dec-2026`. `src/lib/attribution.ts` then records where each free-check enquiry came from.
 
 ## Step 3: Monthly results page
 
@@ -61,15 +61,15 @@ A private draft first. It's published only with the owner's OK. Each month has t
 4. **What we noticed.** Plain observations, no forecasts.
 5. **Fine print.** Use this line every time: "These are GrowVera's own records. They show the system working, not what a client will get. We don't promise enquiries, rankings or revenue."
 
-Check every line against `lib/claims.ts` (`findBannedClaims`) before it goes anywhere.
+Check every line against `src/lib/claims.ts` (`findBannedClaims`) before it goes anywhere.
 
 ## What's manual today
 
 Most of it. The only repo commands that do part of this work are:
 
 - `npm run aeo` (Scorecard and site checks, AI check when engines are approved);
-- `lib/claims.ts` (the wording check);
-- `lib/attribution.ts` (first-touch source on GrowVera's own forms).
+- `src/lib/claims.ts` (the wording check);
+- `src/lib/attribution.ts` (first-touch source on GrowVera's own forms).
 
 - SerpBear (`ops/vps/serpbear/`), for GrowVera's own Google positions.
 

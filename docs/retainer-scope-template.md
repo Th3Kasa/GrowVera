@@ -2,7 +2,7 @@
 
 > **DRAFT. A lawyer must review this before it is sent to anyone.** It does not change `/terms`. The 18 Nov 2026 legal-risk audit (`docs/legal-risk-audit-2026-11-18.md`, H1) already asks for a lawyer's review of the Terms. Have this reviewed at the same time.
 >
-> Owner decision 9 Dec 2026: every paid plan starts with a call and this written scope. The client agrees to it in writing before the payment link is sent. Prices come from `lib/tiers.ts` `PLAN_AMOUNTS`. If a price changes there, change it here too.
+> Owner decision 9 Dec 2026: every paid plan starts with a call and this written scope. The client agrees to it in writing before the payment link is sent. Prices come from `src/lib/tiers.ts` `PLAN_AMOUNTS`. If a price changes there, change it here too.
 >
 > **Placeholders** in `{{double braces}}` must be filled in before sending. `[[OWNER: …]]` marks a decision the founder has not made yet. Do not send a scope that still contains either.
 
@@ -39,7 +39,7 @@ If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$
 
 List each item concretely: what, how often, and where it is published or sent. **Only list work GrowVera can deliver today.** If an item depends on something not yet built, leave it out (owner rule, 16 Nov 2026, `docs/deliverable-check.md`).
 
-Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
+Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each plan. They match `src/lib/plans.ts` (`deliverables`) and appear in the written scope for that client:
 
 - **7-Day Enquiry Fix (A$990 one-off):**
   - Tap-to-call and a quote button above the fold on your core pages

@@ -1,15 +1,15 @@
 /**
- * Unit checks for the home-page stakes calculator maths (lib/stakes.ts) and its
+ * Unit checks for the home-page stakes calculator maths (src/lib/stakes.ts) and its
  * copy (CI runs it: npm run stakes:test). Pure functions; no network.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanStakeInputs, COLD_PRESETS, estimateStakes, formatAudWhole, formatInstalls, formatPercent, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS } from "../lib/stakes";
-import { findBannedClaims } from "../lib/claims";
-import { NO_OUTCOME_LINE } from "../lib/plans";
-import { getStat } from "../lib/publicStats";
+import { cleanStakeInputs, COLD_PRESETS, estimateStakes, formatAudWhole, formatInstalls, formatPercent, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS } from "../src/lib/stakes";
+import { findBannedClaims } from "../src/lib/claims";
+import { NO_OUTCOME_LINE } from "../src/lib/plans";
+import { getStat } from "../src/lib/publicStats";
 
 // Defaults and presets. No rate defaults to 0.
 assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, closeRate: 25, coldPct: 25, marginPct: null });
@@ -108,7 +108,7 @@ assert.equal(formatPercent(25), "25%");
 assert.equal(formatPercent(7.3), "7.3%");
 
 // Copy: the claims guard passes on the component source and the outcome line is the shared one.
-const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../components/StakeEstimator.tsx"), "utf8");
+const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/components/StakeEstimator.tsx"), "utf8");
 const copy = [NO_OUTCOME_LINE, "Simple arithmetic based on your inputs, not a forecast.", getStat("solarquotes-lead").text, getStat("solarquotes-lead").scope];
 assert.equal(NO_OUTCOME_LINE, "We do not guarantee more enquiries, more installs or a place in any search or AI answer.");
 assert.ok(src.includes("What is the job worth to you?"));

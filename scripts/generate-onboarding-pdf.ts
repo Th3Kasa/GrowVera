@@ -11,9 +11,9 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { getPlan, planPriceLong, OVERHAUL_CREDIT_LINE, MIN_TERM_LINE, type PlanId } from "../lib/plans";
-import { SITE } from "../lib/site";
-import { INVOICE_FOOTER } from "../lib/checkout";
+import { getPlan, planPriceLong, OVERHAUL_CREDIT_LINE, MIN_TERM_LINE, type PlanId } from "../src/lib/plans";
+import { SITE } from "../src/lib/site";
+import { INVOICE_FOOTER } from "../src/lib/checkout";
 
 export type OnboardingTier = Exclude<PlanId, "free">;
 export const ONBOARDING_TIERS = ["overhaul", "capture", "pipeline"] as const;

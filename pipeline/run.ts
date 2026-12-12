@@ -14,7 +14,7 @@
 import "./env"; // must be first — loads .env before config reads process.env
 import { PROVIDER, hasLLM, hasGooglePlaces, OUTPUT_DIR } from "./config";
 import { costReport } from "./llm";
-import { isConfigured } from "../lib/airtable";
+import { isConfigured } from "../src/lib/airtable";
 import { probeAirtable, probeMessage } from "./airtableProbe";
 import { createCrm } from "./crmFactory";
 import { prospect } from "./prospector";
@@ -24,10 +24,10 @@ import { deploy } from "./deployer";
 import { review } from "./reviewer";
 import { pitch } from "./pitcher";
 import { runAudit } from "./aeo/audit";
-import { encodeAudit } from "../lib/auditStore";
-import { newReportKey, reportUrl } from "../lib/clients";
+import { encodeAudit } from "../src/lib/auditStore";
+import { newReportKey, reportUrl } from "../src/lib/clients";
 import { runOutreach } from "./outreach";
-import { getTargetIndex, setTargetIndex } from "../lib/settings";
+import { getTargetIndex, setTargetIndex } from "../src/lib/settings";
 import targets from "./targets.json";
 import type { Business } from "./types";
 
@@ -37,7 +37,7 @@ function arg(name: string, def: string): string {
 }
 
 async function main() {
-  // Fail loudly before any Airtable read: lib/airtable returns [] on refusal,
+  // Fail loudly before any Airtable read: src/lib/airtable returns [] on refusal,
   // which would otherwise look like an empty CRM (docs/growth/lead-engine-diagnosis.md).
   if (isConfigured() || (process.env.CRM_BACKEND || "").toLowerCase() === "airtable") {
     const probe = await probeAirtable();

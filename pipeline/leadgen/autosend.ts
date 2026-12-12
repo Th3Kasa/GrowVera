@@ -283,7 +283,7 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
     }
     store.appendEvent({ type: "send_attempt", leadId: q.leadId, at: now.toISOString(), key: q.key, by: "outreach" });
     await deps.persist?.();
-    const { createUnsubscribeToken, listUnsubscribeHeaders } = await import("../../lib/unsubscribe");
+    const { createUnsubscribeToken, listUnsubscribeHeaders } = await import("../../src/lib/unsubscribe");
     await deps.sendMail({ from: `GrowVera <${cfg.smtp.user}>`, to: msg.to, subject: msg.subject, text: msg.text, headers: listUnsubscribeHeaders(createUnsubscribeToken(msg.to), cfg.smtp.user) });
     transition(store, q.key, "posted", "outreach", now, `sent automatically from ${cfg.smtp.user}`);
     const [lo, hi] = cfg.gapMinutes;
@@ -324,7 +324,7 @@ export function summary(store: LeadStore, day: string): string {
   return lines.join("\n");
 }
 
-/** The real dependencies: Zoho SMTP and IMAP, scripts/cutover-verify.mjs for DNS, lib/notify for the summary. */
+/** The real dependencies: Zoho SMTP and IMAP, scripts/cutover-verify.mjs for DNS, src/lib/notify for the summary. */
 export async function realDeps(cfg: OutreachConfig): Promise<OutreachDeps> {
   return {
     async sendMail(m) {
@@ -359,7 +359,7 @@ export async function realDeps(cfg: OutreachConfig): Promise<OutreachDeps> {
       return { ok, detail: ok ? "SPF, DKIM and DMARC pass" : (r.stdout ?? "").split("\n").filter((l) => /\| (SPF|DMARC|DKIM|MX \(Zoho\)) \|/.test(l)).join(" ") || "cutover-verify did not run" };
     },
     async notify(subject, text) {
-      const { notifyFounder } = await import("../../lib/notify");
+      const { notifyFounder } = await import("../../src/lib/notify");
       return notifyFounder(subject, text);
     },
     fetch: defaultDeps,

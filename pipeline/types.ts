@@ -48,7 +48,7 @@ export type LeadStatus =
   | "lost"
   | "suppressed"
   | "lapsed"
-  // AEO client lifecycle (written by the website + delivery runner; see lib/clients.ts)
+  // AEO client lifecycle (written by the website + delivery runner; see src/lib/clients.ts)
   | "mini_requested"
   | "mini_sent"
   | "mini_unsent"

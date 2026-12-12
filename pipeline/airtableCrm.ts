@@ -1,4 +1,4 @@
-import { listRecords, createRecords, updateRecords, isConfigured, TABLES, eq, type StoreRecord as AirtableRecord } from "../lib/store";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES, eq, type StoreRecord as AirtableRecord } from "../src/lib/store";
 import type { Business, Lead, LeadStatus } from "./types";
 
 /**

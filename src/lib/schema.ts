@@ -1,0 +1,256 @@
+/**
+ * Single source of truth for the Airtable schema the app and pipeline need.
+ * `npm run preflight` compares it with the live base (read-only metadata call),
+ * and pipeline/research/SETUP.md describes the same tables for humans.
+ *
+ * Derived from what the code reads and writes:
+ *   Leads        src/lib/clients.ts ClientFields, src/lib/attribution.ts, src/lib/consent.ts, src/lib/qualify.ts,
+ *                pipeline/airtableCrm.ts (outbound rows), src/lib/leads.ts
+ *   Messages     src/lib/clientMail.ts, src/lib/agentTools.ts
+ *   AgentLog     src/lib/agentTools.ts
+ *   StripeEvents src/lib/stripeEvents.ts
+ *   Settings     src/lib/settings.ts
+ *   Suppression  src/lib/clientMail.ts, pipeline/outreach.ts
+ *   Outreach     pipeline/outreach.ts, pipeline/optimizer.ts
+ *   Experiments  pipeline/optimizer.ts
+ *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
+ *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
+ *
+ * Airtable rejects a write that names a field that does not exist, so a missing
+ * field fails the whole write, not just that column.
+ */
+import { AIRTABLE } from "./airtable";
+
+/** Loose type buckets; each accepts every Airtable field type that can hold the value. */
+export type ExpectedType = "text" | "longText" | "number" | "checkbox" | "dateTime" | "select";
+
+export interface FieldSpec {
+  name: string;
+  type: ExpectedType;
+  /** false = only the outbound lead engine, the Cal webhook or a legacy path uses it. */
+  required: boolean;
+  note?: string;
+}
+
+export interface TableSpec {
+  /** Key in AIRTABLE.tables; the live name honours the AIRTABLE_*_TABLE overrides. */
+  key: keyof typeof AIRTABLE.tables;
+  defaultName: string;
+  /** false = the app degrades gracefully without the table. */
+  required: boolean;
+  purpose: string;
+  fields: FieldSpec[];
+}
+
+/** Airtable field types that can store each bucket (ISO strings may live in text). */
+export const ACCEPTED_TYPES: Record<ExpectedType, string[]> = {
+  text: ["singleLineText", "multilineText", "richText", "email", "url", "phoneNumber", "singleSelect"],
+  longText: ["multilineText", "richText"],
+  number: ["number", "currency", "percent", "rating", "duration"],
+  checkbox: ["checkbox"],
+  dateTime: ["dateTime", "date", "singleLineText"],
+  select: ["singleSelect", "singleLineText", "multilineText"],
+};
+
+export function typeMatches(expected: ExpectedType, actual: string): boolean {
+  return ACCEPTED_TYPES[expected].includes(actual);
+}
+
+const f = (name: string, type: ExpectedType = "text", required = true, note?: string): FieldSpec => ({ name, type, required, note });
+const opt = (name: string, type: ExpectedType = "text", note?: string): FieldSpec => f(name, type, false, note);
+
+/** The fields added by CC-3 (attribution and consent). Listed on their own so a base that predates them is easy to spot. */
+export const CC3_LEAD_FIELDS: FieldSpec[] = [
+  f("Code"),
+  f("UtmSource"),
+  f("UtmMedium"),
+  f("UtmCampaign"),
+  f("UtmTerm"),
+  f("UtmContent"),
+  f("Referrer"),
+  f("LandingPath"),
+  f("FirstSeenAt", "dateTime"),
+  f("ConsentResult", "checkbox"),
+  f("ConsentMarketing", "checkbox"),
+  f("ConsentAt", "dateTime"),
+  f("ConsentText"),
+];
+
+/**
+ * Step-2 qualification answers and the FitScore from the free-check form
+ * (src/lib/qualify.ts). Single selects, written with typecast, so new options are
+ * created on first use. If they are missing, /api/lead still stores the lead
+ * without them and says so in the founder alert.
+ */
+export const QUALIFY_LEAD_FIELDS: FieldSpec[] = [
+  f("TeamSize", "select"),
+  f("JobValueBand", "select"),
+  f("CapacityBand", "select"),
+  f("FindsCustomersVia", "select"),
+  f("Interest", "select"),
+  f("FitScore", "select"),
+];
+
+export const SCHEMA: TableSpec[] = [
+  {
+    key: "leads",
+    defaultName: "Leads",
+    required: true,
+    purpose: "the CRM: inbound free checks, paid audits and outbound prospects",
+    fields: [
+      f("LeadId"),
+      f("Business"),
+      f("Name"),
+      f("Email"),
+      f("Phone"),
+      f("Website"),
+      f("Category"),
+      f("Region"),
+      f("Status", "select"),
+      f("Source", "select"),
+      f("Notes", "longText"),
+      f("UpdatedAt", "dateTime"),
+      f("LastEmailAt", "dateTime"),
+      f("ReportKey"),
+      f("ReportUrl"),
+      f("AuditData", "longText"),
+      f("AuditTier"),
+      f("AuditAt", "dateTime"),
+      f("AuditCostUsd", "number"),
+      f("AeoScore", "number"),
+      f("ShareOfAnswer", "number"),
+      f("BaselineShare", "number"),
+      f("CurrentShare", "number"),
+      f("PromptSet", "longText"),
+      f("LastMeasuredAt", "dateTime"),
+      f("AuditPaymentIntent"),
+      f("AuditPaid", "number"),
+      f("StripeCustomer"),
+      f("BookedAt", "dateTime"),
+      f("CallAt", "dateTime"),
+      ...CC3_LEAD_FIELDS,
+      ...QUALIFY_LEAD_FIELDS,
+      opt("Address", "text", "outbound lead engine"),
+      opt("Score", "number", "outbound lead engine"),
+      opt("Signal", "longText", "outbound lead engine"),
+      opt("Touches", "number", "outbound lead engine"),
+      opt("Rating", "number", "outbound lead engine"),
+      opt("ReviewsCount", "number", "outbound lead engine"),
+      opt("DemoUrl", "text", "outbound lead engine"),
+      opt("DemoSlug", "text", "outbound lead engine"),
+      opt("DemoHtml", "longText", "outbound lead engine"),
+      opt("Pitch", "longText", "outbound lead engine"),
+      opt("OfferUrl", "text", "outbound lead engine"),
+      opt("Channel", "select", "outbound lead engine"),
+      opt("Variant", "text", "outbound lead engine"),
+      opt("SentAt", "dateTime", "outbound lead engine"),
+      opt("RepliedAt", "dateTime", "outbound lead engine"),
+    ],
+  },
+  {
+    key: "messages",
+    defaultName: "Messages",
+    required: true,
+    purpose: "log of every email to a client or prospect (also drives the send throttle)",
+    fields: [f("To"), f("LeadId"), f("Subject"), f("Body", "longText"), f("Kind", "select"), f("Sender"), f("SentAt", "dateTime")],
+  },
+  {
+    key: "agentLog",
+    defaultName: "AgentLog",
+    required: true,
+    purpose: "audit trail of every agent API call (also the agent rate limit)",
+    fields: [f("At", "dateTime"), f("Role"), f("Tool"), f("Args", "longText"), f("Status", "number"), f("Ok", "checkbox"), f("Result", "longText")],
+  },
+  {
+    key: "settings",
+    defaultName: "Settings",
+    required: true,
+    purpose: "runtime kill switches and counters",
+    fields: [f("Key"), f("Value")],
+  },
+  {
+    key: "suppression",
+    defaultName: "Suppression",
+    required: true,
+    purpose: "do-not-contact list, checked before every send",
+    fields: [f("Email")],
+  },
+  {
+    key: "stripeEvents",
+    defaultName: "StripeEvents",
+    required: false,
+    purpose: "processed Stripe webhook event ids (replay protection); without it the webhook still records the payment and alerts the founder",
+    fields: [f("EventId"), f("Type"), f("ObjectId"), f("ReceivedAt", "dateTime")],
+  },
+  {
+    key: "outreach",
+    defaultName: "Outreach",
+    required: false,
+    purpose: "one row per outbound message; needed once outreach is switched on",
+    fields: [f("LeadId"), f("Business"), f("Channel", "select"), f("Variant"), f("Email"), f("SentAt", "dateTime")],
+  },
+  {
+    key: "experiments",
+    defaultName: "Experiments",
+    required: false,
+    purpose: "per-variant rollups written by the weekly optimizer",
+    fields: [
+      f("Key"),
+      f("Channel", "select"),
+      f("Variant"),
+      f("Sent", "number"),
+      f("Replied", "number"),
+      f("Booked", "number"),
+      f("ReplyRate", "number"),
+      f("BookingRate", "number"),
+      f("Active", "checkbox"),
+      f("UpdatedAt", "dateTime"),
+    ],
+  },
+  {
+    key: "contactEvidence",
+    defaultName: "ContactEvidence",
+    required: false,
+    purpose: "Spam Act s16(5) evidence for each address the lead collector accepted (Sch 2 cl 4(2)), append-only, never edited or deleted. Without it the collector accepts nothing",
+    fields: [
+      f("LeadId"),
+      f("Email"),
+      f("Basis", "select", true, "role | owner | sole"),
+      f("Rule"),
+      f("PageUrl"),
+      f("FetchedAt", "dateTime"),
+      f("Snippet", "longText"),
+      f("PageSha256"),
+      f("PagesScanned", "longText", true, "JSON list of {url, fetchedAt, sha256}"),
+      f("RefusalScan"),
+      f("Collector"),
+      f("CreatedBy"),
+    ],
+  },
+  {
+    key: "prospectLeads",
+    defaultName: "ProspectLeads",
+    required: false,
+    purpose: "installer prospects found by the lead system (Places place id and own-site findings only, no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Data", "longText", true, "the lead as JSON (pipeline/leadgen/types.ts Lead)"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachQueue",
+    defaultName: "OutreachQueue",
+    required: false,
+    purpose: "first emails and follow-ups with their review status, used when outreach runs on GitHub Actions",
+    fields: [f("Key"), f("LeadId"), f("Status"), f("Data", "longText", true, "the queue item as JSON"), f("UpdatedAt", "dateTime")],
+  },
+  {
+    key: "outreachEvents",
+    defaultName: "OutreachEvents",
+    required: false,
+    purpose: "append-only outreach log (sends, replies, opt-outs, collector results; no email address), used when outreach runs on GitHub Actions",
+    fields: [f("LeadId"), f("Type"), f("At", "dateTime"), f("Data", "longText", true, "the event as JSON")],
+  },
+];
+
+/** Live table name for a spec (honours AIRTABLE_*_TABLE overrides). */
+export function tableName(spec: TableSpec): string {
+  return AIRTABLE.tables[spec.key]();
+}

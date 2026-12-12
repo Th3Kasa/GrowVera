@@ -4,8 +4,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { formatEngineList } from "../../lib/answerEngines";
-import { findBannedClaims, formatClaimHits } from "../../lib/claims";
+import { formatEngineList } from "../../src/lib/answerEngines";
+import { findBannedClaims, formatClaimHits } from "../../src/lib/claims";
 import { csvCell } from "./prospects";
 
 export const FINDING_MAX_AGE_DAYS = 14;

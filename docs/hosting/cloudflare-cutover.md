@@ -103,7 +103,7 @@ MX records, to 300 seconds (5 minutes). Then wait at least as long as their
 
 ### Runtime secrets
 
-Every variable `lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
+Every variable `src/lib/envSpec.ts` lists as `site-runtime` goes on the Worker as a
 **secret**, even the non-sensitive ones. A deploy removes plain-text variables
 that `cloudflare.config.ts` does not declare, but keeps secrets.
 
@@ -406,7 +406,7 @@ is therefore never delivered; its alert says so. That is expected.
 Do not switch email provider on the spot: that changes SPF and DKIM. Roll back
 (step 8), then decide. Options in order of effort: Zoho's port 587 with
 STARTTLS (`ZOHO_SMTP_PORT=587` needs a one-line code change, since
-`lib/notify.ts` hard-codes `secure: true`); Zoho's HTTP mail API; or a mail
+`src/lib/notify.ts` hard-codes `secure: true`); Zoho's HTTP mail API; or a mail
 API provider (needs new SPF/DKIM records).
 
 ## 8. Rollback (any time in the 2 weeks)
@@ -440,8 +440,8 @@ where noted.
 
 Code and docs (one small PR):
 - Delete `vercel.json`.
-- Drop the `VERCEL_ENV` fallback: `deployEnv()` in `lib/site.ts`, the
-  `VERCEL_ENV` entry in `lib/envSpec.ts`, and the `VERCEL_ENV` mentions in
+- Drop the `VERCEL_ENV` fallback: `deployEnv()` in `src/lib/site.ts`, the
+  `VERCEL_ENV` entry in `src/lib/envSpec.ts`, and the `VERCEL_ENV` mentions in
   `scripts/seo-html-check.mjs` and this runbook's Before/After table.
 - Remove the `.vercel` entry from `.gitignore`.
 - Remove Vercel from the privacy page host lines (Section 5 host bullet,
@@ -507,7 +507,7 @@ it lands as `paid_unmatched` with a founder alert.
 | Local Growth & Reviews | `capture` | A$1,350 | monthly, recurring |
 | Multi-Crew Pipeline | `pipeline` | A$2,450 | monthly, recurring |
 
-Prices are `PLAN_AMOUNTS` in `lib/tiers.ts`; change them there first if they change.
+Prices are `PLAN_AMOUNTS` in `src/lib/tiers.ts`; change them there first if they change.
 
 For each plan, in the Stripe dashboard in **live** mode:
 1. Product catalog → Add product → name as above → price in AUD, one-off or
@@ -529,7 +529,7 @@ For each plan, in the Stripe dashboard in **live** mode:
 The 3-month minimum is in the written scope, not in Stripe: a Payment Link
 cannot enforce it.
 
-**The Enquiry Fix credit** (`overhaulCreditDays: 14` in `lib/tiers.ts`: the
+**The Enquiry Fix credit** (`overhaulCreditDays: 14` in `src/lib/tiers.ts`: the
 A$990 comes off the first monthly invoice if a monthly plan starts within 14
 days). A Payment Link cannot apply it by itself. Recommended, one-time setup
 plus one code per client:

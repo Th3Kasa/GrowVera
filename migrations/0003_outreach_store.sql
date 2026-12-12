@@ -1,4 +1,4 @@
--- Outreach on GitHub Actions: ProspectLeads, OutreachQueue, OutreachEvents (lib/schema.ts).
+-- Outreach on GitHub Actions: ProspectLeads, OutreachQueue, OutreachEvents (src/lib/schema.ts).
 -- Same columns as migrations/0001_crm.sql emits. IF NOT EXISTS makes this a no-op on a fresh database
 -- where 0001 already created them. Idempotent statements only (scripts/d1-migrate.ts).
 

@@ -1,6 +1,6 @@
 /**
  * Getting an APPROVED email ready for Basem to send from GrowVera's Zoho Mail
- * mailbox, help@growvera.com.au (SENDER.email in lib/sender.ts; outreach:lint
+ * mailbox, help@growvera.com.au (SENDER.email in src/lib/sender.ts; outreach:lint
  * rejects a draft whose sender block names any other address). The mailto:
  * link cannot pick the From account: send it from that Zoho mailbox only.
  * Nothing here sends anything. Kept free of heavy dependencies because the
@@ -23,11 +23,11 @@ export async function assertPolicyLive(fetchImpl: typeof fetch = fetch): Promise
 
 /**
  * Refuses an address on the site's do-not-contact list, on whichever CRM
- * backend is active (Airtable or D1, through lib/store). Fails closed: with no
+ * backend is active (Airtable or D1, through src/lib/store). Fails closed: with no
  * CRM configured, or when the read fails, the check cannot run, so nothing is marked ready.
  */
 export async function assertNotSuppressed(to: string): Promise<void> {
-  const crm = await import("../../lib/store");
+  const crm = await import("../../src/lib/store");
   if (!crm.isConfigured()) throw new Error(`the CRM (${crm.backend()}) is not configured here, so the do-not-contact list cannot be checked for ${to}; not marking it ready`);
   let hit: unknown[];
   try {
@@ -61,7 +61,7 @@ export async function readyToSend(draft: string): Promise<{ to: string; subject:
   const to = meta.to;
   const subject = meta.subject;
   await assertPolicyLive();
-  const { unsubscribeConfigured, createUnsubscribeToken, unsubscribePageUrl } = await import("../../lib/unsubscribe");
+  const { unsubscribeConfigured, createUnsubscribeToken, unsubscribePageUrl } = await import("../../src/lib/unsubscribe");
   if (!unsubscribeConfigured()) throw new Error("UNSUBSCRIBE_SECRET is not set here, so the email cannot carry a working unsubscribe link (the Privacy Policy promises one). Set it in .env (same value as the site).");
   await assertNotSuppressed(to);
   const text = draftBody(draft).replace("{{unsubscribe_url}}", unsubscribePageUrl(createUnsubscribeToken(to))).trim();
@@ -79,7 +79,7 @@ export async function readyToSend(draft: string): Promise<{ to: string; subject:
 export async function syncSuppression(emails: string[], reason: string): Promise<string[]> {
   const unique = [...new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean))];
   if (!unique.length) return ["no email address on file for this lead, so nothing goes to the do-not-contact list (a phone-only opt-out stays in the local log)"];
-  const crm = await import("../../lib/store");
+  const crm = await import("../../src/lib/store");
   if (!crm.isConfigured()) return unique.map((e) => `CRM not configured here: add ${e} to the Suppression table by hand within 2 business days`);
   const out: string[] = [];
   for (const email of unique) {

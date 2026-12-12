@@ -14,16 +14,16 @@
 1. **No cold email** (owner, 11 Nov 2026).
    - First contact is a posted letter, then a permission call to a number checked against the Do Not Call Register within the last 30 days.
    - Email only after express consent: the form's box, a recorded yes on a call, or a reply.
-   - Enforced by `lib/consent.ts`, `lib/clientMail.ts`, `lib/outreachLint.ts` and `npm run outreach:lint`.
+   - Enforced by `src/lib/consent.ts`, `src/lib/clientMail.ts`, `src/lib/outreachLint.ts` and `npm run outreach:lint`.
 2. **No Google Maps scraping.** Discovery uses the official Places API (`pipeline/prospector.ts`).
 3. **No email harvesting, guessing or SMTP verification** (Spam Act Part 3). The cell runner already rejects any prospect CSV with an email column; keep that as an assertion on every new store.
 4. **No auto-sending, LinkedIn automation or shared data pools.**
 5. **SEO: no private blog networks, doorway or thin suburb pages, traffic or click bots, fake reviews, or bought links.** The owner floated 100 home-hosted sites and an IP-rotating traffic bot. Both were declined: they break Google's spam policies, and possibly the Australian Consumer Law s18, and the bot would poison our own analytics.
 6. **Terms clause 10 and the new Privacy Policy** say our clients' customer data stays in the client's own systems. Nothing we build copies homeowners' data into GrowVera systems or the VPS.
 7. **Copy rules:**
-   - Every public sentence passes `lib/claims.ts`: no loss or causal claims, no invented numbers.
+   - Every public sentence passes `src/lib/claims.ts`: no loss or causal claims, no invented numbers.
    - Don't name answer engines while `PUBLIC_ENGINES` is empty.
-   - Plan ids `free | overhaul | capture | pipeline` never change. Names and prices come from `lib/plans.ts`.
+   - Plan ids `free | overhaul | capture | pipeline` never change. Names and prices come from `src/lib/plans.ts`.
    - ABN 50 329 139 726.
 
 ## A. Lead generation system: the design
@@ -107,7 +107,7 @@
     - Call results: yes, not now, no, wrong number, do not contact.
     - Opt-out keywords are handled before any classifier. Suppression within 2 business days.
     - Consent stored per channel, append-only.
-11. **Funnel report:** letters, then QR visits (`lib/attribution.ts`), then Scorecard requests, then calls booked, then paid. Report per signal and per template version.
+11. **Funnel report:** letters, then QR visits (`src/lib/attribution.ts`), then Scorecard requests, then calls booked, then paid. Report per signal and per template version.
 12. **First deliverable:** a dry-run batch of 20 from **fixtures** (no key needed): letters, call cards and the queue, for the owner to review.
     - A live Places pull needs `GOOGLE_PLACES_API_KEY`: ask the owner first, and never commit it.
     - Live tests use the local `.crm.json`, never the live Airtable.
@@ -118,7 +118,7 @@
    - **Bing Webmaster Tools:** import from Search Console.
    - **A Google Business Profile for GrowVera** as a service-area business. No fake reviews; ask real clients only.
 2. **Technical audit of growvera.com.au,** extending `scripts/seo-check.ts` where useful:
-   - `app/sitemap.ts` covers every public route;
+   - `src/app/sitemap.ts` covers every public route;
    - internal links, canonicals and structured data;
    - `public/llms.txt`;
    - LCP is never a video.
@@ -127,7 +127,7 @@
    - a `docker-compose.yml` pinned to a version or digest, reachable over Tailscale only (not public), with an `.env.example` and no secrets;
    - backups;
    - `keywords.csv` with about 25–30 GrowVera terms, one location;
-   - a design for client suburb-level tracking, which delivers the plan promise "Tracking where you show in Google and AI answers, suburb by suburb" (`lib/plans.ts`).
+   - a design for client suburb-level tracking, which delivers the plan promise "Tracking where you show in Google and AI answers, suburb by suburb" (`src/lib/plans.ts`).
 
    The owner deploys it. You have no VPS access.
 4. **Data-led content.** One page per real study, built from the lead engine's *aggregate* site checks. For example: "Of N solar installer websites in Western Sydney checked on <date>, X had no tap-to-call button on a phone."

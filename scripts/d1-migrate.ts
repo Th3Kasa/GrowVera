@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { restD1, type D1Like } from "../lib/d1";
+import { restD1, type D1Like } from "../src/lib/d1";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "../migrations");
 

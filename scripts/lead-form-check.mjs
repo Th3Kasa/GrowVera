@@ -1,5 +1,5 @@
 /**
- * Browser check for the Scorecard form (components/ScorecardForm.tsx) and the
+ * Browser check for the Scorecard form (src/components/ScorecardForm.tsx) and the
  * follow-up calculator, against a running site. Not run in CI: it needs a
  * Playwright browser. /api/lead and /api/lead/qualify are intercepted, so
  * nothing is stored or sent.

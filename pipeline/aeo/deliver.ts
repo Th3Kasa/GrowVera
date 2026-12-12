@@ -12,23 +12,23 @@
  * only approved engines (configured AND in PUBLIC_ENGINES, see approvedEngines;
  * with none, queued audits are held with one note and one founder alert, and
  * not run), never emails a simulated audit, and every send goes through
- * lib/clientMail (suppression, daily ceiling, Messages log). A lead is marked
+ * src/lib/clientMail (suppression, daily ceiling, Messages log). A lead is marked
  * delivered only once its report email has actually been sent; until then it
  * sits at mini_unsent / audit_unsent and the next sweep resends the stored
  * report without paying for the audit again.
  */
 import "../env";
-import { listRecords, isConfigured, TABLES, notEmpty, withinHours } from "../../lib/store";
-import { listByStatus, getClient, updateClient, QUEUE_STATUSES, UNSENT_STATUS, type ClientFields, type ClientRecord } from "../../lib/clients";
-import { decodeAudit } from "../../lib/auditStore";
-import { sendClientEmail } from "../../lib/clientMail";
-import { notifyFounder } from "../../lib/notify";
-import { alertDue } from "../../lib/settings";
+import { listRecords, isConfigured, TABLES, notEmpty, withinHours } from "../../src/lib/store";
+import { listByStatus, getClient, updateClient, QUEUE_STATUSES, UNSENT_STATUS, type ClientFields, type ClientRecord } from "../../src/lib/clients";
+import { decodeAudit } from "../../src/lib/auditStore";
+import { sendClientEmail } from "../../src/lib/clientMail";
+import { notifyFounder } from "../../src/lib/notify";
+import { alertDue } from "../../src/lib/settings";
 import { approvedEngines, noApprovedEngineReason } from "./engines";
 import { runAudit } from "./audit";
 import { saveAudit } from "./store";
 import { miniDelivered, fullDelivered } from "./emails";
-import { missingTradeSuburb } from "../../lib/intake";
+import { missingTradeSuburb } from "../../src/lib/intake";
 import type { AuditResult, AuditSubject } from "./types";
 
 function arg(name: string): string | undefined {

@@ -1,6 +1,6 @@
 /**
  * The s16(5) evidence record for each collected address goes to the CRM
- * (ContactEvidence table, Airtable or D1 through lib/store) BEFORE the address
+ * (ContactEvidence table, Airtable or D1 through src/lib/store) BEFORE the address
  * can be used. The repository never holds it. If the table is missing, the CRM
  * is not configured or the write fails, the address is not accepted.
  */
@@ -28,7 +28,7 @@ export function evidenceRow(c: ContactEvidence, createdBy: string): Record<strin
 
 /** Writes to the CRM's ContactEvidence table. false = not written (missing table, no CRM, or the write failed). */
 export const crmEvidenceWriter: EvidenceWriter = async (row) => {
-  const crm = await import("../../lib/store");
+  const crm = await import("../../src/lib/store");
   if (!crm.isConfigured()) return false;
   // Append-only: this module only ever creates rows; nothing updates or deletes evidence.
   const made = await crm.createRecords(crm.TABLES.contactEvidence(), [row]);

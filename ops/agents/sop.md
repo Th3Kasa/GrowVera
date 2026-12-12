@@ -15,4 +15,4 @@ GitHub read, Airtable read.
 
 ## Routines
 - 17:00 daily: the sweep (`skills/sop-maintenance.md`).
-- Monthly, on the 1st: audit every SOP against the code it describes (e.g. prices in skills vs `lib/tiers.ts`). Fix any drift.
+- Monthly, on the 1st: audit every SOP against the code it describes (e.g. prices in skills vs `src/lib/tiers.ts`). Fix any drift.

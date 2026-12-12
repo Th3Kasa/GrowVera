@@ -1,7 +1,7 @@
 import type { AuditResult } from "./types";
-import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../lib/tiers";
-import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../lib/plans";
-import { describeEnginesUsed } from "../../lib/answerEngines";
+import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../src/lib/tiers";
+import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../src/lib/plans";
+import { describeEnginesUsed } from "../../src/lib/answerEngines";
 import { competitorReviewMedian } from "./score";
 
 /**
@@ -36,7 +36,7 @@ export interface ReportLinks {
   bookUrl?: string;
 }
 
-/** The founder's first name, as on the site's "Talk to …" links (lib/site.ts). */
+/** The founder's first name, as on the site's "Talk to …" links (src/lib/site.ts). */
 const FOUNDER = "Basem";
 
 export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
@@ -141,7 +141,7 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
     : "<li>No sources were cited.</li>";
 
   const acl = "Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.";
-  // Free check → the next steps: a call with the founder, the full audit, Managed. Prices from lib/tiers.ts.
+  // Free check → the next steps: a call with the founder, the full audit, Managed. Prices from src/lib/tiers.ts.
   const auditPrice = formatAud(audit.price);
   const upsell =
     r.tier === "mini"

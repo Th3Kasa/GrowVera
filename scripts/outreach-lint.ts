@@ -1,6 +1,6 @@
 /**
  * Pre-send lint for a batch of outreach drafts. Format and rules:
- * ops/drafts/README.md. Logic: lib/outreachLint.ts.
+ * ops/drafts/README.md. Logic: src/lib/outreachLint.ts.
  *
  *   npm run outreach:lint -- <folder-or-files...> [--crm] [--today YYYY-MM-DD]
  *
@@ -17,10 +17,10 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isConfigured } from "../lib/store";
-import { isSuppressed, marketingBlocked } from "../lib/clientMail";
-import { getClient } from "../lib/clients";
-import { formatReport, lintBatch, type CrmChecks, type Draft } from "../lib/outreachLint";
+import { isConfigured } from "../src/lib/store";
+import { isSuppressed, marketingBlocked } from "../src/lib/clientMail";
+import { getClient } from "../src/lib/clients";
+import { formatReport, lintBatch, type CrmChecks, type Draft } from "../src/lib/outreachLint";
 
 export const airtableCrm: CrmChecks = {
   configured: isConfigured,

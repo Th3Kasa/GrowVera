@@ -1,5 +1,5 @@
-import { OFFERS, PLAN_AMOUNTS, formatAud, paidAuditEnabled } from "../../lib/tiers";
-import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../lib/plans";
+import { OFFERS, PLAN_AMOUNTS, formatAud, paidAuditEnabled } from "../../src/lib/tiers";
+import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../src/lib/plans";
 import type { AuditResult } from "./types";
 
 /**

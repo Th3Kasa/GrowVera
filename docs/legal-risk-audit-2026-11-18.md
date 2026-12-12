@@ -9,7 +9,7 @@ Four things must be fixed before GrowVera takes traffic: an apparently unregiste
 The site was fetched on 18 Nov 2026, 19:46–19:49 AEDT. The scope is growvera.com.au as it is live today, plus the planned A$37 kit, the Instagram comment-to-DM flow, Meta ads, email delivery and the clinic vertical from BUILD\_BRIEF.md v1.0. As a sole trader, every liability below is yours personally.
 
 - **Verified on the live site:** `/`, `/audit`, `/privacy`, `/terms`, `/admin` (login page), robots.txt, sitemap.xml, the check-form JavaScript (its `/api/lead` call and success message), the global CSS (contrast, focus states, fonts), response headers, and whether any third-party scripts load. Also the ABN on the ABR.
-- **Not verified:** what `/api/lead` actually does, Airtable, Stripe, the email sender, the repo, `lib/claims.ts`, the Vercel plan, and ASIC's business-name register. I did not submit the form, because that writes data. Findings that rest on these are marked **\[inferred\]** or **\[user-supplied\]**.
+- **Not verified:** what `/api/lead` actually does, Airtable, Stripe, the email sender, the repo, `src/lib/claims.ts`, the Vercel plan, and ASIC's business-name register. I did not submit the form, because that writes data. Findings that rest on these are marked **\[inferred\]** or **\[user-supplied\]**.
 
 ## Critical
 
@@ -187,8 +187,8 @@ These are the items I couldn't verify from the live site. Hand this list to Clau
 
 - [ ] **Free-check pipeline (C1).** Trace `/api/lead` end to end. Report which assistants are queried, whether through official APIs or consumer apps, the real median and worst-case delivery time, and what the user sees when a step fails after the "We're asking now" message. Pass = the copy matches what the code does.
 - [ ] **Assistant names (C1, M1).** Grep all public copy, metadata and OG images for ChatGPT, Grok, Perplexity and Gemini. Pass = one list, and it matches the pipeline.
-- [ ] **Claims gate (M1).** Run `lib/claims.ts` and `docs/deliverable-check.md` against "get you recommended", "never sees you" and "three names". Pass = the gate flags them. If it doesn't, propose rules to add.
-- [ ] **Audit scope (H1).** Compare `lib/tiers.ts` and the Terms clause 2(b) list with what the audit report actually contains. Pass = no promised item is missing.
+- [ ] **Claims gate (M1).** Run `src/lib/claims.ts` and `docs/deliverable-check.md` against "get you recommended", "never sees you" and "three names". Pass = the gate flags them. If it doesn't, propose rules to add.
+- [ ] **Audit scope (H1).** Compare `src/lib/tiers.ts` and the Terms clause 2(b) list with what the audit report actually contains. Pass = no promised item is missing.
 - [ ] **Admin security (M3).** Report the Next.js version and whether it is patched for CVE-2025-29927 (15.2.3 or later). Report how `/admin` auth is enforced (middleware or server), plus rate limiting, 2FA and session expiry. Run `npm audit`. Pass = no high or critical issues and auth enforced server-side.
 - [ ] **Data collected vs the Privacy Policy (H2).** List every field written to Airtable, Supabase or logs per form submission, including IP and user-agent. Check `package.json` for analytics packages (`@vercel/analytics`, `@vercel/speed-insights` or others). Pass = the policy describes exactly this.
 - [ ] **Airtable access (M3).** Confirm the token is a scoped personal access token limited to one base with minimum scopes, and is stored only in Vercel env vars. Pass = no personal API key, and no secret in git (run gitleaks or similar).

@@ -17,13 +17,13 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../lib/sampleCheck";
-import { SCORECARD_SAMPLE } from "../lib/samplePreview";
-import { ANSWER_ENGINES } from "../lib/answerEngines";
-import { findBannedClaims, formatClaimHits } from "../lib/claims";
+import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../src/lib/sampleCheck";
+import { SCORECARD_SAMPLE } from "../src/lib/samplePreview";
+import { ANSWER_ENGINES } from "../src/lib/answerEngines";
+import { findBannedClaims, formatClaimHits } from "../src/lib/claims";
 import { buildPrompts } from "../pipeline/aeo/prompts";
 import { enginesFor } from "../pipeline/aeo/engines";
-import HowWeCheckPage from "../app/how-we-check/page";
+import HowWeCheckPage from "../src/app/how-we-check/page";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENGINE_ENV = ["OPENAI_API_KEY", "OPENAI_SEARCH_MODEL", "XAI_API_KEY", "XAI_SEARCH_MODEL", "PERPLEXITY_API_KEY", "PERPLEXITY_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL"];
@@ -85,7 +85,7 @@ function fixture() {
   }
 }
 
-/** The status words ScorecardSample renders for each enquiry status (components/visuals/ScorecardSample.tsx). */
+/** The status words ScorecardSample renders for each enquiry status (src/components/visuals/ScorecardSample.tsx). */
 const STATUS_TEXT = { ok: "Found", fix: "Needs fix", missing: "Missing" } as const;
 
 /** Structure of the sample card: headings in order, lists, status labels and one subject row. */
@@ -117,7 +117,7 @@ function rendered() {
     const hits = findBannedClaims(html, { publicEnginesRaw: raw });
     assert.deepEqual(hits, [], formatClaimHits(label, hits).join("\n"));
 
-    // The card is the Scorecard figure with its one caption (components/howWeCheck/SampleReport.tsx, components/visuals/ScorecardSample.tsx).
+    // The card is the Scorecard figure with its one caption (src/components/howWeCheck/SampleReport.tsx, src/components/visuals/ScorecardSample.tsx).
     const card = html.match(/<div data-sample-check[\s\S]*?<\/figure>/)?.[0] ?? "";
     assert.ok(card.length > 0, `${label}: sample card is rendered`);
     assert.ok(!html.includes("data-sample-ribbon") && !/Made-up example/.test(html), `${label}: no top ribbon or "Made-up example" bar`);

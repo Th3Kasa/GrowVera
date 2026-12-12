@@ -14,7 +14,7 @@ Makes the 2-page welcome PDF for each paying client.
 | `capture` | the smaller monthly plan |
 | `pipeline` | the larger monthly plan |
 
-Current names and prices live in `lib/plans.ts` (`PUBLIC_PLANS`). The ids never change because Stripe uses them, so this table stays right through a rename.
+Current names and prices live in `src/lib/plans.ts` (`PUBLIC_PLANS`). The ids never change because Stripe uses them, so this table stays right through a rename.
 
 2. **Run the command** from the repo root:
 
@@ -47,11 +47,11 @@ npm run onboarding:pdf -- --business "Sample Solar & Battery Co" --contact "Sam"
 2. Mirror the change in `ops/onboarding/template.html` (`{{TOKENS}}` and `data-tiers` blocks).
 3. Run `npm run onboarding:check`. It enforces:
    - 400 to 550 words per tier.
-   - The `lib/claims.ts` claims rules.
+   - The `src/lib/claims.ts` claims rules.
    - The required no-password and approval wording.
    - Tier filtering, and exactly 2 pages (needs `pdfinfo` from poppler-utils).
 
-The page 2 title "10-Minute Setup Checklist" is allowlisted in `lib/claims.ts` ALLOWED_PHRASES (owner decision). Other timing wording fails the check.
+The page 2 title "10-Minute Setup Checklist" is allowlisted in `src/lib/claims.ts` ALLOWED_PHRASES (owner decision). Other timing wording fails the check.
 
 ## Platform menus
 

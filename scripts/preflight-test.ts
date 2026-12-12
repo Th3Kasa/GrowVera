@@ -8,8 +8,8 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { render, runPreflight, scrub, type EnvMap, type Report, type WorkflowLookup } from "./preflight";
-import { CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, SCHEMA, tableName, type ExpectedType } from "../lib/schema";
-import { ENV_SPEC } from "../lib/envSpec";
+import { CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, SCHEMA, tableName, type ExpectedType } from "../src/lib/schema";
+import { ENV_SPEC } from "../src/lib/envSpec";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MINIMAL_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => k === "PATH" || k === "HOME")) as NodeJS.ProcessEnv;
@@ -271,7 +271,7 @@ async function main() {
     assert.ok(git.every((a) => /^"show"/.test(a)), "git is used only for show");
   }
 
-  // SETUP.md and lib/schema.ts agree: every schema field is documented under its table.
+  // SETUP.md and src/lib/schema.ts agree: every schema field is documented under its table.
   {
     const setup = readFileSync(join(ROOT, "pipeline/research/SETUP.md"), "utf8");
     const section = (name: string) => {

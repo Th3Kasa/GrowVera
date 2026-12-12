@@ -10,9 +10,9 @@
  * come from the installer's OWN website, never from Places.
  */
 import QRCode from "qrcode";
-import { SITE } from "../../lib/site";
-import { SENDER, senderProblems } from "../../lib/sender";
-import { EXAMPLE_SENDER } from "../../lib/outreachLint";
+import { SITE } from "../../src/lib/site";
+import { SENDER, senderProblems } from "../../src/lib/sender";
+import { EXAMPLE_SENDER } from "../../src/lib/outreachLint";
 import { ICP } from "./icp";
 import { bestFinding } from "./score";
 import type { Lead, Signal } from "./types";
@@ -30,7 +30,7 @@ export interface Sender {
   email: string;
 }
 
-/** The real sender (legal name in lib/site.ts; phone from SENDER_PHONE; optional postal address from SENDER_POSTAL_ADDRESS), or undefined if the phone is missing or either is malformed. */
+/** The real sender (legal name in src/lib/site.ts; phone from SENDER_PHONE; optional postal address from SENDER_POSTAL_ADDRESS), or undefined if the phone is missing or either is malformed. */
 export function realSender(): Sender | undefined {
   if (senderProblems().length) return undefined;
   return { name: SITE.founderFirstName, legalName: SENDER.legalName, phone: SENDER.phone, postalAddress: SENDER.postalAddress, email: SENDER.email };
@@ -60,7 +60,7 @@ export function auditUrl(code: string): string {
   return `growvera.com.au/audit?c=${code}`;
 }
 
-/** The QR target: the same page, tagged so lib/attribution.ts sourceFor() records "Letter". */
+/** The QR target: the same page, tagged so src/lib/attribution.ts sourceFor() records "Letter". */
 export function qrUrl(code: string, template = LETTER_TEMPLATE): string {
   return `https://www.${auditUrl(code)}&utm_source=letter&utm_medium=letter&utm_campaign=${template}`;
 }
@@ -271,7 +271,7 @@ export function pageLabel(pageUrl: string): string {
   }
 }
 
-/** The one link in a cold email: the Scorecard page, tagged so lib/attribution.ts records the code. */
+/** The one link in a cold email: the Scorecard page, tagged so src/lib/attribution.ts records the code. */
 export function coldLink(code: string): string {
   return `https://www.${auditUrl(code)}&utm_source=email&utm_medium=email&utm_campaign=${COLD_TEMPLATE}`;
 }

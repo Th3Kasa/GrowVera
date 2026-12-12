@@ -1,13 +1,13 @@
 /**
  * One cheap Airtable call that tells the pipeline, loudly, whether Airtable
- * will accept it. lib/airtable.ts swallows non-OK responses and returns [], so
+ * will accept it. src/lib/airtable.ts swallows non-OK responses and returns [], so
  * without this check a refused key or an exhausted monthly cap looks like an
  * empty CRM. run.ts calls this before anything else reads Airtable.
  *
  * Never prints the API key. Error bodies are included only for 429 and are
  * truncated.
  */
-import { AIRTABLE, isConfigured } from "../lib/airtable";
+import { AIRTABLE, isConfigured } from "../src/lib/airtable";
 
 export type ProbeFailureKind =
   | "missing_keys"

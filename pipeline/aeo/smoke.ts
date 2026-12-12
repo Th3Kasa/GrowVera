@@ -8,18 +8,18 @@
  */
 import assert from "node:assert/strict";
 import { ALL_ENGINES, approvedEngines, enginesFor } from "./engines";
-import { ANSWER_ENGINES } from "../../lib/answerEngines";
+import { ANSWER_ENGINES } from "../../src/lib/answerEngines";
 import { runAudit } from "./audit";
 import { renderReport } from "./report";
 import { buildPrompts } from "./prompts";
 import { enquiryFacts, lookupNearby, parseRobots } from "./technical";
 import { buildFixes } from "./fixes";
-import { findBannedClaims } from "../../lib/claims";
+import { findBannedClaims } from "../../src/lib/claims";
 import { sameBusiness, locateSubject } from "./analyze";
-import { encodeAudit, decodeAudit } from "../../lib/auditStore";
+import { encodeAudit, decodeAudit } from "../../src/lib/auditStore";
 import { holdForNoApprovedEngine, NO_APPROVED_ENGINE_NOTE, planSweep, subjectOf } from "./deliver";
-import { validateIntake } from "../../lib/intake";
-import { UNSENT_STATUS, type ClientRecord } from "../../lib/clients";
+import { validateIntake } from "../../src/lib/intake";
+import { UNSENT_STATUS, type ClientRecord } from "../../src/lib/clients";
 
 async function main() {
   // Pure units
