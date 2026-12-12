@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { chooseAddress, collectAddress, MAX_PAGES } from "../collect";
 import { evidenceRow, recordEvidence } from "../evidence";
-import { approveBatch, ownWords, processInbox, tick, type OutreachConfig, type OutreachDeps } from "../autosend";
+import { approveBatch, bounceBrake, ownWords, processInbox, replyAlert, tick, type OutreachConfig, type OutreachDeps } from "../autosend";
 import { draftSha, enqueue } from "../queue";
 import { LeadStore, assertNoEmail } from "../store";
 import type { FetchDeps } from "../fetchSafe";
@@ -167,11 +167,12 @@ export async function run(): Promise<void> {
   const sent: { to: string; headers: Record<string, string>; text: string }[] = [];
   let inbox: { uid: number; from: string; subject: string; text: string; raw: string }[] = [];
   let dnsGood = true;
+  const notes: { subject: string; text: string }[] = [];
   const od: OutreachDeps = {
     sendMail: async (m) => void sent.push(m),
     inbox: async (after) => inbox.filter((m) => m.uid > after),
     dnsOk: async () => ({ ok: dnsGood, detail: dnsGood ? "ok" : "no DKIM" }),
-    notify: async () => true,
+    notify: async (subject, text) => (notes.push({ subject, text }), true),
     fetch: deps,
     random: () => 0,
   };
@@ -237,6 +238,31 @@ export async function run(): Promise<void> {
   assert.ok(store.events().some((e) => e.type === "suppress" && e.leadId === "E3"), "an opt-out reply suppresses");
   assert.equal(store.queue().find((q) => q.key === "E3:email")?.status, "cancelled");
   assert.equal(sent.length, 1, "nothing goes to a lead that opted out");
+
+  // A real reply is emailed to the owner at once: lead code and site, never the address.
+  {
+    assert.equal(replyAlert(store, ["E3: replied with an opt-out; x"]), null, "opt-outs are not reply alerts");
+    const a = replyAlert(store, ["E1: replied (sequence stopped; answer it yourself)"]);
+    assert.ok(a && /replied/.test(a.subject) && a.text.includes(store.getLead("E1")!.code) && !a.text.includes("@"), "reply alert names the lead code only");
+  }
+
+  // The bounce brake: two or more bounces above 2% of the last 14 days' sends pause sending.
+  {
+    const bs = new LeadStore(fs.mkdtempSync(path.join(os.tmpdir(), "leadgen-brake-")));
+    const at = tue10.toISOString();
+    for (let i = 0; i < 10; i++) bs.appendEvent({ type: "email_sent", leadId: `B${i}`, at, step: "email", by: "t" });
+    bs.appendEvent({ type: "reply", leadId: "B1", at, bounce: true, optOut: true, by: "t" });
+    assert.equal(bounceBrake(bs, tue10).paused, false, "one bounce never pauses");
+    bs.appendEvent({ type: "reply", leadId: "B2", at, bounce: true, optOut: true, by: "t" });
+    assert.equal(bounceBrake(bs, tue10).paused, true, "2 bounces in 10 sends is above 2%");
+    assert.equal(bounceBrake(bs, new Date(tue10.getTime() + 15 * 86_400_000)).paused, false, "the window clears after 14 days");
+    notes.length = 0;
+    const rb = await tick(bs, cfg, od, tue10, queueDue);
+    assert.match(rb.status, /^paused: 2 bounces in 10 sends/, rb.status);
+    assert.ok(notes.some((n) => /^Outreach paused/.test(n.subject)), "the owner is told once a day");
+    await tick(bs, cfg, od, new Date(tue10.getTime() + 60_000), queueDue);
+    assert.equal(notes.filter((n) => /^Outreach paused/.test(n.subject)).length, 1, "not told twice the same day");
+  }
 
   // A plain reply stops the sequence without suppressing; quoted "Reply STOP" from our own email is ignored.
   assert.equal(ownWords("Sounds good, call me.\n\nOn Tue 15 Dec, Basem wrote:\n> Reply STOP and I'll remove you"), "Sounds good, call me.");

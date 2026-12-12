@@ -127,14 +127,24 @@ The tool now finds each installer's address on their own website, sends the emai
    - **On Cloudflare D1** (after the move): GitHub → Actions → **D1 migrate** → Run workflow. Pick `preview`, leave the box empty and run it once to see what is pending; then run again with the box set to `migrate preview`. Repeat with `production` and `migrate production`.
    - **On Airtable** (before the move): in the base, add a table named `ContactEvidence` with these fields, all single line text unless noted: `LeadId`, `Email`, `Basis` (single select with options `role`, `owner`, `sole`), `Rule`, `PageUrl`, `FetchedAt` (date, with time, ISO), `Snippet` (long text), `PageSha256`, `PagesScanned` (long text), `RefusalScan`, `Collector`, `CreatedBy`. Then run `npm run preflight` to check it.
 4. **Your sender details.** The legal name is in `src/lib/sender.ts`. Your phone goes **only** into the GitHub Actions secret `SENDER_PHONE` (or your local `.env`), never into the repository: it is public. Nothing is drafted or sent until it is set, and the public run logs mask it. A postal address is optional (your decision, 11 Dec 2026): the Spam Act asks for who is sending and an accurate way to contact them, which the name, ABN, phone and reply address give. If you ever add one, it goes in `SENDER_POSTAL_ADDRESS` with a state and postcode ("PO Box 1, Sydney NSW 2001"), and every email then prints it.
-5. **A separate outreach domain and mailbox** (your decision, 10 Dec 2026; the domain isn't bought yet). Add the domain to Zoho, create the mailbox with an app password, and set up SPF, DKIM and DMARC for that domain. Every email still names GrowVera and its ABN. Then warm it up slowly (see Raising the volume). In Zoho Mail admin, turn on DKIM for its domain and note the selector. Check Zoho's sending limits and acceptable-use rules for your plan before you raise the daily cap.
-6. **Add to `.env`:**
+5. **A separate outreach domain and mailbox** (your decision, 10 Dec 2026; the domain isn't bought yet).
+   - **Not Zoho.** Zoho Mail's usage policy (zoho.com/mail/help/usage-policy.html, read 11 Dec 2026) says it can't be used for promotional, marketing or automated email. Outreach from Zoho risks the account that also holds help@. Use one Google Workspace Business Starter mailbox on the outreach domain instead (A$11.80 a month flexible, A$9.90 on an annual plan, checked 11 Dec 2026). Google also bans spam, so the low volume and the rules below still matter.
+   - Turn on 2-Step Verification for the mailbox and create an app password (Google Account, Security, App passwords). The tool uses it for SMTP and IMAP.
+   - DNS for the outreach domain (on Cloudflare): Google's MX records, SPF `v=spf1 include:_spf.google.com ~all`, DKIM (Google Admin, Apps, Google Workspace, Gmail, Authenticate email; the selector is usually `google`), and DMARC `v=DMARC1; p=none; rua=mailto:<your address>`, moving to `p=quarantine` after a clean month.
+   - Every email still names GrowVera and its ABN.
+6. **Before the first real send** (lessons from the cold-email course the owner sent, 11 Dec 2026):
+   - Add the outreach domain to Google Postmaster Tools (postmaster.google.com) and check it weekly for spam rate.
+   - Send the real first email to a mail-tester.com address and aim for 9/10 or better. Then run one inbox-placement seed test (GlockApps has a free tier) and look at the Google and Microsoft columns. Repeat whenever the template changes.
+   - Send it to your own Gmail and Outlook addresses and check it lands in the inbox with no warning banner.
+7. **Add to `.env`:**
    ```
    OUTREACH_SMTP_USER=        # the outreach mailbox address
-   OUTREACH_SMTP_PASS=        # its Zoho app password
+   OUTREACH_SMTP_PASS=        # its Google app password
+   OUTREACH_SMTP_HOST=smtp.gmail.com
+   OUTREACH_IMAP_HOST=imap.gmail.com
    SENDER_PHONE=              # your phone, for the sender block (never commit it)
    SENDER_POSTAL_ADDRESS=     # optional; e.g. PO Box 1, Sydney NSW 2001 (never commit it)
-   OUTREACH_DKIM_SELECTOR=    # from Zoho Mail admin, Email Authentication
+   OUTREACH_DKIM_SELECTOR=google  # from Google Admin, Gmail, Authenticate email
    # OUTREACH_DOMAIN=         # only if the domain to check differs from the mailbox's
    LEADGEN_DAILY_CAP=10       # week 1
    LEADGEN_WEEKLY_CAP=50      # 5 days at the daily cap
@@ -148,7 +158,7 @@ The **Outreach** workflow (GitHub → Actions) does everything below on a schedu
 
 1. **Database tables:** Actions → **D1 migrate** → run for `preview`, then `production` (it adds `ContactEvidence`, `ProspectLeads`, `OutreachQueue` and `OutreachEvents`). On Airtable instead, create those tables as `pipeline/research/SETUP.md` lists.
 2. **Secrets** (Settings → Secrets and variables → Actions → Secrets): `OUTREACH_SMTP_USER`, `OUTREACH_SMTP_PASS`, `SENDER_PHONE`, `UNSUBSCRIBE_SECRET` (same as the Worker), `GOOGLE_PLACES_API_KEY`; `SENDER_POSTAL_ADDRESS` only if you want a postal address in the emails. These are usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`, and the Airtable ones if you're still on Airtable.
-3. **Variables** (same page → Variables): `OUTREACH_DKIM_SELECTOR`, `OUTREACH_DOMAIN` (if different from the mailbox's), `LEADGEN_DAILY_CAP` (10), `LEADGEN_WEEKLY_CAP` (50), and last of all **`LEADGEN_AUTOSEND`** = `batch`. Until that variable says `batch` or `auto`, the workflow does nothing.
+3. **Variables** (same page → Variables): `OUTREACH_SMTP_HOST` (`smtp.gmail.com`), `OUTREACH_IMAP_HOST` (`imap.gmail.com`), `OUTREACH_DKIM_SELECTOR` (usually `google`), `OUTREACH_DOMAIN` (if different from the mailbox's), `LEADGEN_DAILY_CAP` (10), `LEADGEN_WEEKLY_CAP` (50), and last of all **`LEADGEN_AUTOSEND`** = `batch`. Until that variable says `batch` or `auto`, the workflow does nothing.
 4. **Each morning in batch mode:** Actions → **Outreach** → Run workflow → action `approve-batch`, by `Basem`. That's the one click.
 5. **To stop everything:** set `LEADGEN_AUTOSEND` to `off` (or delete it).
 
@@ -187,9 +197,13 @@ npm run leads -- outreach approve-batch --by Basem
 
 **After 5pm on any day it sent**, you get a summary email: what was sent, who replied (answer those yourself), what bounced or opted out, and what was skipped and why.
 
+**A reply** (one that isn't an opt-out or a bounce) is emailed to you within one run, about 30 minutes on GitHub, so you can answer the same hour. Answer from the outreach mailbox, in the same thread. Once Th3Kasa/GrowVera#53 merges, the summary email also ends with the running cost in AUD (`npm run costs`).
+
 ### Raising the volume
 
-Week 1 at 10 a day. Each week, raise `LEADGEN_DAILY_CAP` by 5 to 10 (and `LEADGEN_WEEKLY_CAP` to 5 times it) if bounces stayed under 2% and nobody complained. If either goes wrong, set `LEADGEN_AUTOSEND=off` and tell Claude.
+Week 1 at 10 a day. Each week, raise `LEADGEN_DAILY_CAP` by 5 (and `LEADGEN_WEEKLY_CAP` to 5 times it) if bounces stayed under 2%, nobody complained and Postmaster shows no spam rate. Stop at 20 a day for one mailbox: the course puts the safe range at 10 to 20 a day per mailbox in 2026, and a larger installer pool doesn't exist in four corridors anyway.
+
+**The bounce brake** does part of this for you: if two or more of the last 14 days' sends bounced and that is above 2% (`LEADGEN_BOUNCE_MAX`), sending pauses by itself, you get one email that day, and it resumes once the rate falls. For a spam complaint or a warning in Postmaster, set `LEADGEN_AUTOSEND=off` and tell Claude.
 
 ### Turning it off
 
