@@ -92,6 +92,20 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * WS5 guides (plans/2027-launch/ws5-inbound.md). A guide is indexed and in the
+ * sitemap only once `approved` is true; until then its page is noindex.
+ * `updated` is the date the page's facts were last checked (YYYY-MM-DD).
+ */
+export interface GuideRoute { path: string; title: string; approved: boolean; published: string; updated: string }
+export const GUIDE_ROUTES: readonly GuideRoute[] = [
+  { path: "/battery-rebate-2027-installers", title: "Battery Rebate Changes 2027: What Installers Need to Know", approved: true, published: "2026-12-12", updated: "2026-12-12" },
+  { path: "/shared-vs-exclusive-solar-leads", title: "Shared vs Exclusive Solar Leads: An Installer's Guide", approved: false, published: "2026-12-12", updated: "2026-12-12" },
+  { path: "/leads-going-cold", title: "Why Solar and HVAC Leads Go Cold, and How to Follow Up", approved: false, published: "2026-12-12", updated: "2026-12-12" },
+  { path: "/missed-calls", title: "Missed-Call Text-Back for Installers: Own It or Rent It", approved: false, published: "2026-12-12", updated: "2026-12-12" },
+  { path: "/google-reviews-for-installers", title: "Google Reviews for Installers: How to Ask, Within the Rules", approved: false, published: "2026-12-12", updated: "2026-12-12" },
+];
+
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
@@ -104,6 +118,8 @@ export const INDEXABLE_ROUTES = [
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
   // Industry pages: one static route per installer (src/lib/landing/industries.ts).
   ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
+  // WS5 guides, once approved (GUIDE_ROUTES above).
+  ...GUIDE_ROUTES.filter((guide) => guide.approved).map((guide) => ({ path: guide.path, changeFrequency: "monthly" as const, priority: 0.5 })),
 ] as const;
 
 export function pageMetadata(opts: {

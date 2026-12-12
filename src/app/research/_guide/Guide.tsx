@@ -1,0 +1,161 @@
+import type { CSSProperties, ReactNode } from "react";
+import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
+import { SITE } from "@/lib/site";
+import { guideRoute, guideStructuredData } from "./meta";
+
+export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
+export interface GuideTable { caption: string; head: string[]; rows: string[][] }
+export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; table?: GuideTable; note?: string }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; sources: GuideSource[]; related: { href: string; label: string }[] }
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** ISO date (YYYY-MM-DD) to "12 December 2026". Formatted by hand, no locale APIs. */
+function formatIsoDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+const p: CSSProperties = { ...body, margin: "0 0 1.1rem", maxWidth: "65ch" };
+const heading = (first: boolean): CSSProperties => ({ ...h2, fontSize: "var(--step-5)", margin: first ? "0 0 1rem" : "3rem 0 1rem" });
+const cell: CSSProperties = { padding: "0.7rem 0.9rem 0.7rem 0", borderTop: "1px solid var(--color-border)", verticalAlign: "top", color: "var(--color-text-body)" };
+const headCell: CSSProperties = { ...cell, fontWeight: 600, borderTop: 0, color: "var(--color-text)" };
+
+/**
+ * Paragraph text is plain text. The only markup is `[label](/path)` for an
+ * internal link, which renders as a gv-link. Nothing else is parsed.
+ */
+const LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/g;
+function Inline({ text }: { text: string }) {
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(LINK)) {
+    const start = match.index ?? 0;
+    if (start > last) nodes.push(text.slice(last, start));
+    nodes.push(<a key={`${start}-${match[2]}`} href={match[2]} className="gv-link">{match[1]}</a>);
+    last = start + match[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return <>{nodes}</>;
+}
+
+/** A guide page: one article column, a contents list, a short answer, dated sources and the free Scorecard CTA. */
+export default function Guide({ content }: { content: GuideContent }) {
+  const route = guideRoute(content.path);
+  const ld = guideStructuredData(content.path, content.h1, content.description);
+  const sectionsWithSources = [...content.sections.map((s) => ({ id: s.id, title: s.title })), { id: "sources", title: "Sources" }];
+
+  return (
+    <div style={{ background: "var(--color-bg)" }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <section aria-labelledby="guide-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "clamp(2.5rem, 5vw, 3.5rem)", borderBottom: "1px solid var(--color-border)" }}>
+        <div className="gv-container">
+          <Eyebrow>{content.eyebrow}</Eyebrow>
+          <h1 id="guide-title" style={{ ...h1, maxWidth: "48rem" }}>{content.h1}</h1>
+          <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>{content.lead}</p>
+          <p style={{ margin: "1rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>
+            By {SITE.founderFirstName}, GrowVera · Updated <time dateTime={route.updated}>{formatIsoDate(route.updated)}</time>
+          </p>
+        </div>
+      </section>
+
+      <div className="gv-container gv-section grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+        <aside className="lg:col-span-3" aria-label="On this page">
+          <nav className="lg:sticky" style={{ top: "6rem" }}>
+            <p style={{ margin: "0 0 0.6rem", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-muted)" }}>On this page</p>
+            <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.45rem", borderLeft: "1px solid var(--color-border-strong)" }}>
+              {sectionsWithSources.map((sec) => (
+                <li key={sec.id}>
+                  <a href={`#${sec.id}`} style={{ display: "block", padding: "0.15rem 0 0.15rem 0.9rem", fontSize: "0.92rem", color: "var(--color-text-body)", textDecoration: "none" }}>{sec.title}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+
+        <article className="lg:col-span-8 lg:col-start-5">
+          <div data-answer-block="" style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.25rem 1.4rem", marginBottom: "2.5rem", maxWidth: "65ch" }}>
+            <h2 style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)" }}>In short</h2>
+            <p style={{ ...body, margin: 0 }}>{content.answer}</p>
+          </div>
+
+          {content.sections.map((sec, index) => {
+            const titleId = `${sec.id}-title`;
+            return (
+              <section key={sec.id} id={sec.id} aria-labelledby={titleId} style={{ scrollMarginTop: "6rem" }}>
+                <h2 id={titleId} style={heading(index === 0)}>{sec.title}</h2>
+                {sec.paragraphs.map((text, i) => (
+                  <p key={i} style={p}><Inline text={text} /></p>
+                ))}
+                {sec.list && sec.list.length > 0 && (
+                  <ul style={{ ...p, paddingLeft: "1.25rem" }}>
+                    {sec.list.map((item, i) => (
+                      <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
+                    ))}
+                  </ul>
+                )}
+                {sec.table && (
+                  <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", margin: "0 0 0.75rem", fontSize: "var(--step-1)" }}>
+                    <caption style={{ textAlign: "left", fontSize: "0.9rem", color: "var(--color-text-muted)", padding: "0 0 0.6rem" }}>{sec.table.caption}</caption>
+                    <thead>
+                      <tr>
+                        {sec.table.head.map((h) => (
+                          <th key={h} scope="col" style={{ ...headCell, whiteSpace: "nowrap" }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sec.table.rows.map((row, r) => (
+                        <tr key={r}>
+                          {row.map((value, c) => (
+                            <td key={c} style={cell}>{value}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  </div>
+                )}
+                {sec.note && <p style={{ ...p, color: "var(--color-text-muted)" }}><Inline text={sec.note} /></p>}
+              </section>
+            );
+          })}
+
+          <section id="sources" aria-labelledby="sources-title" style={{ scrollMarginTop: "6rem" }}>
+            <h2 id="sources-title" style={heading(false)}>Sources</h2>
+            <ol style={{ ...p, paddingLeft: "1.25rem" }}>
+              {content.sources.map((src) => (
+                <li key={src.url} style={{ marginBottom: "0.5rem" }}>
+                  <a href={src.url} className="gv-link" rel="noopener">{src.label}</a>
+                  <span>, {src.date}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {content.related.length > 0 && (
+            <p style={{ ...p, marginTop: "2.5rem" }}>
+              Related:{" "}
+              {content.related.map((rel, i) => (
+                <span key={rel.href}>
+                  {i > 0 && ", "}
+                  <a href={rel.href} className="gv-link">{rel.label}</a>
+                </span>
+              ))}
+            </p>
+          )}
+
+          <section id="next" aria-labelledby="next-title" style={{ marginTop: "3rem", padding: "clamp(1.5rem, 3vw, 2rem)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
+            <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>See where your business stands</h2>
+            <p style={{ ...body, margin: 0 }}>Send your business name, trade and suburb. It is free and needs no logins. It is not instant: Basem checks it and emails it to you.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "1.5rem" }}>
+              <RunCheck href="/#check">{CTA.hero}</RunCheck>
+              <BookLink label={CTA.talkShort} />
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
+  );
+}
