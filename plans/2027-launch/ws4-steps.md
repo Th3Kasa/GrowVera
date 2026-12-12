@@ -131,6 +131,20 @@ Build:
 
 Done when: `tests/sequence.ts` (fixture leads from `pipeline/leadgen/fixtures`, `DRY_RUN_SENDER`, a fake route) proves: 3 drafts per lead, each passes `lintBatch` (dry-run path) and `findingMatchesData`; subjects are 2-4 lowercase words; email 3 has the numbered lines and "3 - stop emailing me"; Tier A has the walk-through line and no link; a model sentence with a number or "!" is rejected and the template sentence kept; a good model sentence is used and `drafting.model` names the model; tampering a draft's date makes the verdict "held". `npx tsc --noEmit -p .` passes.
 
+## Step 8: ABN Lookup client
+
+Files: `pipeline/leadgen/abn.ts` (new), `pipeline/leadgen/tests/abn.ts` (new). Facts: `docs/research/2026-12-ws4-places-abn.md` (JSON endpoint, fields, errors in `Message` with HTTP 200).
+
+Build:
+- `export function validAbn(abn: string): boolean`: 11 digits after removing spaces, ATO checksum (subtract 1 from the first digit, weights 10,1,3,5,7,9,11,13,15,17,19, sum divisible by 89).
+- `export interface AbnDetails { abn: string; active: boolean; entityName: string; businessNames: string[]; state: string; postcode: string; gst: boolean; entityType: string }`.
+- `export async function abnDetails(abn: string, o: { guid: string; fetchImpl?: typeof fetch }): Promise<AbnDetails | null>`: refuses (throws) an invalid ABN or an empty GUID; GET `https://abr.business.gov.au/json/AbnDetails.aspx?abn=<digits>&callback=cb&guid=<guid>`; strips the `cb(` ... `)` wrapper; a non-empty `Message` → `null` when it says the ABN was not found, else throws `Error("ABN Lookup: <Message>")` (never including the GUID); `active` = `AbnStatus === "Active"`; `gst` = `Gst` is a non-empty date string.
+- `export function abnQualifies(d: AbnDetails | null): { ok: boolean; reason: string }`: not found → not ok; cancelled → not ok; else ok with reason naming the entity type.
+- `export async function throttled<T>(fn: () => Promise<T>, last: { at: number }, minGapMs = 1000, sleep?): Promise<T>`: waits so calls are at least `minGapMs` apart.
+- The GUID comes from `ABN_LOOKUP_GUID` at call time (CLI passes it in); nothing logs it.
+
+Done when: `tests/abn.ts` (fake fetch, no network) proves the checksum on known-valid (51 824 753 556, 50 329 139 726) and invalid numbers, JSONP parsing of an active and a cancelled record, "not found" → null, a GUID error → throws without the GUID in the message, and the throttle gap. `npx tsc --noEmit -p .` passes.
+
 ## Later steps
 
 7. Sender integration (Opus, line by line): provider mode in `autosend.ts`; upload approved sequences with the per-lead unsubscribe link; poll replies, bounces, unsubscribes and sends; suppress everywhere; pause the campaign on no-send days, open incidents or `LEADGEN_AUTOSEND=off`; weekly cleanup of finished leads; tier caps.
