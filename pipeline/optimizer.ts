@@ -1,7 +1,7 @@
 import "./env";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { listRecords, createRecords, updateRecords, isConfigured, TABLES } from "../lib/store";
+import { listRecords, createRecords, updateRecords, isConfigured, TABLES } from "../src/lib/store";
 
 /**
  * Self-improvement loop. Reads real outcomes (Outreach sends + which leads

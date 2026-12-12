@@ -11,19 +11,19 @@
  *     outreach draft examples in ops/drafts/examples/
  *
  * The rendered-page version of the same guard is in scripts/seo-html-check.mjs.
- * Phrases and the ACL allowlist live in lib/claims.ts.
+ * Phrases and the ACL allowlist live in src/lib/claims.ts.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../lib/claims";
-import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../lib/answerEngines";
-import { FAQS, OFFERS } from "../lib/tiers";
-import { publicLadderText, pricingStructuredData } from "../lib/plans";
-import { SITE, siteDescription, structuredData } from "../lib/site";
-import { COMPLIANCE_FOOTER } from "../lib/clientMail";
-import { LEGAL_PARTY_LINE } from "../lib/legalParty";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../src/lib/claims";
+import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../src/lib/answerEngines";
+import { FAQS, OFFERS } from "../src/lib/tiers";
+import { publicLadderText, pricingStructuredData } from "../src/lib/plans";
+import { SITE, siteDescription, structuredData } from "../src/lib/site";
+import { COMPLIANCE_FOOTER } from "../src/lib/clientMail";
+import { LEGAL_PARTY_LINE } from "../src/lib/legalParty";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -53,8 +53,8 @@ function walk(dir: string, out: string[] = []): string[] {
 
 /** Public pages and components. /admin and API routes are not customer-facing copy. */
 function publicSources(): string[] {
-  const app = walk(join(root, "app")).filter((path) => /\.tsx$/.test(path) && !/[\\/]app[\\/](admin|api)[\\/]/.test(path));
-  const components = walk(join(root, "components")).filter((path) => path.endsWith(".tsx"));
+  const app = walk(join(root, "src", "app")).filter((path) => /\.tsx$/.test(path) && !/[\\/]app[\\/](admin|api)[\\/]/.test(path));
+  const components = walk(join(root, "src", "components")).filter((path) => path.endsWith(".tsx"));
   return [...app, ...components];
 }
 

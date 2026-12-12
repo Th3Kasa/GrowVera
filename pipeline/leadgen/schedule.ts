@@ -137,7 +137,7 @@ export function assertHolidaysCover(d: Date): void {
  * letter can take several business days to arrive), with a Do Not Call wash
  * under 30 days old. A missed window is reported, never silently dropped.
  * Email steps are reminders only: they are sent through the Leads table and
- * lib/clientMail.ts, and recorded here as `email_sent` events.
+ * src/lib/clientMail.ts, and recorded here as `email_sent` events.
  */
 export function dueTouches(store: LeadStore, now: Date): DueTouches {
   const due: Touch[] = [];

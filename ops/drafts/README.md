@@ -3,7 +3,7 @@
 Every letter, consented email, follow-up, partner email and call card the bots
 draft is a file in this format, and every batch passes `npm run outreach:lint`
 before anything is posted, rung or sent. The linter is `scripts/outreach-lint.ts`
-(rules in `lib/outreachLint.ts`). Examples that pass, one per kind:
+(rules in `src/lib/outreachLint.ts`). Examples that pass, one per kind:
 `ops/drafts/examples/`. Fixtures that fail, one per rule:
 `scripts/fixtures/outreach-lint/`.
 
@@ -19,7 +19,7 @@ before anything is posted, rung or sent. The linter is `scripts/outreach-lint.ts
 - **Spam Act 2003.** Every commercial email identifies the sender accurately and
   has a working unsubscribe. The law allows 5 business days to act on it; we
   remove you within 2 business days, and say so.
-- **Truthful copy.** The banned phrases in `lib/claims.ts` apply: no loss or
+- **Truthful copy.** The banned phrases in `src/lib/claims.ts` apply: no loss or
   causal claims about the reader's business, no guarantee (except the Australian
   Consumer Law wording), no urgency, no timing or result promises, and a rival
   is only ever "named", never better. Name an AI assistant only if
@@ -65,8 +65,8 @@ Email: help@growvera.com.au        (letters; any growvera.com.au address)
 Postal address: <PO Box or street, suburb, STATE postcode>   (optional)
 ```
 
-The ABN must be GrowVera's (`SITE.abn` in `lib/site.ts`). Once the owner records
-the legal name in `SENDER` (`lib/sender.ts`) and the phone in `SENDER_PHONE` (never in the repo), the
+The ABN must be GrowVera's (`SITE.abn` in `src/lib/site.ts`). Once the owner records
+the legal name in `SENDER` (`src/lib/sender.ts`) and the phone in `SENDER_PHONE` (never in the repo), the
 linter requires those exact values; until then it checks their shape and warns. The postal
 address line is optional: a block without it passes, a block with it needs a state and
 postcode, and once `SENDER_POSTAL_ADDRESS` is set every block must carry that exact address.
@@ -83,7 +83,7 @@ Nothing in `[square brackets]` or `{{curly braces}}` may be left, and no
 
 The one allowed token is `{{unsubscribe_url}}`, in email kinds only, exactly
 once. The sender does not fill it by hand: `sendClientEmail` in
-`lib/clientMail.ts` replaces it with the recipient's signed unsubscribe link
+`src/lib/clientMail.ts` replaces it with the recipient's signed unsubscribe link
 and adds the `List-Unsubscribe` headers. A draft that carries the token brings
 its own sender block, so no second footer is added.
 
@@ -191,7 +191,7 @@ lists each file with `[rule] reason`. Exit 2 is a usage error.
 | `opt-out` | the kind's opt-out line is missing |
 | `unsubscribe-link` | email kind without `{{unsubscribe_url}}`, or with it more than once |
 | `template-versions` | more than one `template` in the batch |
-| `banned-claim` | anything `lib/claims.ts` bans, in the subject or body |
+| `banned-claim` | anything `src/lib/claims.ts` bans, in the subject or body |
 | `stale-finding` | `findingDate` missing (where required), malformed, in the future, or 14 or more days old |
 | `word-count` | email or follow-up over 130 words (table, sender block and unsubscribe line excluded) |
 | `links` | email or follow-up with more than one link (email addresses and the unsubscribe token excluded) |

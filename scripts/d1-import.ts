@@ -15,9 +15,9 @@
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as airtable from "../lib/airtable";
-import { d1Upsert, restD1, type D1Like, type StoreRecord } from "../lib/d1";
-import { SCHEMA } from "../lib/schema";
+import * as airtable from "../src/lib/airtable";
+import { d1Upsert, restD1, type D1Like, type StoreRecord } from "../src/lib/d1";
+import { SCHEMA } from "../src/lib/schema";
 
 const REPO = realpathSync(join(dirname(fileURLToPath(import.meta.url)), ".."));
 

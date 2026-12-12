@@ -1,22 +1,22 @@
 /**
- * Industry landing pages (lib/landing/industries.ts), run from npm run seo:check.
+ * Industry landing pages (src/lib/landing/industries.ts), run from npm run seo:check.
  *
  * For every industry: title ≤ 60 characters (warn above 60, fail above 70),
  * meta description ≤ 160 that names the industry and the free Scorecard, an H1,
  * exactly 3 checks (the Scorecard's three), a static route under its own path,
  * 6 to 8 FAQs, 1 to 8 related slugs (each must exist, none repeated, none
  * itself), made-up mock names, the rules sentence on regulated pages, the
- * truthful-claims guard (lib/claims.ts) on all copy, the clinic patterns
- * (lib/clinicRules.ts) on the health pages, and uniqueness: the Jaccard
+ * truthful-claims guard (src/lib/claims.ts) on all copy, the clinic patterns
+ * (src/lib/clinicRules.ts) on the health pages, and uniqueness: the Jaccard
  * similarity of any two pages' industry-specific text (sub, checks, FAQ
  * answers), on word 3-shingles, must be under 0.4.
  */
 import assert from "node:assert/strict";
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims";
-import { findClinicIssues } from "../lib/clinicRules";
-import { HEALTH_SLUGS, INDUSTRIES, REGULATED_SLUGS, RULES_SENTENCE, industryCopy, industrySpecificText, type Industry } from "../lib/landing/industries";
-import { FICTIONAL_BUSINESSES } from "../lib/samplePreview";
-import { INDEXABLE_ROUTES } from "../lib/site";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims";
+import { findClinicIssues } from "../src/lib/clinicRules";
+import { HEALTH_SLUGS, INDUSTRIES, REGULATED_SLUGS, RULES_SENTENCE, industryCopy, industrySpecificText, type Industry } from "../src/lib/landing/industries";
+import { FICTIONAL_BUSINESSES } from "../src/lib/samplePreview";
+import { INDEXABLE_ROUTES } from "../src/lib/site";
 
 export const TITLE_WARN = 60;
 export const TITLE_FAIL = 70;
@@ -121,7 +121,7 @@ export function checkLanding(): { warnings: string[]; similarity: SimilarityResu
     }
 
     const { search, answer } = ind.shift;
-    // Every mock name and URL comes from the one approved list (lib/samplePreview.ts FICTIONAL_BUSINESSES).
+    // Every mock name and URL comes from the one approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES).
     const approved = Object.values(FICTIONAL_BUSINESSES);
     const directory = FICTIONAL_BUSINESSES.tradeshortlist;
     const resultNames = search.results.map((r) => (r.url === directory.domain ? directory.name : r.title.split(" | ")[0]));

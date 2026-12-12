@@ -1,6 +1,6 @@
 /** npm run costs:test: the running-cost maths in lib/costs.ts. */
 import assert from "node:assert/strict";
-import { COSTS, USD_TO_AUD, costLine, monthlyAud, runningCost, type CostLine } from "../lib/costs";
+import { COSTS, USD_TO_AUD, costLine, monthlyAud, runningCost, type CostLine } from "../src/lib/costs";
 
 const base: Omit<CostLine, "cadence" | "amount" | "currency"> = { id: "t", name: "t", role: "t", status: "active", source: "test", checkedOn: "2026-12-11" };
 

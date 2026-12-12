@@ -6,7 +6,7 @@ import type { Business, Lead, LeadStatus } from "./types";
  * Lightweight CRM. Persists leads to a local JSON file so the pipeline runs with
  * zero infrastructure; dedupes by business id so a business is never worked
  * twice. For a shared, queryable store use Airtable or `CRM_BACKEND=d1`
- * (lib/store.ts), picked in pipeline/crmFactory.ts.
+ * (src/lib/store.ts), picked in pipeline/crmFactory.ts.
  */
 export class Crm {
   private leads = new Map<string, Lead>();

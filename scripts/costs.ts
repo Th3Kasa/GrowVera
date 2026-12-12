@@ -8,7 +8,7 @@
  *
  * The ledger is lib/costs.ts. Edit it there.
  */
-import { COSTS, FX_CHECKED_ON, USD_TO_AUD, formatAudCents, monthlyAud, runningCost, type CostStatus, type Usage } from "../lib/costs";
+import { COSTS, FX_CHECKED_ON, USD_TO_AUD, formatAudCents, monthlyAud, runningCost, type CostStatus, type Usage } from "../src/lib/costs";
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
