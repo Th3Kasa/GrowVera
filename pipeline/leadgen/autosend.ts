@@ -30,6 +30,7 @@ import { OPT_OUT } from "./outcomes";
 import { gatedTransition, transition, draftSha, weeklyCap, weeklyLetterCount } from "./queue";
 import { sendingHoursOk, sydneyYmd, dueTouches } from "./schedule";
 import { assertNotSuppressed, readyToSend, syncSuppression } from "./send";
+import { costLine } from "../../lib/costs";
 import { detectSignals } from "./signals";
 import { storeDir, type LeadStore } from "./store";
 import type { QueueItem } from "./types";
@@ -321,6 +322,7 @@ export function summary(store: LeadStore, day: string): string {
   lines.push(`Skipped by the collector (${skipped.length}):`, ...skipped.map((e) => `  ${code(e.leadId)}  ${e.reason}`), "");
   const cancelled = store.queue().filter((q) => q.status === "cancelled" && sydneyYmd(new Date(q.updatedAt)) === day);
   lines.push(`Cancelled before sending (${cancelled.length}):`, ...cancelled.map((q) => `  ${code(q.leadId)}  ${q.history.at(-1)?.note ?? ""}`));
+  lines.push("", costLine());
   return lines.join("\n");
 }
 
