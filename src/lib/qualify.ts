@@ -253,7 +253,7 @@ export function scorecardFields(n: ScorecardNumbers): { ScorecardAnswers: string
   return { ScorecardAnswers: JSON.stringify(given) };
 }
 
-export const RESPONSE_TEST_LABEL = "Test how fast we reply. GrowVera may send one test enquiry through our website form, clearly labelled as a test, at a random time in the next 7 days, and record how long a reply takes. You will never get a call.";
+export const RESPONSE_TEST_LABEL = "Test how fast we reply. GrowVera may send one test enquiry through our website form, clearly labelled as a test, at a random time in the next 7 days, and record how long a reply takes. You will never get a call. By ticking, you confirm you are authorised to agree to this for the business.";
 
 /** The text of the test enquiry GrowVera sends, given the date consent was given (ISO string, shown in Sydney time). */
 export function responseTestMessage(consentDate: string): string {

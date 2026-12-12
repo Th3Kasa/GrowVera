@@ -64,7 +64,7 @@ Background: "Three to four new pages a month for suburbs, system brands and comp
 Scorecard v2 form (step 2):
 - Group legend "Your numbers (optional)"; help "Used only to price what your Scorecard finds. Leave any blank."
 - Fields: "Average job value (A$)", "New leads a month", "Spend on bought leads a month (A$)", "Jobs won a month from bought leads", solar only: "Open battery quotes due to install after 1 March 2027".
-- Tick-box label `RESPONSE_TEST_LABEL`: "Test how fast we reply. GrowVera may send one test enquiry through our website form, clearly labelled as a test, at a random time in the next 7 days, and record how long a reply takes. You will never get a call."
+- Tick-box label `RESPONSE_TEST_LABEL`: "Test how fast we reply. GrowVera may send one test enquiry through our website form, clearly labelled as a test, at a random time in the next 7 days, and record how long a reply takes. You will never get a call. By ticking, you confirm you are authorised to agree to this for the business."
 - `RESPONSE_TEST_MESSAGE` (sent by Basem): "This is the GrowVera response test you asked for on {date}. It is not a real job. Please reply as you would to a customer, so we can add your reply time to your Scorecard."
 - /audit privacy line: "We use your details only to prepare your Scorecard and reply to you. See our Privacy Policy."
 
