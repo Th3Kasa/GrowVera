@@ -1,6 +1,7 @@
-import type { AuditResult } from "./types";
+import type { AuditResult, Fix } from "./types";
 import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../src/lib/tiers";
-import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../src/lib/plans";
+import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE, getPlan, planPriceLong } from "../../src/lib/plans";
+import { scorecardLeak, formatAudWhole, formatInstalls } from "../../src/lib/stakes";
 import { describeEnginesUsed } from "../../src/lib/answerEngines";
 import { competitorReviewMedian } from "./score";
 
@@ -27,6 +28,28 @@ function dial(value: number, label: string): string {
 <circle cx="60" cy="60" r="${r}" fill="none" stroke="#E7E9E4" stroke-width="10"/>
 <circle cx="60" cy="60" r="${r}" fill="none" stroke="${scoreColour(value)}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 60 60)"/>
 <text x="60" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="#15181A">${value}</text></svg><p>${esc(label)}</p></div>`;
+}
+
+/** The pricing tag on a finding: who does it, and where it sits in the plans. */
+export function offerTag(offer: Fix["offer"]): string {
+  if (offer === "diy") return "DIY";
+  if (offer === "enquiry-fix") {
+    const plan = getPlan("overhaul");
+    return `In ${plan.name} (${planPriceLong(plan)})`;
+  }
+  return "In a monthly plan";
+}
+
+/** Reply time for the response test, in hours or days, never minutes. */
+export function formatReplyTime(totalMinutes: number): string {
+  if (totalMinutes < 60) return "under an hour";
+  if (totalMinutes < 24 * 60) {
+    const h = Math.floor(totalMinutes / 60);
+    const m = Math.round(totalMinutes % 60);
+    return m ? `${h} h ${m}` : `${h} h`;
+  }
+  const d = Math.round((totalMinutes / (24 * 60)) * 10) / 10;
+  return `${d} ${d === 1 ? "day" : "days"}`;
 }
 
 export interface ReportLinks {
@@ -117,11 +140,40 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
       return `<div class="horizon"><h3>Next ${h} days</h3>${xs
         .map(
           (f) =>
-            `<article class="fix p${f.priority}"><header><span class="pri">P${f.priority}</span><h4>${esc(f.title)}</h4><span class="owner">${esc(f.owner)}</span></header><p><b>Why:</b> ${esc(f.why)}</p><p><b>How:</b> ${esc(f.how)}</p></article>`,
+            `<article class="fix p${f.priority}"><header><span class="pri">P${f.priority}</span><h4>${esc(f.title)}</h4><span class="owner">${esc(f.owner)}</span><span class="tag">${esc(offerTag(f.offer))}</span></header><p><b>Why:</b> ${esc(f.why)}</p><p><b>How:</b> ${esc(f.how)}</p></article>`,
         )
         .join("")}</div>`;
     })
     .join("");
+
+  const mini = r.tier === "mini";
+  const req = s.requested;
+  const named = okAnswers.filter((a) => a.mentioned).length;
+  const aiLine = `<section><p class="lede">AI check (bonus): named in ${named} of ${okAnswers.length} answers to homeowner-style questions.</p></section>`;
+
+  // Requested Scorecard (v2) only: the visitor's own numbers, the rebate re-quote note, the response test.
+  let numbersSection = "";
+  if (req?.numbers) {
+    const leak = scorecardLeak(req.numbers);
+    const rows: [string, string][] = [];
+    if (leak.costPerJobWon != null) rows.push(["Cost per job won", formatAudWhole(leak.costPerJobWon)]);
+    if (leak.unwonLeads != null) rows.push(["Leads that did not become a job, a month", formatInstalls(leak.unwonLeads)]);
+    if (leak.unwonSpend != null) rows.push(["Spend on those leads, a month", formatAudWhole(leak.unwonSpend)]);
+    if (leak.jobValueAtStake != null) rows.push(["Job value at stake, a month", formatAudWhole(leak.jobValueAtStake)]);
+    const rebate = (req.numbers.openBatteryQuotes ?? 0) > 0
+      ? `<p class="lede">You told us ${req.numbers.openBatteryQuotes} open battery quotes are due to install after 1 March 2027. Rebate changes announced for 1 March and 1 April 2027 (subject to regulations) apply by installation date, so these may be worth a re-quote message first.</p>`
+      : "";
+    if (rows.length || rebate) {
+      numbersSection = `<section><h2>Your numbers</h2>${rows.length ? `<table><tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</tbody></table><p class="lede">Arithmetic on the numbers you gave us. Not a forecast.</p>` : ""}${rebate}</section>`;
+    }
+  }
+  const test = req?.responseTest;
+  const testSection = test
+    ? `<section><h2>Response test</h2><p class="lede">${test.minutes != null ? `Response test: reply after ${esc(formatReplyTime(test.minutes))}` : "Response test: booked, result to follow."}</p></section>`
+    : "";
+  const riskSection = r.gbpRisk?.length
+    ? `<section><h2>Business Profile suspension risk</h2><p class="lede">From public data only. Basem checks the rest by hand.</p><table><tbody>${r.gbpRisk.map((x) => `<tr><td><b>${esc(x.flag)}</b></td><td>${esc(x.detail)}</td></tr>`).join("")}</tbody></table></section>`
+    : "";
 
   const answersDetail = r.prompts
     .map((p) => {
@@ -149,13 +201,24 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
 <h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
 <p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
-<h3>7-Day Enquiry Fix · ${formatAud(PLAN_AMOUNTS.overhaul)} one-off</h3>
+<h3>${esc(getPlan("overhaul").name)} · ${formatAud(PLAN_AMOUNTS.overhaul)} one-off</h3>
 <p>One-off work on the problems this report found. ${SCOPE_LINE}. ${APPROVAL_LINE}.</p>
 <p>${OVERHAUL_CREDIT_LINE} ${MIN_TERM_LINE}</p>
 <p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
 <p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
 <p class="small">${acl}</p></div>`
       : "";
+
+  const aiFull = mini ? "" : `<section id="ai-answers"><h2>AI assistant answers (a bonus)</h2><p class="lede">Whether AI assistants name you when customers ask. This is a bonus: it does not measure your enquiry path or your reviews.</p>
+<section class="sub"><h3>By AI assistant</h3><p class="lede">We asked ${r.prompts.length} questions real customers ask${r.answers.some((a) => a.run > 1) ? ", more than once each, " : " "}and recorded every answer. Share is how often you were named; visibility also credits how high you were listed.</p>
+<table><thead><tr><th>Assistant</th><th>Answers</th><th>Share of answers</th><th>Visibility</th></tr></thead><tbody>${engineRows || `<tr><td colspan="4">No answers recorded.</td></tr>`}</tbody></table></section>
+<section class="sub"><h3>Question by question</h3><p class="lede">Green: you were named every time. Amber: some of the time. Red: never.</p>
+<table class="heat"><thead><tr><th>Customer question</th>${engines.map((e) => `<th>${esc(e)}</th>`).join("")}</tr></thead><tbody>${heat}</tbody></table></section>
+<section class="sub"><h3>Who AI recommends instead</h3><p class="lede">Every business the assistants named, by how often. Your Google profile: <b>${esc(yourReviews)}</b>.</p>
+<table><thead><tr><th>#</th><th>Business</th><th>Times named</th><th>Google reviews</th></tr></thead><tbody>${competitors}</tbody></table></section>
+<section class="sub"><h3>Where AI gets its answers</h3><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these sites may help assistants find you. It does not make them name you.</p><ul class="cited">${cited}</ul></section>
+<section class="sub"><h3>Website checks for AI</h3><table><tbody>${aiChecks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section></section>`;
+  const answersFull = `<section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>`;
 
   return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}: ${esc(s.business)} | GrowVera</title>
@@ -177,7 +240,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 .ok{color:var(--accent);font-weight:800}.bad{color:#C0392B;font-weight:800}
 section.sub{padding:24px 0 8px;border-bottom:0}section.sub h3{font-size:20px;margin:0 0 8px}
 .horizon h3{font-size:18px;margin:22px 0 10px}.fix{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}.fix header{display:flex;gap:10px;align-items:center;margin-bottom:6px}.fix h4{font-size:17px;flex:1}.fix p{margin:4px 0;color:var(--muted);font-size:15px}
-.pri{font:800 12px Outfit,sans-serif;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}.p1 .pri{background:#FBE3E0;color:#9B2C20}.owner{font-size:12px;color:var(--faint);border:1px solid var(--border);border-radius:99px;padding:2px 8px}
+.pri{font:800 12px Outfit,sans-serif;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}.p1 .pri{background:#FBE3E0;color:#9B2C20}.tag{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 8px}.owner{font-size:12px;color:var(--faint);border:1px solid var(--border);border-radius:99px;padding:2px 8px}
 details{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;gap:12px}summary span{color:var(--faint);font-weight:500;white-space:nowrap}
 .ans{padding:0 16px 14px}.ans .meta{font-size:13px;margin:8px 0 4px;color:var(--muted)}blockquote{margin:0;padding:10px 14px;background:var(--sec);border-radius:10px;font-size:14px;color:#2A2E2C;max-height:260px;overflow:auto}.cites{font-size:12px;color:var(--faint)}.cites a{color:var(--accent)}
 ul.cited{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}ul.cited li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}ul.cited span{color:var(--faint);font-size:13px}
@@ -193,20 +256,13 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 <div class="dials">${dial(r.score.overall, "AEO score")}${dial(Math.round(r.score.shareOfAnswer * 100), "Share of AI answers %")}${dial(r.score.visibility, "Visibility")}${dial(r.score.technical, "Technical")}</div>
 </div></div>
 <main class="wrap">
-<section><h2>The short version</h2><p class="summary">${esc(r.summary)}</p><p class="lede">The Scorecard does not time how fast you reply to enquiries. We ask you about that on the call.</p></section>
+<section><h2>The short version</h2><p class="summary">${esc(r.summary)}</p>${test ? "" : `<p class="lede">The Scorecard does not time how fast you reply to enquiries. We ask you about that on the call.</p>`}</section>
 <section><h2>Your website's enquiry path</h2><p class="lede">What a customer can do on your site when they are ready to get in touch.</p><table><tbody>${enquiryChecks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section>
 <section><h2>Your Google profile against nearby installers</h2><p class="lede">Your rating and review count, next to up to 3 nearby businesses in the same search.</p>${googleBody}</section>
-<section id="ai-answers"><h2>AI assistant answers (a bonus)</h2><p class="lede">Whether AI assistants name you when customers ask. This is a bonus: it does not measure your enquiry path or your reviews.</p>
-<section class="sub"><h3>By AI assistant</h3><p class="lede">We asked ${r.prompts.length} questions real customers ask${r.answers.some((a) => a.run > 1) ? ", more than once each, " : " "}and recorded every answer. Share is how often you were named; visibility also credits how high you were listed.</p>
-<table><thead><tr><th>Assistant</th><th>Answers</th><th>Share of answers</th><th>Visibility</th></tr></thead><tbody>${engineRows || `<tr><td colspan="4">No answers recorded.</td></tr>`}</tbody></table></section>
-<section class="sub"><h3>Question by question</h3><p class="lede">Green: you were named every time. Amber: some of the time. Red: never.</p>
-<table class="heat"><thead><tr><th>Customer question</th>${engines.map((e) => `<th>${esc(e)}</th>`).join("")}</tr></thead><tbody>${heat}</tbody></table></section>
-<section class="sub"><h3>Who AI recommends instead</h3><p class="lede">Every business the assistants named, by how often. Your Google profile: <b>${esc(yourReviews)}</b>.</p>
-<table><thead><tr><th>#</th><th>Business</th><th>Times named</th><th>Google reviews</th></tr></thead><tbody>${competitors}</tbody></table></section>
-<section class="sub"><h3>Where AI gets its answers</h3><p class="lede">The websites the assistants cited. Being listed (and reviewed) on these sites may help assistants find you. It does not make them name you.</p><ul class="cited">${cited}</ul></section>
-<section class="sub"><h3>Website checks for AI</h3><table><tbody>${aiChecks.map(([k, ok, note]) => `<tr><td>${tick(ok)}</td><td>${esc(k)}</td><td>${note}</td></tr>`).join("")}</tbody></table></section></section>
+${riskSection}${numbersSection}${testSection}
+${aiFull}
 <section><h2>Your fix plan</h2><p class="lede">Ranked by impact. P1 first. Each item comes from a gap measured above.</p>${fixesByHorizon || "<p>No material gaps found.</p>"}</section>
-<section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>
+${mini ? aiLine : answersFull}
 ${upsell}
 <p class="foot">${upsell ? "" : `${acl} `}Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
 </main></body></html>`;
