@@ -55,7 +55,7 @@ Skip the business before scoring if any of these apply.
 
 ## Pain indicators
 
-Each indicator is either **quotable** (a neutral fact we may state in a letter or email, with the date we saw it) or **scoring-only** (used to rank, never written in a letter).
+Each indicator is either **quotable** (a neutral fact we may state in an email, with the date we saw it) or **scoring-only** (used to rank, never written in an email).
 
 Quotable, as neutral facts:
 
@@ -82,28 +82,19 @@ Record outcomes per signal as calls and consents come in. Do not draw conclusion
 
 - Suppression events are kept in the local lead store (`pipeline/.leadgen/`, git-ignored) and in the Airtable `Suppression` table. A business on either is never written to, called or emailed again.
 - Opt-out keywords are handled before any classifier. Suppression is applied within 2 business days.
-- Do Not Call Register: every number is washed before a call, and the wash must be less than 30 days old.
 
 ## Contact rules
 
-First contact is one cold email (owner decision, 10 Dec 2026). It reverses the 11 Nov 2026 "no cold email" rule. The legal reading is in `docs/growth/law-check.md`; the plan is in `docs/growth/PLAN.md`, last section. Commands are from `pipeline/leadgen/cli.ts`.
+First contact is a three-email sequence sent through Instantly from the outreach domains (owner decisions 10-11 Dec 2026; launch plan `plans/2027-launch/ws4-outbound.md`). The legal reading is in `docs/growth/law-check.md`. Commands are from `pipeline/leadgen/cli.ts`; the run sheet is `docs/growth/first-batch.md`.
 
-1. **Discover and grade.** `npm run leads -- discover --trade solar --corridor penrith` (official Places API). Each lead is checked against its own website and graded.
-2. **Owner copies the address, by hand.** The owner opens the lead's own website, finds the business email on the contact page, checks there is no "no unsolicited messages" (or similar) statement next to it, and records it:
-   `npm run leads -- contact add LEAD_ID --email ADDRESS --page URL --basis owner|role --no-refusal-statement --by Basem`
-   - `--basis owner`: a sole trader's or owner's own address.
-   - `--basis role`: the business's enquiries or sales address.
-   - The system checks that the page is on the lead's own site, that the address is shown there, and that no refusal phrase is on the page. It refuses the record otherwise.
-   - Or the collector finds it (owner decision 10 Dec 2026, later): `npm run leads -- collect` reads at most 4 pages of the lead's own site and accepts only a role address on its own domain or the only address published there, skipping any site with a refusal statement. It is address-harvesting software under Spam Act s4, lawful only under s22(2) because every email it feeds has inferred consent; `docs/growth/law-check.md` rows 3–5 and 12.
-   - Never: a named staff member when a role address exists, a directory, social media, a guessed address, or a bought list or one scraped from anywhere but the installer's own site.
-3. **Queue.** `npm run leads -- emails --by Basem` queues one first email for each graded lead that has an evidenced address. Items marked HELD wait for the owner's decision (for example, no usable name or postal address on the installer's own site).
-4. **Approve, one at a time.** At `/admin/queue` (`LEADGEN_ADMIN=1 npm run dev`), or `npm run leads -- queue approve KEY --confirmed --by Basem`. Before approving, the owner opens the installer's site on a phone and checks the finding is still true. There is no approve-all.
-5. **Send from the owner's own mailbox.** `npm run leads -- send KEY` prints the email and a mailto link. It sends nothing. It refuses to print until: the live Privacy Policy has the "If we contact your business first" section, `UNSUBSCRIBE_SECRET` is set, and the address is not suppressed. The owner sends the email, then runs `npm run leads -- queue posted KEY --by Basem`.
-6. **Follow-ups.** `npm run leads -- followups --by Basem` queues day +3 and day +8, and only those. Each is approved and sent the same way. No more after day +8.
-7. **Replies and opt-outs.** A STOP reply, or any other opt-out, means `npm run leads -- suppress LEAD_ID --reason "..." --by Basem`. Suppression is applied within 2 business days (the law allows 5). A bounce is suppressed with `--reason "bounced"`, and that address is never used again.
-8. **Limits.** At most 20 first contacts a week (letters posted plus first emails sent in the last 7 days; enforced in code). One email, then at most two follow-ups.
-9. **Optional, not in the main flow.** A posted letter (`npm run leads -- letters --by Basem`) and a permission call (a number washed against the Do Not Call Register within the last 30 days) are optional. The code for both remains.
+1. **Find and grade.** `npm run leads -- outreach discover` (official Places API, suburb by trade; only the `place_id` is stored). Each lead is checked against its own website and graded. Tier B is the weekly automatic batch; Tier A (15-20 a week from 27 Jan) is hand-picked.
+2. **Collect the address, from their own site only.** `npm run leads -- collect` reads at most 4 pages of the lead's own site (home, contact, about, quote) and accepts only a role address on its own domain, or the only address published there. Any "no unsolicited messages" statement skips the site. The evidence (page URL, date, page hash, snippet, refusal scan) goes to the CRM first; without it the address is not used. It is address-harvesting software under Spam Act s4, lawful only under s22(2) because every email it feeds has inferred consent (`docs/growth/law-check.md` rows 3-5 and 12). An address the owner copies by hand uses `npm run leads -- contact add ...` with the same checks.
+   - Never: a named staff member when a role address exists, a directory, Maps, social media, a guessed or enriched address, or a bought list.
+3. **Draft.** Three short plain-text emails (`ops/drafts/sequence-v2.md`), filled from the stored check only. The worker model may reword one sentence; the code gate holds the sequence if any date, domain, number or amount is not in stored data, and `outreach:lint` must pass.
+4. **Approve.** Basem approves the first 3 prospects one at a time (`/admin/queue` or `npm run leads -- queue approve KEY --confirmed --by Basem`) after opening their site on a phone. After that, `LEADGEN_AUTOSEND=auto` approves within the same gates. Held items always wait for Basem.
+5. **Send.** The sender uploads an approved sequence to Instantly only when every check passes: the finding is still true on their live site, the address is not on the do-not-contact list, the live Privacy Policy describes first contact, the weekly caps allow it, no incident is open, the bounce rate is under 2%, every outreach domain passes SPF, DKIM and DMARC, and it is a Sydney business day (no public holidays; 26 January is a no-send day). Instantly sends Mon-Fri 09:00-17:00 Melbourne/Sydney time, about 20 a mailbox a day, plain text, no open or click tracking, stop on reply.
+6. **Replies.** Pulled from Instantly every 30 minutes. "3", "no", "stop", "unsubscribe", a bounce, an Instantly unsubscribe and anything unclear suppress the lead the same day in the CRM and Instantly's blocklist. "1"/yes and "2"/not now go to Basem straight away; answer within 4 business hours, then `npm run leads -- answered LEAD_ID --by Basem`. A "not now" is never re-contacted automatically.
+7. **Limits.** Launch week (from 12 Jan 2027): 50 Tier B a week. From 27 Jan: 150 Tier B + 15-20 Tier A. From March: about 310 Tier B a week if bounces stay under 2% and complaints under 0.1% (stop at 0.3%). Set with `LEADGEN_WEEKLY_CAP` and `LEADGEN_WEEKLY_CAP_A`.
+8. **No letters, no calls.** Letter, call-card and Do Not Call code stays gated behind `LEADGEN_OPT_IN` and is not part of the flow.
 
-Each email says where the address came from and when it was seen, carries the sender block, and has the STOP line and the signed unsubscribe link (see `docs/growth/law-check.md`, rows 8, 9 and 14). No claim is made that the recipient asked for it.
-
-Cold email is allowed only as above (owner decision, 10 Dec 2026). The 11 Nov 2026 rule is superseded.
+Each email says where the address came from and when it was seen, carries the sender block with the ABN, and has `Reply "no" and I'll stop emailing you, or unsubscribe: <signed link>` (see `docs/growth/law-check.md`, rows 8, 9 and 14). No claim is made that the recipient asked for it. growvera.com.au (Zoho) never sends cold email.

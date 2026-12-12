@@ -108,3 +108,19 @@ The owner asked for "the least amount of human interaction while still staying s
 | CLI: `collect`, `outreach status / discover / approve-batch / tick / loop` | `pipeline/leadgen/cli.ts` | — |
 
 Before switching it on (owner): Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients. Then: the Privacy wording in `law-check.md` merged and live; the CRM `ContactEvidence` table (Cloudflare session, #38); an outreach mailbox with SPF, DKIM and DMARC; and the Zoho acceptable-use policy and sending limits checked (not reachable from the build session).
+
+## Launch plan, 12 Dec 2026: sending through Instantly (WS4)
+
+Decided by Basem on top of the 13 Dec 2026 growth report (`plans/2027-launch/PLAN.md`, `ws4-outbound.md`). Built on branch `claude/ws4-outbound`.
+
+| Piece | Where |
+|---|---|
+| Sending layer: Instantly Growth + 10 InboxKit Google inboxes on 4 lookalike domains; the lead system keeps every gate | `pipeline/leadgen/provider.ts`, `instantly.ts` |
+| Basem approves the first 3 prospects; then automatic behind `LEADGEN_AUTOSEND`; held drafts wait for him | `gates.ts` |
+| Three-email sequence v2, drafted from stored check data; the model rewords one sentence; any date, domain, number or amount not in stored data holds the draft | `sequence.ts`, `ops/drafts/sequence-v2.md` |
+| Replies polled (Growth has no webhooks): "3", "no" and anything unclear suppress everywhere the same day; yes and not-now alert Basem; reply SLA 4 business hours | `replies.ts` |
+| Model ladder freellmapi → Haiku 5.5 → Sonnet 5.5 → Opus 5.5 → Fable 5.2, daily caps, alerts from Opus up; free tiers get no prospect data | `pipeline/llmRoute.ts` |
+| CRM in D1 through the existing JSON columns (no new migration); weekly CSV and summary to Basem | `export.ts` |
+| ABN Lookup client (GUID registration suspended on 12 Dec 2026) | `abn.ts` |
+
+Run sheet: `docs/growth/first-batch.md`, "Sending through Instantly". Research: `docs/research/2026-12-ws4-*.md`.
