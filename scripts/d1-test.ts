@@ -279,10 +279,22 @@ async function main() {
     assert.equal(statements(readFileSync("migrations/0003_outreach_store.sql", "utf8")).length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
     const files = readdirSync("migrations").filter((f) => f.endsWith(".sql")).sort();
     assert.equal(files[0], "0001_crm.sql");
+    // An ADD COLUMN that 0001 already has (same table, same type) is a no-op: scripts/d1-migrate.ts skips it as a duplicate column.
+    const addColumnMatches0001 = (st: string, all: string[]): boolean => {
+      const m = /^ALTER\s+TABLE\s+"([^"]+)"\s+ADD\s+(?:COLUMN\s+)?"([^"]+)"\s+(\w+)$/i.exec(st);
+      if (!m) return false;
+      const [, table, column, type] = m;
+      const create = all.find((s) => s.startsWith(`CREATE TABLE "${table}" `) || s.startsWith(`CREATE TABLE IF NOT EXISTS "${table}" `));
+      const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return create !== undefined && new RegExp(`"${esc(column)}" ${esc(type)}(?=\\s*[,)\\n]|$)`).test(create);
+    };
     for (const f of files.slice(1)) {
       // Each later migration creates exactly what schemaSql() emits, so it is a no-op after 0001.
-      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st), `${f} statement matches 0001: ${st.slice(0, 60)}`);
+      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st) || addColumnMatches0001(st, all), `${f} statement matches 0001: ${st.slice(0, 60)}`);
     }
+    assert.equal(addColumnMatches0001('ALTER TABLE "Leads" ADD COLUMN "ScorecardAnswers" INTEGER', all), false, "wrong type is not a match");
+    assert.equal(addColumnMatches0001('ALTER TABLE "Nope" ADD COLUMN "ScorecardAnswers" TEXT', all), false, "wrong table is not a match");
+    assert.equal(addColumnMatches0001('ALTER TABLE "Leads" ADD COLUMN "ScorecardAnswers" TEX', all), false, "a type that is a prefix of TEXT is not a match");
     const { db, raw } = sqliteD1("SELECT 1;");
     const quiet = () => {};
     assert.deepEqual(await migrate(db, { log: quiet }), files);
