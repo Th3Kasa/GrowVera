@@ -1,5 +1,5 @@
--- Generated from lib/schema.ts by scripts/d1-schema.ts. Do not edit by hand:
--- change lib/schema.ts, run `npm run d1:schema`, and add a new numbered migration
+-- Generated from src/lib/schema.ts by scripts/d1-schema.ts. Do not edit by hand:
+-- change src/lib/schema.ts, run `npm run d1:schema`, and add a new numbered migration
 -- (ALTER TABLE ... ADD COLUMN) for a live database.
 
 -- the CRM: inbound free checks, paid audits and outbound prospects

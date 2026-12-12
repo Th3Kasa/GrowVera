@@ -8,14 +8,14 @@
  * home, /pricing, /audit and /book every percentage and dollar amount must be a
  * ladder price, a published statistic whose source link is on the same page, a
  * calculator default, preset, limit or output at those defaults, a form answer
- * band (lib/qualify.ts JOB_VALUES), or a number from the made-up sample data.
+ * band (src/lib/qualify.ts JOB_VALUES), or a number from the made-up sample data.
  */
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../lib/claims";
-import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../lib/site";
-import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../lib/tiers";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
+import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../src/lib/site";
+import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../src/lib/tiers";
 import {
   GST_LINE,
   MIN_TERM_LINE,
@@ -27,22 +27,22 @@ import {
   planPriceLong,
   pricingStructuredData,
   publicLadderText,
-} from "../lib/plans";
-import PricingPage from "../app/pricing/page";
-import AuditPage from "../app/audit/page";
-import BookPage from "../app/book/page";
-import Footer from "../components/Footer";
-import HomeView from "../components/home/HomeView";
-import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../lib/samplePreview";
-import { PUBLIC_STATS } from "../lib/publicStats";
-import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../lib/stakes";
-import { JOB_VALUES } from "../lib/qualify";
-import { FREE_CHECK_METHOD } from "../lib/sampleCheck";
-import { freeCheckLive } from "../lib/freeCheck";
+} from "../src/lib/plans";
+import PricingPage from "../src/app/pricing/page";
+import AuditPage from "../src/app/audit/page";
+import BookPage from "../src/app/book/page";
+import Footer from "../src/components/Footer";
+import HomeView from "../src/components/home/HomeView";
+import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../src/lib/samplePreview";
+import { PUBLIC_STATS } from "../src/lib/publicStats";
+import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../src/lib/stakes";
+import { JOB_VALUES } from "../src/lib/qualify";
+import { FREE_CHECK_METHOD } from "../src/lib/sampleCheck";
+import { freeCheckLive } from "../src/lib/freeCheck";
+import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../src/components/proof/slots";
 
 /** A claim that a person checks the free Scorecard by hand: true only while the free check is held. */
 const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
-import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../components/proof/slots";
 
 /** Prices and names that must not reach a public page while the audit is off or the old ladder is retired. */
 const RETIRED_COPY = /A\$79|A\$149|A\$249|A\$250|A\$537|A\$590|A\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
@@ -87,14 +87,14 @@ function sampleNumbers(): number[] {
 function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set<number> } {
   const dollars = new Set<number>();
   const percents = new Set<number>();
-  // Ladder prices (lib/tiers.ts PLAN_AMOUNTS via lib/plans.ts).
+  // Ladder prices (src/lib/tiers.ts PLAN_AMOUNTS via src/lib/plans.ts).
   for (const price of LADDER_PRICES) dollars.add(numberOf(price));
   // Published statistics: only when the source link is on the same page.
   for (const stat of PUBLIC_STATS) {
     if (!pageHtml.includes(stat.url)) continue;
     (stat.figure.includes("%") ? percents : dollars).add(numberOf(stat.figure));
   }
-  // Calculator defaults, presets and limits (lib/stakes.ts).
+  // Calculator defaults, presets and limits (src/lib/stakes.ts).
   for (const value of [STAKE_DEFAULTS.jobValue, STAKE_DEFAULTS.costPerLead, STAKE_LIMITS.jobValue.min, STAKE_LIMITS.jobValue.max, STAKE_LIMITS.costPerLead.min, STAKE_LIMITS.costPerLead.max]) dollars.add(round2(value));
   for (const value of [STAKE_DEFAULTS.closeRate, STAKE_DEFAULTS.coldPct, ...COLD_PRESETS, STAKE_LIMITS.closeRate.min, STAKE_LIMITS.closeRate.max, STAKE_LIMITS.coldPct.max, STAKE_LIMITS.marginPct.min, STAKE_LIMITS.marginPct.max]) percents.add(round2(value));
   for (const preset of JOB_PRESETS) if (preset.jobValue != null) dollars.add(round2(preset.jobValue));
@@ -108,7 +108,7 @@ function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set
       dollars.add(Math.round(v));
     }
   }
-  // Form answer bands (lib/qualify.ts JOB_VALUES labels, e.g. "A$2,000–10,000").
+  // Form answer bands (src/lib/qualify.ts JOB_VALUES labels, e.g. "A$2,000–10,000").
   for (const band of JOB_VALUES) for (const n of band.label.match(/\d[\d,]*/g) ?? []) dollars.add(numberOf(n));
   // Made-up sample data.
   for (const n of sampleNumbers()) {
@@ -192,12 +192,12 @@ export function checkPricing(): void {
   for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${plan.id}"`), `${plan.id} CTA names the plan on /book`);
   assert.match(pricing, /href="\/audit#check"/);
   assert.match(pricing, /Get my free Scorecard/);
-  // Free Scorecard strip: the CTA goes to /audit#check (planCta in lib/plans.ts).
+  // Free Scorecard strip: the CTA goes to /audit#check (planCta in src/lib/plans.ts).
   assert.match(pricing, /<a[^>]*href="\/audit#check"[^>]*>[^<]*Get my free Scorecard/);
   // Paid plan names, escaped as they render in HTML.
   const escapeHtml = (text: string) => text.replace(/&/g, "&amp;");
   for (const plan of PUBLIC_PLANS.slice(1)) assert.ok(pricing.includes(escapeHtml(plan.name)), `pricing page names ${plan.name}`);
-  // Trust bar under the cards, and the Overhaul credit in the FAQ (lib/plans.ts).
+  // Trust bar under the cards, and the Overhaul credit in the FAQ (src/lib/plans.ts).
   assert.ok(pricing.includes("Written scope before you pay") && pricing.includes("Your written OK before anything goes live") && pricing.includes("No lock-in after month 3"), "pricing page shows the trust bar");
   assert.ok(pricing.includes(OVERHAUL_CREDIT_LINE), "pricing page states the Overhaul credit");
   // Comparison table: scoped column and row headers, and the billing rows.
@@ -217,7 +217,7 @@ export function checkPricing(): void {
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
   for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(home.includes(price), `home shows ${price}`);
   assertNoRetiredCopy("home", home);
-  // Homepage mocks (lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
+  // Homepage mocks (src/lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
   const sampleNames = [
     ...Object.values(SAMPLE_BUSINESSES),
     ...Object.values(CHAT_SAMPLES).flatMap((c) => c.names.map((n) => n.name)),
@@ -226,7 +226,7 @@ export function checkPricing(): void {
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
     ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
-  // One approved list (lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names and .com.au domains checked as unregistered on the listed date.
+  // One approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names and .com.au domains checked as unregistered on the listed date.
   const approved = Object.values(FICTIONAL_BUSINESSES);
   for (const name of sampleNames) assert.ok(approved.some((b) => b.name === name), `sample name is on the approved fictional list: ${name}`);
   for (const r of SEARCH_SAMPLE.results) {
@@ -241,7 +241,7 @@ export function checkPricing(): void {
   }
   assert.equal(new Set(approved.map((b) => b.domain)).size, approved.length, "approved domains are unique");
   assert.ok(SEARCH_SAMPLE.results.length >= 3, "the search mock shows three results");
-  // Scorecard sample (lib/samplePreview.ts SCORECARD_SAMPLE): one subject, numbers that agree with each other.
+  // Scorecard sample (src/lib/samplePreview.ts SCORECARD_SAMPLE): one subject, numbers that agree with each other.
   const sc = SCORECARD_SAMPLE;
   assert.equal(sc.google.filter((g) => g.isSubject).length, 1, "exactly one Scorecard row is the subject");
   assert.equal(sc.google.find((g) => g.isSubject)?.name, sc.business, "the subject row is the sample business");
@@ -252,7 +252,7 @@ export function checkPricing(): void {
   assert.ok(sc.google.every((g) => g.rating >= 0 && g.rating <= 5 && Number.isInteger(g.reviews) && g.reviews >= 0), "ratings are 0 to 5 and review counts are whole numbers");
   assert.ok(sc.enquiry.length >= 1 && sc.fixes.length >= 1, "the sample lists enquiry checks and fixes");
   assertClean("sample preview data", JSON.stringify({ SAMPLE_BUSINESSES, CHAT_SAMPLES, SEARCH_SAMPLE, SCORECARD_SAMPLE }));
-  // Homepage figures (lib/publicStats.ts): each has a figure, a source, a date and an https link, and the home page shows it with that link.
+  // Homepage figures (src/lib/publicStats.ts): each has a figure, a source, a date and an https link, and the home page shows it with that link.
   assert.ok(PUBLIC_STATS.length >= 1 && PUBLIC_STATS.length <= 4);
   for (const stat of PUBLIC_STATS) {
     assert.ok(stat.figure && stat.source && stat.date, `${stat.id} needs a figure, source and date`);

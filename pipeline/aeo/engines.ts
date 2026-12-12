@@ -17,7 +17,7 @@
  * The "simulated" engine is for offline tests and CI only. The delivery runner
  * refuses to send a simulated audit to a client.
  */
-import { ANSWER_ENGINE_LABELS, publicEngines } from "../../lib/answerEngines";
+import { ANSWER_ENGINE_LABELS, publicEngines } from "../../src/lib/answerEngines";
 
 export interface EngineReply {
   text: string;

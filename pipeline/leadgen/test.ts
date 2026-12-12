@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { findBannedClaims } from "../../lib/claims";
-import { lintBatch } from "../../lib/outreachLint";
+import { findBannedClaims } from "../../src/lib/claims";
+import { lintBatch } from "../../src/lib/outreachLint";
 import http from "node:http";
 import { candidates, fixtureDeps } from "./fixtures";
 import * as cli from "./cli";
@@ -271,9 +271,9 @@ async function main() {
   // The sender's phone (required) and postal address (optional) come only from SENDER_PHONE / SENDER_POSTAL_ADDRESS: fail closed on the phone, and masked in public logs.
   {
     const { realSender, buildColdEmail } = await import("./letters");
-    const { senderProblems, SENDER } = await import("../../lib/sender");
-    const { LEGAL_PARTY_NAME: OPERATOR_NAME } = await import("../../lib/legalParty");
-    const { EXAMPLE_SENDER } = await import("../../lib/outreachLint");
+    const { senderProblems, SENDER } = await import("../../src/lib/sender");
+    const { LEGAL_PARTY_NAME: OPERATOR_NAME } = await import("../../src/lib/legalParty");
+    const { EXAMPLE_SENDER } = await import("../../src/lib/outreachLint");
     const { installRedactingConsole } = await import("./log");
     const saved = { phone: process.env.SENDER_PHONE, address: process.env.SENDER_POSTAL_ADDRESS };
     const set = (phone?: string, address?: string) => {

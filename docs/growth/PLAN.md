@@ -18,7 +18,7 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 1. **Lead store is local, not Airtable.** `pipeline/leadgen/` writes JSON under `pipeline/.leadgen/` (git-ignored). Reasons: Airtable's free-plan call cap is the likely cause of the `lead-engine.yml` failures; the founder approves, prints and calls from their own machine; and prospect data stays off shared services. An Airtable backend can be added behind the same interface later.
 2. **Every store write passes `assertNoEmail`:** any key named like email or any value that looks like an email address throws. This is the Spam Act Part 3 rule from the handover, enforced in code.
 3. **The approval queue** is both a CLI (`npm run leads -- queue ...`) and a page at `/admin/queue`. The page reads the local store, so it works under `next dev` on the founder's machine. On the hosted site it shows "the queue runs locally" and nothing else. Writes go through the same `queue.ts` transition functions as the CLI. There is no approve-all.
-4. **The finding page.** The QR code and URL go to `/audit?c=CODE` (the existing Scorecard page; `lib/attribution.ts` already records the code). The dated finding itself is the printed A4 enclosure. No prospect's finding is published on the web.
+4. **The finding page.** The QR code and URL go to `/audit?c=CODE` (the existing Scorecard page; `src/lib/attribution.ts` already records the code). The dated finding itself is the printed A4 enclosure. No prospect's finding is published on the web.
 5. **QR codes:** one new dev dependency, `qrcode` (MIT), used only by the pipeline. It renders a data-URI SVG into the letter HTML, which Playwright prints to PDF.
 6. **Site findings in `outreach:lint`:** a new front-matter key, `findingType: site` (the default is `ai`). A site letter needs a dated headline and the caveat "a snapshot of that day" (sites change), instead of "not a ranking", which is only for AI answers.
 
@@ -34,9 +34,9 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 | A4 | Signals | `pipeline/leadgen/signals.ts` | Quotable: no `tel:` link, no form or booking, wrong or missing site. Scoring-only: Ads, Meta pixel and GTM (the handover's regexes). Each signal has `fetchedAt` and a label, and the static-HTML limit is noted. |
 | A5 | Scoring | `pipeline/leadgen/score.ts` | Rules with a reason each, a breakdown, tier caps, the 14-day freshness rule and anti-signals. The review count is a function argument and is never returned in stored output. |
 | A6 | Store, queue, schedule, outcomes, funnel | `pipeline/leadgen/{store,queue,schedule,outcomes,funnel}.ts` | Status ladder with a unique (lead, step) key; transitions are rejected out of order; one at a time. The call is due on days 4–6 after posting, only with a DNC wash ≤ 30 days old. 20 letters a week. No postal address = held. Opt-out keywords are checked before anything else; suppression is due in 2 business days; consent is append-only per channel. Funnel per signal and per template. |
-| A7 | Letters, call cards, PDFs | `pipeline/leadgen/letters.ts`, `ops/drafts/templates/site-letter.v1.md`, `site-callcard.v1.md`, `lib/outreachLint.ts` (`findingType`) | One finding, dated; QR to `/audit?c=CODE`; sender block with ABN; opt-out line. Every batch passes `outreach:lint` (sample sender values are allowed only in a dry run, which writes into a lint-exempt folder and marks every page DRY RUN). |
+| A7 | Letters, call cards, PDFs | `pipeline/leadgen/letters.ts`, `ops/drafts/templates/site-letter.v1.md`, `site-callcard.v1.md`, `src/lib/outreachLint.ts` (`findingType`) | One finding, dated; QR to `/audit?c=CODE`; sender block with ABN; opt-out line. Every batch passes `outreach:lint` (sample sender values are allowed only in a dry run, which writes into a lint-exempt folder and marks every page DRY RUN). |
 | A8 | Fixtures and dry-run batch of 20 | `pipeline/leadgen/fixtures/`, `pipeline/leadgen/cli.ts`, `npm run leads`, `npm run leads:test` | `npm run leads -- dry-run` → 20 letters + call cards (MD + PDF) + a queue, offline. `leads:test` runs in CI. |
-| A9 | `/admin/queue` page | `app/admin/queue/page.tsx`, actions | Edit, approve, reject and cancel one at a time; no approve-all; admin guard; noindex. |
+| A9 | `/admin/queue` page | `src/app/admin/queue/page.tsx`, actions | Edit, approve, reject and cancel one at a time; no approve-all; admin guard; noindex. |
 | A10 | QA owner | `pipeline/cells/{README.md,qa.ts}`, playbook | "Michael" is replaced by Basem. The `--by` default requires a real person. |
 
 ### B. SEO
@@ -46,7 +46,7 @@ Every step below is built by a `builder` agent and graded by a fresh `checker` a
 | B1 | Owner runbooks | `ops/seo/search-console.md`, `bing.md`, `google-business-profile.md` | Step-by-step guides, with no code change needed. |
 | B2 | Technical audit | `scripts/seo-check.ts`, `docs/growth/seo-audit.md` | The check fails if a public `page.tsx` is neither in `INDEXABLE_ROUTES` nor on the private list, and runs `llms.txt` through the claims guard. The audit lists fixes made and fixes left. |
 | B3 | v-serpbear | `ops/vps/serpbear/{docker-compose.yml,.env.example,backup.sh,keywords.csv,README.md,client-tracking.md}` | The image is pinned by digest, bound to the Tailscale IP only, has no secrets, uses DataForSEO and Sydney time. Nightly SQLite backup with 14-day retention. |
-| B4 | Data-led study pipeline | `pipeline/leadgen/study.ts`, `app/research/[slug]/page.tsx`, `content/studies/README.md` | Aggregates only (no names, domains or codes; cells under 5 suppressed). The page is `noindex` and out of the sitemap until `approved: true` and the owner says so. No study ships in this PR. |
+| B4 | Data-led study pipeline | `pipeline/leadgen/study.ts`, `src/app/research/[slug]/page.tsx`, `src/content/studies/README.md` | Aggregates only (no names, domains or codes; cells under 5 suppressed). The page is `noindex` and out of the sitemap until `approved: true` and the owner says so. No study ships in this PR. |
 
 ## Out of scope / needs the owner
 
@@ -58,7 +58,7 @@ A Fable advisor reviewed the design and the first build. Applied:
 
 | Finding | Change |
 |---|---|
-| Our own sender email made every letter fail the email-free store | `assertNoEmail` allows `@growvera.com.au` only. Email steps are no longer queued locally: consented email goes through the Leads table and `lib/clientMail.ts`; the store records `email_sent` events. |
+| Our own sender email made every letter fail the email-free store | `assertNoEmail` allows `@growvera.com.au` only. Email steps are no longer queued locally: consented email goes through the Leads table and `src/lib/clientMail.ts`; the store records `email_sent` events. |
 | "Site did not load" could be a firewall or a bad hour; "wrong site" may be someone else's | `site_unreachable` and `site_mismatch` are scoring-only, never quoted. A listed site that redirects to Facebook counts as no own site. |
 | Letters claimed it was viewed "on a phone" after one static GET | The wording now states only what was checked (home page, code). Approval of a letter needs `--confirmed`: Basem opened the site on a phone and the finding is still true. That is also the QA record for site findings. The letter quotes the number shown on their page. |
 | Places content persisted | `inputUrl` (the Places `websiteUri`) is no longer stored; only `finalUrl` of their own site. Disqualifier wording no longer carries review thresholds. Places business status is refetched at letter time and not kept. |
@@ -67,7 +67,7 @@ A Fable advisor reviewed the design and the first build. Applied:
 | Call window, DNC, holidays | Days 4–6 are business days after posting. A missed window is reported, not dropped. The holiday list throws after 2027. `callcard` warns outside calling hours. A `suppress` command records opt-outs that arrive by post. |
 | SSRF | The default fetcher checks the address it actually connects to (no DNS rebinding). IPv6 allows only global unicast, minus 6to4, Teredo and documentation ranges. |
 | Store races between the CLI and `next dev` | Every write re-reads the files under a lock file. |
-| QR visits not attributed | The QR target carries `utm_source=letter&utm_medium=letter`, so `lib/attribution.ts` records "Letter". |
+| QR visits not attributed | The QR target carries `utm_source=letter&utm_medium=letter`, so `src/lib/attribution.ts` records "Letter". |
 | Generic page titles ("Home") as names | Held for the owner. |
 
 Not changed, for the owner to decide:
@@ -93,7 +93,7 @@ Confirmed in this session and via the coordinating session: no posted letters, a
 - `letters`, `render`, `wash` (Do Not Call Register) and `callcard` refuse to run unless `LEADGEN_OPT_IN=letters` and/or `calls` is set. The code stays so the decision can be reversed. Nothing in CI produces a letter or a call list.
 - The Do Not Call Register subscription and the printing and postage costs are parked.
 - The Google Places API stays: `discover` uses it to find installers for the email flow (`GOOGLE_PLACES_API_KEY`, owner to supply when ready).
-- The sender details (`lib/sender.ts SENDER`; phone from a secret) stay required: every email identifies the sender and how to contact them (Spam Act s17). A postal address is optional (owner decision, 11 Dec 2026) and printed only when `SENDER_POSTAL_ADDRESS` is set.
+- The sender details (`src/lib/sender.ts SENDER`; phone from a secret) stay required: every email identifies the sender and how to contact them (Spam Act s17). A postal address is optional (owner decision, 11 Dec 2026) and printed only when `SENDER_POSTAL_ADDRESS` is set.
 
 ## Owner decision, 10 Dec 2026 (latest): automatic collection and sending
 

@@ -11,7 +11,7 @@ import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts
  * Run one AI visibility audit end to end.
  *
  *   mini: 5 questions × up to 3 approved engines × 1 run   (< A$1, the free lead magnet)
- *   full: 20+ questions × every approved engine × 2 runs   (automated full tier; the A$537 Full Audit is run by hand, see lib/tiers.ts)
+ *   full: 20+ questions × every approved engine × 2 runs   (automated full tier; the A$537 Full Audit is run by hand, see src/lib/tiers.ts)
  *
  * Each question runs twice in a full audit because AI answers vary between
  * runs; share-of-answer over many answers is stable enough to guarantee on.

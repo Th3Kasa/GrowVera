@@ -2,8 +2,8 @@ import { MODELS, hasLLM } from "./config";
 import { complete } from "./llm";
 import type { Business } from "./types";
 import type { AuditResult } from "./aeo/types";
-import { describeEnginesUsed } from "../lib/answerEngines";
-import { paidAuditEnabled } from "../lib/tiers";
+import { describeEnginesUsed } from "../src/lib/answerEngines";
+import { paidAuditEnabled } from "../src/lib/tiers";
 
 const pitchSystem = (paidAudit: boolean) => `You write short cold outreach for GrowVera, an Australian business that works on how AI assistants answer questions about local businesses. Never promise that the business will be named or recommended, and never state a delivery time. Tone: friendly, direct, Australian, no hype, no emojis, no buzzwords, no fear-mongering.
 

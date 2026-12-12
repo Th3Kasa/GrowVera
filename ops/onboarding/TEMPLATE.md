@@ -16,13 +16,13 @@ Filled from the codebase, never typed in:
 
 | Token | Source |
 |---|---|
-| `[PLAN_NAME]` | `getPlan(tier).name`, `lib/plans.ts` |
-| `[PLAN_PRICE]` | `planPriceLong(plan)`, `lib/plans.ts` |
-| `[CREDIT_LINE]` | `OVERHAUL_CREDIT_LINE`, `lib/plans.ts` |
-| `[MIN_TERM_LINE]` | `MIN_TERM_LINE`, `lib/plans.ts` |
-| `[EMAIL]` | `SITE.email`, `lib/site.ts` |
-| `[FOUNDER]` | `SITE.founderFirstName`, `lib/site.ts` |
-| `[FOOTER]` | `INVOICE_FOOTER`, `lib/checkout.ts` (no-GST line and ABN) |
+| `[PLAN_NAME]` | `getPlan(tier).name`, `src/lib/plans.ts` |
+| `[PLAN_PRICE]` | `planPriceLong(plan)`, `src/lib/plans.ts` |
+| `[CREDIT_LINE]` | `OVERHAUL_CREDIT_LINE`, `src/lib/plans.ts` |
+| `[MIN_TERM_LINE]` | `MIN_TERM_LINE`, `src/lib/plans.ts` |
+| `[EMAIL]` | `SITE.email`, `src/lib/site.ts` |
+| `[FOUNDER]` | `SITE.founderFirstName`, `src/lib/site.ts` |
+| `[FOOTER]` | `INVOICE_FOOTER`, `src/lib/checkout.ts` (no-GST line and ABN) |
 
 ## Layout rules (Krug: don't make them think)
 
