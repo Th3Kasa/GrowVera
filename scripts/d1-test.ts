@@ -10,7 +10,7 @@
  *   npm run d1:test
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
@@ -265,19 +265,25 @@ async function main() {
     const { migrate, statements } = await import("./d1-migrate");
     const { importAll, safeDumpDir } = await import("./d1-import");
     const { d1Upsert } = await import("../src/lib/d1");
-    assert.equal(statements(schemaSql()).length, 12 + 15, "12 tables, 15 indexes");
+    // Counts and the migration list come from schema.ts and migrations/, so a workstream that appends a
+    // table (and its migration) does not have to edit these lines.
+    const all = statements(schemaSql());
+    const tables = all.filter((st) => /^CREATE TABLE/i.test(st)).length;
+    const indexes = all.filter((st) => /^CREATE INDEX/i.test(st)).length;
+    const { SCHEMA } = await import("../src/lib/schema");
+    assert.equal(tables, SCHEMA.length, `0001 creates one table per schema.ts entry (${SCHEMA.length})`);
+    assert.equal(all.length, tables + indexes, "0001 holds only CREATE TABLE and CREATE INDEX statements");
     assert.equal(statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8")).length, 1 + 2, "0002: ContactEvidence and its 2 indexes");
-    {
-      // 0002 creates exactly what schemaSql() emits for ContactEvidence, so it is a no-op after 0001.
-      const t0002 = statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8"));
-      for (const st of t0002) assert.ok(statements(schemaSql()).includes(st), `0002 statement matches 0001: ${st.slice(0, 60)}`);
-      const t0003 = statements(readFileSync("migrations/0003_outreach_store.sql", "utf8"));
-      assert.equal(t0003.length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
-      for (const st of t0003) assert.ok(statements(schemaSql()).includes(st), `0003 statement matches 0001: ${st.slice(0, 60)}`);
+    assert.equal(statements(readFileSync("migrations/0003_outreach_store.sql", "utf8")).length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
+    const files = readdirSync("migrations").filter((f) => f.endsWith(".sql")).sort();
+    assert.equal(files[0], "0001_crm.sql");
+    for (const f of files.slice(1)) {
+      // Each later migration creates exactly what schemaSql() emits, so it is a no-op after 0001.
+      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st), `${f} statement matches 0001: ${st.slice(0, 60)}`);
     }
     const { db, raw } = sqliteD1("SELECT 1;");
     const quiet = () => {};
-    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql", "0002_contact_evidence.sql", "0003_outreach_store.sql"]);
+    assert.deepEqual(await migrate(db, { log: quiet }), files);
     assert.deepEqual(await migrate(db, { log: quiet }), [], "second run applies nothing");
 
     const airtableRows: Record<string, { id: string; createdTime: string; fields: Record<string, unknown> }[]> = {
