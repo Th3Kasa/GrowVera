@@ -60,7 +60,7 @@ Filled from the codebase, never typed in:
 
 # Welcome aboard, [CONTACT].
 
-Thanks for choosing the [PLAN_NAME] ([PLAN_PRICE]) for [BUSINESS_NAME], your [TRADE] business in [SUBURB]. Here's how the first week runs and what we need from you.
+Thanks for choosing the [PLAN_NAME] ([PLAN_PRICE]) for [BUSINESS_NAME], your [TRADE] business in [SUBURB]. Here's how the first week runs.
 
 ## How your first week works
 
@@ -101,8 +101,8 @@ We publish nothing on your website, listings or profiles, and send nothing to yo
 - [ ] `REQUIRED` **Confirm your services and suburbs.** Reply with the jobs you want more of and the suburbs you cover around [SUBURB].
 - [ ] *(overhaul)* `IF IN SCOPE` **Send your logo and a few job photos.** Your own photos of real installs, with customer details and house numbers out of shot.
 - [ ] *(capture)* `IF IN SCOPE` **Tell us your main lead source and how you ask for reviews now.** For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.
-- [ ] *(pipeline)* `REQUIRED` **Add us to every lead source.** Invite [EMAIL] as a user on each one you use: SolarQuotes, Hipages, your Google and Meta ads accounts, web forms and phone or call tracking. Tell us who sends review requests.
-- [ ] *(pipeline)* `REQUIRED` **Give us access to your CRM, quoting tool or job software.** Invite [EMAIL] as a user. We work inside it and copy nothing out. If you don't use one, tell us.
+- [ ] *(pipeline)* `REQUIRED` **Add us to every lead source.** Invite [EMAIL] as a user on each one: SolarQuotes, Hipages, Google and Meta ads, web forms and phone or call tracking. Tell us who sends review requests.
+- [ ] *(pipeline)* `REQUIRED` **Give us access to your CRM, quoting tool or job software.** Invite [EMAIL] as a user. We copy nothing out. If you don't use one, tell us.
 - [ ] *(overhaul, capture, pipeline)* `REQUIRED` **Set up missed-call text-back in your name.**
 - [ ] *(capture)* `REQUIRED` **Add us as a user on your job software:** ServiceM8, Tradify, Simpro or AroFlo.
 - [ ] *(capture, pipeline)* `IF IN SCOPE` **Give us read access to Search Console.**
