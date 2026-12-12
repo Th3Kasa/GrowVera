@@ -17,10 +17,15 @@
  *   - Mon-Fri 09:00-17:00 Sydney time only, never on a listed public holiday;
  *   - the sending domain's SPF, DKIM and DMARC pass (once a day, scripts/cutover-verify.mjs);
  *   - the daily cap (the ramp) and a random gap since the last send;
+ *   - the bounce brake: two or more bounces above LEADGEN_BOUNCE_MAX (default 2%)
+ *     of the last 14 days' sends pause sending until the rate falls;
  *   - the finding is re-checked on their live site; if it is no longer true the email is cancelled (ACL s18, s29);
  *   - the do-not-contact list is read strictly (a read failure refuses);
  *   - the live Privacy Policy still describes first contact;
  *   - plain text, one link (the unsubscribe page), no tracking, RFC 8058 one-click List-Unsubscribe.
+ *
+ * A reply that is not an opt-out or a bounce is emailed to NOTIFY_TO straight
+ * away, so it can be answered within the hour rather than in the next summary.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -30,6 +35,7 @@ import { OPT_OUT } from "./outcomes";
 import { gatedTransition, transition, draftSha, weeklyCap, weeklyLetterCount } from "./queue";
 import { sendingHoursOk, sydneyYmd, dueTouches } from "./schedule";
 import { assertNotSuppressed, readyToSend, syncSuppression } from "./send";
+import { costLine } from "../../src/lib/costs";
 import { detectSignals } from "./signals";
 import { storeDir, type LeadStore } from "./store";
 import type { QueueItem } from "./types";
@@ -41,6 +47,8 @@ export interface OutreachConfig {
   batchDays: number;
   dailyCap: number;
   gapMinutes: [number, number];
+  /** Bounce share of the last 14 days' sends above which sending pauses (default 0.02). */
+  bounceMax?: number;
   smtp: { host: string; port: number; user: string; pass: string };
   imap: { host: string; port: number };
   domain: string;
@@ -57,6 +65,7 @@ export function outreachConfig(env: NodeJS.ProcessEnv = process.env): OutreachCo
     batchDays: num(env.LEADGEN_BATCH_DAYS, 10),
     dailyCap: num(env.LEADGEN_DAILY_CAP, 10),
     gapMinutes: [num(env.LEADGEN_GAP_MIN, 4), Math.max(num(env.LEADGEN_GAP_MIN, 4), num(env.LEADGEN_GAP_MAX, 11))],
+    bounceMax: num(env.LEADGEN_BOUNCE_MAX, 0.02),
     smtp: { host: env.OUTREACH_SMTP_HOST || "smtp.zoho.com.au", port: num(env.OUTREACH_SMTP_PORT, 465), user, pass: env.OUTREACH_SMTP_PASS || "" },
     imap: { host: env.OUTREACH_IMAP_HOST || "imap.zoho.com.au", port: num(env.OUTREACH_IMAP_PORT, 993) },
     domain: env.OUTREACH_DOMAIN || user.split("@")[1] || "",
@@ -102,6 +111,8 @@ export interface OutreachState {
   batchApproved: string[];
   dns?: { day: string; ok: boolean; detail: string };
   summaryDay?: string;
+  /** The Sydney day the owner was last told sending is paused for bounces. */
+  brakeNotifiedDay?: string;
 }
 
 type State = OutreachState;
@@ -186,6 +197,36 @@ export async function approveBatch(store: LeadStore, by: string, now: Date): Pro
   return { approved, failed };
 }
 
+export const BOUNCE_WINDOW_DAYS = 14;
+
+/** Bounces against sends over the last 14 days. Paused at two or more bounces above `max` of sends. */
+export function bounceBrake(store: LeadStore, now: Date, max = 0.02): { paused: boolean; sends: number; bounces: number } {
+  const since = now.getTime() - BOUNCE_WINDOW_DAYS * 86_400_000;
+  const recent = store.events().filter((e) => Date.parse(e.at) >= since && Date.parse(e.at) <= now.getTime());
+  const sends = recent.filter((e) => e.type === "email_sent").length;
+  const bounces = recent.filter((e) => e.type === "reply" && e.bounce).length;
+  return { paused: bounces >= 2 && bounces / Math.max(sends, 1) > max, sends, bounces };
+}
+
+/** The alert for replies that need an answer now: lead codes and sites only, as in the daily summary. */
+export function replyAlert(store: LeadStore, inboxLog: string[]): { subject: string; text: string } | null {
+  const ids = inboxLog.map((l) => l.match(/^(\S+): replied \(sequence stopped/)?.[1]).filter((x): x is string => !!x);
+  if (!ids.length) return null;
+  const rows = ids.map((id) => {
+    const l = store.getLead(id);
+    return `  ${l ? `${l.code} ${l.site.finalUrl ?? ""}`.trim() : id}`;
+  });
+  return {
+    subject: `Outreach reply: ${ids.length === 1 ? "an installer" : `${ids.length} installers`} replied`,
+    text: [
+      "An installer replied to a first-contact email. Their sequence has stopped.",
+      "Answer from the outreach mailbox, in the same thread, as soon as you can.",
+      "",
+      ...rows,
+    ].join("\n"),
+  };
+}
+
 function sentToday(store: LeadStore, now: Date): number {
   const day = sydneyYmd(now);
   return store.events().filter((e) => e.type === "email_sent" && sydneyYmd(new Date(e.at)) === day).length;
@@ -216,6 +257,8 @@ export interface TickResult {
 export async function tick(store: LeadStore, cfg: OutreachConfig, deps: OutreachDeps, now: Date, queueDue: () => Promise<string[]>): Promise<TickResult> {
   const state = loadState();
   const inbox = cfg.smtp.user && cfg.smtp.pass ? await processInbox(store, deps, state, now) : [];
+  const alert = replyAlert(store, inbox);
+  if (alert) await deps.notify(alert.subject, alert.text);
   const done = (status: string, sent?: string): TickResult => {
     saveState(state);
     return { status, inbox, ...(sent ? { sent } : {}) };
@@ -232,6 +275,16 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
       state.summaryDay = day;
     }
     return done("outside sending hours (Mon-Fri 09:00-17:00 Sydney time, no public holidays)");
+  }
+
+  const brake = bounceBrake(store, now, cfg.bounceMax);
+  if (brake.paused) {
+    const why = `${brake.bounces} bounces in ${brake.sends} sends over ${BOUNCE_WINDOW_DAYS} days, above ${Math.round((cfg.bounceMax ?? 0.02) * 1000) / 10}%`;
+    if (state.brakeNotifiedDay !== day) {
+      await deps.notify(`Outreach paused: ${why}`, `Sending is paused: ${why}. It resumes by itself once the rate falls below the limit.\n\nCheck the bounced addresses in the daily summary, and the outreach mailbox's health (Google Postmaster Tools, a placement test) before then. To stop for good, set LEADGEN_AUTOSEND to off.`);
+      state.brakeNotifiedDay = day;
+    }
+    return done(`paused: ${why}`);
   }
 
   if (state.dns?.day !== day) {
@@ -321,6 +374,7 @@ export function summary(store: LeadStore, day: string): string {
   lines.push(`Skipped by the collector (${skipped.length}):`, ...skipped.map((e) => `  ${code(e.leadId)}  ${e.reason}`), "");
   const cancelled = store.queue().filter((q) => q.status === "cancelled" && sydneyYmd(new Date(q.updatedAt)) === day);
   lines.push(`Cancelled before sending (${cancelled.length}):`, ...cancelled.map((q) => `  ${code(q.leadId)}  ${q.history.at(-1)?.note ?? ""}`));
+  lines.push("", costLine());
   return lines.join("\n");
 }
 

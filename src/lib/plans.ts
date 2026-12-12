@@ -10,6 +10,7 @@
  * (docs/retainer-scope-template.md). Each paid plan lists its deliverables
  * (docs/deliverable-check.md); PLAN_MATRIX sets them side by side for /pricing.
  */
+import { freeCheckLive } from "./freeCheck";
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
@@ -74,7 +75,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     price: { kind: "free" },
     deliverables: [],
     who: "For any Solar & Battery or HVAC installer who wants a first look.",
-    summary: "Send your business name and suburb. Basem checks your Scorecard by hand and emails it to you.",
+    summary: freeCheckLive() ? "Send your business name and suburb. Basem sends your Scorecard to you by email." : "Send your business name and suburb. Basem checks your Scorecard by hand and emails it to you.",
     includes: [
       "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
       "Your Google rating and review count next to nearby installers",

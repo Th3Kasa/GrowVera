@@ -2,7 +2,10 @@
  * The defined method of the free Scorecard, in its fixed order (owner decision
  * 9 Dec 2026): the website's enquiry path, then Google reviews next to nearby
  * installers, then the bonus AI check. The home page, /audit and /how-we-check
- * use it. Basem checks every Scorecard by hand before it is emailed.
+ * use it. While the free check is held, Basem checks every Scorecard by hand
+ * before it is emailed. Once FREE_CHECK_LIVE is on, Scorecards go out by
+ * themselves, from Basem (owner decision, 11 Dec 2026): nobody checks them
+ * first, so no page may then say they are checked by hand.
  */
 export const FREE_CHECK_METHOD: readonly string[] = [
   "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
@@ -32,11 +35,11 @@ export function freeCheckLive(raw: string | undefined = process.env.FREE_CHECK_L
 /** The one sentence each surface uses for what happens after the form is sent. */
 export function freeCheckLine(live: boolean = freeCheckLive()): string {
   return live
-    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers, then email you a link to your Scorecard. Basem checks it by hand first."
+    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem then sends you a link to your Scorecard by email."
     : "Basem checks your Scorecard by hand and emails it to you.";
 }
 
 /** The closing-band line, beside the full form. */
-export function freeCheckBandLine(_live: boolean = freeCheckLive()): string {
-  return "It is free and needs no logins. Basem checks it by hand and emails it to you.";
+export function freeCheckBandLine(live: boolean = freeCheckLive()): string {
+  return live ? "It is free and needs no logins. Basem sends it to you by email." : "It is free and needs no logins. Basem checks it by hand and emails it to you.";
 }
