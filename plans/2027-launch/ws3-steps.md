@@ -71,13 +71,13 @@ Wording rules for every public sentence: it must pass `src/lib/claims.ts` (no "g
   Also in section 5, replace `It is not a promise of a refund if a measurement changes or stays the same.` with `A measurement changing or staying the same does not, by itself, give a right to a refund.`
 - **Done when:** edits exact; `npx tsc --noEmit -p .` and `npm run seo:check` pass; no other section changed.
 
-## S5. Legal-check pack (builder drafts the quotes, Opus writes the questions)
+## S5. Legal-check pack (re-scoped: written by Opus, 12 Dec)
 
 - **Files:** new `docs/legal/2027-01-legal-check.md`, new `docs/legal/README.md`.
 - **What:** Opus supplies the question list and analysis. The builder inserts, under each question, the exact current wording from the named source files (quoted, with `path:line`). See the spec handed to the builder.
 - **Done when:** every question has the current wording quoted with a correct `path:line`, a "Question for the lawyer" line and a "What we'd change if the answer is no" line; the "not legal advice" notice is at the top; no personal email, phone or secret appears.
 
-## S6. Privacy Policy rewrite (builder, after WS4's provider list)
+## S6. Privacy Policy rewrite (re-scoped: written by Opus from the coordinator's stack list, 12 Dec; graded by a checker)
 
 - **Files:** `src/app/privacy/page.tsx` only.
 - **What:** exact text supplied by Opus once WS4 posts its final stack. Keeps the phrases `If we contact your business first` and `our software finds it on your own website` (checked live by `pipeline/leadgen/send.ts`). Drops the phone line, adds retention periods, prospect rights, evidence kept per address, the refusal check, the approval rule and the consented response test.
