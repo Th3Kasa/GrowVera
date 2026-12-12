@@ -74,13 +74,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const study = loadStudy(slug);
   if (study) {
     const base = pageMetadata({ path: `/research/${study.slug}`, title: study.title, description: leadSentence(study) });
-    return study.approved === true ? base : { ...base, robots: { index: false, follow: false } };
+    return study.approved === true ? base : { ...base, alternates: undefined, robots: { index: false, follow: false } };
   }
   const planned = loadPlanned(slug);
   if (planned) {
     const description = clip(`Data pending: ${planned.title}. Method and planned dates for a GrowVera study of installer websites.`, 160);
     const base = pageMetadata({ path: `/research/${planned.slug}`, title: planned.title, description });
-    return { ...base, robots: { index: false, follow: false } };
+    return { ...base, alternates: undefined, robots: { index: false, follow: false } };
   }
   return {};
 }

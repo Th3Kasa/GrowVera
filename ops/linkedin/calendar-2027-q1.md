@@ -4,6 +4,8 @@ Drafts for Basem to edit and post by hand (rules in `README.md`). Each has its s
 
 Checked 12 Dec 2026 against `src/lib/claims.ts`; re-run the claims check on your edited version.
 
+Lines with a **Source** state facts. Lines without one are opinion or advice in Basem's voice: post them only if they match his own experience, and never add a number to them without a source.
+
 ## Week 1 (13-17 Jan): the rebate step-downs
 
 **1. Tue: The date that sets a battery discount**
@@ -31,9 +33,9 @@ Checked 12 Dec 2026 against `src/lib/claims.ts`; re-run the claims check on your
 ## Week 2 (20-24 Jan): quotes going quiet
 
 **4. Tue: Most quotes don't get a no**
-> Most quotes don't get a no. They get silence.
+> In my experience a lot of quotes don't get a no. They get silence.
 > The homeowner is waiting on two more quotes, or on their partner, or they don't get how the rebate on the quote works.
-> A simple rhythm I'd run on every quote: call the same day, text on day 2, a short email on day 7 that a partner can read, one last note on day 21. Then stop.
+> A simple rhythm I'd suggest for every quote (my suggestion, not a study finding): call the same day, text on day 2, a short email on day 7 that a partner can read, one last note on day 21. Then stop.
 > Templates (with the Spam Act bits): growvera.com.au/leads-going-cold *(link only once that guide is approved; until then post without the link)*
 
 **5. Wed: Reply STOP**
@@ -43,10 +45,9 @@ Checked 12 Dec 2026 against `src/lib/claims.ts`; re-run the claims check on your
 > Source: ACMA, "Avoid sending spam" and the email and SMS unsubscribe fact sheet (May 2024).
 
 **6. Thu: Cost per job won**
-> Shared leads look cheap. Exclusive leads look dear. Neither number tells you much.
+> The price per lead, shared or exclusive, doesn't tell you much on its own. (Opinion; no source needed, no figures.)
 > Take one source, one month: everything you paid it, divided by the jobs you signed from that month's leads.
 > Do it for your own website and Google profile too. They cost something as well.
-> Most installers I talk to have never seen that number side by side. *(Only post this line if true for Basem; otherwise cut it.)*
 
 ## Week 3 (27-31 Jan): reviews and the phone
 
@@ -59,8 +60,8 @@ Checked 12 Dec 2026 against `src/lib/claims.ts`; re-run the claims check on your
 > Source: Google Maps user contributed content policy (checked 12 Dec 2026).
 
 **8. Wed: The phone on the roof**
-> When you're on a roof, the phone rings out. That part doesn't change.
-> What can change is what the caller gets next. A text from your own number saying who you are and when you'll call back tells them a real business got the message.
+> When you're on a roof, you can't always answer the phone. (Opinion.)
+> What can change is what the caller gets next. A text from your own number saying who you are and when you'll call back at least lets them know the call landed.
 > Before you rent a tool for it, ask one question: whose number do the texts come from? If it's not yours, the replies aren't either.
 
 **9. Thu: NSW air conditioner installers, June 2027** 

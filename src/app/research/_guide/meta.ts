@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
-import { GUIDE_ROUTES, SITE, SITE_URL, pageMetadata, type GuideRoute } from "@/lib/site";
+import { GUIDE_ROUTES, SITE, SITE_URL, pageMetadata } from "@/lib/site";
+import { GUIDE_DETAILS, type GuideDetails } from "./registry";
+
+export interface GuideRoute extends GuideDetails { path: string; approved: boolean }
 
 /** The registry entry for a WS5 guide path. Throws for a path that is not registered. */
 export function guideRoute(path: string): GuideRoute {
   const route = GUIDE_ROUTES.find((guide) => guide.path === path);
-  if (!route) throw new Error(`Guide route not registered in GUIDE_ROUTES: ${path}`);
-  return route;
+  const details = GUIDE_DETAILS[path];
+  if (!route || !details) throw new Error(`Guide route not registered in GUIDE_ROUTES and GUIDE_DETAILS: ${path}`);
+  return { ...route, ...details };
 }
 
 /** Canonical metadata for a guide. Unapproved guides are noindex, nofollow. */
 export function guideMetadata(path: string, description: string): Metadata {
   const route = guideRoute(path);
   const base = pageMetadata({ path, title: route.title, description });
-  if (!route.approved) return { ...base, robots: { index: false, follow: false } };
+  if (!route.approved) return { ...base, alternates: undefined, robots: { index: false, follow: false } };
   return base;
 }
 

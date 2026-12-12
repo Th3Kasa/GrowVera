@@ -20,11 +20,16 @@ const overhaul = getPlan("overhaul");
 /** Plan id → name, for the ?plan= note and the Cal.com booking notes (client side). */
 const PLAN_NAMES: Record<string, string> = Object.fromEntries(PAID_PLANS.map((p) => [p.id, p.name]));
 
-export const metadata: Metadata = pageMetadata({
+/**
+ * Noindex, follow: a booking page is not a search landing page. No canonical, so
+ * scripts/robots-guard.mjs (which checks canonical pages are indexable) skips it.
+ */
+const bookMetadata = pageMetadata({
   path: SITE.bookPath,
   title: "Book a Free Call for Solar & HVAC Installers",
   description: `Book a free call with ${founder}, founder of GrowVera, about your Scorecard, where your solar or HVAC leads come from and how quotes are followed up.`,
 });
+export const metadata: Metadata = { ...bookMetadata, alternates: undefined, robots: { index: false, follow: true } };
 
 const BUILT_FOR = [
   "Australian Solar & Battery and HVAC installers, roughly 5 to 50 staff",

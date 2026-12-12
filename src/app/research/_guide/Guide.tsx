@@ -150,7 +150,7 @@ export default function Guide({ content }: { content: GuideContent }) {
             <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>See where your business stands</h2>
             <p style={{ ...body, margin: 0 }}>Send your business name, trade and suburb. It is free and needs no logins. It is not instant: Basem checks it and emails it to you.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "1.5rem" }}>
-              <RunCheck href="/#check">{CTA.hero}</RunCheck>
+              <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
               <BookLink label={CTA.talkShort} />
             </div>
           </section>

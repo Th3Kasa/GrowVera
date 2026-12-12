@@ -48,3 +48,10 @@ Written 12 Dec 2026 by the WS5 session after research (`docs/research/2026-12-ws
 
 ### S6. Checks and PR
 - Full CI list from `.github/workflows/ci.yml`; draft PR to `main` with "Basem to do", "Needs from WS1/WS4".
+
+## Changes during the build (12 Dec 2026)
+
+- WS1 landed the guide-route hook (commit 0932e7e, merged here): `GUIDE_ROUTES` in `src/lib/site.ts` is `{ path, approved }` only, approved guides need a `ROUTE_LASTMOD` entry, and draft pages must contain `index: false` in their own source. Titles and dates moved to `src/app/research/_guide/registry.ts`.
+- Noindex pages carry no canonical (`alternates: undefined`): `scripts/robots-guard.mjs` treats any prerendered page with a canonical as public.
+- The guide CTA points at `/audit#check` (WS1: one Scorecard target).
+- S5 re-graded twice; the second FAIL (unsourced lines in LinkedIn drafts 4, 6, 8) was fixed by the WS5 lead: opinion lines are labelled, and the calendar says unsourced lines are opinion only.

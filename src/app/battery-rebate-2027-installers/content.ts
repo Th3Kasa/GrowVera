@@ -3,7 +3,7 @@ import type { GuideContent } from "@/app/research/_guide/Guide";
 /**
  * Battery rebate explainer (WS5, priority 1). Every figure is from a source in
  * `sources` and was checked on 12 Dec 2026 (docs/research/2026-12-ws5-battery-rebate.md).
- * Update this file, and `updated` in GUIDE_ROUTES (src/lib/site.ts), at each step-down:
+ * Update this file, `updated` in src/app/research/_guide/registry.ts and ROUTE_LASTMOD in src/lib/site.ts, at each step-down:
  * 1 Jan, 1 Mar and 1 Apr 2027, and when the regulations for the March and April
  * changes are made or the quarterly factors are published.
  */

@@ -55,4 +55,4 @@ The report's "1 Jan, 1 Mar, 1 Apr 2027 step-downs" hold. The detail is now prima
 
 ## Re-check
 
-Re-run on 2 Jan, 2 Mar and 2 Apr 2027, and when the regulations are made or the quarterly factors are published. Update `src/app/battery-rebate-2027-installers/content.ts` and `updated` in `GUIDE_ROUTES`.
+Re-run on 2 Jan, 2 Mar and 2 Apr 2027, and when the regulations are made or the quarterly factors are published. Update `src/app/battery-rebate-2027-installers/content.ts` and `updated` in `src/app/research/_guide/registry.ts` plus `ROUTE_LASTMOD` in `src/lib/site.ts`.

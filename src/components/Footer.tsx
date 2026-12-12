@@ -53,15 +53,15 @@ export default function Footer() {
             <p className="text-sm mt-4" style={{ color: "var(--color-on-dark-text-muted)" }}>ABN {SITE.abn}</p>
           </div>
           <div className="lg:col-span-3 lg:col-start-5">
-            <h2 className="text-sm font-semibold mb-4" style={heading}>Navigate</h2>
+            <p className="text-sm font-semibold mb-4" style={heading}>Navigate</p>
             <LinkList links={navigate} />
           </div>
           <div className="lg:col-span-2">
-            <h2 className="text-sm font-semibold mb-4" style={heading}>Industries</h2>
+            <p className="text-sm font-semibold mb-4" style={heading}>Industries</p>
             <LinkList links={industries} />
           </div>
           <div className="col-span-2 sm:col-span-1 lg:col-span-3 lg:col-start-10">
-            <h2 className="text-sm font-semibold mb-4" style={heading}>Legal &amp; contact</h2>
+            <p className="text-sm font-semibold mb-4" style={heading}>Legal &amp; contact</p>
             <LinkList links={legal} />
           </div>
         </div>

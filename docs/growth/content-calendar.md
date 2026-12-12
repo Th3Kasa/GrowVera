@@ -18,7 +18,7 @@ All guides live on growvera.com.au (websites are a large share of what local AI 
 1. Read it start to finish. Change anything that doesn't sound like you.
 2. Check each source link still says what the page says it does; update the dates.
 3. Check the search term in Keyword Planner or Search Console (not done by WS5: needs your Google login).
-4. Set `approved: true` and `updated` in `GUIDE_ROUTES`, then run `npm run seo:check`.
+4. Set `approved: true` in `GUIDE_ROUTES` and add the path to `ROUTE_LASTMOD` (both `src/lib/site.ts`), bump `updated` in `src/app/research/_guide/registry.ts`, remove the `alternates`/`robots` overrides from the page's `page.tsx`, then run `npm run seo:check`.
 
 ## Distribution
 
