@@ -1,5 +1,7 @@
 # Reacher (address verification) for GrowVera. Runs on its own small VPS, not the main one.
 #
+# DISABLED: owner + lawyer decision pending (legal pack Q1). See README.md. Not deployed, not called by any code.
+#
 # Version: reacherhq/backend v0.11.11, released 30 Oct 2026.
 # Licence: MIT (since v0.11.9, 9 Oct 2026; earlier versions were AGPL with a commercial licence).
 # Upstream: GitHub, repo reacherhq/check-if-email-exists.

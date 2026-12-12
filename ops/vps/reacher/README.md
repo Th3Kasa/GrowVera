@@ -4,7 +4,7 @@ Reacher checks whether an email address can receive mail. The GrowVera pipeline 
 
 This folder holds the deployment files. It has no secrets. Real values live in `/opt/reacher/.env` on the VPS.
 
-> **Do not deploy yet.** The live privacy policy says GrowVera does not test whether email addresses work (WS3, 12 Dec 2026). Reacher stays off until Basem approves it and the privacy policy is changed to cover address verification. These files are ready for that day; nothing here may run before it.
+> **Disabled. Owner + lawyer decision pending (legal pack Q1).** SMTP address verification contradicts the live privacy promise ("we don't guess addresses or test whether they work") and the law check ("no SMTP verification"). This folder is kept only as a disabled, undeployed option: the compose file is named `docker-compose.disabled.yml` so `docker compose up` does nothing here, the deploy workflow cannot target it, and no code calls it. Do not rename it, deploy it, or build anything that depends on it until Basem and the lawyer approve and the privacy policy is changed.
 
 ## Purpose
 
@@ -25,7 +25,7 @@ This folder holds the deployment files. It has no secrets. Real values live in `
 
 | File | Purpose |
 | --- | --- |
-| `docker-compose.yml` | Reacher and Caddy. Images pinned by digest. Only Caddy publishes ports. |
+| `docker-compose.disabled.yml` | Reacher and Caddy. Disabled (see the note at the top); renamed to `docker-compose.yml` only after approval. Images pinned by digest. Only Caddy publishes ports. |
 | `Caddyfile` | Serves `verify.growvera.com.au`. Two routes are public. Everything else gets a 404. |
 | `.env.example` | Settings template. Copy to `.env` on the VPS and fill in. |
 | `.gitignore` | Keeps `.env`, `data/`, `config/` and `test-addresses.txt` out of git. |
