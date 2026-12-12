@@ -135,7 +135,7 @@ Small-business contracts are covered by the unfair contract terms regime (penalt
 
 **Questions.**
 - (a) When we configure the client's tool, are we the "sender" or "authoriser" of those texts under the Spam Act, or only the client?
-- (b) Is a missed-call text-back (reply to the caller's own call) a commercial electronic message needing consent, or a reply to an enquiry?
+- (b) Is a missed-call text-back (reply to the caller's own call) a commercial electronic message needing consent and sender identification (s17), or a reply to an enquiry?
 - (c) Is clause 10's warranty from the client enough, or do we need our own check?
 
 **If no:** add a per-client consent checklist to onboarding (WS6) and a clause making the client the sender and authoriser.
@@ -150,6 +150,7 @@ Small-business contracts are covered by the unfair contract terms regime (penalt
 - (a) What must the consent check confirm (express opt-in at sale; inferred consent from an existing relationship and its limits; when the relationship "ends")?
 - (b) Are review requests to recent customers commercial electronic messages?
 - (c) Who carries the risk between GrowVera and the client?
+- (d) **Rebate re-quote messages** (Pipeline, or a one-off sprint): a message to each open battery quote before the 1 Mar and 1 Apr 2027 rebate step-downs. Is a message to someone who asked for a quote in the last few months covered by inferred consent from that enquiry, and for how long after the enquiry?
 
 **If no:** drop reactivation from the Pipeline plan, or limit it to customers with a recorded marketing opt-in.
 

@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             {/* Matches RESPONSE_TEST_LABEL in src/lib/qualify.ts (WS2, PR #58). Keep them in step. */}
-            <strong>If you ask us to test how fast your business replies:</strong> that you agreed, and when. We then send one enquiry through your own website&apos;s enquiry form, at a random time in the following 7 days, clearly labelled as a GrowVera test. We record when it was sent, when your business replied and the reply itself, and report how long the reply took. We never phone you for this test. We don&apos;t send a test unless you ask for one.
+            <strong>If you ask us to test how fast your business replies:</strong> that you agreed, and when. We then send one enquiry through your own website&apos;s enquiry form, at a random time in the following 7 days, clearly labelled as a GrowVera test. We record when it was sent and when your business replied. Your reply reaches us by email; we record only how long it took and do not copy the reply into our records. We never phone you for this test. We don&apos;t send a test unless you ask for one.
           </li>
           <li>
             <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form. Our hosts&apos; standard request logs (section 5) may also record the address of a page you visit, including any tags in it.
@@ -137,8 +137,8 @@ export default function PrivacyPage() {
         <P>We share personal information only with the service providers that help us run GrowVera, and only what each one needs.</P>
         <Ul>
           <li>
-            {/* TODO(WS4/WS6): confirm the D1 location hint; remove Airtable once CRM_BACKEND=d1 is live and the old base is deleted. */}
-            <strong>Cloudflare</strong> (United States company, data centres worldwide) hosts the website and stores our records in its database (D1): enquiries, form answers, Scorecards, client records, payment references, the do-not-contact list, email logs and, for a business we contact first, its details, email address and the record of where and when we found it. Until we finish moving these records from <strong>Airtable</strong> (United States), Airtable also holds them.
+            {/* D1 database growvera-crm: location hint "oc" (docs/hosting/d1-plan.md). TODO(hosting): remove Airtable once CRM_BACKEND=d1 is live and the old base is deleted. */}
+            <strong>Cloudflare</strong> (United States company, data centres worldwide) hosts the website and stores our records in its database (D1), primarily in its Oceania region: enquiries, form answers, Scorecards, client records, payment references, the do-not-contact list, email logs and, for a business we contact first, its details, email address and the record of where and when we found it. Until we finish moving these records from <strong>Airtable</strong> (United States), Airtable also holds them.
           </li>
           <li>
             {/* TODO(WS1/hosting): remove Vercel after the DNS cutover. */}
@@ -172,10 +172,10 @@ export default function PrivacyPage() {
             <strong>OpenRouter</strong> (United States), and the language model it sends each request to (in the United States or, depending on the model, other countries including China), pick out business names from AI answers and help write the Scorecard, reports and demo pages. The answer text can name local businesses. When we build a demo page or notes about a business, they also receive its public listing details (name, trade, area, address, phone, rating, review count, opening hours, photos and logo link), the checks we ran on its website, the findings of our AI-answer check, including the names of other businesses those answers mention, the link to its private report, the demo link and screenshots of the demo page.
           </li>
           <li>
-            <strong>Anthropic</strong> (United States) writes and checks our first-contact emails before they are sent. It receives the draft, which includes the business&apos;s name, its website and what we found on it. Anthropic&apos;s terms for this service say it does not use this content to train its models.
+            <strong>Anthropic</strong> (United States) handles every language-model task that involves a business&apos;s or a person&apos;s details: it drafts and checks our first-contact emails and replies, helps draft Scorecards, and picks which finding about a business&apos;s website to mention. It receives what each task needs, such as the business&apos;s name, its website, what we found on it and your answers to the optional questions. Anthropic&apos;s terms for this service say it does not use this content to train its models.
           </li>
           <li>
-            <strong>Google</strong> (United States, data processed in any country where it has facilities) provides language models that help choose the wording of some first-contact emails. They receive only the trade, the kind of finding and a template sentence, never personal or business details.
+            <strong>Google</strong> (United States, data processed in any country where it has facilities) provides language models used only for tasks with no personal or business details, such as general wording variants and internal summaries without names. Our software stops any task that contains a business&apos;s or a person&apos;s details from reaching them.
           </li>
           <li>
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
