@@ -79,6 +79,8 @@ export interface ProviderDeps {
   client: InstantlyClient;
   /** The do-not-contact list, read strictly (throws when it cannot be read). */
   assertNotSuppressed(email: string): Promise<void>;
+  /** Every address on the CRM Suppression table, lowercased, read strictly (throws when it cannot be read). The web unsubscribe link writes only there. */
+  listSuppressed(): Promise<string[]>;
   /** The live Privacy Policy describes first contact (throws when not). */
   assertPolicyLive(): Promise<void>;
   /** The signed unsubscribe page URL for one address (throws when UNSUBSCRIBE_SECRET is missing). */
@@ -122,6 +124,76 @@ export function stateLedger(state: OutreachState): SpendLedger {
       while (keys.length > 200) delete spend[keys.shift()!];
     },
   };
+}
+
+/** Hides addresses from error text before it goes into a status, a log line or an incident. Same pattern as gates.ts. */
+const redact = (s: string) => s.replace(/[^\s@<>()"']+@[^\s@<>()"']+/g, "[address]");
+
+/** Suppression target for one provider tick: Instantly's blocklist AND removal from every configured campaign. Throws (after trying every campaign) if any step fails. */
+export function providerSuppressTarget(cfg: Pick<ProviderConfig, "campaignA" | "campaignB">, client: InstantlyClient): NonNullable<SuppressTargets["provider"]> {
+  return {
+    async blocklist(email) {
+      // Block and every campaign delete are independent: attempt all, then report every failure (steps only, no address).
+      const failures: string[] = [];
+      const attempt = async (what: string, fn: () => Promise<unknown>) => {
+        try {
+          await fn();
+        } catch (e) {
+          failures.push(`${what}: ${redact(e instanceof Error ? e.message : String(e))}`);
+        }
+      };
+      await attempt("block", () => client.block(email));
+      for (const id of [cfg.campaignB, cfg.campaignA].filter(Boolean)) await attempt(`delete from campaign ${id}`, () => client.deleteLeadByEmail(id, email));
+      if (failures.length) throw new Error(`provider suppression failed (${failures.join("; ")})`);
+    },
+  };
+}
+
+/**
+ * Carries every local suppression to Instantly (block + delete from every campaign) and records
+ * `provider_suppressed` only when that worked for all of the lead's addresses. Runs every tick for
+ * each suppressed lead that was ever uploaded and is not yet recorded, whoever suppressed it. A
+ * failure opens an "all" incident (sending stays paused) and is retried next tick. Never throws.
+ */
+export async function ensureProviderSuppression(store: LeadStore, cfg: Pick<ProviderConfig, "campaignA" | "campaignB">, client: InstantlyClient, now: Date, who: string): Promise<string[]> {
+  const log: string[] = [];
+  const at = now.toISOString();
+  let pending: string[] = [];
+  try {
+    const kinds = new Map<string, Set<string>>();
+    for (const e of store.events()) {
+      if (e.type === "suppress" || e.type === "send_attempt" || e.type === "provider_suppressed") {
+        if (!kinds.has(e.leadId)) kinds.set(e.leadId, new Set());
+        kinds.get(e.leadId)!.add(e.type);
+      }
+    }
+    pending = [...kinds].filter(([, k]) => k.has("suppress") && k.has("send_attempt") && !k.has("provider_suppressed")).map(([id]) => id);
+  } catch (e) {
+    pending = [];
+    log.push(`could NOT read events to carry suppressions to Instantly: ${redact(e instanceof Error ? e.message : String(e))}`);
+    try {
+      store.appendEvent({ type: "incident", leadId: "-", at, scope: "all", open: true, detail: `read suppressions for Instantly: ${redact(e instanceof Error ? e.message : String(e))}`, by: who });
+    } catch {
+      /* the log line above is all that can be said */
+    }
+  }
+  const target = providerSuppressTarget(cfg, client);
+  for (const leadId of pending) {
+    try {
+      for (const c of store.contacts(leadId)) await target.blocklist(c.email);
+      store.appendEvent({ type: "provider_suppressed", leadId, at, by: who });
+      log.push(`${leadId}: blocked and removed at Instantly`);
+    } catch (e) {
+      const detail = `suppress at the provider ${leadId}: ${redact(e instanceof Error ? e.message : String(e))}`;
+      log.push(`could NOT ${detail}`);
+      try {
+        store.appendEvent({ type: "incident", leadId, at, scope: "all", open: true, detail, by: who });
+      } catch {
+        log.push(`could NOT record the incident for ${leadId}`);
+      }
+    }
+  }
+  return log;
 }
 
 const SEEN_KEEP = 2000;
@@ -170,20 +242,36 @@ export async function syncFromProvider(store: LeadStore, cfg: ProviderConfig, de
   const p = stateOf(state);
   const log: string[] = [];
   const alerts: string[] = [];
-  const targets: SuppressTargets = { crm: deps.crmSuppress, provider: { blocklist: (e) => deps.client.block(e) } };
+  // Instantly's side is carried out by ensureProviderSuppression (every tick, retried until it works).
+  const targets: SuppressTargets = { crm: deps.crmSuppress };
   const at = now.toISOString();
   const campaigns = [cfg.campaignB, cfg.campaignA].filter(Boolean);
   const suppressed = (leadId: string) => store.events(leadId).some((e) => e.type === "suppress");
+
+  // The web unsubscribe link writes only the CRM Suppression table: read it once and carry every match to Instantly.
+  const listed = new Set((await deps.listSuppressed()).map((e) => e.trim().toLowerCase()));
+  if (listed.size) {
+    const attempted = new Set(store.events().filter((e) => e.type === "send_attempt").map((e) => e.leadId));
+    for (const leadId of attempted) {
+      if (suppressed(leadId) || !store.contacts(leadId).some((c) => listed.has(c.email.trim().toLowerCase()))) continue;
+      const lines = await suppressEverywhere(store, leadId, "unsubscribed (link or Suppression list)", now, by, targets);
+      log.push(`${leadId}: unsubscribed (list); ${lines.join("; ")}`);
+    }
+  }
 
   for (const campaignId of campaigns) {
     // Replies.
     for (const m of await allEmails(deps.client, campaignId, "received", p.receivedSince[campaignId])) {
       if (p.seen.includes(m.id)) continue;
-      remember(p, m.id);
-      if (!p.receivedSince[campaignId] || m.timestamp_created > p.receivedSince[campaignId]) p.receivedSince[campaignId] = m.timestamp_created;
+      // The id and the cursor move only after the reply and any suppression are recorded: a failure retries it next tick.
+      const handled = () => {
+        remember(p, m.id);
+        if (!p.receivedSince[campaignId] || m.timestamp_created > p.receivedSince[campaignId]) p.receivedSince[campaignId] = m.timestamp_created;
+      };
       const leadId = leadFor(store, m.lead);
       if (!leadId) {
         log.push(`reply ${m.id}: not one of our contacts; left for Basem in the Unibox`);
+        handled();
         continue;
       }
       const text = ownWords(m.body?.text ?? m.content_preview ?? "");
@@ -195,33 +283,43 @@ export async function syncFromProvider(store: LeadStore, cfg: ProviderConfig, de
         const lines = await suppressEverywhere(store, leadId, c.kind === "unclear" ? "unclear reply: treated as an opt-out" : `replied ${c.kind}`, now, by, targets);
         log.push(`${leadId}: ${c.kind}; ${lines.join("; ")}`);
       } else log.push(`${leadId}: ${c.kind}`);
+      // An opt-out without a local suppress event is not handled. Stop this campaign's replies here, so the cursor
+      // never moves past it (a later reply would otherwise advance it); the next tick reprocesses from this one.
+      if (optOut && !suppressed(leadId)) break;
       if (c.kind === "yes" || c.kind === "not_now" || c.kind === "unclear") alerts.push(`${leadId} ${c.kind}`);
+      handled();
     }
     // Sends: the first one for a lead is email 1 (recorded at upload), then follow-ups 1 and 2.
     for (const m of await allEmails(deps.client, campaignId, "sent", p.sentSince[campaignId])) {
       if (p.seen.includes(m.id)) continue;
+      const leadId = leadFor(store, m.lead);
+      if (leadId) {
+        const n = (p.sentCount[leadId] ?? 0) + 1;
+        if (n === 2 || n === 3) store.appendEvent({ type: "email_sent", leadId, at: m.timestamp_created, step: n === 2 ? "followup1" : "followup2", by });
+        p.sentCount[leadId] = n;
+      }
       remember(p, m.id);
       if (!p.sentSince[campaignId] || m.timestamp_created > p.sentSince[campaignId]) p.sentSince[campaignId] = m.timestamp_created;
-      const leadId = leadFor(store, m.lead);
-      if (!leadId) continue;
-      const n = (p.sentCount[leadId] = (p.sentCount[leadId] ?? 0) + 1);
-      if (n === 2 || n === 3) store.appendEvent({ type: "email_sent", leadId, at: m.timestamp_created, step: n === 2 ? "followup1" : "followup2", by });
     }
     // Bounces and unsubscribes Instantly recorded (including its List-Unsubscribe header).
+    // Read every page first: suppression deletes the lead from the campaign, which must not move the paging cursor.
+    const gone: { leadId: string; bounce: boolean }[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < 200; page++) {
       const r = await deps.client.listLeads(campaignId, cursor);
       for (const l of r.items) {
         if (l.status !== LEAD_STATUS.bounced && l.status !== LEAD_STATUS.unsubscribed) continue;
         const leadId = leadFor(store, l.email);
-        if (!leadId || suppressed(leadId)) continue;
-        const bounce = l.status === LEAD_STATUS.bounced;
-        store.appendEvent({ type: "reply", leadId, at, bounce, optOut: true, by, kind: "unsubscribe" });
-        const lines = await suppressEverywhere(store, leadId, bounce ? "bounced" : "unsubscribed through Instantly", now, by, targets);
-        log.push(`${leadId}: ${bounce ? "bounced" : "unsubscribed"}; ${lines.join("; ")}`);
+        if (leadId) gone.push({ leadId, bounce: l.status === LEAD_STATUS.bounced });
       }
       if (!r.next) break;
       cursor = r.next;
+    }
+    for (const { leadId, bounce } of gone) {
+      if (suppressed(leadId)) continue;
+      store.appendEvent({ type: "reply", leadId, at, bounce, optOut: true, by, kind: "unsubscribe" });
+      const lines = await suppressEverywhere(store, leadId, bounce ? "bounced" : "unsubscribed through Instantly", now, by, targets);
+      log.push(`${leadId}: ${bounce ? "bounced" : "unsubscribed"}; ${lines.join("; ")}`);
     }
   }
   return { log, alerts };
@@ -234,7 +332,8 @@ export async function holdReason(store: LeadStore, cfg: ProviderConfig, deps: Pr
   const day = sydneyYmd(now);
   // A business day in Sydney: any time between 00:00 and 23:59 on Mon-Fri that is not a listed holiday.
   if (!sendingHoursOk(new Date(`${day}T12:00:00+10:00`))) return `${day} is not a sending day (weekend or public holiday)`;
-  const open = openIncidents(store);
+  // An upload incident does not pause the campaign (already uploaded leads keep their follow-ups); it blocks nothing and closes itself after the next upload that succeeds.
+  const open = openIncidents(store).filter((i) => i.scope !== "upload");
   if (open.length) return `open incident (${open[0].scope}): ${open[0].detail}`;
   const brake = bounceBrake(store, now, cfg.bounceMax);
   if (brake.paused) return `bounce brake: ${brake.bounces} bounces in ${brake.sends} sends over 14 days`;
@@ -313,7 +412,7 @@ export async function uploadProblems(store: LeadStore, q: QueueItem, deps: Provi
     await deps.assertNotSuppressed(contact.email);
     await deps.assertPolicyLive();
   } catch (err) {
-    out.push((err as Error).message.replace(/[^\s@<>()"']+@[^\s@<>()"']+/g, "[address]"));
+    out.push(redact((err as Error).message));
   }
   return out;
 }
@@ -344,7 +443,18 @@ export async function providerTick(
     io.save(state);
     return { status, uploaded, log };
   };
-  if (!cfg.campaignB) return done("not configured: INSTANTLY_CAMPAIGN_B is not set, nothing synced or sent");
+  if (!cfg.campaignB) {
+    // Without campaign B nothing is synced, so campaign A must not keep sending unwatched.
+    try {
+      await setRunning(cfg, deps, state, false);
+    } catch (err) {
+      const detail = `could not pause the Instantly campaign: ${redact((err as Error).message)}`;
+      store.appendEvent({ type: "incident", leadId: "-", at, scope: "all", open: true, detail, by });
+      await deps.notify("Outreach: could not pause Instantly", `${detail}\n\nPause the campaign by hand in Instantly now.`);
+      return done(detail);
+    }
+    return done("not configured: INSTANTLY_CAMPAIGN_B is not set, nothing synced or sent");
+  }
 
   // 1. Sync, whatever the mode.
   try {
@@ -363,8 +473,21 @@ export async function providerTick(
     }
   } catch (err) {
     // Could not read replies: an opt-out may be waiting. Stop sending until someone looks.
-    const detail = `sync from Instantly failed: ${(err as Error).message}`;
+    const detail = `sync from Instantly failed: ${redact((err as Error).message)}`;
     store.appendEvent({ type: "incident", leadId: "-", at, scope: "sync", open: true, detail, by });
+    log.push(detail);
+  }
+
+  // 1b. Carry local suppressions to Instantly, retried every tick until recorded (provider_suppressed).
+  try {
+    log.push(...(await ensureProviderSuppression(store, cfg, deps.client, now, by)));
+  } catch (err) {
+    const detail = `suppress at the provider failed: ${redact((err as Error).message)}`;
+    try {
+      store.appendEvent({ type: "incident", leadId: "-", at, scope: "all", open: true, detail, by });
+    } catch {
+      /* logged below */
+    }
     log.push(detail);
   }
 
@@ -373,23 +496,23 @@ export async function providerTick(
   try {
     reason = await holdReason(store, cfg, deps, state, now);
   } catch (err) {
-    reason = `could not check whether sending may run: ${(err as Error).message}`;
+    reason = `could not check whether sending may run: ${redact((err as Error).message)}`;
   }
   try {
     await setRunning(cfg, deps, state, reason === null);
   } catch (err) {
-    const detail = `could not ${reason === null ? "activate" : "pause"} the Instantly campaign: ${(err as Error).message}`;
+    const detail = `could not ${reason === null ? "activate" : "pause"} the Instantly campaign: ${redact((err as Error).message)}`;
     store.appendEvent({ type: "incident", leadId: "-", at, scope: "all", open: true, detail, by });
     if (reason !== null) await deps.notify("Outreach: could not pause Instantly", `${detail}\n\nPause the campaign by hand in Instantly now.`);
     return done(detail);
   }
   if (reason !== null) return done(`paused: ${reason}`);
 
-  // 3. Queue, approve, upload. Any error stops this tick, opens an incident (sending pauses next tick) and still saves the state.
+  // 3. Queue, approve, upload. Any error stops this tick, opens an upload incident (closed by the next successful upload) and still saves the state.
   try {
     return await queueAndUpload();
   } catch (err) {
-    const detail = `upload stopped: ${(err as Error).message.replace(/[^\s@<>()"']+@[^\s@<>()"']+/g, "[address]")}`;
+    const detail = `upload stopped: ${redact((err as Error).message)}`;
     store.appendEvent({ type: "incident", leadId: "-", at, scope: "upload", open: true, detail, by });
     log.push(detail);
     return done(detail);
@@ -432,6 +555,7 @@ export async function providerTick(
     store.appendEvent({ type: "email_sent", leadId: q.leadId, at, step: "email", by });
     stateOf(state).sentCount[q.leadId] ??= 0;
     uploaded.push(q.key);
+    if (openIncidents(store).some((i) => i.scope === "upload")) store.appendEvent({ type: "incident", leadId: "-", at, scope: "upload", open: false, detail: "an upload succeeded again", by });
   }
   return done(uploaded.length ? `uploaded ${uploaded.length}` : "nothing approved to upload");
   }

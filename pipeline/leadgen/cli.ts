@@ -43,10 +43,10 @@ import { collectAddress, COLLECTOR_VERSION } from "./collect";
 import { recordEvidence, type EvidenceWriter } from "./evidence";
 import { outreachConfig, outreachStateIO, ownerApprovesToday, realDeps, tick } from "./autosend";
 import { campaignBody, instantlyClient } from "./instantly";
-import { providerConfig, providerTick, queueSequences, weeklyCleanup, type ProviderDeps } from "./provider";
+import { ensureProviderSuppression, providerConfig, providerTick, queueSequences, weeklyCleanup, type ProviderDeps } from "./provider";
 import { draftSequence } from "./sequence";
 import { exportRows, spotCheckSample, toCsv, weeklySummary } from "./export";
-import { openIncidents } from "./gates";
+import { openIncidents, suppressEverywhere, type SuppressTargets } from "./gates";
 import { replySla, REPLY_SLA_HOURS } from "./replies";
 import { realTransport, route as routeLlm, type RouteOpts, type SpendLedger } from "../llmRoute";
 import { openCrmStore, type CrmSession } from "./crmStore";
@@ -380,6 +380,15 @@ function need<T>(v: T | undefined, what: string): T {
 /** The redacting console is installed once per process (nested runs reuse it). */
 let redacting = false;
 
+/** A manual suppression: the CRM Suppression table and, when INSTANTLY_API_KEY is set, Instantly's blocklist and campaigns too. Never throws; failures open an incident. */
+async function suppressAnywhere(store: LeadStore, id: string, reason: string, now: Date, who: string): Promise<string[]> {
+  const targets: SuppressTargets = { crm: syncSuppression };
+  const lines = await suppressEverywhere(store, id, reason, now, who, targets);
+  const key = process.env.INSTANTLY_API_KEY;
+  if (key) lines.push(...(await ensureProviderSuppression(store, providerConfig(), instantlyClient({ apiKey: key }), now, who)));
+  return lines;
+}
+
 async function main(argv: string[]) {
   // The owner's local .env (UNSUBSCRIBE_SECRET, GOOGLE_PLACES_API_KEY, the CRM vars). Values already set win.
   if (existsSync(".env")) process.loadEnvFile(".env");
@@ -551,6 +560,11 @@ async function main(argv: string[]) {
         const deps: ProviderDeps = {
           client: instantlyClient({ apiKey: process.env.INSTANTLY_API_KEY }),
           assertNotSuppressed,
+          listSuppressed: async () => {
+            const crm = await import("../../src/lib/store");
+            const rows = await crm.listRecordsStrict<{ Email?: string }>(crm.TABLES.suppression());
+            return rows.map((r) => String(r.fields.Email ?? "").trim().toLowerCase()).filter(Boolean);
+          },
           assertPolicyLive: () => assertPolicyLive(),
           unsubscribeUrl: (email) => {
             if (!unsubscribeConfigured()) throw new Error("UNSUBSCRIBE_SECRET is not set, so the emails cannot carry a working unsubscribe link");
@@ -578,6 +592,7 @@ async function main(argv: string[]) {
         return;
       }
       if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop|weekly|cleanup|setup-campaign");
+      if (action === "loop" && process.env.INSTANTLY_API_KEY) throw new Error("INSTANTLY_API_KEY is set: run outreach tick on a schedule; the Instantly path has no loop");
       const sender = realSender();
       if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       if (session && action === "loop") throw new Error("with --store crm, run `outreach tick` on a schedule (one tick per run)");
@@ -703,7 +718,7 @@ async function main(argv: string[]) {
       const id = need(sub, "LEAD_ID");
       recordCall(store, { leadId: id, result: need(values.result, "--result") as CallResult, note: values.note, by: by() }, now);
       console.log(`call recorded for ${id}${isSuppressed(store, id) ? " (SUPPRESSED: nothing more goes to them)" : ""}`);
-      if (isSuppressed(store, id)) for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), "opted out on a call")) console.log(line);
+      if (isSuppressed(store, id)) for (const line of await suppressAnywhere(store, id, "opted out on a call", now, by())) console.log(line);
       return;
     }
     case "consent": {
@@ -721,7 +736,7 @@ async function main(argv: string[]) {
         await gatedTransition(store, q.key, "cancelled", who, now, { note: `suppressed: ${reason}` });
       }
       console.log(`${id} suppressed in the local log.`);
-      for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), reason)) console.log(line);
+      for (const line of await suppressAnywhere(store, id, reason, now, who)) console.log(line);
       return;
     }
     case "email-sent": {

@@ -40,6 +40,8 @@ export interface InstantlyClient {
   addLeads(campaignId: string, leads: { email: string; company_name?: string; website?: string; custom_variables: Record<string, string> }[], idempotencyKey: string): Promise<{ uploaded: number; skipped: number }>;
   listLeads(campaignId: string, cursor?: string): Promise<{ items: InstantlyLead[]; next?: string }>;
   deleteLeads(campaignId: string, status: number): Promise<void>;
+  /** Removes every lead with this address from one campaign (list with `contacts`, then DELETE /leads/{id}). Throws on any failure. */
+  deleteLeadByEmail(campaignId: string, email: string): Promise<void>;
   listEmails(o: { campaignId: string; type: "received" | "sent"; since?: string; cursor?: string }): Promise<{ items: InstantlyEmail[]; next?: string }>;
   block(value: string): Promise<void>;
   getCampaign(id: string): Promise<Record<string, unknown>>;
@@ -139,6 +141,18 @@ export function instantlyClient(o: { apiKey: string; baseUrl?: string; fetchImpl
 
     async deleteLeads(campaignId, status) {
       await call("DELETE", "/leads", { body: { campaign_id: campaignId, status, limit: 1000 } });
+    },
+
+    async deleteLeadByEmail(campaignId, email) {
+      const want = email.trim().toLowerCase();
+      // Re-list after deleting: the list is filtered to this address, so an empty answer means none is left.
+      for (let round = 0; round < 5; round++) {
+        const r = (await call("POST", "/leads/list", { body: { campaign: campaignId, contacts: [want], limit: 100 } })) as { items?: InstantlyLead[] };
+        const ids = (r.items ?? []).filter((l) => l.email.trim().toLowerCase() === want).map((l) => l.id);
+        if (!ids.length) return;
+        for (const id of ids) await call("DELETE", `/leads/${encodeURIComponent(id)}`);
+      }
+      throw new Error(`instantly deleteLeadByEmail ${campaignId}: lead still listed after 5 rounds`);
     },
 
     async listEmails({ campaignId, type, since, cursor }) {

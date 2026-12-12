@@ -198,6 +198,8 @@ export type LeadEvent =
   | { type: "model"; leadId: string; at: string; task: string; promptVersion: string; model: string; verdict: "pass" | "fail" | "held"; note?: string; by: string }
   /** A sending-path incident. While one is open for a scope ("all", a mailbox or a step), sending for that scope pauses. leadId is "-" when not about one lead. */
   | { type: "incident"; leadId: string; at: string; scope: string; open: boolean; detail: string; by: string }
+  /** Instantly's block and removal from every campaign succeeded for all of a suppressed lead's addresses (provider.ts). Until then it is retried every tick. */
+  | { type: "provider_suppressed"; leadId: string; at: string; by: string }
   /** Written (and saved) just before an automatic send, so a crash can never lead to a second send. */
   | { type: "send_attempt"; leadId: string; at: string; key: string; by: string }
   /** The collector's result for this lead: accepted (evidence in the CRM) or why it was skipped. */

@@ -31,6 +31,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { defaultDeps, safeGet, type FetchDeps } from "./fetchSafe";
+import { autoApprovalAllowed, openIncidents } from "./gates";
 import { OPT_OUT } from "./outcomes";
 import { gatedTransition, transition, draftSha, weeklyCap, weeklyLetterCount } from "./queue";
 import { sendingHoursOk, sydneyYmd, dueTouches } from "./schedule";
@@ -291,6 +292,10 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
     return done(`paused: ${why}`);
   }
 
+  // Any open incident (a failed suppression, a failed sync) stops sending until someone closes it.
+  const open = openIncidents(store);
+  if (open.length) return done(`paused: open incident (${open[0].scope}): ${open[0].detail.replace(/[^\s@<>()"']+@[^\s@<>()"']+/g, "[address]")}`);
+
   if (state.dns?.day !== day) {
     const r = await deps.dnsOk(cfg.domain, cfg.dkimSelector);
     state.dns = { day, ...r };
@@ -298,7 +303,7 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
   if (!state.dns.ok) return done(`DNS check failed for ${cfg.domain}: ${state.dns.detail}`);
 
   await queueDue();
-  const autoNow = cfg.mode === "auto" && state.sendingDays.filter((d) => d !== day).length >= cfg.batchDays;
+  const autoNow = cfg.mode === "auto" && state.sendingDays.filter((d) => d !== day).length >= cfg.batchDays && autoApprovalAllowed(store);
   if (autoNow) await approveBatch(store, "outreach-auto", now);
   else if (!state.batchApproved.includes(day) && store.queue().some((q) => q.status === "pending_review")) {
     return done(`waiting for today's batch approval: npm run leads -- outreach approve-batch --by Basem (${store.queue().filter((q) => q.status === "pending_review").length} pending)`);

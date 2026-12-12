@@ -98,6 +98,11 @@ export function fakeInstantly(): FakeInstantly {
       }
     },
 
+    async deleteLeadByEmail(campaignId, email) {
+      calls.push(`deleteLeadByEmail ${campaignId}`);
+      for (const [id, l] of [...leads]) if (l.campaign === campaignId && norm(l.email) === norm(email)) leads.delete(id);
+    },
+
     async listEmails({ campaignId, type, since, cursor }) {
       calls.push(`listEmails ${campaignId} ${type}`);
       const rows = emails
