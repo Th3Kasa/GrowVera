@@ -35,6 +35,8 @@ jobs:
         run: npm run cell:test
       - name: Lead generation system (offline fixtures, no network, no Places key)
         run: npm run leads:test
+      - name: Running-cost ledger
+        run: npm run costs:test
       - name: SEO metadata regression
         run: npm run seo:check
       - name: Env var list matches the code (drift guard)
