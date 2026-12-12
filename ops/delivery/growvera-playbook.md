@@ -4,9 +4,19 @@ GrowVera runs its own plan work on growvera.com.au, so clients can see real, dat
 
 The per-plan checklists are in this folder:
 
-- `enquiry-fix.md`
-- `local-growth.md`
-- `multi-crew.md`
+- `enquiry-fix.md` (Stop the Leaks)
+- `local-growth.md` (Never Miss a Job)
+- `multi-crew.md` (Pipeline)
+
+<!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
+
+Shared references, used by the checklists above:
+
+- `missed-call-text-back.md`
+- `job-software-triggers.md`
+- `gbp-suspension-risk.md`
+- `rebate-requote-sprint.md`
+- `monthly-report.md`
 
 ## Owner decisions this playbook follows
 
@@ -36,14 +46,18 @@ Save each item with its date, in a private place (not this repository).
 
 | Plan item | On GrowVera | Real or stand-in |
 |---|---|---|
-| Tap-to-call and quote button on core pages (Enquiry Fix) | Check the home, industry and /book pages on a phone and log the result. | Real |
-| Business details tagged (Enquiry Fix) | Re-run the validators on the core pages; log the result. | Real |
-| 90-day action list (Enquiry Fix) | Keep GrowVera's own list, updated monthly. | Real |
+| Tap-to-call and quote button on core pages (Stop the Leaks) | Check the home, industry and /book pages on a phone and log the result. | Real |
+| Business details tagged (Stop the Leaks) | Re-run the validators on the core pages; log the result. | Real |
+| 90-day action list (Stop the Leaks) | Keep GrowVera's own list, updated monthly. | Real |
 | Profile clean-up and 4 updates a month | Not on GrowVera (no profile). Shown on the first client, with written OK. | Client demo |
 | Review requests and reply drafts | Stand-in: a sample request and reply on test data. | Stand-in |
 | Follow-up on quotes and missed enquiries | Stand-in: the follow-up sequence run on test leads in a test pipeline. | Stand-in |
+| Missed-call text-back (Never Miss a Job, Stop the Leaks) | Stand-in: text-back run on a test number, per `missed-call-text-back.md`. Labelled test data only. | Stand-in |
+| Job software triggers: quote follow-up, review requests, lead-source tags (Never Miss a Job, Pipeline) | Stand-in: the triggers in `job-software-triggers.md` checked on test jobs in a test account. Labelled test data only. | Stand-in |
+| Response test (Never Miss a Job, Pipeline) | Real: one labelled test enquiry through GrowVera's own form, with the reply time logged. | Real |
+| Monthly client report in Evidence (`monthly-report.md`) | Real: the six sections, built from GrowVera's own records, as a dated PDF. The Business Profile sections show as not applicable, because GrowVera has no profile. | Real |
 | Routing across lead sources | Stand-in: test enquiries from labelled sample sources. | Stand-in |
-| 1 new page a month (Local Growth) or 3 to 4 a month (Multi-Crew) | Real pages on growvera.com.au, written to the same rules and checked with `src/lib/claims.ts`. | Real |
+| 1 new page a month (Never Miss a Job) or 3 to 4 a month (Pipeline) | Real pages on growvera.com.au, written to the same rules and checked with `src/lib/claims.ts`. | Real |
 | Directory details match | Real for the directories GrowVera is listed on; log each. | Real |
 | Search and AI visibility check | Real: Step 1 checks, re-run monthly. | Real |
 | Quote-page improvements | Real: one logged change a month to /book or the free-check form, with before and after enquiry counts. | Real |
