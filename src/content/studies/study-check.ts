@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { findBannedClaims } from "../../lib/claims";
-import { buildStudy, limitOwn, SUPPRESSED, type MiniCheckRow, type Study } from "../../../pipeline/leadgen/study";
+import { buildStudy, limitOwn, miniCheckFromStore, SUPPRESSED, type MiniCheckRow, type Study } from "../../../pipeline/leadgen/study";
 import type { Lead, SiteCheck } from "../../../pipeline/leadgen/types";
 import { PLANNED_STUDIES } from "./planned";
 
@@ -119,6 +119,24 @@ assert.throws(() => limitOwn(dated, 0), /positive integer/);
 assert.throws(() => limitOwn(dated, 1.5), /positive integer/);
 assert.throws(() => limitOwn(dated, -3), /positive integer/);
 assert.equal(buildStudy(limitOwn(dated, 30), OPTS).n, 30, "limited set feeds buildStudy");
+
+// 7b. --from-store: miniCheckFromStore keeps the latest row per own lead, skips undefined, and never asks about non-own leads.
+const storeRows = new Map<string, MiniCheckRow>([
+  [`lg-test-${pad(0)}`, row(0, { aiAnswersChecked: 5, aiAnswersNamingAnyInstaller: 1 })],
+  [`lg-test-${pad(2)}`, row(2, { aiAnswersChecked: 5, aiAnswersNamingAnyInstaller: 0 })],
+  [`lg-test-${pad(OWN)}`, row(OWN, { aiAnswersChecked: 9, aiAnswersNamingAnyInstaller: 9 })], // unreachable: must be skipped
+]);
+const asked: string[] = [];
+const fromStore = miniCheckFromStore(leads, (id) => {
+  asked.push(id);
+  return storeRows.get(id);
+});
+assert.deepEqual(fromStore.map((r) => r.leadId), [`lg-test-${pad(0)}`, `lg-test-${pad(2)}`], "own leads with a row, in order");
+assert.ok(!asked.includes(`lg-test-${pad(OWN)}`) && !asked.includes(`lg-test-${pad(OWN + 1)}`), "non-own leads never looked up");
+assert.equal(asked.length, OWN, "one lookup per own lead");
+const fromStoreStudy = buildStudy(leads, OPTS, fromStore);
+assert.equal(metric(fromStoreStudy, "ai_named_any").value, 10, "1 of 10 answers is 10 percent");
+assert.equal(metric(fromStoreStudy, "ai_named_any").n, 10);
 
 // 8. Planned studies: every public sentence passes the claims check.
 assert.equal(PLANNED_STUDIES.length, 1);

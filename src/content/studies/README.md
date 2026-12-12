@@ -46,9 +46,9 @@ not in the sitemap.
 
 Studies that are announced but not yet run are listed in `planned.ts` (`PLANNED_STUDIES`). Their page at `/research/<slug>` shows "Data pending", the planned window, what will be measured and the method and limits. It shows no numbers, and it is always `noindex, nofollow`, whatever else is true. A real study with the same slug replaces the planned page. When a planned study is run, build it with the study command and remove its entry from `planned.ts`.
 
-## Mini-check input (`--mini-check`)
+## Mini-check input (`--from-store`, the normal path)
 
-The study can add a "AI answers" table from the mini-check results. Pass a JSON file holding an array of rows, one per lead, joined to the lead store by `leadId`:
+The study can add an "AI answers" metric from the mini-check results. Pass `--from-store` to read them from the lead store. These are the rows recorded by `recordMiniCheck` in `pipeline/leadgen/minicheck.ts`, and the study uses the latest row for each own-site lead (`latestMiniCheck`):
 
 ```ts
 interface MiniCheckRow {
@@ -59,14 +59,16 @@ interface MiniCheckRow {
 }
 ```
 
+`--mini-check <file.json>` takes the same rows as a JSON array. Use it only for offline fixtures. It cannot be combined with `--from-store`.
+
 Rows for leads that are not own sites are ignored. The study shows the share of AI answers that named any installer (suppressed under 5 answers).
 
-Review counts are never accepted: Google Places review counts may not be stored (Maps Platform terms; ops/icp.md). Without the flag the study is built exactly as before, with no `metrics`.
+Review counts are never accepted: Google Places review counts may not be stored (Maps Platform terms; ops/icp.md). Without either flag the study is built exactly as before, with no `metrics`.
 
 Run on the first 100 own sites, oldest check first:
 
 ```sh
-npx tsx pipeline/leadgen/study.ts --slug sydney-installers-on-a-phone --title "100 Sydney solar, battery and HVAC installers, checked on a phone" --trade both --area "Sydney" --limit 100 --mini-check data/mini-check.json
+npx tsx pipeline/leadgen/study.ts --slug sydney-installers-on-a-phone --title "100 Sydney solar, battery and HVAC installers, checked on a phone" --trade both --area "Sydney" --limit 100 --from-store
 ```
 
 Offline checks for this input: `npx tsx src/content/studies/study-check.ts`.
