@@ -15,10 +15,10 @@ Never escalate to ask permission for something the SOPs already allow. Do it, an
 
 ## Model escalation (client work)
 
-Ladder, data rule, gate and caps: `docs/ops/model-routing.md`. Client work (review replies, posts, pages, reports) carries client data, so it starts at Haiku 5.5 and Sonnet 5.5 checks every item; freellmapi only gets tasks with no client or prospect data (Basem, 12 Dec 2026). Move one rung up when:
+Ladder, data rule, gate and caps: `docs/ops/model-routing.md`. Client work (review replies, posts, pages, reports) carries client data. Sonnet 5.5 drafts it, Haiku 5.5 does the mechanical steps and the checker pass, and Opus 5.5 does the final check and writes nothing itself; freellmapi never gets client or prospect data (Basem, 12 Dec 2026). Move one rung up when:
 
 - A call times out or returns 5xx twice, or is rate-limited.
-- Output fails its format check twice, or Sonnet's check fails twice.
+- Output fails its format check twice, or the check (Haiku's pass or Opus's final check) fails twice.
 - `X-Routed-Via` does not name the pinned model.
 - A task runs past its time box.
 - freellmapi is down for over 1 hour: send the whole queue to Haiku.
