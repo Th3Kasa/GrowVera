@@ -1,0 +1,98 @@
+# Reacher (address verification) for GrowVera. Runs on its own small VPS, not the main one.
+#
+# Version: reacherhq/backend v0.11.11, released 30 Oct 2026.
+# Licence: MIT (since v0.11.9, 9 Oct 2026; earlier versions were AGPL with a commercial licence).
+# Upstream: GitHub, repo reacherhq/check-if-email-exists.
+# Last commit checked: 906dc8a9b120 (20 Nov 2026).
+# Image: reacherhq/backend, amd64 only. Pinned by digest.
+#
+# Caddy on this host is the only public part. It proxies two paths to reacher and
+# publishes ports 80, 443 and 443/udp. Reacher itself publishes no port.
+# Reacher checks the x-reacher-secret header (RCH__HEADER_SECRET in .env).
+#
+# Why a separate VPS: SMTP probes can get the sending IP listed. Keep that IP away
+# from the main VPS, which runs the other services.
+#
+# Caddy on this host (the caddy service below) is pinned in this file too.
+#
+# Version: Caddy 2.11.9 (alpine). Licence: Apache-2.0.
+# Upstream: github.com/caddyserver/caddy
+# Image digest checked against the registry on 12 Dec 2026.
+# Image: caddy:2.11.9-alpine, same pin as the main VPS (ops/vps/caddy/docker-compose.yml).
+#
+# To update the Caddy pin:
+#   1. Read the release notes first: github.com/caddyserver/caddy/releases
+#   2. Back up ./data (copy the folder).
+#   3. docker pull caddy:<new-tag>-alpine
+#   4. docker inspect --format '{{index .RepoDigests 0}}' caddy:<new-tag>-alpine
+#   5. Copy the new sha256 value into the caddy image line below, and update the tag to match.
+#   6. Run: docker compose up -d
+#   7. To roll back, put the old tag and digest back, then run docker compose up -d.
+#
+# To update the pins:
+#   1. Read the release notes first: GitHub, reacherhq/check-if-email-exists, releases.
+#   2. docker pull reacherhq/backend:<new-tag>
+#      (or pull caddy:<new-tag>-alpine for the Caddy pin)
+#   3. docker inspect --format '{{index .RepoDigests 0}}' reacherhq/backend:<new-tag>
+#      This prints reacherhq/backend@sha256:<digest>
+#   4. Copy the new sha256 value into the image line below, and update the tag to match.
+#   5. Back up ./data and ./config (copy the folders). Run: docker compose up -d
+#   6. To roll back, put the old tag and digest back, then run docker compose up -d.
+
+services:
+  reacher:
+    image: reacherhq/backend:v0.11.11@sha256:658de20fac2bc49360eb81c2ed365c5bdc9eb3285ff05f366328aeab990eba64
+    container_name: reacher
+    restart: unless-stopped
+    # All settings come from .env (RCH__*). Never put them in this file.
+    env_file: .env
+    # No published port. Caddy reaches it on the compose network at reacher:8080.
+    healthcheck:
+      # If the image has no wget, switch to: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/version"]
+      # Not verified against the image yet. Check it on the first deploy.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: reacher-caddy
+    restart: unless-stopped
+    # Only ACME_EMAIL is passed in (Compose reads it from .env). The Caddyfile uses
+    # it as {$ACME_EMAIL}. No env_file here, so the Reacher secret never reaches
+    # the public-facing container.
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data:/data
+      - ./config:/config
+    depends_on:
+      - reacher
+    healthcheck:
+      # Caddy's admin API listens on localhost:2019 inside the container.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true

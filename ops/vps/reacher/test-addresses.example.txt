@@ -1,0 +1,16 @@
+# Copy this file to test-addresses.txt on the VPS. That copy is gitignored.
+# Put in real addresses whose status you already know. Keep this file free of real addresses in git.
+# Use five lines, one address per line. Lines starting with # are ignored.
+#
+#   1. A mailbox you own (expect: safe)
+#   2. A second mailbox you own (expect: safe)
+#   3. A made-up name on a domain you own (expect: invalid)
+#   4. An address on a catch-all domain (expect: risky)
+#   5. An address at a large mailbox provider that you own (expect: safe)
+#
+# The lines below are placeholders. Replace them before you run ./healthcheck.sh.
+exists-1@example.com
+exists-2@example.com
+missing-name@example.com
+anyone@example.com
+provider-check@example.com
