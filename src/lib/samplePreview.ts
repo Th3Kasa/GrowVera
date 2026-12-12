@@ -4,11 +4,13 @@
  *
  * Nothing here is a result, a client, a recorded AI answer or a real business.
  * Every business name and domain comes from FICTIONAL_BUSINESSES, a list of
- * coined names checked on the date shown: no matching active name in ABN Lookup,
- * no exact match in a web search, and the .com.au domain (plus the bare-word
- * .com.au) not registered in the .au RDAP service. A clean check only covers
- * that day. scripts/pricing-check.ts and scripts/landing-check.ts fail if a
- * mock uses a name or URL that is not on this list.
+ * coined names checked on checkedOn: no matching active name in ABN Lookup and
+ * no exact match in a web search. The bare-word .com.au forms were also checked
+ * as unregistered in the .au RDAP service. Domains use the reserved .example TLD
+ * (RFC 2606 / RFC 6761), which can never be registered, so a domain can never
+ * point at a real business. A clean check only covers that day.
+ * scripts/pricing-check.ts and scripts/landing-check.ts fail if a mock uses a
+ * name or URL that is not on this list.
  *
  * Every mock that uses this data shows SAMPLE_CAPTION once, below the card. No
  * engine is named and no outcome is described: the "fixes" are neutral sample
@@ -22,24 +24,24 @@ export const SAMPLE_CAPTION = "Illustrative example using fictional businesses."
 
 export interface FictionalBusiness {
   name: string;
-  /** Shown as the result URL. Unregistered on checkedOn. */
+  /** Shown as the result URL. Uses the reserved .example TLD (RFC 2606 / RFC 6761), so it can never be registered and never points at a real business. */
   domain: string;
-  /** ISO date of the ABN Lookup, web search and RDAP checks. */
+  /** ISO date of the ABN Lookup and web search checks (and the .com.au RDAP check). */
   checkedOn: string;
 }
 
 /** The only names and domains a mock may show. Add to it only after running the same three checks. */
 export const FICTIONAL_BUSINESSES = {
-  corawatt: { name: "Corawatt Solar", domain: "corawattsolar.com.au", checkedOn: "2026-12-10" },
-  ambergrid: { name: "Ambergrid Solar", domain: "ambergridsolar.com.au", checkedOn: "2026-12-10" },
-  fernlux: { name: "Fernlux Solar", domain: "fernluxsolar.com.au", checkedOn: "2026-12-10" },
-  solmoor: { name: "Solmoor Energy", domain: "solmoorenergy.com.au", checkedOn: "2026-12-10" },
-  gridnook: { name: "Gridnook Batteries", domain: "gridnookbatteries.com.au", checkedOn: "2026-12-10" },
-  airvane: { name: "Airvane Climate", domain: "airvaneclimate.com.au", checkedOn: "2026-12-10" },
-  tidewind: { name: "Tidewind Air", domain: "tidewindair.com.au", checkedOn: "2026-12-10" },
-  ductwell: { name: "Ductwell Air", domain: "ductwellair.com.au", checkedOn: "2026-12-10" },
-  airloft: { name: "Airloft Comfort", domain: "airloftcomfort.com.au", checkedOn: "2026-12-10" },
-  tradeshortlist: { name: "Tradeshortlist", domain: "tradeshortlist.com.au", checkedOn: "2026-12-10" },
+  corawatt: { name: "Corawatt Solar", domain: "corawattsolar.example", checkedOn: "2026-12-10" },
+  ambergrid: { name: "Ambergrid Solar", domain: "ambergridsolar.example", checkedOn: "2026-12-10" },
+  fernlux: { name: "Fernlux Solar", domain: "fernluxsolar.example", checkedOn: "2026-12-10" },
+  solmoor: { name: "Solmoor Energy", domain: "solmoorenergy.example", checkedOn: "2026-12-10" },
+  gridnook: { name: "Gridnook Batteries", domain: "gridnookbatteries.example", checkedOn: "2026-12-10" },
+  airvane: { name: "Airvane Climate", domain: "airvaneclimate.example", checkedOn: "2026-12-10" },
+  tidewind: { name: "Tidewind Air", domain: "tidewindair.example", checkedOn: "2026-12-10" },
+  ductwell: { name: "Ductwell Air", domain: "ductwellair.example", checkedOn: "2026-12-10" },
+  airloft: { name: "Airloft Comfort", domain: "airloftcomfort.example", checkedOn: "2026-12-10" },
+  tradeshortlist: { name: "Tradeshortlist", domain: "tradeshortlist.example", checkedOn: "2026-12-10" },
 } as const satisfies Record<string, FictionalBusiness>;
 
 const F = FICTIONAL_BUSINESSES;

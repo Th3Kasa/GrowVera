@@ -10,16 +10,15 @@ import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { PAID_PLANS, getPlan } from "@/lib/plans";
+import { bookPlanNames, getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
 
 const founder = SITE.founderFirstName;
 const overhaul = getPlan("overhaul");
-/** Plan id → name, for the ?plan= note and the Cal.com booking notes (client side). */
-// TODO(WS2): replace with bookPlanNames() from @/lib/plans once WS2's plans.ts lands (maps slug and legacy id to name).
-const PLAN_NAMES: Record<string, string> = Object.fromEntries(PAID_PLANS.map((p) => [p.id, p.name]));
+/** Plan slug and id → name, for the ?plan= note and the Cal.com booking notes (client side). */
+const PLAN_NAMES: Record<string, string> = bookPlanNames();
 
 /**
  * Noindex, follow: a booking page is not a search landing page. No canonical, so
