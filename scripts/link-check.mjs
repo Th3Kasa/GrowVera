@@ -45,7 +45,7 @@ const PURGE = [
   "Managed plan", "Sole trader", "sole trader", "Not registered for GST",
   "not registered for GST", "Online only", "online only",
   "No street address is published", "stores a request", "no promised turnaround",
-  "does not produce a result", "Ducted air-con", "Solar and battery",
+  "does not produce a result", "Solar and battery",
   "Solar + battery", "Example only", "made-up data", "AI Visibility Check", "no bots",
   "Full AI Visibility Audit",
 ];
@@ -246,6 +246,11 @@ async function main() {
     for (const banned of META_BANNED) {
       if (title.includes(banned) || desc.includes(banned)) fail(path, `"${banned}" in <title> or meta description`);
     }
+
+    // The retired industry label "Ducted air-con" (old /ducted-air-con page) must not come back as a
+    // link or heading on its own. The phrase inside a sentence is allowed: the /hvac H1 uses it
+    // (WS1, 13 Dec 2026 report).
+    for (const m of html.matchAll(/<(a|h[1-6]|li|button)\b[^>]*>\s*Ducted air-con\s*<\/\1>/gi)) fail(path, `retired label "Ducted air-con" as ${m[1]} text`);
 
     let text = visibleText(html);
     if (path.split("?")[0] === "/terms") text = text.split(TERMS_ALLOWED).join("");

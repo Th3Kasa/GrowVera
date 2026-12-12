@@ -98,6 +98,19 @@ export interface Industry {
   checks: readonly IndustryCheck[];
   /** "The shift": made-up search results and a made-up AI-style answer for this industry. */
   shift: { search: SearchSample; answer: ChatSample };
+  /** H2 of the "list or answer" section, specific to the trade. */
+  shiftTitle: string;
+  /** A dated hook (rebates, incentives), each fact from an official source with the date it was checked. */
+  dated?: {
+    title: string;
+    intro: string;
+    items: readonly { when: string; text: string }[];
+    sources: readonly { label: string; href: string }[];
+    /** ISO date the sources were checked. */
+    checkedOn: string;
+    /** Optional link to a fuller guide. */
+    link?: { href: string; label: string };
+  };
   faqs: readonly IndustryFaq[];
   rules?: IndustryRules;
   related: readonly string[];
@@ -149,9 +162,9 @@ export const INDUSTRIES: readonly Industry[] = [
     group: "trades",
     icon: "Snowflake",
     path: "/hvac",
-    title: "HVAC and Ducted Air Conditioning Marketing | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC and ducted air conditioning installers in Australia. Checks your enquiry path, Google reviews and AI answers.",
-    h1: "HVAC enquiries going cold before you quote?",
+    title: "HVAC & Ducted Air-Con Installer Marketing | GrowVera",
+    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC and ducted air-con installers in Australia. Checks your enquiry path, Google reviews and AI answers.",
+    h1: "Ducted air-con enquiries going cold before you quote?",
     photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
       q: "What does marketing for an HVAC installer cover?",
@@ -159,13 +172,13 @@ export const INDUSTRIES: readonly Industry[] = [
     },
     sub: "Before a household books a measure and quote, they look you up. The free Scorecard shows you what they find: your enquiry form on a phone, your Google reviews against nearby HVAC businesses, and what AI assistants say about ducted systems. Then you know what to fix first.",
     checks: [
-      { title: "Website enquiry path", text: "Can a household in Mernda ask for a ducted quote from a phone without hunting for the link?" },
-      { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in Melbourne's north." },
-      { title: "Bonus: AI assistant answers", text: "Who an AI assistant names when asked who services ducted units around Mernda, and whether you are one." },
+      { title: "Website enquiry path", text: "Can a household in Castle Hill ask for a ducted quote from a phone without hunting for the link?" },
+      { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in the Hills District." },
+      { title: "Bonus: AI assistant answers", text: "Who an AI assistant names when asked who installs ducted air-con around Castle Hill, and whether you are one." },
     ],
     shift: {
       search: {
-        query: "zoned ducted air conditioning mernda",
+        query: "zoned ducted air conditioning castle hill",
         results: [
           { title: `${F.tidewind.name} | Zoned ducted installs`, url: F.tidewind.domain, snippet: "New ducted systems and zoning for two-storey homes.", photo: "/visuals/search/condenser.webp" },
           { title: F.ductwell.name, url: F.ductwell.domain, snippet: "Ducted installs and servicing. ARC licensed.", photo: "/visuals/search/ducted-vents.webp" },
@@ -174,7 +187,7 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
       answer: {
-        question: "Who installs zoned ducted air conditioning near Mernda?",
+        question: "Who installs zoned ducted air conditioning near Castle Hill?",
         intro: "Some HVAC businesses that come up for that area:",
         names: [
           { name: F.tidewind.name, note: "zoned ducted installs" },
@@ -183,15 +196,31 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
     },
+    shiftTitle: "Ask an AI assistant who installs ducted air-con, and it names a few businesses.",
+    dated: {
+      title: "NSW air conditioner discounts to June 2027",
+      intro: "Households comparing ducted quotes ask whether a discount applies to them. Your site can answer that before they ring someone else.",
+      items: [
+        { when: "Now to 30 June 2027", text: "In eligible NSW postcodes, a larger air conditioner discount runs until June 2027 or until funding runs out. Installs must be finished by 30 June 2027." },
+        { when: "No set end date", text: "Outside those postcodes, the NSW Energy Savings Scheme discount on efficient air conditioners has no closing date as of December 2026." },
+        { when: "How it is paid", text: "The discount comes off the installer's quote through an Accredited Certificate Provider. The household signs a nomination form before the install." },
+      ],
+      sources: [
+        { label: "Energy NSW: air conditioner discount", href: "https://www.energy.nsw.gov.au/aircon-discount" },
+        { label: "Energy NSW: air conditioner upgrade incentive", href: "https://www.energy.nsw.gov.au/households/grants-rebates/household-energy-saving-upgrades/air-conditioner-upgrade-incentive" },
+      ],
+      checkedOn: "2026-12-12",
+    },
     faqs: faqs("HVAC businesses", "HVAC business", {
       means: "Whether AI assistants name you when someone asks who can install or service a ducted system nearby, and whether the brands and suburbs they give for you are right.",
       tested: "New ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning, each asked for a suburb you cover.",
-      agency: "Partly. SEO aims at search results. We check what an assistant tells a Mernda household about ducted installs, and which dealer lists it leans on.",
+      agency: "Partly. SEO aims at search results. We check what an assistant tells a Castle Hill household about ducted installs, and which dealer lists it leans on.",
       seo: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position.",
       promise: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand.",
       timing: "There is no fixed timeframe. A listing fix can go live the same day. A directory can take weeks to refresh.",
       extra: [
         { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
+        { q: "Should my site mention the NSW air-con discount?", a: "If you install in NSW and use an Accredited Certificate Provider, yes, in plain words with the end date. We only write what you confirm is true for your business." },
       ],
     }),
     related: ["solar-battery"],
@@ -217,11 +246,11 @@ export const INDUSTRIES: readonly Industry[] = [
     checks: [
       { title: "Website enquiry path", text: "Can a homeowner in Penrith tap to call and ask for a battery quote from a phone in a few taps?" },
       { title: "Google reviews next to nearby installers", text: "Your rating and review count side by side with up to three solar installers in Western Sydney." },
-      { title: "Bonus: AI assistant answers", text: "We ask an AI assistant who adds batteries to existing solar in Parramatta and record who it names." },
+      { title: "Bonus: AI assistant answers", text: "We ask an AI assistant who adds batteries to existing solar around Penrith and record who it names." },
     ],
     shift: {
       search: {
-        query: "battery installers kellyville",
+        query: "battery installers penrith",
         results: [
           { title: `${F.solmoor.name} | Panels and battery installs`, url: F.solmoor.domain, snippet: "Solar panels and home batteries. Written quotes.", photo: "/visuals/search/rooftop-brick.webp" },
           { title: F.fernlux.name, url: F.fernlux.domain, snippet: "Battery-ready systems and switchboard upgrades.", photo: "/visuals/search/switchboard.webp" },
@@ -230,7 +259,7 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
       answer: {
-        question: "Who can add a battery to existing solar in Kellyville?",
+        question: "Who can add a battery to existing solar near Penrith?",
         intro: "A few businesses that come up for battery installs in that area:",
         names: [
           { name: F.solmoor.name, note: "panels and battery installs" },
@@ -238,6 +267,23 @@ export const INDUSTRIES: readonly Industry[] = [
           { name: F.gridnook.name, note: "battery retrofits" },
         ],
       },
+    },
+    shiftTitle: "Ask an AI assistant who adds a battery to existing solar, and it names a few installers.",
+    dated: {
+      title: "Battery rebate changes in 2027",
+      intro: "Homeowners ask about these dates before they sign. The discount is set by the installation date, not the day the customer signs or pays a deposit.",
+      items: [
+        { when: "1 January 2027", text: "The federal Cheaper Home Batteries discount drops. The certificate rate per usable kWh falls from 6.8 to 5.7." },
+        { when: "1 March 2027", text: "Announced on 11 December 2026, subject to regulations being made: a lower discount on the part of a battery between 14 and 28 kWh." },
+        { when: "1 April 2027", text: "Announced on 11 December 2026, subject to regulations being made: only the first 25 kWh of a battery earns the discount, and the rate starts stepping down each quarter." },
+      ],
+      sources: [
+        { label: "Federal Register of Legislation: F2026L00093", href: "https://www.legislation.gov.au/F2026L00093/asmade/2026-02-09/es/original/pdf" },
+        { label: "DCCEEW: Cheaper Home Batteries", href: "https://www.dcceew.gov.au/energy/programs/cheaper-home-batteries" },
+        { label: "Minister for Climate Change and Energy: media release", href: "https://minister.dcceew.gov.au/bowen/media-releases/sustainable-changes-provide-ongoing-support-labors-successful-cheaper-home-batteries" },
+      ],
+      checkedOn: "2026-12-12",
+      // TODO(WS5): link: { href: "/battery-rebate-2027-installers", label: "Battery rebate 2027: a guide for installers" } once WS5's route exists.
     },
     faqs: faqs("Solar & Battery installers", "Solar & Battery installation business", {
       means: "Whether AI assistants name you when someone asks who installs solar panels or a home battery nearby, and whether what they say about you is right.",
@@ -248,6 +294,7 @@ export const INDUSTRIES: readonly Industry[] = [
       timing: "There is no fixed timeframe. A website fix can be made straight away, while review sites update more slowly.",
       extra: [
         { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
+        { q: "Will the 2027 battery rebate changes affect my leads?", a: "We can't say how any one business will be affected. What we can check is whether your site and Google profile answer the questions homeowners are asking about the dates, so a quote request isn't lost to someone who did." },
       ],
     }),
     related: ["hvac"],
@@ -275,7 +322,7 @@ export function isHealthIndustry(industry: Industry): boolean {
 
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
+  return [industry.sub, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -295,6 +342,10 @@ export function industryCopy(industry: Industry): string {
     answer.question,
     answer.intro,
     ...answer.names.flatMap((n) => [n.name, n.note]),
+    industry.shiftTitle,
+    industry.dated?.title ?? "",
+    industry.dated?.intro ?? "",
+    ...(industry.dated?.items.flatMap((i) => [i.when, i.text]) ?? []),
     ...industry.faqs.flatMap((f) => [f.q, f.a]),
     industry.rules?.lead ?? "",
     industry.rules?.detail ?? "",

@@ -1,5 +1,6 @@
 import { OFFERS, PLAN_AMOUNTS, formatAud, paidAuditEnabled } from "../../src/lib/tiers";
-import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE } from "../../src/lib/plans";
+import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE, getPlan } from "../../src/lib/plans";
+import { SCORECARD_NAME } from "../../src/lib/freeCheck";
 import type { AuditResult } from "./types";
 
 /**
@@ -36,9 +37,9 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   const price = formatAud(a.price);
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
   const next =
-    `What this free Scorecard cannot show you: it does not time how fast you reply to enquiries, and it asked each AI question once, while AI answers change from one run to the next.\n\n` +
+    `What this free Scorecard cannot show you: it asked each AI question once, while AI answers change from one run to the next.\n\n` +
     (paidAudit ? `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
-    `The 7-Day Enquiry Fix (${formatAud(PLAN_AMOUNTS.overhaul)} one-off) is done-for-you work on the problems your Scorecard found. ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
+    `The ${getPlan("overhaul").name} (${formatAud(PLAN_AMOUNTS.overhaul)} one-off) is done-for-you work on the problems your Scorecard found. ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
     `${OVERHAUL_CREDIT_LINE}\n\n${MIN_TERM_LINE}\n\n` +
     `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +
     (paidAudit ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +
@@ -46,7 +47,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   return {
     subject: `Your free Scorecard: ${r.subject.business}`,
     text:
-      `Hi,\n\nYour free Enquiry & Visibility Scorecard for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
+      `Hi,\n\nYour free ${SCORECARD_NAME} for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       (top ? `Your top fixes:\n${top}\n\n` : "") +
       `The AI section put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s).\n\n${next}` +
       signoff(),

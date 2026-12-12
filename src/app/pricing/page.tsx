@@ -4,6 +4,8 @@ import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
 import {
+  CANCEL_LINE,
+  DOLLAR_EXAMPLE_LINE,
   GST_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
@@ -15,6 +17,7 @@ import {
   planCta,
   planPriceLabel,
   pricingStructuredData,
+  TOOLS_LINE,
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
 import { Eyebrow, h1, h2, lead } from "@/components/home/ui";
@@ -67,6 +70,7 @@ export default function PricingPage() {
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
+      {/* TODO(WS1): Breadcrumbs once src/components/Breadcrumbs.tsx lands */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 1. Hero + start-free strip share the page container, so their left edge matches the cards. */}
@@ -110,6 +114,19 @@ export default function PricingPage() {
           {/* Screen-reader heading so the plan names (h3) sit under an h2, not straight under the h1. */}
           <h2 id="plans-title" className="sr-only">Paid plans</h2>
           <PlanCards />
+        </div>
+      </section>
+
+      {/* 2b. What the plans leave with you, and what they cost in practice */}
+      <section aria-labelledby="fine-print-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)" }}>
+        <div className="gv-container">
+          <Eyebrow>The fine print</Eyebrow>
+          <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
+          <div style={{ display: "grid", gap: "0.9rem", maxWidth: "44rem", marginTop: "1.25rem" }}>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{TOOLS_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{DOLLAR_EXAMPLE_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{CANCEL_LINE}</p>
+          </div>
         </div>
       </section>
 

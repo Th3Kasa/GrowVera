@@ -16,6 +16,11 @@
  * delivered only once its report email has actually been sent; until then it
  * sits at mini_unsent / audit_unsent and the next sweep resends the stored
  * report without paying for the audit again.
+ *
+ * Review queue: Basem reads every Scorecard before it is emailed. A freshly run
+ * mini audit is saved, set to mini_review and announced to the founder, and
+ * nothing is sent. Once he sets Status to mini_approved the next sweep emails
+ * the stored report (no engine call) and sets mini_sent.
  */
 import "../env";
 import { listRecords, isConfigured, TABLES, notEmpty, withinHours } from "../../src/lib/store";
@@ -29,6 +34,7 @@ import { runAudit } from "./audit";
 import { saveAudit } from "./store";
 import { miniDelivered, fullDelivered } from "./emails";
 import { missingTradeSuburb } from "../../src/lib/intake";
+import type { ScorecardNumbers } from "../../src/lib/qualify";
 import type { AuditResult, AuditSubject } from "./types";
 
 function arg(name: string): string | undefined {
@@ -52,9 +58,62 @@ async function spentToday(): Promise<number> {
  * There are deliberately no defaults: the questions are written from the trade
  * and suburb, so a guessed "local business in Sydney" would be a wrong audit.
  */
+const NUMBER_KEYS: (keyof ScorecardNumbers)[] = ["avgJobValue", "leadsPerMonth", "leadSpendPerMonth", "jobsWonPerMonth", "openBatteryQuotes"];
+
+/** The visitor's numbers from the ScorecardAnswers JSON: bad JSON and non-numeric values are ignored. */
+function numbersOf(raw: string | undefined): ScorecardNumbers | undefined {
+  if (!raw) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+  const out: ScorecardNumbers = {};
+  for (const k of NUMBER_KEYS) {
+    const v = (parsed as Record<string, unknown>)[k];
+    if (typeof v === "number" && Number.isFinite(v) && v >= 0) out[k] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** The data the visitor gave on the requested Scorecard, or undefined when there is none. */
+function requestedOf(f: ClientFields): AuditSubject["requested"] {
+  const numbers = numbersOf(f.ScorecardAnswers);
+  const consented = f.ResponseTestConsent === true && !!f.ResponseTestConsentAt && !!f.ResponseTestAt;
+  const minutes = typeof f.ResponseTestMinutes === "number" && Number.isFinite(f.ResponseTestMinutes) && f.ResponseTestMinutes >= 0 ? f.ResponseTestMinutes : undefined;
+  if (!numbers && !consented) return undefined;
+  return {
+    ...(numbers ? { numbers } : {}),
+    ...(consented ? { responseTest: { consentAt: f.ResponseTestConsentAt as string, dueAt: f.ResponseTestAt as string, ...(minutes != null ? { minutes } : {}) } } : {}),
+  };
+}
+
+/** The outreach mini-check uses public data only: the subject without anything the visitor gave. */
+export function outreachSubject(s: AuditSubject): AuditSubject {
+  const { requested: _requested, ...rest } = s;
+  return rest;
+}
+
+/**
+ * What the sweep does with a mini-tier lead. A fresh audit is run and queued for
+ * Basem's read; only an approved lead with a stored report is sent.
+ */
+export function nextMiniStep(status: string, hasStoredReport: boolean): "run-and-queue" | "send-stored" | "skip" {
+  if (status === "mini_approved") return hasStoredReport ? "send-stored" : "skip";
+  if (status === "mini_unsent" && hasStoredReport) return "send-stored";
+  if (status === "mini_requested" || status === "mini_unsent") return "run-and-queue";
+  return "skip";
+}
+
+const APPROVED_STATUS = "mini_approved";
+const NO_STORED_REPORT_NOTE = "Approved, but no stored report to send; set Status back to mini_requested to run it again.";
+
 export function subjectOf(c: ClientRecord): AuditSubject | null {
   const f = c.fields as ClientFields;
   if (missingTradeSuburb(f.Category, f.Region).length) return null;
+  const requested = requestedOf(f);
   return {
     leadId: f.LeadId as string,
     business: f.Business || f.Name || "Your business",
@@ -62,6 +121,7 @@ export function subjectOf(c: ClientRecord): AuditSubject | null {
     suburb: String(f.Region).trim(),
     website: f.Website || null,
     phone: f.Phone,
+    ...(requested ? { requested } : {}),
   };
 }
 
@@ -75,21 +135,27 @@ async function refuseMissingIntake(c: ClientRecord, job: string): Promise<boolea
   return true;
 }
 
-async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "failed"> {
+async function deliverOne(c: ClientRecord): Promise<"delivered" | "queued" | "skipped" | "failed"> {
   const f = c.fields;
-  const tier = QUEUE_STATUSES[f.Status ?? ""];
+  const tier = f.Status === APPROVED_STATUS ? "mini" : QUEUE_STATUSES[f.Status ?? ""];
   if (!tier || !f.LeadId) return "skipped";
   if (!f.Email) {
     await updateClient(c.id, { Notes: appendNote(f.Notes, "No email on record; audit not run.") });
     return "skipped";
   }
 
-  const stored = storedUnsentReport(c, tier);
+  const stored = f.Status === APPROVED_STATUS ? storedReport(c, "mini") : storedUnsentReport(c, tier);
   let result: AuditResult;
   let url: string;
+  const step = tier === "mini" ? nextMiniStep(f.Status ?? "", !!stored) : stored ? "send-stored" : "run-and-queue";
+  if (step === "skip") {
+    if (f.Status === APPROVED_STATUS && !f.Notes?.includes(NO_STORED_REPORT_NOTE)) await updateClient(c.id, { Notes: appendNote(f.Notes, NO_STORED_REPORT_NOTE) });
+    console.log("   ✗ nothing to send for this lead");
+    return "skipped";
+  }
   if (stored) {
     ({ result, url } = stored);
-    console.log("   resending the stored report (email did not go out last time)");
+    console.log(f.Status === APPROVED_STATUS ? "   sending the approved report" : "   resending the stored report (email did not go out last time)");
   } else {
     const subject = subjectOf(c);
     if (!subject) {
@@ -108,6 +174,17 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "f
       return "failed";
     }
     ({ url } = await saveAudit(c, result));
+    if (tier === "mini") {
+      // Basem reads every Scorecard before it is emailed: hold it, do not send.
+      await updateClient(c.id, { Status: "mini_review" });
+      const test = f.ResponseTestConsent ? `\n\nResponse test consented${f.ResponseTestAt ? `, due ${f.ResponseTestAt}` : ""}.` : "";
+      await notifyFounder(
+        `[GrowVera] Scorecard ready for your read: ${f.Business}`,
+        `${url}\n\nRead it, then set Status to mini_approved and the next sweep sends it. Nothing is sent until you do.${test}`,
+      );
+      console.log(`   ✓ mini queued for review → ${url} (not emailed)`);
+      return "queued";
+    }
   }
 
   const mail = tier === "mini" ? miniDelivered(result, url, f.LeadId) : fullDelivered(result, url);
@@ -135,8 +212,13 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "skipped" | "f
 
 /** The stored report for a lead whose email did not go out, if it matches the tier. */
 export function storedUnsentReport(c: ClientRecord, tier: "mini" | "full"): { result: AuditResult; url: string } | null {
+  return c.fields.Status !== UNSENT_STATUS[tier] ? null : storedReport(c, tier);
+}
+
+/** The stored report on the record, whatever its status, if it matches the tier. */
+export function storedReport(c: ClientRecord, tier: "mini" | "full"): { result: AuditResult; url: string } | null {
   const f = c.fields;
-  if (f.Status !== UNSENT_STATUS[tier] || !f.AuditData || !f.ReportUrl) return null;
+  if (!f.AuditData || !f.ReportUrl) return null;
   const result = decodeAudit(f.AuditData);
   return result && result.tier === tier ? { result, url: f.ReportUrl } : null;
 }
@@ -154,8 +236,10 @@ export function planSweep(queue: ClientRecord[], approvedCount: number): { run: 
   const run: ClientRecord[] = [];
   const hold: ClientRecord[] = [];
   for (const c of queue) {
-    const tier = QUEUE_STATUSES[c.fields.Status ?? ""];
-    (tier && storedUnsentReport(c, tier) ? run : hold).push(c);
+    const approved = c.fields.Status === APPROVED_STATUS;
+    const tier = approved ? "mini" : QUEUE_STATUSES[c.fields.Status ?? ""];
+    // An approved lead never makes an engine call: it sends its stored report, or is noted and skipped.
+    (approved || (tier && storedUnsentReport(c, tier)) ? run : hold).push(c);
   }
   return { run, hold };
 }
@@ -199,7 +283,7 @@ async function main() {
     return;
   }
   const one = arg("lead");
-  let queue = one ? [await getClient(one)].filter((x): x is ClientRecord => !!x) : await listByStatus(Object.keys(QUEUE_STATUSES));
+  let queue = one ? [await getClient(one)].filter((x): x is ClientRecord => !!x) : await listByStatus([...Object.keys(QUEUE_STATUSES), APPROVED_STATUS]);
   // Paid work first, then free checks; oldest first within each.
   const paidFirst = (c: ClientRecord) => (QUEUE_STATUSES[c.fields.Status ?? ""] === "full" ? -1 : 0);
   queue.sort((a, b) => paidFirst(a) - paidFirst(b) || (a.createdTime ?? "").localeCompare(b.createdTime ?? ""));
@@ -213,7 +297,7 @@ async function main() {
   }
 
   let spent = await spentToday();
-  const counts = { delivered: 0, skipped: 0, failed: 0 };
+  const counts = { delivered: 0, queued: 0, skipped: 0, failed: 0 };
   for (const c of queue) {
     if (spent >= budget()) {
       if (await alertDue("budget", 6)) await notifyFounder("[GrowVera] Daily audit budget reached", `Spent ~US$${spent.toFixed(2)} of US$${budget()} in 24h. ${queue.length - counts.delivered} audits waiting. Raise AEO_DAILY_BUDGET_USD to continue.`);
@@ -224,14 +308,14 @@ async function main() {
     try {
       const r = await deliverOne(c);
       counts[r]++;
-      if (r === "delivered") spent = await spentToday();
+      if (r === "delivered" || r === "queued") spent = await spentToday();
     } catch (err) {
       counts.failed++;
       console.error(`   ✗ ${(err as Error).message}`);
     }
   }
   if (counts.failed && (await alertDue("delivery_failed", 2))) await notifyFounder("[GrowVera] Delivery failures", `${counts.failed} audit(s) failed this run. Check the deliver workflow logs.`);
-  console.log(`Done: ${counts.delivered} delivered · ${counts.skipped} skipped · ${counts.failed} failed\n`);
+  console.log(`Done: ${counts.delivered} delivered · ${counts.queued} queued for review · ${counts.skipped} skipped · ${counts.failed} failed\n`);
 }
 
 if (process.argv[1]?.includes("deliver")) {
