@@ -103,7 +103,7 @@ no QR code yet because the repo has no QR dependency; the URL is printed instead
 Never add a claim beyond the dated sentence: no loss or cause, no "guarantee", no
 urgency, and never say another business is better, only that it "was named". The
 runner passes every generated page and the CSV through `findBannedClaims`
-(`lib/claims.ts`) and **fails the run** on any hit; raw evidence is kept but no pages
+(`src/lib/claims.ts`) and **fails the run** on any hit; raw evidence is kept but no pages
 are written. Customer-facing pages name only engines in `PUBLIC_ENGINES`.
 
 ## The 14-day rule

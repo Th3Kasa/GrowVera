@@ -1,5 +1,7 @@
 # GrowVera
 
+Agents start at AGENTS.md.
+
 AI search visibility (AEO) for Australian local businesses: we measure whether
 ChatGPT, Grok, Perplexity and Gemini recommend a business when customers ask,
 then get it recommended. The business is run by a team of Grokbot agents,
@@ -7,12 +9,12 @@ supervised by its founder.
 
 | Where | What |
 |---|---|
-| `lib/tiers.ts` | Offers, prices, the paid-audit switch (single source of truth) |
+| `src/lib/tiers.ts` | Offers, prices, the paid-audit switch (single source of truth) |
 | `pipeline/aeo/` | The audit engine: prompts → engines → analysis → score → fixes → report |
 | `pipeline/run.ts` | Acquisition loop: prospect → mini-audit → pitch → guarded outreach |
-| `app/api/stripe-webhook` | Payment → CRM stage → welcome email → delivery |
-| `app/report/[id]` | Client report (link = password) |
-| `app/api/agent/[tool]` + `lib/agentTools.ts` | Tool API the bots call, with guardrails in code |
+| `src/app/api/stripe-webhook` | Payment → CRM stage → welcome email → delivery |
+| `src/app/report/[id]` | Client report (link = password) |
+| `src/app/api/agent/[tool]` + `src/lib/agentTools.ts` | Tool API the bots call, with guardrails in code |
 | `ops/` | Operating manual: bot charters, skills, routines |
 | `pipeline/research/SETUP.md` | Setup runbook (Airtable, Stripe, engines, secrets) |
 | `docs/STACK.md` | Tools in use, held for later and excluded, plus the Payment Links setup |

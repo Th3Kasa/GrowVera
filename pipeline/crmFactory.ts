@@ -1,6 +1,6 @@
 import { Crm } from "./crm";
 import { AirtableCrm } from "./airtableCrm";
-import { backend, isConfigured } from "../lib/store";
+import { backend, isConfigured } from "../src/lib/store";
 import type { LeadStore } from "./types";
 
 /**
@@ -11,7 +11,7 @@ import type { LeadStore } from "./types";
  */
 export function createCrm(): LeadStore {
   const chosen = (process.env.CRM_BACKEND || "auto").toLowerCase();
-  // AirtableCrm talks to lib/store, so it serves D1 too when CRM_BACKEND=d1.
+  // AirtableCrm talks to src/lib/store, so it serves D1 too when CRM_BACKEND=d1.
   if (backend() === "d1") {
     console.log("   CRM: Cloudflare D1 (shared with the site)");
     return new AirtableCrm();

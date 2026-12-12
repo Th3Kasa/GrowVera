@@ -14,7 +14,7 @@ Branch `claude/zealous-wright-ekanjy`, stacked on PR #34. This file records what
 
 The brand green `#0F5132` appears in none of the 20 systems. The accent ramp is built from it, not borrowed.
 
-### Locked tokens (`app/globals.css`)
+### Locked tokens (`src/app/globals.css`)
 
 | Token | Value |
 |---|---|
@@ -72,11 +72,11 @@ Five candidates were rendered as a specimen next to DM Sans: Archivo, Barlow, Br
 - has tabular-friendly figures for prices and stats;
 - holds up at 375px.
 
-The licence is SIL OFL 1.1 (`app/fonts/LICENSE-Barlow.txt`). The files are the Fontsource latin subsets for 600 and 700, self-hosted through `next/font/local`.
+The licence is SIL OFL 1.1 (`src/app/fonts/LICENSE-Barlow.txt`). The files are the Fontsource latin subsets for 600 and 700, self-hosted through `next/font/local`.
 
 ## 3. Pricing architecture
 
-Ids are unchanged (`free | overhaul | capture | pipeline`; Stripe depends on them). Only the display names changed, all from `lib/plans.ts`.
+Ids are unchanged (`free | overhaul | capture | pipeline`; Stripe depends on them). Only the display names changed, all from `src/lib/plans.ts`.
 
 | id | Name | Price |
 |---|---|---|
@@ -205,7 +205,7 @@ The remaining unslop-mcp errors are per-element heuristics that were checked by 
 - Inputs are labelled with `htmlFor`.
 - The "low-contrast" pairs measure 7.46–11.78:1.
 
-Copy rules still hold: no "not X, but Y", no hype adjectives, no gendered pronouns for Basem, and no answer-engine names while `PUBLIC_ENGINES` is empty. `lib/claims.ts` passes.
+Copy rules still hold: no "not X, but Y", no hype adjectives, no gendered pronouns for Basem, and no answer-engine names while `PUBLIC_ENGINES` is empty. `src/lib/claims.ts` passes.
 
 Unchanged and still asserted:
 - `consent-v3` (an optional, unticked marketing box), ABN 50 329 139 726, and "no GST added".
