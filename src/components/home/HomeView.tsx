@@ -2,6 +2,7 @@ import { ChatText, DeviceMobile, Star } from "@phosphor-icons/react/dist/ssr";
 import CastChip from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
+import FounderNote from "@/components/FounderNote";
 import ScorecardForm from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
@@ -55,8 +56,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="lg:col-span-6">
             <Eyebrow>For Solar &amp; Battery and HVAC installers</Eyebrow>
             <h1 id="home-title" style={h1}>
-              Paying for leads that <span className="gv-mark">never call you back</span>?
+              Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
             </h1>
+            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Paying for leads that never call you back?</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
               Before they reply, homeowners look you up. Your free Scorecard shows what they find, and what to fix first.
             </p>
@@ -68,6 +70,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="lg:col-span-6">
             {/* Decorative. Kept smaller than the H1 so it never becomes the largest paint. */}
             <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
+            {/* TODO(WS2): render scorecardTurnaroundLine() from @/lib/freeCheck here once WS2 merges; it returns "" until Basem confirms the 2-business-day promise. */}
             <ScorecardForm id="check" paidAudit={paidAudit} />
           </div>
         </div>
@@ -151,6 +154,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <h2 id="faq-title" style={h2}>Questions</h2>
               <p style={{ ...muted, margin: "0.75rem 0 1.1rem" }}>Ask Basem anything else on a call.</p>
               <BookLink label={CTA.talkShort} />
+              <div style={{ marginTop: "1.5rem" }}><FounderNote compact /></div>
               <LoopVideo name="breeze" ratio="1 / 1" className="gv-loop-soft hidden lg:block" style={{ width: "13rem", marginTop: "1.5rem" }} />
             </div>
           </div>

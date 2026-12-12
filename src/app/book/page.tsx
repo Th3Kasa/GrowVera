@@ -18,6 +18,7 @@ import { freeCheckLive } from "@/lib/freeCheck";
 const founder = SITE.founderFirstName;
 const overhaul = getPlan("overhaul");
 /** Plan id → name, for the ?plan= note and the Cal.com booking notes (client side). */
+// TODO(WS2): replace with bookPlanNames() from @/lib/plans once WS2's plans.ts lands (maps slug and legacy id to name).
 const PLAN_NAMES: Record<string, string> = Object.fromEntries(PAID_PLANS.map((p) => [p.id, p.name]));
 
 /**
@@ -77,6 +78,9 @@ export default function BookPage() {
             <p style={{ ...lead, margin: "1rem 0 0" }}>
               Quotes going quiet and no time to work out why? Talk it through with Basem on a free, short video call.
             </p>
+            <p style={{ ...muted, margin: "0.75rem 0 0" }}>
+              A short video call. Times on the calendar are Sydney time.
+            </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
               <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Pick a time</PickTimeLink>
             </div>
@@ -93,6 +97,9 @@ export default function BookPage() {
           <div id="book-call" className="lg:col-span-7" style={{ scrollMarginTop: "5.5rem" }}>
             <BookPlan names={PLAN_NAMES} />
             <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
+            <p style={{ ...muted, fontSize: "0.88rem", marginTop: "0.75rem" }}>
+              Bookings run through Cal.com in the United States, which receives your name, email and booking time. <a href="/privacy" className="gv-link">Read our Privacy Policy</a>.
+            </p>
             <p style={{ ...body, marginTop: "var(--space-3)" }}>
               Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
             </p>

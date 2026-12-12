@@ -1,6 +1,6 @@
 # GrowVera
 
-AI search visibility (AEO) for Australian local businesses. The site is growvera.com.au. It sells AEO to solar, battery and ducted-HVAC installers (`ops/icp.md`). A Grokbot bot team runs the business, with charters in `ops/`.
+Enquiry leaks for Australian solar, battery and ducted-HVAC installers: a free Scorecard of what homeowners see (website enquiry path, Google reviews, and a bonus AI check), then paid fixes. The site is growvera.com.au. ICP: `ops/icp.md`. A Grokbot bot team runs the business, with charters in `ops/`.
 
 ## Where things live
 

@@ -5,6 +5,7 @@ import { upsertClient, updateClient, createClient, getClient, findClientByEmail,
 import { listRecords, isConfigured, TABLES, eq } from "@/lib/store";
 import { sendClientEmail } from "@/lib/clientMail";
 import { notifyFounder } from "@/lib/notify";
+import { sendRenewalReminder } from "@/lib/renewalReminder";
 import { dispatchDelivery } from "@/lib/dispatch";
 import { eventProcessed, recordEventProcessed } from "@/lib/stripeEvents";
 import { paidAuditEnabled } from "@/lib/tiers";
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
  * the paid audit or lands in Leads as `paid_unmatched` with a founder alert.
  * Configure the Stripe endpoint to send:
  *   checkout.session.completed, charge.refunded,
- *   customer.subscription.created | updated | deleted, invoice.payment_failed
+ *   customer.subscription.created | updated | deleted, invoice.payment_failed, invoice.upcoming
  *
  *   audit (PAID_AUDIT_ENABLED on)  → Status audit_paid, welcome email, deliver.yml dispatched
  *   payment link, metadata.plan    → overhaul: Status overhaul_paid; capture or pipeline: Status retainer.
@@ -73,6 +74,9 @@ export async function POST(request: NextRequest) {
         break;
       case "invoice.payment_failed":
         await onInvoiceFailed(event.data.object as Stripe.Invoice);
+        break;
+      case "invoice.upcoming":
+        await sendRenewalReminder(event.data.object as Stripe.Invoice);
         break;
       default:
         break;

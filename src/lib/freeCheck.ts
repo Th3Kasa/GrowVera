@@ -1,17 +1,22 @@
+import { SCORECARD_TURNAROUND_LINE } from "./claims";
+
 /**
  * The defined method of the free Scorecard, in its fixed order (owner decision
  * 9 Dec 2026): the website's enquiry path, then Google reviews next to nearby
  * installers, then the bonus AI check. The home page, /audit and /how-we-check
- * use it. While the free check is held, Basem checks every Scorecard by hand
- * before it is emailed. Once FREE_CHECK_LIVE is on, Scorecards go out by
- * themselves, from Basem (owner decision, 11 Dec 2026): nobody checks them
- * first, so no page may then say they are checked by hand.
+ * use it.
+ *
+ * Basem reads every Scorecard before it is emailed, in both modes. While the
+ * free check is held he checks each one by hand. Once FREE_CHECK_LIVE is on,
+ * the Scorecard is emailed from Basem after he has read it. Pages say what is
+ * true for the mode they are built in, and never say a Scorecard is sent
+ * without Basem reading it first.
  */
 export const FREE_CHECK_METHOD: readonly string[] = [
   "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
   "Your Google rating and review count, next to up to 3 nearby installers.",
   "As a bonus, whether AI assistants name you for 5 questions a homeowner would ask, and who they name instead.",
-  "Fixes to look at first, with no fixed count. It does not time how fast you reply to enquiries; we ask you about that on the call.",
+  "Fixes to look at first, each marked as do-it-yourself, in the Enquiry Fix or in a monthly plan. With your consent, we also time one test enquiry.",
 ];
 
 /** Same list as FREE_CHECK_METHOD. Kept so existing imports keep working. */
@@ -35,11 +40,26 @@ export function freeCheckLive(raw: string | undefined = process.env.FREE_CHECK_L
 /** The one sentence each surface uses for what happens after the form is sent. */
 export function freeCheckLine(live: boolean = freeCheckLive()): string {
   return live
-    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem then sends you a link to your Scorecard by email."
+    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem reads every Scorecard before it is emailed to you."
     : "Basem checks your Scorecard by hand and emails it to you.";
 }
 
 /** The closing-band line, beside the full form. */
 export function freeCheckBandLine(live: boolean = freeCheckLive()): string {
-  return live ? "It is free and needs no logins. Basem sends it to you by email." : "It is free and needs no logins. Basem checks it by hand and emails it to you.";
+  return live ? "It is free and needs no logins. Basem reads it before it is emailed to you." : "It is free and needs no logins. Basem checks it by hand and emails it to you.";
+}
+
+/**
+ * Names of the free Scorecard. Switch SCORECARD_NAME to .b for the A/B test on
+ * the first 20 requests; the name is recorded with each lead.
+ */
+export const SCORECARD_NAME_VARIANTS = { a: "Enquiry & Visibility Scorecard", b: "Lost-Job Scorecard" } as const;
+export const SCORECARD_NAME: string = SCORECARD_NAME_VARIANTS.a;
+
+/** Basem flips this once the review queue has met 2 business days on real requests. */
+export const SCORECARD_TURNAROUND_CONFIRMED = false;
+
+/** The turnaround sentence, shown only once the turnaround is confirmed. Empty until then. */
+export function scorecardTurnaroundLine(confirmed: boolean = SCORECARD_TURNAROUND_CONFIRMED): string {
+  return confirmed ? SCORECARD_TURNAROUND_LINE : "";
 }

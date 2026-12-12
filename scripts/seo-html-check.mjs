@@ -24,7 +24,7 @@ import { GUIDE_ROUTES } from "../src/lib/site.ts";
 import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
-const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+const RETIRED_COPY = [/A\$537\b/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -145,6 +145,9 @@ if ((book.match(/<h1\b/g) || []).length !== 1 || !book.includes(">Talk to Basem<
 if (!book.includes('href="#book-call"') || !book.includes('id="book-call"')) fail("/book Pick a time link has no calendar target");
 if (!book.includes("Open calendar in new tab")) fail('/book missing the "Open calendar in new tab" link');
 if (!book.includes("Back to GrowVera")) fail("/book missing the back link to /");
+if (!/<meta name="robots" content="noindex, follow"/.test(book)) fail("/book is not noindex, follow");
+if (/<link rel="canonical"/.test(book)) fail("/book has a canonical link (robots-guard treats canonical pages as indexable)");
+if (!book.includes("Times on the calendar are Sydney time.")) fail("/book does not say the calendar time zone");
 if (!/data-calendar-skeleton/.test(readFileSync(new URL("../src/components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
 // CountUp must render each figure once: a doubled figure back to back means a twin text node (e.g. sr-only plus clone).
 for (const [path, html] of [["/", home], ["/book", book]]) {

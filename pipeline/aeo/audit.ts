@@ -3,7 +3,7 @@ import { enginesFor, noApprovedEngineReason, simulatedEngine, type Engine } from
 import { extractRecommended, locateSubject, sameBusiness, domainOf } from "./analyze";
 import { checkSite, lookupNearby, lookupPlace } from "./technical";
 import { scoreAudit } from "./score";
-import { buildFixes, buildSummary } from "./fixes";
+import { buildFixes, buildSummary, gbpRiskFlags } from "./fixes";
 import { costReport } from "../llm";
 import type { AuditPrompt, AuditResult, AuditSubject, AuditTier, CompetitorFacts, EngineAnswer, NearbyFacts } from "./types";
 
@@ -137,8 +137,9 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
     costUsd,
     simulated,
   };
+  const gbpRisk = gbpRiskFlags(base);
   const fixes = buildFixes(base);
   const summary = buildSummary({ ...base, fixes });
   log(`  share ${Math.round(score.shareOfAnswer * 100)}% · overall ${score.overall} · cost ~US$${costUsd}`);
-  return { ...base, fixes, summary };
+  return { ...base, fixes, summary, ...(gbpRisk.length ? { gbpRisk } : {}) };
 }
