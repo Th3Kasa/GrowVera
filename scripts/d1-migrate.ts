@@ -23,11 +23,15 @@ export function statements(sql: string): string[] {
     .filter(Boolean);
 }
 
-export async function migrate(db: D1Like, opts: { statusOnly?: boolean; log?: (s: string) => void } = {}): Promise<string[]> {
+const ADD_COLUMN = /^ALTER\s+TABLE\s+\S+\s+ADD\s+(?:COLUMN\s+)?/i;
+const ADDED_COLUMN = /^ALTER\s+TABLE\s+\S+\s+ADD\s+(?:COLUMN\s+)?["`[]?([^"`\]\s]+)/i;
+
+export async function migrate(db: D1Like, opts: { statusOnly?: boolean; log?: (s: string) => void; dir?: string } = {}): Promise<string[]> {
   const log = opts.log ?? console.log;
+  const dir = opts.dir ?? DIR;
   await db.prepare(`CREATE TABLE IF NOT EXISTS "d1_migrations" ("name" TEXT PRIMARY KEY, "appliedAt" TEXT NOT NULL)`).run();
   const done = new Set((await db.prepare(`SELECT "name" FROM "d1_migrations"`).all<{ name: string }>()).results.map((r) => r.name));
-  const files = readdirSync(DIR).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
+  const files = readdirSync(dir).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort();
   const applied: string[] = [];
   for (const file of files) {
     if (done.has(file)) {
@@ -38,7 +42,16 @@ export async function migrate(db: D1Like, opts: { statusOnly?: boolean; log?: (s
       log(`  pending  ${file}`);
       continue;
     }
-    for (const s of statements(readFileSync(join(DIR, file), "utf8"))) await db.prepare(s).run();
+    for (const s of statements(readFileSync(join(dir, file), "utf8"))) {
+      try {
+        await db.prepare(s).run();
+      } catch (err) {
+        // 0001 is regenerated from schema.ts, so a later ADD COLUMN may name a column 0001 already has.
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!ADD_COLUMN.test(s) || !/duplicate column name/i.test(msg)) throw err;
+        log(`${file}: ${ADDED_COLUMN.exec(s)?.[1] ?? "?"} already exists, skipped`);
+      }
+    }
     await db.prepare(`INSERT INTO "d1_migrations" ("name", "appliedAt") VALUES (?, ?)`).bind(file, new Date().toISOString()).run();
     log(`  APPLIED  ${file}`);
     applied.push(file);

@@ -10,8 +10,10 @@
  *   npm run d1:test
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
 import { NextRequest } from "next/server";
@@ -310,6 +312,27 @@ async function main() {
     assert.ok(safeDumpDir("/tmp/gv-backup-test").startsWith("/tmp/"));
     await d1Upsert(db, "Settings", []);
     console.log("✓ d1:migrate applies once; d1:import is idempotent, keeps ids and refuses in-repo dumps");
+
+    // A duplicate ADD COLUMN (0001 already has the column) is skipped and logged; any other error still stops the run.
+    const tmp = mkdtempSync(join(tmpdir(), "d1-migrate-test-"));
+    try {
+      writeFileSync(join(tmp, "0001_x.sql"), `CREATE TABLE "T" ("a" TEXT, "b" TEXT);`);
+      writeFileSync(join(tmp, "0002_y.sql"), `ALTER TABLE "T" ADD COLUMN "b" TEXT;\nALTER TABLE "T" ADD COLUMN "c" TEXT;`);
+      const logged: string[] = [];
+      const { db: tdb, raw: traw } = sqliteD1("SELECT 1;");
+      assert.deepEqual(await migrate(tdb, { dir: tmp, log: (s) => logged.push(s) }), ["0001_x.sql", "0002_y.sql"]);
+      const cols = (traw.prepare(`PRAGMA table_info("T")`).all() as { name: string }[]).map((c) => c.name);
+      assert.deepEqual(cols, ["a", "b", "c"], "column c added, duplicate b skipped");
+      assert.ok(logged.includes("0002_y.sql: b already exists, skipped"), `skip is logged: ${logged.join(" | ")}`);
+      assert.equal((traw.prepare(`SELECT count(*) n FROM "d1_migrations"`).get() as { n: number }).n, 2, "both files recorded as applied");
+
+      writeFileSync(join(tmp, "0003_z.sql"), `ALTER TABLE "T" ADD COLUMN "d" NOT_A_TYPE_(;`);
+      await assert.rejects(migrate(tdb, { dir: tmp, log: quiet }), /./, "a bad statement still throws");
+      assert.equal((traw.prepare(`SELECT count(*) n FROM "d1_migrations"`).get() as { n: number }).n, 2, "the failing file is not recorded");
+      console.log("✓ d1:migrate skips a duplicate ADD COLUMN (logged); other errors still stop the run");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   }
 
   // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1
