@@ -22,12 +22,12 @@ export const CLAUDE_MODELS = {
   fable: "claude-fable-5-2",
 };
 
-// TODO(WS4): confirm prices. USD per million tokens, provisional.
 export const RUNG_RATES: Record<string, { in: number; out: number }> = {
-  "claude-haiku-5-5": { in: 1, out: 5 },
-  "claude-sonnet-5-5": { in: 3, out: 15 },
-  "claude-opus-5-5": { in: 5, out: 25 },
-  "claude-fable-5-2": { in: 15, out: 75 },
+  // USD per million tokens, standard (non-batch) prompts under 100K tokens. Checked 12 Dec 2026: docs/research/2026-12-ws4-models.md.
+  "claude-haiku-5-5": { in: 0.1, out: 0.5 },
+  "claude-sonnet-5-5": { in: 2, out: 10 },
+  "claude-opus-5-5": { in: 4, out: 20 },
+  "claude-fable-5-2": { in: 8, out: 40 },
 };
 
 type Env = Record<string, string | undefined>;
