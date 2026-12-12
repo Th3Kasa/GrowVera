@@ -91,10 +91,48 @@ Build:
 
 Done when: `tests/export.ts` builds a store with 3 leads (one suppressed, one with a reply, one with a model event) and proves columns, stage, quoting and formula-escaping, that the summary contains no "@" and has the target line, and the sample size and window. `npx tsc --noEmit -p .` passes.
 
-## Later steps (written after research lands)
+## Step 5: Instantly API v2 client and offline fake
 
-5. Instantly adapter with offline fake (`pipeline/leadgen/instantly.ts`).
-6. Email sequence v2 (copy via growvera-copy, Opus) and model drafting with the code gate (`pipeline/leadgen/sequence.ts`).
-7. Sender integration: provider mode in `autosend.ts`, sync of replies/bounces/unsubscribes, weekly cleanup, no-send days, tier caps (Opus, line by line).
+Files: `pipeline/leadgen/instantly.ts` (new), `pipeline/leadgen/fixtures/instantly.ts` (new), `pipeline/leadgen/tests/instantly.ts` (new).
+Facts: `docs/research/2026-12-ws4-sending-stack.md` (endpoints, rate limits). Growth plan has no webhooks: everything is polled.
+
+Build in `instantly.ts`:
+- `export const INSTANTLY_BASE = "https://api.instantly.ai/api/v2"`.
+- Types `InstantlyLead { id: string; email: string; status: number; lt_interest_status?: number; email_reply_count?: number; timestamp_last_reply?: string | null; payload?: Record<string, unknown> | null }` and `InstantlyEmail { id: string; lead: string | null; campaign_id: string | null; ue_type: number | null; step: string | null; subject: string; timestamp_created: string; is_auto_reply: number | null; body?: { text?: string } ; content_preview?: string | null; eaccount: string }`. Lead status: 1 active, 2 paused, 3 completed, -1 bounced, -2 unsubscribed, -3 skipped (`LEAD_STATUS` const).
+- `export interface InstantlyClient`:
+  - `addLeads(campaignId: string, leads: { email: string; company_name?: string; website?: string; custom_variables: Record<string, string> }[], idempotencyKey: string): Promise<{ uploaded: number; skipped: number }>` → `POST /leads/add` with `{ campaign_id, leads, skip_if_in_workspace: true, idempotency_key }`; max 1000 per call (throw above).
+  - `listLeads(campaignId: string, cursor?: string): Promise<{ items: InstantlyLead[]; next?: string }>` → `POST /leads/list` `{ campaign: campaignId, limit: 100, starting_after }`.
+  - `deleteLeads(campaignId: string, status: number): Promise<void>` → `DELETE /leads` JSON body `{ campaign_id, status, limit: 1000 }`.
+  - `listEmails(o: { campaignId: string; type: "received" | "sent"; since?: string; cursor?: string }): Promise<{ items: InstantlyEmail[]; next?: string }>` → `GET /emails?campaign_id=&email_type=&min_timestamp_created=&sort_order=asc&limit=100&starting_after=`.
+  - `block(value: string): Promise<void>` → `POST /block-lists-entries` `{ bl_value }`; a 409 or a "already exists" error counts as done.
+  - `getCampaign(id: string): Promise<Record<string, unknown>>` → `GET /campaigns/{id}`; `pauseCampaign(id)` → `POST /campaigns/{id}/pause`; `activateCampaign(id)` → `POST /campaigns/{id}/activate`.
+  - `createCampaign(body: Record<string, unknown>): Promise<{ id: string }>` → `POST /campaigns`.
+- `export function instantlyClient(o: { apiKey: string; baseUrl?: string; fetchImpl?: typeof fetch; sleep?: (ms: number) => Promise<void> }): InstantlyClient`: `Authorization: Bearer`, JSON; on 429 waits `Retry-After` seconds (default 5, max 3 retries) then throws; other non-2xx throw `Error("instantly <METHOD> <path> <status>: <first 200 chars of body with any email address replaced by [address]>")`. The API key never appears in an error.
+- `export function campaignBody(o: { name: string; accounts: string[]; dailyLimit: number; startDate: string }): Record<string, unknown>`: the campaign GrowVera uses. `text_only: true`, `first_email_text_only: true`, `open_tracking: false`, `link_tracking: false`, `stop_on_reply: true`, `stop_on_auto_reply: false`, `stop_for_company: true`, `insert_unsubscribe_header: true`, `match_lead_esp: false`, `allow_risky_contacts: false`, `disable_bounce_protect: false`, `daily_limit`, `email_gap: 6`, `random_wait_max: 9`, `email_list: accounts`, `campaign_schedule: { start_date, schedules: [{ name: "AU business hours", timing: { from: "09:00", to: "17:00" }, days: { "1": true, "2": true, "3": true, "4": true, "5": true, "0": false, "6": false }, timezone: "Australia/Melbourne" }] }` (Instantly's list has no Australia/Sydney; Melbourne keeps the same time), `sequences: [{ steps: [ step(1, 3), step(2, 5), step(3, 0) ] }]` where step(n, delayDays) = `{ type: "email", delay: delayDays, delay_unit: "days", variants: [{ subject: "{{s<n>_subject}}", body: "{{s<n>_body}}" }] }`.
+- `export function campaignProblems(c: Record<string, unknown>): string[]`: every setting above that differs (tracking on, not text-only, stop_on_reply off, no unsubscribe header, a step body that is not exactly `{{sN_body}}`), one line each. Empty = safe to send.
+
+Build in `fixtures/instantly.ts`: `export function fakeInstantly(): InstantlyClient & { leads: Map<string, InstantlyLead & { campaign: string; custom_variables: Record<string, string> }>; emails: InstantlyEmail[]; blocked: Set<string>; paused: Set<string>; campaigns: Map<string, Record<string, unknown>>; calls: string[] }`: in-memory, honours idempotency keys (same key = no second upload), `skip_if_in_workspace`, blocklist (a blocked address is skipped on upload), status filter on delete, cursor paging of 100.
+
+Done when: `tests/instantly.ts` proves with a fake `fetchImpl` (no network): the exact method, path, headers and JSON of each call; 429 then success retries once after Retry-After; a 500 error message has no address and no key; `campaignBody` passes `campaignProblems` with no problems and each unsafe change is reported; and the fake honours idempotency, blocklist and delete-by-status. `npx tsc --noEmit -p .` passes.
+
+## Step 6: cold sequence v2 builder with model rewording and the code gate
+
+Files: `pipeline/leadgen/sequence.ts` (new), `pipeline/leadgen/tests/sequence.ts` (new), `pipeline/leadgen/letters.ts` (only: export the existing `senderBlock` function and `TRADE_WORDS`; no other change).
+Copy: `ops/drafts/sequence-v2.md` (exact wording). Gate: `findingMatchesData` in `gates.ts`. Ladder: `route` in `pipeline/llmRoute.ts`. Lint: `lintBatch` in `src/lib/outreachLint.ts`.
+
+Build:
+- `export const SEQUENCE_TEMPLATE = "site-cold.v2"`, `export const PROMPT_VERSION = "seq-v2.1"`.
+- `export const REBATE_LINES: { trade: Trade; until: string; text: string; source: string }[]` (empty for now; Opus fills it from research). `rebateLine(trade, now)` returns the first line whose `until` (YYYY-MM-DD) is after `now`'s Sydney day, else "".
+- `export interface AiFinding { assistant: string; prompt: string; date: string; namedCount: number }` (optional input; never invented).
+- `export function buildSequence(lead: Lead, o: { sender: Sender; businessName: string; contact: { email: string; pageUrl: string; seenAt: string }; tier: "A" | "B"; ai?: AiFinding; now: Date; reworded?: string }): string[]`: three drafts in the lint format (front matter `kind: cold`, `findingType: site`, `template: site-cold.v2`, `to`, `leadId`, `findingDate` = Sydney day of the finding, `subject`, `step: 0|1|2`), body exactly as `ops/drafts/sequence-v2.md` (finding chosen with the same `bestFinding` logic `buildColdEmail` uses; second site finding or bump for email 2; Tier A last paragraph; rebate line for solar only), then the footer: source line, blank line, the sender block (`senderBlock(sender, false)`), and `Reply "no" and I'll stop emailing you, or unsubscribe: {{unsubscribe_url}}`. `reworded`, when given, replaces the "(model may reword)" sentence of email 1.
+- `export async function draftSequence(lead, o (as above minus reworded), deps: { route?: (o: RouteOpts) => Promise<RouteResult>; transport?: Transport; ledger?: SpendLedger }): Promise<{ drafts: string[]; drafting: { model: string; promptVersion: string; verdict: "pass" | "held"; reasons: string[] } }>`:
+  - If `deps.route` is given: ask for one replacement sentence for the "(model may reword)" line (system prompt: plain Australian English, peer to a trade owner, one sentence, max 25 words, no numbers, no dates, no names, no links, no claims about their results; user prompt: only the trade, the finding id and the template sentence; no business name, domain or address: free-tier models get only the facts the task needs). `check` rejects output with a digit, a dot-domain, "!", more than 25 words, more than one sentence, or any `findBannedClaims` hit. On failure keep the template sentence (model "template").
+  - Build the drafts, then run `findingMatchesData` on each (extra = the long date the address was seen, the first-email date for steps 1-2, rebate dates, "90") and `lintBatch` on each with path under `.leadgen/dry-run/` only when `o.sender` is `DRY_RUN_SENDER`, else a neutral path. Any failure → verdict "held" with every reason. Never throws for a gate failure.
+
+Done when: `tests/sequence.ts` (fixture leads from `pipeline/leadgen/fixtures`, `DRY_RUN_SENDER`, a fake route) proves: 3 drafts per lead, each passes `lintBatch` (dry-run path) and `findingMatchesData`; subjects are 2-4 lowercase words; email 3 has the numbered lines and "3 - stop emailing me"; Tier A has the walk-through line and no link; a model sentence with a number or "!" is rejected and the template sentence kept; a good model sentence is used and `drafting.model` names the model; tampering a draft's date makes the verdict "held". `npx tsc --noEmit -p .` passes.
+
+## Later steps
+
+7. Sender integration (Opus, line by line): provider mode in `autosend.ts`; upload approved sequences with the per-lead unsubscribe link; poll replies, bounces, unsubscribes and sends; suppress everywhere; pause the campaign on no-send days, open incidents or `LEADGEN_AUTOSEND=off`; weekly cleanup of finished leads; tier caps.
 8. ABN Lookup client (`pipeline/leadgen/abn.ts`).
 9. CLI, workflow, env spec, docs and playbooks.

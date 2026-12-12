@@ -129,6 +129,13 @@ export interface QueueItem {
   signal?: SignalId;
   /** Draft text (outreach:lint format), editable until approved. */
   draft: string;
+  /**
+   * Cold sequence v2 (sending provider): the drafts of email 2 and email 3, in the same lint format as `draft`
+   * (email 1). Approved and uploaded together with `draft`; the provider sends them on its schedule.
+   */
+  sequence?: string[];
+  /** Model and prompt version that wrote the drafts, and the code gate's verdict (sequence.ts). */
+  drafting?: { model: string; promptVersion: string; verdict: "pass" | "held"; reasons: string[] };
   /** Last outreach:lint result for this exact draft (sha256). Approve/print/post need ok on the current draft. */
   lint?: { ok: boolean; at: string; draftSha: string; report: string };
   /** Set when there is no postal address: held, never auto-scheduled. */
