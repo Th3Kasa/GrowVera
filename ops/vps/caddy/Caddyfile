@@ -16,7 +16,7 @@ llm.growvera.com.au {
 	@api path /v1/* /v1beta/*
 
 	handle @api {
-		reverse_proxy freellmapi:3001 {
+		reverse_proxy growvera-freellmapi:3001 {
 			# Stream responses as they arrive. Needed for chat completions.
 			flush_interval -1
 		}
@@ -37,7 +37,7 @@ gbp.growvera.com.au {
 		Strict-Transport-Security "max-age=31536000"
 	}
 
-	reverse_proxy web:3000
+	reverse_proxy growvera-gbp-web:3000
 }
 
 # OpenGMB worker (S4): needed for Google Pub/Sub review notifications and DataForSEO pingbacks.
@@ -48,5 +48,5 @@ gbp-worker.growvera.com.au {
 		Strict-Transport-Security "max-age=31536000"
 	}
 
-	reverse_proxy worker:3200
+	reverse_proxy growvera-gbp-worker:3200
 }

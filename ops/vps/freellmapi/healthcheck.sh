@@ -15,7 +15,7 @@
 # Reads FREELLMAPI_KEY and PIN_MODEL from .env. Never prints them.
 #
 # Optional cron (every 15 minutes):
-#   */15 * * * * cd /opt/freellmapi && ./healthcheck.sh >> backups/health.log 2>&1
+#   */15 * * * * cd /opt/growvera/freellmapi && ./healthcheck.sh >> backups/health.log 2>&1
 
 set -euo pipefail
 

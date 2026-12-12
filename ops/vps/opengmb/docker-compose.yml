@@ -5,13 +5,13 @@
 # Image: built from ./src by fetch-source.sh and tagged opengmb-selfhost:fb5ef2f. Upstream publishes no image.
 # Base images are pinned by digest here (postgres) and in src/deploy/selfhost/Dockerfile (node, set by fetch-source.sh).
 #
-# Public routes: only web (gbp.growvera.com.au) and worker (gbp-worker.growvera.com.au) join network "edge",
+# Public routes: only web (gbp.growvera.com.au) and worker (gbp-worker.growvera.com.au) join network "growvera-edge",
 # so the shared Caddy can reach them. No service publishes a public port.
 # The MCP port is published on TAILSCALE_IP only.
 #
 # Update steps and rollback: see README.md, "Updates and rollback".
 # Apply .env changes with `docker compose up -d`. `docker compose restart` does not reload .env.
-name: opengmb
+name: growvera-opengmb
 
 x-hardening: &hardening
   security_opt:
@@ -76,10 +76,12 @@ services:
   web:
     <<: *app
     command: ["pnpm", "--filter", "@opengmb/web", "start"]
-    # No published port. Caddy reaches this service on the edge network.
+    # No published port. Caddy reaches this service on the growvera-edge network.
     networks:
-      - edge
-      - default
+      growvera-edge:
+        aliases:
+          - growvera-gbp-web
+      default:
     healthcheck:
       test:
         [
@@ -115,10 +117,12 @@ services:
   worker:
     <<: *app
     command: ["pnpm", "--filter", "@opengmb/worker", "start"]
-    # No published port. Caddy reaches this service on the edge network (gbp-worker host).
+    # No published port. Caddy reaches this service on the growvera-edge network (gbp-worker host).
     networks:
-      - edge
-      - default
+      growvera-edge:
+        aliases:
+          - growvera-gbp-worker
+      default:
     healthcheck:
       test:
         [
@@ -136,5 +140,5 @@ volumes:
   opengmb_pgdata:
 
 networks:
-  edge:
+  growvera-edge:
     external: true

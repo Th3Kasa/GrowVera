@@ -8,8 +8,8 @@
 # The Evidence project in ./project is code. Keep it in a private git repo, or copy
 # the folder with the rest of the VPS files. The dump holds the data only.
 #
-# Cron (run as the user that owns /opt/evidence):
-#   47 4 * * * cd /opt/evidence && ./backup.sh >> backups/backup.log 2>&1
+# Cron (run as the user that owns /opt/growvera/evidence):
+#   47 4 * * * cd /opt/growvera/evidence && ./backup.sh >> backups/backup.log 2>&1
 
 set -euo pipefail
 

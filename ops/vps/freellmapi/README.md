@@ -1,12 +1,14 @@
 # freellmapi on the VPS (unified LLM key and model router)
 
+Run these on the VPS as `ubuntu`. They touch only `/opt/growvera/freellmapi` and containers named `growvera-*`.
+
 ## Purpose
 
 freellmapi gives GrowVera one OpenAI-compatible API and one key in front of free model providers. Basem's decision (12 Dec 2026): it is used only for work with no prospect or client data, and never for sending. Anything touching prospect or client data starts at Claude Haiku 5.5 (`docs/ops/model-routing.md`; WS4 applies the same rule to outbound).
 
 The pipeline pins every request to `gemini-3.8-flash`. Kimi is the fallback that WS4 chose. Never send `model: "auto"`.
 
-This folder holds the deployment files. It has no secrets. Real values live in `/opt/freellmapi/.env` on the VPS.
+This folder holds the deployment files. It has no secrets. Real values live in `/opt/growvera/freellmapi/.env` on the VPS.
 
 Capacity and data, checked 12 Dec 2026 (`docs/research/2026-12-ws6-freellmapi.md`):
 
@@ -32,7 +34,7 @@ Capacity and data, checked 12 Dec 2026 (`docs/research/2026-12-ws6-freellmapi.md
 
 | File | Purpose |
 | --- | --- |
-| `docker-compose.yml` | The service. Image pinned by digest. Dashboard port bound to the Tailscale address. Joins the external `edge` network. |
+| `docker-compose.yml` | The service. Image pinned by digest. Dashboard port bound to the Tailscale address. Joins the external `growvera-edge` network. |
 | `.env.example` | Settings template. Copy to `.env` on the VPS and fill in. |
 | `.gitignore` | Keeps `.env`, `data/` and `backups/` out of git. |
 | `backup.sh` | Nightly database and dump backup, 14-day retention. |
@@ -44,11 +46,11 @@ Capacity and data, checked 12 Dec 2026 (`docs/research/2026-12-ws6-freellmapi.md
 
 - An Ubuntu or Debian VPS with Docker and the Compose plugin (`docker compose version` should print a version).
 - Tailscale installed and logged in on the VPS and on the owner's laptop. Both must be in the same tailnet.
-- Caddy from `ops/vps/caddy/` running. It must be on the `edge` network.
-- The external Docker network `edge`. Create it once, if it does not exist yet:
+- Caddy from `ops/vps/caddy/` running. It must be on the `growvera-edge` network.
+- The external Docker network `growvera-edge`. Create it once, if it does not exist yet:
 
   ```bash
-  docker network create edge
+  docker network create growvera-edge
   ```
 
 - `sqlite3` on the host: `sudo apt install sqlite3`. Needed for the desktop import. `backup.sh` uses it when present.
@@ -65,67 +67,102 @@ It starts with `100.`. Use it for `TAILSCALE_IP`.
 
 ## Deploy
 
-Run these on the VPS as a user who can run Docker and sudo.
+Run these as `ubuntu` on the VPS, one step at a time. Each step shows the output to expect. Step 3 runs on your laptop.
 
-```bash
-sudo mkdir -p /opt/freellmapi
-sudo chown "$USER": /opt/freellmapi
-cd /opt/freellmapi
-
-# Copy these files in: docker-compose.yml, .env.example, .gitignore, backup.sh,
-# import-desktop-dump.sh, healthcheck.sh, README.md
-# (scp, or copy from the repo at ops/vps/freellmapi/)
-
-cp .env.example .env
-chmod 600 .env
-mkdir -p data backups
-chmod +x backup.sh import-desktop-dump.sh healthcheck.sh
-```
-
-Edit `.env`:
-
-1. Set `TAILSCALE_IP` to the address from `tailscale ip -4`.
-2. Set `ALLOWED_HOSTS` to `llm.growvera.com.au,<tailscale-ip>`. Keep the same address as step 1.
-3. Set `ENCRYPTION_KEY`. On a new server, make a new key:
+1. Get the VPS Tailscale address. You need it for `.env`:
 
    ```bash
-   openssl rand -hex 32
+   tailscale ip -4
    ```
 
-   Paste the output in. Save a copy in Basem's password manager before you start the app. If you will restore a desktop dump, use the desktop key instead, and set it **before the first start** (see "Restore from the desktop app's .sql export").
-4. Leave `FREELLMAPI_KEY` empty for now. You fill it in after step 7.
-5. Check `PIN_MODEL` is `gemini-3.8-flash`.
+   Expected: one line that starts with `100.`. In the steps below, `<tailscale-ip>` means that address.
 
-Start it:
+2. Create the folder and give it to `ubuntu`:
 
-```bash
-docker compose up -d
-docker compose logs -f --tail=50   # Ctrl+C to stop following
-```
+   ```bash
+   sudo mkdir -p /opt/growvera/freellmapi && sudo chown ubuntu:ubuntu /opt/growvera/freellmapi
+   ```
 
-Read the one-time setup code from the logs:
+   Expected: no output.
 
-```bash
-docker compose logs freellmapi | grep -i setup
-```
+3. Copy the files in. Run this on your laptop, from the repo root. Replace `<vps-address>` with the VPS address:
 
-Open `http://<tailscale-ip>:3031` from the laptop, with Tailscale on. Create the dashboard account with the setup code. Use a long, unique password and store it in Basem's password manager.
+   ```bash
+   scp ops/vps/freellmapi/.env.example ops/vps/freellmapi/.gitignore ops/vps/freellmapi/docker-compose.yml ops/vps/freellmapi/backup.sh ops/vps/freellmapi/import-desktop-dump.sh ops/vps/freellmapi/healthcheck.sh ops/vps/freellmapi/README.md ubuntu@<vps-address>:/opt/growvera/freellmapi/
+   ```
 
-Then:
+   Expected: one line per file, each ending at 100%.
 
-6. Open the Keys page and copy the unified key (`freellmapi-...`).
-7. Put it in `FREELLMAPI_KEY` in `.env`. Run `docker compose up -d` so the container reloads `.env`.
-8. Run `./healthcheck.sh`. It should print `OK`.
+4. Make the settings file and the folders:
 
-Check the port is on the Tailscale address only:
+   ```bash
+   cd /opt/growvera/freellmapi
+   cp .env.example .env
+   chmod 600 .env
+   mkdir -p data backups
+   chmod +x backup.sh import-desktop-dump.sh healthcheck.sh
+   ```
 
-```bash
-ss -ltnp | grep 3031
-```
+   Expected: no output. `ls -l .env` shows `-rw-------`.
 
-The output should show the `100.x` address only. It should not show `0.0.0.0:3031` or `*:3031`.
+5. Edit `.env`:
 
-If the container exits at start with a message about `TAILSCALE_IP`, the `.env` file is missing that value. If it exits with a bind error, Tailscale is not up yet. Start Tailscale, then run `docker compose up -d` again.
+   ```bash
+   nano .env
+   ```
+
+   - Set `TAILSCALE_IP` to the address from step 1.
+   - Set `ALLOWED_HOSTS` to `llm.growvera.com.au,<tailscale-ip>`, with the same address.
+   - Set `ENCRYPTION_KEY`. On a new server, make a new key with `openssl rand -hex 32` and paste the output in. Save a copy in Basem's password manager before step 7. For a restore from the desktop app, use the desktop key instead (see "Restore from the desktop app's .sql export"). Set it before the first start.
+   - Leave `FREELLMAPI_KEY` empty for now. Check that `PIN_MODEL` is `gemini-3.8-flash`.
+
+   Save with Ctrl+O, Enter, then Ctrl+X. Check the placeholders are gone:
+
+   ```bash
+   ! grep -q '<tailscale-ip>\|change-me' .env && echo "OK: placeholders replaced"
+   ```
+
+   Expected: `OK: placeholders replaced`.
+
+6. Create the shared network. This does nothing if it already exists:
+
+   ```bash
+   docker network inspect growvera-edge >/dev/null 2>&1 || docker network create growvera-edge
+   ```
+
+   Expected: `growvera-edge` if it was created, or no output if it already existed.
+
+7. Check the file, start the app, and read the one-time setup code:
+
+   ```bash
+   docker compose config -q
+   docker compose up -d
+   docker compose logs freellmapi | grep -i setup
+   ```
+
+   Expected: `config -q` prints nothing. `up -d` starts the container `growvera-freellmapi`. The `grep` prints the setup code line from the logs.
+
+   If the container exits with a message about `TAILSCALE_IP`, `.env` is missing that value. If it exits with a bind error, Tailscale is not up yet. Start Tailscale, then run `docker compose up -d` again.
+
+8. Create the dashboard account. From your laptop, with Tailscale on, open `http://<tailscale-ip>:3031`. Use the setup code from step 7. Choose a long, unique password and store it in Basem's password manager.
+
+9. Copy the unified key. On the dashboard, open the Keys page and copy the key (`freellmapi-...`). On the VPS:
+
+   ```bash
+   nano .env
+   docker compose up -d
+   ```
+
+   Put the key in `FREELLMAPI_KEY`, then save. The `up -d` reloads `.env`. Expected: the container `growvera-freellmapi` is started again.
+
+10. Run the checks:
+
+    ```bash
+    ./healthcheck.sh
+    ss -ltnp | grep 3031
+    ```
+
+    Expected: `OK freellmapi healthy; /v1/models 200; chat on gemini-3.8-flash 200; routed via gemini-3.8-flash`. The `ss` line shows the `100.` address only, not `0.0.0.0` or `*`. If the check fails on `/v1/models`, Caddy or the `llm` DNS record is not ready yet. See the DNS section.
 
 ## DNS
 
@@ -161,7 +198,7 @@ Steps:
 4. Check the dump. This reads the header and the key fingerprint, and changes nothing:
 
    ```bash
-   cd /opt/freellmapi
+   cd /opt/growvera/freellmapi
    ./import-desktop-dump.sh --check-only ~/freellmapi-backup.sql
    ```
 
@@ -219,7 +256,7 @@ The script checks three things, in order:
 Optional cron, every 15 minutes:
 
 ```cron
-*/15 * * * * cd /opt/freellmapi && ./healthcheck.sh >> backups/health.log 2>&1
+*/15 * * * * cd /opt/growvera/freellmapi && ./healthcheck.sh >> backups/health.log 2>&1
 ```
 
 ## Backups
@@ -236,7 +273,7 @@ Turn on the dashboard's **daily dump schedule** (on the Backups page). Without i
 Test it once by hand:
 
 ```bash
-cd /opt/freellmapi
+cd /opt/growvera/freellmapi
 ./backup.sh
 ls -l backups/
 ```
@@ -244,7 +281,7 @@ ls -l backups/
 Add the cron job (`crontab -e` as the same user):
 
 ```cron
-27 4 * * * cd /opt/freellmapi && ./backup.sh >> backups/backup.log 2>&1
+27 4 * * * cd /opt/growvera/freellmapi && ./backup.sh >> backups/backup.log 2>&1
 ```
 
 Offsite copy (optional). Set up an rclone remote with `rclone config`. Then add this to `.env`:

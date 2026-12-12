@@ -1,5 +1,7 @@
 # OpenGMB on the VPS (Business Profile reviews, posts and approvals)
 
+Run these on the VPS as `ubuntu`. They touch only `/opt/growvera/opengmb` and containers named `growvera-*`.
+
 ## Purpose
 
 OpenGMB runs the client Business Profile work on the VPS. It holds the reviews inbox, reply drafts, posts, profile edits and the approval queue, and it has an MCP server for our own tools.
@@ -19,7 +21,7 @@ OpenGMB is not public as a dashboard. Its web app is public at `gbp.growvera.com
 - Base images, pinned by digest:
   - `node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070` (in the Dockerfile, set by `fetch-source.sh`)
   - `postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a`
-- Services: `web` (port 3000 on network `edge`), `worker` (port 3200 on `edge`), `mcp` (port 3100, Tailscale `:3101`), `postgres` (no public port), `migrate` (runs once).
+- Services: `web` (port 3000 on network `growvera-edge`), `worker` (port 3200 on `growvera-edge`), `mcp` (port 3100, Tailscale `:3101`), `postgres` (no public port), `migrate` (runs once).
 - Data: one named volume, `opengmb_pgdata`. All state is in Postgres, including the job queue and OAuth signing keys.
 - Build needs about 4 GB of free RAM and 2 GB of disk.
 
@@ -40,33 +42,110 @@ OpenGMB is not public as a dashboard. Its web app is public at `gbp.growvera.com
 - Docker Engine 24 or later, and Compose v2.24 or later (the `env_file` form with `required:` needs it).
 - Git on the VPS (for `fetch-source.sh`).
 - Tailscale running on the VPS, and `TAILSCALE_IP` known.
-- The external Docker network `edge`: `docker network create edge` (once).
+- The external Docker network `growvera-edge`: `docker network create growvera-edge` (once).
 - The shared Caddy from `ops/vps/caddy/` running, with its reload working.
 - Outbound HTTPS to GitHub, Docker Hub and the npm registry during the build.
 - Build memory: about 4 GB free. If the VPS has less, add swap first or build on a bigger machine and copy the image.
 
 ## Deploy
 
-Basem's checklist, in order. Commands run on the VPS.
+This is Basem's checklist, in order. Steps 1 to 8 run as `ubuntu` on the VPS, one step at a time. Step 2 runs on your laptop. Step 10 happens in a browser. Each step shows the output to expect.
 
-1. Create the folder and copy the files from `ops/vps/opengmb/` into it:
-   `sudo mkdir -p /opt/opengmb` and copy `docker-compose.yml`, `.env.example`, `.gitignore`, `fetch-source.sh`, `backup.sh`, `healthcheck.sh` and `README.md`.
-2. Fetch the pinned source: `cd /opt/opengmb && ./fetch-source.sh`. It must print `OK fetch-source fb5ef2ff9a...` with the full commit.
-3. Create the settings file: `cp .env.example .env && chmod 600 .env`.
-4. Fill in `.env`:
-   - Set `TAILSCALE_IP`, `WEB_URL`, and every `change-me` value.
-   - Make secrets with `openssl rand -hex 24` (`POSTGRES_PASSWORD`) or `openssl rand -base64 32` (the others).
-   - Use two different values for `ENCRYPTION_KEY` and `AUDIT_CHECKPOINT_KEY`.
+1. Create the folder and give it to `ubuntu`:
+
+   ```bash
+   sudo mkdir -p /opt/growvera/opengmb && sudo chown ubuntu:ubuntu /opt/growvera/opengmb
+   ```
+
+   Expected: no output.
+
+2. Copy the files in. Run this on your laptop, from the repo root. Replace `<vps-address>` with the VPS address:
+
+   ```bash
+   scp ops/vps/opengmb/.env.example ops/vps/opengmb/.gitignore ops/vps/opengmb/docker-compose.yml ops/vps/opengmb/fetch-source.sh ops/vps/opengmb/backup.sh ops/vps/opengmb/healthcheck.sh ops/vps/opengmb/README.md ubuntu@<vps-address>:/opt/growvera/opengmb/
+   ```
+
+   Expected: one line per file, each ending at 100%.
+
+3. Fetch the pinned source:
+
+   ```bash
+   cd /opt/growvera/opengmb
+   chmod +x fetch-source.sh backup.sh healthcheck.sh
+   ./fetch-source.sh
+   ```
+
+   Expected: `OK fetch-source fb5ef2ff9ab686ac8f336387907b0b4082b1dc72 (3 base image lines pinned)`, with the full commit.
+
+4. Make the settings file and the backup folder:
+
+   ```bash
+   cp .env.example .env
+   chmod 600 .env
+   mkdir -p backups
+   ```
+
+   Expected: no output.
+
+5. Fill in `.env`:
+
+   ```bash
+   nano .env
+   ```
+
+   - Set `TAILSCALE_IP` to the output of `tailscale ip -4`. Set `WEB_URL` if it is different from the default.
+   - Make secrets with `openssl rand -hex 24` (`POSTGRES_PASSWORD`) or `openssl rand -base64 32` (the others). Use two different values for `ENCRYPTION_KEY` and `AUDIT_CHECKPOINT_KEY`. Replace every `change-me`.
    - Leave the AI keys empty. Leave `GOOGLE_BUSINESS_API_MODE=mock` until the API is approved.
-5. Make the backup folder: `mkdir -p backups`.
-6. Build and start: `docker compose up -d --build`. The first build takes a while.
-7. Check: `docker compose ps` should show `postgres`, `web`, `mcp` and `worker` as healthy, and `migrate` as `Exited (0)`. `docker compose logs migrate` should end with "migrations applied".
-8. Add the DNS record for `gbp` (see DNS), then reload Caddy.
-9. First sign-in: open `https://gbp.growvera.com.au/sign-in`. Sign in with `OWNER_EMAIL` and `OWNER_PASSWORD`. Then:
-   - Change the owner password in the app. The value in `.env` is used on the first start only.
-   - Turn on two-step sign-in (TOTP) and save the backup codes in Basem's password manager. The backup codes are the only way back in if the authenticator is lost.
-   - Check that TOTP is asked on the next sign-in. One upstream UI string calls two-factor "optional". The code and `SETUP.md` require it.
-10. Create the MCP token later, in the web app at `/settings/tokens`. Store it in the password manager.
+
+   Save with Ctrl+O, Enter, then Ctrl+X. Check the placeholders are gone:
+
+   ```bash
+   ! grep -q 'change-me\|^TAILSCALE_IP=127\.0\.0\.1' .env && echo "OK: placeholders replaced"
+   ```
+
+   Expected: `OK: placeholders replaced`.
+
+6. Create the shared network. This does nothing if it already exists:
+
+   ```bash
+   docker network inspect growvera-edge >/dev/null 2>&1 || docker network create growvera-edge
+   ```
+
+   Expected: `growvera-edge` if it was created, or no output if it already existed.
+
+7. Build and start. The first build takes a while:
+
+   ```bash
+   docker compose config -q
+   docker compose up -d --build
+   ```
+
+   Expected: `config -q` prints nothing. The build ends, and the containers named `growvera-opengmb-*` start.
+
+8. Check the stack:
+
+   ```bash
+   docker compose ps
+   docker compose logs migrate | tail -n 5
+   ```
+
+   Expected: `postgres`, `web`, `mcp` and `worker` show `healthy`. `migrate` shows `Exited (0)`. The log ends with "migrations applied".
+
+9. Add the DNS record for `gbp` (see DNS), then reload Caddy and run the health check:
+
+   ```bash
+   cd /opt/growvera/caddy && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+   cd /opt/growvera/opengmb && ./healthcheck.sh
+   ```
+
+   Expected: the reload ends with no error. The health check prints `OK opengmb postgres, web, mcp, worker healthy; https://gbp.growvera.com.au/api/health ok`.
+
+10. First sign-in, in a browser. Open `https://gbp.growvera.com.au/sign-in`. Sign in with `OWNER_EMAIL` and `OWNER_PASSWORD`. Then:
+    - Change the owner password in the app. The value in `.env` is used on the first start only.
+    - Turn on two-step sign-in (TOTP) and save the backup codes in Basem's password manager. The backup codes are the only way back in if the authenticator is lost.
+    - Check that TOTP is asked on the next sign-in. One upstream UI string calls two-factor "optional". The code and `SETUP.md` require it.
+
+11. Create the MCP token later, in the web app at `/settings/tokens`. Store it in the password manager.
 
 ## DNS
 
@@ -78,7 +157,7 @@ Basem adds these records. Both are DNS only, with no Cloudflare proxy.
 | `gbp-worker.growvera.com.au` | VPS public IP (A record) | Later, only when Pub/Sub review notifications or DataForSEO pingbacks are switched on. Until then, leave it out. |
 
 The Caddy blocks for both names are in `ops/vps/caddy/Caddyfile`. Reload after any change:
-`cd /opt/caddy && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+`cd /opt/growvera/caddy && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
 
 ## Go-live order
 
@@ -118,7 +197,7 @@ The coordinator runs `./healthcheck.sh` from its cron, as in `ops/vps/README.md`
 ## Backups
 
 - `./backup.sh` writes `backups/opengmb-YYYY-MM-DD.dump` and keeps 14 days.
-- Cron: `37 4 * * * cd /opt/opengmb && ./backup.sh >> backups/backup.log 2>&1`.
+- Cron: `37 4 * * * cd /opt/growvera/opengmb && ./backup.sh >> backups/backup.log 2>&1`.
 - Offsite: set `RCLONE_REMOTE` in `.env` (for example `b2:growvera-opengmb`). rclone must be installed.
 - Back up `.env` separately, in the password manager. A dump cannot be used without `ENCRYPTION_KEY` and `AUDIT_CHECKPOINT_KEY`.
 

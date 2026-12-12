@@ -11,8 +11,8 @@
 # The database holds the unified key and provider keys, encrypted with ENCRYPTION_KEY from .env.
 # Keep a secure copy of .env outside the VPS. Without ENCRYPTION_KEY, the backups cannot be read.
 #
-# Cron (run as the user that owns /opt/freellmapi, with access to data/):
-#   27 4 * * * cd /opt/freellmapi && ./backup.sh >> backups/backup.log 2>&1
+# Cron (run as the user that owns /opt/growvera/freellmapi, with access to data/):
+#   27 4 * * * cd /opt/growvera/freellmapi && ./backup.sh >> backups/backup.log 2>&1
 
 set -euo pipefail
 

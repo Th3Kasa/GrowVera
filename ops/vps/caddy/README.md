@@ -1,5 +1,22 @@
 # Caddy on the VPS (shared reverse proxy)
 
+Run these on the VPS as `ubuntu`. They touch only `/opt/growvera/caddy` and containers named `growvera-*`.
+
+## Before you start: is port 80 or 443 already in use?
+
+Caddy needs ports 80 and 443 on the VPS. The VPS also hosts Basem's separate career project, which may run its own proxy on those ports. Check before you deploy. Run these as `ubuntu`:
+
+```bash
+sudo ss -ltnp '( sport = :80 or sport = :443 )'
+docker ps --format '{{.Names}} {{.Ports}}'
+```
+
+On a clean host, `ss` prints only its column header line, and no container listed by `docker ps` has `:80` or `:443` in its ports. If `growvera-caddy` is already running, it shows in both outputs. That is expected.
+
+If anything else owns port 80 or 443 (for example the career project's proxy):
+
+**Stop and ask Basem.** Do not stop, edit or reconfigure another project's containers or proxy. One option for Basem to approve: add GrowVera's site blocks to the existing proxy instead of running ours.
+
 ## Purpose
 
 Caddy is the one public entry point for the VPS. It gets and renews HTTPS certificates. It sends each public hostname to the right service.
@@ -8,7 +25,7 @@ Right now it serves one hostname: `llm.growvera.com.au`. It sends only `/v1/*` a
 
 Later services (steps S4 and S5) add their own site blocks to the Caddyfile.
 
-One shared Caddy serves all services on this VPS. Only one process can own ports 80 and 443. One place holds the certificates, HSTS and the public route list. Each service joins the external `edge` network and publishes no public port. Adding a service means one site block and a reload.
+One shared Caddy serves all services on this VPS. Only one process can own ports 80 and 443. One place holds the certificates, HSTS and the public route list. Each service joins the external `growvera-edge` network and publishes no public port. Adding a service means one site block and a reload.
 
 No app's dashboard or admin UI ever goes through Caddy. Dashboards (freellmapi, OpenGMB's MCP port, Evidence, SerpBear) are published on the Tailscale address only. Caddy serves only the public routes that each Caddyfile block names.
 
@@ -20,7 +37,7 @@ The Reacher host is a separate machine. It runs its own Caddy.
 - Upstream: github.com/caddyserver/caddy.
 - Image: `caddy:2.11.9-alpine`, pinned by digest. The digest was checked on 12 Dec 2026.
 - Ports: 80 (HTTP), 443 (HTTPS) and 443 over UDP (HTTP/3).
-- Network: `edge`, an external Docker network.
+- Network: `growvera-edge`, an external Docker network.
 
 ## Files
 
@@ -43,38 +60,91 @@ The Reacher host is a separate machine. It runs its own Caddy.
 Create the shared network once:
 
 ```bash
-docker network create edge
+docker network create growvera-edge
 ```
 
 Caddy starts without the freellmapi container. Until freellmapi runs, the API routes return 502.
 
 ## Deploy
 
-Run these on the VPS as a user who can run Docker.
+Run these as `ubuntu` on the VPS, one step at a time. Each step shows the output to expect. Step 3 runs on your laptop.
 
-```bash
-sudo mkdir -p /opt/caddy
-sudo chown "$USER": /opt/caddy
-cd /opt/caddy
+1. Run the port check in "Before you start". If another project owns port 80 or 443, stop and ask Basem.
 
-# Copy these files in: docker-compose.yml, Caddyfile, .env.example, .gitignore, healthcheck.sh, README.md
-# (scp, or copy from the repo at ops/vps/caddy/)
+2. Create the folder and give it to `ubuntu`:
 
-cp .env.example .env
-chmod 600 .env
-```
+   ```bash
+   sudo mkdir -p /opt/growvera/caddy && sudo chown ubuntu:ubuntu /opt/growvera/caddy
+   ```
 
-Edit `.env`. Set `ACME_EMAIL` to a role address on the domain. Let's Encrypt sends expiry notices there.
+   Expected: no output.
 
-Create the folders Caddy writes to, then start it:
+3. Copy the files in. Run this on your laptop, from the repo root. Replace `<vps-address>` with the VPS address:
 
-```bash
-mkdir -p data config
-docker compose up -d
-docker compose logs -f --tail=50   # Ctrl+C to stop following
-```
+   ```bash
+   scp ops/vps/caddy/.env.example ops/vps/caddy/.gitignore ops/vps/caddy/Caddyfile ops/vps/caddy/docker-compose.yml ops/vps/caddy/healthcheck.sh ops/vps/caddy/README.md ubuntu@<vps-address>:/opt/growvera/caddy/
+   ```
 
-The first start asks Let's Encrypt for a certificate. The log says `certificate obtained` when it works. If it fails, check the DNS record and port 80 first.
+   Expected: one line per file, each ending at 100%.
+
+4. Make the settings file and the folders Caddy writes to:
+
+   ```bash
+   cd /opt/growvera/caddy
+   cp .env.example .env
+   chmod 600 .env
+   chmod +x healthcheck.sh
+   mkdir -p data config
+   ```
+
+   Expected: no output. `ls -l .env` shows `-rw-------`.
+
+5. Set `ACME_EMAIL` to a role address on the domain. Let's Encrypt sends expiry notices there:
+
+   ```bash
+   nano .env
+   ```
+
+   Save with Ctrl+O, Enter, then Ctrl+X. Check the placeholder is gone:
+
+   ```bash
+   grep '^ACME_EMAIL=change-me' .env || echo "OK: ACME_EMAIL is set"
+   ```
+
+   Expected: `OK: ACME_EMAIL is set`.
+
+6. Create the shared network. This does nothing if it already exists:
+
+   ```bash
+   docker network inspect growvera-edge >/dev/null 2>&1 || docker network create growvera-edge
+   ```
+
+   Expected: `growvera-edge` if it was created, or no output if it already existed.
+
+7. Check the file, then start Caddy:
+
+   ```bash
+   docker compose config -q
+   docker compose up -d
+   ```
+
+   Expected: `config -q` prints nothing. `up -d` ends with a line that starts the container `growvera-caddy`.
+
+8. Watch the certificate request:
+
+   ```bash
+   docker compose logs -f --tail=50   # Ctrl+C to stop following
+   ```
+
+   Expected: a log line that contains `certificate obtained`. This needs the DNS record in the DNS section. Without it, the request fails. Check the DNS record and port 80 first.
+
+9. Run the health check:
+
+   ```bash
+   ./healthcheck.sh
+   ```
+
+   Expected: `OK caddy llm.growvera.com.au /v1/models 401, / 404`.
 
 ## DNS
 
@@ -90,7 +160,7 @@ Set it to **DNS only**. In Cloudflare, turn off the orange proxy cloud. Two reas
 Run this on the VPS:
 
 ```bash
-cd /opt/caddy
+cd /opt/growvera/caddy
 ./healthcheck.sh
 ```
 
@@ -111,7 +181,7 @@ This folder has no backup script. Caddy keeps its certificates in `./data`. If `
 ## Restore
 
 1. Stop Caddy: `docker compose stop`
-2. Put the copy of `./data` back into `/opt/caddy/data`.
+2. Put the copy of `./data` back into `/opt/growvera/caddy/data`.
 3. Start Caddy: `docker compose up -d`
 4. Run `./healthcheck.sh`.
 
@@ -155,7 +225,7 @@ Docker writes its own firewall rules for published ports. Those rules can bypass
 
 ## Done when
 
-- [ ] `docker network create edge` has run once.
+- [ ] `docker network create growvera-edge` has run once.
 - [ ] `.env` has a real `ACME_EMAIL`, and the file mode is 600.
 - [ ] The DNS record for `llm.growvera.com.au` is DNS only, and points to the VPS.
 - [ ] `docker compose ps` shows Caddy as `healthy`.

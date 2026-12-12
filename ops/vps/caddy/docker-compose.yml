@@ -5,10 +5,10 @@
 # Image digest checked against the registry on 12 Dec 2026.
 #
 # This is the only container that publishes ports 80 and 443.
-# Other public services join the external network "edge" and publish no port.
+# Other public services join the external network "growvera-edge" and publish no port.
 #
 # Create the network once, before the first start:
-#   docker network create edge
+#   docker network create growvera-edge
 #
 # To update the pin:
 #   1. Read the release notes first: github.com/caddyserver/caddy/releases
@@ -19,10 +19,12 @@
 #   6. Run: docker compose up -d
 #   7. To roll back, put the old tag and digest back, then run docker compose up -d.
 
+name: growvera-caddy
+
 services:
   caddy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
-    container_name: caddy
+    container_name: growvera-caddy
     restart: unless-stopped
     # ACME_EMAIL is read from .env. The Caddyfile uses it as {$ACME_EMAIL}.
     # required: false lets `compose config` run before .env exists. On the VPS, .env must exist.
@@ -38,7 +40,7 @@ services:
       - ./data:/data
       - ./config:/config
     networks:
-      - edge
+      - growvera-edge
     healthcheck:
       # Caddy's admin API listens on localhost:2019 inside the container.
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
@@ -55,5 +57,5 @@ services:
       - no-new-privileges:true
 
 networks:
-  edge:
+  growvera-edge:
     external: true

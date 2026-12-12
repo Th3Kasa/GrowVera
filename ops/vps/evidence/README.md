@@ -1,10 +1,12 @@
 # Evidence: monthly client reports (internal)
 
+Run these on the VPS as `ubuntu`. They touch only `/opt/growvera/evidence` and containers named `growvera-*`.
+
 ## Purpose
 
 Builds the monthly report for each client from totals that we pull ourselves. The report is one page with a client picker and a month picker. We print it to a dated PDF and send that PDF to the client. Clients never log in here.
 
-Runs on the main GrowVera VPS, at `/opt/evidence`. Reached over Tailscale only.
+Runs on the main GrowVera VPS, at `/opt/growvera/evidence`. Reached over Tailscale only.
 
 ## Facts
 
@@ -43,24 +45,101 @@ The data holds totals only. Never load a customer name, phone number, address or
 
 ## Deploy
 
-1. Copy the folder to `/opt/evidence` on the VPS. Keep `project/` readable by the container (files readable by others, for example mode 644).
-2. `cp .env.example .env`. Fill in every `change-me` and `<tailscale-ip>`. Keep a secure copy of `.env` off the VPS.
-3. Check the file: `docker compose config -q`.
-4. Start: `docker compose up -d`. The first start runs `sql/001_reports_schema.sql` once, on an empty volume.
-5. Set the reader password (next section).
-6. Check: `./healthcheck.sh`.
+Run these as `ubuntu` on the VPS, one step at a time. Each step shows the output to expect. Step 3 runs on your laptop.
 
-### Set the reader password
+1. Get the VPS Tailscale address. You need it for `.env`:
 
-Evidence signs in as `evidence_reader`. The role has no password when it is created, so it cannot log in yet. Set it once, using the same value as `EVIDENCE_READER_PASSWORD` in `.env`:
+   ```bash
+   tailscale ip -4
+   ```
 
-```
-docker compose exec reports-db psql -U reports_admin -d reports
-\password evidence_reader
-\q
-```
+   Expected: one line that starts with `100.`. In the steps below, `<tailscale-ip>` means that address.
 
-`psql` asks for the password twice. The password is not kept in git or in the shell history.
+2. Create the folder and give it to `ubuntu`:
+
+   ```bash
+   sudo mkdir -p /opt/growvera/evidence && sudo chown ubuntu:ubuntu /opt/growvera/evidence
+   ```
+
+   Expected: no output.
+
+3. Copy the files in. Run this on your laptop, from the repo root. Replace `<vps-address>` with the VPS address:
+
+   ```bash
+   scp -r ops/vps/evidence/project ops/vps/evidence/sql ops/vps/evidence/.env.example ops/vps/evidence/.gitignore ops/vps/evidence/docker-compose.yml ops/vps/evidence/backup.sh ops/vps/evidence/healthcheck.sh ops/vps/evidence/load-csv.sh ops/vps/evidence/README.md ubuntu@<vps-address>:/opt/growvera/evidence/
+   ```
+
+   Expected: one line per file, each ending at 100%.
+
+4. Make the settings file and set the file modes. The `project/` folder must be readable by the container:
+
+   ```bash
+   cd /opt/growvera/evidence
+   cp .env.example .env
+   chmod 600 .env
+   chmod -R a+rX project
+   chmod +x backup.sh healthcheck.sh load-csv.sh
+   mkdir -p backups
+   ```
+
+   Expected: no output. `ls -l .env` shows `-rw-------`.
+
+5. Fill in `.env`:
+
+   ```bash
+   nano .env
+   ```
+
+   - Set `TAILSCALE_IP` to the address from step 1. Never use `0.0.0.0`.
+   - Set `POSTGRES_PASSWORD`, `EVIDENCE_READER_PASSWORD` and `EVIDENCE_BASIC_PASSWORD`. Make each one with `openssl rand -hex 32`. Use a different value for each.
+   - Keep a secure copy of `.env` off the VPS.
+
+   Save with Ctrl+O, Enter, then Ctrl+X. Check the placeholders are gone:
+
+   ```bash
+   ! grep -q 'change-me\|^TAILSCALE_IP=127\.0\.0\.1' .env && echo "OK: placeholders replaced"
+   ```
+
+   Expected: `OK: placeholders replaced`.
+
+6. Check the file:
+
+   ```bash
+   docker compose config -q
+   ```
+
+   Expected: no output.
+
+7. Start the stack:
+
+   ```bash
+   docker compose up -d
+   ```
+
+   Expected: the containers `growvera-reports-db` and `growvera-evidence` start. The first start runs `sql/001_reports_schema.sql` once, on an empty volume.
+
+8. Set the reader password. Evidence signs in as `evidence_reader`. The role has no password when it is created, so it cannot log in yet. Set it once, using the same value as `EVIDENCE_READER_PASSWORD` in `.env`:
+
+   ```bash
+   docker compose exec reports-db psql -U reports_admin -d reports
+   ```
+
+   At the `psql` prompt, run these two lines, then quit:
+
+   ```
+   \password evidence_reader
+   \q
+   ```
+
+   Expected: `psql` asks for the password twice. The password is not kept in git or in the shell history.
+
+9. Run the health check:
+
+   ```bash
+   ./healthcheck.sh
+   ```
+
+   Expected: `OK evidence reports-db healthy, evidence running, sign-in required`.
 
 ## DNS
 
@@ -79,10 +158,10 @@ It prints `FAIL evidence <reason>` and exits 1 otherwise. A 200 means sign-in is
 
 `backup.sh` writes `backups/reports-YYYY-MM-DD.dump` and keeps 14 days. It prints one `OK` or `ERROR` line. If `RCLONE_REMOTE` is set, it also copies the dumps offsite.
 
-Cron line (add with `crontab -e` as the user that owns `/opt/evidence`):
+Cron line (add with `crontab -e` as the user that owns `/opt/growvera/evidence`):
 
 ```
-47 4 * * * cd /opt/evidence && ./backup.sh >> backups/backup.log 2>&1
+47 4 * * * cd /opt/growvera/evidence && ./backup.sh >> backups/backup.log 2>&1
 ```
 
 Back up `.env` separately. Without it, the dump cannot be restored into the same setup.
@@ -90,7 +169,7 @@ Back up `.env` separately. Without it, the dump cannot be restored into the same
 ## Restore
 
 ```
-cd /opt/evidence
+cd /opt/growvera/evidence
 docker compose up -d reports-db
 docker compose exec -T reports-db pg_restore -U reports_admin -d reports --clean --if-exists < backups/reports-YYYY-MM-DD.dump
 ```

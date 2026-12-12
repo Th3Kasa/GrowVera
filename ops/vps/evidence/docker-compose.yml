@@ -27,10 +27,12 @@
 #   5. Run ./backup.sh. Then: docker compose up -d
 #   6. To roll back, put the old tag and digest back, then run docker compose up -d.
 
+name: growvera-evidence
+
 services:
   reports-db:
     image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
-    container_name: reports-db
+    container_name: growvera-reports-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: reports
@@ -57,7 +59,7 @@ services:
 
   evidence:
     image: evidencedev/serve:0.13.1@sha256:4bd653b721cf2888c91ebaa51bd71b9eeeffd7c9409beaf8dbc11965fb52244d
-    container_name: evidence
+    container_name: growvera-evidence
     restart: unless-stopped
     # Only the three values Evidence needs are passed in. The Postgres admin password
     # does not reach this container.

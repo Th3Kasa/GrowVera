@@ -9,8 +9,8 @@
 #
 # Prints one line: "<date -Is> OK: <file>" on success, "<date -Is> ERROR: <reason>" on failure.
 #
-# Cron (run as the user that owns /opt/opengmb):
-#   37 4 * * * cd /opt/opengmb && ./backup.sh >> backups/backup.log 2>&1
+# Cron (run as the user that owns /opt/growvera/opengmb):
+#   37 4 * * * cd /opt/growvera/opengmb && ./backup.sh >> backups/backup.log 2>&1
 
 set -euo pipefail
 

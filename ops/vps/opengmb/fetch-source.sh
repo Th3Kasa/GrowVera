@@ -10,7 +10,7 @@
 #   3. Confirm HEAD equals the pin.
 #   4. Pin the three "FROM node:22-slim" lines in src/deploy/selfhost/Dockerfile to a digest.
 #
-# Run on the VPS, in /opt/opengmb. Never run anything from ./src by hand: it is third-party code,
+# Run on the VPS, in /opt/growvera/opengmb. Never run anything from ./src by hand: it is third-party code,
 # and it only runs inside the image built from the pinned commit.
 #
 # Prints "OK fetch-source <commit>" and exits 0 on success.
