@@ -157,11 +157,19 @@ export function dailyCapUsd(rung: Rung, env: Env = process.env): number {
   return raw?.trim() && Number.isFinite(n) && n >= 0 ? n : DEFAULT_CAPS[rung];
 }
 
+/**
+ * What the prompt carries. `prospect_data` (prospect or client details, or the
+ * sending path) never reaches freellmapi, which trains on prompts. `public`
+ * (no personal or business details) keeps the full ladder.
+ */
+export type DataClass = "prospect_data" | "public";
+
 export interface RouteOpts {
   task: string;
   promptVersion: string;
   system: string;
   prompt: string;
+  dataClass: DataClass;
   maxTokens?: number;
   startAt?: Rung;
   stopAt?: Rung;
@@ -209,11 +217,16 @@ export async function route(o: RouteOpts): Promise<RouteResult> {
   const day = sydneyYmd(o.now);
   const maxTokens = o.maxTokens ?? 2000;
   const attempts: Attempt[] = [];
-  const from = LADDER.indexOf(o.startAt ?? "freellmapi");
+  let from = LADDER.indexOf(o.startAt ?? "freellmapi");
   const to = LADDER.indexOf(o.stopAt ?? "sonnet");
   let capAlerted = false;
+  if (o.dataClass === "prospect_data" && LADDER[from] === "freellmapi") {
+    attempts.push({ rung: "freellmapi", model: "", ok: false, error: "prospect_data never goes to freellmapi", usd: 0 });
+    from = LADDER.indexOf("haiku");
+  }
 
   for (const rung of LADDER.slice(from, to + 1)) {
+    if (o.dataClass === "prospect_data" && rung === "freellmapi") continue;
     let models: string[];
     if (rung === "freellmapi") {
       let cfg: ReturnType<typeof freellmapiConfig>;

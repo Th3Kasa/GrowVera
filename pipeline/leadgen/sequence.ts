@@ -294,6 +294,7 @@ export async function draftSequence(lead: Lead, o: SequenceOptions, deps: Sequen
         promptVersion: PROMPT_VERSION,
         system: REWORD_SYSTEM,
         prompt: `Trade: ${TRADE_WORDS[lead.trade].short}\nFinding: ${signal.id}\nTemplate sentence: ${template}`,
+        dataClass: "prospect_data",
         maxTokens: 80,
         check: rewordCheck,
         transport: deps.transport ?? NO_TRANSPORT,

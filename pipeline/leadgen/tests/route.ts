@@ -14,6 +14,7 @@ import {
   type Transport,
 } from "../../llmRoute";
 import { sydneyYmd } from "../schedule";
+import { providerFor } from "../../llm";
 
 type Outcome = { text: string } | { error: string };
 
@@ -52,6 +53,7 @@ function base(alerts: string[] = []) {
     promptVersion: "v1",
     system: "system text",
     prompt: "user text",
+    dataClass: "public" as const,
     check,
     now,
     env,
@@ -167,4 +169,43 @@ export async function run(): Promise<void> {
   );
   assert.equal(dailyCapUsd("freellmapi", {}), Infinity);
   assert.equal(dailyCapUsd("haiku", { LLM_CAP_USD_HAIKU: "0.5" }), 0.5);
+
+  // ---- prospect_data never reaches freellmapi, even when it is configured and asked for
+  {
+    const f = fake({ haiku: [OK] });
+    const r = okOf(
+      await route({ ...base(), dataClass: "prospect_data", startAt: "freellmapi", transport: f.transport }),
+    );
+    assert.equal(r.rung, "haiku");
+    assert.ok(!f.calls.some((c) => c.rung === "freellmapi"), "no freellmapi transport call");
+    assert.equal(f.calls.length, 1);
+    assert.equal(r.attempts[0].rung, "freellmapi");
+    assert.equal(r.attempts[0].error, "prospect_data never goes to freellmapi");
+  }
+  {
+    const f = fake({ haiku: [OK] });
+    const r = okOf(await route({ ...base(), dataClass: "prospect_data", transport: f.transport }));
+    assert.equal(r.rung, "haiku", "prospect_data with the default start answers from haiku");
+    assert.ok(!f.calls.some((c) => c.rung === "freellmapi"), "default start never calls freellmapi");
+  }
+
+  // ---- public still starts at freellmapi
+  {
+    const f = fake({ freellmapi: [OK] });
+    const r = okOf(await route({ ...base(), dataClass: "public", transport: f.transport }));
+    assert.equal(r.rung, "freellmapi");
+  }
+
+  // ---- providerFor: prospect_data goes to Anthropic or fails; public follows the old order
+  {
+    assert.equal(providerFor({ dataClass: "prospect_data" }, { ANTHROPIC_API_KEY: "k", OPENROUTER_API_KEY: "o" }), "anthropic");
+    assert.throws(
+      () => providerFor({ dataClass: "prospect_data" }, { OPENROUTER_API_KEY: "o" }),
+      /prospect_data needs ANTHROPIC_API_KEY; not sending it to OpenRouter/,
+    );
+    assert.equal(providerFor({ dataClass: "public" }, { OPENROUTER_API_KEY: "o" }), "openrouter");
+    assert.equal(providerFor({}, { OPENROUTER_API_KEY: "o", ANTHROPIC_API_KEY: "k" }), "openrouter");
+    assert.equal(providerFor({}, { OPENROUTER_API_KEY: "o", ANTHROPIC_API_KEY: "k", USE_FRONTIER: "1" }), "anthropic");
+    assert.equal(providerFor({}, { ANTHROPIC_API_KEY: "k" }), "anthropic");
+  }
 }
