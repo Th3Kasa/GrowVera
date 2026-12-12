@@ -160,7 +160,7 @@ Small-business contracts are covered by the unfair contract terms regime (penalt
 Not legal questions as such, but the lawyer may want to know:
 
 - **Google Workspace Acceptable Use Policy** (last modified 12 Oct 2026) bars using the service "to generate, distribute, publish or facilitate unsolicited mass email". Our cold email runs on Google Workspace inboxes from InboxKit. Low-volume, evidenced, relevant B2B email is arguably not "mass" email, but Google can suspend the accounts.
-- **Gemini API terms** (effective 23 Mar 2026): free-tier inputs may be used by Google and read by human reviewers, and say "Do not submit ... personal information to the Unpaid Services". We use the **paid** tier for prospect data; the Privacy Policy says so.
+- **Gemini API terms** (effective 23 Mar 2026): free-tier inputs may be used by Google and read by human reviewers, and say "Do not submit ... personal information to the Unpaid Services". Our design sends Google's models only the trade, the kind of finding and a template sentence, never personal or business details; drafts and checks go to Anthropic. The Privacy Policy says so.
 - **Instantly terms** (26 Nov 2026): the customer is "solely responsible" for compliance and is the sole "sender".
 
 **Question:** anything here that changes the Spam Act or Privacy analysis (e.g. who is the "sender" when Instantly sends)?

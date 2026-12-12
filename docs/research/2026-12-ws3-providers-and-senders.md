@@ -13,7 +13,7 @@ Read directly: [Gemini API Additional Terms](https://aistudio.google.com/docs/te
 - Pricing table: "Used to improve our products": Free **Yes**, Paid **No** for Gemini 3.8 Flash.
 - 18+ and business use only; EEA/CH/UK get paid-tier data terms even on free (not Australia).
 
-**Consequence (strategy, for Basem and WS4):** the drafting worker sends prospect data (business name, public listing, website findings, sometimes a sole trader's name). That is personal information for sole traders. On the free tier it breaches Google's own instruction and lets Google use it and humans read it. **Run freellmapi on a paid Gemini project** (billing enabled), or keep personal information out of the prompts. The privacy rewrite describes the paid-tier terms and says data may be processed in any country Google uses.
+**Consequence (strategy, for Basem and WS4):** prospect data (business name, website, findings; for a sole trader, personal information) must never reach the free tier: Google's own terms forbid it and allow human review. **WS4's design (12 Dec) sends Gemini only the trade, the finding type and a template sentence**, and drafts and checks with Anthropic. The privacy policy says exactly that. If that design changes so Gemini sees business details, move freellmapi to a paid (billing-enabled) Gemini project first and update the policy.
 
 ### Instantly (cold-email sending)
 
@@ -48,7 +48,7 @@ Read directly: [AUP](https://workspace.google.com/terms/use_policy/) ("Last modi
 
 ## Changed since the 13 Dec 2026 report
 
-- **Contradicts the plan's assumptions:** free-tier Gemini must not receive personal information (Google's own terms). Needs a paid project.
+- **Constrains the plan:** free-tier Gemini must not receive personal information (Google's own terms). WS4 already keeps it to trade + finding type + template; a paid project is needed if that ever changes.
 - **New risk:** Google Workspace AUP bans unsolicited mass email; InboxKit's terms are not published.
 - **Not confirmed:** the "1 Dec 2026 Google rule". Treat as unverified.
 - **Added:** Instantly wants sending domains at least one month old.

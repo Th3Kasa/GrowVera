@@ -11,7 +11,9 @@ export const metadata = pageMetadata({
 /**
  * Plain-English policy. Rewritten 12 Dec 2026 (WS3) for the 2027 launch stack: Cloudflare
  * Workers + D1, Instantly and InboxKit/Google Workspace for first-contact email, Zoho for
- * growvera.com.au mail, Gemini (paid) and Claude on our own server, Places and ABN Lookup.
+ * growvera.com.au mail, OpenRouter (Scorecard and reports), Claude (first-contact drafts and
+ * checks), Google models (wording only, no personal or business details), Places, ABN Lookup.
+ * Provider list from WS4 (12 Dec 2026, branch claude/ws4-outbound).
  * Not legal advice; it goes to the lawyer with docs/legal/2027-01-legal-check.md.
  * It describes the consent-v3 form (src/lib/consent.ts): sending asks for the Scorecard;
  * the marketing box is optional and unticked. Keep it in step with the form,
@@ -159,16 +161,22 @@ export default function PrivacyPage() {
             <strong>Our own server</strong>, rented from OVH, runs the software that sends text to the language models below. It handles the same details they receive.
           </li>
           <li>
-            <strong>Google Places</strong> (United States) looks up public Google Business Profiles from a business name and area, and finds local businesses in a trade and area.
+            <strong>Google Places</strong> (United States) looks up public Google Business Profiles from a business name and area, and finds local businesses in a trade and area. For a business we contact first, we keep only Google&apos;s reference for the listing, not the listing itself.
           </li>
           <li>
-            <strong>ABN Lookup</strong> (Australian Business Register, Australia) checks a business&apos;s public ABN details from its name or ABN.
+            <strong>ABN Lookup</strong> (Australian Business Register, Australia), or a copy of its public data that we download, gives a business&apos;s public ABN details.
           </li>
           <li>
             <strong>AI assistant providers</strong> (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
           </li>
           <li>
-            <strong>Google</strong> and <strong>Anthropic</strong>, whose language models we use (both United States companies; Google may process or cache data in any country where it has facilities), pick out business names from AI answers and help draft the Scorecard and our emails. When we write to a business first or build a demo page, they receive its public listing details (name, trade, area, address, phone, rating, review count, opening hours, photos and logo link), the checks we ran on its website, the findings of our AI-answer check, including the names of other businesses those answers mention, the link to its private report, the demo link and screenshots of the demo page. We use their paid services, under terms that say they do not use this content to train or improve their models.
+            <strong>OpenRouter</strong> (United States), and the language model it sends each request to (in the United States or, depending on the model, other countries including China), pick out business names from AI answers and help write the Scorecard, reports and demo pages. The answer text can name local businesses. When we build a demo page or notes about a business, they also receive its public listing details (name, trade, area, address, phone, rating, review count, opening hours, photos and logo link), the checks we ran on its website, the findings of our AI-answer check, including the names of other businesses those answers mention, the link to its private report, the demo link and screenshots of the demo page.
+          </li>
+          <li>
+            <strong>Anthropic</strong> (United States) writes and checks our first-contact emails before they are sent. It receives the draft, which includes the business&apos;s name, its website and what we found on it. Anthropic&apos;s terms for this service say it does not use this content to train its models.
+          </li>
+          <li>
+            <strong>Google</strong> (United States, data processed in any country where it has facilities) provides language models that help choose the wording of some first-contact emails. They receive only the trade, the kind of finding and a template sentence, never personal or business details.
           </li>
           <li>
             <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
