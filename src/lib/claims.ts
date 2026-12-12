@@ -7,9 +7,20 @@
  * Used by scripts/seo-check.ts (source, generated emails and reports) and
  * scripts/seo-html-check.mjs (rendered pages). Add a phrase here, not in the
  * scripts, so both checks stay in step.
+ *
+ * APPROVED_SENTENCES is the allowlist of full approved sentences (the delivery
+ * guarantees and the Scorecard turnaround line). An approved sentence is removed
+ * whole, by exact match, before the banned rules run. Nothing else is loosened.
  */
 import { hiddenEngines } from "./answerEngines";
 import { LEGAL_PARTY_LINE } from "./legalParty";
+
+export const ENQUIRY_FIX_GUARANTEE = "Delivery guarantee: the agreed work list is delivered within 7 days of scope sign-off, on time or we refund the late part.";
+export const MONTHLY_GUARANTEE = "Delivery guarantee: if we miss the agreed scope in month 1, you can leave at the end of that month, with no minimum term and no exit fee.";
+export const SCORECARD_TURNAROUND_LINE = "Your Scorecard is emailed within 2 business days: one page, a short screen recording and a link to book a call.";
+
+/** Full approved sentences. Only exact whole-sentence matches are removed (see findBannedClaims). */
+export const APPROVED_SENTENCES: readonly string[] = [ENQUIRY_FIX_GUARANTEE, MONTHLY_GUARANTEE, SCORECARD_TURNAROUND_LINE];
 
 export interface ClaimRule {
   id: string;
@@ -112,6 +123,19 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Build a whitespace-tolerant, apostrophe-tolerant pattern for one approved sentence. */
+function approvedSentencePattern(sentence: string): RegExp {
+  const body = escapeRegExp(sentence).replace(/ +/g, "\\s+").replace(/['’]/g, "['’]");
+  return new RegExp(body, "g");
+}
+
+const APPROVED_PATTERNS: RegExp[] = APPROVED_SENTENCES.map(approvedSentencePattern);
+
+/** Remove each whole approved sentence, so the banned rules only see the rest of the text. */
+function stripApprovedSentences(text: string): string {
+  return APPROVED_PATTERNS.reduce((out, pattern) => out.replace(pattern, " "), text);
+}
+
 /** Remove the one permitted legal-party line, when the caller is allowed it. */
 function stripLegalParty(text: string, options: { allowLegalParty?: boolean }): string {
   return options.allowLegalParty ? text.replace(new RegExp(escapeRegExp(LEGAL_PARTY_LINE), "g"), " ") : text;
@@ -122,7 +146,7 @@ function engineRules(raw: string | undefined): ClaimRule[] {
 }
 
 export function findBannedClaims(raw: string, options: ClaimOptions = {}): ClaimHit[] {
-  let text = stripLegalParty(visibleText(raw), options);
+  let text = stripApprovedSentences(stripLegalParty(visibleText(raw), options));
   for (const allowed of ALLOWED_PHRASES) text = text.replace(allowed, " ");
   const raw2 = "publicEnginesRaw" in options ? options.publicEnginesRaw : process.env.PUBLIC_ENGINES;
   const rules = options.engines === false ? BANNED_CLAIMS : [...BANNED_CLAIMS, ...engineRules(raw2)];
