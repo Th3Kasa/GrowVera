@@ -296,7 +296,7 @@ export function checkPricing(): void {
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
     ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
-  // One approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names and .com.au domains checked as unregistered on the listed date.
+  // One approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names checked on the listed date; domains use the reserved .example TLD.
   const approved = Object.values(FICTIONAL_BUSINESSES);
   for (const name of sampleNames) assert.ok(approved.some((b) => b.name === name), `sample name is on the approved fictional list: ${name}`);
   for (const r of SEARCH_SAMPLE.results) {
