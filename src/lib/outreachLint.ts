@@ -362,7 +362,9 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
       if (subject !== subject.toLowerCase()) fail("subject", `subject "${subject}" must be lowercase`);
       if (/^(?:re|fwd?|aw)\s*:/i.test(subject)) fail("subject", `subject "${subject}" must not pretend to be a reply or forward`);
       if (meta.step === "2" && !/^\s*3\s*-\s*stop emailing me\s*$/im.test(body)) fail("followup-step", `step 2 is the numbered breakup: it needs the line "3 - stop emailing me"`);
-      if (linksIn(body).length) fail("links", `a v2 cold email carries no link besides the unsubscribe link (the Scorecard goes out on reply)`);
+      // Naming the installer's own domain in plain text is the finding, not a link; a URL or www. address is.
+      const urls = linksIn(body).filter((l) => /^(?:https?:\/\/|www\.)/i.test(l));
+      if (urls.length) fail("links", `a v2 cold email carries no link besides the unsubscribe link (the Scorecard goes out on reply): ${urls.join(", ")}`);
     }
     if (meta.step !== undefined && meta.step !== "") {
       const step = Number(meta.step);
@@ -379,7 +381,7 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   if (SHORT_KINDS.has(kind)) {
     const words = emailWordCount(body);
     if (words > MAX_EMAIL_WORDS) fail("word-count", `${words} words (limit ${MAX_EMAIL_WORDS}, not counting the table, sender block or unsubscribe line)`);
-    const links = linksIn(body);
+    const links = [...new Set(linksIn(body).map((l) => l.toLowerCase()))];
     if (links.length > 1) fail("links", `${links.length} links (${links.join(", ")}); an email carries ONE link besides the unsubscribe link`);
   }
   return report;
