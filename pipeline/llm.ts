@@ -1,5 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { RATES, FALLBACK_RATE, USD_TO_AUD, PROVIDER, type ModelId } from "./config";
+import { RATES, FALLBACK_RATE, USD_TO_AUD, type ModelId } from "./config";
+import type { DataClass } from "./llmRoute";
+
+const PROSPECT_MODEL = "claude-haiku-5-5";
 
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
@@ -43,6 +46,8 @@ export interface CompleteOpts {
    * tokens on a single short pitch with the same prompt). Set true only for
    * tasks that benefit from deliberate multi-step reasoning. */
   reasoning?: boolean;
+  /** `prospect_data` is only ever sent to Anthropic (never OpenRouter). */
+  dataClass?: DataClass;
 }
 
 /**
@@ -51,7 +56,28 @@ export interface CompleteOpts {
  * both so callers never care which model answered.
  */
 export async function complete(opts: CompleteOpts): Promise<string> {
-  return PROVIDER === "anthropic" ? anthropicComplete(opts) : openrouterComplete(opts);
+  if (providerFor(opts) === "anthropic") {
+    const model = opts.dataClass === "prospect_data" && !opts.model.startsWith("claude-") ? PROSPECT_MODEL : opts.model;
+    return anthropicComplete({ ...opts, model });
+  }
+  return openrouterComplete(opts);
+}
+
+/**
+ * Which provider a call uses. Reads the env at call time. `prospect_data` goes
+ * to Anthropic or nowhere. Otherwise: OpenRouter unless USE_FRONTIER=1 or only
+ * Anthropic is configured (same order as config.ts PROVIDER; "none" maps to
+ * OpenRouter, as complete() always did).
+ */
+export function providerFor(o: { dataClass?: DataClass }, env: Record<string, string | undefined> = process.env): "anthropic" | "openrouter" {
+  const hasOpenRouter = !!env.OPENROUTER_API_KEY;
+  const hasAnthropic = !!env.ANTHROPIC_API_KEY;
+  if (o.dataClass === "prospect_data") {
+    if (!hasAnthropic) throw new Error("prospect_data needs ANTHROPIC_API_KEY; not sending it to OpenRouter");
+    return "anthropic";
+  }
+  const frontier = env.USE_FRONTIER === "1";
+  return hasOpenRouter && !frontier ? "openrouter" : hasAnthropic ? "anthropic" : "openrouter";
 }
 
 /** OpenRouter — OpenAI-compatible chat completions. No SDK needed; one key

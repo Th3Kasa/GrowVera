@@ -38,10 +38,17 @@ import { addressShown, refusalPhrase } from "./signals";
 import { formatFunnel, funnel } from "./funnel";
 import { ICP } from "./icp";
 import { buildCallCard, buildColdEmail, buildLetter, COLD_TEMPLATE, draftBody, DRY_RUN_SENDER, GENERIC_NAME, LETTER_TEMPLATE, printHtml, realSender, toPdfs, type Sender } from "./letters";
-import { readyToSend, syncSuppression } from "./send";
+import { assertNotSuppressed, readyToSend, syncSuppression } from "./send";
 import { collectAddress, COLLECTOR_VERSION } from "./collect";
 import { recordEvidence, type EvidenceWriter } from "./evidence";
-import { outreachConfig, ownerApprovesToday, realDeps, tick } from "./autosend";
+import { outreachConfig, outreachStateIO, ownerApprovesToday, realDeps, tick } from "./autosend";
+import { campaignBody, instantlyClient } from "./instantly";
+import { ensureProviderSuppression, providerConfig, providerTick, queueSequences, weeklyCleanup, type ProviderDeps } from "./provider";
+import { draftSequence } from "./sequence";
+import { exportRows, spotCheckSample, toCsv, weeklySummary } from "./export";
+import { openIncidents, suppressEverywhere, type SuppressTargets } from "./gates";
+import { replySla, REPLY_SLA_HOURS } from "./replies";
+import { realTransport, route as routeLlm, type RouteOpts, type SpendLedger } from "../llmRoute";
 import { openCrmStore, type CrmSession } from "./crmStore";
 import { installRedactingConsole, publicLogs } from "./log";
 import { senderProblems } from "../../src/lib/sender";
@@ -197,10 +204,28 @@ ${queue.map((q) => `| ${q.key} | ${q.status} | ${q.signal ?? ""} | ${q.hold ?? "
 ${formatReport(lint)}
 \`\`\`
 `;
-  writeFileSync(join(batch, "REPORT.md"), report);
+  // The v2 three-email sequence (sending through Instantly) for the same leads: drafted from stored data,
+  // through the code gate (every date, domain and number in stored data, plus outreach:lint). Template sentence, no model.
+  mkdirSync(join(batch, "sequences"), { recursive: true });
+  const sequences: { leadId: string; verdict: "pass" | "held"; reasons: string[] }[] = [];
+  for (const q of queue) {
+    const lead = store.getLead(q.leadId);
+    const contact = store.contacts(q.leadId).at(-1);
+    if (!lead || !contact) continue;
+    const { drafts: seq, drafting } = await draftSequence(lead, { sender: DRY_RUN_SENDER, businessName: lead.site.identity.name ?? "there", contact, tier: "B", now });
+    seq.forEach((d, i) => writeFileSync(join(batch, "sequences", `${lead.code}-${i + 1}.md`), d));
+    sequences.push({ leadId: lead.id, verdict: drafting.verdict, reasons: drafting.reasons });
+  }
+  const seqPass = sequences.filter((x) => x.verdict === "pass").length;
+  writeFileSync(join(batch, "REPORT.md"), `${report}
+## Sequence v2 (site-cold.v2, three emails each)
+
+${seqPass} of ${sequences.length} sequences pass the code gate. Files: sequences/CODE-1.md to -3.md.
+${sequences.filter((x) => x.verdict === "held").map((x) => `- ${x.leadId}: ${x.reasons.join("; ")}`).join("\n")}
+`);
   log(`Dry run: ${queue.length} first emails (${held} held, ${refused.length} addresses refused) in ${batch}`);
-  log(`outreach:lint ${lint.ok ? "PASS" : "FAIL"}`);
-  return { store, batch, lint, queue, held, refused };
+  log(`outreach:lint ${lint.ok ? "PASS" : "FAIL"}; sequence v2: ${seqPass} of ${sequences.length} pass the code gate`);
+  return { store, batch, lint, queue, held, refused, sequences };
 }
 
 // ---------- live discovery (official Places API only; nothing from Places is stored but placeId)
@@ -355,6 +380,15 @@ function need<T>(v: T | undefined, what: string): T {
 /** The redacting console is installed once per process (nested runs reuse it). */
 let redacting = false;
 
+/** A manual suppression: the CRM Suppression table and, when INSTANTLY_API_KEY is set, Instantly's blocklist and campaigns too. Never throws; failures open an incident. */
+async function suppressAnywhere(store: LeadStore, id: string, reason: string, now: Date, who: string): Promise<string[]> {
+  const targets: SuppressTargets = { crm: syncSuppression };
+  const lines = await suppressEverywhere(store, id, reason, now, who, targets);
+  const key = process.env.INSTANTLY_API_KEY;
+  if (key) lines.push(...(await ensureProviderSuppression(store, providerConfig(), instantlyClient({ apiKey: key }), now, who)));
+  return lines;
+}
+
 async function main(argv: string[]) {
   // The owner's local .env (UNSUBSCRIBE_SECRET, GOOGLE_PLACES_API_KEY, the CRM vars). Values already set win.
   if (existsSync(".env")) process.loadEnvFile(".env");
@@ -383,6 +417,11 @@ async function main(argv: string[]) {
       "no-refusal-statement": { type: "boolean", default: false },
       limit: { type: "string" },
       store: { type: "string" },
+      name: { type: "string" },
+      accounts: { type: "string" },
+      daily: { type: "string" },
+      start: { type: "string" },
+      out: { type: "string" },
     },
   });
   const [cmd, sub, arg] = positionals;
@@ -488,7 +527,72 @@ async function main(argv: string[]) {
         console.log(`mode ${cfg.mode}; daily cap ${cfg.dailyCap}; weekly cap ${weeklyCap()}; batch days ${cfg.batchDays}; sender ${cfg.smtp.user || "(OUTREACH_SMTP_USER not set)"}; domain ${cfg.domain || "?"}; DKIM selector ${cfg.dkimSelector || "(not set)"}`);
         return;
       }
-      if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop");
+      if (action === "setup-campaign") {
+        // Run once by Basem on his own computer with INSTANTLY_API_KEY in .env: creates a campaign with the safe settings (paused until a tick activates it).
+        const client = instantlyClient({ apiKey: need(process.env.INSTANTLY_API_KEY, "INSTANTLY_API_KEY in .env") });
+        const accounts = need(values.accounts, "--accounts a@domain1,b@domain2 (the warmed outreach mailboxes)").split(",").map((x) => x.trim()).filter(Boolean);
+        const r = await client.createCampaign(campaignBody({ name: need(values.name, "--name"), accounts, dailyLimit: Number(values.daily ?? 20), startDate: need(values.start, "--start YYYY-MM-DD") }));
+        console.log(`created campaign ${r.id}. Set it as the GitHub variable INSTANTLY_CAMPAIGN_B (or _A for Tier A).`);
+        return;
+      }
+      if (action === "cleanup") {
+        for (const line of await weeklyCleanup(providerConfig(), instantlyClient({ apiKey: need(process.env.INSTANTLY_API_KEY, "INSTANTLY_API_KEY") }))) console.log(`  ${line}`);
+        return;
+      }
+      if (action === "weekly") {
+        // The weekly summary and the CRM CSV go to NOTIFY_TO by email; nothing is printed (public logs).
+        const { notifyFounder } = await import("../../src/lib/notify");
+        const csv = toCsv(exportRows(store));
+        const sample = spotCheckSample(store, now);
+        const text = `${weeklySummary(store, now)}\n\nSpot-check these 5 sent emails this week (npm run leads -- queue show KEY):\n${sample.map((k) => `  ${k}`).join("\n") || "  (none sent)"}`;
+        const ok = await mailCsv(`Outreach weekly ${sydneyToday(now)}`, text, csv);
+        if (!ok) await notifyFounder(`Outreach weekly ${sydneyToday(now)}`, `${text}\n\n(The CRM CSV could not be attached: run npm run leads -- export --out crm.csv locally.)`);
+        console.log(`weekly summary sent (${exportRows(store).length} rows)`);
+        return;
+      }
+      if (action === "tick" && process.env.INSTANTLY_API_KEY) {
+        // Sending through Instantly (provider.ts). The SMTP path below stays for a single own mailbox.
+        const sender = realSender();
+        if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE.`);
+        const pcfg = providerConfig();
+        const rd = await realDeps(cfg);
+        const { unsubscribeConfigured, createUnsubscribeToken, unsubscribePageUrl } = await import("../../src/lib/unsubscribe");
+        const deps: ProviderDeps = {
+          client: instantlyClient({ apiKey: process.env.INSTANTLY_API_KEY }),
+          assertNotSuppressed,
+          listSuppressed: async () => {
+            const crm = await import("../../src/lib/store");
+            const rows = await crm.listRecordsStrict<{ Email?: string }>(crm.TABLES.suppression());
+            return rows.map((r) => String(r.fields.Email ?? "").trim().toLowerCase()).filter(Boolean);
+          },
+          assertPolicyLive: () => assertPolicyLive(),
+          unsubscribeUrl: (email) => {
+            if (!unsubscribeConfigured()) throw new Error("UNSUBSCRIBE_SECRET is not set, so the emails cannot carry a working unsubscribe link");
+            return unsubscribePageUrl(createUnsubscribeToken(email));
+          },
+          crmSuppress: syncSuppression,
+          dnsOk: rd.dnsOk,
+          notify: rd.notify,
+          ...(session ? { persist: () => session.flush() } : {}),
+          fetch: defaultDeps,
+        };
+        const queueDue = async (ledger: SpendLedger) => {
+          const collected = await collectAddresses(store, new Date(), 5).catch((err: Error) => [`collector: ${err.message}`]);
+          const model = process.env.FREELLMAPI_BASE_URL || process.env.ANTHROPIC_API_KEY;
+          const transport = model ? realTransport() : undefined;
+          const route = transport ? (o: RouteOpts) => routeLlm({ ...o, transport, ledger, alert: (subject, text) => rd.notify(subject, text), stopAt: "sonnet" }) : undefined;
+          const operational = async (placeId: string) => {
+            const st = await placeStatus(placeId);
+            return !st || st === "OPERATIONAL";
+          };
+          return [...collected, ...(await queueSequences(store, sender, "outreach", new Date(), { ...(route ? { route } : {}), operational }))];
+        };
+        const r = await providerTick(store, pcfg, deps, outreachStateIO, new Date(), queueDue);
+        console.log(`${new Date().toISOString()}  ${r.status}${r.uploaded.length ? `\n  uploaded ${r.uploaded.join(", ")}` : ""}${r.log.length ? `\n  ${r.log.join("\n  ")}` : ""}`);
+        return;
+      }
+      if (action !== "tick" && action !== "loop") throw new Error("usage: outreach status|discover|approve-batch|tick|loop|weekly|cleanup|setup-campaign");
+      if (action === "loop" && process.env.INSTANTLY_API_KEY) throw new Error("INSTANTLY_API_KEY is set: run outreach tick on a schedule; the Instantly path has no loop");
       const sender = realSender();
       if (!sender) throw new Error(`the real sender is not ready (${senderProblems().join("; ")}). Set SENDER_PHONE (GitHub Actions secret, or .env locally; SENDER_POSTAL_ADDRESS is optional). Use dry-run until then.`);
       if (session && action === "loop") throw new Error("with --store crm, run `outreach tick` on a schedule (one tick per run)");
@@ -614,7 +718,7 @@ async function main(argv: string[]) {
       const id = need(sub, "LEAD_ID");
       recordCall(store, { leadId: id, result: need(values.result, "--result") as CallResult, note: values.note, by: by() }, now);
       console.log(`call recorded for ${id}${isSuppressed(store, id) ? " (SUPPRESSED: nothing more goes to them)" : ""}`);
-      if (isSuppressed(store, id)) for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), "opted out on a call")) console.log(line);
+      if (isSuppressed(store, id)) for (const line of await suppressAnywhere(store, id, "opted out on a call", now, by())) console.log(line);
       return;
     }
     case "consent": {
@@ -632,7 +736,7 @@ async function main(argv: string[]) {
         await gatedTransition(store, q.key, "cancelled", who, now, { note: `suppressed: ${reason}` });
       }
       console.log(`${id} suppressed in the local log.`);
-      for (const line of await syncSuppression(store.contacts(id).map((c) => c.email), reason)) console.log(line);
+      for (const line of await suppressAnywhere(store, id, reason, now, who)) console.log(line);
       return;
     }
     case "email-sent": {
@@ -642,6 +746,34 @@ async function main(argv: string[]) {
       if (step === "email" && weeklyLetterCount(store, now) >= weeklyCap()) throw new Error(`weekly cap: ${weeklyCap()} first contacts already sent in the last 7 days`);
       store.appendEvent({ type: "email_sent", leadId: id, at: now.toISOString(), step, by: by() });
       console.log(`${step} recorded for ${id}`);
+      return;
+    }
+    case "answered": {
+      // Basem answered a reply (reply SLA, replies.ts).
+      const id = need(sub, "LEAD_ID");
+      store.appendEvent({ type: "answered", leadId: id, at: now.toISOString(), by: by() });
+      const late = replySla(store, now).filter((r) => r.breached && !r.answeredAt);
+      console.log(`answered recorded for ${id}.${late.length ? ` Still waiting over ${REPLY_SLA_HOURS} business hours: ${late.map((r) => store.getLead(r.leadId)?.code ?? r.leadId).join(", ")}` : ""}`);
+      return;
+    }
+    case "incident": {
+      // incident list | incident close SCOPE --by Basem --note "what was fixed"
+      if (sub === "close") {
+        const scope = need(arg, "SCOPE (all, sync, upload, ...)");
+        const who = by();
+        store.appendEvent({ type: "incident", leadId: "-", at: now.toISOString(), scope, open: false, detail: values.note ?? "closed", by: who });
+        console.log(`incident ${scope} closed by ${who}`);
+        return;
+      }
+      const open = openIncidents(store);
+      console.log(open.length ? open.map((i) => `OPEN  ${i.scope}  ${i.at}  ${i.detail}`).join("\n") : "no open incidents");
+      return;
+    }
+    case "export": {
+      // Local only: the CRM as CSV for a spreadsheet. Holds business addresses: never commit it.
+      const out = need(values.out, "--out FILE.csv (outside the repo, or a gitignored path)");
+      writeFileSync(out, toCsv(exportRows(store)));
+      console.log(`${exportRows(store).length} rows written to ${out}`);
       return;
     }
     case "due": {
@@ -699,4 +831,15 @@ if (/(?:^|[\\/])cli\.ts$/.test(process.argv[1] ?? "")) {
     console.error(`Error: ${(err as Error).message}`);
     process.exitCode = 1;
   });
+}
+
+/** Emails the weekly summary with the CRM CSV attached to NOTIFY_TO through Zoho (src/lib/notify settings). false when not configured. */
+async function mailCsv(subject: string, text: string, csv: string): Promise<boolean> {
+  const pass = process.env.ZOHO_SMTP_PASS;
+  if (!pass) return false;
+  const nodemailer = (await import("nodemailer")).default;
+  const user = process.env.ZOHO_SMTP_USER || process.env.NOTIFY_FROM || "admin@growvera.com.au";
+  const t = nodemailer.createTransport({ host: process.env.ZOHO_SMTP_HOST || "smtp.zoho.com.au", port: Number(process.env.ZOHO_SMTP_PORT || 465), secure: true, auth: { user, pass } });
+  await t.sendMail({ from: user, to: process.env.NOTIFY_TO || "admin@growvera.com.au", subject, text, attachments: [{ filename: `growvera-crm-${subject.slice(-10)}.csv`, content: csv, contentType: "text/csv" }] });
+  return true;
 }

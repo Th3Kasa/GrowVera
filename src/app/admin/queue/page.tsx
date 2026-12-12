@@ -9,7 +9,7 @@ import { approve, markPosted, markPrinted, reject, saveDraft } from "./actions";
 import { openStore, queueAvailable } from "./local";
 import { readyToSend } from "@pipeline/leadgen/send";
 
-export const metadata: Metadata = { title: "Letter queue — GrowVera", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Outreach queue — GrowVera", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const STATUSES: QueueStatus[] = ["pending_review", "approved", "printed", "posted", "rejected", "cancelled"];
@@ -83,7 +83,7 @@ function Unavailable() {
     <div style={panel}>
       <p style={eyebrow}>Not available here</p>
       <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-        The letter queue runs on Basem&apos;s computer. Run <code style={monoFont}>LEADGEN_ADMIN=1 npm run dev</code> and open /admin/queue, or use{" "}
+        The outreach queue runs on Basem&apos;s computer. Run <code style={monoFont}>LEADGEN_ADMIN=1 npm run dev</code> and open /admin/queue, or use{" "}
         <code style={monoFont}>npm run leads -- queue next</code>.
       </p>
     </div>
@@ -97,9 +97,9 @@ export default async function QueuePage(props: { searchParams: Promise<{ ok?: st
   return (
     <div style={{ background: "var(--color-bg)", minHeight: "100vh", paddingTop: "clamp(5rem,8vw,6rem)", paddingBottom: "4rem" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 style={h1}>Letter queue</h1>
+        <h1 style={h1}>Outreach queue</h1>
         <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", margin: "0.4rem 0 1.5rem" }}>
-          One letter at a time. Each one is checked on a phone before it is approved.
+          Each email sequence is checked before it is approved. Basem approves the first 3 prospects one at a time; after that the system approves within the same checks. No letters, no calls.
         </p>
 
         {sp.error && <Notice tone="error">{sp.error}</Notice>}
@@ -232,6 +232,19 @@ function ReviewItem({ item }: { item: QueueItem }) {
         Draft (editable until approved)
       </label>
       <textarea id="draft" name="draft" rows={28} defaultValue={item.draft} style={{ ...field, ...monoFont, fontSize: "0.82rem", lineHeight: 1.5, resize: "vertical" }} />
+
+      {(item.sequence ?? []).map((d, i) => (
+        <div key={i}>
+          <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>Email {i + 2} (approved and sent with email 1; read-only)</div>
+          <pre style={{ ...monoFont, fontSize: "0.82rem", lineHeight: 1.5, whiteSpace: "pre-wrap", margin: 0, padding: "0.75rem", border: "1px solid var(--color-border)", borderRadius: 6 }}>{d}</pre>
+        </div>
+      ))}
+      {item.drafting && (
+        <div style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
+          Drafted by {item.drafting.model} ({item.drafting.promptVersion}); code gate: {item.drafting.verdict}
+          {item.drafting.reasons.length ? `: ${item.drafting.reasons.join("; ")}` : ""}
+        </div>
+      )}
 
       <label style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.85rem", color: "var(--color-text)" }}>
         <input type="checkbox" name="confirmed" style={{ marginTop: "0.25rem" }} />

@@ -22,6 +22,15 @@ import { run as queueTests } from "./tests/queue";
 import { run as studyTests } from "./tests/study";
 import { run as probeTests } from "../tests/airtableProbe";
 import { run as autoTests } from "./tests/auto";
+import { run as routeTests } from "./tests/route";
+import { run as gatesTests } from "./tests/gates";
+import { run as repliesTests } from "./tests/replies";
+import { run as exportTests } from "./tests/export";
+import { run as instantlyTests } from "./tests/instantly";
+import { run as sequenceTests } from "./tests/sequence";
+import { run as abnTests } from "./tests/abn";
+import { run as providerTests } from "./tests/provider";
+import { run as minicheckTests } from "./tests/minicheck";
 
 async function main() {
   // storeDir() reads LEADGEN_DIR at call time.
@@ -32,6 +41,15 @@ async function main() {
   await probeTests();
   await studyTests();
   await autoTests();
+  await routeTests();
+  await gatesTests();
+  await repliesTests();
+  await exportTests();
+  await instantlyTests();
+  await sequenceTests();
+  await abnTests();
+  await providerTests();
+  await minicheckTests();
 
   // DNS rebinding: the default fetcher checks the address it connects to.
   {
@@ -47,6 +65,9 @@ async function main() {
   const r = await cli.dryRun({ now, pdf: false, log: () => {} });
 
   assert.equal(r.queue.length, 20, "a batch of 20 first emails");
+  assert.equal(r.sequences.length, 20, "20 v2 sequences from the same fixtures");
+  for (const s of r.sequences) assert.equal(s.verdict, "pass", `${s.leadId}: ${s.reasons.join("; ")}`);
+  assert.equal(readdirSync(join(r.batch, "sequences")).length, 60, "three emails per sequence");
   assert.ok(r.lint.ok, "first emails pass outreach:lint");
   assert.equal(r.refused.length, 2, "two fixture addresses are refused by the consent checks");
   assert.ok(r.refused.some((x) => /cl 4\(2\)\(d\)/.test(x)), "a contact page saying 'no unsolicited marketing' blocks inferred consent");
@@ -220,11 +241,12 @@ async function main() {
   // The outreach workflow: kill switch, least privilege, and run steps that only call npm (nothing printed by hand).
   {
     const wf = readFileSync(".github/workflows/outreach.yml", "utf8");
-    assert.match(wf, /^\s+if: vars\.LEADGEN_AUTOSEND == 'batch' \|\| vars\.LEADGEN_AUTOSEND == 'auto'$/m, "every run is behind the kill switch");
+    // Off still runs when an Instantly campaign is set, but only to sync opt-outs: providerTick pauses the campaigns and uploads nothing (tests/provider.ts).
+    assert.match(wf, /^\s+if: vars\.LEADGEN_AUTOSEND == 'batch' \|\| vars\.LEADGEN_AUTOSEND == 'auto' \|\| vars\.INSTANTLY_CAMPAIGN_B != ''$/m, "every send is behind the kill switch");
     assert.match(wf, /^permissions:\n\s+contents: read$/m);
     assert.match(wf, /^concurrency:\n\s+group: outreach\n\s+cancel-in-progress: false$/m, "runs never overlap (the CRM store is last-writer-wins)");
     const runs = [...wf.matchAll(/^\s+(?:- )?run: (.+)$/gm)].map((m) => m[1].trim());
-    assert.deepEqual(runs, ["npm ci", `npm run -s leads -- outreach "$ACTION" --by "\${BY:-outreach}"`], "only npm steps; inputs reach the shell as env, never interpolated");
+    assert.deepEqual(runs, ["npm ci", `npm run -s leads -- outreach "$ACTION" --by "\${BY:-outreach}"`, "npm run -s leads -- outreach cleanup"], "only npm steps; inputs reach the shell as env, never interpolated");
     assert.ok(!/echo|printenv|set -x|cat /i.test(runs.join("\n")));
   }
 

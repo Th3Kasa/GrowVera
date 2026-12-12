@@ -322,6 +322,27 @@ export async function run(): Promise<void> {
     assert.ok(s5.events("D1").some((e) => e.type === "send_attempt" && e.key === "D1:followup1"));
   }
 
+  // Auto mode: no system approvals before 3 owner approvals, and any open incident stops the send.
+  {
+    const dir6 = fs.mkdtempSync(path.join(os.tmpdir(), "leadgen-auto6-"));
+    process.env.LEADGEN_DIR = dir6;
+    const s6 = new LeadStore(dir6);
+    s6.upsertLead(lead("G1", "acme.example"));
+    s6.addContact({ ...store.contacts()[0], leadId: "G1" });
+    enqueue(s6, { leadId: "G1", step: "email", template: "site-cold.v1", draft: draft("G1"), signal: "no_tel_link" }, "t", tue10);
+    s6.putQueueItem({ ...s6.queue()[0], lint: { ok: true, at: "", draftSha: draftSha(draft("G1")), report: "" } });
+    fs.writeFileSync(path.join(dir6, "outreach-state.json"), JSON.stringify({ lastUid: 0, sendingDays: ["2026-12-10", "2026-12-11"], batchApproved: [] }));
+    const n6 = sent.length;
+    const r6 = await tick(s6, { ...cfg, mode: "auto" }, od, tue10, queueDue);
+    assert.equal(s6.queue()[0].status, "pending_review", "auto mode does not approve before the owner's 3 approvals");
+    assert.match(r6.status, /waiting for today's batch approval/);
+    assert.equal(sent.length, n6);
+    s6.appendEvent({ type: "incident", leadId: "G1", at: tue10.toISOString(), scope: "all", open: true, detail: "could not block [address]", by: "t" });
+    const r7 = await tick(s6, { ...cfg, mode: "auto" }, od, tue10, queueDue);
+    assert.match(r7.status, /^paused: open incident \(all\): could not block \[address\]/, r7.status);
+    assert.equal(sent.length, n6, "an open incident stops sending");
+  }
+
   globalThis.fetch = realFetch;
   for (const [k, v] of Object.entries(savedEnv)) {
     if (v === undefined) delete process.env[k];

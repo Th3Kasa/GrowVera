@@ -10,8 +10,10 @@
  *   npm run d1:test
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import nodemailer from "nodemailer";
 import Stripe from "stripe";
 import { NextRequest } from "next/server";
@@ -265,19 +267,25 @@ async function main() {
     const { migrate, statements } = await import("./d1-migrate");
     const { importAll, safeDumpDir } = await import("./d1-import");
     const { d1Upsert } = await import("../src/lib/d1");
-    assert.equal(statements(schemaSql()).length, 12 + 15, "12 tables, 15 indexes");
+    // Counts and the migration list come from schema.ts and migrations/, so a workstream that appends a
+    // table (and its migration) does not have to edit these lines.
+    const all = statements(schemaSql());
+    const tables = all.filter((st) => /^CREATE TABLE/i.test(st)).length;
+    const indexes = all.filter((st) => /^CREATE INDEX/i.test(st)).length;
+    const { SCHEMA } = await import("../src/lib/schema");
+    assert.equal(tables, SCHEMA.length, `0001 creates one table per schema.ts entry (${SCHEMA.length})`);
+    assert.equal(all.length, tables + indexes, "0001 holds only CREATE TABLE and CREATE INDEX statements");
     assert.equal(statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8")).length, 1 + 2, "0002: ContactEvidence and its 2 indexes");
-    {
-      // 0002 creates exactly what schemaSql() emits for ContactEvidence, so it is a no-op after 0001.
-      const t0002 = statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8"));
-      for (const st of t0002) assert.ok(statements(schemaSql()).includes(st), `0002 statement matches 0001: ${st.slice(0, 60)}`);
-      const t0003 = statements(readFileSync("migrations/0003_outreach_store.sql", "utf8"));
-      assert.equal(t0003.length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
-      for (const st of t0003) assert.ok(statements(schemaSql()).includes(st), `0003 statement matches 0001: ${st.slice(0, 60)}`);
+    assert.equal(statements(readFileSync("migrations/0003_outreach_store.sql", "utf8")).length, 3 + 3, "0003: ProspectLeads, OutreachQueue, OutreachEvents and 3 indexes");
+    const files = readdirSync("migrations").filter((f) => f.endsWith(".sql")).sort();
+    assert.equal(files[0], "0001_crm.sql");
+    for (const f of files.slice(1)) {
+      // Each later migration creates exactly what schemaSql() emits, so it is a no-op after 0001.
+      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st), `${f} statement matches 0001: ${st.slice(0, 60)}`);
     }
     const { db, raw } = sqliteD1("SELECT 1;");
     const quiet = () => {};
-    assert.deepEqual(await migrate(db, { log: quiet }), ["0001_crm.sql", "0002_contact_evidence.sql", "0003_outreach_store.sql"]);
+    assert.deepEqual(await migrate(db, { log: quiet }), files);
     assert.deepEqual(await migrate(db, { log: quiet }), [], "second run applies nothing");
 
     const airtableRows: Record<string, { id: string; createdTime: string; fields: Record<string, unknown> }[]> = {
@@ -304,6 +312,27 @@ async function main() {
     assert.ok(safeDumpDir("/tmp/gv-backup-test").startsWith("/tmp/"));
     await d1Upsert(db, "Settings", []);
     console.log("✓ d1:migrate applies once; d1:import is idempotent, keeps ids and refuses in-repo dumps");
+
+    // A duplicate ADD COLUMN (0001 already has the column) is skipped and logged; any other error still stops the run.
+    const tmp = mkdtempSync(join(tmpdir(), "d1-migrate-test-"));
+    try {
+      writeFileSync(join(tmp, "0001_x.sql"), `CREATE TABLE "T" ("a" TEXT, "b" TEXT);`);
+      writeFileSync(join(tmp, "0002_y.sql"), `ALTER TABLE "T" ADD COLUMN "b" TEXT;\nALTER TABLE "T" ADD COLUMN "c" TEXT;`);
+      const logged: string[] = [];
+      const { db: tdb, raw: traw } = sqliteD1("SELECT 1;");
+      assert.deepEqual(await migrate(tdb, { dir: tmp, log: (s) => logged.push(s) }), ["0001_x.sql", "0002_y.sql"]);
+      const cols = (traw.prepare(`PRAGMA table_info("T")`).all() as { name: string }[]).map((c) => c.name);
+      assert.deepEqual(cols, ["a", "b", "c"], "column c added, duplicate b skipped");
+      assert.ok(logged.includes("0002_y.sql: b already exists, skipped"), `skip is logged: ${logged.join(" | ")}`);
+      assert.equal((traw.prepare(`SELECT count(*) n FROM "d1_migrations"`).get() as { n: number }).n, 2, "both files recorded as applied");
+
+      writeFileSync(join(tmp, "0003_z.sql"), `ALTER TABLE "T" ADD COLUMN "d" NOT_A_TYPE_(;`);
+      await assert.rejects(migrate(tdb, { dir: tmp, log: quiet }), /./, "a bad statement still throws");
+      assert.equal((traw.prepare(`SELECT count(*) n FROM "d1_migrations"`).get() as { n: number }).n, 2, "the failing file is not recorded");
+      console.log("✓ d1:migrate skips a duplicate ADD COLUMN (logged); other errors still stop the run");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   }
 
   // ===== the leadgen do-not-contact check reads D1 when CRM_BACKEND=d1

@@ -115,7 +115,70 @@ Each line shows:
 - the website;
 - whether an address is recorded yet.
 
-## Automatic outreach
+## Sending through Instantly (launch plan, from 12 Jan 2027)
+
+This replaces the single-mailbox sender below for the launch (`plans/2027-launch/ws4-outbound.md`). The lead system still finds, checks, drafts and gates everything; Instantly only warms the mailboxes, rotates them and sends. When `INSTANTLY_API_KEY` is set, `outreach tick` uses Instantly; without it, the SMTP sender below runs as before. Research behind these steps: `docs/research/2026-12-ws4-sending-stack.md` and `2026-12-ws4-deliverability.md` (checked 12 Dec 2026).
+
+### A. Buy and warm (start by 23 Dec 2026)
+
+1. **4 lookalike domains** (for example growvera-mail.com.au style names; avoid `.co`: a Google ban-sweep wave from 4 Dec 2026 hit `.co` sending domains most). Register them on Cloudflare so DNS sits next to the site's.
+2. **10 InboxKit Google inboxes (US$3 each), at most 3 per domain, plus 2 spares** you warm but don't send from (resold tenants get swept; a spare replaces a dead inbox the same day). Sender name "Basem" on every inbox.
+3. **DNS on every domain** (InboxKit sets most of it; check each):
+   - SPF: `v=spf1 include:_spf.google.com ~all`
+   - DKIM: from Google Admin → Apps → Gmail → Authenticate email (selector `google`); turn signing on.
+   - DMARC, **before the first send** (Outlook.com hard-bounced no-DMARC mail 5-9 Nov 2026): `v=DMARC1; p=none; rua=mailto:admin@growvera.com.au`. Move to `p=quarantine` after 4 clean weeks.
+   - Forward each domain's root (`https://domain`) to `https://www.growvera.com.au` (Cloudflare redirect rule), so a curious recipient lands on the real site.
+4. **Instantly Growth** (US$47/mo: 5,000 emails, 1,000 uploaded contacts). Connect the 12 inboxes and turn on warm-up for all of them; keep warm-up at Instantly's defaults (Spamhaus now lists senders for "engagement inflation"). Growth has the API but no webhooks; the tool polls, so you don't need Hypergrowth (now US$107).
+5. **Instantly API key:** Settings → Integrations → API Keys → new key with scopes for leads, campaigns, emails (read) and block list (or `all:all`). Shown once: paste it straight into GitHub (step C), never into chat or the repo.
+
+### B. Create the campaigns (once, on your computer, after 2-3 weeks of warm-up)
+
+Put `INSTANTLY_API_KEY=` in your local `.env`, then:
+
+```
+npm run leads -- outreach setup-campaign --name "GrowVera Tier B" --accounts inbox1@domain1,inbox2@domain1,... --daily 50 --start 2027-01-12
+npm run leads -- outreach setup-campaign --name "GrowVera Tier A" --accounts inboxA@domain4 --daily 10 --start 2027-01-27
+```
+
+Each prints a campaign id. The campaigns are created with the safe settings (plain text, no open or click tracking, stop on reply, stop for the whole company, List-Unsubscribe header, Mon-Fri 09:00-17:00 Melbourne time, which is Sydney time) and the three steps at day 0, +3 and +8. Don't change those settings in Instantly: the tool checks them every run and pauses sending if they differ. Leave the 10 sending inboxes in Tier B and Tier A; keep the 2 spares out.
+
+**Seed test before 12 Jan:** add your own Gmail and Outlook addresses as test leads in a separate Instantly test campaign with the same copy, send, and check: it lands in the inbox, the line breaks look right (the tool sends `<br/>` line breaks for Instantly's plain-text mode), and Gmail shows an "Unsubscribe" link next to the sender (Instantly's header behaviour is undocumented). Then mail-tester.com: 9/10 or better.
+
+### C. GitHub settings (Settings → Secrets and variables → Actions)
+
+Secrets: `INSTANTLY_API_KEY`, `GOOGLE_PLACES_API_KEY`, `SENDER_PHONE`, `UNSUBSCRIBE_SECRET` (same as the Worker), `ANTHROPIC_API_KEY` (drafting backup and checks; Haiku 5.5 is about US$0.10 per million input tokens), and later `ABN_LOOKUP_GUID` (registration was suspended on 12 Dec 2026; retry) and `FREELLMAPI_BASE_URL` / `FREELLMAPI_KEY` once the VPS worker is up. Usually already there: `CLOUDFLARE_API_TOKEN`, `ZOHO_SMTP_PASS`, `NOTIFY_TO`.
+
+Variables:
+
+| Variable | Value |
+|---|---|
+| `INSTANTLY_CAMPAIGN_B` | the Tier B campaign id |
+| `INSTANTLY_CAMPAIGN_A` | the Tier A campaign id (from 27 Jan) |
+| `OUTREACH_DOMAINS` | the 4 domains, comma-separated |
+| `OUTREACH_DKIM_SELECTOR` | `google` |
+| `LEADGEN_WEEKLY_CAP` | `50` from 12 Jan; `170` from 27 Jan; about `330` from March if bounces < 2% and complaints < 0.1% |
+| `LEADGEN_WEEKLY_CAP_A` | `0` until 27 Jan, then `20` |
+| `CRM_BACKEND` | `d1` once you switch (owner-gated) |
+| `LEADGEN_AUTOSEND` | **last**: `auto` (see D) |
+
+With `INSTANTLY_CAMPAIGN_B` set, the Outreach workflow runs every 30 minutes on weekdays even while `LEADGEN_AUTOSEND` is off: then it only pulls replies and opt-outs and keeps the campaigns paused.
+
+### D. Go live
+
+1. Run the dry run and read three sequences: `npm run leads -- dry-run --no-pdf` (files in `pipeline/.leadgen/dry-run/batch-*/sequences/`).
+2. Set `LEADGEN_AUTOSEND=auto`. The first run queues sequences but approves nothing.
+3. **Approve the first 3 yourself**: open `/admin/queue` locally (`LEADGEN_ADMIN=1 npm run dev`), open each installer's site on your phone, read all three emails, tick the box and approve. After 3, the tool approves on its own within the same checks. Anything HELD waits for you.
+4. 26 January is a no-send day (the tool pauses the campaigns on public holidays by itself).
+
+### E. Every week and every day
+
+- **Replies:** "1"/yes and "2"/not now are emailed to you within 30 minutes. Answer from Instantly's Unibox within 4 business hours, then `npm run leads -- answered LEAD_ID --by Basem` (the weekly summary reports late ones). "3", "no" and anything unclear are suppressed by the tool the same day: don't reply to sell.
+- **Monday:** the weekly email has the summary against the targets (bounce < 2%, complaints < 0.1%, Tier B positive ≥ 4%, Tier A ≥ 10%, reply time), the CRM as a CSV for a spreadsheet, and **5 sent emails to spot-check** (`npm run leads -- queue show KEY`). The same run removes finished contacts from Instantly to free the 1,000-contact cap.
+- **If a check pauses sending,** the cause is an incident: `npm run leads -- incident list`; fix it, then `npm run leads -- incident close SCOPE --by Basem --note "what you fixed"`.
+- **Stop at once:** set `LEADGEN_AUTOSEND=off` (the next run pauses the campaigns), or pause them in Instantly.
+- **Complaints:** Postmaster Tools shows no data at this volume, so the tool counts opt-out and "3" replies; at 0.3% the weekly summary says STOP. Do that, and tell Claude.
+
+## Automatic outreach (single own mailbox, SMTP)
 
 The tool now finds each installer's address on their own website, sends the emails itself during business hours, and stops by itself on any reply, bounce or unsubscribe. It starts **off**.
 

@@ -31,6 +31,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { defaultDeps, safeGet, type FetchDeps } from "./fetchSafe";
+import { autoApprovalAllowed, openIncidents } from "./gates";
 import { OPT_OUT } from "./outcomes";
 import { gatedTransition, transition, draftSha, weeklyCap, weeklyLetterCount } from "./queue";
 import { sendingHoursOk, sydneyYmd, dueTouches } from "./schedule";
@@ -113,6 +114,8 @@ export interface OutreachState {
   summaryDay?: string;
   /** The Sydney day the owner was last told sending is paused for bounces. */
   brakeNotifiedDay?: string;
+  /** Sending through Instantly (provider.ts): sync cursors, follow-up counts, DNS and campaign state. */
+  provider?: import("./provider").ProviderState;
 }
 
 type State = OutreachState;
@@ -137,6 +140,8 @@ export function setStateIO(io: { load(): State; save(s: State): void } | null): 
   stateIO = io ?? fileStateIO;
 }
 const loadState = () => stateIO.load();
+/** The sender's saved state, wherever it lives (provider.ts uses it). */
+export const outreachStateIO = { load: (): State => stateIO.load(), save: (s: State): void => stateIO.save(s) };
 const saveState = (s: State) => stateIO.save(s);
 
 const BOUNCE_FROM = /mailer-daemon|postmaster|mail delivery (?:sub)?system/i;
@@ -233,7 +238,7 @@ function sentToday(store: LeadStore, now: Date): number {
 }
 
 /** The signal the email quotes is still on their live home page. */
-async function findingStillTrue(store: LeadStore, q: QueueItem, deps: FetchDeps): Promise<boolean> {
+export async function findingStillTrue(store: LeadStore, q: QueueItem, deps: FetchDeps): Promise<boolean> {
   const lead = store.getLead(q.leadId);
   if (!lead?.site.finalUrl || !q.signal) return false;
   try {
@@ -287,6 +292,10 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
     return done(`paused: ${why}`);
   }
 
+  // Any open incident (a failed suppression, a failed sync) stops sending until someone closes it.
+  const open = openIncidents(store);
+  if (open.length) return done(`paused: open incident (${open[0].scope}): ${open[0].detail.replace(/[^\s@<>()"']+@[^\s@<>()"']+/g, "[address]")}`);
+
   if (state.dns?.day !== day) {
     const r = await deps.dnsOk(cfg.domain, cfg.dkimSelector);
     state.dns = { day, ...r };
@@ -294,7 +303,7 @@ export async function tick(store: LeadStore, cfg: OutreachConfig, deps: Outreach
   if (!state.dns.ok) return done(`DNS check failed for ${cfg.domain}: ${state.dns.detail}`);
 
   await queueDue();
-  const autoNow = cfg.mode === "auto" && state.sendingDays.filter((d) => d !== day).length >= cfg.batchDays;
+  const autoNow = cfg.mode === "auto" && state.sendingDays.filter((d) => d !== day).length >= cfg.batchDays && autoApprovalAllowed(store);
   if (autoNow) await approveBatch(store, "outreach-auto", now);
   else if (!state.batchApproved.includes(day) && store.queue().some((q) => q.status === "pending_review")) {
     return done(`waiting for today's batch approval: npm run leads -- outreach approve-batch --by Basem (${store.queue().filter((q) => q.status === "pending_review").length} pending)`);

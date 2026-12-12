@@ -4,8 +4,9 @@ name: Outreach
 # run on a schedule so nothing depends on the owner's computer. The store is
 # the CRM (LEADGEN_STORE=crm: D1 or Airtable).
 #
-# Kill switch: every job runs only when the repository variable
-# LEADGEN_AUTOSEND is "batch" or "auto". Unset or "off" = nothing runs.
+# Kill switch: the repository variable LEADGEN_AUTOSEND. Unset or "off" = nothing is
+# sent (the Instantly campaigns are paused); with INSTANTLY_CAMPAIGN_B set, replies and
+# opt-outs are still synced so they are honoured.
 #
 # THE REPOSITORY IS PUBLIC, SO THESE LOGS ARE PUBLIC. The lead system redacts
 # its own output on Actions (pipeline/leadgen/log.ts: no address, name,
@@ -21,12 +22,13 @@ on:
     - cron: "*/30 22-23 * * 0-4" # Mon-Fri morning in Sydney (Sun-Thu evening UTC)
     - cron: "*/30 0-7 * * 1-5"   # the rest of the Sydney business day, and the summary after 17:00
     - cron: "7 21 * * 0"         # weekly discover: Monday about 07:00-08:00 Sydney
+    - cron: "37 20 * * 0"        # weekly: summary and CRM CSV to Basem, then free Instantly's contact cap (Monday morning Sydney)
   workflow_dispatch:
     inputs:
       action:
         description: "What to run"
         type: choice
-        options: [tick, approve-batch, discover, status]
+        options: [tick, approve-batch, discover, status, weekly, cleanup]
         default: status
       by:
         description: "For approve-batch: your name"
@@ -42,7 +44,9 @@ concurrency:
 
 jobs:
   outreach:
-    if: vars.LEADGEN_AUTOSEND == 'batch' || vars.LEADGEN_AUTOSEND == 'auto'
+    # With an Instantly campaign set, the job also runs while LEADGEN_AUTOSEND is off: it then only syncs
+    # replies and opt-outs (so a "3" or "no" is honoured the same day) and keeps the campaigns paused.
+    if: vars.LEADGEN_AUTOSEND == 'batch' || vars.LEADGEN_AUTOSEND == 'auto' || vars.INSTANTLY_CAMPAIGN_B != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -68,13 +72,30 @@ jobs:
       SENDER_PHONE: ${{ secrets.SENDER_PHONE }}
       SENDER_POSTAL_ADDRESS: ${{ secrets.SENDER_POSTAL_ADDRESS }}
       OUTREACH_DOMAIN: ${{ vars.OUTREACH_DOMAIN }}
+      OUTREACH_DOMAINS: ${{ vars.OUTREACH_DOMAINS }}
+      # Sending through Instantly (pipeline/leadgen/provider.ts). The key set = tick sends through Instantly, not SMTP.
+      INSTANTLY_API_KEY: ${{ secrets.INSTANTLY_API_KEY }}
+      INSTANTLY_CAMPAIGN_B: ${{ vars.INSTANTLY_CAMPAIGN_B }}
+      INSTANTLY_CAMPAIGN_A: ${{ vars.INSTANTLY_CAMPAIGN_A }}
+      LEADGEN_WEEKLY_CAP_A: ${{ vars.LEADGEN_WEEKLY_CAP_A }}
+      # Drafting models (pipeline/llmRoute.ts). Without them the drafts use the template sentence.
+      FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
+      FREELLMAPI_KEY: ${{ secrets.FREELLMAPI_KEY }}
+      FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL }}
+      FREELLMAPI_FALLBACK_MODEL: ${{ vars.FREELLMAPI_FALLBACK_MODEL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_CAP_USD_HAIKU: ${{ vars.LLM_CAP_USD_HAIKU }}
+      LLM_CAP_USD_SONNET: ${{ vars.LLM_CAP_USD_SONNET }}
+      LLM_CAP_USD_OPUS: ${{ vars.LLM_CAP_USD_OPUS }}
+      LLM_CAP_USD_FABLE: ${{ vars.LLM_CAP_USD_FABLE }}
+      ABN_LOOKUP_GUID: ${{ secrets.ABN_LOOKUP_GUID }}
       OUTREACH_SMTP_HOST: ${{ vars.OUTREACH_SMTP_HOST }}
       OUTREACH_IMAP_HOST: ${{ vars.OUTREACH_IMAP_HOST }}
       OUTREACH_DKIM_SELECTOR: ${{ vars.OUTREACH_DKIM_SELECTOR }}
       ZOHO_SMTP_PASS: ${{ secrets.ZOHO_SMTP_PASS }}
       NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
       NEXT_PUBLIC_SITE_URL: https://www.growvera.com.au
-      ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || (github.event.schedule == '7 21 * * 0' && 'discover' || 'tick') }}
+      ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || (github.event.schedule == '7 21 * * 0' && 'discover' || (github.event.schedule == '37 20 * * 0' && 'weekly' || 'tick')) }}
       BY: ${{ inputs.by }}
     steps:
       - uses: actions/checkout@v4
@@ -85,3 +106,6 @@ jobs:
       - run: npm ci
       - name: Outreach
         run: npm run -s leads -- outreach "$ACTION" --by "${BY:-outreach}"
+      - name: Free Instantly's contact cap (weekly)
+        if: env.ACTION == 'weekly' && env.INSTANTLY_API_KEY != ''
+        run: npm run -s leads -- outreach cleanup

@@ -76,7 +76,7 @@ export function formatAuPhone(digits: string): string {
 /** Page titles that are not a business name ("Home", "Welcome", ...). */
 export const GENERIC_NAME = /^(?:home(?:\s*page)?|welcome|index|contact(?:\s*us)?|about(?:\s*us)?|untitled|default|coming soon|website|my site)$/i;
 
-const TRADE_WORDS: Record<Lead["trade"], { short: string; plural: string }> = {
+export const TRADE_WORDS: Record<Lead["trade"], { short: string; plural: string }> = {
   solar: { short: "solar", plural: "solar and battery installers" },
   hvac: { short: "air conditioning", plural: "air conditioning installers" },
 };
@@ -122,7 +122,7 @@ export interface LetterOptions {
 }
 
 /** Sender block lines, labelled the way outreach:lint reads them. The postal line only when one is set. */
-function senderBlock(s: Sender, withEmail: boolean): string {
+export function senderBlock(s: Sender, withEmail: boolean): string {
   return [`Name: ${s.name}`, `Legal name: ${s.legalName}`, `ABN: ${SITE.abn}`, `Phone: ${s.phone}`, ...(withEmail ? [`Email: ${s.email}`] : []), ...(s.postalAddress ? [`Postal address: ${s.postalAddress}`] : [])].join("\n");
 }
 
