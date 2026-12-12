@@ -145,16 +145,33 @@ Build:
 
 Done when: `tests/abn.ts` (fake fetch, no network) proves the checksum on known-valid (51 824 753 556, 50 329 139 726) and invalid numbers, JSONP parsing of an active and a cancelled record, "not found" → null, a GUID error → throws without the GUID in the message, and the throttle gap. `npx tsc --noEmit -p .` passes.
 
+## Step 7b: sending-path review fixes (review of 12 Dec 2026)
+
+Files: `pipeline/leadgen/provider.ts`, `pipeline/leadgen/instantly.ts` (one method), `pipeline/leadgen/fixtures/instantly.ts` (same method), `pipeline/leadgen/autosend.ts`, `pipeline/leadgen/cli.ts` (`suppress`, `outcome`, `outreach loop` only), `pipeline/leadgen/tests/provider.ts`, `pipeline/leadgen/tests/auto.ts`.
+
+Fix each, with a test:
+1. **Web unsubscribe must reach Instantly.** The signed link (`src/app/api/unsubscribe`) writes only the CRM Suppression table. In `syncFromProvider`, read the whole Suppression list once per tick through an injected `deps.listSuppressed(): Promise<string[]>` (cli.ts: `crm.listRecordsStrict(crm.TABLES.suppression())` mapped to lowercased `Email`; a read failure throws, which opens the sync incident and pauses). For every contact of a lead that has a `send_attempt` and no local `suppress` event, if its address is on the list: `suppressEverywhere(..., "unsubscribed (link or Suppression list)")`.
+2. **Suppression must also remove the lead from Instantly's campaigns.** Add `deleteLeadByEmail(campaignId, email)` to `InstantlyClient` (list with `contacts: [email]` via `POST /leads/list`, then `DELETE /leads/{id}` for each match) and to the fake. The provider target used by `syncFromProvider` blocks the address AND deletes it from every configured campaign.
+3. **Manual suppression reaches Instantly.** In `cli.ts`, `suppress` and `outcome --result do_not_contact` call `suppressEverywhere` with the CRM target and, when `INSTANTLY_API_KEY` is set, the Instantly target (block + delete from campaigns), instead of only `syncSuppression`.
+4. **SMTP auto mode needs Basem's 3 approvals and respects incidents.** In `autosend.ts` `tick`: auto-approval only when `autoApprovalAllowed(store)` (gates.ts) is also true; any `openIncidents(store)` returns `paused: open incident ...` before sending.
+5. **`outreach loop` with `INSTANTLY_API_KEY` set refuses** ("run outreach tick on a schedule; the Instantly path has no loop").
+6. **A reply is never lost.** In `syncFromProvider`, remember an email id and advance the cursor only AFTER its event (and any suppression) has been recorded.
+7. **Redact addresses** (same regex as gates.ts `redact`) in every error text that reaches a status, a log line or an incident in provider.ts (sync failure, holdReason failure, pause/activate failure).
+8. **Campaign A is paused when campaign B is unset** (and in every other hold case): when `INSTANTLY_CAMPAIGN_B` is empty but A is set, pause A and return "not configured".
+9. **Upload incidents close themselves** after the next tick in which an upload succeeds (append `incident` with `open: false` for scope `upload`).
+
+Done when: `npm run leads:test` passes with tests for each item (fakes only), and `npx tsc --noEmit -p .` passes.
+
 ## Step 10: data class in model routing (Basem's decision, 12 Dec 2026)
 
 Basem: Claude Haiku 5.5 is the first rung for anything that touches prospect or client data or the sending path; freellmapi (Gemini free tier, which trains on prompts) only for work with no personal or business details. Enforced in code.
 
-Files: `pipeline/llmRoute.ts`, `pipeline/llm.ts`, `pipeline/leadgen/sequence.ts` (pass the flag only), `pipeline/leadgen/cli.ts` (pass the flag only), `pipeline/leadgen/tests/route.ts`.
+Files: `pipeline/llmRoute.ts`, `pipeline/llm.ts`, `pipeline/leadgen/sequence.ts` (pass the flag only), `pipeline/leadgen/tests/route.ts`. (cli.ts's wrapper spreads the caller's options, so the flag flows through without a cli change.)
 
 Build:
 - `llmRoute.ts`: `export type DataClass = "prospect_data" | "public"`; `RouteOpts.dataClass: DataClass` (required). For `prospect_data` the freellmapi rung is never tried, whatever `startAt` says: the walk starts at `haiku`, and no transport call is ever made with rung `freellmapi` (record one attempt with error "prospect_data never goes to freellmapi" if `startAt` was freellmapi). `public` keeps today's ladder.
 - `llm.ts`: `CompleteOpts.dataClass?: DataClass`; `export function providerFor(o: { dataClass?: DataClass }, env = process.env): "anthropic" | "openrouter"` returns "anthropic" for `prospect_data` (throws `Error("prospect_data needs ANTHROPIC_API_KEY; not sending it to OpenRouter")` when the key is unset), else today's `PROVIDER` logic. `complete()` uses it; for `prospect_data` with a non-Claude model id it uses `claude-haiku-5-5`.
-- `sequence.ts`: the reword call passes `dataClass: "prospect_data"`. `cli.ts`: the route wrapper keeps the caller's dataClass (no other change).
+- `sequence.ts`: the reword call passes `dataClass: "prospect_data"`.
 
 Done when: `tests/route.ts` proves a `prospect_data` route with `startAt: "freellmapi"` and freellmapi configured never calls the transport with rung freellmapi and answers from haiku; `public` still starts at freellmapi; `providerFor` returns anthropic for prospect_data with a key, throws without one, and openrouter for public when OPENROUTER_API_KEY is set. `npx tsc --noEmit -p .` and `npm run leads:test` pass.
 
