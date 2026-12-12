@@ -1,0 +1,93 @@
+# Evidence monthly client reports for GrowVera (internal only).
+#
+# Two services on the default Compose network:
+#   reports-db  Postgres 17 with the report totals (schema in sql/001_reports_schema.sql).
+#               No published port.
+#   evidence    Evidence Core (evidence serve) reading the project in ./project, read-only.
+#               Published on TAILSCALE_IP only.
+#
+# Version: evidencedev/serve 0.13.1 (image pushed 11 Dec 2026).
+# Licence: MIT. Upstream: https://github.com/evidence-dev/evidence (docs: https://docs.evidence.dev).
+# Last commit checked: 83375efa (12 Dec 2026).
+#
+# Postgres pin: postgres:17.12-alpine (PostgreSQL licence), the Docker official image
+# (upstream: hub.docker.com/_/postgres, release notes at postgresql.org/docs/release/).
+# Digest checked against the registry on 12 Dec 2026. Stay on major 17 (a new major
+# needs a dump and restore). Same update steps as below.
+#
+# Every signed-in viewer sees every report. Keep this instance internal: Tailscale only,
+# never a public hostname. Clients get a dated PDF, not a login.
+#
+# To update a pin:
+#   1. Read the upstream changelog first.
+#   2. docker pull evidencedev/serve:<new-tag>   (or postgres:<new-tag>)
+#   3. docker inspect --format '{{index .RepoDigests 0}}' evidencedev/serve:<new-tag>
+#      This prints evidencedev/serve@sha256:<digest>
+#   4. Copy the new sha256 value into the image line below, and update the tag to match.
+#   5. Run ./backup.sh. Then: docker compose up -d
+#   6. To roll back, put the old tag and digest back, then run docker compose up -d.
+
+services:
+  reports-db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    container_name: reports-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reports
+      POSTGRES_USER: reports_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - reports-db-data:/var/lib/postgresql/data
+      # Runs once, on first start, when the data volume is empty.
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    # No ports. Only the evidence service on the Compose network reaches it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reports_admin -d reports"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+  evidence:
+    image: evidencedev/serve:0.13.1@sha256:4bd653b721cf2888c91ebaa51bd71b9eeeffd7c9409beaf8dbc11965fb52244d
+    container_name: evidence
+    restart: unless-stopped
+    # Only the three values Evidence needs are passed in. The Postgres admin password
+    # does not reach this container.
+    environment:
+      EVIDENCE_BASIC_USER: ${EVIDENCE_BASIC_USER:?set EVIDENCE_BASIC_USER in .env}
+      EVIDENCE_BASIC_PASSWORD: ${EVIDENCE_BASIC_PASSWORD:?set EVIDENCE_BASIC_PASSWORD in .env}
+      EVIDENCE_READER_PASSWORD: ${EVIDENCE_READER_PASSWORD:?set EVIDENCE_READER_PASSWORD in .env}
+      EVIDENCE_TELEMETRY_DISABLED: "1"
+    # The project is mounted at /project, where the image expects it (see the upstream
+    # self-host docs: COPY . /project).
+    volumes:
+      - ./project:/project:ro
+    # Binds to the Tailscale address only. TAILSCALE_IP must be set in .env.
+    # Do not change this to 0.0.0.0. Inside the container, evidence serve listens on 3000.
+    ports:
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env}:3040:3000"
+    # Upstream says at least 512 MB. 256 MB gets OOM-killed at boot.
+    mem_limit: 1g
+    depends_on:
+      reports-db:
+        condition: service_healthy
+    # No healthcheck block: the image is Debian slim and has no curl or wget to call
+    # with. healthcheck.sh checks the service from the host instead.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  reports-db-data:
