@@ -1,9 +1,9 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
-import { PAID_PLANS, planCta, planPriceLabel, type PublicPlan } from "@/lib/plans";
+import { PAID_PLANS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import { PLAN_AMOUNTS } from "@/lib/tiers";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 
-export const TRUST_BAR = ["Written scope before you pay", "Your written OK before anything goes live", "No lock-in after month 3"] as const;
+export const TRUST_BAR = ["Written scope before you pay", "Your written OK before anything goes live", "On-time delivery, or we refund the late part"] as const;
 
 const RECOMMENDED_PLAN_ID = "overhaul";
 
@@ -28,7 +28,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
           return (
             <article
               key={plan.id}
-              data-plan-card={plan.id}
+              data-plan-card={planParam(plan)}
               {...(picked ? { "data-picked": "" } : {})}
               className="gv-lift flex flex-col"
               style={{
@@ -67,6 +67,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                     Credited to your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.
                   </p>
                 )}
+                {plan.delivery ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.delivery}</p> : null}
               </div>
               {/* The button sits under the price, so cards of different lengths never open a gap above it. */}
               <div>
@@ -96,6 +97,21 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                     ))}
                   </ul>
                 </div>
+              ) : null}
+              {plan.background.length ? (
+                <div>
+                  <p style={{ margin: "0 0 0.45rem", fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Also included, in the background</p>
+                  <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.35rem" }}>
+                    {plan.background.map((item) => (
+                      <li key={item} style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {plan.onTime ? (
+                <p style={{ margin: "auto 0 0", padding: "0.6rem 0.75rem", background: "var(--color-accent-soft)", borderRadius: "var(--radius-1)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-accent-deep)", lineHeight: 1.5 }}>{plan.onTime}</p>
               ) : null}
             </article>
           );

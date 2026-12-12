@@ -21,7 +21,7 @@
  */
 
 import { formatEngineList } from "./answerEngines";
-import { freeCheckLive } from "./freeCheck";
+import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 
 export type OfferId = "mini" | "audit";
 export type Billing = "free" | "one_off";
@@ -62,8 +62,8 @@ export const FOUNDING_FREE_AUDITS = 10;
 
 /**
  * The public price ladder, in AUD. Display only: none of these is a checkout
- * offer. Owner decision 9 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
- * 7-Day Enquiry Fix A$990 one-off, Local Growth & Reviews A$1,350 a month, Multi-Crew Pipeline
+ * offer. Owner decision 9 Dec 2026, names 12 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
+ * Stop the Leaks A$990 one-off, Never Miss a Job A$1,350 a month, Pipeline
  * A$2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
  * sent with the written scope (docs/retainer-scope-template.md).
  */
@@ -80,7 +80,7 @@ export const PLAN_AMOUNTS = {
 export const OFFERS: Offer[] = [
   {
     id: "mini",
-    name: "Enquiry & Visibility Scorecard",
+    name: SCORECARD_NAME,
     price: 0,
     billing: "free",
     outcome: "See what a homeowner sees when they look you up: your website's enquiry path, your Google reviews next to nearby installers, and AI answers.",
@@ -168,6 +168,20 @@ export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
  */
 export function paidAuditEnabled(raw: string | undefined = process.env.PAID_AUDIT_ENABLED): boolean {
   return raw === "1" || raw === "true";
+}
+
+/**
+ * Founding price for the first 3-5 clients, in return for before-and-after numbers and a
+ * named testimonial. Applied on the written scope and payment link, never shown on a public page.
+ */
+export const FOUNDING_OFFER = { overhaulAmount: 495, maxClients: 5 } as const;
+
+/** Owner switch, off by default: Basem sets it to true while founding places are open. A code constant, not an env var, so it never reaches a page by accident. */
+export const FOUNDING_OFFER_OPEN = false;
+
+/** Whether the founding price may be offered on a written scope. Never rendered on a public page. */
+export function foundingOfferEnabled(open: boolean = FOUNDING_OFFER_OPEN): boolean {
+  return open === true;
 }
 
 export function getOffer(id: string): Offer | undefined {

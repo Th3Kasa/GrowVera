@@ -1,3 +1,5 @@
+import type { ScorecardNumbers } from "../../src/lib/qualify";
+
 export type AuditTier = "mini" | "full";
 
 export interface AuditSubject {
@@ -7,6 +9,14 @@ export interface AuditSubject {
   suburb: string;
   website?: string | null;
   phone?: string;
+  /**
+   * Data the visitor gave for the requested Scorecard (v2). Absent on outreach
+   * mini-checks, which use public data only (see outreachSubject in deliver.ts).
+   */
+  requested?: {
+    numbers?: ScorecardNumbers;
+    responseTest?: { consentAt: string; dueAt: string; minutes?: number };
+  };
 }
 
 export interface AuditPrompt {
@@ -87,6 +97,8 @@ export interface Fix {
   why: string;
   how: string;
   owner: "GrowVera" | "You";
+  /** Who does it: the owner alone (diy), the one-off enquiry fix, or a monthly plan. */
+  offer: "diy" | "enquiry-fix" | "monthly";
 }
 
 export interface AuditScore {
@@ -113,6 +125,8 @@ export interface AuditResult {
   score: AuditScore;
   fixes: Fix[];
   summary: string;
+  /** Business Profile suspension-risk flags from public data. Optional so stored records still load. */
+  gbpRisk?: { flag: string; detail: string }[];
   costUsd: number;
   simulated: boolean;
 }
