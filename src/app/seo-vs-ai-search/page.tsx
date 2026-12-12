@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
 import { SITE_URL, pageMetadata } from "@/lib/site";
+import { freeCheckLive } from "@/lib/freeCheck";
 
 const PATH = "/seo-vs-ai-search";
 
@@ -111,7 +112,7 @@ export default function SeoVsAiSearchPage() {
           <section id="how-they-work-together" aria-labelledby="together-title" style={{ scrollMarginTop: "6rem" }}>
             <h2 id="together-title" style={heading("how-they-work-together")}>How they work together</h2>
             <p style={p}>Search gives the list. Reviews help a homeowner choose from it. AI assistant answers add a short summary on top.</p>
-            <p style={p}>The free Scorecard checks the first two in order: your website&apos;s enquiry path, then your Google reviews next to nearby installers. As a bonus, it records what AI assistants say when asked about your work. Basem checks every Scorecard by hand before it is emailed. <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.</p>
+            <p style={p}>The free Scorecard checks the first two in order: your website&apos;s enquiry path, then your Google reviews next to nearby installers. As a bonus, it records what AI assistants say when asked about your work. {freeCheckLive() ? "Basem sends each Scorecard to you by email." : "Basem checks every Scorecard by hand before it is emailed."} <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.</p>
             <p style={p}>
               For your trade: <a href="/solar-and-battery" className="gv-link">marketing for solar and battery installers</a> and <a href="/hvac" className="gv-link">marketing for ducted air conditioning and HVAC installers</a>.
             </p>

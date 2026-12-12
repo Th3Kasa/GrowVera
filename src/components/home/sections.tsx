@@ -1,6 +1,7 @@
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
 import { GST_LINE, getPlan, planPriceLabel } from "@/lib/plans";
+import { freeCheckLive } from "@/lib/freeCheck";
 import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 
 /**
@@ -14,7 +15,7 @@ const capturePlan = getPlan("capture");
 const pipelinePlan = getPlan("pipeline");
 
 const STEPS = [
-  { title: "Free Scorecard", price: "A$0", text: "Checked by hand by Basem and emailed to you." },
+  { title: "Free Scorecard", price: "A$0", text: freeCheckLive() ? "Emailed to you by Basem." : "Checked by hand by Basem and emailed to you." },
   { title: "Quick call", price: "Free, optional", text: "Go through your Scorecard together." },
   { title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off, no GST added`, text: "Work list agreed in writing before you pay." },
   {

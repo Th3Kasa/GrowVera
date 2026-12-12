@@ -10,7 +10,7 @@ import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { SITE } from "@/lib/site";
-import { freeCheckBandLine } from "@/lib/freeCheck";
+import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
 import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/industries";
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
@@ -80,7 +80,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
 
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
-        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro="The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed." />
+        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro={freeCheckLive() ? "The free Scorecard looks at these three things, in this order. Basem sends each Scorecard to you by email." : "The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed."} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {industry.checks.map((check, i) => (
             <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>

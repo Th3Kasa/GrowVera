@@ -13,6 +13,7 @@ import StatFigure from "@/components/StatFigure";
 import { PAID_PLANS, getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
+import { freeCheckLive } from "@/lib/freeCheck";
 
 const founder = SITE.founderFirstName;
 const overhaul = getPlan("overhaul");
@@ -88,7 +89,7 @@ export default function BookPage() {
             <BookPlan names={PLAN_NAMES} />
             <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
             <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. Basem checks it by hand and emails it to you.
+              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ marginTop: "var(--space-5)" }}>
               <div style={{ borderTop: "2px solid var(--color-text)", paddingTop: "var(--space-2)" }}>

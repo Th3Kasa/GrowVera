@@ -1,10 +1,11 @@
 import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
+import { freeCheckLive } from "@/lib/freeCheck";
 import { Eyebrow, h1, lead } from "@/components/home/ui";
 import LoopVideo from "@/components/motion/LoopVideo";
 
 /** The definition a search or AI answer can quote: 40 to 60 words, plain, no claims. */
 export const SCORECARD_ANSWER =
-  "The free Scorecard is a one-page check of how a solar, battery or HVAC installer looks to a homeowner: the website enquiry path on a phone, Google reviews next to nearby installers, and whether AI assistants name the business. Basem checks each one by hand and emails it. No logins are needed.";
+  "The free Scorecard is a one-page check of how a solar, battery or HVAC installer looks to a homeowner: the website enquiry path on a phone, Google reviews next to nearby installers, and whether AI assistants name the business. " + (freeCheckLive() ? "Basem sends each one by email." : "Basem checks each one by hand and emails it.") + " No logins are needed.";
 
 export default function MethodHero() {
   return (
@@ -14,7 +15,7 @@ export default function MethodHero() {
           <Eyebrow>The method</Eyebrow>
           <h1 id="hwc-title" style={h1}>Not sure why your leads go quiet? Here’s how we check.</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            Ask for a free Scorecard. Basem checks your website, Google reviews and AI answers by hand, then emails it to you. That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
+            Ask for a free Scorecard. {freeCheckLive() ? "It checks your website, Google reviews and AI answers, then Basem sends it to you by email." : "Basem checks your website, Google reviews and AI answers by hand, then emails it to you."} That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
