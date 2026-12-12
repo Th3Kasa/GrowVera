@@ -45,14 +45,15 @@ export default function TermsPage() {
         <P>
           (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
         </P>
+        {/* TODO(WS2): plan names and the Enquiry Fix delivery wording follow WS2's final offer. */}
         <P>
-          (b) Paid plans. The 7-Day Enquiry Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. Monthly plans have a 3-month minimum, then run month to month. After the minimum, you can cancel by email, with no exit fee. The 7-Day Enquiry Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Paid plans. The 7-Day Enquiry Fix is A$990 one-off. Local Growth &amp; Reviews is A$1,350 a month. Multi-Crew Pipeline is A$2,450 a month. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Each monthly plan has a 3-month minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The 7-Day Enquiry Fix price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
         </P>
         <P>
-          The monthly plans in clause 3(b) are ongoing. They are cancelled as that clause says.
+          The monthly plans in clause 3(b) are ongoing until cancelled under clause 6(d).
         </P>
         <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree.</P>
         <P>
@@ -99,8 +100,18 @@ export default function TermsPage() {
         <P>
           (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
+        <P>(d) Monthly plans.</P>
+        <Ul>
+          <li><strong>Renewal reminder.</strong> We email you at least 7 days before each monthly charge, at the email address we hold for you. The email gives the plan, the amount in AUD, the charge date and how to cancel.</li>
+          <li><strong>Minimum term.</strong> Each monthly plan has a minimum term of 3 months from the first monthly payment. After that, it runs month to month.</li>
+          <li><strong>Cancelling.</strong> You can cancel at any time by emailing <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or replying to any of our emails. Cancellation takes effect at the end of the month you have already paid for. We do not charge you after that, and there is no cancellation or exit fee.</li>
+          <li><strong>Cancelling inside the minimum term.</strong> If you cancel before the minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
+          <li><strong>Leaving in month 1.</strong> If we do not deliver the work the written scope sets for the first month by the date it gives, and the delay is not caused by you, you can end the plan by email before your second monthly charge. Nothing more is payable for the minimum term.</li>
+          <li><strong>If we breach these Terms.</strong> If you end a plan under clause 16 because of our material breach, the rest of the minimum term is not payable, and we refund any fee you paid for a period after the date the plan ends.</li>
+          <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the plan before the change applies, with no exit fee, and the rest of the minimum term is not payable.</li>
+        </Ul>
         <P>
-          (d) Monthly plans. Clause 3(b) sets out how a monthly plan is cancelled.
+          (e) 7-Day Enquiry Fix delivery. We deliver the work in the written scope within 7 days after you sign off the scope and give us the access it lists. If an item is late and the delay is not caused by you, we refund the part of the fee the written scope gives for that item. This is in addition to your rights under the Australian Consumer Law.
         </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
@@ -198,11 +209,17 @@ export default function TermsPage() {
           Either party may end the engagement by written notice if the other party materially breaches these Terms and does not fix the breach within 14 days of notice, becomes insolvent, or engages in unlawful conduct that harms the other party.
         </P>
         <P>Work already published to your website or profiles remains yours if clause 8 says it does. Where a refund is required, it is paid through Stripe when the original payment was by card.</P>
+        <P>
+          Ending the engagement does not change what you have already paid for. If you end it because of our breach, clause 6(d) applies and the rest of any minimum term is not payable. If we end it for a reason other than your breach, the rest of any minimum term is not payable either.
+        </P>
       </LegalSection>
 
       <LegalSection title="17. Changes to these Terms">
         <P>
-          We may update these Terms by posting a new version on this page and changing the date. For a material change, we will email active clients at least 30 days before the change applies to a new purchase. A change does not reduce the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires the change or you agree. Silence is not acceptance of a change that reduces a right you already have.
+          We may update these Terms by posting a new version on this page and changing the date. If a change affects a plan you already have, we email you at least 30 days before it applies to you.
+        </P>
+        <P>
+          A change that is to your detriment does not apply to a plan you already have during its minimum term unless you agree in writing. After the minimum term, it applies from your first monthly renewal at least 30 days after our email, and you can end the plan before then with no exit fee (clause 6(d)). A change never reduces the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires it or you agree. Silence is not agreement to a change that reduces a right you already have.
         </P>
       </LegalSection>
 

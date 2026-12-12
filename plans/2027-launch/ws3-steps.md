@@ -60,7 +60,7 @@ Wording rules for every public sentence: it must pass `src/lib/claims.ts` (no "g
      `We may update these Terms by posting a new version on this page and changing the date. If a change affects a plan you already have, we email you at least 30 days before it applies to you.`
      `A change that is to your detriment does not apply to a plan you already have during its minimum term unless you agree in writing. After the minimum term, it applies from your first monthly renewal at least 30 days after our email, and you can end the plan before then with no exit fee (clause 6(d)). A change never reduces the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires it or you agree. Silence is not agreement to a change that reduces a right you already have.`
   7. Do not change `LEGAL_UPDATED` (step S7 does it) or any other clause.
-- **Done when:** the seven edits are in the file exactly; `npx tsc --noEmit -p .` passes; `npm run seo:check` passes; grep shows no `guarantee` in the file other than `consumer guarantee(s)` / `guarantees that cannot be excluded`; cross-references read correctly (3(b) → 6(d), 6(d) → 16 and 17, 16 → 6(d), 17 → 6(d)).
+- **Done when:** the seven edits are in the file exactly; `npx tsc --noEmit -p .` passes; `npm run seo:check` passes; no new `guarantee` wording other than `consumer guarantee(s)` / `guarantees that cannot be excluded` (the existing negative "does not guarantee" lines are allowlisted in `claims.ts` and stay); cross-references read correctly (3(b) → 6(d), 6(d) → 16 and 17, 16 → 6(d), 17 → 6(d)).
 
 ## S4. Disclaimer (builder)
 
