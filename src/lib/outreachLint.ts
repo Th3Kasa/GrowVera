@@ -80,6 +80,7 @@ export type RuleId =
   | "followup-step"
   | "cold-source"
   | "cold-opening"
+  | "subject"
   | "dnc-wash"
   | "consent"
   | "suppression"
@@ -221,7 +222,12 @@ export function linksIn(body: string): string[] {
 const OPT_OUT = {
   letter: /don'?t want mail from (?:me|us)\? tell (?:me|us) and (?:i|we) won'?t write again\.?/,
   email: /reply stop and (?:i'll|i will|we'll|we will) remove you within 2 business days\.?/,
+  /** Cold sequence v2 (ops/drafts/sequence-v2.md): reply "no", honoured the same day by the sender (replies.ts). */
+  cold: /reply ["'“”‘’]?no["'“”‘’]? and (?:i'll|i will) stop emailing you/,
 };
+
+/** Templates written to the v2 cold sequence rules: short lowercase subjects, numbered breakup in step 2. */
+export const COLD_V2 = /^site-cold\.v[2-9]\b/;
 
 // ---------- rules
 
@@ -298,7 +304,9 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   const flat = squash(body);
   if (kind === "letter" && !OPT_OUT.letter.test(flat)) fail("opt-out", `missing the opt-out line "Don't want mail from me? Tell me and I won't write again."`);
   if (EMAIL_KINDS.has(kind)) {
-    if (!OPT_OUT.email.test(flat)) fail("opt-out", `missing the opt-out line "Reply STOP and I'll remove you within 2 business days."`);
+    if (!OPT_OUT.email.test(flat) && !(kind === "cold" && OPT_OUT.cold.test(flat))) {
+      fail("opt-out", kind === "cold" ? `missing the opt-out line "Reply \"no\" and I'll stop emailing you, or unsubscribe: ${UNSUBSCRIBE_TOKEN}"` : `missing the opt-out line "Reply STOP and I'll remove you within 2 business days."`);
+    }
     const n = body.split(UNSUBSCRIBE_TOKEN).length - 1;
     if (n === 0) fail("unsubscribe-link", `missing ${UNSUBSCRIBE_TOKEN} (the sender fills in the signed unsubscribe link)`);
     if (n > 1) fail("unsubscribe-link", `${UNSUBSCRIBE_TOKEN} appears ${n} times; use it once`);
@@ -347,6 +355,15 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
     }
     if (/\byou asked\b|\bas requested\b|\byou requested\b|\bfollowing your (?:enquiry|request)\b/i.test(body)) fail("cold-opening", "a cold email must not say or imply they asked for it");
     if (meta.findingType !== "site") fail("front-matter", 'a cold email quotes a site finding: add "findingType: site"');
+    if (meta.template && COLD_V2.test(meta.template)) {
+      const subject = (meta.subject ?? "").trim();
+      const words = subject.split(/\s+/).filter(Boolean).length;
+      if (words < 2 || words > 4) fail("subject", `subject "${subject}" has ${words} words; v2 subjects are 2-4 words`);
+      if (subject !== subject.toLowerCase()) fail("subject", `subject "${subject}" must be lowercase`);
+      if (/^(?:re|fwd?|aw)\s*:/i.test(subject)) fail("subject", `subject "${subject}" must not pretend to be a reply or forward`);
+      if (meta.step === "2" && !/^\s*3\s*-\s*stop emailing me\s*$/im.test(body)) fail("followup-step", `step 2 is the numbered breakup: it needs the line "3 - stop emailing me"`);
+      if (linksIn(body).length) fail("links", `a v2 cold email carries no link besides the unsubscribe link (the Scorecard goes out on reply)`);
+    }
     if (meta.step !== undefined && meta.step !== "") {
       const step = Number(meta.step);
       if (!Number.isInteger(step) || step < 0) fail("followup-step", `step "${meta.step}" must be 0, 1 or 2`);

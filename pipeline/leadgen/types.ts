@@ -101,9 +101,18 @@ export interface Lead {
   code: string;
   site: SiteCheck;
   score: Score;
+  /** ABN from ABN Lookup (abn.ts) or their own site, digits only. */
+  abn?: string;
+  /** Suburb of the search area the lead was found in (our own label, not Places content). */
+  suburb?: string;
+  /** A = 15-20 hand-picked a week (walk-through offer); B = the automatic weekly batch (docs/growth/first-batch.md). */
+  tier?: "A" | "B";
   createdAt: string;
   updatedAt: string;
 }
+
+/** What a reply says, decided by code first (replies.ts); anything unclear is treated as an opt-out. */
+export type ReplyKind = "yes" | "not_now" | "no" | "unsubscribe" | "ooo" | "unclear";
 
 export type QueueStatus = "pending_review" | "approved" | "printed" | "posted" | "rejected" | "cancelled";
 export type Step = "letter" | "call" | "email" | "followup1" | "followup2";
@@ -175,7 +184,13 @@ export type LeadEvent =
   | { type: "email_sent"; leadId: string; at: string; step: "email" | "followup1" | "followup2"; by: string }
   | { type: "qr_visit"; leadId: string; at: string }
   /** The outreach mailbox got a reply (or a bounce) for this lead: the sequence stops. No address is kept here. */
-  | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string }
+  | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string; kind?: ReplyKind; needsCheck?: boolean }
+  /** The owner answered a reply that needed one (reply SLA, replies.ts). */
+  | { type: "answered"; leadId: string; at: string; by: string }
+  /** One model call's outcome for an item (llmRoute.ts): model, prompt version and the gate or checker verdict. */
+  | { type: "model"; leadId: string; at: string; task: string; promptVersion: string; model: string; verdict: "pass" | "fail" | "held"; note?: string; by: string }
+  /** A sending-path incident. While one is open for a scope ("all", a mailbox or a step), sending for that scope pauses. leadId is "-" when not about one lead. */
+  | { type: "incident"; leadId: string; at: string; scope: string; open: boolean; detail: string; by: string }
   /** Written (and saved) just before an automatic send, so a crash can never lead to a second send. */
   | { type: "send_attempt"; leadId: string; at: string; key: string; by: string }
   /** The collector's result for this lead: accepted (evidence in the CRM) or why it was skipped. */
