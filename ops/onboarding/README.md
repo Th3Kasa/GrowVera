@@ -8,13 +8,15 @@ Makes the 2-page welcome PDF for each paying client.
 
 1. **Find the tier id** on the Stripe payment or plan.
 
+<!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
+
 | Tier id | Plan |
 |---|---|
-| `overhaul` | the one-off fix |
-| `capture` | the smaller monthly plan |
-| `pipeline` | the larger monthly plan |
+| `overhaul` | the one-off fix: see `src/lib/plans.ts` [Stop the Leaks] |
+| `capture` | the smaller monthly plan: see `src/lib/plans.ts` [Never Miss a Job] |
+| `pipeline` | the larger monthly plan: see `src/lib/plans.ts` [Pipeline] |
 
-Current names and prices live in `src/lib/plans.ts` (`PUBLIC_PLANS`). The ids never change because Stripe uses them, so this table stays right through a rename.
+Names in `src/lib/plans.ts` (`PUBLIC_PLANS`) win. The names in brackets are WS2's and not merged yet. The ids never change because Stripe uses them, so this table stays right through a rename.
 
 2. **Run the command** from the repo root:
 
@@ -34,6 +36,19 @@ npm run onboarding:pdf -- --business "Sample Solar & Battery Co" --contact "Sam"
 4. **Open the PDF** and check the name, suburb and tier at a glance.
 
 5. **Attach it** to the Zoho welcome email, with the walkthrough video links: `[NEED: video links]` (owner to supply; not in the repo).
+
+## Client-owned tools
+
+The client owns and pays for each of these. We get access they can remove, and the pack says so on page 1 ("Tools stay yours").
+
+- **Missed-call text-back tool** (overhaul, capture): set up in the client's name; we send the steps.
+- **Job software** (capture, pipeline): ServiceM8, Tradify, Simpro or AroFlo. We get a user account only.
+- **Search Console** (capture, pipeline, if in scope): read access, used for the monthly report's AI clicks.
+- **Google Business Profile** and **website**: the Manager and user invites on page 2.
+
+## On the first call: lead-source tags
+
+Agree the fixed list of lead sources with the client and set one `src:` tag per source in their job software. Every new job gets one tag at creation. Example tags: `src:solarquotes`, `src:hipages`, `src:google-ads`, `src:meta-ads`, `src:website`, `src:phone`, `src:referral`, `src:repeat`. Method and gaps: `ops/delivery/job-software-triggers.md` (Lead source convention).
 
 ## Rules
 

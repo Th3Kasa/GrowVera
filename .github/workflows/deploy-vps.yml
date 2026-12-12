@@ -1,0 +1,187 @@
+name: Deploy VPS
+
+# Manual deploy of one service folder from ops/vps/<service>/ to the VPS.
+# By hand only: Actions → Deploy VPS → Run workflow, pick the service, and type
+# deploy-<service> in confirm (for example deploy-caddy). Any other text stops
+# the run red before anything is sent.
+#
+# What it does: copies ops/vps/<service>/ to /opt/growvera/<service>/ over SSH
+# (tar stream, existing files replaced), refuses if the copy would carry a .env,
+# then runs `docker compose up -d` in that folder (opengmb: ./fetch-source.sh and
+# `docker compose up -d --build`), then prints the line from ./healthcheck.sh.
+# A WARN from the health check does not fail the job; a FAIL does.
+#
+# It touches only /opt/growvera/<service> and the growvera-* containers defined
+# there. The VPS .env (secrets) is never in git and is never overwritten. If the
+# folder has no .env, the job stops with the README deploy steps to run first.
+#
+# Secrets (repository): VPS_SSH_KEY (private key of the deploy user, ubuntu by
+# default), VPS_HOST (address of the VPS), VPS_KNOWN_HOSTS (the host's line from
+# `ssh-keyscan`, so the host key is pinned; host-key checking is never switched off).
+# Variable (optional): VPS_USER, default ubuntu.
+# Missing secrets: the job says so with a notice and stops green, like deploy-worker.yml.
+#
+# SSH must be reachable from GitHub's hosted runners. If SSH is Tailscale-only,
+# the owner adds the Tailscale GitHub Action and an auth key; that is an owner
+# decision and is not set up here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service folder under ops/vps/ to deploy"
+        type: choice
+        options:
+          - caddy
+          - freellmapi
+          - evidence
+          - opengmb
+        required: true
+        default: caddy
+      confirm:
+        description: "Type deploy-<service>, for example deploy-caddy"
+        required: true
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy VPS service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ vars.VPS_USER }}
+      HAS_KEY: ${{ secrets.VPS_SSH_KEY != '' }}
+      HAS_HOST: ${{ secrets.VPS_HOST != '' }}
+      HAS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS != '' }}
+    steps:
+      # Runs first, before any secret is used: a bad service or confirm text stops red.
+      - name: Check service and confirm
+        env:
+          SERVICE: ${{ inputs.service }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          case "$SERVICE" in
+            caddy|freellmapi|evidence|opengmb) ;;
+            *) echo "::error::service must be one of: caddy, freellmapi, evidence, opengmb"; exit 1 ;;
+          esac
+          if [ "$CONFIRM" != "deploy-$SERVICE" ]; then
+            echo "::error::Type deploy-$SERVICE in confirm to deploy $SERVICE (got a different text)"
+            exit 1
+          fi
+
+      - name: Secrets present?
+        id: secrets
+        run: |
+          set -euo pipefail
+          if [ "$HAS_KEY" != "true" ] || [ "$HAS_HOST" != "true" ] || [ "$HAS_KNOWN_HOSTS" != "true" ]; then
+            echo "::notice::VPS_SSH_KEY, VPS_HOST or VPS_KNOWN_HOSTS is not set; skipping the VPS deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      # The key is written only here, and removed in the cleanup step at the end.
+      - name: Write SSH key and pinned host key
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          test -s ~/.ssh/known_hosts || { echo "::error::VPS_KNOWN_HOSTS is empty"; exit 1; }
+
+      - name: Copy ops/vps folder to the VPS
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          case "$SERVICE" in
+            caddy|freellmapi|evidence|opengmb) ;;
+            *) echo "::error::invalid service"; exit 1 ;;
+          esac
+          test -d "ops/vps/$SERVICE" || { echo "::error::ops/vps/$SERVICE does not exist"; exit 1; }
+          TARBALL="$RUNNER_TEMP/$SERVICE.tar"
+          tar -C "ops/vps/$SERVICE" -cf "$TARBALL" .
+          # The repo never holds .env; refuse rather than send one.
+          tar -tf "$TARBALL" > "$RUNNER_TEMP/$SERVICE.list"
+          if grep -Eq '(^|/)\.env$' "$RUNNER_TEMP/$SERVICE.list"; then
+            echo "::error::ops/vps/$SERVICE contains a .env file; remove it from git. Secrets live only on the VPS."
+            exit 1
+          fi
+          tar -tf "$TARBALL" >/dev/null
+          ssh -i ~/.ssh/id_vps -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            "${VPS_USER:-ubuntu}@${VPS_HOST}" \
+            "mkdir -p /opt/growvera/$SERVICE && tar -C /opt/growvera/$SERVICE -xf -" < "$TARBALL"
+
+      - name: Start the service (docker compose)
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          case "$SERVICE" in
+            caddy|freellmapi|evidence|opengmb) ;;
+            *) echo "::error::invalid service"; exit 1 ;;
+          esac
+          if [ "$SERVICE" = "opengmb" ]; then
+            START="./fetch-source.sh && docker compose up -d --build"
+          else
+            START="docker compose up -d"
+          fi
+          # The VPS .env must already exist (README deploy steps); compose never runs without it.
+          ssh -i ~/.ssh/id_vps -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            "${VPS_USER:-ubuntu}@${VPS_HOST}" \
+            "cd /opt/growvera/$SERVICE && test -f .env || { echo 'No .env: run the README deploy steps first'; exit 1; } && $START"
+
+      # Shows the health check line. healthcheck.sh exits 0 for OK and WARN, and 1 for
+      # FAIL, so a FAIL fails the job. Containers usually need a little time to turn
+      # healthy, so it waits 60 seconds first.
+      - name: Health check
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SERVICE: ${{ inputs.service }}
+        run: |
+          set -euo pipefail
+          case "$SERVICE" in
+            caddy|freellmapi|evidence|opengmb) ;;
+            *) echo "::error::invalid service"; exit 1 ;;
+          esac
+          sleep 60
+          rc=0
+          ssh -i ~/.ssh/id_vps -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts -o StrictHostKeyChecking=yes \
+            "${VPS_USER:-ubuntu}@${VPS_HOST}" \
+            "cd /opt/growvera/$SERVICE && ./healthcheck.sh" || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::healthcheck.sh reported FAIL (exit $rc) for $SERVICE; see the line above"
+            exit 1
+          fi
+
+      # Runs even when a step above failed, so the key never outlives the job.
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_vps

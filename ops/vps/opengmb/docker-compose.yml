@@ -1,0 +1,144 @@
+# OpenGMB (Business Profile reviews, posts, approval queue, MCP) for GrowVera.
+#
+# Version: upstream commit fb5ef2ff9ab686ac8f336387907b0b4082b1dc72 (5 Dec 2026). Licence: MIT.
+# Upstream: https://github.com/synectus/OpenGMB. Its deploy/selfhost/docker-compose.yml is the template for this file.
+# Image: built from ./src by fetch-source.sh and tagged opengmb-selfhost:fb5ef2f. Upstream publishes no image.
+# Base images are pinned by digest here (postgres) and in src/deploy/selfhost/Dockerfile (node, set by fetch-source.sh).
+#
+# Public routes: only web (gbp.growvera.com.au) and worker (gbp-worker.growvera.com.au) join network "growvera-edge",
+# so the shared Caddy can reach them. No service publishes a public port.
+# The MCP port is published on TAILSCALE_IP only.
+#
+# Update steps and rollback: see README.md, "Updates and rollback".
+# Apply .env changes with `docker compose up -d`. `docker compose restart` does not reload .env.
+name: growvera-opengmb
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-app: &app
+  <<: *hardening
+  image: opengmb-selfhost:fb5ef2f
+  pull_policy: never
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgres://syngmb:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/syngmb
+    BETTER_AUTH_URL: ${WEB_URL:?set WEB_URL in .env}
+    MCP_PORT: "3100"
+    MCP_INTERNAL_URL: http://mcp:3100
+    WORKER_PORT: "3200"
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    <<: *hardening
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: syngmb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: syngmb
+    volumes:
+      - opengmb_pgdata:/var/lib/postgresql/data
+    # No published port. Only the other services on the default network reach it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U syngmb -d syngmb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The only service with a build. It runs the migrations once and exits.
+  # It has no healthcheck because it is a one-shot job; `docker compose ps` shows "Exited (0)" when it has worked.
+  migrate:
+    <<: *app
+    build:
+      context: ./src
+      dockerfile: deploy/selfhost/Dockerfile
+      args:
+        SOURCE_COMMIT: fb5ef2ff9ab686ac8f336387907b0b4082b1dc72
+    restart: "no"
+    command: ["pnpm", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    command: ["pnpm", "--filter", "@opengmb/web", "start"]
+    # No published port. Caddy reaches this service on the growvera-edge network.
+    networks:
+      growvera-edge:
+        aliases:
+          - growvera-gbp-web
+      default:
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/sign-in').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mcp:
+    <<: *app
+    command: ["pnpm", "--filter", "@opengmb/mcp", "start"]
+    # Tailscale only. The public MCP route is https://gbp.growvera.com.au/mcp, served by web.
+    ports:
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env}:3101:3100"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3100/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *app
+    command: ["pnpm", "--filter", "@opengmb/worker", "start"]
+    # No published port. Caddy reaches this service on the growvera-edge network (gbp-worker host).
+    networks:
+      growvera-edge:
+        aliases:
+          - growvera-gbp-worker
+      default:
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3200/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  opengmb_pgdata:
+
+networks:
+  growvera-edge:
+    external: true

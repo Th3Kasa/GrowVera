@@ -1,0 +1,12 @@
+# Direct Postgres connection to the reports database on the internal Docker network.
+# Secrets are ${VAR} references. Compose passes the values in from .env.
+type: postgres
+host: reports-db
+port: 5432
+database: reports
+user: evidence_reader
+password: ${EVIDENCE_READER_PASSWORD}
+# Internal network only, and only the evidence service can reach reports-db. No TLS.
+sslmode: disable
+schema: reports
+schemas: [reports]

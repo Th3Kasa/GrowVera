@@ -10,7 +10,7 @@ is the decision record. The charters and routines live in `ops/`.
 | `th3kasa/growvera` | The site, gates, calculator, Stripe webhook and Scorecard engine (this repo) |
 | `msitarzewski/agency-agents` | Local PC personas for the agent team |
 | `blader/humanizer` | Editorial gate on all customer-facing copy |
-| `tashfeenahmed/freellmapi` | Self-hosted on the OVH VPS over Tailscale. Internal prototyping only, never client-facing. Free-tier terms are checked per provider before use |
+| `tashfeenahmed/freellmapi` | Self-hosted on the OVH VPS (Sydney), pinned by digest; API at `llm.growvera.com.au` (`/v1` only), dashboard over Tailscale only (`ops/vps/freellmapi/`). Used only for tasks with no client or prospect data; anything touching such data starts at Claude Haiku 5.5 (Basem, 12 Dec 2026; `docs/ops/model-routing.md`). Free-tier terms are checked per provider before use |
 | Airtable | CRM (the `Leads` table) |
 | Zoho | Email |
 | Cal.com | Scheduling |
