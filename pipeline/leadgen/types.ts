@@ -204,4 +204,6 @@ export type LeadEvent =
   | { type: "collect"; leadId: string; at: string; accepted: boolean; reason: string; by: string }
   | { type: "scorecard"; leadId: string; at: string }
   | { type: "booked"; leadId: string; at: string }
-  | { type: "paid"; leadId: string; at: string };
+  | { type: "paid"; leadId: string; at: string }
+  /** WS5 mini-check (minicheck.ts): counts of AI answers checked for a lead. No review counts (Maps terms 3.2.3). */
+  | { type: "minicheck"; leadId: string; at: string; checkedAt: string; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number; by: string };

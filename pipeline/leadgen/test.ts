@@ -30,6 +30,7 @@ import { run as instantlyTests } from "./tests/instantly";
 import { run as sequenceTests } from "./tests/sequence";
 import { run as abnTests } from "./tests/abn";
 import { run as providerTests } from "./tests/provider";
+import { run as minicheckTests } from "./tests/minicheck";
 
 async function main() {
   // storeDir() reads LEADGEN_DIR at call time.
@@ -48,6 +49,7 @@ async function main() {
   await sequenceTests();
   await abnTests();
   await providerTests();
+  await minicheckTests();
 
   // DNS rebinding: the default fetcher checks the address it connects to.
   {
