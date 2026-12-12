@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <strong>If you answer the optional questions after sending:</strong> your website and mobile number, team size, typical job value, how many new jobs you could take on, where new customers find you, and whether you want a call. You can skip them.
           </li>
           <li>
-            {/* TODO(WS2): match the tick-box label once WS2's Scorecard v2 form lands. */}
+            {/* Matches RESPONSE_TEST_LABEL in src/lib/qualify.ts (WS2, PR #58). Keep them in step. */}
             <strong>If you ask us to test how fast your business replies:</strong> that you agreed, and when. We then send one enquiry through your own website&apos;s enquiry form, at a random time in the following 7 days, clearly labelled as a GrowVera test. We record when it was sent, when your business replied and the reply itself, and report how long the reply took. We never phone you for this test. We don&apos;t send a test unless you ask for one.
           </li>
           <li>

@@ -84,7 +84,7 @@ The phone comes from a secret (`src/lib/sender.ts:33`); a postal address is prin
 **Questions.**
 - (a) With the owner's prior consent, is a labelled test enquiry free of misleading-conduct risk (ACL s18) toward the installer's **staff**, who don't know about the consent?
 - (b) Is the test enquiry a "commercial electronic message" at all? If so, does the box tick count as express consent for it?
-- (c) Does the form need to say who must be authorised to consent (e.g. "you are the owner or authorised to agree for the business")?
+- (c) The tick box (WS2, `RESPONSE_TEST_LABEL` in `src/lib/qualify.ts`) now says "By ticking, you confirm you are authorised to agree to this for the business." Is that enough?
 
 **If no:** add an authority line to the tick box (WS2 owns the form), or move the test to paid plans with written consent in the scope.
 
