@@ -116,7 +116,7 @@ Small-business contracts are covered by the unfair contract terms regime (penalt
 
 ## Q6. Privacy Policy: APP entity status, automated decisions, overseas disclosure, retention
 
-**Current wording** (`src/app/privacy/page.tsx`): section 3 "Decisions our software makes" (line 95); section 5 providers incl. Google (Gemini) and Anthropic (line 171); section 7 retention (line 209: outreach evidence kept 6 years after the last email; other outreach records 2 years); section 8 rights incl. *"This includes businesses we contacted first"* (line 234).
+**Current wording** (`src/app/privacy/page.tsx`): section 3 "Decisions our software makes" (line 95); section 5 providers incl. Google and Anthropic as model providers (line 171; product names are kept off public pages by `src/lib/claims.ts`); section 7 retention (line 209: outreach evidence kept 6 years after the last email; other outreach records 2 years); section 8 rights incl. *"This includes businesses we contacted first"* (line 234).
 
 **Questions.**
 - (a) Is GrowVera an APP entity? It is a small business (turnover under A$3m), but does automated collection of sole traders' addresses count as "trading in personal information" (s6D(4)(c)-(d))? The policy follows the APPs either way.
