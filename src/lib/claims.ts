@@ -136,6 +136,16 @@ function stripApprovedSentences(text: string): string {
   return APPROVED_PATTERNS.reduce((out, pattern) => out.replace(pattern, " "), text);
 }
 
+/**
+ * The founder's own profile links (owner merged the LinkedIn link, 12 Dec 2026). Only these exact URLs
+ * pass the legal-name rule; the surname anywhere else on a page still fails.
+ */
+export const FOUNDER_PROFILE_URLS = ["https://www.linkedin.com/in/basem-morkos/"] as const;
+
+function stripProfileUrls(text: string): string {
+  return FOUNDER_PROFILE_URLS.reduce((out, url) => out.replace(new RegExp(escapeRegExp(url), "g"), " "), text);
+}
+
 /** Remove the one permitted legal-party line, when the caller is allowed it. */
 function stripLegalParty(text: string, options: { allowLegalParty?: boolean }): string {
   return options.allowLegalParty ? text.replace(new RegExp(escapeRegExp(LEGAL_PARTY_LINE), "g"), " ") : text;
@@ -146,7 +156,7 @@ function engineRules(raw: string | undefined): ClaimRule[] {
 }
 
 export function findBannedClaims(raw: string, options: ClaimOptions = {}): ClaimHit[] {
-  let text = stripApprovedSentences(stripLegalParty(visibleText(raw), options));
+  let text = stripApprovedSentences(stripProfileUrls(stripLegalParty(visibleText(raw), options)));
   for (const allowed of ALLOWED_PHRASES) text = text.replace(allowed, " ");
   const raw2 = "publicEnginesRaw" in options ? options.publicEnginesRaw : process.env.PUBLIC_ENGINES;
   const rules = options.engines === false ? BANNED_CLAIMS : [...BANNED_CLAIMS, ...engineRules(raw2)];
@@ -183,7 +193,7 @@ export const NAMED_BANNED_PHRASES: ClaimRule[] = [
 ];
 
 export function findNamedBannedPhrases(raw: string, options: { allowLegalParty?: boolean } = {}): ClaimHit[] {
-  const text = stripLegalParty(visibleText(raw), options);
+  const text = stripProfileUrls(stripLegalParty(visibleText(raw), options));
   const hits: ClaimHit[] = [];
   for (const rule of NAMED_BANNED_PHRASES) {
     const global = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : `${rule.pattern.flags}g`);
