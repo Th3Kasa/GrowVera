@@ -107,6 +107,7 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/disclaimer": "2026-12-12",
   "/hvac": "2026-12-12",
   "/solar-and-battery": "2026-12-12",
+  "/battery-rebate-2027-installers": "2026-12-12",
 };
 
 /**
@@ -114,7 +115,13 @@ export const ROUTE_LASTMOD: Record<string, string> = {
  * Until then its page must set robots index: false (scripts/seo-check.ts). Each approved
  * guide also needs a ROUTE_LASTMOD entry.
  */
-export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [];
+export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
+  { path: "/battery-rebate-2027-installers", approved: true },
+  { path: "/shared-vs-exclusive-solar-leads", approved: false },
+  { path: "/leads-going-cold", approved: false },
+  { path: "/missed-calls", approved: false },
+  { path: "/google-reviews-for-installers", approved: false },
+];
 
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
