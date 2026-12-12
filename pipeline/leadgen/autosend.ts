@@ -113,6 +113,8 @@ export interface OutreachState {
   summaryDay?: string;
   /** The Sydney day the owner was last told sending is paused for bounces. */
   brakeNotifiedDay?: string;
+  /** Sending through Instantly (provider.ts): sync cursors, follow-up counts, DNS and campaign state. */
+  provider?: import("./provider").ProviderState;
 }
 
 type State = OutreachState;
@@ -137,6 +139,8 @@ export function setStateIO(io: { load(): State; save(s: State): void } | null): 
   stateIO = io ?? fileStateIO;
 }
 const loadState = () => stateIO.load();
+/** The sender's saved state, wherever it lives (provider.ts uses it). */
+export const outreachStateIO = { load: (): State => stateIO.load(), save: (s: State): void => stateIO.save(s) };
 const saveState = (s: State) => stateIO.save(s);
 
 const BOUNCE_FROM = /mailer-daemon|postmaster|mail delivery (?:sub)?system/i;
@@ -233,7 +237,7 @@ function sentToday(store: LeadStore, now: Date): number {
 }
 
 /** The signal the email quotes is still on their live home page. */
-async function findingStillTrue(store: LeadStore, q: QueueItem, deps: FetchDeps): Promise<boolean> {
+export async function findingStillTrue(store: LeadStore, q: QueueItem, deps: FetchDeps): Promise<boolean> {
   const lead = store.getLead(q.leadId);
   if (!lead?.site.finalUrl || !q.signal) return false;
   try {

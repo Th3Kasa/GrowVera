@@ -313,7 +313,10 @@ function checkFile(p: ParsedDraft, opts: Required<Pick<LintOptions, "today">> & 
   }
 
   // banned claims (same guard as the site copy)
-  for (const hit of findBannedClaims(`${meta.subject ?? ""}\n${body}`, { publicEnginesRaw: opts.publicEnginesRaw })) {
+  // The sender block must carry the legal name (Spam Act s17); the site's claims gate bans it in page copy only.
+  // The block's own lines are checked above, against the recorded sender.
+  const claimText = body.split("\n").filter((l) => !SENDER_LINE.test(l)).join("\n");
+  for (const hit of findBannedClaims(`${meta.subject ?? ""}\n${claimText}`, { publicEnginesRaw: opts.publicEnginesRaw })) {
     fail("banned-claim", `[${hit.rule}] "${hit.match}" in "…${hit.context}…"`);
   }
 
