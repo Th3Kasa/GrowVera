@@ -8,8 +8,8 @@ import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/how-we-check",
-  title: "How the Free Scorecard for Installers Works",
-  description: "How the free Scorecard works: three checks on your enquiry path, Google reviews and AI assistant answers, with a worked example on a fictional business.",
+  title: "Free Enquiry Scorecard for Solar & HVAC Installers",
+  description: "How the free installer Scorecard works: two checks plus a bonus AI check on your enquiry path, Google reviews and AI answers, with a worked example.",
 });
 
 const PAGE_URL = `${SITE_URL}/how-we-check`;
@@ -19,7 +19,7 @@ function ld() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "How the free Scorecard works", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
+      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "How the free installer Scorecard works", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
