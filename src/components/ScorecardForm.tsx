@@ -256,7 +256,7 @@ export default function ScorecardForm({
               <input id={fid("response-test")} name="responseTest" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0, width: "1.1rem", height: "1.1rem" }} />
               <span>{RESPONSE_TEST_LABEL}</span>
             </label>
-            {qualError &&<p role="alert" style={{ color: "var(--color-danger-light)", background: "var(--color-danger-soft)", borderLeft: "3px solid var(--color-danger)", padding: "0.6rem 0.8rem", fontSize: "0.9rem" }}>{qualError}</p>}
+            {qualError && <p role="alert" style={{ color: "var(--color-danger-light)", background: "var(--color-danger-soft)", borderLeft: "3px solid var(--color-danger)", padding: "0.6rem 0.8rem", fontSize: "0.9rem" }}>{qualError}</p>}
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
               <button type="submit" disabled={qualStatus === "sending"} aria-busy={qualStatus === "sending"} className="gv-btn">
                 {qualStatus === "sending" ? "Sending…" : <>Send answers <ArrowRight size={15} weight="bold" aria-hidden="true" /></>}

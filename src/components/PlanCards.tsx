@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
-import { PAID_PLANS, planCta, planPriceLabel, type PublicPlan } from "@/lib/plans";
+import { PAID_PLANS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import { PLAN_AMOUNTS } from "@/lib/tiers";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 
@@ -28,7 +28,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
           return (
             <article
               key={plan.id}
-              data-plan-card={plan.slug}
+              data-plan-card={planParam(plan)}
               {...(picked ? { "data-picked": "" } : {})}
               className="gv-lift flex flex-col"
               style={{

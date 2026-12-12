@@ -251,6 +251,19 @@ const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
   pipeline: "Book a Pipeline call",
 };
 
+/**
+ * Which value the site writes into /book?plan= and data-plan-card. "slug" is the target (readable names);
+ * it stays "id" until /book keys its plan names with bookPlanNames() (src/app/book/page.tsx, WS1),
+ * because /book only recognises the keys it is given. TODO(WS1): flip to "slug" once that lands.
+ * planFromParam accepts both either way.
+ */
+export const PLAN_PARAM: "slug" | "id" = "id";
+
+/** The /book?plan= value for a plan, per PLAN_PARAM. */
+export function planParam(plan: PublicPlan): string {
+  return PLAN_PARAM === "slug" ? plan.slug : plan.id;
+}
+
 /** The paid plan a /book?plan= value names (slug first, then the legacy id), or null. */
 export function planFromParam(value: unknown): PublicPlan | null {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -276,7 +289,7 @@ export function bookPlanNames(): Record<string, string> {
 export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): { href: string; label: string; external: boolean } {
   if (plan.cta === "book") {
     if (opts.onBookPage) return { href: "#book-call", label: "Pick a time for this plan", external: false };
-    return { href: `${SITE.bookPath}?plan=${plan.slug}`, label: PLAN_CTA_LABEL[plan.id as Exclude<PlanId, "free">], external: false };
+    return { href: `${SITE.bookPath}?plan=${planParam(plan)}`, label: PLAN_CTA_LABEL[plan.id as Exclude<PlanId, "free">], external: false };
   }
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
 }

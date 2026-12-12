@@ -30,6 +30,7 @@ import {
   TEXT_BACK_MONTHLY_AUD,
   TOOLS_LINE,
   bookPlanNames,
+  planParam,
   planFromParam,
   planPriceLabel,
   planPriceLong,
@@ -250,7 +251,7 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Enquiry Fix card states the credit");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
   for (const plan of PAID_PLANS) for (const item of plan.background) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows background line: ${item}`);
-  for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${plan.slug}"`), `${plan.slug} CTA names the plan on /book`);
+  for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${planParam(plan)}"`), `${plan.id} CTA names the plan on /book`);
   // Each plan's guarantee and delivery window, and the three fine-print paragraphs (src/lib/plans.ts).
   for (const plan of PUBLIC_PLANS) {
     if (plan.onTime) assert.ok(pricing.includes(htmlEscape(plan.onTime)), `pricing shows the ${plan.name} guarantee`);

@@ -176,9 +176,12 @@ export function paidAuditEnabled(raw: string | undefined = process.env.PAID_AUDI
  */
 export const FOUNDING_OFFER = { overhaulAmount: 495, maxClients: 5 } as const;
 
-/** Only the exact strings "1" or "true" turn the founding offer on. Unset is off. Server-only. */
-export function foundingOfferEnabled(raw: string | undefined = process.env.FOUNDING_OFFER): boolean {
-  return raw === "1" || raw === "true";
+/** Owner switch, off by default: Basem sets it to true while founding places are open. A code constant, not an env var, so it never reaches a page by accident. */
+export const FOUNDING_OFFER_OPEN = false;
+
+/** Whether the founding price may be offered on a written scope. Never rendered on a public page. */
+export function foundingOfferEnabled(open: boolean = FOUNDING_OFFER_OPEN): boolean {
+  return open === true;
 }
 
 export function getOffer(id: string): Offer | undefined {
