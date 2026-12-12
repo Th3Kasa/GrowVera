@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ANSWER_ENGINES, publicEngines } from "../../lib/answerEngines";
+import { ANSWER_ENGINES, publicEngines } from "../../src/lib/answerEngines";
 import { extractRecommended } from "../aeo/analyze";
 import { ALL_ENGINES, approvedEngines, noApprovedEngineReason, type Engine } from "../aeo/engines";
 import { matchProspect } from "./match";

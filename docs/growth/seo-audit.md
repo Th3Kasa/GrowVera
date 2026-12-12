@@ -6,7 +6,7 @@ Method: static checks in `scripts/seo-check.ts` (`npm run seo:check`). The site 
 
 ## What was checked
 
-1. **Sitemap coverage** (in `npm run seo:check`). Every static `app/**/page.tsx` is either in `INDEXABLE_ROUTES` (lib/site.ts) or in `PRIVATE_ROUTES` (scripts/seo-check.ts). Every dynamic page route is in `DYNAMIC_ROUTES` with a reason, sets `index: false` and is not in the sitemap. Every indexable route has a page file.
+1. **Sitemap coverage** (in `npm run seo:check`). Every static `app/**/page.tsx` is either in `INDEXABLE_ROUTES` (src/lib/site.ts) or in `PRIVATE_ROUTES` (scripts/seo-check.ts). Every dynamic page route is in `DYNAMIC_ROUTES` with a reason, sets `index: false` and is not in the sitemap. Every indexable route has a page file.
 2. **Private pages.** Each private route with a page file is missing from the sitemap and sets `robots: index: false`, in its page or a layout above it.
 3. **Canonicals.** Every indexable page calls `pageMetadata()`, which sets the canonical.
 4. **Structured data.** The JSON-LD from `structuredData()` and the industry pages parses as JSON and uses `https://schema.org`.
@@ -40,10 +40,10 @@ No site files changed. The audit found no public page missing from the sitemap, 
 | Issue | Impact | Suggested fix | Owner |
 |---|---|---|---|
 | Rendered HTML was not checked. `scripts/seo-html-check.mjs` needs a built app. | Canonical and meta tags in real HTML are unverified. | Run the rendered check after the next build on a preview deploy. | SEO agent, with a built app |
-| JSON-LD in `lib/tiers.ts`, `lib/plans.ts`, and inline in `app/how-we-check/page.tsx` and `app/seo-vs-ai-search/page.tsx` has no assertion. | Malformed or wrong `@context` there would not fail the check. | Add `@context` and JSON parse checks for each block. | SEO agent |
-| LCP was not re-measured. The table in `handover.md` is from the design session. | A later layout change could move the LCP element. | Run `motioncheck.cjs` against the live site after each design change. | Design or QA agent |
+| JSON-LD in `src/lib/tiers.ts`, `src/lib/plans.ts`, and inline in `src/app/how-we-check/page.tsx` and `src/app/seo-vs-ai-search/page.tsx` has no assertion. | Malformed or wrong `@context` there would not fail the check. | Add `@context` and JSON parse checks for each block. | SEO agent |
+| LCP was not re-measured. The table in `docs/handoffs/2026-12-10-design-loop.md` is from the design session. | A later layout change could move the LCP element. | Run `motioncheck.cjs` against the live site after each design change. | Design or QA agent |
 | `/disclaimer` is in the sitemap but not in `public/llms.txt` "Key pages". | Minor: AI assistants see one fewer legal link. | Add a line for `/disclaimer` to `public/llms.txt`. | SEO agent |
-| `lib/schema.ts` is the Airtable schema, not JSON-LD. | None. Noted so nobody checks the wrong file. | None. | None |
+| `src/lib/schema.ts` is the Airtable schema, not JSON-LD. | None. Noted so nobody checks the wrong file. | None. | None |
 
 ## Search Console
 

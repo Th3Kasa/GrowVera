@@ -10,9 +10,9 @@
  *   npm run preflight -- --only site     # skip variables that live only in GitHub Actions
  *
  * What it checks
- *   1. Airtable: tables, fields and field types against lib/schema.ts, through
+ *   1. Airtable: tables, fields and field types against src/lib/schema.ts, through
  *      the metadata endpoint (needs the schema.bases:read scope).
- *   2. Environment variables from lib/envSpec.ts, by name, in this process only.
+ *   2. Environment variables from src/lib/envSpec.ts, by name, in this process only.
  *   3. Answer engines that have a key and a model, against PUBLIC_ENGINES. Fails
  *      unless at least one engine is both, since checks call only those.
  *   4. The delivery workflows on the default branch.
@@ -24,12 +24,12 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, tableName, typeMatches } from "../lib/schema";
-import { ENV_SPEC, PLACE_LABELS, type EnvPlace, type EnvSpec } from "../lib/envSpec";
-import { ANSWER_ENGINE_LABELS, publicEngines, type AnswerEngineLabel } from "../lib/answerEngines";
-import { paidAuditEnabled } from "../lib/tiers";
-import { senderProblems } from "../lib/sender";
-import { LEGAL_PARTY_NAME } from "../lib/legalParty";
+import { ACCEPTED_TYPES, SCHEMA, CC3_LEAD_FIELDS, QUALIFY_LEAD_FIELDS, tableName, typeMatches } from "../src/lib/schema";
+import { ENV_SPEC, PLACE_LABELS, type EnvPlace, type EnvSpec } from "../src/lib/envSpec";
+import { ANSWER_ENGINE_LABELS, publicEngines, type AnswerEngineLabel } from "../src/lib/answerEngines";
+import { paidAuditEnabled } from "../src/lib/tiers";
+import { senderProblems } from "../src/lib/sender";
+import { LEGAL_PARTY_NAME } from "../src/lib/legalParty";
 
 export type EnvMap = Record<string, string | undefined>;
 

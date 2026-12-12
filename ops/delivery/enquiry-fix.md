@@ -1,6 +1,6 @@
 # 7-Day Enquiry Fix: delivery checklist
 
-Plan id `overhaul`. One-off. The plan name, price and deliverables live in `lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `lib/plans.ts` disagree, `lib/plans.ts` wins: fix this file.
+Plan id `overhaul`. One-off. The plan name, price and deliverables live in `src/lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `src/lib/plans.ts` disagree, `src/lib/plans.ts` wins: fix this file.
 
 Rules for every item:
 
@@ -35,7 +35,7 @@ PLAN_MATRIX: "Tap-to-call and quote button fixed on core pages".
 - **Tools:** the client's website editor. The Scorecard's site checks in `pipeline/aeo/technical.ts` (`checkSite`) can be re-run with `npm run aeo -- --name "…" --suburb "…" --trade "…" --website …` to compare before and after.
 - **How often:** once.
 - **Done when:** every core page shows both controls without scrolling on a phone, a test call and a test enquiry worked, and the written OK is on file.
-- **Measured by:** before and after screenshots and the re-run check. On the client's own site, tag the quote button's thank-you page or form with `?utm_source=` values in their analytics if they have it. `lib/attribution.ts` records sources only for GrowVera's own forms, not client sites.
+- **Measured by:** before and after screenshots and the re-run check. On the client's own site, tag the quote button's thank-you page or form with `?utm_source=` values in their analytics if they have it. `src/lib/attribution.ts` records sources only for GrowVera's own forms, not client sites.
 - **Manual today:** all of it except the re-run check.
 
 ## 2. One-time Google Business Profile clean-up
@@ -81,7 +81,7 @@ PLAN_MATRIX: "Written action list: 90-day plan".
   1. Start from the Scorecard findings and what this job fixed.
   2. List what's left, in priority order. For each item give what it is, why it matters, who can do it and a rough effort.
   3. Mark which items a monthly plan would cover and which the client can do alone. No pressure to buy.
-  4. Check it against `lib/claims.ts`: no promised results, rankings or timelines.
+  4. Check it against `src/lib/claims.ts`: no promised results, rankings or timelines.
   5. Send it as a PDF or email.
 - **Tools:** none. Manual.
 - **How often:** once, at handover.
@@ -92,9 +92,9 @@ PLAN_MATRIX: "Written action list: 90-day plan".
 ## Handover
 
 - Send a short summary: what changed, links to the before and after screenshots, and the action list.
-- Remind the client of the credit rule (`OVERHAUL_CREDIT_LINE` in `lib/plans.ts`) once, with no pressure.
+- Remind the client of the credit rule (`OVERHAUL_CREDIT_LINE` in `src/lib/plans.ts`) once, with no pressure.
 - Remind the client they can remove our access now from the same screens.
 
 ## Not included
 
-From `notIncluded` in `lib/plans.ts`: ongoing lead follow-up, review requests, new local pages, monthly reporting.
+From `notIncluded` in `src/lib/plans.ts`: ongoing lead follow-up, review requests, new local pages, monthly reporting.

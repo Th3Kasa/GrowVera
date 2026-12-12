@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
  * Rendered regression against a running `next start` or the vinext Worker build (`vite preview`).
  * Expects a production-like build (DEPLOY_ENV, or VERCEL_ENV, is not "preview"), built with the
  * same PUBLIC_ENGINES value this script sees. Run through tsx so it can share
- * the truthful-claims guard in lib/claims.ts:
+ * the truthful-claims guard in src/lib/claims.ts:
  *
  *   npx tsx scripts/seo-html-check.mjs http://127.0.0.1:3456
  *
@@ -11,16 +11,16 @@ import { readFileSync } from "node:fs";
  * started with: the Full Audit button, price, JSON-LD offer, /buy redirect and
  * checkout 503 are checked against it.
  */
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../lib/claims.ts";
-import { paidAuditEnabled } from "../lib/tiers.ts";
-import { ANSWER_ENGINES } from "../lib/answerEngines.ts";
-import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../lib/landing/industries.ts";
-import { findClinicIssues } from "../lib/clinicRules.ts";
-import { SAMPLE_CAPTION } from "../lib/samplePreview.ts";
-import { MIN_TERM_LINE } from "../lib/plans.ts";
-import { SCORECARD_SAMPLE } from "../lib/samplePreview.ts";
-import { industryPath } from "../lib/landing/industries.ts";
-import { visibleText } from "../lib/claims.ts";
+import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims.ts";
+import { paidAuditEnabled } from "../src/lib/tiers.ts";
+import { ANSWER_ENGINES } from "../src/lib/answerEngines.ts";
+import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../src/lib/landing/industries.ts";
+import { findClinicIssues } from "../src/lib/clinicRules.ts";
+import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
+import { MIN_TERM_LINE } from "../src/lib/plans.ts";
+import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
+import { industryPath } from "../src/lib/landing/industries.ts";
+import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
 const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
@@ -117,7 +117,7 @@ try {
   const faqLd = JSON.parse(jsonLd[1]);
   if (faqLd["@type"] !== "FAQPage") fail("home FAQ JSON-LD type");
   const asked = (faqLd.mainEntity ?? []).map((item) => item.name);
-  // The home page's six questions (components/home/HomeView.tsx HOME_FAQS), all in the HTML and in FAQPage JSON-LD.
+  // The home page's six questions (src/components/home/HomeView.tsx HOME_FAQS), all in the HTML and in FAQPage JSON-LD.
   const homeQs = [
     "How long does the free Scorecard take?",
     "Does the Scorecard check how fast I reply to leads?",
@@ -144,16 +144,16 @@ if ((book.match(/<h1\b/g) || []).length !== 1 || !book.includes(">Talk to Basem<
 if (!book.includes('href="#book-call"') || !book.includes('id="book-call"')) fail("/book Pick a time link has no calendar target");
 if (!book.includes("Open calendar in new tab")) fail('/book missing the "Open calendar in new tab" link');
 if (!book.includes("Back to GrowVera")) fail("/book missing the back link to /");
-if (!/data-calendar-skeleton/.test(readFileSync(new URL("../components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
+if (!/data-calendar-skeleton/.test(readFileSync(new URL("../src/components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
 function claims(name, body) {
-  // Only /terms may name the legal party (lib/legalParty.ts, owner decision 18 Nov 2026).
+  // Only /terms may name the legal party (src/lib/legalParty.ts, owner decision 18 Nov 2026).
   const allowLegalParty = name === "/terms";
   for (const line of formatClaimHits(name, findBannedClaims(body, { allowLegalParty }))) fail(line);
   for (const line of formatClaimHits(name, findNamedBannedPhrases(body, { allowLegalParty }))) fail(line);
 }
 for (const [name, html] of [["home", home], ["audit", audit]]) {
   if (!html.includes('name="company_url"')) fail(`${name} missing honeypot`);
-  // Step 1 of the Scorecard form (components/ScorecardForm.tsx): the trade toggle, then four fields. Website is asked after the request.
+  // Step 1 of the Scorecard form (src/components/ScorecardForm.tsx): the trade toggle, then four fields. Website is asked after the request.
   if (!html.includes(">Trade</legend>")) fail(`${name} missing the trade toggle`);
   for (const label of ["Business name", "Suburb", "Your name", "Email"]) {
     if (!html.includes(`>${label}</label>`) && !html.includes(`>${label} <`)) fail(`${name} missing label ${label}`);
@@ -264,7 +264,7 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
   if ((howWeCheck.match(/<h1\b/gi) || []).length !== 1) fail("/how-we-check h1 count");
   if ((howWeCheck.match(/<main\b/gi) || []).length !== 1) fail("/how-we-check main count");
   {
-    // Structure of the sample card (components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
+    // Structure of the sample card (src/components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
     const statusText = { ok: "Found", fix: "Needs fix", missing: "Missing" };
     let at = -1;
     for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
@@ -300,12 +300,12 @@ for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
   if (/draft pending review|pending lawyer review/i.test(html)) fail(`${path} contains an internal review banner`);
 }
-// Per-page "Last updated" dates (components/LegalDocument.tsx). Bump a date here only with that page's wording.
-// The dates come from LEGAL_UPDATED in components/LegalDocument.tsx, so bumping one there is all it takes.
-const legalSrc = readFileSync(new URL("../components/LegalDocument.tsx", import.meta.url), "utf8");
+// Per-page "Last updated" dates (src/components/LegalDocument.tsx). Bump a date here only with that page's wording.
+// The dates come from LEGAL_UPDATED in src/components/LegalDocument.tsx, so bumping one there is all it takes.
+const legalSrc = readFileSync(new URL("../src/components/LegalDocument.tsx", import.meta.url), "utf8");
 const legalDate = (page) => {
   const m = legalSrc.match(new RegExp(`\\b${page}:\\s*"([^"]+)"`));
-  if (!m) fail(`LEGAL_UPDATED.${page} not found in components/LegalDocument.tsx`);
+  if (!m) fail(`LEGAL_UPDATED.${page} not found in src/components/LegalDocument.tsx`);
   return m ? m[1] : "";
 };
 for (const [path, html, date] of [["/privacy", privacy, legalDate("privacy")], ["/terms", terms, legalDate("terms")], ["/disclaimer", disclaimer, legalDate("disclaimer")]]) {
@@ -387,7 +387,7 @@ if (og) {
   if (image.status !== 200 || !imageType.includes("image/")) fail(`og:image ${image.status} ${imageType} ${localImage}`);
 }
 
-// Industry pages (lib/landing/industries.ts): one static route per installer.
+// Industry pages (src/lib/landing/industries.ts): one static route per installer.
 {
   for (const href of INDUSTRIES.map((i) => industryPath(i.slug))) {
     if (!footer.includes(`href="${href}"`)) fail(`footer missing ${href}`);
@@ -422,7 +422,7 @@ if (og) {
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
     if (h1 !== industry.h1) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
-    // The hero is the Scorecard form itself (components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
+    // The hero is the Scorecard form itself (src/components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
     const engineTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
     const tradeChecked = new RegExp(`value="${engineTrade}"[^>]*checked|checked[^>]*value="${engineTrade}"`);
     const forms = [...html.matchAll(/<form[^>]*id="hero-check"[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);

@@ -1,7 +1,7 @@
 /**
  * Real-browser proof that a demo page neither loads anything from another site
- * nor moves the visitor to one (lib/demoAssets.ts, lib/demoServe.ts;
- * app/demo/[id] and app/demo/[id]/frame). Serves hostile demos through the
+ * nor moves the visitor to one (src/lib/demoAssets.ts, src/lib/demoServe.ts;
+ * src/app/demo/[id] and src/app/demo/[id]/frame). Serves hostile demos through the
  * real shell and frame responses from one local origin, with an "outside"
  * origin on its own hostname, and fails if the outside origin gets any request.
  *
@@ -22,8 +22,8 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium } from "playwright";
-import { demoShellHtml } from "../lib/demoAssets";
-import { demoFrameRedirect, demoFrameResponse, demoShellResponse, type DemoResponse } from "../lib/demoServe";
+import { demoShellHtml } from "../src/lib/demoAssets";
+import { demoFrameRedirect, demoFrameResponse, demoShellResponse, type DemoResponse } from "../src/lib/demoServe";
 
 function serve(handler: http.RequestListener): Promise<{ server: http.Server; origin: string }> {
   return new Promise((resolve) => {

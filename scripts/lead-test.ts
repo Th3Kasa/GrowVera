@@ -133,13 +133,13 @@ const bare = (email: string, extra: Record<string, unknown> = {}) => ({
 });
 
 async function main() {
-  const { POST } = await import("../app/api/lead/route");
-  const { CONSENT_LABELS } = await import("../lib/consent");
-  const { findBannedClaims } = await import("../lib/claims");
-  const { cleanAttribution, sourceFor, recordFirstTouch, readFirstTouch, touchFromLocation, sanitiseCode } = await import("../lib/attribution");
-  const { sendClientEmail } = await import("../lib/clientMail");
-  const { fitScore, fitReason, bookingLink, pushBooking, QUESTIONS, INTERESTS } = await import("../lib/qualify");
-  const { SITE } = await import("../lib/site");
+  const { POST } = await import("../src/app/api/lead/route");
+  const { CONSENT_LABELS } = await import("../src/lib/consent");
+  const { findBannedClaims } = await import("../src/lib/claims");
+  const { cleanAttribution, sourceFor, recordFirstTouch, readFirstTouch, touchFromLocation, sanitiseCode } = await import("../src/lib/attribution");
+  const { sendClientEmail } = await import("../src/lib/clientMail");
+  const { fitScore, fitReason, bookingLink, pushBooking, QUESTIONS, INTERESTS } = await import("../src/lib/qualify");
+  const { SITE } = await import("../src/lib/site");
   const reset = () => {
     mails.length = 0;
     tables.clear();
@@ -391,8 +391,8 @@ async function main() {
       assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `Airtable 503: ${name} email refused (${r.reason})`);
     }
     assert.equal(mails.length, 0);
-    const { createUnsubscribeToken } = await import("../lib/unsubscribe");
-    const { POST: unsubscribe } = await import("../app/api/unsubscribe/route");
+    const { createUnsubscribeToken } = await import("../src/lib/unsubscribe");
+    const { POST: unsubscribe } = await import("../src/app/api/unsubscribe/route");
     const t = createUnsubscribeToken("outage@example.test");
     const u = await unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
     assert.ok(u.status < 500);
@@ -444,7 +444,7 @@ async function main() {
       const r = await post(POST, base("noname@example.test", { name }));
       assert.deepEqual([r.status, r.json.error], [400, "Please add your name."], `name ${JSON.stringify(name)}`);
     }
-    const { validateIntake } = await import("../lib/intake");
+    const { validateIntake } = await import("../src/lib/intake");
     assert.ok(validateIntake({ business: "B", trade: "Plumber", suburb: "Cronulla NSW", email: "" }, { emailOptional: true }).ok, "the paid checkout path still accepts no name");
     assert.equal((await post(POST, base("nobiz@example.test", { website: "not a website" }))).status, 400, "a given website is still validated");
     assert.equal((await post(POST, base("nobiz@example.test", { phone: "12345" }))).status, 400, "a given phone must be Australian");
@@ -555,7 +555,7 @@ async function main() {
   // ===== 15b. the five answers are optional: step 1 stores the lead, a token lets the browser add them
   {
     reset();
-    const { verifyQualifyToken } = await import("../lib/unsubscribe");
+    const { verifyQualifyToken } = await import("../src/lib/unsubscribe");
     const created = await post(POST, bare("noans@example.test", { consentMarketing: true }));
     assert.deepEqual([created.status, created.json.queued], [200, true]);
     assert.ok(verifyQualifyToken(created.json.qualifyToken).ok, "a token is returned when UNSUBSCRIBE_SECRET is set");
@@ -581,8 +581,8 @@ async function main() {
   // ===== 15c. POST /api/lead/qualify: token, answers, FitScore, alert, failures
   {
     reset();
-    const { POST: QUALIFY } = await import("../app/api/lead/qualify/route");
-    const { createQualifyToken } = await import("../lib/unsubscribe");
+    const { POST: QUALIFY } = await import("../src/app/api/lead/qualify/route");
+    const { createQualifyToken } = await import("../src/lib/unsubscribe");
     const send = async (body: unknown) => {
       const res = await QUALIFY(new NextRequest("https://www.growvera.com.au/api/lead/qualify", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }));
       return { status: res.status, json: (await res.json()) as Record<string, unknown> };
@@ -651,7 +651,7 @@ async function main() {
   // ===== 17. Cal.com webhook: signed only, records the booking, never changes Status
   {
     reset();
-    const { POST: CAL } = await import("../app/api/cal-webhook/route");
+    const { POST: CAL } = await import("../src/app/api/cal-webhook/route");
     const crypto = await import("node:crypto");
     const secret = "cal-test-secret";
     const call = async (body: unknown, opts: { sign?: string | null; secretSet?: boolean } = {}) => {
@@ -693,7 +693,7 @@ async function main() {
     const created = await call(booking("BOOKING_CREATED"));
     assert.deepEqual([created.status, created.json.matched, created.json.stored], [200, true, true]);
     assert.equal(row().fields.Status, "mini_requested", "booking never changes Status");
-    const { QUEUE_STATUSES } = await import("../lib/clients");
+    const { QUEUE_STATUSES } = await import("../src/lib/clients");
     assert.ok(QUEUE_STATUSES[String(row().fields.Status)], "lead is still in the delivery queue after booking");
     assert.ok(row().fields.BookedAt, "BookedAt set");
     assert.equal(row().fields.CallAt, "2026-11-13T01:00:00.000Z");
@@ -782,9 +782,9 @@ async function main() {
     // The /demo route: a Content-Security-Policy built from our own hosts, and no navigation tags.
     {
       reset();
-      const { GET: shell } = await import("../app/demo/[id]/route");
-      const { GET: demo } = await import("../app/demo/[id]/frame/route");
-      const { OWN_HOSTS } = await import("../lib/demoAssets");
+      const { GET: shell } = await import("../src/app/demo/[id]/route");
+      const { GET: demo } = await import("../src/app/demo/[id]/frame/route");
+      const { OWN_HOSTS } = await import("../src/lib/demoAssets");
       leads().push({ id: "recDemo", createdTime: "", fields: { LeadId: "demo-1", DemoHtml: `<html><head><base href="https://evil.example/"><base data-x=">" href="https://evil.example/2/"><meta http-equiv="refresh" content="0;url=https://evil.example/"><meta data-x=">" http-equiv="refresh" content="0;url=https://evil.example/x"><meta http-equiv=refresh content="0;url=https://evil.example/y"><meta http-equiv="re&#102;resh" content="0;url=https://evil.example/a"><meta http-equiv="&#x52;efresh" content="0;url=https://evil.example/b"><meta http-equiv="refresh " content="0;url=https://evil.example/c"><meta http-equiv content="0;url=https://evil.example/d"><meta name="description" data-http-equiv="x" content="kept"><meta name="viewport" content="width=device-width"></head><body><img src="${own}"></body></html>` } });
       const ctx = { params: Promise.resolve({ id: "demo-1" }) };
       // The shell: no script, frames only our own origin, one sandboxed iframe without allow-same-origin.
@@ -834,7 +834,7 @@ async function main() {
       assert.ok(!/evil\.example/.test(links), `entity-encoded outside URLs are stripped: ${links}`);
       assert.ok(links.includes('<img src="/own.png">'), "own relative images stay");
       // A test or preview site keeps photos from its own proxy.
-      const { demoOwnHosts } = await import("../lib/demoServe");
+      const { demoOwnHosts } = await import("../src/lib/demoServe");
       const previewPhoto = '<img src="https://preview.example.dev/api/places-photo?name=z">';
       assert.ok(stripThirdPartyAssets(previewPhoto, demoOwnHosts(["https://preview.example.dev"])).includes(previewPhoto), "the preview host's photo proxy stays");
       assert.ok(!stripThirdPartyAssets(previewPhoto).includes("preview.example.dev"), "without it, another host is still stripped");

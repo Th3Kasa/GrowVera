@@ -3,7 +3,7 @@
   "info": {
     "title": "GrowVera agent API",
     "version": "1.0.0",
-    "description": "Tools for GrowVera's Grokbot team. Each bot authenticates with its own bearer token (AGENT_TOKEN_<ROLE>). Every call is logged to AgentLog; rules and caps are enforced server-side (lib/agentTools.ts). A 403/429 is a rule, not an error to work around."
+    "description": "Tools for GrowVera's Grokbot team. Each bot authenticates with its own bearer token (AGENT_TOKEN_<ROLE>). Every call is logged to AgentLog; rules and caps are enforced server-side (src/lib/agentTools.ts). A 403/429 is a rule, not an error to work around."
   },
   "servers": [
     {

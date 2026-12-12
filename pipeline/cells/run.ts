@@ -8,7 +8,7 @@
  * See pipeline/cells/README.md.
  */
 import { parseArgs } from "node:util";
-import { publicEngines } from "../../lib/answerEngines";
+import { publicEngines } from "../../src/lib/answerEngines";
 import { ALL_ENGINES } from "../aeo/engines";
 import { DEFAULT_MAX_COST_USD, planCell, runCell, selectEngines } from "./cell";
 import { assignCodes, loadProspects, prospectsForCell } from "./prospects";

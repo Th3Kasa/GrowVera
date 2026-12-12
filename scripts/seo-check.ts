@@ -5,17 +5,17 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../lib/site";
-import { FAQS, paidAuditEnabled } from "../lib/tiers";
-import { findBannedClaims } from "../lib/claims";
-import robots from "../app/robots";
-import sitemap from "../app/sitemap";
+import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../src/lib/site";
+import { FAQS, paidAuditEnabled } from "../src/lib/tiers";
+import { findBannedClaims } from "../src/lib/claims";
+import robots from "../src/app/robots";
+import sitemap from "../src/app/sitemap";
 import { checkClaims } from "./claims-check";
 import { checkHowWeCheck } from "./how-we-check-check";
 import { checkPricing } from "./pricing-check";
 import { checkLanding } from "./landing-check";
-import { INDUSTRIES, industryPath } from "../lib/landing/industries";
-import { industryStructuredData } from "../lib/landing/schema";
+import { INDUSTRIES, industryPath } from "../src/lib/landing/industries";
+import { industryStructuredData } from "../src/lib/landing/schema";
 
 const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
 
@@ -95,7 +95,7 @@ assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap li
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
 
-// Industry pages (lib/landing/industries.ts): one static route per industry, after the 9 core routes.
+// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 9 core routes.
 assert.equal(urls.length, 9 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/book"), "sitemap lists /book");
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
@@ -135,8 +135,8 @@ for (const path of INDUSTRIES.map((i) => industryPath(i.slug))) {
       else if (p.endsWith(".tsx")) tsx.push(p);
     }
   };
-  walk("app");
-  walk("components");
+  walk("src/app");
+  walk("src/components");
   for (const file of tsx) {
     for (const m of readFileSync(file, "utf8").matchAll(/<[A-Za-z][^<>]*?className="([^"]*)"[^<>]*?>/g)) {
       const toggles = /(?:sm|md|lg|xl):(?:hidden|block|flex|grid)\b|(?:^|\s)hidden(?:\s|$)/.test(m[1]);
@@ -158,7 +158,7 @@ const PRIVATE_ROUTES: Record<string, string> = {
 /**
  * Dynamic page routes, each with why it is not in the sitemap. Every one must
  * set robots index: false in its source (a study page only drops it once the
- * owner approves that study; see content/studies/README.md).
+ * owner approves that study; see src/content/studies/README.md).
  */
 const DYNAMIC_ROUTES: Record<string, string> = {
   "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
@@ -176,18 +176,18 @@ function pageRoutes(dir: string, prefix = ""): string[] {
   }
   return routes;
 }
-const allPages = pageRoutes("app");
+const allPages = pageRoutes("src/app");
 const dynamicPages = allPages.filter((route) => route.includes("["));
 for (const route of dynamicPages) {
   assert.ok(route in DYNAMIC_ROUTES, `${route} is a dynamic page route but is not listed in DYNAMIC_ROUTES (scripts/seo-check.ts) with its reason`);
-  assert.match(readFileSync(join("app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} must set robots index: false`);
+  assert.match(readFileSync(join("src", "app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} must set robots index: false`);
   assert.equal(urls.some((u) => u.includes(route.split("/[")[0] + "/")), false, `${route} pages must not be in the sitemap`);
 }
 for (const route of Object.keys(DYNAMIC_ROUTES)) assert.ok(dynamicPages.includes(route), `DYNAMIC_ROUTES lists ${route} but no page file exists for it`);
 const pages = allPages.filter((route) => !route.includes("["));
 const indexable: string[] = INDEXABLE_ROUTES.map((route) => route.path);
 for (const route of pages) {
-  assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES, `${route} has a page file (app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
+  assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES, `${route} has a page file (src/app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (src/lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
 }
 for (const path of indexable) assert.ok(pages.includes(path), `INDEXABLE_ROUTES lists ${path} but no page file exists for it`);
 for (const path of Object.keys(PRIVATE_ROUTES)) {
@@ -196,7 +196,7 @@ for (const path of Object.keys(PRIVATE_ROUTES)) {
   const segments = path.split("/").filter(Boolean);
   const dirs = ["", ...segments.map((_, i) => `/${segments.slice(0, i + 1).join("/")}`)];
   const noindex = dirs.some((dir) => ["page.tsx", "layout.tsx"].some((file) => {
-    const source = join("app", dir, file);
+    const source = join("src", "app", dir, file);
     return existsSync(source) && /index:\s*false/.test(readFileSync(source, "utf8"));
   }));
   assert.ok(noindex, `${path} is private but neither its page nor a layout above it sets robots index: false`);
@@ -204,7 +204,7 @@ for (const path of Object.keys(PRIVATE_ROUTES)) {
 
 // Canonicals: every indexable page sets its canonical through pageMetadata().
 for (const route of pages.filter((path) => indexable.includes(path))) {
-  const source = join("app", route === "/" ? "" : route, "page.tsx");
+  const source = join("src", "app", route === "/" ? "" : route, "page.tsx");
   assert.match(readFileSync(source, "utf8"), /pageMetadata\(/, `${source} does not call pageMetadata(), so it has no canonical`);
 }
 

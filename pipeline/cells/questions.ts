@@ -3,7 +3,7 @@
  * pipeline/cells/questions/<trade>.v1.json. See questions/README.md.
  */
 import { readFileSync } from "node:fs";
-import { ANSWER_ENGINES } from "../../lib/answerEngines";
+import { ANSWER_ENGINES } from "../../src/lib/answerEngines";
 
 export interface QuestionSet {
   trade: string;
