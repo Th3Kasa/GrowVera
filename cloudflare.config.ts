@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
-// DEPLOY_ENV decides indexing (lib/site.ts publicRobots). Prerendered pages read
+// DEPLOY_ENV decides indexing (src/lib/site.ts publicRobots). Prerendered pages read
 // it at BUILD time and dynamic pages read it on the Worker, so both must agree:
 // vite.config.ts defaults it to "preview" (noindex) unless the build is started
 // with DEPLOY_ENV=production, and this binding takes the same value.
@@ -43,7 +43,7 @@ export default defineConfig({
     workersDev: !isProduction,
     previewUrls: !isProduction,
     // Workers Logs, so a failed save, email or dispatch shows its error (the
-    // site logs no personal details; lib/notify.ts and app/api/lead). Declared
+    // site logs no personal details; src/lib/notify.ts and src/app/api/lead). Declared
     // here because a deploy applies this config: a dashboard-only toggle would be
     // switched off by the next deploy. Query strings are redacted so report
     // keys (?k=) and link tokens never reach the logs.
@@ -68,7 +68,7 @@ export default defineConfig({
       CRM_DB: bindings.d1({ id: CRM_DB_ID }),
       ...(isProduction ? {} : { CRM_BACKEND: bindings.text("d1") }),
       ...localSecrets,
-      // App secrets (lib/envSpec.ts, place "site-runtime") are NOT declared here:
+      // App secrets (src/lib/envSpec.ts, place "site-runtime") are NOT declared here:
       // a declared bindings.secret() with no value fails the deploy. Set them on
       // the Worker as secrets (dashboard or `npx cf workers secrets update`);
       // secrets survive deploys. See docs/hosting/cloudflare-cutover.md.

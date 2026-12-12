@@ -1,6 +1,6 @@
 # GrowVera design system: the cast and motion
 
-This sits on top of the tokens in `app/globals.css` and the decisions in `docs/ui-cro-audit.md`. It covers the illustration style, the character cast and how things move. The system critic judges the site against this file.
+This sits on top of the tokens in `src/app/globals.css` and the decisions in `docs/ui-cro-audit.md`. It covers the illustration style, the character cast and how things move. The system critic judges the site against this file.
 
 ## 1. The cast
 

@@ -1,4 +1,4 @@
--- ContactEvidence: the lead collector's s16(5) evidence (lib/schema.ts, key contactEvidence).
+-- ContactEvidence: the lead collector's s16(5) evidence (src/lib/schema.ts, key contactEvidence).
 -- Same columns as migrations/0001_crm.sql emits. IF NOT EXISTS makes this a no-op on a fresh database
 -- where 0001 already created it. Idempotent statements only (scripts/d1-migrate.ts).
 

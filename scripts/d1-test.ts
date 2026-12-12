@@ -3,7 +3,7 @@
  *
  * D1 is stood in for by an in-memory SQLite database (node:sqlite, Node 22+)
  * running the committed migration. SMTP is a fake transport; any network call
- * fails the test. Covers: the migration matches lib/schema.ts, the Airtable
+ * fails the test. Covers: the migration matches src/lib/schema.ts, the Airtable
  * formulas are unchanged, every filter on D1, and the three writes that must
  * never be lost (lead form, unsubscribe, Stripe webhook), including a D1 outage.
  *
@@ -42,7 +42,7 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
   throw new Error(`unexpected network call in d1 test: ${String(input)}`);
 }) as typeof fetch;
 
-import type { D1Like, D1Stmt } from "../lib/d1";
+import type { D1Like, D1Stmt } from "../src/lib/d1";
 
 /** A D1-shaped wrapper over node:sqlite. `broken` makes every query throw, like an outage. */
 function sqliteD1(sql = readFileSync(MIGRATION, "utf8")) {
@@ -81,13 +81,13 @@ function sqliteD1(sql = readFileSync(MIGRATION, "utf8")) {
 }
 
 async function main() {
-  const { schemaSql, setD1ForTests, restD1 } = await import("../lib/d1");
-  const store = await import("../lib/store");
-  const { toFormula, eq, eqCi, oneOf, isEmpty, notEmpty, withinHours } = await import("../lib/storeWhere");
+  const { schemaSql, setD1ForTests, restD1 } = await import("../src/lib/d1");
+  const store = await import("../src/lib/store");
+  const { toFormula, eq, eqCi, oneOf, isEmpty, notEmpty, withinHours } = await import("../src/lib/storeWhere");
 
-  // ===== 1. the committed migration is exactly lib/schema.ts
+  // ===== 1. the committed migration is exactly src/lib/schema.ts
   assert.equal(readFileSync(MIGRATION, "utf8"), schemaSql(), "migrations/0001_crm.sql is stale: run `npm run d1:schema`");
-  console.log("✓ migration matches lib/schema.ts");
+  console.log("✓ migration matches src/lib/schema.ts");
 
   // ===== 2. Airtable formulas are unchanged by the store (what the code sent before)
   const pins: [string | undefined, string | undefined][] = [
@@ -143,11 +143,11 @@ async function main() {
   }
 
   // ===== 4. the writes that must never be lost
-  const { createUnsubscribeToken } = await import("../lib/unsubscribe");
-  const { POST: unsubscribe } = await import("../app/api/unsubscribe/route");
-  const { POST: lead } = await import("../app/api/lead/route");
-  const { POST: webhook } = await import("../app/api/stripe-webhook/route");
-  const { isSuppressed } = await import("../lib/clientMail");
+  const { createUnsubscribeToken } = await import("../src/lib/unsubscribe");
+  const { POST: unsubscribe } = await import("../src/app/api/unsubscribe/route");
+  const { POST: lead } = await import("../src/app/api/lead/route");
+  const { POST: webhook } = await import("../src/app/api/stripe-webhook/route");
+  const { isSuppressed } = await import("../src/lib/clientMail");
   const oneClick = (t: string) =>
     unsubscribe(new NextRequest(`https://www.growvera.com.au/api/unsubscribe?t=${encodeURIComponent(t)}`, { method: "POST", body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }));
   const leadBody = (email: string) => ({ name: "Sam Owner", business: "Cronulla Rapid Solar", trade: "solar installer", suburb: "Cronulla NSW", email, consentVersion: "consent-v3", consentMarketing: false });
@@ -203,7 +203,7 @@ async function main() {
     assert.ok(!/You are unsubscribed/i.test(uText) && /within 2 business days/.test(uText), `one-click does not claim it is done when only the founder was alerted: ${uText}`);
     {
       // The confirmation form: no receipt, a neutral page instead.
-      const { POST: unsubscribePost } = await import("../app/api/unsubscribe/route");
+      const { POST: unsubscribePost } = await import("../src/app/api/unsubscribe/route");
       const tok = createUnsubscribeToken("gone2@example.test");
       const res = await unsubscribePost(new NextRequest("https://www.growvera.com.au/api/unsubscribe", { method: "POST", body: new URLSearchParams({ t: tok }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } }));
       const loc = res.headers.get("location") ?? "";
@@ -217,7 +217,7 @@ async function main() {
 
   {
     // Fail-closed reads (suppression checks): listRecordsStrict throws where listRecords returns [].
-    const store = await import("../lib/store");
+    const store = await import("../src/lib/store");
     const { db, state } = sqliteD1();
     setD1ForTests(db);
     assert.deepEqual(await store.listRecordsStrict(store.TABLES.suppression(), { where: [store.eqCi("Email", "x@example.test")] }), [], "healthy D1: strict read answers normally");
@@ -264,7 +264,7 @@ async function main() {
   {
     const { migrate, statements } = await import("./d1-migrate");
     const { importAll, safeDumpDir } = await import("./d1-import");
-    const { d1Upsert } = await import("../lib/d1");
+    const { d1Upsert } = await import("../src/lib/d1");
     assert.equal(statements(schemaSql()).length, 12 + 15, "12 tables, 15 indexes");
     assert.equal(statements(readFileSync("migrations/0002_contact_evidence.sql", "utf8")).length, 1 + 2, "0002: ContactEvidence and its 2 indexes");
     {
@@ -336,7 +336,7 @@ async function main() {
     console.log("✓ collector evidence goes to D1 ContactEvidence; an outage refuses it");
 
     // Client and agent mail: a D1 outage refuses every send except the automated result the person asked for.
-    const { sendClientEmail } = await import("../lib/clientMail");
+    const { sendClientEmail } = await import("../src/lib/clientMail");
     state.broken = true;
     const r = await sendClientEmail({ to: "client@example.test", subject: "Re: your question", text: "x", kind: "transactional", sender: "client_relations" });
     assert.ok(!r.ok && /could not check the do-not-contact list/.test(r.reason ?? ""), `D1 outage refuses (${r.reason})`);
