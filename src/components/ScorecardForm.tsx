@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { ArrowRight, CalendarCheck, CheckCircle } from "@phosphor-icons/react";
 import { formatAud, getOffer } from "@/lib/tiers";
 import { readFirstTouch } from "@/lib/attribution";
@@ -8,7 +8,8 @@ import { CONSENT_LABELS, CONSENT_VERSION } from "@/lib/consent";
 import { isAuPhone } from "@/lib/intake";
 import { normalizeWebsite } from "@/lib/website";
 import { SITE } from "@/lib/site";
-import { bookingLink, pushBooking, QUESTIONS, validateQualification, type Choice, type Qualification } from "@/lib/qualify";
+import { bookingLink, pushBooking, QUESTIONS, RESPONSE_TEST_LABEL, SCORECARD_NUMBER_FIELDS, SCORECARD_NUMBERS_HELP, SCORECARD_NUMBERS_LEGEND, validateQualification, validateScorecardNumbers, type Choice, type Qualification } from "@/lib/qualify";
+import { SCORECARD_NAME } from "@/lib/freeCheck";
 
 /**
  * The trade strings the Scorecard engine already maps (pipeline/aeo/prompts.ts):
@@ -37,7 +38,8 @@ interface Sent {
  * The Scorecard request, used everywhere a Scorecard form appears (home hero,
  * home closing band, /audit, industry pages). Step 1 is four fields and the
  * trade. Submit stores the lead at once (POST /api/lead). After that the
- * visitor may answer five optional questions (POST /api/lead/qualify).
+ * visitor may answer five optional questions (POST /api/lead/qualify), give
+ * optional numbers for the Scorecard and tick the response-test box (Scorecard v2, src/lib/qualify.ts).
  *
  * Without JavaScript the form posts natively to /api/lead and lands on
  * /audit/received. Nothing is shown after the post except that page.
@@ -98,7 +100,7 @@ export default function ScorecardForm({
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...who, attribution, consentVersion: CONSENT_VERSION, consentMarketing: data.get("consentMarketing") === "on" }),
+        body: JSON.stringify({ ...who, attribution, consentVersion: CONSENT_VERSION, consentMarketing: data.get("consentMarketing") === "on", scorecardName: SCORECARD_NAME }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string; queued?: boolean; reason?: string; qualifyToken?: string };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
@@ -128,13 +130,25 @@ export default function ScorecardForm({
       setQualError(checked.error);
       return;
     }
+    const numbers = validateScorecardNumbers(data);
+    if (!numbers.ok) {
+      setQualError(numbers.error);
+      return;
+    }
     setQualError(null);
     setQualStatus("sending");
     try {
       const res = await fetch("/api/lead/qualify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: sent?.qualifyToken, website: data.website ?? "", phone: data.phone ?? "", ...checked.value }),
+        body: JSON.stringify({
+          token: sent?.qualifyToken,
+          website: data.website ?? "",
+          phone: data.phone ?? "",
+          ...checked.value,
+          ...numbers.value,
+          ...(data.responseTest === "on" ? { responseTest: "on" } : {}),
+        }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(body.error || "Your answers were not sent. Please try again.");
@@ -174,15 +188,19 @@ export default function ScorecardForm({
     const strong = sent.recent || (qual !== null && pushBooking(qual));
     const href = bookingLink(SITE.bookingUrl, sent.who, qual ?? undefined);
     const showQualify = !sent.recent && sent.qualifyToken !== "" && qualStatus !== "skipped" && qualStatus !== "sent";
+    const solar = sent.who.trade === tradeLabel("solar installer");
     const choices = (q: (typeof QUESTIONS)[number]) => (
       <fieldset key={q.key} style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}>
         <legend style={{ ...label, color: "var(--color-text)", fontSize: "0.85rem", marginBottom: "0.45rem", padding: 0 }}>{q.question}</legend>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-          {(q.options as readonly Choice[]).map((o) => (
-            <label key={o.value} className="gv-choice">
-              <input type="radio" name={q.key} value={o.value} required checked={answers[q.key] === o.value} onChange={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))} />
-              <span>{o.label}</span>
-            </label>
+          {(q.options as readonly Choice[]).map((o, i) => (
+            <Fragment key={o.value}>
+              {i > 0 && " "}
+              <label className="gv-choice">
+                <input type="radio" name={q.key} value={o.value} required checked={answers[q.key] === o.value} onChange={() => setAnswers((a) => ({ ...a, [q.key]: o.value }))} />
+                <span>{o.label}</span>
+              </label>
+            </Fragment>
           ))}
         </div>
       </fieldset>
@@ -220,7 +238,25 @@ export default function ScorecardForm({
               </div>
             </div>
             {QUESTIONS.map(choices)}
-            {qualError && <p role="alert" style={{ color: "var(--color-danger-light)", background: "var(--color-danger-soft)", borderLeft: "3px solid var(--color-danger)", padding: "0.6rem 0.8rem", fontSize: "0.9rem" }}>{qualError}</p>}
+            <fieldset style={{ border: "none", padding: 0, margin: 0, minWidth: 0 }}>
+              <legend style={{ ...label, color: "var(--color-text)", marginBottom: "0.25rem", padding: 0 }}>{SCORECARD_NUMBERS_LEGEND}</legend>
+              <p style={{ ...small, marginBottom: "0.6rem" }}>{SCORECARD_NUMBERS_HELP}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+                {SCORECARD_NUMBER_FIELDS.filter((f) => !f.solarOnly || solar).map((f) => (
+                  <div key={f.key}>
+                    <label style={label} htmlFor={fid(`n-${f.key}`)}>
+                      {f.label} <span style={faint}>(optional)</span>
+                    </label>
+                    <input id={fid(`n-${f.key}`)} name={f.key} type="text" inputMode="numeric" autoComplete="off" maxLength={12} className={fieldClass} />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+            <label htmlFor={fid("response-test")} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>
+              <input id={fid("response-test")} name="responseTest" type="checkbox" defaultChecked={false} style={{ marginTop: "0.2rem", flexShrink: 0, width: "1.1rem", height: "1.1rem" }} />
+              <span>{RESPONSE_TEST_LABEL}</span>
+            </label>
+            {qualError &&<p role="alert" style={{ color: "var(--color-danger-light)", background: "var(--color-danger-soft)", borderLeft: "3px solid var(--color-danger)", padding: "0.6rem 0.8rem", fontSize: "0.9rem" }}>{qualError}</p>}
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
               <button type="submit" disabled={qualStatus === "sending"} aria-busy={qualStatus === "sending"} className="gv-btn">
                 {qualStatus === "sending" ? "Sending…" : <>Send answers <ArrowRight size={15} weight="bold" aria-hidden="true" /></>}
@@ -262,15 +298,19 @@ export default function ScorecardForm({
   return (
     <form id={id} method="post" action="/api/lead" onSubmit={onSubmit} aria-label="Free Enquiry & Visibility Scorecard" style={card}>
       <input type="hidden" name="consentVersion" value={CONSENT_VERSION} />
+      <input type="hidden" name="scorecardName" value={SCORECARD_NAME} />
 
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 1rem", minWidth: 0 }}>
         <legend style={{ ...label, marginBottom: "0.45rem", padding: 0 }}>Trade</legend>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-          {SCORECARD_TRADES.map((t) => (
-            <label key={t.value} className="gv-choice">
-              <input type="radio" name="trade" value={t.value} required defaultChecked={t.value === defaultTrade} />
-              <span>{t.label}</span>
-            </label>
+          {SCORECARD_TRADES.map((t, i) => (
+            <Fragment key={t.value}>
+              {i > 0 && " "}
+              <label className="gv-choice">
+                <input type="radio" name="trade" value={t.value} required defaultChecked={t.value === defaultTrade} />
+                <span>{t.label}</span>
+              </label>
+            </Fragment>
           ))}
         </div>
       </fieldset>

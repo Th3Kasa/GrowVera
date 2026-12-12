@@ -8,6 +8,7 @@ import { validateConsent, type ConsentRecord } from "@/lib/consent";
 import { notifyFounder } from "@/lib/notify";
 import { fitReason, fitScore, qualificationFields, qualificationLines, QUALIFY_COLUMNS, QUESTIONS, validateQualification, type Qualification } from "@/lib/qualify";
 import { createQualifyToken } from "@/lib/unsubscribe";
+import { SCORECARD_NAME_VARIANTS } from "@/lib/freeCheck";
 
 export const runtime = "nodejs";
 
@@ -30,8 +31,12 @@ export const runtime = "nodejs";
  * On success with UNSUBSCRIBE_SECRET set, the response carries `qualifyToken`,
  * a 24-hour token that lets the same browser add the answers (src/lib/unsubscribe.ts).
  *
+ * An optional scorecardName is stored as ScorecardName only when it is one of the
+ * two names in SCORECARD_NAME_VARIANTS (src/lib/freeCheck.ts). Anything else is ignored.
+ *
  * If Airtable rejects the write (for example the qualification fields have not
- * been created yet), it is retried once without them, and the alert says so.
+ * been created yet), it is retried once without them (and without ScorecardName),
+ * and the alert says so.
  *
  * JSON responses:
  *   200 {queued:true, qualifyToken?}                 stored; founder alerted (token only when UNSUBSCRIBE_SECRET is set)
@@ -107,11 +112,13 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
   const source = sourceFor(attribution);
   const fit = prefixFor(q);
 
-  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c, ...(q ? qualificationFields(q) : {}) };
+  // Which Scorecard name the visitor saw (the A/B test). Anything but one of the two known names is ignored.
+  const scName = (Object.values(SCORECARD_NAME_VARIANTS) as string[]).includes(String(body.scorecardName ?? "").trim()) ? String(body.scorecardName).trim() : "";
+  const fields: ClientFields = { Status: "mini_requested", Source: source, ...attributionFields(attribution), ...c, ...(q ? qualificationFields(q) : {}), ...(scName ? { ScorecardName: scName } : {}) };
   for (const k of INTAKE_FIELDS) if (v[k]) fields[COLUMN[k] as keyof ClientFields] = v[k] as never;
   const withoutQualification = (): ClientFields => {
     const rest: Record<string, unknown> = { ...fields };
-    for (const col of QUALIFY_COLUMNS) delete rest[col];
+    for (const col of [...QUALIFY_COLUMNS, "ScorecardName"]) delete rest[col];
     return rest as ClientFields;
   };
 
@@ -120,7 +127,7 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
     console.error("[lead] store failed:", why, JSON.stringify({ fit, source, trade: v.trade, suburb: v.suburb }));
     await notifyFounder(
       `[${fit}] Lead NOT stored: ${v.business} (${v.email})`,
-      alertBody(v, q, attribution, c, source, ["A free-check request could not be stored in the CRM. Nothing was queued; contact this person by hand.", `Reason: ${why}`]),
+      alertBody(v, q, attribution, c, source, ["A free-check request could not be stored in the CRM. Nothing was queued; contact this person by hand.", `Reason: ${why}`, `Scorecard name: ${scName || "-"}`]),
     );
     return { status: 502, json: { error: STORE_ERROR, queued: false } };
   };
@@ -156,6 +163,7 @@ async function handle(body: Record<string, unknown>): Promise<Outcome> {
       `[${fit}] New free check request: ${v.business} (${v.trade}, ${v.suburb})`,
       alertBody(v, q, attribution, c, source, [
         `Lead ${leadId ?? "?"} stored as mini_requested.`,
+        `Scorecard name: ${scName || "-"}`,
         ...(qualificationStored ? [] : [`The answers above were NOT stored on the row: Airtable rejected the write with them, so it was stored without them. Create the Leads fields ${QUALIFY_COLUMNS.join(", ")} (see pipeline/research/SETUP.md).`]),
         `Delivery run dispatched: ${dispatched ? "yes" : backend() === "d1" ? "no. This site stores leads in D1: the 3-hourly sweep picks this up only if GitHub Actions also runs with CRM_BACKEND=d1 (a preview database never is)" : "no (the scheduled sweep will pick it up)"}`,
       ]),
