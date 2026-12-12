@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, SITE } from "@/lib/site";
 import { LegalDocument, LegalSection, P, Ul } from "@/components/LegalDocument";
 
 export const metadata = pageMetadata({
@@ -82,6 +82,9 @@ export default function PrivacyPage() {
         </Ul>
         <P>
           <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who is the best solar installer in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
+        </P>
+        <P>
+          <strong>Decisions our software makes.</strong> Some choices are made by our software, without a person: which local businesses to check and contact first, scored from their public listing (trade, area, Google rating, review count and whether they have a website); the score and list of fixes in a Scorecard, from the checks on your website, Google profile and AI answers; and when a follow-up email is due. A language model writes parts of the Scorecard and of our emails. None of these choices decides whether you can buy from us, what you pay or your legal rights: {SITE.founderFirstName} agrees every paid plan and its price with you. If you want to know how software was involved in something we sent you, email us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>.
         </P>
         <P>
           <strong>What we don&apos;t do.</strong> We don&apos;t sell, rent or trade personal information. We don&apos;t buy lists. We don&apos;t write or post reviews.
