@@ -2,6 +2,7 @@ import { SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
 import { freeCheckLive } from "@/lib/freeCheck";
 import { Eyebrow, h1, lead } from "@/components/home/ui";
 import LoopVideo from "@/components/motion/LoopVideo";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 /** The definition a search or AI answer can quote: 40 to 60 words, plain, no claims. */
 export const SCORECARD_ANSWER =
@@ -12,6 +13,7 @@ export default function MethodHero() {
     <section aria-labelledby="hwc-title" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
       <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-end">
         <div className="lg:col-span-7">
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "How it works" }]} />
           <Eyebrow>The method</Eyebrow>
           <h1 id="hwc-title" style={h1}>Not sure why your leads go quiet? Here’s how we check.</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>

@@ -1,9 +1,9 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
 import { StepsPricingSection } from "@/components/home/sections";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
@@ -23,24 +23,11 @@ const CLOSING_FORM = "#check";
 /** Health pages: the risk-reversal item in words that pass the clinic patterns (src/lib/clinicRules.ts). */
 const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australian health-advertising rules with you before anything is published, and nothing goes live without your written approval.";
 
-const crumbLink: CSSProperties = { color: "var(--color-text-muted)", textUnderlineOffset: "3px" };
-
 /** The trade's own characters lead the row in the closing band. */
 const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
   solar: ["sunny", "volt", "ping", "starla", "breeze"],
   hvac: ["breeze", "ping", "starla", "sunny", "volt"],
 };
-
-function Breadcrumbs({ industry }: { industry: Industry }) {
-  return (
-    <nav aria-label="Breadcrumb" style={{ marginBottom: "var(--space-3)" }}>
-      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
-        <li><a href="/" style={crumbLink}>Home</a><span aria-hidden="true"> ›</span></li>
-        <li aria-current="page" style={{ color: "var(--color-text)", fontWeight: 600 }}>{industry.name}</li>
-      </ol>
-    </nav>
-  );
-}
 
 export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
@@ -55,7 +42,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
           <div className="lg:col-span-7">
-            <Breadcrumbs industry={industry} />
+            <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: industry.name }]} />
             <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
               <IndustryIcon name={industry.icon} size={22} />
               Built for {industry.audience}
