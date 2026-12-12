@@ -48,19 +48,20 @@ Studies that are announced but not yet run are listed in `planned.ts` (`PLANNED_
 
 ## Mini-check input (`--mini-check`)
 
-The study can add a "Reviews and AI answers" table from the mini-check results. Pass a JSON file holding an array of rows, one per lead, joined to the lead store by `leadId`:
+The study can add a "AI answers" table from the mini-check results. Pass a JSON file holding an array of rows, one per lead, joined to the lead store by `leadId`:
 
 ```ts
 interface MiniCheckRow {
   leadId: string;
   checkedAt: string;                       // ISO date
-  reviewCount?: number;                    // Google review count, non-negative integer
   aiAnswersChecked?: number;               // AI answers checked for this lead
   aiAnswersNamingAnyInstaller?: number;    // of those, how many named any installer (<= aiAnswersChecked)
 }
 ```
 
-Rows for leads that are not own sites are ignored. The study shows the median review count (suppressed under 5 sites) and the share of AI answers that named any installer (suppressed under 5 answers). Without the flag the study is built exactly as before, with no `metrics`.
+Rows for leads that are not own sites are ignored. The study shows the share of AI answers that named any installer (suppressed under 5 answers).
+
+Review counts are never accepted: Google Places review counts may not be stored (Maps Platform terms; ops/icp.md). Without the flag the study is built exactly as before, with no `metrics`.
 
 Run on the first 100 own sites, oldest check first:
 

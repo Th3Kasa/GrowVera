@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { findBannedClaims } from "../../lib/claims";
-import { buildStudy, limitOwn, MIN_CELL, SUPPRESSED, type MiniCheckRow, type Study } from "../../../pipeline/leadgen/study";
+import { buildStudy, limitOwn, SUPPRESSED, type MiniCheckRow, type Study } from "../../../pipeline/leadgen/study";
 import type { Lead, SiteCheck } from "../../../pipeline/leadgen/types";
 import { PLANNED_STUDIES } from "./planned";
 
@@ -64,56 +64,43 @@ assert.equal("metrics" in plain, false, "no metrics key without a mini-check");
 assert.equal(plain.counts.length, 5);
 assert.equal(plain.n, OWN);
 
-// 2. Median of six review counts [3,10,40,41,90,200] is the mean of 40 and 41, floored: 40.
-//    Two rows without a review count do not count toward n.
-const reviewCounts = [3, 10, 40, 41, 90, 200];
-const reviewRows = [...reviewCounts.map((c, i) => row(i, { reviewCount: c })), row(6), row(7)];
-const withReviews = buildStudy(leads, OPTS, reviewRows);
-assert.equal(metric(withReviews, "median_reviews").value, 40, "median of six is floor((40+41)/2)");
-assert.equal(metric(withReviews, "median_reviews").n, 6);
-assert.equal(metric(withReviews, "median_reviews").label, "Median Google review count");
+// 2. Review counts are refused: no Google Places review count may enter the study.
+//    The variable is not a fresh literal, so the extra key is not an excess-property error.
+const withCount = { leadId: `lg-test-${pad(0)}`, checkedAt: "2026-12-01T00:00:00.000Z", reviewCount: 40 };
+assert.throws(() => buildStudy(leads, OPTS, [withCount]), /reviewCount is not accepted/, "review count refused");
 
-// 3. Four review counts is under MIN_CELL, so the median is suppressed.
-assert.equal(MIN_CELL, 5);
-const four = buildStudy(leads, OPTS, [0, 1, 2, 3].map((i) => row(i, { reviewCount: 10 * i + 5 })));
-assert.equal(metric(four, "median_reviews").value, SUPPRESSED, "four rows suppressed");
-assert.equal(metric(four, "median_reviews").n, 4);
-
-// 4. AI answers: 7 named an installer out of 20 checked is 35%.
+// 3. AI answers: 7 named an installer out of 20 checked is 35%. Only the ai_named_any metric is produced.
 const aiRows = [row(10, { aiAnswersChecked: 10, aiAnswersNamingAnyInstaller: 3 }), row(11, { aiAnswersChecked: 10, aiAnswersNamingAnyInstaller: 4 })];
 const ai = buildStudy(leads, OPTS, aiRows);
+assert.deepEqual(ai.metrics?.map((m) => m.id), ["ai_named_any"], "only the AI metric");
 assert.equal(metric(ai, "ai_named_any").value, 35, "7 of 20 is 35 percent");
 assert.equal(metric(ai, "ai_named_any").n, 20);
 assert.equal(metric(ai, "ai_named_any").label, "AI answers that named any installer (share of answers checked)");
 
-// 4b. Few answers are suppressed (4 answers checked in total).
+// 3b. Few answers are suppressed (4 answers checked in total).
 const fewAnswers = buildStudy(leads, OPTS, [row(10, { aiAnswersChecked: 4, aiAnswersNamingAnyInstaller: 1 })]);
 assert.equal(metric(fewAnswers, "ai_named_any").value, SUPPRESSED, "4 answers suppressed");
 
-// 5. Rows for leads that are not own sites are ignored, as are rows for unknown leads.
+// 4. Rows for leads that are not own sites are ignored, as are rows for unknown leads.
 const withNoise = buildStudy(leads, OPTS, [
-  ...reviewRows,
   ...aiRows,
-  row(OWN, { reviewCount: 999, aiAnswersChecked: 100, aiAnswersNamingAnyInstaller: 100 }),
-  row(OWN + 1, { reviewCount: 1, aiAnswersChecked: 100, aiAnswersNamingAnyInstaller: 0 }),
-  { leadId: "lg-test-unknown", checkedAt: "2026-12-01T00:00:00.000Z", reviewCount: 1 },
+  row(OWN, { aiAnswersChecked: 100, aiAnswersNamingAnyInstaller: 100 }),
+  row(OWN + 1, { aiAnswersChecked: 100, aiAnswersNamingAnyInstaller: 0 }),
+  { leadId: "lg-test-unknown", checkedAt: "2026-12-01T00:00:00.000Z" },
 ]);
-assert.equal(metric(withNoise, "median_reviews").value, 40, "non-own review rows ignored");
-assert.equal(metric(withNoise, "median_reviews").n, 6);
 assert.equal(metric(withNoise, "ai_named_any").value, 35, "non-own AI rows ignored");
 assert.equal(metric(withNoise, "ai_named_any").n, 20);
 
-// 6. Invalid AI or review rows for own sites are refused.
+// 5. Invalid AI rows for own sites are refused.
 assert.throws(() => buildStudy(leads, OPTS, [row(0, { aiAnswersChecked: 3, aiAnswersNamingAnyInstaller: 5 })]), /AI answer counts/, "named above checked");
 assert.throws(() => buildStudy(leads, OPTS, [row(0, { aiAnswersChecked: 3.5, aiAnswersNamingAnyInstaller: 1 })]), /AI answer counts/, "fractional count");
 assert.throws(() => buildStudy(leads, OPTS, [row(0, { aiAnswersChecked: -1, aiAnswersNamingAnyInstaller: 0 })]), /AI answer counts/, "negative count");
-assert.throws(() => buildStudy(leads, OPTS, [row(0, { reviewCount: -2 })]), /reviewCount/, "negative review count");
 
-// 7. Anonymity still runs on a study with metrics.
-assert.doesNotThrow(() => JSON.stringify(withReviews));
-assert.ok(!JSON.stringify(withReviews).includes("Brightline"), "no business name with metrics");
+// 6. Anonymity still runs on a study with metrics.
+assert.doesNotThrow(() => JSON.stringify(ai));
+assert.ok(!JSON.stringify(ai).includes("Brightline"), "no business name with metrics");
 
-// 8. --limit: the first n own sites by fetchedAt, oldest first, non-own leads dropped.
+// 7. --limit: the first n own sites by fetchedAt, oldest first, non-own leads dropped.
 const base = Date.UTC(2026, 10, 1);
 const dated = [
   ...Array.from({ length: 40 }, (_, i) => makeLead(i, "own", new Date(base + ((i * 7) % 40) * 3600e3).toISOString())),
@@ -133,7 +120,7 @@ assert.throws(() => limitOwn(dated, 1.5), /positive integer/);
 assert.throws(() => limitOwn(dated, -3), /positive integer/);
 assert.equal(buildStudy(limitOwn(dated, 30), OPTS).n, 30, "limited set feeds buildStudy");
 
-// 9. Planned studies: every public sentence passes the claims check.
+// 8. Planned studies: every public sentence passes the claims check.
 assert.equal(PLANNED_STUDIES.length, 1);
 for (const p of PLANNED_STUDIES) {
   for (const text of [p.title, p.area, p.plannedWindow, p.method, ...p.measures, ...p.limits]) {

@@ -41,7 +41,9 @@ export interface Study {
 }
 
 /** One mini-check result per lead, joined to the lead store by leadId. Shape agreed with WS4 (see PR). */
-export interface MiniCheckRow { leadId: string; checkedAt: string; reviewCount?: number; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number }
+export interface MiniCheckRow { leadId: string; checkedAt: string; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number }
+/** Google Places review counts may not be stored (Maps Platform terms; ops/icp.md). */
+const NO_REVIEW_COUNTS = "reviewCount is not accepted: Google Places review counts may not be stored (Maps Platform terms; ops/icp.md)";
 export interface StudyMetric { id: string; label: string; value: number; n: number } // value SUPPRESSED (-1) when n < MIN_CELL
 
 /** A study needs at least this many own sites. */
@@ -123,23 +125,12 @@ function isCount(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v >= 0;
 }
 
-function median(values: number[]): number | undefined {
-  if (values.length === 0) return undefined;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 === 1 ? s[mid] : Math.floor((s[mid - 1] + s[mid]) / 2);
-}
-
 /** Metrics from mini-check rows already restricted to own-site leads. Throws on an invalid row. */
 function miniCheckMetrics(rows: MiniCheckRow[]): StudyMetric[] {
-  const reviews: number[] = [];
   let checked = 0;
   let named = 0;
   for (const r of rows) {
-    if (r.reviewCount !== undefined) {
-      if (!isCount(r.reviewCount)) throw new Error(`reviewCount must be a non-negative integer (lead ${r.leadId})`);
-      reviews.push(r.reviewCount);
-    }
+    if ("reviewCount" in r) throw new Error(NO_REVIEW_COUNTS);
     const c = r.aiAnswersChecked;
     const k = r.aiAnswersNamingAnyInstaller;
     if (c !== undefined || k !== undefined) {
@@ -150,15 +141,7 @@ function miniCheckMetrics(rows: MiniCheckRow[]): StudyMetric[] {
       named += k;
     }
   }
-  const med = median(reviews);
-  const reviewN = reviews.length;
   return [
-    {
-      id: "median_reviews",
-      label: "Median Google review count",
-      value: reviewN < MIN_CELL || med === undefined ? SUPPRESSED : med,
-      n: reviewN,
-    },
     {
       id: "ai_named_any",
       label: "AI answers that named any installer (share of answers checked)",
@@ -271,6 +254,7 @@ function readMiniCheck(file: string): MiniCheckRow[] {
     if (!r || typeof r.leadId !== "string" || typeof r.checkedAt !== "string") {
       throw new Error(`--mini-check ${file}: every row needs a string leadId and checkedAt`);
     }
+    if ("reviewCount" in r) throw new Error(NO_REVIEW_COUNTS);
   }
   return raw as MiniCheckRow[];
 }

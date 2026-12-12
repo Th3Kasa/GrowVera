@@ -30,7 +30,7 @@ Written 12 Dec 2026 by the WS5 session after research (`docs/research/2026-12-ws
 - Files: `pipeline/leadgen/study.ts`, `src/content/studies/index.ts`, `src/content/studies/planned.ts` (new), `src/content/studies/README.md`, `src/app/research/[slug]/page.tsx`, `src/content/studies/study-check.ts` (new)
 - Do:
   - Fix `writeStudyIndex`: the generated import must be `../../../pipeline/leadgen/study` (it writes `./study`, which does not resolve).
-  - Add optional mini-check input: `MiniCheckRow { leadId, checkedAt, reviewCount?, aiAnswersChecked?, aiAnswersNamingAnyInstaller? }` read from a JSON file (`--mini-check <file>`). When given, the study adds `metrics`: median Google review count (only when ≥ 5 rows have it) and the share of AI answers that named any installer (count, suppressed under 5). Without the file, output is identical to today (the existing tests stay green).
+  - Add optional mini-check input: `MiniCheckRow { leadId, checkedAt, aiAnswersChecked?, aiAnswersNamingAnyInstaller? }` read from a JSON file (`--mini-check <file>`). When given, the study adds `metrics`: the share of AI answers that named any installer (count, suppressed under 5). Without the file, output is identical to today (the existing tests stay green).
   - `--limit 100` takes the first N own sites by `fetchedAt`.
   - `planned.ts`: `PLANNED_STUDIES` with the Sydney study (slug `sydney-installers-on-a-phone`, title, what will be checked, planned window, method draft). `/research/[slug]` renders a planned study as "Data pending": the method, what will be measured, the planned dates, and no numbers; always noindex.
   - `study-check.ts`: offline fixture test for the new input (median, suppression, anonymity) runnable with `npx tsx src/content/studies/study-check.ts`.
@@ -55,3 +55,4 @@ Written 12 Dec 2026 by the WS5 session after research (`docs/research/2026-12-ws
 - Noindex pages carry no canonical (`alternates: undefined`): `scripts/robots-guard.mjs` treats any prerendered page with a canonical as public.
 - The guide CTA points at `/audit#check` (WS1: one Scorecard target).
 - S5 re-graded twice; the second FAIL (unsourced lines in LinkedIn drafts 4, 6, 8) was fixed by the WS5 lead: opinion lines are labelled, and the calendar says unsourced lines are opinion only.
+- Review counts dropped from the study (WS4, 12 Dec 2026): Places review counts may not be stored, so the mini-check input has no reviewCount and the study publishes no review figure.

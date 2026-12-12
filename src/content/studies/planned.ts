@@ -11,11 +11,10 @@ export const PLANNED_STUDIES: PlannedStudy[] = [
     measures: [
       "Share of installer home pages with no tap-to-call link",
       "Share with no enquiry form or online booking link on the home page",
-      "Median Google review count",
       "How often AI assistant answers named any installer at all",
     ],
     method:
-      "Up to 100 installer websites will be found with a Google Places API search for solar, battery and air conditioning installers across Sydney. Each home page will be loaded once as static HTML, with no logins and no forms submitted. Review counts come from the public Google Business Profile. AI answers come from a fixed set of homeowner questions asked once per engine. Results will be published as totals only: no business is named, and any figure based on fewer than 5 sites is not shown.",
+      "Up to 100 installer websites will be found with a Google Places API search for solar, battery and air conditioning installers across Sydney. Each home page will be loaded once as static HTML, with no logins and no forms submitted. AI answers come from a fixed set of homeowner questions asked once per engine. Results will be published as totals only: no business is named, and any figure based on fewer than 5 sites is not shown.",
     limits: [
       "Static HTML only: links that JavaScript adds after the page loads are not seen.",
       "Home page only.",

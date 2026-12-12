@@ -49,7 +49,7 @@ function metricValueText(m: StudyMetric): string {
 }
 
 function metricBasis(m: StudyMetric): string {
-  return m.id === "ai_named_any" ? `${m.n} AI answers checked` : `${m.n} sites with a review count`;
+  return `${m.n} AI answers checked`;
 }
 
 function leadSentence(s: Study): string {
@@ -175,7 +175,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ slug:
 
         {study.metrics ? (
           <section aria-labelledby="metrics-title">
-            <h2 id="metrics-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 1rem" }}>Reviews and AI answers</h2>
+            <h2 id="metrics-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 1rem" }}>AI answers</h2>
             <table style={{ width: "100%", borderCollapse: "collapse", margin: "0 0 0.75rem", fontSize: "var(--step-1)" }}>
               <thead>
                 <tr>
