@@ -162,3 +162,125 @@ export function bookingLink(base: string, who: { name?: string; email?: string; 
   if (notes.length) url.searchParams.set("notes", notes.join("\n").slice(0, 1000));
   return url.toString();
 }
+
+/* ---------- Scorecard v2: optional numbers and the response test (S4) ---------- */
+
+/** Optional numbers a visitor can give for the Scorecard. Each is a whole number within its limits. */
+export interface ScorecardNumbers {
+  avgJobValue?: number;
+  leadsPerMonth?: number;
+  leadSpendPerMonth?: number;
+  jobsWonPerMonth?: number;
+  openBatteryQuotes?: number;
+}
+
+export interface ScorecardNumberField {
+  key: keyof ScorecardNumbers;
+  label: string;
+  min: number;
+  max: number;
+  /** Asked only on the solar & battery path. */
+  solarOnly?: boolean;
+}
+
+export const SCORECARD_NUMBER_FIELDS: readonly ScorecardNumberField[] = [
+  { key: "avgJobValue", label: "Average job value (A$)", min: 0, max: 200000 },
+  { key: "leadsPerMonth", label: "New leads a month", min: 0, max: 2000 },
+  { key: "leadSpendPerMonth", label: "Spend on bought leads a month (A$)", min: 0, max: 200000 },
+  { key: "jobsWonPerMonth", label: "Jobs won a month from bought leads", min: 0, max: 2000 },
+  { key: "openBatteryQuotes", label: "Open battery quotes due to install after 1 March 2027", min: 0, max: 2000, solarOnly: true },
+];
+
+export const SCORECARD_NUMBERS_LEGEND = "Your numbers (optional)";
+export const SCORECARD_NUMBERS_HELP = "Used only to price what your Scorecard finds. Leave any blank.";
+
+/** Short names for the founder alert and the stored answers. */
+const SCORECARD_LINE_NAMES: Record<keyof ScorecardNumbers, string> = {
+  avgJobValue: "Average job value",
+  leadsPerMonth: "New leads a month",
+  leadSpendPerMonth: "Spend on bought leads a month",
+  jobsWonPerMonth: "Jobs won a month from bought leads",
+  openBatteryQuotes: "Open battery quotes due to install after 1 March 2027",
+};
+
+const SCORECARD_MONEY_KEYS: ReadonlySet<keyof ScorecardNumbers> = new Set<keyof ScorecardNumbers>(["avgJobValue", "leadSpendPerMonth"]);
+
+export type ScorecardNumbersResult = { ok: true; value: ScorecardNumbers } | { ok: false; error: string };
+
+/**
+ * Server-side check of the optional numbers. Blank or missing fields are omitted.
+ * Otherwise the value must be a whole number (digits, optionally with thousands
+ * commas, and a leading A$ or $ is ignored) within the field's limits.
+ */
+export function validateScorecardNumbers(body: Record<string, unknown>): ScorecardNumbersResult {
+  const value: ScorecardNumbers = {};
+  for (const f of SCORECARD_NUMBER_FIELDS) {
+    const raw = body[f.key];
+    if (raw == null) continue;
+    const text = typeof raw === "number" ? String(raw) : typeof raw === "string" ? raw : null;
+    const fail = { ok: false as const, error: `Please enter a whole number for "${f.label}", or leave it blank.` };
+    if (text === null) return fail;
+    if (text.trim() === "") continue;
+    const cleaned = text.trim().replace(/^(A\$|\$)\s*/i, "").trim();
+    if (!/^\d+$/.test(cleaned) && !/^\d{1,3}(,\d{3})+$/.test(cleaned)) return fail;
+    const n = Number(cleaned.replace(/,/g, ""));
+    if (!Number.isSafeInteger(n) || n < f.min || n > f.max) return fail;
+    value[f.key] = n;
+  }
+  return { ok: true, value };
+}
+
+/** Plain-text lines for the founder alert: "Average job value: A$15,000". Only the numbers given. */
+export function scorecardLines(n: ScorecardNumbers): string[] {
+  const whole = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 0 });
+  const lines: string[] = [];
+  for (const f of SCORECARD_NUMBER_FIELDS) {
+    const v = n[f.key];
+    if (v == null) continue;
+    const shown = SCORECARD_MONEY_KEYS.has(f.key) ? `A$${whole.format(v)}` : whole.format(v);
+    lines.push(`${SCORECARD_LINE_NAMES[f.key]}: ${shown}`);
+  }
+  return lines;
+}
+
+/** Answers as one Leads column (JSON), with only the numbers that were given. */
+export function scorecardFields(n: ScorecardNumbers): { ScorecardAnswers: string } {
+  const given: Partial<ScorecardNumbers> = {};
+  for (const f of SCORECARD_NUMBER_FIELDS) {
+    const v = n[f.key];
+    if (v != null) given[f.key] = v;
+  }
+  return { ScorecardAnswers: JSON.stringify(given) };
+}
+
+export const RESPONSE_TEST_LABEL = "Test how fast we reply. GrowVera may send one test enquiry through our website form, clearly labelled as a test, at a random time in the next 7 days, and record how long a reply takes. You will never get a call.";
+
+/** The text of the test enquiry GrowVera sends, given the date consent was given (ISO string, shown in Sydney time). */
+export function responseTestMessage(consentDate: string): string {
+  const date = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Sydney" }).format(new Date(consentDate));
+  return `This is the GrowVera response test you asked for on ${date}. It is not a real job. Please reply as you would to a customer, so we can add your reply time to your Scorecard.`;
+}
+
+export interface ResponseTestConsent {
+  ResponseTestConsent: true;
+  ResponseTestConsentAt: string;
+  ResponseTestConsentText: string;
+  ResponseTestAt: string;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Consent for the response test. Null unless the tick-box was ticked. The test
+ * enquiry is due at a random time 1 to 7 days from now (rng is injectable for tests).
+ */
+export function responseTestConsent(body: Record<string, unknown>, now: Date = new Date(), rng: () => number = Math.random): ResponseTestConsent | null {
+  const ticked = body.responseTest === "on" || body.responseTest === "true" || body.responseTest === true || body.responseTest === "1";
+  if (!ticked) return null;
+  return {
+    ResponseTestConsent: true,
+    ResponseTestConsentAt: now.toISOString(),
+    ResponseTestConsentText: RESPONSE_TEST_LABEL,
+    ResponseTestAt: new Date(now.getTime() + (1 + rng() * 6) * DAY_MS).toISOString(),
+  };
+}
