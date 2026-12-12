@@ -1,0 +1,61 @@
+# Shared Caddy reverse proxy for the GrowVera VPS services.
+#
+# Version: Caddy 2.11.9 (alpine). Licence: Apache-2.0.
+# Upstream: github.com/caddyserver/caddy
+# Image digest checked against the registry on 12 Dec 2026.
+#
+# This is the only container that publishes ports 80 and 443.
+# Other public services join the external network "growvera-edge" and publish no port.
+#
+# Create the network once, before the first start:
+#   docker network create growvera-edge
+#
+# To update the pin:
+#   1. Read the release notes first: github.com/caddyserver/caddy/releases
+#   2. Back up ./data (copy the folder).
+#   3. docker pull caddy:<new-tag>-alpine
+#   4. docker inspect --format '{{index .RepoDigests 0}}' caddy:<new-tag>-alpine
+#   5. Copy the new sha256 value into the image line below, and update the tag to match.
+#   6. Run: docker compose up -d
+#   7. To roll back, put the old tag and digest back, then run docker compose up -d.
+
+name: growvera-caddy
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    container_name: growvera-caddy
+    restart: unless-stopped
+    # ACME_EMAIL is read from .env. The Caddyfile uses it as {$ACME_EMAIL}.
+    # required: false lets `compose config` run before .env exists. On the VPS, .env must exist.
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data:/data
+      - ./config:/config
+    networks:
+      - growvera-edge
+    healthcheck:
+      # Caddy's admin API listens on localhost:2019 inside the container.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  growvera-edge:
+    external: true

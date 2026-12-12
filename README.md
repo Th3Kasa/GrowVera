@@ -2,9 +2,11 @@
 
 Agents start at AGENTS.md.
 
-AI search visibility (AEO) for Australian local businesses: we measure whether
-ChatGPT, Grok, Perplexity and Gemini recommend a business when customers ask,
-then get it recommended. The business is run by a team of Grokbot agents,
+Enquiry leaks for Australian solar, battery and ducted-HVAC installers. A free
+Scorecard shows what a homeowner sees before they reply to a quote: the
+website's enquiry path on a phone, Google reviews next to nearby installers,
+and, as one bonus check, what AI assistants say. Paid plans fix what it finds.
+No outcome is promised. The business is run by a team of Grokbot agents,
 supervised by its founder.
 
 | Where | What |

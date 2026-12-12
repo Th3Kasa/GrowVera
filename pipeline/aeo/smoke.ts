@@ -10,14 +10,16 @@ import assert from "node:assert/strict";
 import { ALL_ENGINES, approvedEngines, enginesFor } from "./engines";
 import { ANSWER_ENGINES } from "../../src/lib/answerEngines";
 import { runAudit } from "./audit";
-import { renderReport } from "./report";
+import { renderReport, offerTag, formatReplyTime } from "./report";
+import { miniDelivered } from "./emails";
+import { getPlan } from "../../src/lib/plans";
 import { buildPrompts } from "./prompts";
 import { enquiryFacts, lookupNearby, parseRobots } from "./technical";
-import { buildFixes } from "./fixes";
+import { buildFixes, gbpRiskFlags } from "./fixes";
 import { findBannedClaims } from "../../src/lib/claims";
 import { sameBusiness, locateSubject } from "./analyze";
 import { encodeAudit, decodeAudit } from "../../src/lib/auditStore";
-import { holdForNoApprovedEngine, NO_APPROVED_ENGINE_NOTE, planSweep, subjectOf } from "./deliver";
+import { holdForNoApprovedEngine, NO_APPROVED_ENGINE_NOTE, planSweep, subjectOf, outreachSubject, nextMiniStep } from "./deliver";
 import { validateIntake } from "../../src/lib/intake";
 import { UNSENT_STATUS, type ClientRecord } from "../../src/lib/clients";
 
@@ -100,13 +102,59 @@ async function main() {
   }
   assert.equal(gapTitles.filter((t) => t.startsWith("Close the review gap")).length, 1, "one review-gap fix, not two");
 
-  const page = renderReport(sim);
+  const fullSim = await runAudit(subject, "full", { simulate: true });
+  const page = renderReport(fullSim);
   const sections = ["Your website's enquiry path", "Your Google profile against nearby installers", "AI assistant answers (a bonus)", "Your fix plan", "Every answer we recorded"].map((h) => page.indexOf(h));
   assert.ok(sections.every((i) => i > 0) && sections.every((i, n) => n === 0 || sections[n - 1] < i), `sections in order: ${sections.join(", ")}`);
   assert.ok(page.includes("The Scorecard does not time how fast you reply to enquiries"), "timing sentence present");
   assert.deepEqual(findBannedClaims(page, { engines: false }), [], "report text passes the claims rules");
   assert.ok(!page.includes("Managed month") && !page.includes("comes off your first Managed"), "no old audit-credit wording");
   console.log("✓ scorecard: enquiry facts, nearby fallback, new-gap fixes, section order 1 → 2 → 3");
+
+  // S6: priced findings, requested-Scorecard sections, the review queue.
+  const allFixes = [...buildFixes({ ...gapInput, nearby: [{ name: "Sample A", reviews: 100 }] }), ...sim.fixes, ...fullSim.fixes];
+  assert.ok(allFixes.length > 0 && allFixes.every((f) => ["diy", "enquiry-fix", "monthly"].includes(f.offer)), "every fix has an offer");
+  const overhaul = getPlan("overhaul");
+  const miniPage = renderReport(sim);
+  assert.ok(miniPage.includes(offerTag("enquiry-fix")) && miniPage.includes(`In ${overhaul.name} (`), "enquiry-fix tag names the plan and price");
+  assert.ok(!miniPage.includes("7-Day Enquiry Fix") || overhaul.name === "7-Day Enquiry Fix", "plan name comes from plans.ts");
+  assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "diy" }] }).includes(">DIY<"), "DIY tag");
+  assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "monthly" }] }).includes("In a monthly plan"), "monthly tag");
+  assert.equal(miniPage.split("AI check (bonus)").length - 1, 1, "mini report has exactly one AI line");
+  assert.ok(!miniPage.includes("AI assistant answers (a bonus)") && page.includes("AI assistant answers (a bonus)"), "mini collapses the AI section; full keeps it");
+  assert.ok(!miniPage.includes("Your numbers") && !miniPage.includes("re-quote") && !miniPage.includes("Response test") && !miniPage.includes("suspension risk"), "no v2 sections without requested data");
+
+  const requested = { numbers: { avgJobValue: 15000, leadsPerMonth: 30, leadSpendPerMonth: 3000, jobsWonPerMonth: 3, openBatteryQuotes: 4 }, responseTest: { consentAt: "2027-01-05T00:00:00Z", dueAt: "2027-01-08T00:00:00Z", minutes: 80 } };
+  const v2 = renderReport({ ...sim, subject: { ...sim.subject, requested }, gbpRisk: [{ flag: "Business name may be keyword-stuffed", detail: "x" }] });
+  for (const text of ["Your numbers", "Cost per job won", "Arithmetic on the numbers you gave us. Not a forecast.", "You told us 4 open battery quotes", "Response test: reply after 1 h 20", "Business Profile suspension risk"]) assert.ok(v2.includes(text), `v2 report has: ${text}`);
+  const noRebate = renderReport({ ...sim, subject: { ...sim.subject, requested: { numbers: { ...requested.numbers, openBatteryQuotes: 0 } } } });
+  assert.ok(noRebate.includes("Your numbers") && !noRebate.includes("re-quote"), "rebate text only with open battery quotes");
+  assert.ok(renderReport({ ...sim, subject: { ...sim.subject, requested: { responseTest: { consentAt: "a", dueAt: "b" } } } }).includes("Response test: booked, result to follow."), "response test pending line");
+  assert.equal(formatReplyTime(30), "under an hour");
+  assert.equal(formatReplyTime(3 * 24 * 60), "3 days");
+  assert.ok(!/minutes/i.test(v2), "reply time is never shown in minutes");
+  assert.deepEqual(findBannedClaims(v2, { engines: false }), [], "v2 report passes the claims rules");
+  assert.deepEqual(findBannedClaims(miniPage, { engines: false }), [], "mini report passes the claims rules");
+  const mail = miniDelivered(sim, "https://example.test/r", "smoke", true);
+  assert.deepEqual(findBannedClaims(`${mail.subject}\n${mail.text}`, { engines: false }), [], "mini email passes the claims rules");
+  assert.ok(!mail.text.includes("7-Day Enquiry Fix") || overhaul.name === "7-Day Enquiry Fix");
+
+  const risky = { gbp: { found: true, name: "Cronulla Plumbing Services", hasHours: true }, subject: { ...subject } };
+  assert.deepEqual(gbpRiskFlags(risky).map((x) => x.flag), ["Business name may be keyword-stuffed"], "trade + suburb in the profile name is flagged");
+  assert.deepEqual(gbpRiskFlags({ ...risky, gbp: { found: true, name: "Rapid Response Pty Ltd" } }), [], "a plain name is not flagged");
+  assert.deepEqual(gbpRiskFlags({ ...risky, gbp: { found: false } }), [], "no profile, no flag");
+  assert.ok(buildFixes({ ...gapInput, gbp: risky.gbp }).some((f) => f.title === "Lower your Business Profile suspension risk" && f.offer === "enquiry-fix"), "risk flag adds the fix");
+
+  assert.equal("requested" in outreachSubject({ ...subject, requested }), false, "outreachSubject strips requested");
+  assert.equal(nextMiniStep("mini_requested", false), "run-and-queue");
+  assert.equal(nextMiniStep("mini_approved", true), "send-stored");
+  assert.equal(nextMiniStep("mini_approved", false), "skip");
+  assert.equal(nextMiniStep("mini_review", true), "skip", "a lead under review is never sent");
+  const withAnswers = subjectOf(record({ Business: "X", Category: "Plumber", Region: "Cronulla", ScorecardAnswers: JSON.stringify({ avgJobValue: 9000, leadsPerMonth: "lots", bogus: 1 }), ResponseTestConsent: true as unknown as string, ResponseTestConsentAt: "2027-01-05T00:00:00Z", ResponseTestAt: "2027-01-08T00:00:00Z" }));
+  assert.deepEqual(withAnswers?.requested?.numbers, { avgJobValue: 9000 }, "non-numeric and unknown answers ignored");
+  assert.equal(withAnswers?.requested?.responseTest?.dueAt, "2027-01-08T00:00:00Z");
+  assert.equal(subjectOf(record({ Business: "X", Category: "Plumber", Region: "Cronulla", ScorecardAnswers: "{not json" }))?.requested, undefined, "bad JSON ignored");
+  console.log("✓ S6: offers, tags, v2 sections, gbp risk, review-queue steps, claims");
 
   await approvedEnginesOnly(subject);
   console.log("AEO smoke test passed.");
@@ -168,11 +216,12 @@ async function approvedEnginesOnly(subject: { leadId: string; business: string; 
       lead("rec1", { Status: "mini_requested" }),
       lead("rec2", { Status: "audit_paid" }),
       lead("rec3", { Status: UNSENT_STATUS.mini, AuditData: encodeAudit(stored), ReportUrl: "https://example.test/r" }),
+      lead("rec5", { Status: "mini_approved", AuditData: encodeAudit(stored), ReportUrl: "https://example.test/r" }),
     ];
-    assert.deepEqual(planSweep(queue, 1).run.length, 3, "with an approved engine everything runs");
+    assert.deepEqual(planSweep(queue, 1).run.length, 4, "with an approved engine everything runs");
     const plan = planSweep(queue, 0);
     assert.deepEqual(plan.hold.map((c) => c.id), ["rec1", "rec2"], "fresh audits are held");
-    assert.deepEqual(plan.run.map((c) => c.id), ["rec3"], "a stored report can still be resent: no engine call");
+    assert.deepEqual(plan.run.map((c) => c.id), ["rec3", "rec5"], "stored reports can still be sent: no engine call");
     const updates: { id: string; fields: Record<string, unknown> }[] = [];
     const alerts: string[] = [];
     const deps = { updateClient: async (id: string, fields: Record<string, unknown>) => void updates.push({ id, fields }), notifyFounder: async (subject: string) => void alerts.push(subject), log: () => {} };

@@ -66,3 +66,14 @@ For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the
 2. OAIC APP Guidelines, Chapter 7: whether OAIC sees any APP 7 duty beyond the Spam Act for emails to sole traders.
 3. Whether any Spam Act amendment after 10 Mar 2016 is in force; legislation.gov.au showed none.
 4. Small business status under Privacy Act s6D (turnover A$3m or less). The policy chooses to follow the APPs anyway.
+
+## Update 12 Dec 2026 (WS3, 2027 launch)
+
+Research: `docs/research/2026-12-ws3-*.md`. Lawyer pack: `docs/legal/2027-01-legal-check.md` (one page per question; Basem books the one-hour check before 12 Jan 2027). Still not legal advice.
+
+- **Spam Act:** no amendment and no new ACMA spam guidance found to 12 Dec 2026. SpinTel (A$653,400, Nov 2026) confirms a past customer relationship is not consent. acma.gov.au refuses automated reads, so items 1 and 2 under "For the owner to check" remain open.
+- **Calls:** ACMA's draft remade telemarketing standard (consultation to 31 Jan 2027; current standard expires 1 Apr 2027) adds an AI/synthetic-voice disclosure and record keeping. GrowVera makes no calls.
+- **Privacy:** APP 1.7-1.9 automated-decision disclosure in force from 10 Dec 2026; the Privacy Policy's section 3 lists the software's decisions, including the approval rule (Basem approves the first three first-contact emails, then automatic sending with a weekly sample check). Tranche 2 not introduced.
+- **Privacy Policy rewritten** to the 2027 stack (Cloudflare D1 and Workers; Instantly and Google Workspace via InboxKit for first contact; Zoho for growvera.com.au; OpenRouter for the Scorecard and reports; Anthropic for first-contact drafts and checks; Google models for wording only; Places; ABN Lookup), with retention periods (outreach evidence 6 years after the last email; other outreach records 2 years), a prospects' rights line and the consented reply-speed test. Both phrases `pipeline/leadgen/send.ts` checks are unchanged.
+- **Rows 8 and 15:** the "No cold email until it is merged and live" rule now applies to this rewrite too: the live policy names Instantly and the separate sending domains, so it must be deployed before the first Instantly send.
+- **Provider terms (contract, not law):** Gemini's free tier must not receive personal information (Google's terms): WS4 sends it only trade, finding type and a template sentence, and a paid project is needed if that changes; Google Workspace's AUP bans unsolicited mass email; Instantly makes the customer solely responsible and wants domains at least a month old.

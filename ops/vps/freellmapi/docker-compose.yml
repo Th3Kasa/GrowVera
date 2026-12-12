@@ -1,0 +1,72 @@
+# freellmapi on the VPS: a unified OpenAI-compatible LLM router for GrowVera's outbound drafting pipeline.
+#
+# Version: v0.16.72, tagged 11 Dec 2026. Licence: MIT.
+# Upstream: GitHub, repository tashfeenahmed/freellmapi (last commit checked: dc8228cd45f4, 11 Dec 2026).
+# Image: ghcr.io/tashfeenahmed/freellmapi, pinned by digest so a re-tag cannot change what runs.
+#
+# Network: the dashboard is published on TAILSCALE_IP only (set in .env), so it is reachable over
+# Tailscale and not from the public interface. Do not change this to 0.0.0.0.
+# Public HTTPS does not go through this file. The shared Caddy (ops/vps/caddy/) reaches the API
+# over the external Docker network "growvera-edge", and only /v1/* and /v1beta/* are routed to it.
+#
+# No Watchtower and no auto-update. Update by hand, following README.md, "Updates and rollback".
+#
+# To update the pin:
+#   1. docker pull ghcr.io/tashfeenahmed/freellmapi:v0.16.72
+#      (or the new tag)
+#   2. docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/tashfeenahmed/freellmapi:v0.16.72
+#      This prints ghcr.io/tashfeenahmed/freellmapi@sha256:<digest>
+#   3. Read the upstream CHANGELOG first. Check the schema version against your desktop app.
+#   4. Run ./backup.sh. Migrations run on start, so a backup is the only rollback.
+#   5. Copy the new tag and sha256 value into the image line below.
+#   6. Run: docker compose up -d
+#   7. Run ./healthcheck.sh.
+#   8. To roll back, put the old tag and digest back and run docker compose up -d. Migrations
+#      may have run, so also restore the pre-update backup (README.md, "Updates and rollback").
+
+name: growvera-freellmapi
+
+services:
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:v0.16.72@sha256:98bfe870c08b266a4494206738f872ea2662b3efd5331a42c8ebf56835e27c1c
+    container_name: growvera-freellmapi
+    restart: unless-stopped
+    # Copy .env.example to .env on the VPS and fill it in. Never commit .env.
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      # Tells the app which host address its port is published on. Not loopback, so the first
+      # dashboard account needs the one-time setup code from the logs. Compose stops if TAILSCALE_IP is missing.
+      FREELLMAPI_HOST_BIND: ${TAILSCALE_IP:?set TAILSCALE_IP in .env}
+      # One reverse proxy (Caddy) sits in front of the API, so trust one hop.
+      TRUST_PROXY: "1"
+      FREELLMAPI_UPDATE_CHECK: "off"
+      WRAPPED_ENABLED: "false"
+    # Dashboard and admin API on the Tailscale address only. The public API goes through Caddy on "growvera-edge".
+    ports:
+      - "${TAILSCALE_IP:?set TAILSCALE_IP in .env}:3031:3001"
+    volumes:
+      - ./data:/app/server/data
+    networks:
+      growvera-edge:
+        aliases:
+          - growvera-freellmapi
+      default:
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  growvera-edge:
+    external: true

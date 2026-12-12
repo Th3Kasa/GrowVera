@@ -10,6 +10,8 @@ import { cleanStakeInputs, COLD_PRESETS, estimateStakes, formatAudWhole, formatI
 import { findBannedClaims } from "../src/lib/claims";
 import { NO_OUTCOME_LINE } from "../src/lib/plans";
 import { getStat } from "../src/lib/publicStats";
+import { costPerJobWon, scorecardLeak } from "../src/lib/stakes";
+import { RESPONSE_TEST_LABEL, responseTestConsent, responseTestMessage, validateScorecardNumbers } from "../src/lib/qualify";
 
 // Defaults and presets. No rate defaults to 0.
 assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, closeRate: 25, coldPct: 25, marginPct: null });
@@ -124,5 +126,55 @@ assert.ok(src.includes("What is the job worth to you?"));
 assert.deepEqual(findBannedClaims(src + " " + copy.join(" ")), [], "estimator copy passes the claims guard");
 assert.ok(!/\bminutes?\b|\bguarantee|\blos(?:e|ing|t)\b|\bmissed\b|costing you|wasting/i.test(src), "no banned words in the component source");
 assert.ok(!copy.some((c) => c.includes("!")), "no exclamation marks in the copy");
+
+// Scorecard v2: cost per job won, the leak arithmetic, the optional numbers and the response test.
+assert.equal(costPerJobWon(1200, 0), null, "no jobs won: no cost per job");
+assert.equal(costPerJobWon(1200, -1), null);
+assert.equal(costPerJobWon(Number.NaN, 4), null);
+assert.equal(costPerJobWon(1200, 4), 300);
+
+// Full numbers: A$1,800 on 30 leads, 3 won. A$600 per job won; 27 unwon leads costing A$1,620;
+// 15,000 x 27 unwon leads x 10% close rate = A$40,500 (arithmetic on their numbers, not a forecast).
+assert.deepEqual(scorecardLeak({ avgJobValue: 15000, leadsPerMonth: 30, leadSpendPerMonth: 1800, jobsWonPerMonth: 3 }), {
+  leadSpend: 1800,
+  costPerJobWon: 600,
+  unwonLeads: 27,
+  unwonSpend: 1620,
+  jobValueAtStake: 40500,
+});
+assert.deepEqual(scorecardLeak({}), { leadSpend: null, costPerJobWon: null, unwonLeads: null, unwonSpend: null, jobValueAtStake: null });
+
+{
+  const bad = (body: Record<string, unknown>): string => {
+    const r = validateScorecardNumbers(body);
+    return r.ok ? "accepted" : r.error;
+  };
+  assert.deepEqual(validateScorecardNumbers({ avgJobValue: "", leadsPerMonth: undefined }), { ok: true, value: {} }, "blank is omitted");
+  assert.deepEqual(validateScorecardNumbers({ avgJobValue: "A$15,000" }), { ok: true, value: { avgJobValue: 15000 } });
+  assert.deepEqual(validateScorecardNumbers({ leadSpendPerMonth: "$1,800", leadsPerMonth: 30 }), { ok: true, value: { leadSpendPerMonth: 1800, leadsPerMonth: 30 } });
+  assert.equal(bad({ leadsPerMonth: "1.5" }), 'Please enter a whole number for "New leads a month", or leave it blank.');
+  assert.equal(bad({ leadsPerMonth: "-1" }), 'Please enter a whole number for "New leads a month", or leave it blank.');
+  assert.equal(bad({ leadsPerMonth: "2001" }), 'Please enter a whole number for "New leads a month", or leave it blank.', "over the maximum");
+  assert.equal(bad({ openBatteryQuotes: "2001" }), 'Please enter a whole number for "Open battery quotes due to install after 1 March 2027", or leave it blank.');
+}
+
+{
+  const now = new Date("2026-12-12T03:00:00Z");
+  assert.equal(responseTestConsent({}, now, () => 0), null, "unticked: no consent");
+  assert.equal(responseTestConsent({ responseTest: "off" }, now, () => 0), null);
+  const one = responseTestConsent({ responseTest: "on" }, now, () => 0);
+  assert.ok(one, "ticked: consent recorded");
+  assert.equal(one.ResponseTestConsent, true);
+  assert.equal(one.ResponseTestConsentAt, now.toISOString());
+  assert.equal(one.ResponseTestConsentText, RESPONSE_TEST_LABEL);
+  assert.equal(one.ResponseTestAt, "2026-12-13T03:00:00.000Z", "rng 0 is 1 day ahead");
+  assert.equal(responseTestConsent({ responseTest: true }, now, () => 1)?.ResponseTestAt, "2026-12-19T03:00:00.000Z", "rng 1 is 7 days ahead");
+  assert.equal(responseTestConsent({ responseTest: "1" }, now, () => 0.5)?.ResponseTestAt, "2026-12-16T03:00:00.000Z");
+}
+
+assert.equal(
+  responseTestMessage("2026-12-12T03:00:00Z"),
+  "This is the GrowVera response test you asked for on 12 December 2026. It is not a real job. Please reply as you would to a customer, so we can add your reply time to your Scorecard.",
+);
 
 console.log("Stakes test passed.");

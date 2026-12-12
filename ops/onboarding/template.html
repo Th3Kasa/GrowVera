@@ -232,7 +232,7 @@ th.never, td.never { background: var(--never-bg); }
 
   <h1>Welcome aboard, {{CONTACT}}.</h1>
 
-  <p class="lead">Thanks for choosing the {{PLAN_NAME}} ({{PLAN_PRICE}}) for {{BUSINESS_NAME}}, your {{TRADE}} business in {{SUBURB}}. Here's how the first week runs and what we need from you.</p>
+  <p class="lead">Thanks for choosing the {{PLAN_NAME}} ({{PLAN_PRICE}}) for {{BUSINESS_NAME}}, your {{TRADE}} business in {{SUBURB}}. Here's how the first week runs.</p>
 
   <h2>How your first week works</h2>
 
@@ -245,6 +245,8 @@ th.never, td.never { background: var(--never-bg); }
   <div class="callout" data-tiers="overhaul"><strong>Thinking about a monthly plan?</strong> {{CREDIT_LINE}}</div>
 
   <div class="callout" data-tiers="capture pipeline"><strong>Your plan term.</strong> {{MIN_TERM_LINE}}</div>
+
+  <div class="callout"><strong>Tools stay yours.</strong> They run in your name.</div>
 
   <h2>Safe access: invites, never passwords</h2>
 
@@ -304,16 +306,21 @@ th.never, td.never { background: var(--never-bg); }
 
     <li data-tiers="capture"><span class="badge scope">IF IN SCOPE</span> <strong>Tell us your main lead source and how you ask for reviews now.</strong> For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.</li>
 
-    <li data-tiers="pipeline"><span class="badge required">REQUIRED</span> <strong>Add us to every lead source.</strong> Invite {{EMAIL}} as a user on each one you use, as each allows: SolarQuotes, Hipages, your Google and Meta ads accounts, web forms and phone or call tracking. Tell us who sends review requests now.</li>
+    <li data-tiers="pipeline"><span class="badge required">REQUIRED</span> <strong>Add us to every lead source.</strong> Invite {{EMAIL}} as a user on each one: SolarQuotes, Hipages, Google and Meta ads, web forms and phone or call tracking. Tell us who sends review requests.</li>
 
-    <li data-tiers="pipeline"><span class="badge required">REQUIRED</span> <strong>Give us access to your CRM or quoting tool.</strong> Invite {{EMAIL}} as a user. We work inside it and copy nothing out. If you don't use one, tell us.</li>
+    <li data-tiers="pipeline"><span class="badge required">REQUIRED</span> <strong>Give us access to your CRM, quoting tool or job software.</strong> Invite {{EMAIL}} as a user. We copy nothing out. If you don't use one, tell us.</li>
+
+    <li data-tiers="overhaul capture pipeline"><span class="badge required">REQUIRED</span> <strong>Set up missed-call text-back in your name.</strong></li>
+
+    <li data-tiers="capture"><span class="badge required">REQUIRED</span> <strong>Add us as a user on your job software:</strong> ServiceM8, Tradify, Simpro or AroFlo.</li>
+
+    <li data-tiers="capture pipeline"><span class="badge scope">IF IN SCOPE</span> <strong>Give us read access to Search Console.</strong></li>
   </ul>
 
   <h2>What happens next</h2>
 
   <ul class="bullets">
-    <li><strong>Questions?</strong> Email {{EMAIL}} or reply to the welcome email. {{FOUNDER}} looks after your account directly.</li>
-    <li><strong>Menus look different?</strong> Google and website platforms move their menus around. Reply and we'll walk you through it.</li>
+    <li><strong>Questions, or menus look different?</strong> Email {{EMAIL}} or reply to the welcome email. {{FOUNDER}} looks after your account directly.</li>
   </ul>
 
   <p class="foot">{{FOOTER}} · Prepared for {{BUSINESS_NAME}} · Page 2 of 2</p>

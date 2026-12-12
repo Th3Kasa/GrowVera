@@ -1,0 +1,26 @@
+# Caddy for the Reacher VPS. Only the verify hostname is served.
+# Everything else returns 404.
+
+{
+	# Let's Encrypt sends expiry notices here. Set in .env.
+	email {$ACME_EMAIL}
+}
+
+# Address verification. Only the two routes the pipeline needs are public.
+# Reacher checks the x-reacher-secret header. Caddy adds no secret.
+verify.growvera.com.au {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	@api path /v0/check_email /version
+
+	handle @api {
+		reverse_proxy reacher:8080
+	}
+
+	handle {
+		respond 404
+	}
+}

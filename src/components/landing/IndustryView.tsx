@@ -1,9 +1,9 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
 import { StepsPricingSection } from "@/components/home/sections";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
@@ -15,13 +15,13 @@ import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/indu
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
 
-/** The full free Scorecard form on this page. Every CTA here points to it. */
-const FORM_ANCHOR = "#check";
+/** The hero form (step 1 of the Scorecard), the nearest form for CTAs in the top half of the page. */
+const HERO_FORM = "#hero-check";
+/** The closing form with the trade filled in, the nearest form for CTAs in the bottom half. */
+const CLOSING_FORM = "#check";
 
 /** Health pages: the risk-reversal item in words that pass the clinic patterns (src/lib/clinicRules.ts). */
 const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australian health-advertising rules with you before anything is published, and nothing goes live without your written approval.";
-
-const crumbLink: CSSProperties = { color: "var(--color-text-muted)", textUnderlineOffset: "3px" };
 
 /** The trade's own characters lead the row in the closing band. */
 const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
@@ -29,22 +29,13 @@ const CAST_ORDER: Record<"solar" | "hvac", readonly CastName[]> = {
   hvac: ["breeze", "ping", "starla", "sunny", "volt"],
 };
 
-function Breadcrumbs({ industry }: { industry: Industry }) {
-  return (
-    <nav aria-label="Breadcrumb" style={{ marginBottom: "var(--space-3)" }}>
-      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "0.9rem", color: "var(--color-text-muted)" }}>
-        <li><a href="/" style={crumbLink}>Home</a><span aria-hidden="true"> ›</span></li>
-        <li aria-current="page" style={{ color: "var(--color-text)", fontWeight: 600 }}>{industry.name}</li>
-      </ol>
-    </nav>
-  );
-}
-
 export default function IndustryView({ industry, paidAudit = false }: { industry: Industry; paidAudit?: boolean }) {
   const related = industry.related.map((slug) => getIndustry(slug)).filter((i): i is Industry => Boolean(i));
   const health = isHealthIndustry(industry);
   /** The Scorecard's trade string for this page (pipeline/aeo/prompts.ts): HVAC or Solar & Battery. */
   const scorecardTrade: ScorecardTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
+  const dated = industry.dated;
+  const datedChecked = dated ? new Date(`${dated.checkedOn}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(industryStructuredData(industry)) }} />
@@ -53,7 +44,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
           <div className="lg:col-span-7">
-            <Breadcrumbs industry={industry} />
+            <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: industry.name }]} />
             <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
               <IndustryIcon name={industry.icon} size={22} />
               Built for {industry.audience}
@@ -80,7 +71,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
 
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
-        <CastHead loop="starla" id="checks-title" eyebrow="The three checks" title="What homeowners check before they call you back" intro={freeCheckLive() ? "The free Scorecard looks at these three things, in this order. Basem sends each Scorecard to you by email." : "The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed."} />
+        <CastHead loop="starla" id="checks-title" eyebrow="Two checks plus a bonus" title="What homeowners check before they call you back" intro={freeCheckLive() ? "The free Scorecard looks at these three things, in this order. Basem sends each Scorecard to you by email." : "The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed."} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {industry.checks.map((check, i) => (
             <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
@@ -91,7 +82,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           ))}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
-          <RunCheck href={FORM_ANCHOR}>{CTA.hero}</RunCheck>
+          <RunCheck href={HERO_FORM}>{CTA.hero}</RunCheck>
           <BookLink label={CTA.talkShort} />
         </div>
       </Section>
@@ -101,7 +92,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-4">
             <Eyebrow>List or answer</Eyebrow>
-            <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>A search gives a list. An AI assistant gives a short answer.</h2>
+            <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>{industry.shiftTitle}</h2>
             <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
           </div>
           <div className="lg:col-span-5">
@@ -111,13 +102,48 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
           <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
-            Compare it with the AI-style answer at the top of this page: the same fictional businesses, fewer names.
+            A list leaves the choice to the homeowner. An AI-style answer makes a short pick, and it can name a business that sat lower on the list.
           </p>
         </div>
       </Section>
 
+      {/* 3b. A dated hook (rebates, incentives), only for trades that have one. Every fact is sourced and dated. */}
+      {dated ? (
+        <Section id="dates" labelledBy="dates-title" width="narrow">
+          <Eyebrow>Dates to know</Eyebrow>
+          <h2 id="dates-title" style={h2}>{dated.title}</h2>
+          <p style={{ ...body, margin: "1rem 0 1.5rem" }}>{dated.intro}</p>
+          <dl style={{ margin: 0 }}>
+            {dated.items.map((item) => (
+              <div key={item.when} style={{ display: "grid", gridTemplateColumns: "minmax(9rem, auto) 1fr", gap: "0.25rem 1.25rem", padding: "0.9rem 0", borderTop: "1px solid var(--color-border)" }}>
+                <dt style={{ fontWeight: 700, color: "var(--color-text)" }}>{item.when}</dt>
+                <dd style={{ ...body, margin: 0 }}>{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p style={{ ...muted, fontSize: "0.85rem", marginTop: "1rem" }}>
+            Checked <time dateTime={dated.checkedOn}>{datedChecked}</time>. Sources: {dated.sources.map((s, i) => (
+              <span key={s.href}>
+                {i > 0 ? ", " : null}
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="gv-link">
+                  {s.label}<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </span>
+            ))}.
+          </p>
+          {dated.link ? (
+            <p style={{ marginTop: "1rem" }}>
+              <a href={dated.link.href} className="gv-link gv-link-arrow">
+                {dated.link.label}
+                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </a>
+            </p>
+          ) : null}
+        </Section>
+      ) : null}
+
       {/* 4. Shared with home: how it works and what it costs. */}
-      <StepsPricingSection ctaHref={FORM_ANCHOR} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
+      <StepsPricingSection ctaHref={CLOSING_FORM} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 
       {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (src/lib/landing/schema.ts). */}
       <Section id="industry-faq" labelledBy="faq-title">

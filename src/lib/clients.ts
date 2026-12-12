@@ -94,6 +94,14 @@ export interface ClientFields {
   FindsCustomersVia?: string;
   Interest?: string;
   FitScore?: string;
+  /** Scorecard v2 (src/lib/qualify.ts): optional numbers, response-test consent and the test time. Columns from migrations/0013_scorecard_v2.sql. */
+  ScorecardAnswers?: string;
+  ScorecardName?: string;
+  ResponseTestConsent?: boolean;
+  ResponseTestConsentAt?: string;
+  ResponseTestConsentText?: string;
+  ResponseTestAt?: string;
+  ResponseTestMinutes?: number;
 }
 
 export type ClientRecord = AirtableRecord<ClientFields>;

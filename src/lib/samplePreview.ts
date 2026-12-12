@@ -60,7 +60,11 @@ export interface ChatSample {
   names: { name: string; note: string }[];
 }
 
-/** An AI-assistant style answer, for the bonus AI check. */
+/**
+ * An AI-assistant style answer, for the bonus AI check. The solar answer sits beside the
+ * sample Scorecard on the home page, so it names the Scorecard's business (the 1 of 5) and
+ * the two businesses its "named instead" lists, and no one else.
+ */
 export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
   solar: {
     question: "Who installs home batteries near Penrith?",
@@ -68,7 +72,7 @@ export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
     names: [
       { name: SAMPLE_BUSINESSES.solar2, note: "solar and battery installs for homes" },
       { name: SAMPLE_BUSINESSES.solar3, note: "batteries added to existing solar" },
-      { name: F.solmoor.name, note: "solar, batteries and EV chargers" },
+      { name: SAMPLE_BUSINESSES.solar, note: "solar, batteries and EV chargers" },
     ],
   },
   hvac: {

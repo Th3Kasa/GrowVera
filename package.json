@@ -18,6 +18,7 @@
     "cell:render": "tsx pipeline/cells/render-cli.ts",
     "cell:test": "tsx pipeline/cells/test.ts",
     "payments:test": "tsx scripts/payments-test.ts",
+    "renewal:test": "tsx scripts/renewal-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
     "stakes:test": "tsx scripts/stakes-test.ts",
     "seo:check": "tsx --import ./scripts/next-cjs-interop.mjs scripts/seo-check.ts",

@@ -20,10 +20,11 @@ import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
 import { MIN_TERM_LINE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
+import { GUIDE_ROUTES } from "../src/lib/site.ts";
 import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
-const RETIRED_COPY = [/537/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+const RETIRED_COPY = [/A\$537\b/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -144,7 +145,14 @@ if ((book.match(/<h1\b/g) || []).length !== 1 || !book.includes(">Talk to Basem<
 if (!book.includes('href="#book-call"') || !book.includes('id="book-call"')) fail("/book Pick a time link has no calendar target");
 if (!book.includes("Open calendar in new tab")) fail('/book missing the "Open calendar in new tab" link');
 if (!book.includes("Back to GrowVera")) fail("/book missing the back link to /");
+if (!/<meta name="robots" content="noindex, follow"/.test(book)) fail("/book is not noindex, follow");
+if (/<link rel="canonical"/.test(book)) fail("/book has a canonical link (robots-guard treats canonical pages as indexable)");
+if (!book.includes("Times on the calendar are Sydney time.")) fail("/book does not say the calendar time zone");
 if (!/data-calendar-skeleton/.test(readFileSync(new URL("../src/components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
+// CountUp must render each figure once: a doubled figure back to back means a twin text node (e.g. sr-only plus clone).
+for (const [path, html] of [["/", home], ["/book", book]]) {
+  if (/(A\$[\d,.]+)\s*\1/.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, ""))) fail(`${path} repeats a figure back to back (CountUp twin text)`);
+}
 function claims(name, body) {
   // Only /terms may name the legal party (src/lib/legalParty.ts, owner decision 18 Nov 2026).
   const allowLegalParty = name === "/terms";
@@ -363,7 +371,8 @@ for (const url of [
 for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`)) {
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
-if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
+if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
