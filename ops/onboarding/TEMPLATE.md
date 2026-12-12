@@ -46,7 +46,11 @@ Filled from the codebase, never typed in:
 | Checklist 4a: Logo and job photos | IF IN SCOPE | no | no |
 | Checklist 4b: Main lead source and reviews | no | IF IN SCOPE | no |
 | Checklist 4c: User access to every lead source | no | no | REQUIRED |
-| Checklist 5: CRM or quoting-tool access | no | no | REQUIRED |
+| Checklist 5: CRM, quoting-tool or job-software access | no | no | REQUIRED |
+| Checklist 6: Missed-call text-back in your name | REQUIRED | REQUIRED | REQUIRED |
+| Checklist 7: Job software user access | no | REQUIRED | no (in Checklist 5) |
+| Checklist 8: Search Console read access | no | IF IN SCOPE | IF IN SCOPE |
+| Callout: Tools stay yours (page 1) | yes | yes | yes |
 
 ---
 
@@ -67,6 +71,8 @@ Thanks for choosing the [PLAN_NAME] ([PLAN_PRICE]) for [BUSINESS_NAME], your [TR
 *(overhaul only)* **Thinking about a monthly plan?** [CREDIT_LINE]
 
 *(capture, pipeline)* **Your plan term.** [MIN_TERM_LINE]
+
+**Tools stay yours.** They run in your name.
 
 ## Safe access: invites, never passwords
 
@@ -95,13 +101,15 @@ We publish nothing on your website, listings or profiles, and send nothing to yo
 - [ ] `REQUIRED` **Confirm your services and suburbs.** Reply with the jobs you want more of and the suburbs you cover around [SUBURB].
 - [ ] *(overhaul)* `IF IN SCOPE` **Send your logo and a few job photos.** Your own photos of real installs, with customer details and house numbers out of shot.
 - [ ] *(capture)* `IF IN SCOPE` **Tell us your main lead source and how you ask for reviews now.** For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.
-- [ ] *(pipeline)* `REQUIRED` **Add us to every lead source.** Invite [EMAIL] as a user on each one you use, as each allows: SolarQuotes, Hipages, your Google and Meta ads accounts, web forms and phone or call tracking. Tell us who sends review requests now.
-- [ ] *(pipeline)* `REQUIRED` **Give us access to your CRM or quoting tool.** Invite [EMAIL] as a user. We work inside it and copy nothing out. If you don't use one, tell us.
+- [ ] *(pipeline)* `REQUIRED` **Add us to every lead source.** Invite [EMAIL] as a user on each one you use: SolarQuotes, Hipages, your Google and Meta ads accounts, web forms and phone or call tracking. Tell us who sends review requests.
+- [ ] *(pipeline)* `REQUIRED` **Give us access to your CRM, quoting tool or job software.** Invite [EMAIL] as a user. We work inside it and copy nothing out. If you don't use one, tell us.
+- [ ] *(overhaul, capture, pipeline)* `REQUIRED` **Set up missed-call text-back in your name.**
+- [ ] *(capture)* `REQUIRED` **Add us as a user on your job software:** ServiceM8, Tradify, Simpro or AroFlo.
+- [ ] *(capture, pipeline)* `IF IN SCOPE` **Give us read access to Search Console.**
 
 ## What happens next
 
-- **Questions?** Email [EMAIL] or reply to the welcome email. [FOUNDER] looks after your account directly.
-- **Menus look different?** Google and website platforms move their menus around. Reply and we'll walk you through it.
+- **Questions, or menus look different?** Email [EMAIL] or reply to the welcome email. [FOUNDER] looks after your account directly.
 
 **Footer, page 1:** Prepared for [BUSINESS_NAME] · Page 1 of 2
 
