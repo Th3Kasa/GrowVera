@@ -145,6 +145,41 @@ Build:
 
 Done when: `tests/abn.ts` (fake fetch, no network) proves the checksum on known-valid (51 824 753 556, 50 329 139 726) and invalid numbers, JSONP parsing of an active and a cancelled record, "not found" → null, a GUID error → throws without the GUID in the message, and the throttle gap. `npx tsc --noEmit -p .` passes.
 
+## Step 10: data class in model routing (Basem's decision, 12 Dec 2026)
+
+Basem: Claude Haiku 5.5 is the first rung for anything that touches prospect or client data or the sending path; freellmapi (Gemini free tier, which trains on prompts) only for work with no personal or business details. Enforced in code.
+
+Files: `pipeline/llmRoute.ts`, `pipeline/llm.ts`, `pipeline/leadgen/sequence.ts` (pass the flag only), `pipeline/leadgen/cli.ts` (pass the flag only), `pipeline/leadgen/tests/route.ts`.
+
+Build:
+- `llmRoute.ts`: `export type DataClass = "prospect_data" | "public"`; `RouteOpts.dataClass: DataClass` (required). For `prospect_data` the freellmapi rung is never tried, whatever `startAt` says: the walk starts at `haiku`, and no transport call is ever made with rung `freellmapi` (record one attempt with error "prospect_data never goes to freellmapi" if `startAt` was freellmapi). `public` keeps today's ladder.
+- `llm.ts`: `CompleteOpts.dataClass?: DataClass`; `export function providerFor(o: { dataClass?: DataClass }, env = process.env): "anthropic" | "openrouter"` returns "anthropic" for `prospect_data` (throws `Error("prospect_data needs ANTHROPIC_API_KEY; not sending it to OpenRouter")` when the key is unset), else today's `PROVIDER` logic. `complete()` uses it; for `prospect_data` with a non-Claude model id it uses `claude-haiku-5-5`.
+- `sequence.ts`: the reword call passes `dataClass: "prospect_data"`. `cli.ts`: the route wrapper keeps the caller's dataClass (no other change).
+
+Done when: `tests/route.ts` proves a `prospect_data` route with `startAt: "freellmapi"` and freellmapi configured never calls the transport with rung freellmapi and answers from haiku; `public` still starts at freellmapi; `providerFor` returns anthropic for prospect_data with a key, throws without one, and openrouter for public when OPENROUTER_API_KEY is set. `npx tsc --noEmit -p .` and `npm run leads:test` pass.
+
+## Step 11: d1-migrate treats a duplicate ADD COLUMN as already applied (for WS2's 0013)
+
+0001 is regenerated from `src/lib/schema.ts`, so on a fresh database a later `ALTER TABLE ... ADD COLUMN` for a column 0001 already has fails with "duplicate column name".
+
+Files: `scripts/d1-migrate.ts`, `scripts/d1-test.ts`.
+
+Build:
+- `migrate(db, opts)` gains an optional `dir` (default the existing `migrations/` folder).
+- While applying a statement, if it matches `/^ALTER\s+TABLE\s+\S+\s+ADD\s+(?:COLUMN\s+)?/i` and the error message matches `/duplicate column name/i`, log `"<file>: <column> already exists, skipped"` and continue; any other error still stops the run as today. The file is then recorded as applied.
+
+Done when: `scripts/d1-test.ts` (in the existing migrate section, with the in-memory SQLite `sqliteD1`) builds a temp migrations dir: `0001_x.sql` creates `T(a TEXT, b TEXT)`, `0002_y.sql` is `ALTER TABLE "T" ADD COLUMN "b" TEXT;` plus `ALTER TABLE "T" ADD COLUMN "c" TEXT;` — migrate applies both files, column c exists, the skip is logged; a `0003_z.sql` with a bad statement still throws. `npm run d1:test` passes (Node 22).
+
+## Step 12: mini-check rows for WS5's study
+
+Files: `pipeline/leadgen/types.ts` (one new `LeadEvent` member only), `pipeline/leadgen/minicheck.ts` (new), `pipeline/leadgen/tests/minicheck.ts` (new).
+
+Build:
+- `types.ts`: add `| { type: "minicheck"; leadId: string; at: string; checkedAt: string; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number; by: string }`.
+- `minicheck.ts`: `export interface MiniCheckRow { leadId: string; checkedAt: string; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number }`; `export function recordMiniCheck(store: LeadStore, row: MiniCheckRow, by: string, now = new Date()): void` refuses (throws) an unknown lead, a non-ISO `checkedAt`, negative or non-integer counts, naming > checked, and ANY other key on the row — with a specific message for `reviewCount`: "review counts come from Google Places and may not be stored (Maps terms 3.2.3); compare them in memory only". Appends one `minicheck` event (works with the file store and the CRM store, which keeps events in OutreachEvents). `export function latestMiniCheck(store, leadId)` returns the newest row or undefined.
+
+Done when: `tests/minicheck.ts` proves the accepted row round-trips, each refusal above (including reviewCount), and latest-wins. `npx tsc --noEmit -p .` passes.
+
 ## Later steps
 
 7. Sender integration (Opus, line by line): provider mode in `autosend.ts`; upload approved sequences with the per-lead unsubscribe link; poll replies, bounces, unsubscribes and sends; suppress everywhere; pause the campaign on no-send days, open incidents or `LEADGEN_AUTOSEND=off`; weekly cleanup of finished leads; tier caps.
