@@ -145,6 +145,10 @@ if (!book.includes('href="#book-call"') || !book.includes('id="book-call"')) fai
 if (!book.includes("Open calendar in new tab")) fail('/book missing the "Open calendar in new tab" link');
 if (!book.includes("Back to GrowVera")) fail("/book missing the back link to /");
 if (!/data-calendar-skeleton/.test(readFileSync(new URL("../src/components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
+// CountUp must render each figure once: a doubled figure back to back means a twin text node (e.g. sr-only plus clone).
+for (const [path, html] of [["/", home], ["/book", book]]) {
+  if (/(A\$[\d,.]+)\s*\1/.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, ""))) fail(`${path} repeats a figure back to back (CountUp twin text)`);
+}
 function claims(name, body) {
   // Only /terms may name the legal party (src/lib/legalParty.ts, owner decision 18 Nov 2026).
   const allowLegalParty = name === "/terms";

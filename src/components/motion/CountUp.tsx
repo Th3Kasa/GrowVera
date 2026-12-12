@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Counts a published figure up from zero the first time it scrolls into view.
- * The server HTML holds the final text ("A$60"), so crawlers, no-JS visitors
- * and reduced-motion visitors always read the real figure.
+ * A single node holds the figure: the server HTML carries the final text ("A$60")
+ * because state starts as `text`, so scrapers, screen readers and no-JS visitors
+ * read it once, and reduced-motion visitors see it unchanged.
  */
 export default function CountUp({ text, duration = 900 }: { text: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -36,9 +37,6 @@ export default function CountUp({ text, duration = 900 }: { text: string; durati
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [text, duration]);
   return (
-    <span ref={ref} className="tnum">
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{shown}</span>
-    </span>
+    <span ref={ref} className="tnum">{shown}</span>
   );
 }
