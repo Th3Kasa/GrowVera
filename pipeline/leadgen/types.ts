@@ -184,7 +184,7 @@ export type LeadEvent =
   | { type: "email_sent"; leadId: string; at: string; step: "email" | "followup1" | "followup2"; by: string }
   | { type: "qr_visit"; leadId: string; at: string }
   /** The outreach mailbox got a reply (or a bounce) for this lead: the sequence stops. No address is kept here. */
-  | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string; kind?: ReplyKind; needsCheck?: boolean }
+  | { type: "reply"; leadId: string; at: string; bounce: boolean; optOut: boolean; by: string; kind?: ReplyKind; needsCheck?: boolean; /** The reply reports the email as spam or abuse (replies.ts), counted against the 0.1% complaint target. */ complaint?: boolean }
   /** The owner answered a reply that needed one (reply SLA, replies.ts). */
   | { type: "answered"; leadId: string; at: string; by: string }
   /** One model call's outcome for an item (llmRoute.ts): model, prompt version and the gate or checker verdict. */

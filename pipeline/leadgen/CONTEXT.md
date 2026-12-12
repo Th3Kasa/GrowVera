@@ -1,16 +1,16 @@
 # pipeline/leadgen - installer acquisition
 
-One job: turn one installer prospect into a drafted, unsent email in the owner's approval queue.
+One job: turn one installer prospect into a checked, evidenced three-email sequence that the sending provider sends only when every gate passes.
 
 ## Inputs
-- Working (this run): one installer's own website, the address the owner copies by hand.
-- Reference (every run): `pipeline/targets.json` and `ops/icp.md` (the same lists as `pipeline/leadgen/icp.ts`: change both in one PR).
+- Working (this run): Places results by suburb and trade (in memory; only `place_id` is stored), the installer's own website, and the address the collector finds there with its evidence.
+- Reference (every run): `pipeline/targets.json`, `ops/icp.md` (the same lists as `icp.ts`: change both in one PR), `ops/drafts/sequence-v2.md` (the copy).
 
 ## Process
-discover, then site check, signals, score, queue, draft. No send happens in this stage.
+find (Places), qualify (own site, ABN), site check and signals, score, collect (`collect.ts`, evidence to the CRM first), draft (`llmRoute.ts` worker model, then the code gate in `gates.ts`: every date, domain and number must be in stored data), approve (Basem approves the first 3 prospects; then automatic), send (sending provider, `LEADGEN_AUTOSEND`, default off), sync replies, bounces and unsubscribes (`replies.ts`: "3", "no" and anything unclear stop and suppress everywhere), weekly export and summary (`export.ts`).
 
 ## Outputs
-- Queue items and the lead store, local only (`pipeline/.leadgen/`, gitignored).
+- The lead store: local files (`pipeline/.leadgen/`, gitignored) or the CRM (`LEADGEN_STORE=crm`, D1 or Airtable). Addresses live only in the evidence record, never in leads or events.
 
 ## Check
-`npm run leads:test` passes, and the owner approves each email from `/admin/queue`. `npm run outreach:lint` checks each draft.
+`npm run leads:test` (offline fakes for the provider, models and CRM) and `npm run outreach:lint`. Nothing is sent from a cloud session or CI.
