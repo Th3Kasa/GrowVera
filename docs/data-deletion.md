@@ -31,7 +31,7 @@ Do every step below in D1 (the `CRM_BACKEND=d1` store; tables of the same names)
 - Hosted report pages (`/report/<id>`) read from Airtable, so they stop working once step 2 is done. Open the link to confirm it no longer shows the report.
 
 ## 6. Logs
-- Cloudflare (and Vercel, for requests it served until the hosting move) and GitHub keep request and run logs under their own retention settings. We do not edit those. Our VPS (OVH) keeps model-worker logs: delete any lines with the address or business name. Say both in the reply.
+- Cloudflare (and Vercel, for requests it served until the hosting move) and GitHub keep request and run logs under their own retention settings. We do not edit those. Our VPS (OVH, Sydney) keeps model-worker logs: delete any lines with the address or business name. Say both in the reply.
 
 ## 7. Reply
 - Tell the person what was deleted, what is kept and why (payment records, the suppressed address), and the date.

@@ -157,8 +157,7 @@ export default function PrivacyPage() {
             <strong>GitHub</strong> (United States) runs the software that prepares the Scorecard, and handles your enquiry while the check runs. It also runs our software for contacting businesses first, which handles the business&apos;s public details, its email address, the record of where we found it and the emails we send and receive while it runs. We keep those details out of its run logs.
           </li>
           <li>
-            {/* TODO(WS6): add the VPS region once it is confirmed. */}
-            <strong>Our own server</strong>, rented from OVH, runs the software that sends text to the language models below. It handles the same details they receive.
+            <strong>Our own server</strong> (rented from OVH, in Sydney, Australia) runs the software that sends wording requests to Google&apos;s models (below). It handles only what they receive.
           </li>
           <li>
             <strong>Google Places</strong> (United States) looks up public Google Business Profiles from a business name and area, and finds local businesses in a trade and area. For a business we contact first, we keep only Google&apos;s reference for the listing, not the listing itself.
