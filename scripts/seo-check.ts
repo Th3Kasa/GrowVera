@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { canonicalOrigin, CANONICAL_HOST, INDEXABLE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../src/lib/site";
+import { canonicalOrigin, CANONICAL_HOST, GUIDE_ROUTES, INDEXABLE_ROUTES, ROUTE_LASTMOD, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../src/lib/site";
 import { FAQS, paidAuditEnabled } from "../src/lib/tiers";
 import { findBannedClaims } from "../src/lib/claims";
 import robots from "../src/app/robots";
@@ -90,14 +90,21 @@ for (const path of ["/", "/audit", "/pricing", "/how-we-check", "/privacy", "/te
 
 const urls = sitemap().map((entry) => entry.url);
 assert.deepEqual(urls, INDEXABLE_ROUTES.map((route) => absoluteUrl(route.path)));
-assert.ok(sitemap().every((entry) => entry.lastModified === undefined));
+const today = new Date().toISOString().slice(0, 10);
+for (const entry of sitemap()) {
+  assert.equal(typeof entry.lastModified, "string", `${entry.url} has no string lastModified`);
+  assert.match(String(entry.lastModified), /^\d{4}-\d{2}-\d{2}$/, `${entry.url} lastModified is not YYYY-MM-DD`);
+  assert.ok(String(entry.lastModified) <= today, `${entry.url} lastModified ${entry.lastModified} is after today (${today})`);
+}
+assert.deepEqual(Object.keys(ROUTE_LASTMOD).sort(), INDEXABLE_ROUTES.map((route) => route.path).sort(), "ROUTE_LASTMOD keys match INDEXABLE_ROUTES paths");
 assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap lists /how-we-check");
+assert.ok(!urls.includes("https://www.growvera.com.au/book"), "sitemap does not list /book (noindex)");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
 
-// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 9 core routes.
-assert.equal(urls.length, 9 + INDUSTRIES.length, `sitemap has ${urls.length} URLs`);
-assert.ok(urls.includes("https://www.growvera.com.au/book"), "sitemap lists /book");
+// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 8 core routes, then approved guides (WS5).
+const approvedGuides = GUIDE_ROUTES.filter((guide) => guide.approved);
+assert.equal(urls.length, 8 + INDUSTRIES.length + approvedGuides.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
 assert.equal(INDUSTRIES.length, 2);
 for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au${industry.path}`), `sitemap lists ${industry.path}`);
@@ -152,6 +159,7 @@ const PRIVATE_ROUTES: Record<string, string> = {
   "/admin/login": "operator sign-in, noindex in its layout",
   "/admin/queue": "operator letter queue (local store only), noindex in its page",
   "/audit/received": "confirmation after a Scorecard request, noindex",
+  "/book": "booking page every Talk to Basem link opens; noindex, follow, no canonical (WS1, 12 Dec 2026)",
   "/buy/success": "payment return page, noindex",
   "/unsubscribe": "email opt-out page, noindex",
 };
@@ -187,7 +195,9 @@ for (const route of Object.keys(DYNAMIC_ROUTES)) assert.ok(dynamicPages.includes
 const pages = allPages.filter((route) => !route.includes("["));
 const indexable: string[] = INDEXABLE_ROUTES.map((route) => route.path);
 for (const route of pages) {
-  assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES, `${route} has a page file (src/app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (src/lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
+  const draftGuide = GUIDE_ROUTES.some((guide) => guide.path === route && !guide.approved);
+  if (draftGuide) assert.match(readFileSync(join("src", "app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} is an unapproved guide (GUIDE_ROUTES) but its page does not set robots index: false`);
+  assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES || draftGuide, `${route} has a page file (src/app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (src/lib/site.ts), GUIDE_ROUTES (src/lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
 }
 for (const path of indexable) assert.ok(pages.includes(path), `INDEXABLE_ROUTES lists ${path} but no page file exists for it`);
 for (const path of Object.keys(PRIVATE_ROUTES)) {

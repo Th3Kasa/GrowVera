@@ -92,18 +92,43 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * Last real content change per indexable route (ISO YYYY-MM-DD), used as the sitemap lastmod.
+ * Bump a page's date when its visible content changes. A route in INDEXABLE_ROUTES without an entry fails seo:check.
+ */
+export const ROUTE_LASTMOD: Record<string, string> = {
+  "/": "2026-12-12",
+  "/audit": "2026-12-12",
+  "/pricing": "2026-12-12",
+  "/how-we-check": "2026-12-12",
+  "/seo-vs-ai-search": "2026-12-12",
+  "/privacy": "2026-12-12",
+  "/terms": "2026-12-12",
+  "/disclaimer": "2026-12-12",
+  "/hvac": "2026-12-12",
+  "/solar-and-battery": "2026-12-12",
+};
+
+/**
+ * Guide pages (WS5, append-only). An entry joins the sitemap only once approved: true.
+ * Until then its page must set robots index: false (scripts/seo-check.ts). Each approved
+ * guide also needs a ROUTE_LASTMOD entry.
+ */
+export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [];
+
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/book", changeFrequency: "monthly", priority: 0.7 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
   // Industry pages: one static route per installer (src/lib/landing/industries.ts).
   ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
+  // Approved guide pages (WS5).
+  ...GUIDE_ROUTES.filter((guide) => guide.approved).map((guide) => ({ path: guide.path, changeFrequency: "monthly" as const, priority: 0.5 })),
 ] as const;
 
 export function pageMetadata(opts: {

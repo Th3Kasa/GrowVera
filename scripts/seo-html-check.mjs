@@ -20,6 +20,7 @@ import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
 import { MIN_TERM_LINE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
+import { GUIDE_ROUTES } from "../src/lib/site.ts";
 import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
@@ -367,7 +368,8 @@ for (const url of [
 for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`)) {
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
-if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
+if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
