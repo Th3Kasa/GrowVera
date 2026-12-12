@@ -28,3 +28,25 @@ llm.growvera.com.au {
 }
 
 # S4 and S5 add their site blocks below this line.
+
+# OpenGMB web app (S4): sign-in, the app, and the public MCP route at /mcp.
+# Only the web service is reached. The MCP port stays on Tailscale.
+gbp.growvera.com.au {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	reverse_proxy web:3000
+}
+
+# OpenGMB worker (S4): needed for Google Pub/Sub review notifications and DataForSEO pingbacks.
+# Leave this block's DNS record out until those are switched on. See ops/vps/opengmb/README.md.
+gbp-worker.growvera.com.au {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	reverse_proxy worker:3200
+}
