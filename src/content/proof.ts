@@ -94,7 +94,7 @@ export const PROOF = {
   founderBio: null as string | null,
   /** Full name as Basem wants it shown. Blocked by the legal-name rule in src/lib/claims.ts until Basem decides (WS1 PR). */
   founderName: null as string | null,
-  socialLinks: [] as readonly SocialLink[],
+  socialLinks: [{ label: "LinkedIn", href: "https://www.linkedin.com/in/basem-morkos/" }] as readonly SocialLink[],
 };
 
 export function readyLogos(logos: readonly ClientLogo[]): ClientLogo[] {

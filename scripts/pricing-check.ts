@@ -15,6 +15,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../src/lib/site";
+import { PROOF } from "../src/content/proof";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../src/lib/tiers";
 import {
   CANCEL_LINE,
@@ -397,12 +398,17 @@ export function checkPricing(): void {
     ["VideoSlot", createElement(VideoSlot)],
     ["LeadMagnet", createElement(LeadMagnet)],
     ["PartnerBlock", createElement(PartnerBlock)],
-    ["FounderPhoto", createElement(FounderPhoto)],
     ["FounderBio", createElement(FounderBio)],
-    ["SocialLinks", createElement(SocialLinks)],
   ] as const) {
     assert.equal(renderToStaticMarkup(node), "", `${name} must render nothing while proof data is empty`);
   }
+
+  // Owner-supplied founder photo and LinkedIn (2026-12-12): render exactly what PROOF holds, nothing invented.
+  const photoHtml = renderToStaticMarkup(createElement(FounderPhoto));
+  assert.ok(PROOF.founderPhoto ? photoHtml.includes(`src="${PROOF.founderPhoto.src}"`) : photoHtml === "", "FounderPhoto must match PROOF.founderPhoto");
+  const linksHtml = renderToStaticMarkup(createElement(SocialLinks));
+  for (const link of PROOF.socialLinks) assert.ok(linksHtml.includes(`href="${link.href}"`), `SocialLinks must render ${link.label}`);
+  if (PROOF.socialLinks.length === 0) assert.equal(linksHtml, "", "SocialLinks must render nothing while empty");
 
   console.log("pricing check passed");
 }
