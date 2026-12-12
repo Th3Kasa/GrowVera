@@ -11,7 +11,7 @@ export default function ThreeChecks() {
     <section aria-labelledby="hwc-checks" className="gv-section" style={section()}>
       <div className="gv-container">
         <Eyebrow>What is checked</Eyebrow>
-        <h2 id="hwc-checks" style={h2}>The three checks</h2>
+        <h2 id="hwc-checks" style={h2}>Two checks plus a bonus AI check</h2>
         <ol className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {TITLES.map((title, i) => (
             <Reveal as="li" key={title} delay={i * 80} style={card}>

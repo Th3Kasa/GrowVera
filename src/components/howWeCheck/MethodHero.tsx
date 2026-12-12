@@ -3,6 +3,7 @@ import { freeCheckLive } from "@/lib/freeCheck";
 import { Eyebrow, h1, lead } from "@/components/home/ui";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import FounderNote from "@/components/FounderNote";
 
 /** The definition a search or AI answer can quote: 40 to 60 words, plain, no claims. */
 export const SCORECARD_ANSWER =
@@ -15,13 +16,14 @@ export default function MethodHero() {
         <div className="lg:col-span-7">
           <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "How it works" }]} />
           <Eyebrow>The method</Eyebrow>
-          <h1 id="hwc-title" style={h1}>Not sure why your leads go quiet? Here’s how we check.</h1>
+          <h1 id="hwc-title" style={h1}>How the free installer Scorecard works</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            Ask for a free Scorecard. {freeCheckLive() ? "It checks your website, Google reviews and AI answers, then Basem sends it to you by email." : "Basem checks your website, Google reviews and AI answers by hand, then emails it to you."} That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
+            Two checks plus a bonus AI check: your website’s enquiry path on a phone, your Google reviews next to nearby installers, and whether AI assistants name you. Ask for a free Scorecard. {freeCheckLive() ? "It checks your website, Google reviews and AI answers, then Basem sends it to you by email." : "Basem checks your website, Google reviews and AI answers by hand, then emails it to you."} That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
           </p>
+          <div style={{ marginTop: "1.5rem" }}><FounderNote compact /></div>
         </div>
         <div className="lg:col-span-5">
           <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "10rem", margin: "0 0 0.75rem" }} />
