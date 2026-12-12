@@ -15,8 +15,10 @@ import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/indu
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
 
-/** The full free Scorecard form on this page. Every CTA here points to it. */
-const FORM_ANCHOR = "#check";
+/** The hero form (step 1 of the Scorecard), the nearest form for CTAs in the top half of the page. */
+const HERO_FORM = "#hero-check";
+/** The closing form with the trade filled in, the nearest form for CTAs in the bottom half. */
+const CLOSING_FORM = "#check";
 
 /** Health pages: the risk-reversal item in words that pass the clinic patterns (src/lib/clinicRules.ts). */
 const HEALTH_PAGE_TEXT = "For registered health practitioners, we check Australian health-advertising rules with you before anything is published, and nothing goes live without your written approval.";
@@ -91,7 +93,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           ))}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
-          <RunCheck href={FORM_ANCHOR}>{CTA.hero}</RunCheck>
+          <RunCheck href={HERO_FORM}>{CTA.hero}</RunCheck>
           <BookLink label={CTA.talkShort} />
         </div>
       </Section>
@@ -117,7 +119,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       </Section>
 
       {/* 4. Shared with home: how it works and what it costs. */}
-      <StepsPricingSection ctaHref={FORM_ANCHOR} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
+      <StepsPricingSection ctaHref={CLOSING_FORM} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 
       {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (src/lib/landing/schema.ts). */}
       <Section id="industry-faq" labelledBy="faq-title">
