@@ -1,0 +1,30 @@
+# Shared Caddy configuration for the GrowVera VPS.
+# Each service adds its own site block. Only the blocks below are live.
+
+{
+	# Let's Encrypt sends expiry notices here. Set in .env.
+	email {$ACME_EMAIL}
+}
+
+# freellmapi: only the API routes are public. The dashboard is never public.
+llm.growvera.com.au {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+	}
+
+	@api path /v1/* /v1beta/*
+
+	handle @api {
+		reverse_proxy freellmapi:3001 {
+			# Stream responses as they arrive. Needed for chat completions.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}
+
+# S4 and S5 add their site blocks below this line.
