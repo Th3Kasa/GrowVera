@@ -116,13 +116,14 @@ for (const path of INDUSTRIES.map((i) => industryPath(i.slug))) {
   for (const industry of INDUSTRIES) {
     const ld = industryStructuredData(industry);
     const nodes = ld["@graph"] as { "@type": string; "@id"?: string; serviceType?: string; provider?: { "@id": string }; areaServed?: { name: string } }[];
-    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "ProfessionalService", "Service", "BreadcrumbList", "FAQPage"], industry.slug);
-    const faqNode = nodes[4] as unknown as { mainEntity: { name: string }[] };
+    // F-05 (docs/research/claude-seo/schema-geo-local.md): no stub Organization and no address-less ProfessionalService here.
+    // The site Organization is published once (src/lib/site.ts); the Service references it by @id.
+    assert.deepEqual(nodes.map((n) => n["@type"]), ["Service", "BreadcrumbList", "FAQPage"], industry.slug);
+    const [service, , faqNode] = nodes as unknown as [typeof nodes[number], unknown, { mainEntity: { name: string }[] }];
     assert.deepEqual(faqNode.mainEntity.map((q) => q.name), industry.faqs.map((f) => f.q), `${industry.slug} FAQPage mirrors the visible FAQ`);
-    assert.equal(nodes[0]["@id"], "https://www.growvera.com.au/#organization", "industry pages reference the site Organization @id");
-    assert.equal(nodes[2].serviceType, `AI visibility / answer engine optimisation for ${industry.audience}`);
-    assert.equal(nodes[2].provider?.["@id"], "https://www.growvera.com.au/#organization");
-    assert.equal(nodes[1].areaServed?.name, "Australia");
+    assert.equal(service.serviceType, `AI visibility / answer engine optimisation for ${industry.audience}`);
+    assert.equal(service.provider?.["@id"], "https://www.growvera.com.au/#organization", "Service provider references the site Organization @id");
+    assert.equal(service.areaServed?.name, "Australia");
     const text = JSON.stringify(ld);
     assert.doesNotMatch(text, /AggregateRating|"Review"|reviewRating|ratingValue|streetAddress|"address"|https:\/\/growvera\.com\.au/, industry.slug);
     assert.equal(forbidden.test(text), false, `${industry.slug} JSON-LD claims`);

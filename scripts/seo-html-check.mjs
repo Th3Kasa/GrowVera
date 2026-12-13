@@ -475,7 +475,7 @@ if (og) {
     if (!page) fail(`${path} JSON-LD missing the industry Service`);
     else {
       const types = page["@graph"].map((n) => n["@type"]);
-      if (JSON.stringify(types) !== JSON.stringify(["Organization", "ProfessionalService", "Service", "BreadcrumbList", "FAQPage"])) fail(`${path} JSON-LD types ${types}`);
+      if (JSON.stringify(types) !== JSON.stringify(["Service", "BreadcrumbList", "FAQPage"])) fail(`${path} JSON-LD types ${types}`);
       const asked = page["@graph"].find((n) => n["@type"] === "FAQPage").mainEntity.map((q) => q.name);
       if (JSON.stringify(asked) !== JSON.stringify(industry.faqs.map((f) => f.q))) fail(`${path} FAQPage does not mirror the visible FAQ`);
       const crumbs = page["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement.map((i) => i.name);

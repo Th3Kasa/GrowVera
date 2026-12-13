@@ -17,27 +17,33 @@ import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead
 import { StepsPricingSection } from "./sections";
 
 /**
- * Homepage. Copy rules (owner, 10 Dec 2026): pain first, plain words, one ask per
+ * Homepage. Copy rules (owner, 10 and 13 Dec 2026): pain first, plain words, one ask per
  * screen, under 900 words in total. One primary action, "Get my free Scorecard"
  * (the form, #check), and one secondary, "Talk to Basem" (/book). The full plan
  * cards live on /pricing; here the plans are steps with their prices.
+ * Angle: homeowners judge an installer before anyone replies (the website enquiry
+ * path on a phone, Google reviews next to nearby rivals, the answer they get).
+ * Order: the problem, what leaving it costs, the GrowVera fix, then the ask.
+ * Say-it-once lines on this page: "Basem sends/checks every Scorecard" (the sample
+ * section bubble), "free, no logins" (the logins FAQ), the Scorecard's three checks
+ * (the solution section; the sample is only captioned elsewhere).
  */
 
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
-  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then Basem sends it to you by email. No fixed time." : "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
+  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then arrives by email. There is no fixed time." : "Not instant. It is prepared by hand and emailed to you. There is no fixed number of days." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "Not by default. If you agree to it, we send one test enquiry and time how long the reply takes. Otherwise it is a topic for the call." },
-  { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard uses public information: your website, your Google listing and what AI assistants say about your area." },
+  { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard is free and works from public information: your website, your Google listing and what AI assistants say about your area." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
-  { q: "Who actually does the work?", a: "Basem does. " + (freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand before it is emailed.") + " He also takes the call if you book one." },
-  { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then month to month. Cancel by email, with no exit fee." },
+  { q: "Who actually does the work?", a: "Basem, the founder. You deal with Basem from the Scorecard to the call." },
+  { q: "Is there a long-term lock-in?", a: "Only on the monthly plans: a 3-month minimum, then month to month, and you cancel by email with no exit fee. The free Scorecard has no contract." },
 ];
 
 /** What a homeowner checks before calling an installer back: the three parts of the Scorecard. */
 const LOOKUPS = [
-  { icon: DeviceMobile, title: "Your website on a phone", text: "Can they tap to call and find the quote button?" },
-  { icon: Star, title: "Your Google reviews", text: "Your rating and review count next to nearby installers." },
-  { icon: ChatText, title: "AI answers", text: "Whether AI assistants name you for your area." },
+  { icon: DeviceMobile, title: "Your site, in their hand", text: "Is the number tap-to-call, and is the quote button easy to find on a phone?" },
+  { icon: Star, title: "Your reviews, beside a rival's", text: "How your Google rating and review count read against the installers nearby." },
+  { icon: ChatText, title: "The answer an assistant gives", text: "Whether AI assistants name you when a homeowner asks about your area." },
 ] as const;
 
 
@@ -59,9 +65,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <h1 id="home-title" style={h1}>
               Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
             </h1>
-            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Homeowners often compare several installers before they choose one.</p>
+            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Homeowners judge an installer before anyone replies.</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
-              Before they reply, homeowners look you up. Your free Scorecard shows what they find, and what to fix first.
+              They send installer enquiries from a phone, read your Google reviews next to a rival&apos;s, and wait to see who answers clearly first. Your free Scorecard shows what they find, and what to fix first.
             </p>
             {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
             <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
@@ -79,7 +85,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
 
       {/* 2. The pain, in one published figure. */}
       <Section id="why" labelledBy="why-title" tint>
-        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." />
+        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find sends them to the next name on the list." />
         <Reveal className="gv-e1" style={{ ...card, maxWidth: "40rem" }}>
           <StatFigure stat={leadPrice} size="small" />
         </Reveal>
@@ -87,7 +93,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
 
       {/* 3. The pain in the visitor's own numbers; the next step sits under the result. */}
       <Section id="calculator" labelledBy="calculator-title">
-        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="Your own numbers" title="What do cold leads cost, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
+        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="What leaving it costs" title="What do cold leads cost, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
         <StakeEstimator cta={{ href: "#check", label: CTA.hero }} />
       </Section>
 
@@ -98,7 +104,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <Eyebrow>What homeowners check</Eyebrow>
             <h2 id="solution-title" style={h2}>What do homeowners check before they call back?</h2>
             <p style={{ ...body, margin: "1rem 0 1.5rem", maxWidth: "34rem" }}>
-              They look at your website on a phone, your Google reviews next to nearby installers, and whether AI assistants name you. GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. Its free Scorecard checks those three things. {freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand before it is emailed."}
+              GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. The free Scorecard shows what a homeowner sees when they look you up: your website enquiry path on a phone, your Google reviews next to nearby installers, and whether AI assistants name you.
             </p>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "1rem" }}>
               {LOOKUPS.map(({ icon: Icon, title, text }) => (
@@ -178,12 +184,12 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <Section id="founder" labelledBy="founder-title" tint>
         <div style={{ maxWidth: "44rem" }}>
           <Eyebrow>Who you&apos;ll deal with</Eyebrow>
-          <h2 id="founder-title" style={h2}>Basem learned what a clear answer is worth.</h2>
+          <h2 id="founder-title" style={h2}>Built by someone who answered questions for 450 clients.</h2>
           <p style={{ ...body, margin: "0 0 1rem" }}>
-            Before GrowVera, Basem looked after 450 clients at a Sydney financial advice practice and answered 60 to 80 of their questions a week. He learned that trust is won or lost in how quickly and clearly you answer.
+            Before GrowVera, Basem looked after 450 clients at a Sydney financial advice practice and answered 60 to 80 of their questions a week. Homeowners size up an installer on the same thing: how clearly, and how quickly, someone answers.
           </p>
           <p style={{ ...body, margin: "0 0 1.25rem" }}>
-            A homeowner sizing up an installer often decides the same way, before anyone has replied. GrowVera shows you what they see.
+            GrowVera shows you what a homeowner sees about your business before anyone has replied.
           </p>
           <FounderNote compact />
           <p style={{ margin: "1.25rem 0 0" }}>
@@ -200,9 +206,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <CastChip key={name} name={name} size={52} phase={i / 5} ring />
             ))}
           </div>
-          <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>See what homeowners see when they look you up.</h2>
+          <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>Find out what a homeowner finds before they call you back.</h2>
           <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: "1rem 0 1.75rem" }}>
-            {freeCheckLive() ? "Free, sent to you by Basem." : "Free, checked by hand by Basem."} No logins, no obligation.
+            Send your business name, trade and suburb. The Scorecard is free, and there is no obligation.
           </p>
           <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
         </div>

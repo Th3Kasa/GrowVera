@@ -90,6 +90,20 @@ export interface Industry {
   metaDescription: string;
   h1: string;
   sub: string;
+  /** Problem first, then the cost of leaving it: the H2 and paragraphs that open the body, one angle per page. */
+  problem: { title: string; paras: readonly string[] };
+  /** H2 of the three-checks section. Must contain "What homeowners check before they call you back" (scripts/seo-html-check.mjs). */
+  checksTitle: string;
+  checksIntro: string;
+  /** The two short notes beside the search-list mock. */
+  shiftNote: string;
+  shiftAside: string;
+  /** H2 above the FAQ. */
+  faqTitle: string;
+  /** H2 of the closing related-links row. */
+  relatedTitle: string;
+  /** Closing band: the free line (said once) and the hand-check line (one sentence per page). */
+  closingLine: string;
   /** The quotable short answer (40 to 60 words) shown beside the FAQ: question, then a plain answer. */
   answer: { q: string; a: string };
   /** Editorial photo (MUAPI-generated, people-free, no brand marks). Never presented as a client job. */
@@ -125,33 +139,6 @@ export const HEALTH_SLUGS: readonly string[] = [];
 /** Industries with a rules block (financial, credit, legal, health, veterinary). None in scope. */
 export const REGULATED_SLUGS: readonly string[] = [];
 
-function article(word: string): string {
-  return /^(?:[aeiou]|hvac\b)/i.test(word) ? "an" : "a";
-}
-
-interface FaqParts {
-  means: string;
-  tested: string;
-  agency: string;
-  seo: string;
-  promise: string;
-  timing: string;
-  extra: readonly IndustryFaq[];
-}
-
-/** The standard questions, with answers written for each industry, then the industry's own. */
-function faqs(audience: string, noun: string, f: FaqParts): IndustryFaq[] {
-  return [
-    { q: `What do AI answers mean for ${article(noun)} ${noun}?`, a: f.means },
-    { q: `Which questions do you test for ${audience}?`, a: f.tested },
-    { q: "Is this different to what my SEO agency does?", a: f.agency },
-    { q: "Will it help my SEO too?", a: f.seo },
-    { q: `Can you promise my ${noun} will be recommended?`, a: f.promise },
-    { q: "How long does it take to see a change?", a: f.timing },
-    ...f.extra,
-  ];
-}
-
 export const INDUSTRIES: readonly Industry[] = [
   {
     slug: "hvac",
@@ -162,15 +149,29 @@ export const INDUSTRIES: readonly Industry[] = [
     group: "trades",
     icon: "Snowflake",
     path: "/hvac",
-    title: "HVAC & Ducted Air-Con Installer Marketing | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for HVAC and ducted air-con installers in Australia. Checks your enquiry path, Google reviews and AI answers.",
-    h1: "Ducted air-con enquiries going cold before you quote?",
+    title: "Ducted Air Conditioning Leads for HVAC Installers | GrowVera",
+    metaDescription: "Ducted air conditioning leads for HVAC installers in Australia. A free Enquiry & Visibility Scorecard checks your enquiry path, reviews and AI answers.",
+    h1: "Ducted air conditioning leads: the first clear quote back often wins",
     photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
-      q: "What does marketing for an HVAC installer cover?",
-      a: "Marketing for an HVAC or ducted air conditioning installer covers how a homeowner finds you and asks for a quote: a website where an enquiry is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your systems and suburbs that AI assistants can quote. The free Scorecard checks all three first.",
+      q: "Which ducted air conditioning enquiries get answered first?",
+      a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
-    sub: "GrowVera is a Sydney-based service for Australian HVAC and ducted air conditioning installers. Before a household books a measure and quote, they look you up. The free Scorecard shows what they find: your enquiry form on a phone, your Google reviews against nearby HVAC businesses, and what AI assistants say about ducted air conditioning. Then you know what to fix first.",
+    sub: "A heatwave fills the inbox with ducted air conditioning leads while your crew is up on roofs and nobody is at the phone. A household that has asked three firms for a price tends to take the quote that lands first and reads clearly. The free Scorecard shows what that household sees when they check you: the enquiry form on a phone, your Google reviews beside nearby installers, and what AI assistants say about ducted systems.",
+    problem: {
+      title: "Enquiries land on a hot day, while your team is on the roof",
+      paras: [
+        "On the first hot stretch of the season the phone and the enquiry form both light up. Your team is in a roof space or on a ladder, and the form sits unread until the van is back.",
+        "A household that has just lost its cooling wants a price, so it writes to several firms and reads whatever arrives first. If your reply comes after theirs, or the form was awkward on a phone, your quote is read second, if at all. A buried phone number and a thin review count show before you say a word.",
+      ],
+    },
+    checksTitle: "What homeowners check before they call you back about a ducted quote",
+    checksIntro: "A household that has asked for a ducted price opens your site, then your Google profile, then asks an assistant. The Scorecard follows that path, in that order.",
+    shiftNote: "A search page lists ducted installers side by side. An assistant names only a few, and who it names can change from one ask to the next.",
+    shiftAside: "A list leaves the comparing to the household. An answer skips ahead and names a few, sometimes a firm that sat low on the page.",
+    faqTitle: "Ducted air conditioning questions from installers",
+    relatedTitle: "If you also fit batteries",
+    closingLine: "No fee and nothing to sign in to. Nothing is emailed until Basem has read it.",
     checks: [
       { title: "Website enquiry path", text: "Can a household in Castle Hill ask for a ducted quote from a phone without hunting for the link?" },
       { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in the Hills District." },
@@ -198,7 +199,7 @@ export const INDUSTRIES: readonly Industry[] = [
     },
     shiftTitle: "Ask an AI assistant who installs ducted air conditioning, and it names a few businesses.",
     dated: {
-      title: "NSW air conditioner discounts to June 2027",
+      title: "Ducted air conditioning leads ask about NSW discounts to June 2027",
       intro: "Households comparing quotes ask whether an air conditioner discount applies to them. Your site can answer that before they ring someone else.",
       items: [
         { when: "Now to 30 June 2027", text: "In eligible NSW postcodes, a larger air conditioner discount runs until June 2027 or until funding runs out. Installs must be finished by 30 June 2027." },
@@ -211,18 +212,16 @@ export const INDUSTRIES: readonly Industry[] = [
       ],
       checkedOn: "2026-12-12",
     },
-    faqs: faqs("HVAC businesses", "HVAC business", {
-      means: "Whether AI assistants name you when someone asks who can install or service a ducted system nearby, and whether the brands and suburbs they give for you are right.",
-      tested: "New ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning, each asked for a suburb you cover.",
-      agency: "Partly. SEO aims at search results. We check what an assistant tells a Castle Hill household about ducted installs, and which dealer lists it leans on.",
-      seo: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position.",
-      promise: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand.",
-      timing: "There is no fixed timeframe. Some fixes show quickly, and directories can take weeks to refresh.",
-      extra: [
-        { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
-        { q: "Should my site mention the NSW air-con discount?", a: "If you install in NSW and use an Accredited Certificate Provider, yes, in plain words with the end date. We only write what you confirm is true for your business." },
-      ],
-    }),
+    faqs: [
+      { q: "Should my site mention the NSW air conditioner discount?", a: "Yes, if you install in NSW and the discount applies to your jobs: say so in plain words and give the end date. We write only what you confirm is true for your business." },
+      { q: "What do you ask an AI assistant about ducted systems?", a: "New ducted installs, zoned systems, retrofits to older homes, servicing and duct cleaning, each asked for a suburb you cover." },
+      { q: "What if enquiries peak when no one can answer?", a: "Then the enquiry path is the first thing to look at. The Scorecard checks whether a household can reach you from a phone in a few taps, and what they see after they send the form. We can't answer your phone, and we don't promise reply times." },
+      { q: "Is this different from what my SEO agency does?", a: "Partly. SEO aims at search results. We check what an assistant tells a Castle Hill household about ducted installs, and which dealer lists it leans on." },
+      { q: "Do ducted and suburb pages help ordinary search too?", a: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position." },
+      { q: "Can you promise my HVAC business will be recommended?", a: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand." },
+      { q: "How long until a change shows?", a: "There is no fixed timeframe. Some fixes show quickly, and directories can take weeks to refresh." },
+      { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
+    ],
     related: ["solar-battery"],
   },
   {
@@ -234,15 +233,29 @@ export const INDUSTRIES: readonly Industry[] = [
     group: "trades",
     icon: "Lightning",
     path: "/solar-and-battery",
-    title: "Solar & Battery Installer Marketing in Australia | GrowVera",
-    metaDescription: "Free Enquiry & Visibility Scorecard for Solar & Battery installers in Australia. Checks your enquiry path, Google reviews and AI assistant answers.",
-    h1: "Solar & Battery leads going cold before you quote?",
+    title: "Solar Installer Leads and Battery Quotes | GrowVera",
+    metaDescription: "Solar installer leads in Australia: a free Enquiry & Visibility Scorecard checks your quote path, Google reviews and AI answers about batteries.",
+    h1: "Solar installer leads get three quotes, then pick the clearest reply",
     photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
-      q: "What does marketing for a Solar & Battery installer cover?",
-      a: "Marketing for a Solar & Battery installer covers how a homeowner finds you and asks for a quote: a website where a quote request is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your batteries and service areas that AI assistants can quote. The free Scorecard checks all three first.",
+      q: "What decides a solar installer's leads after the rebate news?",
+      a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: "GrowVera is a Sydney-based service for Australian Solar & Battery installers. Homeowners compare installers before they reply to a quote. The free Scorecard shows what they see: your quote path on a phone, your Google reviews beside nearby solar installers, and whether AI assistants name you for batteries. You get the first fixes to make.",
+    sub: "In 2027 homeowners are asking about the battery rebate, and many collect three quotes before they choose. Solar installer leads tend to go to the installer whose reply is clear and arrives first. The free Scorecard shows what a homeowner finds when they look you up: your quote path on a phone, your Google reviews beside nearby installers, and whether AI assistants name you for batteries.",
+    problem: {
+      title: "The 2027 rebate has homeowners asking three installers at once",
+      paras: [
+        "A homeowner reads that the battery discount is changing, asks for quotes, and gets three replies. The one that explains the rebate dates plainly and is easy to answer from a phone gets the call. The others get a polite no, or silence.",
+        "The price of that is a quote that was good and never read. You do the site visit and build the number, then hear the job went to whoever was clearer sooner. A hidden quote button, a Google profile with thin reviews and a battery page that says nothing about the dates all nudge the homeowner towards the next name.",
+      ],
+    },
+    checksTitle: "What homeowners check before they call you back on a battery quote",
+    checksIntro: "Before they reply to your quote, a homeowner looks you up. The Scorecard walks the same three steps, in the same order.",
+    shiftNote: "A search shows installers to compare. An assistant gives a short answer. Nobody can promise yours will be named.",
+    shiftAside: "On a list the homeowner chooses. In an answer a short pick is made for them, and it can include an installer from further down.",
+    faqTitle: "Solar and battery questions, answered first",
+    relatedTitle: "If you also install ducted systems",
+    closingLine: "It costs nothing and needs no account. Basem reads your Scorecard before it is emailed.",
     checks: [
       { title: "Website enquiry path", text: "Can a homeowner in Penrith tap to call and ask for a battery quote from a phone in a few taps?" },
       { title: "Google reviews next to nearby installers", text: "Your rating and review count side by side with up to three solar installers in Western Sydney." },
@@ -270,7 +283,7 @@ export const INDUSTRIES: readonly Industry[] = [
     },
     shiftTitle: "Ask an AI assistant who adds a battery to existing solar, and it names a few installers.",
     dated: {
-      title: "Battery rebate changes in 2027",
+      title: "The 2027 battery rebate dates behind solar installer leads",
       intro: "Homeowners ask about these dates before they sign. The discount is set by the installation date, not the day the customer signs or pays a deposit.",
       items: [
         { when: "1 January 2027", text: "The federal Cheaper Home Batteries discount drops. The certificate rate per usable kWh falls from 6.8 to 5.7." },
@@ -285,18 +298,16 @@ export const INDUSTRIES: readonly Industry[] = [
       checkedOn: "2026-12-12",
       link: { href: "/battery-rebate-2027-installers", label: "Battery rebate changes in 2027: what installers need to know" },
     },
-    faqs: faqs("Solar & Battery installers", "Solar & Battery installation business", {
-      means: "Whether AI assistants name you when someone asks who installs solar panels or a home battery nearby, and whether what they say about you is right.",
-      tested: "New solar systems, batteries for existing solar, inverter compatibility and switchboard upgrades, each set in a suburb you cover.",
-      agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant tells a Penrith homeowner about battery installs, and which sources it uses.",
-      seo: "A little. Separate pages for battery retrofits and each suburb help ordinary search too. No search position is promised.",
-      promise: "No. Battery questions get different answers on different days, so nobody can honestly promise a place. You see where you stand and which fix comes first.",
-      timing: "There is no fixed timeframe. A website fix can show up quickly, while review sites update more slowly.",
-      extra: [
-        { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
-        { q: "Will the 2027 battery rebate changes affect my leads?", a: "We can't say how any one business will be affected. What we can check is whether your site and Google profile answer the questions homeowners are asking about the dates, so a quote request isn't lost to someone who did." },
-      ],
-    }),
+    faqs: [
+      { q: "How should my site talk about the battery rebate?", a: "Keep to what you can confirm, treat the installation date as the deciding date, and link the official source instead of quoting figures you haven't checked. We draft only what you approve in writing." },
+      { q: "Will the rebate changes affect my leads?", a: "We can't say how any one business will be affected. What we can check is whether your site and Google profile answer the questions homeowners are asking about the dates, so a quote request isn't lost to someone who did." },
+      { q: "Which questions do you ask an AI assistant about my business?", a: "New solar systems, batteries for existing solar, inverter compatibility and switchboard upgrades, each set in a suburb you cover." },
+      { q: "Does this overlap with my SEO agency?", a: "Partly. SEO aims at your pages in a results list. We look at what an assistant tells a Penrith homeowner about battery installs, and which sources it uses." },
+      { q: "Do battery pages help ordinary search as well?", a: "A little. Separate pages for battery retrofits and each suburb help ordinary search too. No search position is promised." },
+      { q: "Can you promise my Solar & Battery installation business will be recommended?", a: "No. Battery questions get different answers on different days, so nobody can honestly promise a place. You see where you stand and which fix comes first." },
+      { q: "How long before a fix shows up?", a: "There is no fixed timeframe. A website fix can show up quickly, while review sites update more slowly." },
+      { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
+    ],
     related: ["hvac"],
   },
 ];
@@ -322,7 +333,7 @@ export function isHealthIndustry(industry: Industry): boolean {
 
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
+  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -336,6 +347,17 @@ export function industryCopy(industry: Industry): string {
     industry.metaDescription,
     industry.h1,
     industry.sub,
+    industry.problem.title,
+    ...industry.problem.paras,
+    industry.checksTitle,
+    industry.checksIntro,
+    industry.shiftNote,
+    industry.shiftAside,
+    industry.faqTitle,
+    industry.relatedTitle,
+    industry.closingLine,
+    industry.answer.q,
+    industry.answer.a,
     ...industry.checks.flatMap((c) => [c.title, c.text]),
     search.query,
     ...search.results.flatMap((r) => [r.title, r.url, r.snippet]),
