@@ -13,7 +13,7 @@ export function buildSteps() {
   return [
     {
       title: `Free Scorecard, ${planPriceLong(free)}`,
-      desc: "Send your business name and suburb. Basem checks your website, Google reviews and AI answers, then emails you the Scorecard.",
+      desc: "Send your business name, trade and suburb. The Scorecard arrives by email.",
     },
     {
       title: "Quick call, optional",

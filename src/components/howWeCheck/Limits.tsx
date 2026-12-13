@@ -3,10 +3,24 @@ import { card, h2, section } from "./styles";
 
 export const STRAIGHT_ANSWERS = ["Checked by Basem before it's sent", "No logins needed", "Honest scope, no guarantee of rankings or installs"] as const;
 
+/** What the Scorecard leaves out. Every item is true of the checks in pipeline/aeo. */
+const NOT_CHECKED = [
+  "Your search rankings. It does not report where your pages appear in a list of results.",
+  "Your ads, social media posts or email campaigns.",
+  "Your enquiries, sales or jobs won. It cannot see your numbers.",
+  "Anything private. It reads public pages and what AI assistants say, so nothing needs a login.",
+] as const;
+
 export default function Limits() {
   return (
     <section aria-labelledby="hwc-limits" className="gv-section" style={section()}>
       <div className="gv-container">
+        <h2 id="hwc-not" style={h2}>What does the Scorecard not check?</h2>
+        <ul style={{ margin: "0 0 3rem", paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6, maxWidth: "46rem" }}>
+          {NOT_CHECKED.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
         <h2 id="hwc-limits" style={h2}>Straight answers before you request one</h2>
         <ul className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {STRAIGHT_ANSWERS.map((line) => (

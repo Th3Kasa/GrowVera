@@ -1,6 +1,6 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FounderNote from "@/components/FounderNote";
-import { BookLink, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { CtaRow, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import { PROOF } from "@/content/proof";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 
@@ -22,7 +22,7 @@ const STORY = [
 
 const DOES = [
   { title: "Your website on a phone", text: "Can a homeowner find the quote button and tap to call?" },
-  { title: "Your Google reviews", text: "Your rating and review count next to nearby installers." },
+  { title: "Your name on Google", text: "How your star rating and review count read beside the rivals a homeowner is also comparing." },
   { title: "A bonus AI check", text: "Whether AI assistants name you for your area." },
 ] as const;
 
@@ -121,14 +121,11 @@ export default function AboutPage() {
       </Section>
 
       <Section id="next" labelledBy="next-title" width="narrow">
-        <h2 id="next-title" style={h2}>See what homeowners see when they look you up</h2>
-        <p style={{ ...body, margin: "0 0 var(--space-3)", maxWidth: "36rem" }}>
-          Request the free Scorecard, or book a call with Basem first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
+        <h2 id="next-title" style={h2}>Start with a Scorecard, or a conversation</h2>
+        <p style={{ ...body, margin: 0, maxWidth: "36rem" }}>
+          Request the Scorecard to see your business the way a homeowner does, or talk to Basem first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
         </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center" }}>
-          <RunCheck href="/audit#check">Get my free Scorecard</RunCheck>
-          <BookLink />
-        </div>
+        <CtaRow href="/audit#check" />
       </Section>
     </div>
   );

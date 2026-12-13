@@ -1,5 +1,5 @@
 import MethodHero, { SCORECARD_ANSWER } from "@/components/howWeCheck/MethodHero";
-import MethodSteps, { buildSteps } from "@/components/howWeCheck/MethodSteps";
+import MethodSteps from "@/components/howWeCheck/MethodSteps";
 import ThreeChecks from "@/components/howWeCheck/ThreeChecks";
 import SampleReport from "@/components/howWeCheck/SampleReport";
 import Limits from "@/components/howWeCheck/Limits";
@@ -8,36 +8,30 @@ import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/how-we-check",
-  title: "How the Free Installer Scorecard Works",
-  description: "How the free installer Scorecard works: two checks plus a bonus AI check on your enquiry path, Google reviews and AI answers, with a worked example.",
+  title: "What the Installer Scorecard Checks, and What It Does Not",
+  description: "Exactly what the free installer Scorecard checks on your enquiry path, Google reviews and AI answers, how each check is done, and what it leaves out.",
 });
 
 const PAGE_URL = `${SITE_URL}/how-we-check`;
 
-/** WebPage, BreadcrumbList and HowTo for the four visible steps. HowTo has no rich result now; it is kept as plain machine-readable structure. */
+/** WebPage and BreadcrumbList. No HowTo node: it has had no rich result since 2023 (schema F-01). */
 function ld() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "How the free installer Scorecard works", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
+      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "What the installer Scorecard checks, and what it does not", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "How the Scorecard works", item: PAGE_URL },
+          { "@type": "ListItem", position: 2, name: "What the Scorecard checks", item: PAGE_URL },
         ],
-      },
-      {
-        "@type": "HowTo",
-        "@id": `${PAGE_URL}#steps`,
-        name: "How the free Scorecard and the paid plans work",
-        step: buildSteps().map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.desc })),
       },
     ],
   };
 }
 
-/** How it works: the steps, the three checks, a worked example and the closing band. Static and server-rendered. */
+/** Transparency page: what is checked, how, what is not, a worked example and the one closing CTA. Static and server-rendered. */
 export default function HowWeCheckPage() {
   return (
     <div style={{ background: "var(--color-bg)" }}>
