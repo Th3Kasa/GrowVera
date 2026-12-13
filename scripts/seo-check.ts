@@ -66,12 +66,17 @@ const audit = pageMetadata({
 assert.equal(audit.alternates && "canonical" in audit.alternates ? audit.alternates.canonical : null, "/audit");
 assert.equal(audit.openGraph && "url" in audit.openGraph ? audit.openGraph.url : null, "/audit");
 assert.notEqual(audit.description, SITE.description);
+// Page openGraph replaces the layout's, so og:site_name must come from pageMetadata (Google site-name signal).
+assert.equal(audit.openGraph && "siteName" in audit.openGraph ? audit.openGraph.siteName : null, SITE.name);
 
 const previewHome = pageMetadata({ path: "/", description: SITE.description, deployEnv: "preview" });
 assert.equal(previewHome.robots && typeof previewHome.robots === "object" && "index" in previewHome.robots ? previewHome.robots.index : null, false);
 
 const graph = structuredData()["@graph"] as { "@type": string }[];
 assert.deepEqual(graph.map((node) => node["@type"]).sort(), ["Organization", "Service", "WebSite"]);
+const website = graph.find((node) => node["@type"] === "WebSite") as { name?: string; alternateName?: string[] };
+assert.equal(website.name, "GrowVera");
+assert.deepEqual(website.alternateName, ["Grow Vera", "growvera.com.au"]);
 const serialised = JSON.stringify(structuredData());
 assert.equal(serialised.includes("FAQPage"), false);
 assert.equal(serialised.includes("AggregateRating"), false);

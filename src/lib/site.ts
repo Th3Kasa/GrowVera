@@ -158,7 +158,12 @@ export function pageMetadata(opts: {
     height: 630,
     alt: freeCheckLive() ? "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. We email you a link to it." : "GrowVera: a free Scorecard for Solar & Battery and HVAC installers. A request is not a finished report.",
   };
+  // Next replaces the layout's openGraph object, so repeat siteName, locale and type here
+  // (Google reads og:site_name as a site-name signal).
   const openGraph: Metadata["openGraph"] = {
+    siteName: SITE.name,
+    locale: "en_AU",
+    type: "website",
     title: heading,
     description: opts.description,
     url: path,
@@ -219,6 +224,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: SITE.name,
+        alternateName: ["Grow Vera", "growvera.com.au"],
         url: `${SITE_URL}/`,
         inLanguage: "en-AU",
         publisher: { "@id": orgId },
