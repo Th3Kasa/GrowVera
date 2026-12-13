@@ -141,8 +141,8 @@ export default function PrivacyPage() {
             <strong>Cloudflare</strong> (United States company, data centres worldwide) hosts the website and stores our records in its database (D1), primarily in its Oceania region: enquiries, form answers, Scorecards, client records, payment references, the do-not-contact list, email logs and, for a business we contact first, its details, email address and the record of where and when we found it. Until we finish moving these records from <strong>Airtable</strong> (United States), Airtable also holds them.
           </li>
           <li>
-            {/* TODO(WS1/hosting): remove Vercel after the DNS cutover. */}
-            <strong>Vercel</strong> (United States) may still serve some visits while we finish moving the website to Cloudflare. Both keep standard request logs such as IP address, browser and page visited.
+            {/* Vercel removed 13 Dec 2026 (cutover runbook step 9). Owner decision 13 Dec 2026: lawyer review of this page deferred until 7 monthly clients. */}
+            Cloudflare keeps standard request logs such as IP address, browser and page visited. It also runs <strong>Cloudflare Web Analytics</strong>, which counts visits to the site without cookies and without tracking you across other sites. It records the page visited, the page you came from, your browser and device type, your country and how fast the page loaded.
           </li>
           <li>
             <strong>Zoho Mail</strong> (Australia) sends and receives our email at growvera.com.au, including the Scorecard, service emails and replies to you. We never use it for first-contact emails.
@@ -191,7 +191,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="6. Cookies and your browser">
-        <P>The site uses no analytics or advertising tools, and sets no tracking cookies. Our emails contain no tracking pixels.</P>
+        <P>The site uses one analytics tool, Cloudflare Web Analytics, which counts visits without cookies (section 5). It uses no advertising tools and sets no tracking cookies. Our emails contain no tracking pixels.</P>
         <Ul>
           <li>
             <strong>How you found us.</strong> On your first visit the site saves the link details from section 2 in your browser for 90 days. Nobody else can read them, and they reach us only if you send the form. You can clear them in your browser settings.
@@ -203,7 +203,7 @@ export default function PrivacyPage() {
             <strong>Payments and bookings.</strong> Stripe and Cal.com set their own cookies on their own pages, under their own privacy policies.
           </li>
           <li>
-            <strong>Hosting logs.</strong> Our hosts keep standard request logs to run and protect the site (section 5).
+            <strong>Hosting logs and visit counts.</strong> Cloudflare keeps standard request logs to run and protect the site, and counts visits without cookies (section 5).
           </li>
         </Ul>
       </LegalSection>

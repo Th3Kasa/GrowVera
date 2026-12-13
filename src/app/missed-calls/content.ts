@@ -1,7 +1,7 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
 
 /**
- * DRAFT (noindex until Basem approves in GUIDE_ROUTES, src/lib/site.ts).
+ * Approved by Basem 13 Dec 2026 (GUIDE_ROUTES, src/lib/site.ts).
  * Note: src/lib/claims.ts flags the plural noun phrase for a missed call as a loss claim,
  * so the copy says "unanswered calls" and "missed-call text-back".
  * No vendor prices or "cost of an unanswered call" figures: none are independent.

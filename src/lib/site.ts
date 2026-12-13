@@ -69,11 +69,10 @@ export const SITE = {
 
 /**
  * Which deployment this is: DEPLOY_ENV (host-neutral, set on the Cloudflare
- * Worker and at build time) wins, then Vercel's VERCEL_ENV so the Vercel
- * project keeps working until cutover. Unset = production-like.
+ * Worker and at build time). Unset = production-like.
  */
 export function deployEnv(): string | undefined {
-  return process.env.DEPLOY_ENV || process.env.VERCEL_ENV || undefined;
+  return process.env.DEPLOY_ENV || undefined;
 }
 
 /**
@@ -106,12 +105,16 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
-  "/privacy": "2026-12-12",
+  "/privacy": "2026-12-13",
   "/terms": "2026-12-12",
   "/disclaimer": "2026-12-12",
   "/hvac": "2026-12-13",
   "/solar-and-battery": "2026-12-13",
   "/battery-rebate-2027-installers": "2026-12-13",
+  "/missed-calls": "2026-12-13",
+  "/leads-going-cold": "2026-12-13",
+  "/google-reviews-for-installers": "2026-12-13",
+  "/shared-vs-exclusive-solar-leads": "2026-12-13",
 };
 
 /**
@@ -121,10 +124,10 @@ export const ROUTE_LASTMOD: Record<string, string> = {
  */
 export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
   { path: "/battery-rebate-2027-installers", approved: true },
-  { path: "/shared-vs-exclusive-solar-leads", approved: false },
-  { path: "/leads-going-cold", approved: false },
-  { path: "/missed-calls", approved: false },
-  { path: "/google-reviews-for-installers", approved: false },
+  { path: "/shared-vs-exclusive-solar-leads", approved: true },
+  { path: "/leads-going-cold", approved: true },
+  { path: "/missed-calls", approved: true },
+  { path: "/google-reviews-for-installers", approved: true },
 ];
 
 export const INDEXABLE_ROUTES = [

@@ -65,8 +65,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild of the site"),
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild of the site"),
   e("FREE_CHECK_LIVE", [B, G], false, "1 or true: the site says the free check emails a report (src/lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild of the site"),
-  e("DEPLOY_ENV", [B, V], false, "production or preview; preview pages are noindex. Set on the Cloudflare Worker AND at build time (prerendered pages); falls back to VERCEL_ENV"),
-  e("VERCEL_ENV", ["system"], false, "set by Vercel; controls indexing until cutover (DEPLOY_ENV wins when set)"),
+  e("DEPLOY_ENV", [B, V], false, "production or preview; preview pages are noindex. Set on the Cloudflare Worker AND at build time (prerendered pages)"),
 
   // --- Email and alerts
   e("ZOHO_SMTP_PASS", [V, S], true, "SMTP password; every client email and founder alert"),

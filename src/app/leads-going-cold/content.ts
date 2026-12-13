@@ -1,7 +1,7 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
 
 /**
- * DRAFT (noindex until Basem approves in GUIDE_ROUTES, src/lib/site.ts).
+ * Approved by Basem 13 Dec 2026 (GUIDE_ROUTES, src/lib/site.ts).
  * No statistics on response times or conversion: none found that are
  * independent and Australian (docs/research/2026-12-ws5-installer-questions.md).
  * Spam Act points are limited to what the two ACMA sources below say; the extra

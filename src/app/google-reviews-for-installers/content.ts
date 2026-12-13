@@ -1,7 +1,7 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
 
 /**
- * DRAFT (noindex until Basem approves in GUIDE_ROUTES, src/lib/site.ts).
+ * Approved by Basem 13 Dec 2026 (GUIDE_ROUTES, src/lib/site.ts).
  * Google policy points re-read 13 Dec 2026 against the two Google help pages cited in sources.
  * The ACCC page returned 403 to the fetcher again on 13 Dec 2026, so no ACCC detail is
  * summarised here: the guide only links it for the reader to check.
