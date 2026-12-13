@@ -7,7 +7,7 @@ import { guideRoute, guideStructuredData } from "./meta";
 export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
 export interface GuideTable { caption: string; head: string[]; rows: string[][] }
 export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; table?: GuideTable; note?: string }
-export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; sources: GuideSource[]; related: { href: string; label: string }[] }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -149,10 +149,10 @@ export default function Guide({ content }: { content: GuideContent }) {
           )}
 
           <section id="next" aria-labelledby="next-title" style={{ marginTop: "3rem", padding: "clamp(1.5rem, 3vw, 2rem)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
-            <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>See where your business stands</h2>
-            <p style={{ ...body, margin: 0 }}>Send your business name, trade and suburb. It is free and needs no logins. It is not instant: Basem checks it and emails it to you.</p>
+            <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>{content.closing.heading}</h2>
+            <p style={{ ...body, margin: 0 }}>{content.closing.body}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "1.5rem" }}>
-              <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
+              <RunCheck href="/audit#check">{content.closing.cta ?? CTA.hero}</RunCheck>
               <BookLink label={CTA.talkShort} />
             </div>
           </section>

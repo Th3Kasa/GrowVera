@@ -79,4 +79,8 @@ export const CONTENT: GuideContent = {
     { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
     { href: "/solar-and-battery", label: "Marketing for solar and battery installers" },
   ],
+  closing: {
+    heading: "Your rating beside nearby installers",
+    body: "The free Scorecard shows your Google rating and review count next to nearby installers, plus how your site handles an enquiry on a phone. Basem checks each one by hand before it lands in your inbox.",
+  },
 };
