@@ -45,6 +45,9 @@ export const LEGAL_IDENTITY = {
   gstRegistered: false,
 } as const;
 
+/** Google Business Profile service areas besides Greater Sydney (keep in step with docs/growth/gbp-edit-list.md). */
+export const GBP_SERVICE_AREAS = ["Liverpool", "Fairfield", "Parramatta", "Blacktown", "Penrith", "Campbelltown", "Camden", "Sutherland Shire", "The Hills", "Central Coast", "Wollongong"] as const;
+
 export const PUBLIC_IDENTITY_LINE = `${LEGAL_IDENTITY.tradingName}, ABN ${LEGAL_IDENTITY.abn}`;
 
 export const SITE = {
@@ -220,7 +223,13 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         },
         identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
         knowsAbout: ["Website enquiry paths for installers", "Google review checks", "AI visibility", "Answer engine optimisation", "Solar, battery and ducted air conditioning installer marketing"],
-        areaServed: { "@type": "Country", name: "Australia" },
+        // Australia-wide (the service is sold nationally), plus the Google Business Profile
+        // service areas so the two match (owner decision 13 Dec 2026). No address.
+        areaServed: [
+          { "@type": "Country", name: "Australia" },
+          { "@type": "Place", name: "Greater Sydney" },
+          ...GBP_SERVICE_AREAS.map((name) => ({ "@type": "AdministrativeArea", name })),
+        ],
         founder: { "@id": `${SITE_URL}/about#basem` },
       },
       {
