@@ -47,7 +47,7 @@ export const CONTENT: GuideContent = {
       title: "How do customers find your review form?",
       paragraphs: [
         "Give them a direct link or a QR code. Google's Business Profile help says you can remind customers to leave reviews by asking them to visit a Google link or scan a QR code, and it explains how to create one.",
-        "Put the link in your handover message and the QR code on the invoice or the job-completion sheet. Test it on your own phone first, because a link that opens the wrong place is the most common reason a willing customer does not finish.",
+        "Put the link in your handover message and the QR code on the invoice or the job-completion sheet. Test it on your own phone first so you know it opens your review form.",
       ],
     },
     {
@@ -89,7 +89,7 @@ export const CONTENT: GuideContent = {
       id: "acl",
       title: "What does Australian Consumer Law say about reviews?",
       paragraphs: [
-        "The ACCC publishes guidance for businesses on managing online reviews, and that page is the place to check before you change how you collect or show reviews. Our fetcher could not load it on 13 December 2026, so this guide does not summarise it and we cannot vouch for its wording.",
+        "The ACCC has a page on managing online reviews, linked in the sources, which is the place to check before you change how you collect or show reviews. Our fetcher could not load it on 13 December 2026, so this guide does not summarise it and we cannot vouch for its wording.",
         "In practice, Google's own rules on incentives and selective asking are the stricter test for a Google profile, so the simple approach is no incentives at all and the same request to every customer. If you are unsure about a specific practice, read the ACCC page or ask a lawyer.",
       ],
     },
@@ -97,7 +97,7 @@ export const CONTENT: GuideContent = {
       id: "replying",
       title: "How should you reply to reviews?",
       paragraphs: [
-        "Reply to every review, publicly, in a professional and brief way. Google's Business Profile help says replies are public and should avoid promotions, because the reviewer is already your customer. For a bad one, stay calm and stick to the facts.",
+        "Reply to every review, publicly, in a professional and brief way. Google's Business Profile help says replies are public and should avoid promotions. For a bad one, stay calm and stick to the facts.",
         "Never offer a customer anything in exchange for changing or removing a review. Google's help also says to protect the reviewer's privacy, so do not repeat their address, quote details or other job specifics in a public reply.",
       ],
       table: {
@@ -139,7 +139,7 @@ export const CONTENT: GuideContent = {
       id: "where-it-fits",
       title: "Why do reviews matter to homeowners?",
       paragraphs: [
-        "Reviews sit next to your name in Google's local results, so they shape whether a homeowner clicks your listing or the next one. They are also public information that AI assistants can draw on when someone asks who installs batteries or [ducted air conditioning](/hvac) near them. See [how homeowners find an installer](/seo-vs-ai-search). The [free Scorecard](/audit#check) checks your Google reviews next to nearby installers.",
+        "Reviews appear next to your name in Google's local results, and homeowners often read them before choosing (our opinion). This applies to [ducted air conditioning](/hvac) installers as much as solar and battery. See [how homeowners find an installer](/seo-vs-ai-search). The [free Scorecard](/audit#check) checks your Google reviews next to nearby installers.",
         "If you also buy leads, reviews help there too, because a homeowner comparing quotes will often look you up. See [shared or exclusive leads](/shared-vs-exclusive-solar-leads).",
       ],
     },
@@ -158,21 +158,22 @@ export const CONTENT: GuideContent = {
       a: "Flag it. Google's Business Profile help says that if you believe a review breaks its content policies, you can flag it. Reply politely and factually in the meantime, saying you cannot find a matching job. Do not argue, and do not offer the writer anything to remove it.",
     },
     {
-      q: "Should I reply to every review, even a one-star one?",
-      a: "Yes. A calm, brief reply shows other homeowners how you handle problems. Stick to facts, apologise where it is fair, and give a phone number or email to sort it out offline. Do not repeat private details about the job in a public reply.",
+      q: "Does a one-star review with no text count?",
+      a: "It is still a rating a homeowner can see beside your name, so treat it as one. Our opinion: reply briefly, thank them and leave a phone number in case there is something to fix. Do not ask them to add text, change the rating or remove it, and do not offer anything for doing so.",
     },
     {
       q: "Should I send the request by text or email?",
-      a: "Either works, so use whichever you already use with that customer. Send a short, plain message with your name, your business and the direct link, and make the request the same for everyone. Check your own consent and opt-out obligations if the message goes out in bulk.",
+      a: "Either works, so use whichever you already use with that customer. Send a short, plain message with your name, your business and the direct link, and make the request the same for everyone. A promotional text or email also falls under the Spam Act; see the ACMA's guidance on consent, identifying yourself and unsubscribing.",
     },
     {
-      q: "Is a review QR code allowed?",
-      a: "Yes. Google's Business Profile help describes reminding customers to visit a Google link or scan a QR code, and links to instructions for creating one. Print it where the customer will see it after the job, such as the invoice, and test that it opens your review form.",
+      q: "What if a customer says they would rather not leave a review?",
+      a: "Accept it, thank them for the job and leave it there. Our opinion: one polite request is enough, and pressing a reluctant customer risks a worse review than none. Do not offer a discount or gift to change their mind, because Google prohibits anything tied to a review.",
     },
   ],
   sources: [
     { label: "Google Maps user contributed content policy: Prohibited and restricted content", url: "https://support.google.com/contributionpolicy/answer/7400114", date: "checked 13 December 2026" },
     { label: "Google Business Profile Help: Tips to get more reviews", url: "https://support.google.com/business/answer/3474122", date: "checked 13 December 2026" },
+    { label: "ACMA: Avoid sending spam", url: "https://www.acma.gov.au/avoid-sending-spam", date: "checked 12 December 2026" },
     { label: "ACCC: Managing online reviews (linked for you to read; our fetcher was blocked from this page on 13 December 2026, so it is not summarised here)", url: "https://www.accc.gov.au/business/advertising-promoting-your-business/managing-online-reviews", date: "not retrieved by us, 13 December 2026" },
   ],
   related: [

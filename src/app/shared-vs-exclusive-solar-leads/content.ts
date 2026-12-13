@@ -50,7 +50,7 @@ export const CONTENT: GuideContent = {
       list: [
         "How fast someone calls back, and how many times they try before giving up. See [why leads go cold](/leads-going-cold).",
         "Whether the homeowner can reach you when they call back: a ring-out to voicemail on a Saturday sends them to the next number on their list. See [missed-call text-back](/missed-calls).",
-        "How well the quote explains the battery and solar discounts, which change on fixed dates in 2027. See [the 2027 battery rebate changes](/battery-rebate-2027-installers).",
+        "How well the quote explains the battery discount, which changes on fixed dates in 2027 (see the CER source). See [the 2027 battery rebate changes](/battery-rebate-2027-installers).",
         "Your Google reviews, because a homeowner comparing three quotes will often look you up before choosing. See [Google reviews for installers](/google-reviews-for-installers).",
       ],
     },
@@ -158,8 +158,8 @@ export const CONTENT: GuideContent = {
       a: "That is set by the seller's own terms, so read them before you buy. Typical categories are wrong numbers, out-of-area requests and duplicates. Note the lead reference and the date when you find a bad one, and claim inside the window the seller gives you, in writing.",
     },
     {
-      q: "Should I buy leads or generate my own enquiries?",
-      a: "Many installers do both. Bought leads can fill a quiet period, while your own website, Google Business Profile and referrals stay with you if you stop paying a seller. Track both in the same sheet and let cost per job won decide how much of each you keep.",
+      q: "What if the homeowner says they already have other quotes?",
+      a: "Treat it as normal and do not push back. Our opinion: ask what matters most to them, such as the brand, the warranty or the install date, and make sure your quote answers it clearly. Offer to explain any difference you can see, and leave the decision with them rather than racing on price.",
     },
     {
       q: "Do I have to tell a homeowner my quote is competing with others?",

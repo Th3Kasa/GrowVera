@@ -100,10 +100,7 @@ export const CONTENT: GuideContent = {
       title: "What keeps the text a reply rather than an ad?",
       paragraphs: [
         "A short reply about the call someone just made is the safest version. Once a message includes promotional content, or a link to it, the ACMA treats the whole message as commercial, and it then needs consent, sender identification and a working unsubscribe.",
-        "Name your business in the text. Don't add the caller to a promotions list without their consent.",
-      ],
-      list: [
-        "Example reply: \"Hi, it's [your name] from [business]. Sorry I missed you, I'm on a job. I'll call you back by [time]. If it's urgent, reply with your suburb and what you need.\"",
+        "Name your business in the text. The daytime text above is an example of a reply that stays factual. Don't add the caller to a promotions list without their consent.",
       ],
       note: "General information, not legal advice. See the ACMA's guidance for your own case.",
     },
@@ -126,8 +123,8 @@ export const CONTENT: GuideContent = {
   ],
   questions: [
     {
-      q: "Will a text-back reach callers with a withheld number or a landline?",
-      a: "No. A text can't be sent to a withheld number, and an ordinary landline can't receive one. Those callers get your voicemail, so make sure the greeting names your business and says when you call back, and keep a habit of ringing back anyone who left a message.",
+      q: "What should my voicemail greeting say?",
+      a: "Our opinion: keep it under fifteen seconds. Say your business name, that you are on a job, when you return calls, and ask for a name, suburb and number. That covers callers a text cannot reach, and it gives you what you need to ring back the right person first.",
     },
     {
       q: "Should the text come from my own mobile or a separate number?",
