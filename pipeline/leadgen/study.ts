@@ -11,16 +11,19 @@
  *   npx tsx pipeline/leadgen/study.ts --slug solar-western-sydney-2026 \
  *     --title "Solar installer websites in Western Sydney" --trade solar --area "Western Sydney"
  *
- * Run on the first 100 own sites, with the mini-check results (optional):
- *   npx tsx pipeline/leadgen/study.ts --slug sydney-installers-on-a-phone --title "..." --trade both --area "Sydney" --limit 100 --mini-check data/mini-check.json
+ * Run on the first 100 own sites, with the mini-check results from the lead store (optional):
+ *   npx tsx pipeline/leadgen/study.ts --slug sydney-installers-on-a-phone --title "..." --trade both --area "Sydney" --limit 100 --from-store
  */
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { findBannedClaims, formatClaimHits } from "../../src/lib/claims";
+import { latestMiniCheck, type MiniCheckRow } from "./minicheck";
 import { sydneyYmd } from "./schedule";
 import { LeadStore } from "./store";
 import type { Lead, SignalId } from "./types";
+
+export type { MiniCheckRow };
 
 export interface Study {
   slug: string;
@@ -40,8 +43,6 @@ export interface Study {
   approvedAt?: string;
 }
 
-/** One mini-check result per lead, joined to the lead store by leadId. Shape agreed with WS4 (see PR). */
-export interface MiniCheckRow { leadId: string; checkedAt: string; aiAnswersChecked?: number; aiAnswersNamingAnyInstaller?: number }
 /** Google Places review counts may not be stored (Maps Platform terms; ops/icp.md). */
 const NO_REVIEW_COUNTS = "reviewCount is not accepted: Google Places review counts may not be stored (Maps Platform terms; ops/icp.md)";
 export interface StudyMetric { id: string; label: string; value: number; n: number } // value SUPPRESSED (-1) when n < MIN_CELL
@@ -161,6 +162,20 @@ export function limitOwn(leads: Lead[], n: number): Lead[] {
 }
 
 /**
+ * The latest mini-check row for each own-site lead, in `leads` order. Pure: `latest` is the lookup
+ * (in the CLI, latestMiniCheck on the store). Leads that are not own sites are never looked up; undefined rows are skipped.
+ */
+export function miniCheckFromStore(leads: Lead[], latest: (leadId: string) => MiniCheckRow | undefined): MiniCheckRow[] {
+  const rows: MiniCheckRow[] = [];
+  for (const lead of leads) {
+    if (lead.site.status !== "own") continue;
+    const row = latest(lead.id);
+    if (row !== undefined) rows.push(row);
+  }
+  return rows;
+}
+
+/**
  * Aggregates the own-site findings in `leads` into a study. Pure: writes nothing.
  * `miniCheck`, when given, adds `metrics`; rows for leads that are not own sites are ignored.
  */
@@ -245,7 +260,7 @@ export const STUDIES: Study[] = ${studies.length ? JSON.stringify(studies, null,
 }
 
 const USAGE =
-  "usage: npx tsx pipeline/leadgen/study.ts --slug <slug> --title <title> --trade solar|hvac|both --area <area> [--limit <n>] [--mini-check <file.json>]";
+  "usage: npx tsx pipeline/leadgen/study.ts --slug <slug> --title <title> --trade solar|hvac|both --area <area> [--limit <n>] [--from-store | --mini-check <file.json>]";
 
 function readMiniCheck(file: string): MiniCheckRow[] {
   const raw: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -269,6 +284,7 @@ function main(argv: string[]): void {
       area: { type: "string" },
       limit: { type: "string" },
       "mini-check": { type: "string" },
+      "from-store": { type: "boolean" },
     },
     strict: true,
   });
@@ -276,11 +292,13 @@ function main(argv: string[]): void {
   if (!slug || !title || !trade || !area) throw new Error(USAGE);
   if (trade !== "solar" && trade !== "hvac" && trade !== "both") throw new Error(`--trade must be solar, hvac or both\n${USAGE}`);
   if (values.limit !== undefined && !/^[1-9]\d*$/.test(values.limit)) throw new Error(`--limit must be a positive integer\n${USAGE}`);
-  const miniCheck = values["mini-check"] === undefined ? undefined : readMiniCheck(values["mini-check"]);
+  if (values["from-store"] && values["mini-check"] !== undefined) throw new Error(`--from-store and --mini-check cannot be used together\n${USAGE}`);
+  const miniCheckFile = values["mini-check"] === undefined ? undefined : readMiniCheck(values["mini-check"]);
 
   const store = new LeadStore();
   let leads = store.leads().filter((l) => trade === "both" || l.trade === trade);
   if (values.limit !== undefined) leads = limitOwn(leads, Number(values.limit));
+  const miniCheck = values["from-store"] ? miniCheckFromStore(leads, (id) => latestMiniCheck(store, id)) : miniCheckFile;
   const study = buildStudy(leads, { slug, title, trade, area }, miniCheck);
   const file = writeStudy(study, path.join(process.cwd(), "src", "content", "studies"));
   console.log(`wrote ${file}`);
