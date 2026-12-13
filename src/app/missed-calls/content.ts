@@ -2,7 +2,7 @@ import type { GuideContent } from "@/app/research/_guide/Guide";
 
 /**
  * DRAFT (noindex until Basem approves in GUIDE_ROUTES, src/lib/site.ts).
- * Note: src/lib/claims.ts flags the plural "missed calls" phrase as a loss claim,
+ * Note: src/lib/claims.ts flags the plural noun phrase for a missed call as a loss claim,
  * so the copy says "unanswered calls" and "missed-call text-back".
  * No vendor prices or "cost of an unanswered call" figures: none are independent.
  */
@@ -11,21 +11,21 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Missed-call text-back for installers: own it or rent it",
   lead: "When you're on a roof, the phone rings out. A missed-call text-back sends the caller a short message so they know you'll call back. Here is how it works, the cheap ways to set it up yourself, and what to check before you rent it from an agency.",
-  description: "Missed-call text-back for solar, battery and HVAC installers: how it works, DIY options, what to check before renting a tool or agency, and the Spam Act points.",
+  description: "Missed-call text-back for solar, battery and HVAC installers: how it works, DIY set-ups, what to ask before renting a tool, and the Spam Act points.",
   answer:
-    "A missed-call text-back sends an automatic text to anyone whose call you couldn't answer, saying who you are and when you'll call back. You can set it up on your own number with a phone app or a business phone service, or rent it from an agency. Whichever you pick, keep your own number, your own contact list and your own message wording.",
+    "A missed-call text-back sends an automatic text to a caller you could not answer, saying who you are and that you will call back. Set it up on your own number with a phone app or business phone service, or rent it from an agency. Keep your own number, contact list and wording.",
   sections: [
     {
       id: "how-it-works",
-      title: "How it works",
+      title: "How does a text-back work?",
       paragraphs: [
-        "A homeowner calls, you're on the tools, the call rings out. Within moments they get a text from your number: who you are, that you're on a job, and when you'll call back. Some tools also ask one question, such as their suburb or what they need.",
+        "A homeowner calls, you're on the tools, the call rings out. Within moments they get a text from your number: who you are, that you're on a job, and when you'll call back. Some tools also ask one question, such as their suburb or what they need. A text-back suits [solar and battery](/solar-and-battery) and [ducted air conditioning](/hvac) installers who are on a job when the phone rings.",
         "The point is simple. A caller who hears nothing may ring the next installer on their list. A caller who gets a reply knows a real business got the message.",
       ],
     },
     {
       id: "diy",
-      title: "Setting it up yourself",
+      title: "Can you set it up yourself?",
       paragraphs: ["You don't need an agency for the basic version. Options worth checking with your phone provider or app store:"],
       list: [
         "A business phone service or VoIP app on your existing number that has an auto-reply for unanswered calls.",
@@ -36,7 +36,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "own-or-rent",
-      title: "Own it or rent it: what to check",
+      title: "What should you check before renting one?",
       paragraphs: [
         "Renting from an agency can be quicker to set up. The risk is what happens when you leave. Ask these before you sign:",
       ],
@@ -50,7 +50,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "spam-act",
-      title: "Keep the text a reply, not an ad",
+      title: "What keeps the text a reply rather than an ad?",
       paragraphs: [
         "A short reply about the call someone just made is the safest version. Once a message includes promotional content, or a link to it, the ACMA treats the whole message as commercial, and it then needs consent, sender identification and a working unsubscribe.",
         "Name your business in the text. Don't add the caller to a promotions list without their consent.",
@@ -62,10 +62,10 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "measure",
-      title: "Measure it before and after",
+      title: "How do you know it is worth paying for?",
       paragraphs: [
         "Your phone bill or call log shows how many calls rang out last month. Count them before you switch anything on, then again a month later, and count how many of those callers became quotes. That tells you if it's worth paying for.",
-        "The free Scorecard also checks whether your website makes it easy to call or enquire from a phone. See [how the Scorecard is checked](/how-we-check).",
+        "The [free Scorecard](/audit#check) also checks whether your website makes it easy to call or enquire from a phone. See [how the Scorecard is checked](/how-we-check).",
       ],
     },
   ],

@@ -14,11 +14,11 @@ export const CONTENT: GuideContent = {
   lead: "The federal battery discount steps down on 1 January, 1 March and 1 April 2027. Here is what changes on each date, which date decides the discount, and what it means for quotes already in the pipeline.",
   description: "The 2027 Cheaper Home Batteries step-downs for installers: the 1 January, 1 March and 1 April changes, the dates that count, and worked STC examples.",
   answer:
-    "Cheaper Home Batteries pays through small-scale technology certificates (STCs). On 1 January 2027 the STC factor falls from 6.8 to 5.7 per usable kWh. Changes announced on 11 December 2026, still subject to regulations, cut the 14 to 28 kWh tier from 60% to 30% on 1 March, cap eligible capacity at 25 kWh from 1 April, and end the program on 31 December 2029.",
+    "Cheaper Home Batteries discounts are set by installation date. On 1 January 2027 the STC factor falls from 6.8 to 5.7 per usable kWh. Changes announced on 11 December 2026, subject to regulations, cut the 14 to 28 kWh tier from 60% to 30% on 1 March and cap eligible capacity at 25 kWh from 1 April.",
   sections: [
     {
       id: "dates",
-      title: "What changes, and when",
+      title: "What changes in the 2027 battery rebate, and when?",
       paragraphs: [
         "The discount on a battery is a number of STCs: usable capacity in kWh, times the STC factor for the period, times the tier percentage for each slice of capacity. The homeowner usually assigns the right to create those certificates to the installer or a registered agent, and their value comes off the price as a discount.",
         "The table below shows the dates that matter in 2027. The 1 January factor comes from the Clean Energy Regulator's published schedule. The March and April changes were announced by the Australian Government on 11 December 2026 and apply only once regulations are made.",
@@ -38,7 +38,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "which-date",
-      title: "The installation date decides the discount",
+      title: "Which date decides the discount?",
       paragraphs: [
         "The Clean Energy Regulator ties the number of certificates to the installation date, not the date of the quote, the deposit or the signed contract. A battery quoted in December and installed on 2 January is calculated at 5.7, not 6.8.",
         "That matters most for jobs booked close to a step-down. If an install could slip past 31 December, 28 February or 31 March, the quote needs to say which factor it assumes and what happens to the price if the date moves.",
@@ -71,19 +71,20 @@ export const CONTENT: GuideContent = {
       title: "What it means for quotes in your pipeline",
       paragraphs: [
         "Most of the work is in the quotes already out. Homeowners who got a price in November may get a different number in January for the same battery, and it reads like a price rise unless they hear why first.",
-        "Before the 1 May 2026 change, SolarQuotes reported that many reputable battery installers were booked out until May. A similar squeeze before each 2027 date is possible, so a clear note on the quote about which date it assumes saves an awkward call later.",
+        "Before the 1 May 2026 change, SolarQuotes reported that many reputable battery installers were booked out until May. A similar squeeze before each 2027 date is possible, so a clear note on the quote about which date it assumes helps if the price changes. For a follow-up plan, see [how to follow up solar and HVAC quotes](/leads-going-cold).",
       ],
       list: [
         "Put the assumed installation date and STC factor on every battery quote, and say the discount is recalculated if the install date moves past a step-down.",
         "Go back through open quotes for batteries over 14 kWh. Those lose the most in March, and anything over 25 kWh loses more again in April.",
         "Tell homeowners in writing, plainly, which date their discount depends on. Most expect the quote date to count.",
         "Check your STC agent's updated calculator before you send a quote with an install date after 1 April 2027.",
+        "Check how a homeowner asks for a quote from your website. The [free Scorecard](/audit#check) checks that path on a phone.",
         "Keep an eye on the regulations: the March and April changes are not law until they are made.",
       ],
     },
     {
       id: "solar",
-      title: "Solar panels change on 1 January too",
+      title: "Do solar panels change on 1 January too?",
       paragraphs: [
         "Rooftop solar under the Small-scale Renewable Energy Scheme earns certificates for a deeming period that shortens by one year each year until the scheme ends. Systems installed in 2026 are deemed over 5 years; systems installed in 2027 are deemed over 4 years.",
         "So the same solar system installed on 2 January 2027 earns 4/5 of the certificates it would have earned in December: about 20% fewer. Solar-plus-battery quotes take both cuts on the same day.",
@@ -93,7 +94,7 @@ export const CONTENT: GuideContent = {
       id: "nsw-air-conditioners",
       title: "For HVAC installers in NSW: air conditioner discounts",
       paragraphs: [
-        "NSW households and small businesses can get a discount on an energy-efficient air conditioner through the NSW Government's Energy Savings Scheme. The discount comes through an Accredited Certificate Provider and appears as an upfront discount on the installer's quote, so it depends on the installer working with one.",
+        "NSW households and small businesses can get a discount on an energy-efficient air conditioner through the NSW Government's Energy Savings Scheme. The discount comes through an Accredited Certificate Provider and appears as an upfront discount on the installer's quote, so it depends on the installer working with one. For HVAC installers, see [ducted air conditioning installer marketing](/hvac).",
         "The NSW Government's standard page lists the discount as up to $550 for a new 6 kW system and up to $560 for replacing an old air conditioner with a 6 kW split system. The amount on any one quote depends on the model and the certificate price.",
         "On top of that, the Safeguard Acceleration Program pays a higher certificate price in targeted postcodes until June 2027 or until funding runs out. Installers get it only by working with one of the Accredited Certificate Providers the program has contracted, and the homeowner's installation has to be complete by 30 June 2027. After that, the standard incentive continues at market value.",
       ],

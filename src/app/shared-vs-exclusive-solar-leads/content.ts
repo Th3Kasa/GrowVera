@@ -10,22 +10,22 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Shared or exclusive solar leads: work it out by cost per job won",
   lead: "Shared leads look cheap and exclusive leads look dear, until you divide by the jobs you actually sign. Here is the sum, the questions to ask a lead seller, and what changes when you own your own enquiries.",
-  description: "Shared vs exclusive solar leads for Australian installers: how to compare them by cost per job won, what to ask a lead seller, and where your own enquiries fit.",
+  description: "Shared vs exclusive solar leads for Australian installers: compare by cost per job won, what to ask a lead seller, and where your own enquiries fit.",
   answer:
-    "A shared lead goes to two or more installers; an exclusive lead goes to you alone. The price per lead matters less than the cost per job won: what you paid for a month of leads, divided by the jobs you signed from them. Track it for each source for a few months before you decide which one to keep.",
+    "A shared lead goes to two or more installers. An exclusive lead goes to one. The price per lead matters less than the cost per job won: what you paid for a month of leads, divided by the jobs you signed from them. Track each source for a few months before you decide which to keep.",
   sections: [
     {
       id: "difference",
-      title: "What the two kinds of lead are",
+      title: "What is the difference between shared and exclusive leads?",
       paragraphs: [
         "A shared lead is one homeowner's request, sold to several installers at once. Quote comparison sites in Australia typically send each request to a small number of installers, so the homeowner gets competing prices.",
         "An exclusive lead is sold to one installer. You are not racing anyone to the first call, but you usually pay more for each one, and some sellers ask for a territory or a monthly commitment.",
-        "Neither is good or bad on its own. What matters is what each one costs you per signed job, in your area, with your follow-up.",
+        "Neither is good or bad on its own. What matters is what each one costs you per signed job, in your area, with your follow-up. For solar and battery installers, see [solar and battery installer marketing](/solar-and-battery).",
       ],
     },
     {
       id: "the-sum",
-      title: "The sum: cost per job won",
+      title: "How do you work out cost per job won?",
       paragraphs: [
         "Take one lead source and one month. Add up everything you paid it: lead fees, subscriptions, credits you did not get back. Divide by the jobs you signed from that month's leads, even if they signed weeks later.",
         "Do the same for every source, including your own website, Google Business Profile and referrals. Your own sources still cost something: your time, the site, any ads.",
@@ -42,9 +42,9 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "what-moves-it",
-      title: "What moves your cost per job won",
+      title: "What moves your cost per job won?",
       paragraphs: [
-        "Speed and follow-up change the result more than the label on the lead. A shared lead you call back the same hour competes differently from one you call the next day.",
+        "Speed and follow-up can change the result more than the label on the lead. A shared lead you call back the same hour competes differently from one you call the next day.",
       ],
       list: [
         "How fast someone calls back, and how many times they try before giving up.",
@@ -55,7 +55,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "ask-the-seller",
-      title: "Questions to ask a lead seller before you sign",
+      title: "What should you ask a lead seller before you sign?",
       paragraphs: ["Get the answers in writing. If a seller won't answer one, that is an answer too."],
       list: [
         "How many installers receive each lead, and is that number the same every time?",
@@ -67,10 +67,10 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "own-enquiries",
-      title: "Where your own enquiries fit",
+      title: "Where do your own enquiries fit?",
       paragraphs: [
         "Enquiries that come straight to you, through your website, your Google Business Profile or a referral, are not shared with anyone at the moment they arrive. They are also the ones you keep if you stop paying a seller.",
-        "Most installers end up with a mix. The useful question is which source gives you the lowest cost per job won this quarter, and whether your own path loses people before they reach you: a contact page that doesn't work on a phone, or a number that rings out.",
+        "Many installers end up with a mix. The useful question is which source gives you the lowest cost per job won this quarter. Check your own path too: can a homeowner get from your site to a quote request on a phone? A contact page that doesn't work on a phone, or a number that rings out, stops them before they reach you. The [free Scorecard](/audit#check) checks that path, and [how the Scorecard is checked](/how-we-check) explains how.",
       ],
     },
   ],

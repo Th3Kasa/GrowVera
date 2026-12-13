@@ -32,7 +32,7 @@ const bookMetadata = pageMetadata({
 export const metadata: Metadata = { ...bookMetadata, alternates: undefined, robots: { index: false, follow: true } };
 
 const BUILT_FOR = [
-  "Australian Solar & Battery and HVAC installers, roughly 5 to 50 staff",
+  "Australian Solar & Battery and HVAC installers",
   "Installers who buy leads from quote sites or ads and want more of them followed through",
   "Anyone who would rather speak to a person before sending a form",
 ];
@@ -46,14 +46,14 @@ const NOT_FOR = [
 const ON_THE_CALL = [
   "Your Scorecard, if you have one, and what to fix first",
   "Where your leads come from, and how quotes are followed up today",
-  `Whether the ${overhaul.name} or a monthly plan would be worth it for your business`,
+  `Whether ${overhaul.name} or a monthly plan would be worth it for your business`,
   "Your questions. The call is free and there is no obligation",
 ];
 
 const FAQ = [
   { q: "Will I be pushed to buy something?", a: "No. The call is free and there is no obligation. Paid plans start only after a written scope you agree to." },
   { q: "Do I need to prepare anything?", a: "No logins. Have your website address and a rough idea of how many leads you buy a month and where from." },
-  { q: "I only want the free Scorecard. Do I need a call?", a: "No. Send the free request instead and we follow up by email. The call is optional." },
+  { q: "I only want the free Scorecard. Do I need a call?", a: "No. Send the free request instead and Basem emails it to you. The call is optional." },
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. We show you what a homeowner sees today and what to fix first." },
 ];
 
@@ -75,7 +75,7 @@ export default function BookPage() {
             <FounderNote compact />
             <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, margin: "1rem 0 0" }}>
-              Quotes going quiet and no time to work out why? Talk it through with Basem on a free, short video call.
+              Quotes going quiet and no time to work out why? Talk it through with Basem for free.
             </p>
             <p style={{ ...muted, margin: "0.75rem 0 0" }}>
               A short video call. Times on the calendar are Sydney time.
@@ -121,7 +121,7 @@ export default function BookPage() {
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
           <div className="lg:col-span-5">
             <h2 id="book-why" style={h2}>Why speed and follow-up matter</h2>
-            <p style={muted}>A shared lead goes to more than one installer, so the homeowner compares the replies. A quick answer and a follow-up on the quote keep you in that comparison.</p>
+            <p style={muted}>A shared lead goes to more than one installer, so the homeowner compares the replies. A quick answer and a follow-up on the quote give you a fair chance in that comparison.</p>
           </div>
           <div className="lg:col-span-7">
             <StatFigure stat={leadPrice} size="small" />

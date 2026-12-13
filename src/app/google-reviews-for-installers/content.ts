@@ -10,13 +10,13 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Google reviews for installers: how to ask, within the rules",
   lead: "Homeowners comparing installers often read the reviews before they read your website. Here is when to ask, a request template you can send after every job, and what Google and Australian consumer law don't allow.",
-  description: "How solar, battery and HVAC installers can ask every customer for a Google review: timing, a text template, and Google's and the ACCC's rules on gating and incentives.",
+  description: "How solar, battery and HVAC installers can ask every customer for a Google review: when to ask, a text template, and Google's rules on incentives.",
   answer:
-    "Ask every customer, not just the happy ones, soon after the job is finished, with a direct link to your review form. Google allows you to ask for genuine reviews. It does not allow incentives such as discounts or gifts for reviews, or asking only the customers you expect to be positive. Reply to reviews, good and bad, in a calm, specific way.",
+    "Ask every customer, not only the happy ones, once the job is finished, with a direct link to your review form. Google allows you to ask for genuine reviews. It does not allow incentives such as discounts or gifts, or asking only customers you expect to be positive. Reply to every review calmly.",
   sections: [
     {
       id: "when",
-      title: "When to ask",
+      title: "When should an installer ask for a Google review?",
       paragraphs: [
         "The best time is when the job is finished and working: after the system is commissioned and you've shown them the app or the controller. Ask in person, then send the link the same day so it's on their phone.",
         "Make it a step in the job, the same as the handover checklist, so it happens on every job rather than when someone remembers.",
@@ -33,7 +33,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "rules",
-      title: "What Google doesn't allow",
+      title: "What does Google not allow?",
       paragraphs: [
         "Google's policy for Maps contributions says merchants may ask customers to post content that represents a genuine experience. It also lists things merchants must not do:",
       ],
@@ -47,7 +47,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "acl",
-      title: "Australian Consumer Law and reviews",
+      title: "What does Australian Consumer Law say about reviews?",
       paragraphs: [
         "The ACCC's guidance for businesses says you must not suppress or remove genuine negative reviews, or present a selection of reviews in a way that misleads. Its business pages on managing online reviews are the place to check before you change how you collect or show reviews.",
         "Google's own rules are stricter than the general law on incentives, so the simple approach for a Google profile is no incentives at all.",
@@ -55,7 +55,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "replying",
-      title: "Replying to reviews",
+      title: "How should you reply to reviews?",
       paragraphs: [
         "Reply to every review. For a good one, thank them and mention the job in a few words. For a bad one, stay calm, stick to the facts, and offer to sort it out offline with a phone number or email.",
         "Never offer a customer anything in exchange for changing or removing a review.",
@@ -63,9 +63,9 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "where-it-fits",
-      title: "Where reviews fit",
+      title: "Why do reviews matter to homeowners?",
       paragraphs: [
-        "Reviews sit next to your name in Google's local results, so they shape whether a homeowner clicks your listing or the next one. They are also public information that AI assistants can draw on when someone asks who installs batteries or ducted air conditioning near them. See [how homeowners find an installer](/seo-vs-ai-search).",
+        "Reviews sit next to your name in Google's local results, so they shape whether a homeowner clicks your listing or the next one. They are also public information that AI assistants can draw on when someone asks who installs batteries or [ducted air conditioning](/hvac) near them. See [how homeowners find an installer](/seo-vs-ai-search). The [free Scorecard](/audit#check) checks your Google reviews next to nearby installers.",
       ],
     },
   ],
