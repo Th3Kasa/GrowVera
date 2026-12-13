@@ -5,7 +5,6 @@ import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
 import {
-  CANCEL_LINE,
   DOLLAR_EXAMPLE_LINE,
   GST_LINE,
   PAID_PLANS,
@@ -82,7 +81,7 @@ export default function PricingPage() {
               <Eyebrow>Pricing</Eyebrow>
               <h1 style={{ ...h1, marginTop: "0.85rem" }}>Leads going quiet? See what it costs to fix.</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-                Every price is on this page. Start with the free Scorecard. Paid work starts after a call and a written scope you agree to.
+                Every price is on this page. Start with the free Scorecard. Paid work comes after a call with Basem.
               </p>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
             </div>
@@ -126,8 +125,7 @@ export default function PricingPage() {
           <div style={{ display: "grid", gap: "0.9rem", maxWidth: "44rem", marginTop: "1.25rem" }}>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{TOOLS_LINE}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{DOLLAR_EXAMPLE_LINE}</p>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{CANCEL_LINE}</p>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
+                        <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
           </div>
         </div>
       </section>
@@ -141,7 +139,7 @@ export default function PricingPage() {
             <Eyebrow>Side by side</Eyebrow>
             <h2 style={{ ...h2, marginTop: "0.75rem" }}>Compare the plans</h2>
             <p style={{ fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem", margin: "0.7rem 0 2rem" }}>
-              A dash means not included. The exact monthly work is in a written scope you see before you pay.
+              Only what differs is here. A dash means not included.
             </p>
           </Reveal>
 
@@ -196,13 +194,6 @@ export default function PricingPage() {
             </table>
           </div>
 
-          <p className="hidden md:flex" style={{ margin: "1.5rem 0 0", alignItems: "center", gap: "1rem", flexWrap: "wrap", fontSize: "0.98rem", color: "var(--color-text-body)" }}>
-            Still choosing? The Scorecard shows what to fix first.
-            <a href="/audit#check" className="gv-btn">
-              Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
-            </a>
-          </p>
-
           <div className="grid gap-4 md:hidden">
             {PLANS.map((p, i) => {
               const cta = planCta(p);
@@ -211,9 +202,8 @@ export default function PricingPage() {
                   <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)", margin: 0 }}>
                     {p.name} <span className="tnum" style={{ fontWeight: 600, color: "var(--color-text-muted)", fontSize: "0.9rem" }}>{planPriceLabel(p)}</span>
                   </h3>
-                  <p style={{ margin: "0.5rem 0 0", fontSize: "0.9rem", color: "var(--color-accent-deep)", fontWeight: 600 }}>{p.fit}</p>
                   <details className="gv-faq" style={{ marginTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
-                    <summary style={{ fontSize: "0.95rem" }}>Everything in this plan</summary>
+                    <summary style={{ fontSize: "0.95rem" }}>How this plan compares</summary>
                     {PLAN_MATRIX.map((group) => (
                       <div key={group.title} style={{ marginTop: "0.85rem" }}>
                         <p style={{ margin: "0 0 0.2rem", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-accent-deep)" }}>{group.title}</p>

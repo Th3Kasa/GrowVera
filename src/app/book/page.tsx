@@ -38,7 +38,6 @@ const BUILT_FOR = [
 ];
 
 const NOT_FOR = [
-  "Anyone who wants a promise of more installs. Nobody can honestly give one",
   "Fake reviews, paid links or link swaps",
   "Buying or selling leads",
 ];
@@ -47,7 +46,7 @@ const ON_THE_CALL = [
   "Your Scorecard, if you have one, and what to fix first",
   "Where your leads come from, and how quotes are followed up today",
   `Whether ${overhaul.name} or a monthly plan would be worth it for your business`,
-  "Your questions. The call is free and there is no obligation",
+  "Your questions",
 ];
 
 const FAQ = [
@@ -136,9 +135,9 @@ export default function BookPage() {
           <Eyebrow>Pricing</Eyebrow>
           <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>Plans and prices, if we decide to work together</h2>
           <p style={{ ...muted, maxWidth: "40rem", margin: "0.75rem 0 var(--space-4)" }}>
-            Written scope before you pay. Nothing is published for your business until you approve the exact wording in writing.
+            Pick the plan closest to your business and the booking note names it. Monthly plans run three months, then month to month. Amounts are in Australian dollars, no GST added.
           </p>
-          <PlanCards onBookPage />
+          <PlanCards onBookPage compact />
         </div>
       </section>
 

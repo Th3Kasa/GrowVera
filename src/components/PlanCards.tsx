@@ -1,9 +1,7 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
-import { PAID_PLANS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
+import { MIN_TERM_LINE, MONTHLY_SHARED_LINES, OVERHAUL_CREDIT_LINE, PAID_PLANS, SHARED_TERMS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import { PLAN_AMOUNTS } from "@/lib/tiers";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
-
-export const TRUST_BAR = ["Written scope before you pay", "Your written OK before anything goes live", "On-time delivery, or we refund the late part"] as const;
 
 const RECOMMENDED_PLAN_ID = "overhaul";
 
@@ -14,9 +12,10 @@ const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla
  * The three paid plans as cards, in order: 7-Day Enquiry Fix, Local Growth & Reviews,
  * Multi-Crew Pipeline. Prices, fit and deliverables come from src/lib/plans.ts and src/lib/tiers.ts.
  * Hairline cards, no shadow at rest; the button sits at the bottom of every card so a row
- * of three lines up. On /book (`onBookPage`) the buttons scroll to the calendar.
+ * of three lines up. On /book (`onBookPage`) the buttons scroll to the calendar. `compact` (used on /book) keeps
+ * name, fit, price, one line on who it is for and the button: no work lists, delivery lines or shared terms.
  */
-export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trustBar = true, highlight }: { plans?: readonly PublicPlan[]; onBookPage?: boolean; trustBar?: boolean; highlight?: string | null } = {}) {
+export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, compact = false, highlight }: { plans?: readonly PublicPlan[]; onBookPage?: boolean; compact?: boolean; highlight?: string | null } = {}) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
@@ -57,17 +56,18 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
               </div>
               <div style={{ display: "grid", gap: "0.25rem", paddingBottom: "1.1rem", borderBottom: "1px solid var(--color-border)" }}>
                 <p className="tnum" style={{ margin: 0, display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.15rem 0.45rem", color: "var(--color-text)" }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: "2.6rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.01em" }}>{planPriceLabel(plan)}</span>
-                  <span style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"} · no GST added</span>
+                  <span aria-hidden={compact ? undefined : "true"} style={{ fontFamily: "var(--font-display)", fontSize: "2.6rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.01em" }}>{planPriceLabel(plan)}</span>
+                  {compact ? null : <span className="sr-only">{`${planPriceLabel(plan)} ${monthly ? "a month" : "one-off"}, no GST added`}</span>}
+                  <span aria-hidden={compact ? undefined : "true"} style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"}{compact ? "" : " · no GST added"}</span>
                 </p>
-                {plan.price.kind === "monthly" ? (
-                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.price.minMonths}-month minimum, then month to month</p>
+                {compact ? (
+                  plan.price.kind === "one_off" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>Comes off your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.</p> : null
                 ) : (
-                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>
-                    Credited to your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.
-                  </p>
+                  <>
+                    {plan.price.kind === "one_off" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>{OVERHAUL_CREDIT_LINE}</p> : null}
+                    {plan.delivery && !MONTHLY_SHARED_LINES.includes(plan.delivery) ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.delivery}</p> : null}
+                  </>
                 )}
-                {plan.delivery ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.delivery}</p> : null}
               </div>
               {/* The button sits under the price, so cards of different lengths never open a gap above it. */}
               <div>
@@ -77,6 +77,8 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                 </a>
               </div>
               <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{plan.who}</p>
+              {compact ? null : (
+                <>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.6rem" }}>
                 {plan.deliverables.map((item) => (
                   <li key={item} style={{ display: "grid", gridTemplateColumns: "1.15rem 1fr", gap: "0.55rem", alignItems: "start", fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.45 }}>
@@ -110,23 +112,36 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, trus
                   </ul>
                 </div>
               ) : null}
-              {plan.onTime ? (
+              {/* Monthly plans show their shared sentences once, in the Every paid plan block. */}
+              {plan.onTime && !MONTHLY_SHARED_LINES.includes(plan.onTime) ? (
                 <p style={{ margin: "auto 0 0", padding: "0.6rem 0.75rem", background: "var(--color-accent-soft)", borderRadius: "var(--radius-1)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-accent-deep)", lineHeight: 1.5 }}>{plan.onTime}</p>
               ) : null}
+                </>
+              )}
             </article>
           );
         })}
       </div>
-      {trustBar ? (
-        <ul data-trust-bar="" className="flex flex-wrap justify-center" style={{ listStyle: "none", margin: "1.5rem 0 0", padding: 0, gap: "0.5rem 1.75rem", fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-          {TRUST_BAR.map((item) => (
-            <li key={item} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
-              <Check size={15} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent-deep)" }} />
-              {item}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {compact ? null : (
+        <div data-shared-terms="" style={{ margin: "1.75rem auto 0", maxWidth: "46rem", display: "grid", gap: "0.7rem", justifyItems: "center", textAlign: "center" }}>
+          <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)" }}>Every paid plan</h3>
+          <ul className="flex flex-wrap justify-center" style={{ listStyle: "none", margin: 0, padding: 0, gap: "0.5rem 1.75rem", fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.5 }}>
+            {SHARED_TERMS.map((item) => (
+              <li key={item} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                <Check size={15} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent-deep)" }} />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div style={{ display: "grid", gap: "0.35rem", justifyItems: "center" }}>
+            <h4 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-muted)" }}>Monthly plans</h4>
+            {MONTHLY_SHARED_LINES.map((line) => (
+              <p key={line} style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.55 }}>{line}</p>
+            ))}
+          </div>
+          <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>{MIN_TERM_LINE}</p>
+        </div>
+      )}
     </div>
   );
 }

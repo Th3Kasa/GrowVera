@@ -13,8 +13,9 @@
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
-import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE } from "../src/lib/site";
+import { APPROVED_SENTENCES, MONTHLY_GUARANTEE, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
+import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE, SITE_URL, structuredData } from "../src/lib/site";
+import { SCORECARD_NAME } from "../src/lib/freeCheck";
 import { PROOF } from "../src/content/proof";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../src/lib/tiers";
 import {
@@ -23,13 +24,16 @@ import {
   DOLLAR_EXAMPLE_LINE,
   GST_LINE,
   MIN_TERM_LINE,
+  MONTHLY_DELIVERY_LINE,
   OVERHAUL_CREDIT_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
   PRICING_DESCRIPTION,
   PUBLIC_PLANS,
+  SHARED_TERMS,
   TEXT_BACK_MONTHLY_AUD,
   TOOLS_LINE,
+  PRICING_PATH,
   bookPlanNames,
   planParam,
   planFromParam,
@@ -38,7 +42,6 @@ import {
   pricingStructuredData,
   publicLadderText,
 } from "../src/lib/plans";
-import { TRUST_BAR } from "../src/components/PlanCards";
 import PricingPage from "../src/app/pricing/page";
 import AuditPage from "../src/app/audit/page";
 import BookPage from "../src/app/book/page";
@@ -75,13 +78,12 @@ function escapeRegExp(text: string): string {
 
 /**
  * The only "refund" wording a public page may carry: the approved sentences (src/lib/claims.ts
- * APPROVED_SENTENCES), and the refund phrases in the matrix (PLAN_MATRIX) and trust bar (PlanCards
- * TRUST_BAR). Each is removed whole before the refund assertion. Nothing else is stripped.
+ * APPROVED_SENTENCES), and any refund phrase in the matrix (PLAN_MATRIX) or shared terms (SHARED_TERMS). Each is removed whole before the refund assertion. Nothing else is stripped.
  */
 const REFUND_ALLOWED: readonly string[] = [
   ...APPROVED_SENTENCES,
   ...PLAN_MATRIX.flatMap((group) => group.rows.flatMap((row) => row.values)).filter((value) => /refund/i.test(value)),
-  ...TRUST_BAR.filter((item) => /refund/i.test(item)),
+  ...SHARED_TERMS.filter((item) => /refund/i.test(item)),
 ];
 
 function stripAllowedRefunds(text: string): string {
@@ -216,12 +218,26 @@ export function checkPricing(): void {
 
   const ld = JSON.stringify(pricingStructuredData());
   // Offers mirror the prices shown on the page (owner decision 10 Dec 2026), and nothing else.
-  type ServiceNode = { "@type": string; offers?: { name: string; price: string } };
-  const services = (pricingStructuredData()["@graph"] as ServiceNode[]).filter((n) => n["@type"] === "Service");
-  const offerPrices = services.map((n) => n.offers?.price);
-  assert.deepEqual(offerPrices, ["0", String(PLAN_AMOUNTS.overhaul), String(PLAN_AMOUNTS.capture), String(PLAN_AMOUNTS.pipeline)], "one Offer per plan, at the page price");
-  assert.deepEqual(offerPrices, PUBLIC_PLANS.map((plan) => String(numberOf(planPriceLabel(plan)))), "JSON-LD Offer prices equal the visible prices");
-  assert.deepEqual(services.map((n) => n.offers?.name), PUBLIC_PLANS.map((plan) => plan.name), "JSON-LD Offer names equal the public plan names");
+  type Offer = { name: string; price: string };
+  type GraphNode = { "@id"?: string; "@type"?: string; name?: string; serviceType?: string; offers?: Offer | Offer[] };
+  const graph = pricingStructuredData()["@graph"] as GraphNode[];
+  const services = graph.filter((n) => n["@type"] === "Service");
+  // The free Scorecard is the global Service (src/lib/site.ts), referenced by @id here. No second Service carries its name.
+  const scorecardId = `${SITE_URL}/#service`;
+  assert.equal(services.some((n) => n.name === SCORECARD_NAME), false, "pricing JSON-LD has no Service named like the free Scorecard");
+  assert.deepEqual(graph.filter((n) => n["@id"] === scorecardId), [{ "@id": scorecardId }], "pricing JSON-LD references the global Scorecard Service by @id only");
+  // The global Scorecard Service carries the A$0 Offer, at the visible free price.
+  const scorecard = (structuredData()["@graph"] as GraphNode[]).find((n) => n["@id"] === scorecardId && n["@type"] === "Service")!;
+  const scorecardOffers = scorecard.offers as Offer[];
+  assert.ok(scorecardOffers.some((o) => o.name === SCORECARD_NAME && o.price === String(numberOf(planPriceLabel(PUBLIC_PLANS[0])))), "global Scorecard Service carries its A$0 Offer");
+  // Each paid Service has its own @id, one Offer at the page price, and the same name.
+  assert.deepEqual(services.map((n) => n["@id"]), PAID_PLANS.map((plan) => `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`), "each paid Service has its @id");
+  const offerPrices = services.map((n) => (n.offers as Offer).price);
+  assert.deepEqual(offerPrices, [String(PLAN_AMOUNTS.overhaul), String(PLAN_AMOUNTS.capture), String(PLAN_AMOUNTS.pipeline)], "one Offer per paid plan, at the page price");
+  assert.deepEqual(offerPrices, PAID_PLANS.map((plan) => String(numberOf(planPriceLabel(plan)))), "JSON-LD Offer prices equal the visible prices");
+  assert.deepEqual(services.map((n) => (n.offers as Offer).name), PAID_PLANS.map((plan) => plan.name), "JSON-LD Offer names equal the public plan names");
+  // One serviceType across the site's Scorecard Service and every paid Service.
+  assert.equal(new Set([scorecard.serviceType, ...services.map((n) => n.serviceType)]).size, 1, "serviceType is identical across Services");
   // Slugs and legacy ids both resolve to the same paid plan, and the booking page names every one.
   const bookNames = bookPlanNames();
   for (const plan of PAID_PLANS) {
@@ -249,16 +265,23 @@ export function checkPricing(): void {
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
   assert.ok(pricing.includes("Recommended first step"), "Enquiry Fix card carries the recommended-first-step pill");
-  assert.ok(pricing.includes("Credited to your first month if you start a monthly plan within 14 days."), "Enquiry Fix card states the credit");
+  // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.
+  assert.equal(pricing.split(htmlEscape(OVERHAUL_CREDIT_LINE)).length - 1, 1, "Enquiry Fix card states the credit once");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
   for (const plan of PAID_PLANS) for (const item of plan.background) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows background line: ${item}`);
   for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${planParam(plan)}"`), `${plan.id} CTA names the plan on /book`);
   // Each plan's guarantee and delivery window, and the three fine-print paragraphs (src/lib/plans.ts).
+  // Reason: the two monthly plans share one guarantee and one delivery line, which /pricing renders once in the "Every paid plan" block.
   for (const plan of PUBLIC_PLANS) {
-    if (plan.onTime) assert.ok(pricing.includes(htmlEscape(plan.onTime)), `pricing shows the ${plan.name} guarantee`);
-    if (plan.delivery) assert.ok(pricing.includes(htmlEscape(plan.delivery)), `pricing shows the ${plan.name} delivery window`);
+    if (plan.onTime && plan.onTime !== MONTHLY_GUARANTEE) assert.ok(pricing.includes(htmlEscape(plan.onTime)), `pricing shows the ${plan.name} guarantee`);
+    if (plan.delivery && plan.delivery !== MONTHLY_DELIVERY_LINE) assert.ok(pricing.includes(htmlEscape(plan.delivery)), `pricing shows the ${plan.name} delivery window`);
   }
-  for (const line of [TOOLS_LINE, DOLLAR_EXAMPLE_LINE, CANCEL_LINE]) assert.ok(pricing.includes(htmlEscape(line)), `pricing page shows: ${line}`);
+  for (const [label, line] of [["monthly guarantee", MONTHLY_GUARANTEE], ["monthly delivery line", MONTHLY_DELIVERY_LINE]] as const) {
+    assert.equal(pricing.split(htmlEscape(line)).length - 1, 1, `pricing shows the ${label} exactly once: ${line}`);
+  }
+  // Reason: CANCEL_LINE is part of MIN_TERM_LINE, which the "Every paid plan" block shows, so it is not repeated as its own paragraph.
+  assert.ok(MIN_TERM_LINE.includes(CANCEL_LINE) && pricing.includes(htmlEscape(CANCEL_LINE)), "pricing page states the cancellation line");
+  for (const line of [TOOLS_LINE, DOLLAR_EXAMPLE_LINE]) assert.ok(pricing.includes(htmlEscape(line)), `pricing page shows: ${line}`);
   assert.ok(pricing.includes("What you own and what it costs"), "pricing page has the fine-print section");
   assert.doesNotMatch(pricing, FOUNDING_PRICE, "pricing page does not show the founding price");
   assert.match(pricing, /href="\/audit#check"/);
@@ -267,15 +290,29 @@ export function checkPricing(): void {
   assert.match(pricing, /<a[^>]*href="\/audit#check"[^>]*>[^<]*Get my free Scorecard/);
   // Paid plan names, escaped as they render in HTML.
   for (const plan of PUBLIC_PLANS.slice(1)) assert.ok(pricing.includes(htmlEscape(plan.name)), `pricing page names ${plan.name}`);
-  // Trust bar under the cards (src/components/PlanCards.tsx TRUST_BAR), and the Overhaul credit in the FAQ (src/lib/plans.ts).
-  for (const item of TRUST_BAR) assert.ok(pricing.includes(htmlEscape(item)), `pricing page shows the trust bar item: ${item}`);
+  // Reason: the trust bar became the "Every paid plan" block (SHARED_TERMS), said once and not repeated in the cards or table.
+  for (const item of SHARED_TERMS) {
+    assert.equal(pricing.split(htmlEscape(item)).length - 1, 1, `pricing page says the shared term once: ${item}`);
+  }
+  assert.ok(pricing.includes("Every paid plan"), "pricing page has the Every paid plan block");
   assert.ok(pricing.includes(htmlEscape(OVERHAUL_CREDIT_LINE)), "pricing page states the Overhaul credit");
-  assert.ok(pricing.includes(OVERHAUL_CREDIT_LINE), "pricing page states the Overhaul credit");
-  // Comparison table: scoped column and row headers, and the billing rows.
+  // Comparison table: scoped column and row headers.
   assert.ok((pricing.match(/<th scope="col"/g) || []).length >= 4, "comparison table has column headers");
-  for (const row of ["Minimum term", "Exit fee", "Enquiry Fix price off your first month", "Written scope before you pay", "Your written OK before anything is published"]) {
+  // Reason: the table shows differences only. The billing rows (minimum term, exit fee, credit, scope, written OK) moved to the
+  // shared block and the cards, so the table must not restate them and must keep its difference rows.
+  for (const row of ["Quote and enquiry follow-up", "New local pages each month", "Calls"]) {
     assert.ok(pricing.includes(`<th scope="row"`) && pricing.includes(`>${row}</th>`), `comparison table has the ${row} row`);
   }
+  for (const row of ["Minimum term", "Exit fee", "Written scope before you pay", "Your written OK before anything is published"]) {
+    assert.equal(pricing.includes(`>${row}</th>`), false, `comparison table no longer restates ${row}`);
+  }
+  for (const group of PLAN_MATRIX) for (const row of group.rows) {
+    const cells = new Set(row.values.slice(1));
+    assert.ok(cells.size > 1, `matrix row differs between paid plans: ${row.label}`);
+    for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.notEqual(row.label, item, `matrix row restates a card bullet: ${item}`);
+  }
+  // /book is the light version: no work lists, delivery lines or guarantees, and each shared fact once.
+  // (checked below after /book renders)
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
   assert.ok(pricing.includes(htmlEscape(GST_LINE)), "pricing page states the GST line (apostrophe escaped)");
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
@@ -366,6 +403,13 @@ export function checkPricing(): void {
     for (const [name, html] of [["home", home], ["book page", book]] as const) assert.doesNotMatch(html, BY_HAND_CLAIM, `live: ${name} never says the Scorecard is checked by hand`);
   }
   assertClean("book page", book);
+  for (const plan of PAID_PLANS) {
+    assert.ok(book.includes(`data-plan-card="${planParam(plan)}"`), `book page shows the ${plan.name} card`);
+    for (const item of plan.deliverables) assert.equal(book.includes(htmlEscape(item)), false, `book page stays light: no work list (${item})`);
+    if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
+  }
+  assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
+  assert.equal((book.match(/no GST added/g) || []).length, 1, "book page says no GST added once");
   assertNoRetiredCopy("book page", book);
   // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);

@@ -54,6 +54,9 @@ export const SCOPE_LINE = "Scope agreed in writing before any work starts";
 // Terms clause 3: nothing is published or sent without the client's written approval of the exact wording.
 export const APPROVAL_LINE = "Nothing published for your business until you approve the exact wording in writing";
 
+/** Said once, in the "Every paid plan" block on /pricing. Not repeated in the cards or the comparison table. */
+export const SHARED_TERMS: readonly string[] = [SCOPE_LINE, APPROVAL_LINE];
+
 export type PlanId = "free" | "overhaul" | "capture" | "pipeline";
 export type PlanCta = "free-check" | "book";
 export type PlanPrice = { kind: "free" } | { kind: "one_off"; amount: number } | { kind: "monthly"; amount: number; minMonths: number };
@@ -73,7 +76,6 @@ export interface PublicPlan {
   deliverables: readonly string[];
   /** Included in the background, not the headline work. Empty for the free Scorecard and the Enquiry Fix. */
   background: readonly string[];
-  /** Guarantee sentence from claims.ts. "" for the free Scorecard. */
   /** The approved on-time delivery sentence for this plan (src/lib/claims.ts APPROVED_SENTENCES). "" for the free Scorecard. */
   onTime: string;
   /** Delivery window sentence. "" for the free Scorecard. */
@@ -97,11 +99,14 @@ const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
 
 export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Enquiry Fix, the ${overhaulPrice} comes off your first month.`;
 export const MIN_TERM_LINE = `Monthly plans have a ${minMonths}-month minimum, then run month to month. ${CANCEL_LINE} There is no exit fee.`;
+/** Delivery window shared by both monthly plans. PlanCards shows it once in the "Every paid plan" block. */
+export const MONTHLY_DELIVERY_LINE = "Work starts within 7 days of scope sign-off, then runs each month.";
+/** The two sentences both monthly plans share. PlanCards shows each once in the "Every paid plan" block. */
+export const MONTHLY_SHARED_LINES: readonly string[] = [MONTHLY_DELIVERY_LINE, MONTHLY_GUARANTEE];
 
 const retainerHow: readonly string[] = [
   `Talk to ${SITE.founderFirstName} about your Scorecard first`,
-  "Scope agreed in writing, then paid monthly by card from a payment link we send you",
-  `${minMonths}-month minimum, then month to month, with no exit fee`,
+  "Paid monthly by card from a payment link sent with the scope",
 ];
 
 export const PUBLIC_PLANS: readonly PublicPlan[] = [
@@ -125,7 +130,7 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
       "A short list of the top fixes",
       `An optional first call with ${SITE.founderFirstName}`,
     ],
-    how: ["Send your business name and suburb", "No logins", "Checked by Basem, then emailed"],
+    how: ["Send your business name and suburb", "Checked by Basem, then emailed"],
     cta: "free-check",
   },
   {
@@ -146,16 +151,12 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     ],
     background: [],
     onTime: ENQUIRY_FIX_GUARANTEE,
-    delivery: "Delivered within 7 days of scope sign-off.",
+    delivery: "", // the on-time sentence (ENQUIRY_FIX_GUARANTEE) already states the 7-day window
     notIncluded: ["Ongoing follow-up", "Monthly reporting", "New local pages"],
     who: "For installers who want the leaks in their Scorecard fixed once, before deciding on a monthly plan.",
-    summary: `One-off work on the problems your Scorecard found. The work list is agreed in writing before you pay. ${OVERHAUL_CREDIT_LINE}`,
-    includes: [SCOPE_LINE, APPROVAL_LINE],
-    how: [
-      `Talk to ${SITE.founderFirstName} about your Scorecard first`,
-      "Work list and start date agreed in writing, then paid by card from a payment link we send you",
-      OVERHAUL_CREDIT_LINE,
-    ],
+    summary: `One-off work on the problems your Scorecard found. ${OVERHAUL_CREDIT_LINE}`,
+    includes: [],
+    how: [`Talk to ${SITE.founderFirstName} about your Scorecard first`, "Paid by card from a payment link sent with the work list"],
     cta: "book",
   },
   {
@@ -176,10 +177,10 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     ],
     background: ["One local service or suburb page a month", "A monthly search and AI visibility check across your core region"],
     onTime: MONTHLY_GUARANTEE,
-    delivery: "Work starts within 7 days of scope sign-off, then runs each month.",
+    delivery: MONTHLY_DELIVERY_LINE,
     who: "For installers with one or two crews and one main lead source who want more quotes followed up and a stronger local Google presence.",
-    summary: "Monthly work on how enquiries and sent quotes are followed up, on your Google reviews and profile, and one new local page each month. What we do each month is set out in a written scope before you pay.",
-    includes: [SCOPE_LINE, APPROVAL_LINE],
+    summary: "Monthly work on how enquiries and sent quotes are followed up, on your Google reviews and profile, and one new local page each month.",
+    includes: [],
     how: retainerHow,
     cta: "book",
   },
@@ -205,10 +206,10 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
       "Tracking where you show in Google and AI answers, suburb by suburb",
     ],
     onTime: MONTHLY_GUARANTEE,
-    delivery: "Work starts within 7 days of scope sign-off, then runs each month.",
+    delivery: MONTHLY_DELIVERY_LINE,
     who: "For installers with three or more crews, several lead sources and a wide service area.",
-    summary: `Everything in ${CAPTURE_NAME}, across every lead source and a wider territory: older quotes followed up, more local pages each month and tracking across your suburbs. What we do each month is set out in a written scope before you pay.`,
-    includes: [SCOPE_LINE, APPROVAL_LINE],
+    summary: `Everything in ${CAPTURE_NAME}, across every lead source and a wider territory: older quotes followed up, more local pages each month and tracking across your suburbs.`,
+    includes: [],
     how: retainerHow,
     cta: "book",
   },
@@ -286,7 +287,7 @@ export function bookPlanNames(): Record<string, string> {
  */
 export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): { href: string; label: string; external: boolean } {
   if (plan.cta === "book") {
-    if (opts.onBookPage) return { href: "#book-call", label: "Pick a time for this plan", external: false };
+    if (opts.onBookPage) return { href: "#book-call", label: `Talk through ${plan.name}`, external: false };
     return { href: `${SITE.bookPath}?plan=${planParam(plan)}`, label: PLAN_CTA_LABEL[plan.id as Exclude<PlanId, "free">], external: false };
   }
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
@@ -296,77 +297,24 @@ export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): 
 export interface MatrixRow { label: string; values: readonly [string, string, string, string] }
 export interface MatrixGroup { title: string; rows: readonly MatrixRow[] }
 
-const credit = `Within ${creditDays} days`;
-const minTerm = `${minMonths} months`;
-
-/** Side by side: what each plan covers, grouped the way an installer runs the business. */
+/**
+ * Side by side: only what differs between plans. What every paid plan shares is in SHARED_TERMS and MIN_TERM_LINE,
+ * and each plan's own work list is on its card, so neither is repeated here.
+ */
 export const PLAN_MATRIX: readonly MatrixGroup[] = [
   {
-    title: "Best for",
+    title: "Reach of the work",
     rows: [
-      { label: "Who it fits", values: ["Any installer, first look", "Fix the leaks once", "1 to 2 crews, one main lead channel", "3+ crews, several lead channels"] },
-      { label: "Price", values: ["A$0", `${overhaulPrice} one-off, no GST added`, `${formatAud(PLAN_AMOUNTS.capture)} a month, no GST added`, `${formatAud(PLAN_AMOUNTS.pipeline)} a month, no GST added`] },
+      { label: "Quote and enquiry follow-up", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
+      { label: "New local pages each month", values: ["dash", "dash", "1", "3 to 4"] },
+      { label: "Where you show in Google and AI answers", values: ["Bonus check", "dash", "Core region, monthly", "Every suburb you cover"] },
     ],
   },
   {
-    title: "Website and quote conversion",
+    title: `Time with ${SITE.founderFirstName}`,
     rows: [
-      { label: "Enquiry path checked", values: ["tick", "tick", "tick", "tick"] },
-      { label: "Tap-to-call and quote button fixed on core pages", values: ["dash", "tick", "Add the Enquiry Fix", "tick"] },
-      { label: "Ongoing improvements to your quote pages", values: ["dash", "dash", "dash", "tick"] },
-    ],
-  },
-  {
-    title: "Lead follow-up and pipeline",
-    rows: [
-      { label: "Follow-up on quotes and missed enquiries", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
-      { label: "Routing across SolarQuotes, Hipages, ads, web forms and phone", values: ["dash", "dash", "dash", "tick"] },
-      { label: "Stalled and old quotes followed up at 14, 30 and 60 days", values: ["dash", "dash", "dash", "tick"] },
-      { label: "Missed-call text-back on a tool in your name", values: ["dash", "Set up", "Kept running", "Kept running"] },
-      { label: "Quote follow-up and review requests from your job software", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Monthly response test, with your consent", values: ["Optional, once", "dash", "tick", "tick"] },
-      { label: "Rebate re-quote message for open battery quotes", values: ["dash", "dash", "dash", "tick"] },
-      { label: "Past-customer reactivation, with consent", values: ["dash", "dash", "dash", "tick"] },
-    ],
-  },
-  {
-    title: "Google reviews and local SEO",
-    rows: [
-      { label: "Google Business Profile", values: ["Checked", "One-time clean-up", "4 updates a month", "4 updates a month"] },
-      { label: "Review requests after each install, with reply drafts", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Business details tagged for Google", values: ["dash", "tick", "tick", "tick"] },
-      { label: "Same details on every directory", values: ["dash", "dash", "dash", "tick"] },
-      { label: "Business Profile suspension-risk check", values: ["Checked", "tick + reinstatement playbook", "dash", "dash"] },
-    ],
-  },
-  {
-    title: "AI search and new content",
-    rows: [
-      { label: "AI assistant answers checked", values: ["Bonus check", "dash", "Monthly", "Monthly, across suburbs"] },
-      { label: "New local pages for search and AI answers", values: ["dash", "dash", "1 a month", "3 to 4 a month"] },
-      { label: "Common questions answered on new pages", values: ["dash", "dash", "dash", "tick"] },
-    ],
-  },
-  {
-    title: `Reporting and access to ${SITE.founderFirstName}`,
-    rows: [
+      { label: "Calls", values: ["Optional first call", "dash", "Monthly", "Fortnightly, priority access"] },
       { label: "Written action list", values: ["Top fixes", "90-day plan", "Monthly", "Monthly"] },
-      { label: "Tracking in Google and AI answers", values: ["dash", "dash", "Core region", "Every suburb you cover"] },
-      { label: `Review calls with ${SITE.founderFirstName}`, values: ["Optional first call", "dash", "Monthly", "Fortnightly, priority access"] },
-      { label: "Report leads with cost per job won, by lead source", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Video updates", values: ["dash", "dash", "dash", "Some calls"] },
-    ],
-  },
-  {
-    title: "Commercial terms",
-    rows: [
-      { label: "Minimum term", values: ["dash", "dash", minTerm, minTerm] },
-      { label: "Exit fee", values: ["dash", "None", "None", "None"] },
-      { label: "Enquiry Fix price off your first month", values: ["dash", "dash", credit, credit] },
-      { label: "Written scope before you pay", values: ["dash", "tick", "tick", "tick"] },
-      { label: "Your written OK before anything is published", values: ["dash", "tick", "tick", "tick"] },
-      { label: "On-time delivery", values: ["dash", "On time or we refund the late part", "Leave after month 1 if we miss scope", "Leave after month 1 if we miss scope"] },
-      { label: "Cancellation", values: ["dash", "dash", "End of the paid month", "End of the paid month"] },
     ],
   },
 ];
@@ -392,35 +340,19 @@ export const BILLING_NOTES: readonly string[] = [
 export const PRICING_FAQS: readonly Faq[] = [
   {
     q: "How much does installer marketing cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceLong(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceLong(getPlan("pipeline"))}, each with a ${minMonths}-month minimum. Prices are in Australian dollars with no GST added.`,
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceLong(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceLong(getPlan("pipeline"))}. Prices are in Australian dollars with no GST added.`,
   },
   {
     q: "Where should I start?",
-    a: `With the free Scorecard. If it finds problems you want fixed once, ${getPlan("overhaul").name} (the Enquiry Fix) covers them. The monthly plans are for ongoing work, and every paid plan starts with a call and a written scope.`,
-  },
-  {
-    q: "Is the list on each plan everything I get?",
-    a: "Each plan lists what it includes. The exact monthly work depends on your lead sources, your website and your Google profile, so the written scope you see before you pay sets it out in full.",
+    a: `With the free Scorecard. If it finds problems you want fixed once, ${getPlan("overhaul").name} covers them. The monthly plans are for work that carries on after that.`,
   },
   {
     q: "Why does Pipeline cost more than Never Miss a Job?",
-    a: `It covers every lead source instead of one, follows up stalled and old quotes, adds three to four local pages a month instead of one, and tracks every suburb you cover, with review calls each fortnight. ${CAPTURE_NAME} suits one or two crews with one main lead channel.`,
-  },
-  {
-    q: "Is there a minimum term?",
-    a: MIN_TERM_LINE,
+    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked. ${CAPTURE_NAME} suits one or two crews with one main lead channel.`,
   },
   {
     q: "How do I cancel a monthly plan?",
-    a: `Email ${SITE.email}. ${CANCEL_LINE}`,
-  },
-  {
-    q: "Is the Enquiry Fix credited if I continue?",
-    a: `Yes. ${OVERHAUL_CREDIT_LINE}`,
-  },
-  {
-    q: "What happens if you deliver late?",
-    a: `${ENQUIRY_FIX_GUARANTEE} ${MONTHLY_GUARANTEE}`,
+    a: `Email ${SITE.email} and name the plan. It ends when the month you have paid for ends.`,
   },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
 ];
@@ -453,6 +385,8 @@ export function publicLadderText(): string {
  * No review or rating markup.
  */
 export function pricingStructuredData() {
+  // Must equal the serviceType of the global Service in src/lib/site.ts structuredData(); scripts/pricing-check.ts asserts it.
+  const SERVICE_TYPE = "Enquiry conversion and local search for installers";
   const offer = (plan: PublicPlan) => {
     const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, availability: "https://schema.org/InStock", areaServed: { "@type": "Country", name: "Australia" } };
     if (plan.price.kind === "free") return { ...base, price: "0" };
@@ -479,11 +413,15 @@ export function pricingStructuredData() {
           { "@type": "ListItem", position: 2, name: PRICING_TITLE, item: `${SITE_URL}${PRICING_PATH}` },
         ] },
       },
-      ...PUBLIC_PLANS.map((plan) => ({
+      // The free Scorecard is the global Service `${SITE_URL}/#service` (src/lib/site.ts), which already carries its A$0 Offer.
+      // Reference it here instead of emitting a second Service for the same product.
+      { "@id": `${SITE_URL}/#service` },
+      ...PAID_PLANS.map((plan) => ({
         "@type": "Service",
+        "@id": `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`,
         name: plan.name,
         description: plan.who,
-        serviceType: "Lead conversion and local search marketing for solar, battery and HVAC installers",
+        serviceType: SERVICE_TYPE,
         provider: { "@id": `${SITE_URL}/#organization` },
         areaServed: { "@type": "Country", name: "Australia" },
         offers: offer(plan),
