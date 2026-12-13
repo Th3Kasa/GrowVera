@@ -74,11 +74,15 @@ export const CONTENT: GuideContent = {
   sources: [
     { label: "ACMA: Avoid sending spam", url: "https://www.acma.gov.au/avoid-sending-spam", date: "checked 12 December 2026" },
     { label: "ACMA: Fact sheet, email and SMS unsubscribe rules", url: "https://www.acma.gov.au/sites/default/files/2024-05/Fact%20sheet%20-%20email%20and%20SMS%20unsubscribe%20rules.pdf", date: "May 2024" },
-    { label: "Clean Energy Regulator: Changes announced to the Cheaper Home Batteries Program", url: "https://cer.gov.au/news-and-media/news/2026/december/changes-announced-to-cheaper-home-batteries-program", date: "published 11 December 2026" },
+    { label: "Clean Energy Regulator: 2027 battery discount changes (11 December 2026)", url: "https://cer.gov.au/news-and-media/news/2026/december/changes-announced-to-cheaper-home-batteries-program", date: "published 11 December 2026" },
   ],
   related: [
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
     { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
   ],
+  closing: {
+    heading: "Is replying easy for a homeowner?",
+    body: "A follow-up rhythm only helps if the enquiry arrives. The free Scorecard checks whether your site makes it easy to call or send a form from a phone. Basem looks it over himself before emailing it to you.",
+  },
 };
