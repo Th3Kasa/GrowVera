@@ -23,7 +23,7 @@ export default function MethodHero() {
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
           </p>
-          <div style={{ marginTop: "1.5rem" }}><FounderNote compact /></div>
+          <div style={{ marginTop: "1.5rem" }}><FounderNote compact href="/about" /></div>
         </div>
         <div className="lg:col-span-5">
           <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "10rem", margin: "0 0 0.75rem" }} />

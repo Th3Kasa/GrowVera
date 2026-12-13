@@ -3,7 +3,7 @@
 > GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
 
 - Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
-- Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. It does not time how fast a business replies to enquiries. No logins are needed, and there is no promised turnaround.
+- Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
 - Prices, in Australian dollars:
   - Enquiry & Visibility Scorecard: A$0.
   - Stop the Leaks (the Enquiry Fix): A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$990 comes off your first month.
@@ -19,13 +19,13 @@
 
 ## Key pages
 
-- [Free Scorecard](https://www.growvera.com.au/audit): request a free Scorecard for your business
-- [Pricing](https://www.growvera.com.au/pricing): prices for the free Scorecard, Stop the Leaks, Never Miss a Job and Pipeline
-- [How we check](https://www.growvera.com.au/how-we-check): the three Scorecard sections, what the Scorecard does not measure, and a made-up example
-- [About Basem](https://www.growvera.com.au/about): who founded GrowVera, what answering 450 clients taught him about trust, and how he works with installers
-- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): how homeowners research an installer, and SEO, AEO and GEO in plain words
-- [Solar & Battery installers](https://www.growvera.com.au/solar-and-battery): the free Scorecard for Solar & Battery installers
-- [HVAC installers](https://www.growvera.com.au/hvac): the free Scorecard for HVAC installers
-- [Home](https://www.growvera.com.au/)
-- [Terms](https://www.growvera.com.au/terms)
-- [Privacy](https://www.growvera.com.au/privacy)
+- [Free Scorecard](https://www.growvera.com.au/audit): Free Scorecard for Solar & HVAC Installers; request one for your business
+- [Pricing](https://www.growvera.com.au/pricing): Pricing for Solar & HVAC Installer Marketing: the free Scorecard, Stop the Leaks, Never Miss a Job and Pipeline
+- [How we check](https://www.growvera.com.au/how-we-check): How the Free Installer Scorecard Works: the three Scorecard sections, what the Scorecard does not measure, and a made-up example
+- [About Basem](https://www.growvera.com.au/about): About Basem: the founder's background and how he works
+- [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO vs AI Search for Solar and HVAC Installers: how homeowners find an installer through search, reviews and AI answers
+- [Solar & Battery installers](https://www.growvera.com.au/solar-and-battery): Solar & Battery Installer Marketing in Australia: the free Scorecard for Solar & Battery installers
+- [HVAC installers](https://www.growvera.com.au/hvac): HVAC & Ducted Air-Con Installer Marketing: the free Scorecard for HVAC installers
+- [Home](https://www.growvera.com.au/): the free Scorecard for Australian Solar & Battery and HVAC installers
+- [Terms](https://www.growvera.com.au/terms): Terms of Service for the free Scorecard and paid plans
+- [Privacy](https://www.growvera.com.au/privacy): Privacy Policy: how GrowVera collects, uses and discloses personal information

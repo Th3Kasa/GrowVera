@@ -6,8 +6,8 @@ import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/about",
-  title: "About Basem and GrowVera",
-  description: "Meet Basem, founder of GrowVera in Sydney. What answering 450 clients taught him about trust, and the free Scorecard he built for installers.",
+  title: "About Basem, Founder",
+  description: "Meet Basem, the Sydney founder of GrowVera. Why he checks what homeowners see when they look up a solar, battery or HVAC installer, and how he works.",
 });
 
 const PAGE_URL = `${SITE_URL}/about`;
@@ -41,7 +41,7 @@ function ld() {
         "@type": "AboutPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "About Basem and GrowVera",
+        name: "About Basem, Founder",
         inLanguage: "en-AU",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         mainEntity: { "@id": `${PAGE_URL}#basem` },

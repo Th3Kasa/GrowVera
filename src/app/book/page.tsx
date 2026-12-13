@@ -72,7 +72,7 @@ export default function BookPage() {
         </div>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10" style={{ marginTop: "var(--space-4)" }}>
           <div className="lg:col-span-5">
-            <FounderNote compact />
+            <FounderNote compact href="/about" />
             <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, margin: "1rem 0 0" }}>
               Quotes going quiet and no time to work out why? Talk it through with Basem for free.

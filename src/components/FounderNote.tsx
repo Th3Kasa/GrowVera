@@ -14,8 +14,9 @@ import { PROOF } from "@/content/proof";
  *   (in that order). No visible text; each link's accessible name is its label, with "(opens in a new tab)".
  * With all proof data empty, the output is exactly what it rendered before these slots existed.
  */
-export default function FounderNote({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
+export default function FounderNote({ children, compact = false, href }: { children?: ReactNode; compact?: boolean; href?: string }) {
   const photo = PROOF.founderPhoto;
+  const nameLine = <>{PROOF.founderName ?? SITE.founderFirstName}, founder of {SITE.name}</>;
   const size = photo ? (compact ? 80 : 96) : (compact ? 52 : 64);
   const bio = PROOF.founderBio;
   const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, GitHub: GithubLogo } as const;
@@ -60,7 +61,7 @@ export default function FounderNote({ children, compact = false }: { children?: 
       )}
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: compact ? "1.05rem" : "1.15rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.25 }}>
-          {PROOF.founderName ?? SITE.founderFirstName}, founder of {SITE.name}
+          {href ? <a href={href} className="gv-link">{nameLine}</a> : nameLine}
         </p>
         {children == null && bio ? (
           <p
