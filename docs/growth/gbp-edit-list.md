@@ -20,24 +20,24 @@ Google's eligibility rule for Business Profiles requires in-person contact with 
 | 6 | Phone | to audit | 02 8776 6399 | Matches `SITE.phone` in src/lib/site.ts. Inbound business line. |
 | 7 | Website | to audit | `https://www.growvera.com.au/` | Plain URL recommended for now. A UTM such as `?utm_source=gbp&utm_medium=organic` would only show up in analytics once analytics exists, and /privacy says the site uses no analytics. Add the UTM later if analytics is introduced. |
 | 8 | Hours | to audit | Monday to Friday, 9:00 to 17:00. Closed Saturday and Sunday. | Owner to confirm he can answer in these hours. |
-| 9 | Description | to audit | See "Description" below | 576 characters, limit 750. Claims check passed. |
+| 9 | Description | to audit | See "Description" below | 543 characters, limit 750. Claims check passed. |
 | 10 | Services | to audit | See "Services" below | Mirrors /pricing from src/lib/plans.ts. |
 | 11 | Social profiles | to audit | LinkedIn: `https://www.linkedin.com/in/basem-morkos/` | From `socialLinks` in src/content/proof.ts. It is the founder's personal LinkedIn (no company page exists in the repo); the owner may prefer to create a GrowVera company page first. GitHub (`https://github.com/Th3Kasa`) is excluded: it is a personal developer profile, not a business presence. |
-| 12 | Logo | to audit | None of the existing files qualifies as it stands. See "Logo and cover" below. | |
-| 13 | Cover photo | to audit | Candidate: a cropped brand-neutral image, see below | |
+| 12 | Logo | to audit | 1024x1024 leaf mark on #1A5C3A, supplied by the coordinator, uploaded by Basem | Do not use public/visuals photos (provenance unconfirmed) |
+| 13 | Cover photo | to audit | 1920x1080 cover with the wordmark and "Enquiry checks for Australian solar, battery and HVAC installers", supplied by the coordinator, uploaded by Basem | Do not use public/visuals photos (provenance unconfirmed) |
 | 14 | Opening Update post | to audit | See "Opening post" below | |
 | 15 | Attributes | to audit | Online appointments; Online estimates | Only these, and only if GBP offers them for this category. To confirm against what GBP offers this category. Do not tick "onsite services", "wheelchair accessible entrance" or anything about a premises. |
 | 16 | Reviews policy | n/a | See "Reviews policy" below | |
 
 ## Description
 
-Proposed text (576 characters, limit 750):
+Proposed text (543 characters, limit 750):
 
-> GrowVera is an online marketing business for solar, battery and ducted air conditioning installers in Australia. We work on how your website, Google reviews and Business Profile turn enquiries into quote requests, and on how unanswered calls and older quotes are followed up. Start with the free Enquiry & Visibility Scorecard: send your business name and suburb and Basem reads it before it is emailed to you. Paid work is set out in a written scope before you pay, in Australian dollars. We work online and meet by video call on Google Meet. There is no office or shopfront.
+> GrowVera is an online marketing business for solar, battery and ducted air conditioning installers in Australia. We work on how your website, Google reviews and Business Profile turn enquiries into quote requests, and on how unanswered calls and older quotes are followed up. Start with the free Enquiry & Visibility Scorecard: send your business name and suburb and Basem reads it before it is emailed to you. Paid work is set out in a written scope before you pay, in Australian dollars. We work online and meet by video call on Google Meet.
 
 - Claims check: `findBannedClaims` from src/lib/claims.ts returned `[]` (no hits). An earlier wording used "missed calls" and was flagged as a "causal/loss claim", so it now says "unanswered calls".
 - No link, no guarantee, no number or client claims, no testimonial, no in-person claim.
-- Versus the earlier draft in docs/research/claude-seo/opengmb.md (608 characters): that draft called GrowVera "a Sydney-based service-area business", which reads as a local, visitable business and is the opposite of the owner's online and video position; it also listed tools and work (text-back, tidying a profile) that are not in the same words on /pricing, and ended with a phone and email in the body, which Google may trim. This version says online with video calls, names the audience and the free Scorecard in the plan's own words, drops the email and phone (both are profile fields), and says plainly there is no office or shopfront. It is 30 characters shorter.
+- Versus the earlier draft in docs/research/claude-seo/opengmb.md (608 characters): that draft called GrowVera "a Sydney-based service-area business", which reads as a local, visitable business and is the opposite of the owner's online and video position; it also listed tools and work (text-back, tidying a profile) that are not in the same words on /pricing, and ended with a phone and email in the body, which Google may trim. This version says online with video calls, names the audience and the free Scorecard in the plan's own words, drops the email and phone (both are profile fields). It does not mention an office or shopfront: the hidden address already shows that, and saying it outright invites a rejection at verification (coordinator review). It is 65 characters shorter.
 
 ## Services
 
@@ -80,7 +80,7 @@ Type: Update ("What's new"). Button: Learn more, linking to `https://www.growver
 - Real clients only, after real paid work. No reviews from friends or family. No reviews from staff, the owner's contacts or anyone who has not been a client.
 - No incentives of any kind: no discounts, gifts, free work or entry to anything.
 - No gating: never ask only the people expected to be happy, never screen first and send only the satisfied to Google. Ask every client.
-- Asking method, taken from src/app/google-reviews-for-installers/content.ts: ask in person when the work is finished, then send the Business Profile review link the same day with the same message to every client: "Hi [name], thanks for having us on your [work]. If you have a moment, an honest Google review helps other installers decide. Here's the link: [review link]. Thanks, Basem, GrowVera." (Wording adapted from the installer template for GrowVera's own clients; the claims checker has not been run on it because it is a message to clients, not profile copy.)
+- Asking method, taken from src/app/google-reviews-for-installers/content.ts: ask at the end of the final video call, then send the Business Profile review link the same day with the same message to every client: "Hi [name], thanks for working with GrowVera. If you have a moment, an honest Google review helps other installers decide. Here's the link: [review link]. Thanks, Basem." (Wording adapted from the installer template for GrowVera's own clients; the claims checker has not been run on it because it is a message to clients, not profile copy.)
 - Reply to every review calmly and with facts, within the week. Never offer anything in exchange for changing or removing a review.
 - Until there is a real client, there are no reviews, and none are asked for.
 
