@@ -11,7 +11,7 @@ export default function ThreeChecks() {
     <section aria-labelledby="hwc-checks" className="gv-section" style={section()}>
       <div className="gv-container">
         <Eyebrow>What is checked</Eyebrow>
-        <h2 id="hwc-checks" style={h2}>Two checks plus a bonus AI check</h2>
+        <h2 id="hwc-checks" style={h2}>What does the Scorecard check?</h2>
         <ol className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {TITLES.map((title, i) => (
             <Reveal as="li" key={title} delay={i * 80} style={card}>
@@ -25,6 +25,9 @@ export default function ThreeChecks() {
             </Reveal>
           ))}
         </ol>
+        <p style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: "1.5rem 0 0" }}>
+          The bonus check looks at AI answers. Read <a href="/seo-vs-ai-search" style={{ color: "var(--color-accent)", textUnderlineOffset: "3px" }}>How AI answers differ from search results</a> for the wider picture.
+        </p>
       </div>
     </section>
   );

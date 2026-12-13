@@ -391,12 +391,16 @@ export const BILLING_NOTES: readonly string[] = [
 
 export const PRICING_FAQS: readonly Faq[] = [
   {
+    q: "How much does installer marketing cost?",
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceLong(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceLong(getPlan("pipeline"))}, each with a ${minMonths}-month minimum. Prices are in Australian dollars with no GST added.`,
+  },
+  {
     q: "Where should I start?",
-    a: `With the free Scorecard. If it finds problems you want fixed once, ${getPlan("overhaul").name} covers them. The monthly plans are for ongoing work, and every paid plan starts with a call and a written scope.`,
+    a: `With the free Scorecard. If it finds problems you want fixed once, ${getPlan("overhaul").name} (the Enquiry Fix) covers them. The monthly plans are for ongoing work, and every paid plan starts with a call and a written scope.`,
   },
   {
     q: "Is the list on each plan everything I get?",
-    a: "It is what every plan includes. The exact monthly work depends on your lead sources, your website and your Google profile, so it is set out in a written scope that you see before you pay.",
+    a: "Each plan lists what it includes. The exact monthly work depends on your lead sources, your website and your Google profile, so the written scope you see before you pay sets it out in full.",
   },
   {
     q: "Why does Pipeline cost more than Never Miss a Job?",
@@ -408,7 +412,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "How do I cancel a monthly plan?",
-    a: MIN_TERM_LINE,
+    a: `Email ${SITE.email}. ${CANCEL_LINE}`,
   },
   {
     q: "Is the Enquiry Fix credited if I continue?",

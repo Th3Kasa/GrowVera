@@ -8,7 +8,7 @@ import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/how-we-check",
-  title: "Free Enquiry Scorecard for Solar & HVAC Installers",
+  title: "How the Free Installer Scorecard Works",
   description: "How the free installer Scorecard works: two checks plus a bonus AI check on your enquiry path, Google reviews and AI answers, with a worked example.",
 });
 
@@ -24,7 +24,7 @@ function ld() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "How it works", item: PAGE_URL },
+          { "@type": "ListItem", position: 2, name: "How the Scorecard works", item: PAGE_URL },
         ],
       },
       {

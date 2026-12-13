@@ -9,14 +9,14 @@ export const CONTENT: GuideContent = {
   path: "/leads-going-cold",
   eyebrow: "Guide for installers",
   h1: "Why solar and HVAC quotes go quiet, and a follow-up that stays within the rules",
-  lead: "Most quotes don't get a no. They get silence. Here is a simple follow-up rhythm for solar, battery and air conditioning quotes, with message templates and the Spam Act points that apply to texts and emails.",
+  lead: "Many quotes go quiet rather than get a clear no. Here is a simple follow-up rhythm for solar, battery and air conditioning quotes, with message templates and the Spam Act points that apply to texts and emails.",
   description: "A follow-up plan for solar, battery and HVAC quotes that go quiet: timing, call and text templates, and the Spam Act rules for follow-up messages.",
   answer:
-    "Quotes go quiet because the homeowner is comparing, waiting on a partner, or unsure about the rebate. Follow up on a set rhythm: a call the same day, a text two days later, a short email at a week, and one final note at three weeks. Keep every message about their quote, name your business, and give an easy way to say stop.",
+    "Quotes go quiet because the homeowner is comparing, waiting on a partner or unsure about the rebate. Follow up on a fixed rhythm: a call the same day, a text on day 2, an email on day 7 and a final note on day 21. Keep every message about their quote and include an opt-out.",
   sections: [
     {
       id: "why",
-      title: "Why quotes go quiet",
+      title: "Why do quotes go quiet?",
       paragraphs: [
         "A homeowner who asked for a quote is rarely saying no when they go quiet. Common reasons are simpler: they are waiting for two more quotes, their partner hasn't looked yet, or they don't understand how the discount on their quote works.",
         "For batteries in 2027 there is a fixed-date reason too. The federal discount depends on the installation date and steps down on 1 January, 1 March and 1 April 2027, so a quote that sits for a month can change. See [the 2027 battery rebate changes](/battery-rebate-2027-installers).",
@@ -24,8 +24,8 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "rhythm",
-      title: "A follow-up rhythm you can run every week",
-      paragraphs: ["Write it down and run it the same way for every quote, so nothing depends on who remembers."],
+      title: "What follow-up rhythm should you use?",
+      paragraphs: ["Write it down and run it the same way for every quote, so nothing depends on who remembers. It fits [solar and battery](/solar-and-battery) and [ducted air conditioning](/hvac) quotes alike."],
       table: {
         caption: "Follow-up rhythm after a quote is sent",
         head: ["When", "How", "What it does"],
@@ -40,7 +40,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "templates",
-      title: "Message templates",
+      title: "What should the messages say?",
       paragraphs: ["Edit them into your own words. Keep each one about their quote."],
       list: [
         "Day 2 text: \"Hi [name], [your name] from [business] here. Just checking the battery quote came through OK. The discount on it is set by the install date, so happy to talk timing whenever suits. Reply STOP to opt out.\"",
@@ -50,7 +50,7 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "spam-act",
-      title: "The Spam Act points for follow-up texts and emails",
+      title: "What does the Spam Act require for follow-up texts and emails?",
       paragraphs: [
         "Under the Spam Act, a commercial text or email needs consent, must identify the sender, and must include a working way to unsubscribe. A message is commercial if it has any promotional content, or a link to it, even when most of it is factual.",
         "A homeowner who asked you for a quote has a relationship with you about that quote, which is why follow-ups should stay about it. Keep a record of how the enquiry came in. The ACMA's guidance covers consent, identification and unsubscribing in plain terms.",
@@ -65,9 +65,9 @@ export const CONTENT: GuideContent = {
     },
     {
       id: "track",
-      title: "Track it so you can see what works",
+      title: "How do you track which follow-up works?",
       paragraphs: [
-        "A spreadsheet is enough: quote date, source, each follow-up date, outcome. After a couple of months you can see which step brings people back and which source goes quiet most often. That last number feeds straight into [cost per job won by lead source](/shared-vs-exclusive-solar-leads).",
+        "A spreadsheet is enough: quote date, source, each follow-up date, outcome. After a couple of months you can see which step brings people back and which source goes quiet most often. That last number feeds straight into [cost per job won by lead source](/shared-vs-exclusive-solar-leads). The [free Scorecard](/audit#check) checks the path a homeowner uses to ask for a quote from your website.",
       ],
     },
   ],

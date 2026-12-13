@@ -91,7 +91,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <Section id="the-shift" labelledBy="shift-title">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-4">
-            <Eyebrow>List or answer</Eyebrow>
+            <Eyebrow>Search list or AI answer</Eyebrow>
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>{industry.shiftTitle}</h2>
             <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
           </div>
@@ -220,6 +220,9 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
                 </a>
               </li>
             ))}
+            <li>
+              <a href="/leads-going-cold" className="gv-link gv-link-arrow">Why quotes go quiet and how to follow up <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
+            </li>
             <li>
               <a href="/how-we-check" className="gv-link gv-link-arrow">How the free Scorecard is checked <ArrowRight size={14} weight="bold" aria-hidden="true" /></a>
             </li>

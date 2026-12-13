@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
 import { SITE } from "@/lib/site";
 import { guideRoute, guideStructuredData } from "./meta";
@@ -50,11 +51,12 @@ export default function Guide({ content }: { content: GuideContent }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section aria-labelledby="guide-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "clamp(2.5rem, 5vw, 3.5rem)", borderBottom: "1px solid var(--color-border)" }}>
         <div className="gv-container">
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: route.title }]} />
           <Eyebrow>{content.eyebrow}</Eyebrow>
           <h1 id="guide-title" style={{ ...h1, maxWidth: "48rem" }}>{content.h1}</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>{content.lead}</p>
           <p style={{ margin: "1rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>
-            By {SITE.founderFirstName}, GrowVera · Updated <time dateTime={route.updated}>{formatIsoDate(route.updated)}</time>
+            By <a href="/about" className="gv-link">{SITE.founderFirstName}</a>, GrowVera · Updated <time dateTime={route.updated}>{formatIsoDate(route.updated)}</time>
           </p>
         </div>
       </section>

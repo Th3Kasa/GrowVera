@@ -7,9 +7,9 @@
 export interface GuideDetails { title: string; published: string; updated: string }
 
 export const GUIDE_DETAILS: Record<string, GuideDetails> = {
-  "/battery-rebate-2027-installers": { title: "Battery Rebate Changes 2027: What Installers Need to Know", published: "2026-12-12", updated: "2026-12-12" },
-  "/shared-vs-exclusive-solar-leads": { title: "Shared vs Exclusive Solar Leads: An Installer's Guide", published: "2026-12-12", updated: "2026-12-12" },
-  "/leads-going-cold": { title: "Why Solar and HVAC Leads Go Cold, and How to Follow Up", published: "2026-12-12", updated: "2026-12-12" },
-  "/missed-calls": { title: "Missed-Call Text-Back for Installers: Own It or Rent It", published: "2026-12-12", updated: "2026-12-12" },
-  "/google-reviews-for-installers": { title: "Google Reviews for Installers: How to Ask, Within the Rules", published: "2026-12-12", updated: "2026-12-12" },
+  "/battery-rebate-2027-installers": { title: "Battery Rebate Changes 2027 for Installers", published: "2026-12-12", updated: "2026-12-12" },
+  "/shared-vs-exclusive-solar-leads": { title: "Shared vs Exclusive Solar Leads for Installers", published: "2026-12-12", updated: "2026-12-12" },
+  "/leads-going-cold": { title: "Why Solar and HVAC Leads Go Cold",published: "2026-12-12", updated: "2026-12-12" },
+  "/missed-calls": { title: "Missed-Call Text-Back for Installers", published: "2026-12-12", updated: "2026-12-12" },
+  "/google-reviews-for-installers": { title: "Google Reviews for Installers: How to Ask", published: "2026-12-12", updated: "2026-12-12" },
 };

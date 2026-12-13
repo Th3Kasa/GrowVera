@@ -97,17 +97,18 @@ export function absoluteUrl(path: string): string {
  * Bump a page's date when its visible content changes. A route in INDEXABLE_ROUTES without an entry fails seo:check.
  */
 export const ROUTE_LASTMOD: Record<string, string> = {
-  "/": "2026-12-12",
-  "/audit": "2026-12-12",
-  "/pricing": "2026-12-12",
-  "/how-we-check": "2026-12-12",
-  "/seo-vs-ai-search": "2026-12-12",
+  "/": "2026-12-13",
+  "/audit": "2026-12-13",
+  "/pricing": "2026-12-13",
+  "/how-we-check": "2026-12-13",
+  "/about": "2026-12-13",
+  "/seo-vs-ai-search": "2026-12-13",
   "/privacy": "2026-12-12",
   "/terms": "2026-12-12",
   "/disclaimer": "2026-12-12",
-  "/hvac": "2026-12-12",
-  "/solar-and-battery": "2026-12-12",
-  "/battery-rebate-2027-installers": "2026-12-12",
+  "/hvac": "2026-12-13",
+  "/solar-and-battery": "2026-12-13",
+  "/battery-rebate-2027-installers": "2026-12-13",
 };
 
 /**
@@ -128,6 +129,7 @@ export const INDEXABLE_ROUTES = [
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
@@ -198,6 +200,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         email: SITE.email,
         identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
         areaServed: { "@type": "Country", name: "Australia" },
+        founder: { "@id": `${SITE_URL}/about#basem` },
       },
       {
         "@type": "WebSite",

@@ -36,14 +36,21 @@ export function guideStructuredData(path: string, headline: string, description:
         datePublished: route.published,
         dateModified: route.updated,
         mainEntityOfPage: `${SITE_URL}${path}`,
-        author: { "@type": "Person", name: SITE.founderFirstName, worksFor: { "@id": orgId } },
+        author: {
+          "@type": "Person",
+          "@id": `${SITE_URL}/about#basem`,
+          name: SITE.founderFirstName,
+          url: `${SITE_URL}/about`,
+          jobTitle: "Founder",
+          worksFor: { "@id": orgId },
+        },
         publisher: { "@id": orgId },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: headline, item: `${SITE_URL}${path}` },
+          { "@type": "ListItem", position: 2, name: route.title, item: `${SITE_URL}${path}` },
         ],
       },
     ],

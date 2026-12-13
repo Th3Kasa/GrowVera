@@ -13,10 +13,10 @@ import { SCORECARD_TURNAROUND_LINE } from "./claims";
  * without Basem reading it first.
  */
 export const FREE_CHECK_METHOD: readonly string[] = [
-  "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data.",
+  "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and your business details in a form Google can read.",
   "Your Google rating and review count, next to up to 3 nearby installers.",
   "As a bonus, whether AI assistants name you for 5 questions a homeowner would ask, and who they name instead.",
-  "Fixes to look at first, each marked as do-it-yourself, in the Enquiry Fix or in a monthly plan. With your consent, we also time one test enquiry.",
+  "Fixes to look at first, each marked as something you can do yourself, part of the Enquiry Fix or part of a monthly plan. With your consent, we also time one test enquiry.",
 ];
 
 /** Same list as FREE_CHECK_METHOD. Kept so existing imports keep working. */

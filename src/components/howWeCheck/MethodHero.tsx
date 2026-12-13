@@ -7,23 +7,23 @@ import FounderNote from "@/components/FounderNote";
 
 /** The definition a search or AI answer can quote: 40 to 60 words, plain, no claims. */
 export const SCORECARD_ANSWER =
-  "The free Scorecard is a one-page check of how a solar, battery or HVAC installer looks to a homeowner: the website enquiry path on a phone, Google reviews next to nearby installers, and whether AI assistants name the business. " + (freeCheckLive() ? "Basem sends each one by email." : "Basem checks each one by hand and emails it.") + " No logins are needed.";
+  "The free Scorecard is a one-page check of how an Australian solar, battery or ducted air conditioning (HVAC) installer looks to a homeowner: the website enquiry path on a phone, Google reviews next to nearby installers, and whether AI assistants name the business. " + (freeCheckLive() ? "Basem sends each one by email." : "Basem checks each one by hand and emails it.") + " No logins are needed.";
 
 export default function MethodHero() {
   return (
     <section aria-labelledby="hwc-title" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
       <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-end">
         <div className="lg:col-span-7">
-          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "How it works" }]} />
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "How the Scorecard works" }]} />
           <Eyebrow>The method</Eyebrow>
           <h1 id="hwc-title" style={h1}>How the free installer Scorecard works</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            Two checks plus a bonus AI check: your website’s enquiry path on a phone, your Google reviews next to nearby installers, and whether AI assistants name you. Ask for a free Scorecard. {freeCheckLive() ? "It checks your website, Google reviews and AI answers, then Basem sends it to you by email." : "Basem checks your website, Google reviews and AI answers by hand, then emails it to you."} That is the only step you need. Paid work is optional and starts only after a written scope you agree to.
+            Ask for a free Scorecard and get a one-page check of your enquiry path (how a homeowner gets from your site to a quote request), your Google reviews and whether AI assistants name you. {freeCheckLive() ? "Basem reads it, then emails it to you." : "Basem checks it by hand, then emails it to you."}
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
           </p>
-          <div style={{ marginTop: "1.5rem" }}><FounderNote compact /></div>
+          <div style={{ marginTop: "1.5rem" }}><FounderNote compact href="/about" /></div>
         </div>
         <div className="lg:col-span-5">
           <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "10rem", margin: "0 0 0.75rem" }} />
