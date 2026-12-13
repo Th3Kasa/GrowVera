@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const p: CSSProperties = { ...body, margin: "0 0 1.1rem", maxWidth: "65ch" };
-const cell: CSSProperties = { padding: "0.7rem 0.9rem 0.7rem 0", borderTop: "1px solid var(--color-border)", verticalAlign: "top", color: "var(--color-text-body)" };
+const cell: CSSProperties = { padding: "0.7rem 0.9rem", textAlign: "center", borderTop: "1px solid var(--color-border)", verticalAlign: "top", color: "var(--color-text-body)" };
 const th: CSSProperties = { ...cell, fontWeight: 600, borderTop: 0, color: "var(--color-text)", whiteSpace: "nowrap" };
 
 function PlannedStudyView({ planned }: { planned: PlannedStudy }) {
