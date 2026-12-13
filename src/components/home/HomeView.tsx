@@ -26,10 +26,10 @@ import { StepsPricingSection } from "./sections";
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then Basem sends it to you by email. No fixed time." : "Not instant. Basem checks it by hand and emails it. No fixed number of days." },
-  { q: "Does the Scorecard check how fast I reply to leads?", a: "No. That is for the call." },
-  { q: "Do I need to give you website or Google logins?", a: "No." },
-  { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody honestly can. We fix what homeowners see and how enquiries are followed up." },
-  { q: "Who actually does the work?", a: "Basem does." },
+  { q: "Does the Scorecard check how fast I reply to leads?", a: "Not by default. If you agree to it, we send one test enquiry and time how long the reply takes. Otherwise it is a topic for the call." },
+  { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard uses public information: your website, your Google listing and what AI assistants say about your area." },
+  { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
+  { q: "Who actually does the work?", a: "Basem does. " + (freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand before it is emailed.") + " He also takes the call if you book one." },
   { q: "Is there a long-term lock-in?", a: "Monthly plans have a 3-month minimum, then month to month. Cancel by email, with no exit fee." },
 ];
 
@@ -59,7 +59,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <h1 id="home-title" style={h1}>
               Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
             </h1>
-            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Paying for leads that never call you back?</p>
+            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Homeowners often compare several installers before they choose one.</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
               Before they reply, homeowners look you up. Your free Scorecard shows what they find, and what to fix first.
             </p>
@@ -87,7 +87,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
 
       {/* 3. The pain in the visitor's own numbers; the next step sits under the result. */}
       <Section id="calculator" labelledBy="calculator-title">
-        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="Your own numbers" title="What do cold leads cost you?" intro="Change any number. Nothing you type is sent anywhere." />
+        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="Your own numbers" title="What do cold leads cost, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
         <StakeEstimator cta={{ href: "#check", label: CTA.hero }} />
       </Section>
 
@@ -96,8 +96,10 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-6">
             <Eyebrow>What homeowners check</Eyebrow>
-            <h2 id="solution-title" style={h2}>Before they call back, homeowners look you up.</h2>
-            <p style={{ ...body, margin: "1rem 0 1.5rem", maxWidth: "34rem" }}>The Scorecard checks the same three things they do.</p>
+            <h2 id="solution-title" style={h2}>What do homeowners check before they call back?</h2>
+            <p style={{ ...body, margin: "1rem 0 1.5rem", maxWidth: "34rem" }}>
+              They look at your website on a phone, your Google reviews next to nearby installers, and whether AI assistants name you. GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. Its free Scorecard checks those three things. {freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand before it is emailed."}
+            </p>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "1rem" }}>
               {LOOKUPS.map(({ icon: Icon, title, text }) => (
                 <li key={title} style={{ display: "grid", gridTemplateColumns: "2.5rem 1fr", gap: "0.9rem", alignItems: "start" }}>
@@ -111,6 +113,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
                 </li>
               ))}
             </ul>
+            <p style={{ ...muted, margin: "1.25rem 0 0" }}>
+              Read the <a href="/solar-and-battery" className="gv-link">Solar & Battery installers</a> page or the <a href="/hvac" className="gv-link">HVAC installers</a> page.
+            </p>
             <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "11rem", marginTop: "1.25rem" }} />
           </div>
           <div className="lg:col-span-6" style={{ display: "grid", gap: "1.5rem" }}>
@@ -152,7 +157,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
-              <h2 id="faq-title" style={h2}>Questions</h2>
+              <h2 id="faq-title" style={h2}>Questions installers ask before requesting a Scorecard</h2>
               <p style={{ ...muted, margin: "0.75rem 0 1.1rem" }}>Ask Basem anything else on a call.</p>
               <BookLink label={CTA.talkShort} />
               <LoopVideo name="breeze" ratio="1 / 1" className="gv-loop-soft hidden lg:block" style={{ width: "13rem", marginTop: "1.5rem" }} />
@@ -174,11 +179,11 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div style={{ maxWidth: "44rem" }}>
           <Eyebrow>Who you&apos;ll deal with</Eyebrow>
           <h2 id="founder-title" style={h2}>Basem learned what a clear answer is worth.</h2>
-          <p style={{ ...body, margin: "0 0 0.9rem" }}>
+          <p style={{ ...body, margin: "0 0 1rem" }}>
             Before GrowVera, Basem looked after 450 clients at a Sydney financial advice practice and answered 60 to 80 of their questions a week. He learned that trust is won or lost in how quickly and clearly you answer.
           </p>
           <p style={{ ...body, margin: "0 0 1.25rem" }}>
-            A homeowner sizing up an installer decides the same way, in seconds, before anyone has replied. GrowVera shows you what they see.
+            A homeowner sizing up an installer often decides the same way, before anyone has replied. GrowVera shows you what they see.
           </p>
           <FounderNote compact />
           <p style={{ margin: "1.25rem 0 0" }}>

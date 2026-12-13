@@ -24,6 +24,9 @@ export default function CheckCta() {
             {`Talk to ${SITE.founderFirstName}`}
           </a>
         </div>
+        <p style={{ width: "100%", margin: 0, fontSize: "0.95rem", color: "var(--color-on-dark-92)", lineHeight: 1.6 }}>
+          Also see how we work with <a href="/solar-and-battery" style={{ color: "#fff", textUnderlineOffset: "3px" }}>Solar & Battery installers</a> and <a href="/hvac" style={{ color: "#fff", textUnderlineOffset: "3px" }}>HVAC installers</a>.
+        </p>
       </div>
     </section>
   );

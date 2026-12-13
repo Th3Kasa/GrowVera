@@ -38,7 +38,7 @@ export default function MethodSteps() {
       <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
         <div className="lg:col-span-4">
           <Eyebrow>Four steps</Eyebrow>
-          <h2 id="hwc-steps" style={h2}>Four steps, in order.</h2>
+          <h2 id="hwc-steps" style={h2}>What happens after I ask for a Scorecard?</h2>
           <p style={muted}>Only the first step is needed. Each paid step starts with a call and a written scope.</p>
         </div>
         <Reveal as="ol" className="gv-timeline lg:col-span-8">
