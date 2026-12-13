@@ -19,7 +19,7 @@ function formatIsoDate(iso: string): string {
 
 const p: CSSProperties = { ...body, margin: "0 0 1.1rem", maxWidth: "65ch" };
 const heading = (first: boolean): CSSProperties => ({ ...h2, fontSize: "var(--step-5)", margin: first ? "0 0 1rem" : "3rem 0 1rem" });
-const cell: CSSProperties = { padding: "0.7rem 0.9rem 0.7rem 0", borderTop: "1px solid var(--color-border)", verticalAlign: "top", color: "var(--color-text-body)" };
+const cell: CSSProperties = { padding: "0.7rem 0.9rem", textAlign: "center", borderTop: "1px solid var(--color-border)", verticalAlign: "top", color: "var(--color-text-body)" };
 const headCell: CSSProperties = { ...cell, fontWeight: 600, borderTop: 0, color: "var(--color-text)" };
 
 /**
@@ -98,8 +98,8 @@ export default function Guide({ content }: { content: GuideContent }) {
                 )}
                 {sec.table && (
                   <div style={{ overflowX: "auto", maxWidth: "100%" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse", margin: "0 0 0.75rem", fontSize: "var(--step-1)" }}>
-                    <caption style={{ textAlign: "left", fontSize: "0.9rem", color: "var(--color-text-muted)", padding: "0 0 0.6rem" }}>{sec.table.caption}</caption>
+                  <table style={{ width: "100%", marginInline: "auto", borderCollapse: "collapse", margin: "0 auto 0.75rem", fontSize: "var(--step-1)" }}>
+                    <caption style={{ textAlign: "center", fontSize: "0.9rem", color: "var(--color-text-muted)", padding: "0 0 0.6rem" }}>{sec.table.caption}</caption>
                     <thead>
                       <tr>
                         {sec.table.head.map((h) => (

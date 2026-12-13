@@ -14,7 +14,7 @@ import { getStat } from "@/lib/publicStats";
 import { freeCheckLive, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead, muted } from "./ui";
-import { StepsPricingSection } from "./sections";
+import { StepsPricingSection, type StepsPricingCopy } from "./sections";
 
 /**
  * Homepage. Copy rules (owner, 10 and 13 Dec 2026): pain first, plain words, one ask per
@@ -48,6 +48,16 @@ const LOOKUPS = [
 
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
+
+const HOME_STEPS: StepsPricingCopy = {
+  eyebrow: "From Scorecard to monthly plan",
+  heading: "You pay nothing until you have agreed a written scope.",
+  lead: "Each step is optional, and you can stop after the Scorecard.",
+  stepText: {
+    call: "Optional. Basem walks you through what to fix first.",
+    fix: "A fixed list of changes, written down and agreed before any payment.",
+  },
+};
 
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const leadPrice = getStat("solarquotes-lead");
@@ -156,7 +166,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       </Section>
 
       {/* 6. How it works and what it costs (shared with the industry pages). */}
-      <StepsPricingSection />
+      <StepsPricingSection copy={HOME_STEPS} />
 
       {/* 7. FAQ: exactly the six questions above. "Who actually does the work?" covers the founder. */}
       <Section id="faq" labelledBy="faq-title">
