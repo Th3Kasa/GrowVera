@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../src/lib/claims";
+import { APPROVED_SENTENCES, FOUNDER_PROFILE_URLS, findBannedClaims, findNamedBannedPhrases, formatClaimHits, type ClaimOptions } from "../src/lib/claims";
 import { describeEnginesUsed, formatEngineList, hiddenEngines, publicEngines } from "../src/lib/answerEngines";
 import { FAQS, OFFERS } from "../src/lib/tiers";
 import { publicLadderText, pricingStructuredData } from "../src/lib/plans";
@@ -97,6 +97,14 @@ function selfTest() {
     assert.ok(findBannedClaims(loose, { engines: false, allowLegalParty: true }).length > 0, `allowance must not cover: ${loose}`);
     assert.ok(findNamedBannedPhrases(loose, { allowLegalParty: true }).length > 0, `named allowance must not cover: ${loose}`);
   }
+  // Founder profile link: the exact URL passes, the surname elsewhere still fails.
+  for (const url of FOUNDER_PROFILE_URLS) {
+    const payload = `{"href":"${url}","target":"_blank"}`;
+    assert.deepEqual(findBannedClaims(payload, { engines: false }), [], `profile URL must pass: ${url}`);
+    assert.deepEqual(findNamedBannedPhrases(payload), [], `profile URL must pass the named guard: ${url}`);
+    assert.ok(findNamedBannedPhrases(`${payload} Basem Morkos`).length > 0, "surname outside the profile URL must still fail");
+  }
+  assert.ok(findNamedBannedPhrases("https://www.linkedin.com/in/basem-morkos-2/").length > 0, "only the exact profile URL passes");
   const allowed = [
     "Our services come with guarantees that cannot be excluded under the Australian Consumer Law.",
     "Consumer guarantees under the Australian Consumer Law apply where the law says they apply.",
