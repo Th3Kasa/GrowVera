@@ -92,7 +92,7 @@ export default function AboutPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 id="about-title" style={h1}>Meet Basem, the founder behind GrowVera</h1>
             <p style={{ ...lead, margin: "0 0 var(--space-4)" }}>
-              Basem spent years answering client questions in financial advice. Now he checks what homeowners see when they look up a solar, battery or HVAC installer.
+              A homeowner sizes up an installer before anyone replies. After years of answering client questions in financial advice, Basem built GrowVera to show you what they see.
             </p>
             <FounderNote />
           </div>

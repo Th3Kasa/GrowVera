@@ -154,7 +154,7 @@ export const INDUSTRIES: readonly Industry[] = [
     h1: "Ducted air conditioning leads: the first clear quote back often wins",
     photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
-      q: "Which ducted air conditioning enquiries get answered first?",
+      q: "Which ducted air conditioning leads get answered first?",
       a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
     sub: "A heatwave fills the inbox with ducted air conditioning leads while your crew is up on roofs and nobody is at the phone. A household that has asked three firms for a price tends to take the quote that lands first and reads clearly. The free Scorecard shows what that household sees when they check you: the enquiry form on a phone, your Google reviews beside nearby installers, and what AI assistants say about ducted systems.",
@@ -162,7 +162,7 @@ export const INDUSTRIES: readonly Industry[] = [
       title: "Enquiries land on a hot day, while your team is on the roof",
       paras: [
         "On the first hot stretch of the season the phone and the enquiry form both light up. Your team is in a roof space or on a ladder, and the form sits unread until the van is back.",
-        "A household that has just lost its cooling wants a price, so it writes to several firms and reads whatever arrives first. If your reply comes after theirs, or the form was awkward on a phone, your quote is read second, if at all. A buried phone number and a thin review count show before you say a word.",
+        "A household that has just lost its cooling wants a price, so it writes to several firms and reads whatever arrives first. If your reply comes after theirs, or the form was awkward on a phone, your quote may be read second. A buried phone number and a thin review count can show before you say a word.",
       ],
     },
     checksTitle: "What homeowners check before they call you back about a ducted quote",
@@ -235,18 +235,18 @@ export const INDUSTRIES: readonly Industry[] = [
     path: "/solar-and-battery",
     title: "Solar Installer Leads and Battery Quotes | GrowVera",
     metaDescription: "Solar installer leads in Australia: a free Enquiry & Visibility Scorecard checks your quote path, Google reviews and AI answers about batteries.",
-    h1: "Solar installer leads get three quotes, then pick the clearest reply",
+    h1: "Solar installer leads: three quotes, and the clearest reply often wins",
     photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
-      q: "What decides a solar installer's leads after the rebate news?",
+      q: "What decides which solar installer leads win after the rebate news?",
       a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
     sub: "In 2027 homeowners are asking about the battery rebate, and many collect three quotes before they choose. Solar installer leads tend to go to the installer whose reply is clear and arrives first. The free Scorecard shows what a homeowner finds when they look you up: your quote path on a phone, your Google reviews beside nearby installers, and whether AI assistants name you for batteries.",
     problem: {
       title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [
-        "A homeowner reads that the battery discount is changing, asks for quotes, and gets three replies. The one that explains the rebate dates plainly and is easy to answer from a phone gets the call. The others get a polite no, or silence.",
-        "The price of that is a quote that was good and never read. You do the site visit and build the number, then hear the job went to whoever was clearer sooner. A hidden quote button, a Google profile with thin reviews and a battery page that says nothing about the dates all nudge the homeowner towards the next name.",
+        "A homeowner reads that the battery discount is changing, asks for quotes, and gets three replies. The one that explains the rebate dates plainly and is easy to answer from a phone tends to get the call. The others may get a polite no, or silence.",
+        "The price of that is a quote that was good and never read. You do the site visit and build the number, and the job can go to whoever was clearer sooner. A hidden quote button, a thin Google profile or a battery page silent on the dates can nudge a homeowner towards the next name.",
       ],
     },
     checksTitle: "What homeowners check before they call you back on a battery quote",

@@ -8,7 +8,7 @@ const NOT_CHECKED = [
   "Your search rankings. It does not report where your pages appear in a list of results.",
   "Your ads, social media posts or email campaigns.",
   "Your enquiries, sales or jobs won. It cannot see your numbers.",
-  "Anything private. It reads public pages and what AI assistants say, so nothing needs a login.",
+  "Anything private. It reads public pages and what AI assistants say.",
 ] as const;
 
 export default function Limits() {

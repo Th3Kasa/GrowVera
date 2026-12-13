@@ -31,7 +31,7 @@ import { StepsPricingSection } from "./sections";
 
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
-  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then arrives by email. There is no fixed time." : "Not instant. It is prepared by hand and emailed to you. There is no fixed number of days." },
+  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then arrives by email. There is no fixed time." : "Not instant. It is emailed to you, with no fixed number of days." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "Not by default. If you agree to it, we send one test enquiry and time how long the reply takes. Otherwise it is a topic for the call." },
   { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard is free and works from public information: your website, your Google listing and what AI assistants say about your area." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
@@ -85,7 +85,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
 
       {/* 2. The pain, in one published figure. */}
       <Section id="why" labelledBy="why-title" tint>
-        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find sends them to the next name on the list." />
+        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find can send them to the next name on the list." />
         <Reveal className="gv-e1" style={{ ...card, maxWidth: "40rem" }}>
           <StatFigure stat={leadPrice} size="small" />
         </Reveal>
@@ -102,9 +102,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
           <div className="lg:col-span-6">
             <Eyebrow>What homeowners check</Eyebrow>
-            <h2 id="solution-title" style={h2}>What do homeowners check before they call back?</h2>
+            <h2 id="solution-title" style={h2}>What does a homeowner see when they look you up?</h2>
             <p style={{ ...body, margin: "1rem 0 1.5rem", maxWidth: "34rem" }}>
-              GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. The free Scorecard shows what a homeowner sees when they look you up: your website enquiry path on a phone, your Google reviews next to nearby installers, and whether AI assistants name you.
+              GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. It shows what a homeowner sees when they look you up.
             </p>
             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "1rem" }}>
               {LOOKUPS.map(({ icon: Icon, title, text }) => (
@@ -208,7 +208,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           </div>
           <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>Find out what a homeowner finds before they call you back.</h2>
           <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: "1rem 0 1.75rem" }}>
-            Send your business name, trade and suburb. The Scorecard is free, and there is no obligation.
+            Ask for your free Scorecard. No obligation.
           </p>
           <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
         </div>
