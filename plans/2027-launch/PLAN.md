@@ -64,6 +64,6 @@ Until a dependency lands, build against the report's decisions and leave a `TODO
 - VPS: host, SSH user, port; add the coordinator's public key to that user's `~/.ssh/authorized_keys`.
 - Buy 4 lookalike domains, 10 InboxKit inboxes, Instantly Growth; start warm-up by 23 Dec.
 - Apply for Google Business Profile API access (for OpenGMB). Register the free ABN Lookup GUID. Supply `GOOGLE_PLACES_API_KEY`.
-- Book the one-hour legal check before 12 Jan with WS3's pack.
+- Legal check: deferred until 7 monthly clients (owner decision 13 Dec 2026). Use WS3's pack in `docs/legal/` when the trigger is met.
 - Line up 3-5 founding clients at A$495.
 - Basem's photo, three-line bio and LinkedIn URL for the site.
