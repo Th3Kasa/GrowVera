@@ -170,7 +170,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What does marketing for an HVAC installer cover?",
       a: "Marketing for an HVAC or ducted air conditioning installer covers how a homeowner finds you and asks for a quote: a website where an enquiry is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your systems and suburbs that AI assistants can quote. The free Scorecard checks all three first.",
     },
-    sub: "Before a household books a measure and quote, they look you up. The free Scorecard shows you what they find: your enquiry form on a phone, your Google reviews against nearby HVAC businesses, and what AI assistants say about ducted systems. Then you know what to fix first.",
+    sub: "GrowVera is a Sydney-based service for Australian HVAC and ducted air conditioning installers. Before a household books a measure and quote, they look you up. The free Scorecard shows what they find: your enquiry form on a phone, your Google reviews against nearby HVAC businesses, and what AI assistants say about ducted air conditioning. Then you know what to fix first.",
     checks: [
       { title: "Website enquiry path", text: "Can a household in Castle Hill ask for a ducted quote from a phone without hunting for the link?" },
       { title: "Google reviews next to nearby installers", text: "Your rating and review count lined up against up to three HVAC installers in the Hills District." },
@@ -196,10 +196,10 @@ export const INDUSTRIES: readonly Industry[] = [
         ],
       },
     },
-    shiftTitle: "Ask an AI assistant who installs ducted air-con, and it names a few businesses.",
+    shiftTitle: "Ask an AI assistant who installs ducted air conditioning, and it names a few businesses.",
     dated: {
       title: "NSW air conditioner discounts to June 2027",
-      intro: "Households comparing ducted quotes ask whether a discount applies to them. Your site can answer that before they ring someone else.",
+      intro: "Households comparing quotes ask whether an air conditioner discount applies to them. Your site can answer that before they ring someone else.",
       items: [
         { when: "Now to 30 June 2027", text: "In eligible NSW postcodes, a larger air conditioner discount runs until June 2027 or until funding runs out. Installs must be finished by 30 June 2027." },
         { when: "No set end date", text: "Outside those postcodes, the NSW Energy Savings Scheme discount on efficient air conditioners has no closing date as of December 2026." },
@@ -217,7 +217,7 @@ export const INDUSTRIES: readonly Industry[] = [
       agency: "Partly. SEO aims at search results. We check what an assistant tells a Castle Hill household about ducted installs, and which dealer lists it leans on.",
       seo: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position.",
       promise: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand.",
-      timing: "There is no fixed timeframe. A listing fix can go live the same day. A directory can take weeks to refresh.",
+      timing: "There is no fixed timeframe. Some fixes show quickly, and directories can take weeks to refresh.",
       extra: [
         { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
         { q: "Should my site mention the NSW air-con discount?", a: "If you install in NSW and use an Accredited Certificate Provider, yes, in plain words with the end date. We only write what you confirm is true for your business." },
@@ -242,7 +242,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What does marketing for a Solar & Battery installer cover?",
       a: "Marketing for a Solar & Battery installer covers how a homeowner finds you and asks for a quote: a website where a quote request is easy from a phone, a Google Business Profile with recent reviews, and clear public facts about your batteries and service areas that AI assistants can quote. The free Scorecard checks all three first.",
     },
-    sub: "Homeowners compare installers before they reply to a quote. The free Scorecard shows what they see: your quote path on a phone, your Google reviews beside nearby solar installers, and whether AI assistants name you for batteries. You get the first fixes to make.",
+    sub: "GrowVera is a Sydney-based service for Australian Solar & Battery installers. Homeowners compare installers before they reply to a quote. The free Scorecard shows what they see: your quote path on a phone, your Google reviews beside nearby solar installers, and whether AI assistants name you for batteries. You get the first fixes to make.",
     checks: [
       { title: "Website enquiry path", text: "Can a homeowner in Penrith tap to call and ask for a battery quote from a phone in a few taps?" },
       { title: "Google reviews next to nearby installers", text: "Your rating and review count side by side with up to three solar installers in Western Sydney." },
@@ -291,7 +291,7 @@ export const INDUSTRIES: readonly Industry[] = [
       agency: "Partly. SEO aims at your pages in a results list. We look at what an assistant tells a Penrith homeowner about battery installs, and which sources it uses.",
       seo: "A little. Separate pages for battery retrofits and each suburb help ordinary search too. No search position is promised.",
       promise: "No. Battery questions get different answers on different days, so nobody can honestly promise a place. You see where you stand and which fix comes first.",
-      timing: "There is no fixed timeframe. A website fix can be made straight away, while review sites update more slowly.",
+      timing: "There is no fixed timeframe. A website fix can show up quickly, while review sites update more slowly.",
       extra: [
         { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
         { q: "Will the 2027 battery rebate changes affect my leads?", a: "We can't say how any one business will be affected. What we can check is whether your site and Google profile answer the questions homeowners are asking about the dates, so a quote request isn't lost to someone who did." },

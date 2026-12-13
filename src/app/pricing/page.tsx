@@ -84,7 +84,7 @@ export default function PricingPage() {
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
                 Every price is on this page. Start with the free Scorecard. Paid work starts after a call and a written scope you agree to.
               </p>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{GST_LINE}</p>
+              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
             </div>
             <div className="lg:col-span-5">
               {/* The cast stands on the free offer, as on the home hero. Decorative. */}
@@ -127,6 +127,7 @@ export default function PricingPage() {
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{TOOLS_LINE}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{DOLLAR_EXAMPLE_LINE}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{CANCEL_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
           </div>
         </div>
       </section>
