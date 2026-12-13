@@ -76,7 +76,7 @@ export const CONTENT: GuideContent = {
   ],
   sources: [
     { label: "WhySolar: Exclusive vs shared solar leads (a lead seller's own page, shown as an example of seller claims)", url: "https://www.whysolar.com.au/blog/exclusive-vs-shared-solar-leads", date: "published 18 February 2026" },
-    { label: "Clean Energy Regulator: announced battery program changes", url: "https://cer.gov.au/news-and-media/news/2026/december/changes-announced-to-cheaper-home-batteries-program", date: "published 11 December 2026" },
+    { label: "Clean Energy Regulator: Changes announced to the Cheaper Home Batteries Program", url: "https://cer.gov.au/news-and-media/news/2026/december/changes-announced-to-cheaper-home-batteries-program", date: "published 11 December 2026" },
   ],
   related: [
     { href: "/leads-going-cold", label: "Why leads go cold, and how to follow up" },
