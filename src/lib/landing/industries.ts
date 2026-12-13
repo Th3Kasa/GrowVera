@@ -22,6 +22,7 @@
  *   - Engine names are never used: the pages say "AI assistants".
  */
 import { FICTIONAL_BUSINESSES as F, type ChatSample, type SearchSample } from "@/lib/samplePreview";
+import type { StepsPricingCopy } from "@/components/home/sections";
 
 export type IndustryGroup = "trades" | "professional" | "health-beauty";
 
@@ -128,6 +129,8 @@ export interface Industry {
   faqs: readonly IndustryFaq[];
   rules?: IndustryRules;
   related: readonly string[];
+  /** Copy for the shared StepsPricingSection on this page. Omit to use the default copy. */
+  stepsCopy?: StepsPricingCopy;
 }
 
 /** Terms clause 3: nothing is published without the client's written approval. */
@@ -223,6 +226,16 @@ export const INDUSTRIES: readonly Industry[] = [
       { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
     ],
     related: ["solar-battery"],
+    stepsCopy: {
+      eyebrow: "From quote check to monthly plan",
+      heading: "Hot-day enquiries do not wait. Start free, then agree the work in writing.",
+      lead: "Start with a free Scorecard, agree the work in writing, and pay only after that.",
+      showGst: false,
+      stepText: {
+        call: "Go through the Scorecard together, with your busy-season enquiry path in front of you.",
+        fix: "A written work list for the enquiry form, phone number and Google profile, agreed before you pay.",
+      },
+    },
   },
   {
     slug: "solar-battery",
@@ -309,6 +322,16 @@ export const INDUSTRIES: readonly Industry[] = [
       { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
     ],
     related: ["hvac"],
+    stepsCopy: {
+      eyebrow: "From rebate questions to monthly plan",
+      heading: "Rebate questions need a clear answer. Start free, then agree the work in writing.",
+      lead: "The 2027 battery rebate sends homeowners to several installers. Agree the work in writing, and pay only after that.",
+      showGst: false,
+      stepText: {
+        call: "Go through the Scorecard together, with the rebate questions your homeowners ask in mind.",
+        fix: "A written work list for the quote form, Google profile and battery page, agreed before you pay.",
+      },
+    },
   },
 ];
 
@@ -331,9 +354,16 @@ export function isHealthIndustry(industry: Industry): boolean {
   return HEALTH_SLUGS.includes(industry.slug);
 }
 
+/** Page strings from the shared steps section, if the record sets its own copy. */
+function stepsCopyStrings(industry: Industry): string[] {
+  const s = industry.stepsCopy;
+  if (!s) return [];
+  return [s.eyebrow ?? "", s.heading, s.lead ?? "", ...(["scorecard", "call", "fix", "monthly"] as const).map((k) => s.stepText?.[k] ?? "")];
+}
+
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a)].join("\n");
+  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a), ...stepsCopyStrings(industry)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -356,6 +386,7 @@ export function industryCopy(industry: Industry): string {
     industry.faqTitle,
     industry.relatedTitle,
     industry.closingLine,
+    ...stepsCopyStrings(industry),
     industry.answer.q,
     industry.answer.a,
     ...industry.checks.flatMap((c) => [c.title, c.text]),

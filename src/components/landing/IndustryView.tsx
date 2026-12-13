@@ -145,7 +145,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       ) : null}
 
       {/* 4. Shared with home: how it works and what it costs. */}
-      <StepsPricingSection ctaHref={CLOSING_FORM} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
+      <StepsPricingSection copy={industry.stepsCopy} ctaHref={CLOSING_FORM} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 
       {/* 7. Industry FAQ, mirrored in FAQPage JSON-LD (src/lib/landing/schema.ts). */}
       <Section id="industry-faq" labelledBy="faq-title">
