@@ -252,12 +252,10 @@ const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
 };
 
 /**
- * Which value the site writes into /book?plan= and data-plan-card. "slug" is the target (readable names);
- * it stays "id" until /book keys its plan names with bookPlanNames() (src/app/book/page.tsx, WS1),
- * because /book only recognises the keys it is given. TODO(WS1): flip to "slug" once that lands.
- * planFromParam accepts both either way.
+ * Which value the site writes into /book?plan= and data-plan-card: the readable slug. /book keys its plan
+ * names with bookPlanNames() (slug and legacy id), and planFromParam accepts both.
  */
-export const PLAN_PARAM: "slug" | "id" = "id";
+export const PLAN_PARAM: "slug" | "id" = "slug";
 
 /** The /book?plan= value for a plan, per PLAN_PARAM. */
 export function planParam(plan: PublicPlan): string {
