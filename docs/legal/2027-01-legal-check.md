@@ -1,4 +1,6 @@
-# Legal check before launch (one hour, before 12 Jan 2027)
+# Legal-check pack (lawyer review deferred until 7 monthly clients)
+
+> **Status (owner decision, Basem, 13 Dec 2026): deferred.** The lawyer review, including sign-off on the privacy page's host lines, is deferred until GrowVera has **7 monthly clients**. At that point Basem books a lawyer for a full review and brings this pack. Until then, nothing in this pack has been reviewed by a lawyer, and GrowVera proceeds at the owner's risk. Keep the questions below up to date as the system changes, so the pack is ready when the trigger is met.
 
 > **Not legal advice.** This pack was prepared by GrowVera's software and its owner from the published law and regulator material listed in `docs/growth/law-check.md` and `docs/research/2026-12-ws3-*.md`. It sets out what GrowVera does and the exact wording it uses, so a lawyer can say whether it is right. Nothing in it should be relied on as advice.
 
@@ -6,9 +8,9 @@
 
 **What launches on 12 Jan 2027:** cold B2B email to installers (about 50 a week at first, up to about 310 a week from March), addresses collected automatically from each installer's own website; monthly plans with a 3-month minimum; a free "Scorecard" with an optional, consented reply-speed test. No phone calls of any kind.
 
-**How to use this pack:** one page per question. Each has the current wording (quoted from the live code, with file and line), the question, and what we would change if the answer is no. Questions are in priority order; if time runs short, stop after Q5.
+**How to use this pack:** one page per question. Each has the current wording (quoted from the live code, with file and line), the question, and what we would change if the answer is no. Questions are in priority order; if time is short, cover Q1 to Q5 first.
 
-**Wording checked on:** 12 Dec 2026, branch `claude/ws3-legal`. Line numbers move; the quotes are what counts.
+**Wording checked on:** 12 Dec 2026. Line numbers move; re-check every quote against `main` before the review. The privacy page has changed since (e.g. the Vercel host line removed and Cloudflare Web Analytics disclosed, 13 Dec 2026), so Q6's quotes need refreshing then.
 
 ---
 
@@ -167,6 +169,13 @@ Not legal questions as such, but the lawyer may want to know:
 **Question:** anything here that changes the Spam Act or Privacy analysis (e.g. who is the "sender" when Instantly sends)?
 
 ---
+
+## What the lawyer reviews when the trigger is met
+
+- Q1-Q9 above, refreshed against `main`.
+- **Privacy page host and processor lines** (section 5 of `src/app/privacy/page.tsx`): every provider named, its country, what it receives, and the overseas-disclosure wording (APP 8). This was owner-gated as "lawyer sign-off on the privacy host lines"; it is now part of this deferred review.
+- Terms of Service (clauses 3, 6, 16 and 17) and the Disclaimer, as live then.
+- Any change made after 13 Dec 2026 to the cold-email rules, the collector, or the providers.
 
 ## After the meeting
 
