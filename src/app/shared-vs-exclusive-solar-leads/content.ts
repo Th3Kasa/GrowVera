@@ -1,7 +1,7 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
 
 /**
- * DRAFT (noindex until Basem approves in GUIDE_ROUTES, src/lib/site.ts).
+ * Approved by Basem 13 Dec 2026 (GUIDE_ROUTES, src/lib/site.ts).
  * No market statistics: published lead prices and close rates come from lead
  * sellers and are not independent, so this guide teaches the sum, not a number.
  * No lead providers are named. Every dollar figure in a table is an invented example and says so.

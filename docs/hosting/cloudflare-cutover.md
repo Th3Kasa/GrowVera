@@ -16,7 +16,7 @@ Cal.com keep their accounts. Only their webhook URLs' host changes underneath.
 | DNS | current DNS host (check step 1) | Cloudflare, Free zone plan |
 | Deploys | Vercel on every push to `main` | GitHub Actions `deploy-worker.yml`: by hand first (step 5.1), then on every push to `main` (step 6) |
 | Env vars | Vercel project env | Worker secrets (runtime) + GitHub Actions variables (build time) |
-| Indexing switch | `VERCEL_ENV` | `DEPLOY_ENV` (falls back to `VERCEL_ENV`) |
+| Indexing switch | `VERCEL_ENV` | `DEPLOY_ENV` (the `VERCEL_ENV` fallback was removed in step 9) |
 
 ## 0. Before you start
 
@@ -438,7 +438,8 @@ Only once the 2 weeks are up and you no longer want Vercel as a rollback.
 **Each item is your own go**, done in one small PR, or in the dashboards
 where noted.
 
-Code and docs (one small PR):
+Code and docs (one small PR): **done 13 Dec 2026**, including the privacy edit
+(owner decision 13 Dec 2026: lawyer review deferred until 7 monthly clients).
 - Delete `vercel.json`.
 - Drop the `VERCEL_ENV` fallback: `deployEnv()` in `src/lib/site.ts`, the
   `VERCEL_ENV` entry in `src/lib/envSpec.ts`, and the `VERCEL_ENV` mentions in

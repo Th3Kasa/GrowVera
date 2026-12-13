@@ -35,9 +35,6 @@ yarn-error.log*
 /pipeline/research/last30days.md
 /pipeline/research/optimizer-report.md
 
-# vercel
-.vercel
-
 # claude code
 .claude/
 
