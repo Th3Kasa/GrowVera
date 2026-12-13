@@ -372,7 +372,7 @@ for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`))
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
-if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 

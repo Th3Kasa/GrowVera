@@ -27,6 +27,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
   const navigate: FooterLink[] = [
     { label: "How it works", href: "/how-we-check" },
+    { label: "About", href: "/about" },
     { label: "Pricing", href: "/pricing" },
     { label: "Calculator", href: "/#calculator" },
     { label: "FAQ", href: "/#faq" },

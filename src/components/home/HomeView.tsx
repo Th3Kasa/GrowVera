@@ -155,7 +155,6 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <h2 id="faq-title" style={h2}>Questions</h2>
               <p style={{ ...muted, margin: "0.75rem 0 1.1rem" }}>Ask Basem anything else on a call.</p>
               <BookLink label={CTA.talkShort} />
-              <div style={{ marginTop: "1.5rem" }}><FounderNote compact /></div>
               <LoopVideo name="breeze" ratio="1 / 1" className="gv-loop-soft hidden lg:block" style={{ width: "13rem", marginTop: "1.5rem" }} />
             </div>
           </div>
@@ -170,7 +169,25 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </Section>
 
-      {/* 8. Final band: one button back to the form. No gap to the footer. */}
+      {/* 8. Founder teaser: who the visitor deals with, linking to /about. */}
+      <Section id="founder" labelledBy="founder-title" tint>
+        <div style={{ maxWidth: "44rem" }}>
+          <Eyebrow>Who you&apos;ll deal with</Eyebrow>
+          <h2 id="founder-title" style={h2}>Basem learned what a clear answer is worth.</h2>
+          <p style={{ ...body, margin: "0 0 0.9rem" }}>
+            Before GrowVera, Basem looked after 450 clients at a Sydney financial advice practice and answered 60 to 80 of their questions a week. He learned that trust is won or lost in how quickly and clearly you answer.
+          </p>
+          <p style={{ ...body, margin: "0 0 1.25rem" }}>
+            A homeowner sizing up an installer decides the same way, in seconds, before anyone has replied. GrowVera shows you what they see.
+          </p>
+          <FounderNote compact />
+          <p style={{ margin: "1.25rem 0 0" }}>
+            <a href="/about" className="gv-link gv-link-arrow">Read Basem&apos;s story</a>
+          </p>
+        </div>
+      </Section>
+
+      {/* 9. Final band: one button back to the form. No gap to the footer. */}
       <section id="final-cta" aria-labelledby="close-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)", marginBottom: 0 }}>
         <div className="gv-container" style={{ display: "grid", justifyItems: "center", textAlign: "center" }}>
           <div aria-hidden="true" style={{ display: "flex", gap: "0.6rem", marginBottom: "1.5rem" }}>
