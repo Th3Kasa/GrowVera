@@ -253,7 +253,7 @@ export const INDUSTRIES: readonly Industry[] = [
     checksIntro: "Before they reply to your quote, a homeowner looks you up. The Scorecard walks the same three steps, in the same order.",
     shiftNote: "A search shows installers to compare. An assistant gives a short answer. Nobody can promise yours will be named.",
     shiftAside: "On a list the homeowner chooses. In an answer a short pick is made for them, and it can include an installer from further down.",
-    faqTitle: "Solar and battery questions, answered first",
+    faqTitle: "Solar & Battery questions, answered first",
     relatedTitle: "If you also install ducted systems",
     closingLine: "It costs nothing and needs no account. Basem reads your Scorecard before it is emailed.",
     checks: [
