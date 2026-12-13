@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // HSTS: merge only after Cloudflare "Always Use HTTPS" is on (http://www currently serves 200). No includeSubDomains/preload until every subdomain is HTTPS-only.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
     ];
