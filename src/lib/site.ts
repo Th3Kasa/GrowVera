@@ -227,7 +227,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         "@type": "Service",
         "@id": `${SITE_URL}/#service`,
         name: getOffer("mini")!.name,
-        serviceType: "Answer engine optimisation",
+        serviceType: "Enquiry conversion and local search for installers",
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },
