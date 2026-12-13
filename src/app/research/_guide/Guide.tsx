@@ -1,13 +1,20 @@
 import type { CSSProperties, ReactNode } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
-import { SITE } from "@/lib/site";
+import { GUIDE_ROUTES, SITE } from "@/lib/site";
 import { guideRoute, guideStructuredData } from "./meta";
+import { GUIDE_DETAILS } from "./registry";
 
 export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
 export interface GuideTable { caption: string; head: string[]; rows: string[][] }
 export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; table?: GuideTable; note?: string }
-export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
+export interface GuideQuestion { q: string; a: string }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
+
+export const QUESTIONS_HEADING = "Questions installers ask";
+export const AUTHOR_ROLE = "Founder, GrowVera";
+export const AUTHOR_CHECK_LINE = "Every figure links to a dated source. Guides are reviewed when the rules they cite change.";
+export const SEO_GUIDE = { href: "/seo-vs-ai-search", title: "SEO vs AI Search for Solar and HVAC Installers" };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -44,7 +51,17 @@ function Inline({ text }: { text: string }) {
 export default function Guide({ content }: { content: GuideContent }) {
   const route = guideRoute(content.path);
   const ld = guideStructuredData(content.path, content.h1, content.description);
-  const sectionsWithSources = [...content.sections.map((s) => ({ id: s.id, title: s.title })), { id: "sources", title: "Sources" }];
+  const hasQuestions = (content.questions?.length ?? 0) > 0;
+  const sectionsWithSources = [
+    ...content.sections.map((s) => ({ id: s.id, title: s.title })),
+    ...(hasQuestions ? [{ id: "questions", title: QUESTIONS_HEADING }] : []),
+    { id: "sources", title: "Sources" },
+  ];
+  // Indexed pages link only approved guides; a draft page may list every guide.
+  const moreGuides = [
+    ...GUIDE_ROUTES.filter((g) => g.path !== content.path && (route.approved ? g.approved : true)).map((g) => ({ href: g.path, title: GUIDE_DETAILS[g.path]?.title ?? g.path })),
+    SEO_GUIDE,
+  ];
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
@@ -124,6 +141,18 @@ export default function Guide({ content }: { content: GuideContent }) {
             );
           })}
 
+          {hasQuestions && (
+            <section id="questions" aria-labelledby="questions-title" style={{ scrollMarginTop: "6rem" }}>
+              <h2 id="questions-title" style={heading(false)}>{QUESTIONS_HEADING}</h2>
+              {content.questions!.map((item) => (
+                <div key={item.q}>
+                  <h3 style={{ ...h2, fontSize: "var(--step-3)", margin: "1.75rem 0 0.6rem" }}>{item.q}</h3>
+                  <p style={p}><Inline text={item.a} /></p>
+                </div>
+              ))}
+            </section>
+          )}
+
           <section id="sources" aria-labelledby="sources-title" style={{ scrollMarginTop: "6rem" }}>
             <h2 id="sources-title" style={heading(false)}>Sources</h2>
             <ol style={{ ...p, paddingLeft: "1.25rem" }}>
@@ -148,6 +177,17 @@ export default function Guide({ content }: { content: GuideContent }) {
             </p>
           )}
 
+          <section aria-label="About the author" style={{ display: "flex", gap: "1rem", alignItems: "flex-start", marginTop: "2.5rem", maxWidth: "65ch" }}>
+            <img src="/founder/basem.webp" alt="Basem, founder of GrowVera" width={64} height={64} loading="lazy" style={{ width: 64, height: 64, minWidth: 64, borderRadius: "50%", objectFit: "cover" }} />
+            <div style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>
+              <p style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>
+                <a href="/about" className="gv-link">{SITE.founderFirstName}</a>
+              </p>
+              <p style={{ margin: "0.1rem 0 0.4rem", color: "var(--color-text-muted)" }}>{AUTHOR_ROLE}</p>
+              <p style={{ margin: 0 }}>{AUTHOR_CHECK_LINE}</p>
+            </div>
+          </section>
+
           <section id="next" aria-labelledby="next-title" style={{ marginTop: "3rem", padding: "clamp(1.5rem, 3vw, 2rem)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
             <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>{content.closing.heading}</h2>
             <p style={{ ...body, margin: 0 }}>{content.closing.body}</p>
@@ -156,6 +196,15 @@ export default function Guide({ content }: { content: GuideContent }) {
               <BookLink label={CTA.talkShort} />
             </div>
           </section>
+
+          <nav id="more-guides" aria-labelledby="more-guides-title" style={{ marginTop: "2.5rem" }}>
+            <h2 id="more-guides-title" style={{ ...h2, fontSize: "var(--step-3)", margin: "0 0 0.75rem" }}>More guides</h2>
+            <ul style={{ ...p, paddingLeft: "1.25rem", margin: 0 }}>
+              {moreGuides.map((g) => (
+                <li key={g.href} style={{ marginBottom: "0.4rem" }}><a href={g.href} className="gv-link">{g.title}</a></li>
+              ))}
+            </ul>
+          </nav>
         </article>
       </div>
     </div>
