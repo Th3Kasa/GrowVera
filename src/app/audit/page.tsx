@@ -3,7 +3,6 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
 import { freeCheckBandLine, freeCheckMethod, scorecardTurnaroundLine } from "@/lib/freeCheck";
-import ScorecardSample from "@/components/visuals/ScorecardSample";
 import { h1 } from "@/components/home/ui";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
@@ -81,11 +80,8 @@ export default function AuditPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.8rem" }}>What does the free website check look like?</h2>
           <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6 }}>
-            One page, in the order above, with the fixes to look at first. <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.
+            One page, in the order above, with the fixes to look at first. <a href="/how-we-check" className="gv-link">See a worked example and how the Scorecard is checked</a>.
           </p>
-        </div>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8" style={{ marginTop: "2rem" }}>
-          <ScorecardSample />
         </div>
       </section>
       <section style={{ paddingTop: "clamp(1.5rem, 3vw, 2rem)", paddingBottom: "clamp(3rem, 7vw, 5rem)" }}>

@@ -154,7 +154,7 @@ export default function SeoVsAiSearchPage() {
 
           <section id="next" aria-labelledby="next-title" style={{ marginTop: "3rem", padding: "clamp(1.5rem, 3vw, 2rem)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
             <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>What do the three say about your business today?</h2>
-            <p style={{ ...body, margin: 0 }}>Homeowners now check search results, reviews and AI answers before they send an enquiry. The Scorecard reads the same three places for your business, so you see what they see.</p>
+            <p style={{ ...body, margin: 0 }}>Homeowners may check search results, reviews and AI answers before they send an enquiry. The Scorecard checks your reviews and AI answers, plus your site's enquiry path, so you see much of what they see.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "1.5rem" }}>
               <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
               <BookLink label={CTA.talkShort} />

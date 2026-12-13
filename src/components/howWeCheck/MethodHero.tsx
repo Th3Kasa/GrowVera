@@ -17,7 +17,7 @@ export default function MethodHero() {
           <Eyebrow>Open method</Eyebrow>
           <h1 id="hwc-title" style={h1}>What the installer Scorecard checks, and what it does not</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            A homeowner makes up their mind about an installer before anyone replies, and rarely says why a quote went quiet. The installer Scorecard looks at what they see. This page lists what it checks, how, and where it stops.
+            An installer is often judged on a few public things: the site on a phone, the reviews, the answers an AI assistant gives. This page lists what the installer Scorecard checks, how, and where it stops.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.

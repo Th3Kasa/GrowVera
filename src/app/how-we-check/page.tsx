@@ -8,7 +8,7 @@ import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/how-we-check",
-  title: "What the Installer Scorecard Checks, and What It Does Not",
+  title: "What the Installer Scorecard Checks",
   description: "Exactly what the free installer Scorecard checks on your enquiry path, Google reviews and AI answers, how each check is done, and what it leaves out.",
 });
 
@@ -19,7 +19,7 @@ function ld() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "What the installer Scorecard checks, and what it does not", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
+      { "@type": "WebPage", "@id": `${PAGE_URL}#webpage`, url: PAGE_URL, name: "What the Installer Scorecard Checks", description: SCORECARD_ANSWER, inLanguage: "en-AU", isPartOf: { "@id": `${SITE_URL}/#website` } },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
