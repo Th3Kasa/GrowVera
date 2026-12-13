@@ -133,4 +133,8 @@ export const CONTENT: GuideContent = {
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
     { href: "/how-we-check", label: "How the free Scorecard is checked" },
   ],
+  closing: {
+    heading: "Will your quotes survive a step-down?",
+    body: "The free Scorecard looks at what a homeowner comparing quotes sees online: your site's enquiry path on a phone, and your Google rating and review count beside nearby installers. Basem reviews each one by hand before he emails it.",
+  },
 };

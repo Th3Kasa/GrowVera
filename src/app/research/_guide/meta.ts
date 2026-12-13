@@ -36,6 +36,7 @@ export function guideStructuredData(path: string, headline: string, description:
         datePublished: route.published,
         dateModified: route.updated,
         mainEntityOfPage: `${SITE_URL}${path}`,
+        image: [`${SITE_URL}/opengraph-image`],
         author: {
           "@type": "Person",
           "@id": `${SITE_URL}/about#basem`,

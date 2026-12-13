@@ -78,4 +78,8 @@ export const CONTENT: GuideContent = {
     { href: "/google-reviews-for-installers", label: "Google reviews for installers" },
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
   ],
+  closing: {
+    heading: "When you can't answer, what happens?",
+    body: "Tap-to-call and the enquiry form decide what a homeowner can do while you are on a roof. The free Scorecard tests both on a phone. Basem reviews it by hand and emails it to you.",
+  },
 };

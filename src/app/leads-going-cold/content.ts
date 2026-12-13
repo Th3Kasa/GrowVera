@@ -81,4 +81,8 @@ export const CONTENT: GuideContent = {
     { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
   ],
+  closing: {
+    heading: "Is replying easy for a homeowner?",
+    body: "A follow-up rhythm only helps if the enquiry arrives. The free Scorecard checks whether your site makes it easy to call or send a form from a phone. Basem looks it over himself before emailing it to you.",
+  },
 };

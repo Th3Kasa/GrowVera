@@ -83,4 +83,8 @@ export const CONTENT: GuideContent = {
     { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
     { href: "/solar-and-battery", label: "Marketing for solar and battery installers" },
   ],
+  closing: {
+    heading: "Check the enquiries you own",
+    body: "Bought leads are only part of the picture. The free Scorecard checks the enquiries that reach you directly: tap-to-call and the enquiry form on your site, plus your Google rating and review count. Basem goes through it by hand, then sends it by email.",
+  },
 };
