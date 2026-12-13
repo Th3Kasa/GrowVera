@@ -7,15 +7,15 @@ import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   path: "/about",
   title: "About Basem, Founder",
-  description: "Meet Basem, the Sydney founder of GrowVera. Why Basem checks what homeowners see when they look up a solar, battery or HVAC installer, and how the work is done.",
+  description: "Meet Basem, the Sydney founder of GrowVera. Why he checks what homeowners see when they look up a solar, battery or HVAC installer, and how he works.",
 });
 
 const PAGE_URL = `${SITE_URL}/about`;
 const CRUMBS = [{ name: "Home", href: "/" }, { name: "About" }] as const;
 
 const STORY = [
-  "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice, looking after 450 clients across four advisers and answering 60 to 80 client questions a week, each by the next business day.",
-  "Most questions were small: a form, a date, a worry about a letter. What stayed with Basem was how much each answer weighed. A client who got a clear reply felt looked after. A client who got a vague one, or waited, started to wonder who was running things. Trust was won or lost in how quickly and clearly Basem answered.",
+  "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice. He looked after 450 clients across four advisers and answered 60 to 80 client questions a week, each by the next business day.",
+  "Most questions were small: a form, a date, a worry about a letter. What stayed with him was how much each answer weighed. A client who got a clear reply felt looked after. A client who got a vague one, or waited, started to wonder who was running things. Trust was won or lost in how quickly and clearly he answered.",
   "Installers face the same moment before anyone has spoken to them. Say you run a solar business. A homeowner sends you a quote request that cost them nothing, and sends two more to your competitors. Before anyone replies, they open each website on their phone and look at the reviews. In seconds they have decided who looks trustworthy and easy to reach.",
   "So Basem built GrowVera to show you that moment from the homeowner's side, and then help you fix what they see.",
 ];
@@ -29,7 +29,7 @@ const DOES = [
 const WORKS = [
   { title: "Plain-English handover", text: "Since January 2026 Basem has built automation for small businesses, a children's charity and community groups. Each job is handed over with plain-English guides for people without technical knowledge." },
   { title: "Your written approval first", text: "Nothing is published on your website or Google profile until you have approved it in writing." },
-  { title: "Installers only", text: "Basem works only with Australian solar, battery and ducted-HVAC installers, and builds GrowVera's checks personally. Basem speaks English and Arabic." },
+  { title: "Installers only", text: "Basem works only with Australian solar, battery and ducted-HVAC installers, and builds GrowVera's checks himself. He speaks English and Arabic." },
 ] as const;
 
 function ld() {

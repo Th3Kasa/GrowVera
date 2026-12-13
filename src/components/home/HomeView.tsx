@@ -208,7 +208,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           </div>
           <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>Find out what a homeowner finds before they call you back.</h2>
           <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: "1rem 0 1.75rem" }}>
-            Ask for yours and see it before a homeowner's next call-back. No obligation.
+            Ask for your free Scorecard. No obligation.
           </p>
           <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
         </div>
