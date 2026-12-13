@@ -36,7 +36,7 @@ export function siteDescription(paidAudit: boolean = paidAuditEnabled()): string
 
 /**
  * Public identity is the trading name and ABN only (owner decision on PR #23).
- * The ABN Lookup entity name is not published. No phone and no street address.
+ * The ABN Lookup entity name is not published. No street address.
  */
 export const LEGAL_IDENTITY = {
   tradingName: "GrowVera",
@@ -51,6 +51,9 @@ export const SITE = {
   name: "GrowVera",
   /** Public address already used on this branch. SMTP may override via NOTIFY_TO. */
   email: "help@growvera.com.au",
+  /** Public business line, inbound only, forwards to the owner; never a personal mobile. */
+  phone: "02 8776 6399",
+  phoneHref: "tel:+61287766399",
   abn: LEGAL_IDENTITY.abn,
   title: "Solar & HVAC Installer Marketing: Free Scorecard",
   /** Cal.com booking page for a call with the founder. Prefilled by src/lib/qualify.ts bookingLink(), embedded on /book after a click. */
@@ -198,6 +201,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         url: SITE_URL,
         logo: `${SITE_URL}/icon.svg`,
         email: SITE.email,
+        telephone: "+61287766399",
         identifier: { "@type": "PropertyValue", name: "ABN", value: SITE.abn },
         areaServed: { "@type": "Country", name: "Australia" },
         founder: { "@id": `${SITE_URL}/about#basem` },

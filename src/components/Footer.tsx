@@ -22,6 +22,7 @@ function LinkList({ links }: { links: FooterLink[] }) {
 /**
  * Dark footer, four columns on desktop: brand and ABN, navigate, industries, legal and contact.
  * The bottom bar is the trading name and ABN only (no street address, no phone, no GST wording).
+ * The legal and contact column lists the business phone and email.
  */
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -40,6 +41,7 @@ export default function Footer() {
     { label: "Terms of Service", href: "/terms" },
     { label: "Disclaimer", href: "/disclaimer" },
     { label: SITE.email, href: `mailto:${SITE.email}` },
+    { label: SITE.phone, href: SITE.phoneHref },
   ];
   const heading = { color: "#fff" } as const;
   return (

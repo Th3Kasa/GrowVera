@@ -381,7 +381,10 @@ export function checkPricing(): void {
   assert.doesNotMatch(footer, /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);
   assert.match(footer, /href="\/pricing"/);
   assert.doesNotMatch(footer, /Sydney, Australia/);
-  assert.doesNotMatch(footer, /tel:|04\d{2}\s?\d{3}\s?\d{3}/);
+  // The only phone allowed in the footer is the public business line (02 8776 6399, tel:+61287766399).
+  // Any other tel: link fails, and so does any Australian mobile (04xx xxx xxx, +61 4xx, +614 forms).
+  assert.doesNotMatch(footer.replace(/tel:\+61287766399/g, ""), /tel:/, "footer: the only tel: link allowed is the public business line");
+  assert.doesNotMatch(footer, /04\d{2}\s?\d{3}\s?\d{3}|\+61\s?4\d{2}\s?\d{3}\s?\d{3}|\+?614\d{8}/, "footer: no Australian mobile number; the only allowed phone is the public business line");
   assert.doesNotMatch(footer, /#full-audit|A\$149|A\$250|A\$537/);
 
   // The founding price is never rendered publicly (src/lib/tiers.ts FOUNDING_OFFER).

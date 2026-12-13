@@ -148,7 +148,7 @@ export default function BookPage() {
           <div className="lg:col-span-5">
             <h2 id="book-faq" style={h2}>Before you book</h2>
             <p style={muted}>
-              Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
+              Something else? Email <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a> or call <a href={SITE.phoneHref} className="gv-link">{SITE.phone}</a>
             </p>
           </div>
           <div className="lg:col-span-7" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
@@ -176,6 +176,7 @@ export default function BookPage() {
               <a href="/privacy" className="footer-link">Privacy</a>
               <a href="/terms" className="footer-link">Terms</a>
               <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a>
+              <a href={SITE.phoneHref} className="footer-link">{SITE.phone}</a>
             </nav>
           </div>
           <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", margin: "1.25rem 0 0" }}>
