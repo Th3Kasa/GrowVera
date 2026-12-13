@@ -229,7 +229,7 @@ export const INDUSTRIES: readonly Industry[] = [
     stepsCopy: {
       eyebrow: "From quote check to monthly plan",
       heading: "Hot-day enquiries do not wait. Start free, then agree the work in writing.",
-      lead: "Start with a free Scorecard, agree the work in writing, and pay only after that.",
+      lead: "The Scorecard costs nothing, and every step after it is your call.",
       showGst: false,
       stepText: {
         call: "Go through the Scorecard together, with your busy-season enquiry path in front of you.",
@@ -325,7 +325,7 @@ export const INDUSTRIES: readonly Industry[] = [
     stepsCopy: {
       eyebrow: "From rebate questions to monthly plan",
       heading: "Rebate questions need a clear answer. Start free, then agree the work in writing.",
-      lead: "The 2027 battery rebate sends homeowners to several installers. Agree the work in writing, and pay only after that.",
+      lead: "The 2027 battery rebate sends homeowners to several installers. Each step after the free Scorecard is optional.",
       showGst: false,
       stepText: {
         call: "Go through the Scorecard together, with the rebate questions your homeowners ask in mind.",
