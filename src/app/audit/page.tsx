@@ -1,10 +1,11 @@
 import ScorecardForm from "@/components/ScorecardForm";
 import ScrollReveal from "@/components/ScrollReveal";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, SITE_URL } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
 import { SCORECARD_NAME, freeCheckBandLine, freeCheckMethod, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import { h1 } from "@/components/home/ui";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const paidAudit = paidAuditEnabled();
 
@@ -13,6 +14,18 @@ export const metadata = pageMetadata({
   title: "Free Scorecard for Solar & HVAC Installers",
   description: "A free Scorecard for Solar & Battery and HVAC installers: your website enquiry path, Google reviews next to nearby installers and AI assistant answers.",
 });
+
+/** Visible breadcrumb trail; the BreadcrumbList JSON-LD below uses the same names. */
+const CRUMBS = [{ name: "Home", href: "/" }, { name: "Free Scorecard" }] as const;
+
+const BREADCRUMB_LD = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: CRUMBS[0].name, item: `${SITE_URL}/` },
+    { "@type": "ListItem", position: 2, name: CRUMBS[1].name, item: `${SITE_URL}/audit` },
+  ],
+};
 
 const NEXT_STEPS = [
   "Your Scorecard arrives by email.",
@@ -25,10 +38,11 @@ export default function AuditPage() {
   const turnaround = scorecardTurnaroundLine();
   return (
     <div style={{ background: "var(--color-bg)" }}>
-      {/* TODO(WS1): Breadcrumbs once src/components/Breadcrumbs.tsx lands */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_LD) }} />
       <section style={{ background: "var(--color-bg-section)" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-x-14 lg:gap-y-0 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
           <ScrollReveal className="lg:self-end">
+            <Breadcrumbs items={CRUMBS} />
             <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
               Homeowners look you up before they call back. The Scorecard checks your website on a phone, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. {freeCheckBandLine()}

@@ -283,7 +283,7 @@ export const INDUSTRIES: readonly Industry[] = [
         { label: "Minister for Climate Change and Energy: media release", href: "https://minister.dcceew.gov.au/bowen/media-releases/sustainable-changes-provide-ongoing-support-labors-successful-cheaper-home-batteries" },
       ],
       checkedOn: "2026-12-12",
-      // TODO(WS5): link: { href: "/battery-rebate-2027-installers", label: "Battery rebate 2027: a guide for installers" } once WS5's route exists.
+      link: { href: "/battery-rebate-2027-installers", label: "Battery rebate changes in 2027: what installers need to know" },
     },
     faqs: faqs("Solar & Battery installers", "Solar & Battery installation business", {
       means: "Whether AI assistants name you when someone asks who installs solar panels or a home battery nearby, and whether what they say about you is right.",

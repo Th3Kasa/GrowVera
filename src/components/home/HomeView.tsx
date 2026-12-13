@@ -11,7 +11,7 @@ import ScorecardPeek from "@/components/visuals/ScorecardPeek";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
-import { freeCheckLive } from "@/lib/freeCheck";
+import { freeCheckLive, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead, muted } from "./ui";
 import { StepsPricingSection } from "./sections";
@@ -45,6 +45,7 @@ const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
 
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const leadPrice = getStat("solarquotes-lead");
+  const turnaround = scorecardTurnaroundLine();
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
@@ -70,7 +71,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="lg:col-span-6">
             {/* Decorative. Kept smaller than the H1 so it never becomes the largest paint. */}
             <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
-            {/* TODO(WS2): render scorecardTurnaroundLine() from @/lib/freeCheck here once WS2 merges; it returns "" until Basem confirms the 2-business-day promise. */}
+            {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
             <ScorecardForm id="check" paidAudit={paidAudit} />
           </div>
         </div>

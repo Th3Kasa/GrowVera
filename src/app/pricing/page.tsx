@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import PlanCards from "@/components/PlanCards";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
@@ -70,7 +71,6 @@ export default function PricingPage() {
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
-      {/* TODO(WS1): Breadcrumbs once src/components/Breadcrumbs.tsx lands */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 1. Hero + start-free strip share the page container, so their left edge matches the cards. */}
@@ -78,6 +78,7 @@ export default function PricingPage() {
         <div className="gv-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
             <div className="lg:col-span-7">
+              <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} />
               <Eyebrow>Pricing</Eyebrow>
               <h1 style={{ ...h1, marginTop: "0.85rem" }}>Leads going quiet? See what it costs to fix.</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
