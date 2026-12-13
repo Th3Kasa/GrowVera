@@ -125,7 +125,7 @@ export default function PrivacyPage() {
           <li>press the unsubscribe link and confirm on the page it opens;</li>
           <li>reply STOP; or</li>
           <li>
-            email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>.
+            email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or call <a href={SITE.phoneHref}>{SITE.phone}</a>.
           </li>
         </Ul>
         <P>
@@ -230,7 +230,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="8. Your rights">
         <P>
-          Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> to:
+          Email <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or call <a href={SITE.phoneHref}>{SITE.phone}</a> to:
         </P>
         <Ul>
           <li>see the personal information we hold about you;</li>

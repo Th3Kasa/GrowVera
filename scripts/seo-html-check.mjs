@@ -239,7 +239,9 @@ for (const path of ["/", "/pricing", "/audit", "/book", "/how-we-check", "/seo-v
 }
 if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
 if (!footer.includes('href="/pricing"')) fail("footer missing pricing");
-if (/Sydney, Australia|tel:/.test(footer)) fail("footer publishes a street-style location or a phone link");
+if (/Sydney, Australia/.test(footer)) fail("footer publishes a street-style location");
+if (!footer.includes('href="tel:+61287766399"')) fail("footer missing the business phone link");
+if ([...footer.matchAll(/href="tel:([^"]*)"/g)].some((m) => m[1] !== "+61287766399")) fail("footer has a tel: link other than the business phone");
 if (!/<nav[\s\S]*?href="\/pricing"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Pricing");
 
 // Payment gate on the live routes.
