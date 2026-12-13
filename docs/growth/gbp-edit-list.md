@@ -56,6 +56,8 @@ Re-check plans.ts and /pricing immediately before entering these. If the Scoreca
 
 GBP requirements: logo square, 250x250 to 5120x5120 px (square recommended); cover photo 1024x576 px or larger, 16:9. Pixel sizes below were measured with a script.
 
+**Decision (coordinator review, 13 Dec 2026):** use the coordinator-supplied logo (1024x1024) and cover (1920x1080), uploaded by Basem. The measurements below are kept for reference only; do not use the public/visuals photos.
+
 | File | Size (px) | Meets requirement? |
 |---|---|---|
 | public/favicon.svg | vector, 32x32 viewBox, green square with "GV" | Square brand mark, but too small as-is. Render to a 1024x1024 PNG (not done here) and it would qualify as the logo. This is the recommended logo. |
