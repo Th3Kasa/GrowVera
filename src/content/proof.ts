@@ -89,12 +89,15 @@ export const PROOF = {
   leadMagnet: null as LeadMagnetAsset | null,
   /** Phase C partner terms are not approved. */
   partnerApproved: false,
-  founderPhoto: null as FounderPhoto | null,
+  founderPhoto: { src: "/founder/basem.webp", alt: "Basem, founder of GrowVera" } as FounderPhoto | null,
   /** Owner-supplied bio. Hidden until then. */
   founderBio: null as string | null,
   /** Full name as Basem wants it shown. Blocked by the legal-name rule in src/lib/claims.ts until Basem decides (WS1 PR). */
   founderName: null as string | null,
-  socialLinks: [{ label: "LinkedIn", href: "https://www.linkedin.com/in/basem-morkos/" }] as readonly SocialLink[],
+  socialLinks: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/basem-morkos/" },
+    { label: "GitHub", href: "https://github.com/Th3Kasa" },
+  ] as readonly SocialLink[],
 };
 
 export function readyLogos(logos: readonly ClientLogo[]): ClientLogo[] {

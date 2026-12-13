@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { LinkedinLogo, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { SITE } from "@/lib/site";
 import { PROOF } from "@/content/proof";
 
@@ -9,14 +10,21 @@ import { PROOF } from "@/content/proof";
  * - Name: PROOF.founderName when set; otherwise SITE.founderFirstName, followed by the company name.
  * - Second line: `children` when given; otherwise PROOF.founderBio when set (clamped to 3 lines); otherwise the
  *   default line about who does the work, with the ABN.
- * - LinkedIn: a link after the second line, when PROOF.socialLinks has a "LinkedIn" entry.
+ * - Social links: after the second line, icon buttons for the PROOF.socialLinks entries labelled "LinkedIn" and "GitHub"
+ *   (in that order). No visible text; each link's accessible name is its label, with "(opens in a new tab)".
  * With all proof data empty, the output is exactly what it rendered before these slots existed.
  */
 export default function FounderNote({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
   const size = compact ? 52 : 64;
   const photo = PROOF.founderPhoto;
   const bio = PROOF.founderBio;
-  const linkedIn = PROOF.socialLinks.find((l) => l.label === "LinkedIn");
+  const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, GitHub: GithubLogo } as const;
+  const socialLinks = (["LinkedIn", "GitHub"] as const)
+    .map((label) => {
+      const link = PROOF.socialLinks.find((l) => l.label === label);
+      return link ? { ...link, Icon: SOCIAL_ICONS[label] } : null;
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null);
   const secondLineStyle = { margin: "0.2rem 0 0", fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.45 } as const;
 
   return (
@@ -70,11 +78,29 @@ export default function FounderNote({ children, compact = false }: { children?: 
             {children ?? <>Works only with Australian Solar &amp; Battery and HVAC installers · ABN {SITE.abn}</>}
           </p>
         )}
-        {linkedIn ? (
-          <p style={{ margin: "0.2rem 0 0" }}>
-            <a href={linkedIn.href} target="_blank" rel="me noopener noreferrer" className="gv-link" style={{ fontSize: "0.88rem" }}>
-              LinkedIn<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+        {socialLinks.length > 0 ? (
+          <p style={{ margin: "0.35rem 0 0", display: "flex", gap: "0.25rem" }}>
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="me noopener noreferrer"
+                aria-label={`${label} (opens in a new tab)`}
+                title={label}
+                className="gv-founder-social"
+                style={{
+                  display: "inline-grid",
+                  placeItems: "center",
+                  width: "2.25rem",
+                  height: "2.25rem",
+                  borderRadius: "var(--radius-inner)",
+                  color: "var(--color-text)",
+                }}
+              >
+                <Icon size={22} weight="fill" aria-hidden="true" />
+              </a>
+            ))}
           </p>
         ) : null}
       </div>
