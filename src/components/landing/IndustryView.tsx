@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
 import { StepsPricingSection } from "@/components/home/sections";
-import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { BookLink, CastHead, Eyebrow, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
@@ -10,13 +10,10 @@ import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { SITE } from "@/lib/site";
-import { freeCheckBandLine, freeCheckLive } from "@/lib/freeCheck";
 import { getIndustry, isHealthIndustry, type Industry } from "@/lib/landing/industries";
 import { industryStructuredData } from "@/lib/landing/schema";
 import IndustryIcon from "./IndustryIcon";
 
-/** The hero form (step 1 of the Scorecard), the nearest form for CTAs in the top half of the page. */
-const HERO_FORM = "#hero-check";
 /** The closing form with the trade filled in, the nearest form for CTAs in the bottom half. */
 const CLOSING_FORM = "#check";
 
@@ -69,9 +66,18 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <figcaption style={{ fontSize: "11px", color: "var(--color-text-muted)", marginTop: "0.5rem" }}>Illustrative AI-generated image, not a client job.</figcaption>
       </figure>
 
+      {/* The problem, then what it costs: one angle per page (industry.problem). */}
+      <Section id="the-problem" labelledBy="problem-title" width="narrow">
+        <Eyebrow>The problem</Eyebrow>
+        <h2 id="problem-title" style={h2}>{industry.problem.title}</h2>
+        {industry.problem.paras.map((para) => (
+          <p key={para} style={{ ...body, margin: "1rem 0 0" }}>{para}</p>
+        ))}
+      </Section>
+
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
-        <CastHead loop="starla" id="checks-title" eyebrow="Two checks plus a bonus" title="What homeowners check before they call you back" intro={freeCheckLive() ? "The free Scorecard looks at these three things, in this order. Basem sends each Scorecard to you by email." : "The free Scorecard looks at these three things, in this order. Basem checks every Scorecard by hand before it is emailed."} />
+        <CastHead loop="starla" id="checks-title" eyebrow="Two checks plus a bonus" title={industry.checksTitle} intro={industry.checksIntro} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {industry.checks.map((check, i) => (
             <Reveal key={check.title} className="gv-e1" delay={i * 80} style={{ padding: "clamp(1.25rem, 3vw, 1.6rem)" }}>
@@ -81,10 +87,6 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             </Reveal>
           ))}
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
-          <RunCheck href={HERO_FORM}>{CTA.hero}</RunCheck>
-          <BookLink label={CTA.talkShort} />
-        </div>
       </Section>
 
       {/* 3. A list of links vs a short answer, for this industry, with made-up data. */}
@@ -93,7 +95,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
           <div className="lg:col-span-4">
             <Eyebrow>Search list or AI answer</Eyebrow>
             <h2 id="shift-title" style={{ ...h2, fontSize: "var(--step-5)" }}>{industry.shiftTitle}</h2>
-            <p style={{ ...muted, marginTop: "1rem" }}>A search shows a list to compare. An AI assistant may name only a few. Nobody can promise yours will be one.</p>
+            <p style={{ ...muted, marginTop: "1rem" }}>{industry.shiftNote}</p>
           </div>
           <div className="lg:col-span-5">
             <SearchResultsMock data={industry.shift.search} />
@@ -102,7 +104,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
           </div>
           <p className="hidden lg:block lg:col-span-3" style={{ ...body, paddingLeft: "1.25rem", borderLeft: "2px solid var(--color-accent)" }}>
-            A list leaves the choice to the homeowner. An AI-style answer makes a short pick, and it can name a business that sat lower on the list.
+            {industry.shiftAside}
           </p>
         </div>
       </Section>
@@ -150,7 +152,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
-              <h2 id="faq-title" style={h2}>Questions from {industry.audience}</h2>
+              <h2 id="faq-title" style={h2}>{industry.faqTitle}</h2>
               {/* The quotable short answer, as the section's lead: one Q&A style on the page (the accordion). */}
               <p data-answer-block="" style={{ ...body, margin: "1rem 0 0" }}>{industry.answer.a}</p>
               <p style={{ ...muted, marginTop: "1.25rem" }}>
@@ -194,7 +196,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             </div>
             <h2 id="find-out-title" style={{ ...h2, color: "#fff" }}>Get your free Scorecard for your {industry.noun}</h2>
             <p style={{ fontSize: "var(--step-2)", color: "var(--color-on-dark-92)", lineHeight: 1.65, margin: "1rem 0 0" }}>
-              Your trade is already picked. {freeCheckBandLine()}
+              {industry.closingLine}
             </p>
             <p style={{ marginTop: "var(--space-3)", fontSize: "var(--step-2)", color: "var(--color-on-dark-92)" }}>
               Rather speak to a person? <BookLink light />
@@ -209,7 +211,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       {/* The other installer page and the method, for internal linking: one row, not a sparse grid. */}
       <section id="related-pages" aria-labelledby="related-title" style={{ padding: "2.5rem 0" }}>
         <div className="gv-container flex flex-col md:flex-row md:items-center" style={{ gap: "1rem 2.5rem" }}>
-          <h2 id="related-title" style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0, whiteSpace: "nowrap" }}>Related pages</h2>
+          <h2 id="related-title" style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0, whiteSpace: "nowrap" }}>{industry.relatedTitle}</h2>
           <ul className="flex flex-col sm:flex-row flex-wrap" style={{ listStyle: "none", padding: 0, margin: 0, gap: "0.5rem 2rem" }}>
             {related.map((r) => (
               <li key={r.slug}>

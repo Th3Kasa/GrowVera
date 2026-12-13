@@ -9,7 +9,7 @@ import { PROOF } from "@/content/proof";
  * - Avatar: PROOF.founderPhoto when set (next/image); otherwise the typographic monogram. Never a placeholder face.
  * - Name: PROOF.founderName when set; otherwise SITE.founderFirstName, followed by the company name.
  * - Second line: `children` when given; otherwise PROOF.founderBio when set (clamped to 3 lines); otherwise the
- *   default line about who does the work, with the ABN.
+ *   default line about who it works with. The ABN is not shown here: it appears only in the footer bottom bar and on the legal pages.
  * - Social links: after the second line, icon buttons for the PROOF.socialLinks entries labelled "LinkedIn" and "GitHub"
  *   (in that order). No visible text; each link's accessible name is its label, with "(opens in a new tab)".
  * With all proof data empty, the output is exactly what it rendered before these slots existed.
@@ -77,7 +77,7 @@ export default function FounderNote({ children, compact = false, href }: { child
           </p>
         ) : (
           <p style={secondLineStyle}>
-            {children ?? <>Works only with Australian Solar &amp; Battery and HVAC installers · ABN {SITE.abn}</>}
+            {children ?? <>Works only with Australian Solar &amp; Battery and HVAC installers</>}
           </p>
         )}
         {socialLinks.length > 0 ? (

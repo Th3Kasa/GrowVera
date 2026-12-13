@@ -1,13 +1,12 @@
-import { SITE, SITE_URL, absoluteUrl } from "@/lib/site";
+import { SITE_URL, absoluteUrl } from "@/lib/site";
 import type { Industry } from "./industries";
 
 /**
- * JSON-LD for the industry pages. The Organization node only references the
- * site-wide @id that src/app/layout.tsx publishes. No street address, no ratings
+ * JSON-LD for the industry pages. The Service node references the site-wide
+ * Organization by @id (published once, in src/lib/site.ts). No street address, no ratings
  * and no reviews. FAQPage mirrors the visible FAQ on the page, word for word.
  */
 const orgId = `${SITE_URL}/#organization`;
-const professionalServiceId = `${SITE_URL}/#professional-service`;
 const australia = { "@type": "Country", name: "Australia" } as const;
 
 function breadcrumbs(items: { name: string; url: string }[]) {
@@ -22,17 +21,6 @@ export function industryStructuredData(industry: Industry) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": orgId, name: SITE.name, url: SITE_URL },
-      {
-        "@type": "ProfessionalService",
-        "@id": professionalServiceId,
-        name: SITE.name,
-        url: `${SITE_URL}/`,
-        email: SITE.email,
-        image: `${SITE_URL}/icon.svg`,
-        areaServed: australia,
-        knowsAbout: ["AI visibility", "Answer engine optimisation", "Generative engine optimisation", "Google review checks", "website enquiry paths"],
-      },
       {
         "@type": "Service",
         "@id": `${url}#service`,

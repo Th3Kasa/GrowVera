@@ -1,0 +1,247 @@
+{
+  "tool": "claude-seo drift_baseline.py v2.7.1 (--skip-cwv)",
+  "captured": "2026-12-13",
+  "note": "12 indexable URLs from the live sitemap. CWV not captured. Full records are in drift-baselines.db (SQLite).",
+  "baselines": [
+    {
+      "status": "ok",
+      "baseline_id": 1,
+      "url": "https://www.growvera.com.au/",
+      "timestamp": "2026-12-13T01:53:03.829700+00:00",
+      "summary": {
+        "title": "Solar & HVAC Installer Marketing: Free Scorecard | GrowVera",
+        "meta_description": "Free Scorecard for Australian Solar & Battery and HVAC installers: your enquiry ...",
+        "canonical": "https://www.growvera.com.au",
+        "robots": "index, follow",
+        "h1": "Solar & HVAC installers: stop paying for leads that never call back",
+        "h2_count": 8,
+        "h3_count": 8,
+        "schema_count": 4,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "fdfceeedab4b..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 2,
+      "url": "https://www.growvera.com.au/audit",
+      "timestamp": "2026-12-13T01:53:11.649584+00:00",
+      "summary": {
+        "title": "Free Scorecard for Solar & HVAC Installers | GrowVera",
+        "meta_description": "A free Scorecard for Solar & Battery and HVAC installers: your website enquiry p...",
+        "canonical": "https://www.growvera.com.au/audit",
+        "robots": "index, follow",
+        "h1": "Get your free Scorecard",
+        "h2_count": 4,
+        "h3_count": 4,
+        "schema_count": 4,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "151577948fda..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 3,
+      "url": "https://www.growvera.com.au/pricing",
+      "timestamp": "2026-12-13T01:53:12.738008+00:00",
+      "summary": {
+        "title": "Pricing for Solar & HVAC Installer Marketing | GrowVera",
+        "meta_description": "Solar and HVAC installer marketing prices in Australian dollars: free Scorecard,...",
+        "canonical": "https://www.growvera.com.au/pricing",
+        "robots": "index, follow",
+        "h1": "Leads going quiet? See what it costs to fix.",
+        "h2_count": 4,
+        "h3_count": 7,
+        "schema_count": 9,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "ab6ddec02101..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 4,
+      "url": "https://www.growvera.com.au/solar-and-battery",
+      "timestamp": "2026-12-13T01:53:13.584674+00:00",
+      "summary": {
+        "title": "Solar & Battery Installer Marketing in Australia | GrowVera",
+        "meta_description": "Free Enquiry & Visibility Scorecard for Solar & Battery installers in Australia....",
+        "canonical": "https://www.growvera.com.au/solar-and-battery",
+        "robots": "index, follow",
+        "h1": "Solar & Battery leads going cold before you quote?",
+        "h2_count": 7,
+        "h3_count": 7,
+        "schema_count": 8,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "322b7c32109b..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 5,
+      "url": "https://www.growvera.com.au/hvac",
+      "timestamp": "2026-12-13T01:53:14.504474+00:00",
+      "summary": {
+        "title": "HVAC & Ducted Air-Con Installer Marketing | GrowVera",
+        "meta_description": "Free Enquiry & Visibility Scorecard for HVAC and ducted air-con installers in Au...",
+        "canonical": "https://www.growvera.com.au/hvac",
+        "robots": "index, follow",
+        "h1": "Ducted air-con enquiries going cold before you quote?",
+        "h2_count": 7,
+        "h3_count": 7,
+        "schema_count": 8,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "a4dd8760a547..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 6,
+      "url": "https://www.growvera.com.au/battery-rebate-2027-installers",
+      "timestamp": "2026-12-13T01:53:15.275708+00:00",
+      "summary": {
+        "title": "Battery Rebate Changes 2027 for Installers | GrowVera",
+        "meta_description": "The 2027 Cheaper Home Batteries step-downs for installers: the 1 January, 1 Marc...",
+        "canonical": "https://www.growvera.com.au/battery-rebate-2027-installers",
+        "robots": "index, follow",
+        "h1": "Battery rebate changes in 2027: what installers need to know",
+        "h2_count": 10,
+        "h3_count": 0,
+        "schema_count": 5,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "59063a043002..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 7,
+      "url": "https://www.growvera.com.au/how-we-check",
+      "timestamp": "2026-12-13T01:53:16.180614+00:00",
+      "summary": {
+        "title": "How the Free Installer Scorecard Works | GrowVera",
+        "meta_description": "How the free installer Scorecard works: two checks plus a bonus AI check on your...",
+        "canonical": "https://www.growvera.com.au/how-we-check",
+        "robots": "index, follow",
+        "h1": "How the free installer Scorecard works",
+        "h2_count": 6,
+        "h3_count": 11,
+        "schema_count": 6,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "0b7de8cf5cd8..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 8,
+      "url": "https://www.growvera.com.au/about",
+      "timestamp": "2026-12-13T01:53:17.270034+00:00",
+      "summary": {
+        "title": "About Basem, Founder | GrowVera",
+        "meta_description": "Meet Basem, the Sydney founder of GrowVera. Why he checks what homeowners see wh...",
+        "canonical": "https://www.growvera.com.au/about",
+        "robots": "index, follow",
+        "h1": "Meet Basem, the founder behind GrowVera",
+        "h2_count": 4,
+        "h3_count": 6,
+        "schema_count": 6,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "28e09a712b38..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 9,
+      "url": "https://www.growvera.com.au/seo-vs-ai-search",
+      "timestamp": "2026-12-13T01:53:18.017689+00:00",
+      "summary": {
+        "title": "SEO vs AI Search for Solar and HVAC Installers | GrowVera",
+        "meta_description": "How homeowners choose a solar or HVAC installer: search results, Google reviews ...",
+        "canonical": "https://www.growvera.com.au/seo-vs-ai-search",
+        "robots": "index, follow",
+        "h1": "How homeowners find an installer: search, reviews and AI answers",
+        "h2_count": 7,
+        "h3_count": 0,
+        "schema_count": 5,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "97bc38828677..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 10,
+      "url": "https://www.growvera.com.au/privacy",
+      "timestamp": "2026-12-13T01:55:37.049639+00:00",
+      "summary": {
+        "title": "Privacy Policy | GrowVera",
+        "meta_description": "How GrowVera collects, uses and discloses personal information under the Privacy...",
+        "canonical": "https://www.growvera.com.au/privacy",
+        "robots": "index, follow",
+        "h1": "Privacy Policy",
+        "h2_count": 9,
+        "h3_count": 0,
+        "schema_count": 3,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "e5b86d950bbe..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 11,
+      "url": "https://www.growvera.com.au/terms",
+      "timestamp": "2026-12-13T01:55:37.947043+00:00",
+      "summary": {
+        "title": "Terms of Service | GrowVera",
+        "meta_description": "Terms for the free GrowVera Scorecard and paid plans, including payments, refund...",
+        "canonical": "https://www.growvera.com.au/terms",
+        "robots": "index, follow",
+        "h1": "Terms of Service",
+        "h2_count": 19,
+        "h3_count": 0,
+        "schema_count": 3,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "680513d23309..."
+      }
+    },
+    {
+      "status": "ok",
+      "baseline_id": 12,
+      "url": "https://www.growvera.com.au/disclaimer",
+      "timestamp": "2026-12-13T01:55:38.868404+00:00",
+      "summary": {
+        "title": "Disclaimer | GrowVera",
+        "meta_description": "GrowVera does not guarantee Google rankings or AI-answer placement. Reports are ...",
+        "canonical": "https://www.growvera.com.au/disclaimer",
+        "robots": "index, follow",
+        "h1": "Disclaimer",
+        "h2_count": 8,
+        "h3_count": 0,
+        "schema_count": 3,
+        "og_tag_count": 7,
+        "cwv_captured": false,
+        "status_code": 200,
+        "html_hash": "adff2c569ba4..."
+      }
+    }
+  ]
+}

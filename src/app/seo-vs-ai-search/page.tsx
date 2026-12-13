@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
-import { freeCheckLive } from "@/lib/freeCheck";
 
 const PATH = "/seo-vs-ai-search";
 
@@ -21,7 +20,7 @@ const SECTIONS = [
   { id: "search-results", title: "How do homeowners use Google search?" },
   { id: "reviews", title: "Google reviews beside each name" },
   { id: "ai-answers", title: "What do AI assistants say about local installers?" },
-  { id: "how-they-fit-together", title: "How the three fit together" },
+  { id: "how-they-fit-together", title: "SEO vs AI search: how the three fit together" },
   { id: "search-console-ai", title: "Search Console now shows AI clicks" },
 ] as const;
 
@@ -37,7 +36,7 @@ function ld() {
       {
         "@type": "Article",
         "@id": `${SITE_URL}${PATH}#article`,
-        headline: "How homeowners find an installer: search, reviews and AI answers",
+        headline: "SEO vs AI search: how homeowners now find an installer",
         description: ANSWER,
         inLanguage: "en-AU",
         mainEntityOfPage: `${SITE_URL}${PATH}`,
@@ -66,8 +65,8 @@ export default function SeoVsAiSearchPage() {
         <div className="gv-container">
           <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "SEO vs AI search" }]} />
           <Eyebrow>Guide</Eyebrow>
-          <h1 id="seo-title" style={{ ...h1, maxWidth: "48rem" }}>How homeowners find an installer: search, reviews and AI answers</h1>
-          <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>SEO and AI search are two ways a homeowner finds you, and Google reviews sit between them. A homeowner may look at search results, then reviews, then ask an AI assistant. Here is what each one needs from you.</p>
+          <h1 id="seo-title" style={{ ...h1, maxWidth: "48rem" }}>SEO vs AI search: how homeowners now find an installer</h1>
+          <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>A homeowner no longer stops at one Google search. They scan the results, read the reviews, then may ask an AI assistant, and each step shows them something about your business. Here is what changed and what each step needs from you.</p>
           <p style={{ fontSize: "0.9rem", color: "var(--color-text-muted)", margin: "1rem 0 0" }}>By <a href="/about" className="gv-link">{SITE.founderFirstName}</a>, founder of GrowVera · Updated <time dateTime="2026-12-13">13 December 2026</time></p>
         </div>
       </section>
@@ -114,7 +113,7 @@ export default function SeoVsAiSearchPage() {
           </section>
 
           <section id="how-they-fit-together" aria-labelledby="fit-title" style={{ scrollMarginTop: "6rem" }}>
-            <h2 id="fit-title" style={heading("how-they-fit-together")}>How the three fit together</h2>
+            <h2 id="fit-title" style={heading("how-they-fit-together")}>SEO vs AI search: how the three fit together</h2>
             <p style={p}>SEO helps your pages rank in a list of results. AEO and GEO aim at the short answers AI assistants write. They rest on the same public facts: your website, your Google Business Profile and your reviews. Search gives the list, reviews help a homeowner choose from it, and AI answers add a short summary on top. No single switch controls any of them.</p>
             <table aria-label="SEO, AEO and GEO compared" style={{ width: "100%", maxWidth: "65ch", borderCollapse: "collapse", margin: "0 0 1.6rem" }}>
               <thead>
@@ -142,7 +141,6 @@ export default function SeoVsAiSearchPage() {
                 </tr>
               </tbody>
             </table>
-            <p style={p}>The <a href="/audit#check" className="gv-link">free Scorecard</a> checks the first two in order: your website&apos;s enquiry path (how a homeowner gets from your site to a quote request), then your Google reviews next to nearby installers. As a bonus, it records what AI assistants say when asked about your work. {freeCheckLive() ? "Basem sends each Scorecard to you by email." : "Basem checks every Scorecard by hand before it is emailed."} <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.</p>
             <p style={p}>
               For your trade: <a href="/solar-and-battery" className="gv-link">marketing for solar and battery installers</a> and <a href="/hvac" className="gv-link">marketing for ducted air conditioning and HVAC installers</a>.
             </p>
@@ -155,8 +153,8 @@ export default function SeoVsAiSearchPage() {
           </section>
 
           <section id="next" aria-labelledby="next-title" style={{ marginTop: "3rem", padding: "clamp(1.5rem, 3vw, 2rem)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)" }}>
-            <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>See where your business stands</h2>
-            <p style={{ ...body, margin: 0 }}>Send your business name, trade and suburb. It is free and needs no logins. It is not instant: Basem checks it and emails it to you.</p>
+            <h2 id="next-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 0.75rem" }}>What do the three say about your business today?</h2>
+            <p style={{ ...body, margin: 0 }}>Homeowners now check search results, reviews and AI answers before they send an enquiry. The Scorecard reads the same three places for your business, so you see what they see.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "1.5rem" }}>
               <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
               <BookLink label={CTA.talkShort} />

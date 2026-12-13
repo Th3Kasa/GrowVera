@@ -20,8 +20,8 @@ function LinkList({ links }: { links: FooterLink[] }) {
 }
 
 /**
- * Dark footer, four columns on desktop: brand and ABN, navigate, industries, legal and contact.
- * The bottom bar is the trading name and ABN only (no street address, no phone, no GST wording).
+ * Dark footer, four columns on desktop: brand, navigate, industries, legal and contact.
+ * The bottom bar is the trading name and ABN only (the one visible ABN outside the legal pages) (no street address, no phone, no GST wording).
  * The legal and contact column lists the business phone and email.
  */
 export default function Footer() {
@@ -53,7 +53,6 @@ export default function Footer() {
             <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>
               Helping Australian Solar & Battery and HVAC installers turn more enquiries into booked jobs.
             </p>
-            <p className="text-sm mt-4" style={{ color: "var(--color-on-dark-text-muted)" }}>ABN {SITE.abn}</p>
           </div>
           <div className="lg:col-span-3 lg:col-start-5">
             <p className="text-sm font-semibold mb-4" style={heading}>Navigate</p>

@@ -2,7 +2,7 @@ import ScorecardForm from "@/components/ScorecardForm";
 import ScrollReveal from "@/components/ScrollReveal";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
-import { SCORECARD_NAME, freeCheckBandLine, freeCheckLive, freeCheckMethod, scorecardTurnaroundLine } from "@/lib/freeCheck";
+import { freeCheckBandLine, freeCheckMethod, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import { h1 } from "@/components/home/ui";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -11,8 +11,8 @@ const paidAudit = paidAuditEnabled();
 
 export const metadata = pageMetadata({
   path: "/audit",
-  title: "Free Scorecard for Solar & HVAC Installers",
-  description: "A free Scorecard for Solar & Battery and HVAC installers: your website enquiry path, Google reviews next to nearby installers and AI assistant answers.",
+  title: "Free Website Check for Solar & HVAC Installers",
+  description: "Request a free website check for solar, battery and HVAC installers: your enquiry path, Google reviews next to nearby installers and AI assistant answers.",
 });
 
 /** Visible breadcrumb trail; the BreadcrumbList JSON-LD below uses the same names. */
@@ -27,19 +27,15 @@ const BREADCRUMB_LD = {
   ],
 };
 
-/** What happens next. Step 1 follows the freeCheckLive() branch, the same wording the home FAQ uses. */
-function nextSteps(live: boolean): readonly string[] {
-  return [
-    live ? "Basem sends you every Scorecard. No fixed time." : "Basem checks every Scorecard by hand before it is emailed. No fixed time.",
-    "An optional call with Basem, if you want to talk it through.",
-    "Paid work only starts after a written scope you agree to.",
-  ];
-}
+/** What follows the Scorecard. The "who checks it" line is freeCheckBandLine(), shown once above. */
+const NEXT_STEPS: readonly string[] = [
+  "An optional call with Basem, if you want to talk it through.",
+  "Paid work only starts after a written scope you agree to.",
+];
 
 /** The free Scorecard page: what it checks, the form, and what happens next. */
 export default function AuditPage() {
   const turnaround = scorecardTurnaroundLine();
-  const steps = nextSteps(freeCheckLive());
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_LD) }} />
@@ -49,20 +45,28 @@ export default function AuditPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
-              Homeowners look you up before they call back. The Scorecard checks your website on a phone, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. {freeCheckBandLine()}
+              A homeowner with a quote request open on three installers looks at each one on their phone, reads the reviews and picks. Few tell you why they went quiet. This free website check, which we call the Scorecard, shows you what they saw.
             </p>
             <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What do I need to send?</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
-              Send your business name, your trade (Solar & Battery or HVAC), your suburb, your name and your email. You do not need to give us any logins. We ask for your website after you send the form, as an optional question.
+              Your business name, your trade (Solar & Battery or HVAC), your suburb, your name and your email. Your website address is an optional question after you send the form.
             </p>
-            <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What happens next</h2>
-            <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
-              {steps.map((line, i) => (
-                <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
-                  {i === 1 ? <a href="/book" className="gv-link">{line}</a> : line}
-                </li>
+            <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What comes back?</h2>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "0.75rem" }}>
+              {freeCheckBandLine()} It covers:
+            </p>
+            <ol style={{ margin: "0 0 1rem", paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
+              {freeCheckMethod().map((item) => (
+                <li key={item} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>{item}</li>
               ))}
             </ol>
+            <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
+              {NEXT_STEPS.map((line, i) => (
+                <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
+                  {i === 0 ? <a href="/book" className="gv-link">{line}</a> : line}
+                </li>
+              ))}
+            </ul>
             {turnaround ? <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5, marginTop: "0.6rem" }}>{turnaround}</p> : null}
           </ScrollReveal>
           <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1">
@@ -75,18 +79,9 @@ export default function AuditPage() {
       </section>
       <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.8rem" }}>What is the free Scorecard?</h2>
-          <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6, marginBottom: "2rem" }}>
-            The free Scorecard from GrowVera, a Sydney-based service for Australian installers, shows what a homeowner sees when they look up your business as a solar, battery or HVAC installer. It checks your enquiry path: how a homeowner gets from your site to a quote request. It also checks your Google reviews beside nearby installers, and whether AI assistants name you.
-          </p>
-          <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.8rem" }}>{`What the ${SCORECARD_NAME} checks`}</h2>
-          <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.5rem" }}>
-            {freeCheckMethod().map((item) => (
-              <li key={item} style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.55 }}>{item}</li>
-            ))}
-          </ol>
-          <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6, marginTop: "1rem" }}>
-            <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>
+          <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.8rem" }}>What does the free website check look like?</h2>
+          <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6 }}>
+            One page, in the order above, with the fixes to look at first. <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.
           </p>
         </div>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8" style={{ marginTop: "2rem" }}>

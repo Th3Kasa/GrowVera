@@ -50,6 +50,33 @@ export function freeCheckBandLine(live: boolean = freeCheckLive()): string {
 }
 
 /**
+ * Differently worded versions of the "free, no logins" reassurance, so pages do not
+ * all carry the same sentence (duplicate-copy.md A2). Index 0 is the original
+ * wording, which freeCheckBandLine() keeps (the /audit test locks it). Callers pick
+ * one by index; it wraps, so any number is safe. Every variant is true in both modes.
+ */
+export function freeCheckNoteVariants(live: boolean = freeCheckLive()): readonly string[] {
+  return [
+    freeCheckBandLine(live),
+    live
+      ? "Free. Nothing to sign up for, and Basem reads it before it is emailed."
+      : "Free. Nothing to sign up for, and Basem prepares it by hand before it is emailed.",
+    live
+      ? "You pay nothing and give no passwords. Basem reads it, then emails it to you."
+      : "You pay nothing and give no passwords. Basem checks it by hand, then emails it to you.",
+    live
+      ? "No cost, no account to open. It arrives by email once Basem has read it."
+      : "No cost, no account to open. It arrives by email once Basem has checked it.",
+  ];
+}
+
+/** One reassurance line by index (wraps). Use a different index on each page. */
+export function freeCheckNote(index: number, live: boolean = freeCheckLive()): string {
+  const all = freeCheckNoteVariants(live);
+  return all[((index % all.length) + all.length) % all.length];
+}
+
+/**
  * Names of the free Scorecard. Switch SCORECARD_NAME to .b for the A/B test on
  * the first 20 requests; the name is recorded with each lead.
  */
