@@ -15,8 +15,8 @@ import { PROOF } from "@/content/proof";
  * With all proof data empty, the output is exactly what it rendered before these slots existed.
  */
 export default function FounderNote({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
-  const size = compact ? 52 : 64;
   const photo = PROOF.founderPhoto;
+  const size = photo ? (compact ? 80 : 96) : (compact ? 52 : 64);
   const bio = PROOF.founderBio;
   const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, GitHub: GithubLogo } as const;
   const socialLinks = (["LinkedIn", "GitHub"] as const)
@@ -35,7 +35,8 @@ export default function FounderNote({ children, compact = false }: { children?: 
           alt={photo.alt}
           width={size}
           height={size}
-          style={{ borderRadius: "var(--radius-inner)", objectFit: "cover" }}
+          sizes={`${size}px`}
+          style={{ borderRadius: "50%", objectFit: "cover" }}
         />
       ) : (
         <div
