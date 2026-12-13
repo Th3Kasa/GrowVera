@@ -60,7 +60,7 @@ For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the
 
 ## For the owner to check (not verifiable here)
 
-0. **A lawyer's review**, planned once there are paying clients (Owner's decision (11 Dec 2026): proceed before a full legal review of these points, at the owner's risk; a review is planned once there are paying clients.), on: automated collection from installers' own sites (s22(2)), the acceptance rules in row 3 (especially the "only address on the site, including free-mail" rule), automatic sending after batch approval, and the Privacy wording above.
+0. **A lawyer's review**, deferred until GrowVera has 7 monthly clients (owner decision, 13 Dec 2026, replacing the 11 Dec plan of a review "once there are paying clients"; until then GrowVera proceeds at the owner's risk), on: automated collection from installers' own sites (s22(2)), the acceptance rules in row 3 (especially the "only address on the site, including free-mail" rule), automatic sending after batch approval, and the Privacy wording above.
 
 1. ACMA's spam guidance, especially "inferred consent" and "business-to-business": acma.gov.au/avoid-sending-spam.
 2. OAIC APP Guidelines, Chapter 7: whether OAIC sees any APP 7 duty beyond the Spam Act for emails to sole traders.
@@ -69,7 +69,7 @@ For the lawyer pack: APP 3 (collection only of what is reasonably necessary: the
 
 ## Update 12 Dec 2026 (WS3, 2027 launch)
 
-Research: `docs/research/2026-12-ws3-*.md`. Lawyer pack: `docs/legal/2027-01-legal-check.md` (one page per question; Basem books the one-hour check before 12 Jan 2027). Still not legal advice.
+Research: `docs/research/2026-12-ws3-*.md`. Lawyer pack: `docs/legal/2027-01-legal-check.md` (one page per question). The lawyer review, including the privacy host lines, is deferred until 7 monthly clients (owner decision, 13 Dec 2026). Still not legal advice.
 
 - **Spam Act:** no amendment and no new ACMA spam guidance found to 12 Dec 2026. SpinTel (A$653,400, Nov 2026) confirms a past customer relationship is not consent. acma.gov.au refuses automated reads, so items 1 and 2 under "For the owner to check" remain open.
 - **Calls:** ACMA's draft remade telemarketing standard (consultation to 31 Jan 2027; current standard expires 1 Apr 2027) adds an AI/synthetic-voice disclosure and record keeping. GrowVera makes no calls.
