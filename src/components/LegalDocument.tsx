@@ -8,7 +8,7 @@ import { h1 } from "@/components/home/ui";
  * scripts/seo-html-check.mjs checks each rendered page against this map.
  */
 export const LEGAL_UPDATED = {
-  privacy: "13 December 2026",
+  privacy: "14 December 2026",
   terms: "12 December 2026",
   disclaimer: "12 December 2026",
 } as const;
