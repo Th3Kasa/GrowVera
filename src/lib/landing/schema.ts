@@ -1,4 +1,5 @@
 import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { PAID_PLANS, PRICING_PATH, getPlan, type PublicPlan } from "@/lib/plans";
 import type { Industry } from "./industries";
 
 /**
@@ -8,6 +9,21 @@ import type { Industry } from "./industries";
  */
 const orgId = `${SITE_URL}/#organization`;
 const australia = { "@type": "Country", name: "Australia" } as const;
+
+/**
+ * One Offer per public plan. Amounts come from src/lib/plans.ts, in AUD, no GST added
+ * (GrowVera is not registered for GST). Monthly plans carry a per-month price specification.
+ */
+function planOffer(plan: PublicPlan) {
+  const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, areaServed: australia };
+  if (plan.price.kind === "free") return { ...base, price: "0", url: `${SITE_URL}/audit` };
+  if (plan.price.kind === "one_off") return { ...base, price: String(plan.price.amount) };
+  return {
+    ...base,
+    price: String(plan.price.amount),
+    priceSpecification: { "@type": "UnitPriceSpecification", price: String(plan.price.amount), priceCurrency: "AUD", valueAddedTaxIncluded: false, unitCode: "MON", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
+  };
+}
 
 function breadcrumbs(items: { name: string; url: string }[]) {
   return {
@@ -31,6 +47,7 @@ export function industryStructuredData(industry: Industry) {
         areaServed: australia,
         audience: { "@type": "BusinessAudience", audienceType: industry.name },
         url,
+        offers: [getPlan("free"), ...PAID_PLANS].map(planOffer),
       },
       breadcrumbs([
         { name: "Home", url: `${SITE_URL}/` },
