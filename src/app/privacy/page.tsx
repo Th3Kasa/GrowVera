@@ -29,9 +29,9 @@ export default function PrivacyPage() {
         { text: "We collect what you give us in the Scorecard form, plus the details listed in the policy.", clause: "2" },
         { text: "Marketing email from the form is opt-in, and every marketing email has an unsubscribe link.", clause: "4" },
         { text: "If we contact your business first, we use an address shown on your own website and say where we found it.", clause: "4" },
-        { text: "The site uses two analytics tools and no advertising tools.", clause: "6" },
+        { text: "The site uses two analytics tools, one of which sets cookies, and no advertising tools.", clause: "6" },
         { text: "We keep records only for the periods listed, then delete or de-identify them.", clause: "7" },
-        { text: "You can ask to see, correct or delete your information, and complain to the OAIC.", clause: "8" },
+        { text: "You can ask to see, correct or delete your information, except records the law requires us to keep, and you can complain to the OAIC.", clause: "8" },
       ]}
       title="Privacy Policy"
       lede="This policy explains what personal information GrowVera collects, why, who we share it with, and what you can ask us to do. We follow the Australian Privacy Principles in the Privacy Act 1988 (Cth)."
