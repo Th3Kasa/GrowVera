@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import AttributionCapture from "@/components/AttributionCapture";
 import ClarityScript from "@/components/ClarityScript";
 import HideOnFocusPages from "@/components/ChromeGate";
+import MobileActionBar from "@/components/MobileActionBar";
 import MotionScript from "@/components/motion/MotionScript";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
 import { paidAuditEnabled } from "@/lib/tiers";
@@ -70,6 +71,7 @@ export default function RootLayout({
         <a className="skip-link" href="#content">Skip to content</a>
         <Navbar />
         <main id="content">{children}</main>
+        <MobileActionBar />
         <HideOnFocusPages>
           <Footer />
         </HideOnFocusPages>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, List, X } from "@phosphor-icons/react";
+import { ArrowRight, List, Phone, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
@@ -86,6 +86,17 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <a href={SITE.phoneHref} className="gv-navlink hidden lg:inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap mr-1">
+              <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
+            </a>
+            <a
+              href={SITE.phoneHref}
+              className="gv-icon-btn lg:hidden flex items-center justify-center rounded-full"
+              style={{ width: "2.75rem", height: "2.75rem" }}
+              aria-label={`Call GrowVera on ${SITE.phone}`}
+            >
+              <Phone size={18} weight="bold" aria-hidden="true" />
+            </a>
             <a href={checkHref(pathname)} className="gv-btn gv-btn--sm max-[419px]:!hidden whitespace-nowrap px-3 sm:px-[1.05rem]">
               {CHECK_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>
@@ -119,7 +130,11 @@ export default function Navbar() {
             ))}
           </ul>
           <div className="px-6 pb-10">
-            <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>{SITE.email}</p>
+            <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+              <a href={SITE.phoneHref} style={{ color: "inherit", display: "inline-block", padding: "0.5rem 0" }}>{SITE.phone}</a>
+              {" · "}
+              {SITE.email}
+            </p>
           </div>
         </div>
       )}
