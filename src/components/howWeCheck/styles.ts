@@ -13,7 +13,7 @@ export const card: CSSProperties = {
   padding: "clamp(1.25rem, 3vw, 1.6rem)",
 };
 
-export const muted: CSSProperties = { fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.65 };
+export const muted: CSSProperties = { fontSize: "var(--step-2)", color: "var(--color-text-muted)", lineHeight: 1.65 };
 
 /** Section background only; vertical rhythm comes from the .gv-section class. */
 export const section = (background?: string): CSSProperties => ({ background });

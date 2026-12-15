@@ -10,6 +10,9 @@ import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
+import NextSteps, { CALL_STEPS } from "@/components/trust/NextSteps";
+import SourceLine from "@/components/trust/SourceLine";
+import TrustStyles from "@/components/trust/TrustStyles";
 import { MIN_TERM_LINE, bookPlanNames, getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
@@ -40,6 +43,7 @@ const BUILT_FOR = [
 const NOT_FOR = [
   "Fake reviews, paid links or link swaps",
   "Buying or selling leads",
+  "Businesses that are not Australian solar, battery or HVAC installers",
 ];
 
 const ON_THE_CALL = [
@@ -65,6 +69,7 @@ export default function BookPage() {
   const leadPrice = getStat("solarquotes-lead");
   return (
     <div style={{ background: "var(--color-bg)" }}>
+      <TrustStyles />
       {/* Hero, the calendar, and the one job of this page: book the call. */}
       <section aria-labelledby="book-title" style={{ paddingTop: "clamp(6rem, 10vw, 7.5rem)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container">
@@ -81,8 +86,9 @@ export default function BookPage() {
               Quotes going quiet and no time to work out why? Bring it to the call. Times on the calendar are Sydney time.
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
-              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Book a short call with Basem</PickTimeLink>
+              <PickTimeLink targetId="book-call" className="gv-btn">Book a short call with Basem</PickTimeLink>
             </div>
+            <NextSteps steps={CALL_STEPS} />
 
             <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
             <List items={ON_THE_CALL} />
@@ -96,7 +102,7 @@ export default function BookPage() {
           <div id="book-call" className="lg:col-span-7" style={{ scrollMarginTop: "5.5rem" }}>
             <BookPlan names={PLAN_NAMES} />
             <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
-            <p style={{ ...muted, fontSize: "0.88rem", marginTop: "0.75rem" }}>
+            <p style={{ ...muted, marginTop: "0.75rem" }}>
               Bookings run through Cal.com in the United States, which receives your name, email and booking time. <a href="/privacy" className="gv-link">Read our Privacy Policy</a>.
             </p>
             <p style={{ ...body, marginTop: "var(--space-3)" }}>
@@ -125,7 +131,7 @@ export default function BookPage() {
           </div>
           <div className="lg:col-span-7">
             <StatFigure stat={leadPrice} size="small" />
-            <p style={{ ...body, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>{PUBLIC_STATS_NOTE}</p>
+            <SourceLine>{PUBLIC_STATS_NOTE} Figures as published, checked 15 December 2026.</SourceLine>
           </div>
         </div>
       </section>
@@ -139,6 +145,7 @@ export default function BookPage() {
             Pick the plan closest to your business and the booking note names it. Monthly plans run three months, then month to month. Amounts are in Australian dollars, no GST added.
           </p>
           <PlanCards onBookPage compact />
+          <SourceLine>Source: GrowVera pricing page, checked 15 December 2026.</SourceLine>
         </div>
       </section>
 
@@ -162,13 +169,24 @@ export default function BookPage() {
         </div>
       </section>
 
+      {/* Final call to action, with the founder beside it. */}
+      <section aria-labelledby="book-final" style={{ paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
+        <div className="gv-container" style={{ maxWidth: "48rem" }}>
+          <h2 id="book-final" style={h2}>Ready to talk it through?</h2>
+          <FounderNote />
+          <div style={{ marginTop: "var(--space-3)" }}>
+            <PickTimeLink targetId="book-call" className="gv-btn">Book a short call with Basem</PickTimeLink>
+          </div>
+        </div>
+      </section>
+
       {/* Compact footer in the site footer's style: brand, legal links, identity. */}
       <footer style={{ background: "var(--ink-900)", color: "#fff", paddingTop: "2.5rem", paddingBottom: "2rem" }}>
         <div className="gv-container">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between" style={{ gap: "1.25rem", paddingBottom: "1.5rem", borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
             <div>
               <Logo />
-              <p style={{ margin: "0.5rem 0 0", fontSize: "0.88rem", color: "var(--color-on-dark-text-muted)" }}>For Australian Solar &amp; Battery and HVAC installers.</p>
+              <p style={{ margin: "0.5rem 0 0", fontSize: "1.0625rem", color: "var(--color-on-dark-text-muted)" }}>For Australian Solar &amp; Battery and HVAC installers.</p>
             </div>
             <nav aria-label="Footer" className="flex flex-wrap" style={{ gap: "0.5rem 1.5rem", fontSize: "0.9rem" }}>
               <a href="/" className="footer-link">Homepage</a>

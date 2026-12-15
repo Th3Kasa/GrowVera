@@ -26,7 +26,7 @@ export default function FounderNote({ children, compact = false, href }: { child
       return link ? { ...link, Icon: SOCIAL_ICONS[label] } : null;
     })
     .filter((l): l is NonNullable<typeof l> => l !== null);
-  const secondLineStyle = { margin: "0.2rem 0 0", fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.45 } as const;
+  const secondLineStyle = { margin: "0.2rem 0 0", fontSize: "1.0625rem", color: "var(--color-text-muted)", lineHeight: 1.45 } as const;
 
   return (
     <div data-founder="" style={{ display: "grid", gridTemplateColumns: `${size}px 1fr`, gap: "1rem", alignItems: "center" }}>
@@ -60,7 +60,7 @@ export default function FounderNote({ children, compact = false, href }: { child
         </div>
       )}
       <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: compact ? "1.05rem" : "1.15rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.25 }}>
+        <p style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: compact ? "1.0625rem" : "1.15rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.25 }}>
           {href ? <a href={href} className="gv-link">{nameLine}</a> : nameLine}
         </p>
         {children == null && bio ? (

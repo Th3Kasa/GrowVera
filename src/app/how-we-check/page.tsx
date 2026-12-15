@@ -4,6 +4,8 @@ import ThreeChecks from "@/components/howWeCheck/ThreeChecks";
 import SampleReport from "@/components/howWeCheck/SampleReport";
 import Limits from "@/components/howWeCheck/Limits";
 import CheckCta from "@/components/howWeCheck/CheckCta";
+import FounderVideo from "@/components/trust/FounderVideo";
+import JobPhotos from "@/components/trust/JobPhotos";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -37,9 +39,11 @@ export default function HowWeCheckPage() {
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld()) }} />
       <MethodHero />
+      <FounderVideo />
       <MethodSteps />
       <ThreeChecks />
       <SampleReport />
+      <JobPhotos />
       <Limits />
       <CheckCta />
     </div>

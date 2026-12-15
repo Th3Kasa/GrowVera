@@ -2,6 +2,7 @@ import { PLAN_AMOUNTS } from "@/lib/tiers";
 import { getPlan, planPriceFrom, planPriceLong } from "@/lib/plans";
 import Reveal from "@/components/motion/Reveal";
 import { Eyebrow } from "@/components/home/ui";
+import SourceLine from "@/components/trust/SourceLine";
 import { h2, muted, section } from "./styles";
 
 /** The four steps, with prices from src/lib/plans.ts. */
@@ -50,11 +51,14 @@ export default function MethodSteps() {
                   <span className="sr-only">Step {i + 1}: </span>
                   {s.title}
                 </h3>
-                <p style={{ fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0, maxWidth: "38rem" }}>{s.desc}</p>
+                <p style={{ fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0, maxWidth: "38rem" }}>{s.desc}</p>
               </div>
             </li>
           ))}
         </Reveal>
+        <div className="lg:col-span-8 lg:col-start-5" style={{ marginTop: "-1rem" }}>
+          <SourceLine>Source: GrowVera pricing page, checked 15 December 2026.</SourceLine>
+        </div>
       </div>
     </section>
   );

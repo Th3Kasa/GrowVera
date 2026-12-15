@@ -16,7 +16,7 @@ export default function SampleReport() {
         <div className="lg:col-span-4 lg:sticky" style={{ top: "6rem" }}>
           <Eyebrow>Worked example</Eyebrow>
           <h2 id="hwc-example-intro" style={h2}>What a Scorecard looks like.</h2>
-          <p style={{ fontSize: "1rem", color: "var(--color-text-body)", lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.7, margin: 0 }}>
             This is the format, shown on a business that does not exist.
           </p>
         </div>

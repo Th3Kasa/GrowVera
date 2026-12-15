@@ -1,5 +1,6 @@
 import { FREE_CHECK_METHOD } from "@/lib/freeCheck";
-import { FREE_CHECK_METHOD as LIMITS } from "@/lib/sampleCheck";
+import { FREE_CHECK_METHOD as LIMITS, SAMPLE_CHECK, formatSampleDate } from "@/lib/sampleCheck";
+import SourceLine from "@/components/trust/SourceLine";
 import Reveal from "@/components/motion/Reveal";
 import { Eyebrow } from "@/components/home/ui";
 import { card, h2, section } from "./styles";
@@ -22,17 +23,19 @@ export default function ThreeChecks() {
                 <span className="sr-only">{i + 1}. </span>
                 {title}
               </h3>
-              <p style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0 }}>{FREE_CHECK_METHOD[i]}</p>
+              <p style={{ fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6, margin: 0 }}>{FREE_CHECK_METHOD[i]}</p>
             </Reveal>
           ))}
         </ol>
+        <SourceLine>Source: Scorecard method {SAMPLE_CHECK.methodVersion}, last updated {formatSampleDate(SAMPLE_CHECK.updated)}.</SourceLine>
         <h2 id="hwc-how" style={{ ...h2, marginTop: "2.5rem" }}>How is each check done?</h2>
-        <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6, maxWidth: "46rem" }}>
+        <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6, maxWidth: "46rem" }}>
           <li>The website check reads your public pages and records which parts of the enquiry path are present and which are missing.</li>
           <li>The Google check puts your rating and review count beside the same figures for nearby installers.</li>
           <li>The AI check asks {LIMITS.questions} questions a homeowner would ask, once each, and counts the answers that name you out of the answers received.</li>
         </ul>
-        <p style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.6, margin: "1.5rem 0 0" }}>
+        <SourceLine>Source: Scorecard method {SAMPLE_CHECK.methodVersion}, last updated {formatSampleDate(SAMPLE_CHECK.updated)}.</SourceLine>
+        <p style={{ fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6, margin: "1.5rem 0 0" }}>
           The bonus check looks at AI answers. Read <a href="/seo-vs-ai-search" style={{ color: "var(--color-accent)", textUnderlineOffset: "3px" }}>How AI answers differ from search results</a> for the wider picture.
         </p>
       </div>

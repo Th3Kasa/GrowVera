@@ -23,7 +23,7 @@ export default function Limits() {
     <section aria-labelledby="hwc-limits" className="gv-section" style={section()}>
       <div className="gv-container">
         <h2 id="hwc-not" style={h2}>What does the Scorecard not check?</h2>
-        <ul style={{ margin: "0 0 3rem", paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6, maxWidth: "46rem" }}>
+        <ul style={{ margin: "0 0 3rem", paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6, maxWidth: "46rem" }}>
           {NOT_CHECKED.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -32,14 +32,14 @@ export default function Limits() {
           {OBJECTIONS.map((o) => (
             <div key={o.q}>
               <h2 style={{ ...h2, marginBottom: "0.4rem" }}>{o.q}</h2>
-              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6 }}>{o.a}</p>
+              <p style={{ margin: 0, fontSize: "var(--step-2)", color: "var(--color-text-body)", lineHeight: 1.6 }}>{o.a}</p>
             </div>
           ))}
         </div>
         <h2 id="hwc-limits" style={h2}>Straight answers before you request one</h2>
         <ul className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ listStyle: "none", padding: 0, margin: "1.5rem 0 0" }}>
           {STRAIGHT_ANSWERS.map((line) => (
-            <li key={line} style={{ ...card, display: "flex", gap: "0.75rem", alignItems: "flex-start", fontSize: "1.02rem", fontWeight: 600, color: "var(--color-text)", lineHeight: 1.45 }}>
+            <li key={line} style={{ ...card, display: "flex", gap: "0.75rem", alignItems: "flex-start", fontSize: "var(--step-2)", fontWeight: 600, color: "var(--color-text)", lineHeight: 1.45 }}>
               <CheckCircle size={22} weight="fill" aria-hidden="true" style={{ color: "var(--color-accent)", flexShrink: 0 }} />
               {line}
             </li>
