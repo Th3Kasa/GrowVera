@@ -10,11 +10,11 @@ import type { GuideContent } from "@/app/research/_guide/Guide";
 export const CONTENT: GuideContent = {
   path: "/leads-going-cold",
   eyebrow: "Guide for installers",
-  h1: "Why solar and HVAC leads go cold, and a follow-up that stays within the rules",
-  lead: "Many leads go cold rather than get a clear no. Here is a simple follow-up rhythm for solar, battery and air conditioning quotes, with message templates, a tracker sheet you can copy and the Spam Act points that apply to texts and emails.",
-  description: "How to follow up a solar, battery or HVAC quote that goes quiet: timing, call and text templates, a tracker sheet and the Spam Act rules.",
+  h1: "Solar and HVAC quote follow-up, and a text-back for unanswered calls",
+  lead: "Many enquiries go quiet rather than get a clear no, and some never reach you because the phone rang out on a roof. This guide covers a simple follow-up rhythm for solar, battery and air conditioning quotes, a missed-call text-back for calls you could not answer, message templates, a tracker sheet and the Spam Act points for texts and emails.",
+  description: "How to follow up a solar, battery or HVAC quote that goes quiet, and set up a missed-call text-back for unanswered calls: templates, a tracker sheet and the Spam Act rules.",
   answer:
-    "Quotes go quiet because the homeowner is comparing, waiting on a partner or unsure about the rebate. Follow up on a fixed rhythm: a call the same day, a text on day 2, an email on day 7 and a final note on day 21. Keep every message about their quote and include an opt-out.",
+    "Quotes go quiet because the homeowner is comparing, waiting on a partner or unsure about the rebate. Follow up on a fixed rhythm: a call the same day, a text on day 2, an email on day 7 and a final note on day 21. For calls you could not answer, a missed-call text-back tells the caller you will ring back. Keep every message about their quote or call and include an opt-out.",
   sections: [
     {
       id: "why",
@@ -30,7 +30,7 @@ export const CONTENT: GuideContent = {
       title: "How fast should you reply to a new enquiry?",
       paragraphs: [
         "As soon as you can, and on the same business day. We have not found an independent Australian study that puts a number on response time for solar or HVAC, so this guide does not quote one.",
-        "Pick a standard you can keep and write it down, for example \"every new enquiry gets a call or text before the end of the business day\". A standard you meet every time beats a faster one you meet when you remember. If you are usually on a roof, set up a way to acknowledge the enquiry while you are busy. See [missed-call text-back: own it or rent it](/missed-calls).",
+        "Pick a standard you can keep and write it down, for example \"every new enquiry gets a call or text before the end of the business day\". A standard you meet every time beats a faster one you meet when you remember. If you are usually on a roof, set up a way to acknowledge the call while you are busy. The missed-call text-back section below shows how.",
       ],
     },
     {
@@ -86,6 +86,75 @@ export const CONTENT: GuideContent = {
       paragraphs: [
         "Ask who else is part of the decision, and write the day 7 email so that person can read it without you in the room. A decision made by two people often waits on the one you haven't spoken to.",
         "A good question on the same-day call is: \"Is there anyone else who'll want to look at this, and would it help if I sent a one-page summary?\" Then send that summary, with the questions most people ask answered in plain words.",
+      ],
+    },
+    {
+      id: "missed-call-text-back",
+      title: "How does a missed-call text-back work?",
+      paragraphs: [
+        "When a call goes unanswered, the tool sends the caller a text from a number they can reply to. A homeowner calls, you are on the tools, the call rings out, and they get a text: who you are, that you are on a job, and when you will call back. Some tools also ask one question, such as their suburb or what they need.",
+        "The point is simple. A caller who hears nothing may ring the next installer on their list. A caller who gets a reply knows a real business got the message. That is our reading of how callers behave, not a measured result.",
+      ],
+    },
+    {
+      id: "text-back-wording",
+      title: "What should the text-back say?",
+      paragraphs: [
+        "Say who you are, that you missed the call, when you will ring back, and ask one easy question. Keep it factual, with no offers and no links to a sales page.",
+        "Asking for the suburb and the type of job helps you order the call-back list when you finish the roof. It also gives the caller something to answer, which turns a one-way message into a conversation.",
+      ],
+      list: [
+        "Daytime: \"Hi, it's [your name] from [business]. Sorry I missed you, I'm on a job. I'll call you back by [time]. If it can't wait, reply with your suburb and what you need.\"",
+        "After hours: \"Hi, it's [your name] from [business]. We're closed for the day. I'll call you back at [time] tomorrow. If you reply with your suburb and what you need, I'll have it in front of me when I ring.\"",
+        "Busy season: \"Hi, it's [your name] from [business]. I'm flat out on installs this week. I'll call you back on [day]. Reply with your suburb and what you need so I can ring you with the right information.\"",
+      ],
+    },
+    {
+      id: "text-back-diy",
+      title: "Can you set up a text-back yourself?",
+      paragraphs: [
+        "Yes, the basic version doesn't need an agency. Options worth checking with your phone provider or app store:",
+      ],
+      list: [
+        "A business phone service or VoIP app on your existing number that has an auto-reply for unanswered calls.",
+        "Your carrier's call forwarding for no answer, busy and unreachable, pointed at a number that sends the text. The dialling codes differ by carrier, so use your carrier's own help page.",
+        "A call-forwarding setup where unanswered calls go to an office phone or a shared number someone else picks up.",
+        "A voicemail greeting that says when you call back, paired with a habit of returning calls at set times each day.",
+      ],
+      note: "Features and prices change often, so compare current plans yourself. Check that the text comes from your own number, not a random one.",
+    },
+    {
+      id: "text-back-limits",
+      title: "What can a text-back not do, and what happens next?",
+      paragraphs: [
+        "It can't text a caller whose number is withheld, and a landline can't receive an ordinary text. Those callers still need a phone call back. Diverting unanswered calls to another number can also change where your voicemail goes, so call yourself from another phone, leave the call unanswered and see where a message ends up.",
+        "The text is the easy part. What decides whether it works is the call-back. Block out set times each day, such as the start of lunch and the end of the day, and keep to them. If a caller replies with a job you don't do, or outside your area, say so politely. Log each reply in the same sheet you use for quotes, with the source marked as phone.",
+      ],
+    },
+    {
+      id: "own-or-rent",
+      title: "Own it or rent it: how do the two compare?",
+      paragraphs: [
+        "Owning is usually the simpler choice for a small installer, because you control the wording and the set-up. Renting can be quicker to start. This is a comparison of set-ups, not a recommendation of any product.",
+      ],
+      table: {
+        caption: "Own it or rent it, on set-up and day-to-day use",
+        head: ["Criterion", "Own it (your account)", "Rent it (agency runs it)"],
+        rows: [
+          ["Message wording", "You edit it whenever you like", "May need a request to the agency"],
+          ["Set-up effort", "More work up front", "Done for you, to a point"],
+          ["When it breaks", "You fix it or ask your provider", "The agency fixes it, if they respond"],
+          ["Who sees replies", "You, on your own phone or inbox", "Check where replies land and how fast you see them"],
+        ],
+      },
+      note: "Before renting, ask whether you can edit the wording yourself and who answers a caller's reply.",
+    },
+    {
+      id: "measure",
+      title: "How do you know a text-back is worth paying for?",
+      paragraphs: [
+        "Your phone bill or call log shows how many calls rang out last month. Count them before you switch anything on, then again a month later, and count how many of those callers became quotes. That tells you if it is worth paying for.",
+        "Judge it on your own numbers, not on a vendor's calculator. The [free Scorecard](/audit#check) also checks whether your website makes it easy to call or enquire from a phone. See [how the Scorecard is checked](/how-we-check).",
       ],
     },
     {
@@ -152,6 +221,18 @@ export const CONTENT: GuideContent = {
       q: "Can I follow up a quote someone asked for through a comparison site?",
       a: "Treat it the same way, and keep the message about their quote. Check your agreement with the site for any rules on how you contact its leads. Record the source in your tracker, because quotes from different sources often go quiet at different rates, and that is worth knowing.",
     },
+    {
+      q: "What should my voicemail greeting say?",
+      a: "Our opinion: keep it short. Say your business name, that you are on a job, when you return calls, and ask for a name, suburb and number. That covers callers a text cannot reach, and it gives you what you need to ring back the right person first.",
+    },
+    {
+      q: "I already use an answering service. Do I still need a text-back?",
+      a: "Maybe not. If a person answers every call, takes a message and passes it on, the caller already has a reply. A text-back helps when calls go to voicemail. If your service only takes messages, a text from you that confirms the call-back can still help the caller feel heard.",
+    },
+    {
+      q: "How many unanswered calls make a text-back worth setting up?",
+      a: "There is no standard threshold. Count the calls that rang out last month from your call log, and how many callers you spoke to later. If it is only a few, a good voicemail greeting and a call-back habit may be enough. If it is many, a text-back is worth a trial on a plan you can cancel.",
+    },
   ],
   sources: [
     { label: "ACMA: Avoid sending spam", url: "https://www.acma.gov.au/avoid-sending-spam", date: "checked 12 December 2026" },
@@ -160,11 +241,11 @@ export const CONTENT: GuideContent = {
   ],
   related: [
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
-    { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
   ],
   closing: {
     heading: "Is replying easy for a homeowner?",
-    body: "A follow-up rhythm only helps if the enquiry arrives. The free Scorecard checks whether your site makes it easy to call or send a form from a phone. Basem looks it over himself before emailing it to you.",
+    body: "A follow-up rhythm and a text-back only help if the enquiry arrives. The free Scorecard checks whether your site makes it easy to call or send a form from a phone. Basem looks it over himself before emailing it to you.",
+    cta: "Get my free Scorecard",
   },
 };
