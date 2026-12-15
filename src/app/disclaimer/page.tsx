@@ -15,6 +15,13 @@ export default function DisclaimerPage() {
   return (
     <LegalDocument
       page="disclaimer"
+      summary={[
+        { text: "There is no guarantee of a Google ranking or Map pack placement.", clause: "2" },
+        { text: "There is no guarantee that an AI assistant will name or recommend your business.", clause: "3" },
+        { text: "A report is a dated snapshot. Asking the same question again can give a different answer.", clause: "4" },
+        { text: "You remain responsible for your own business decisions and marketing claims.", clause: "6" },
+        { text: "Your consumer rights under the Australian Consumer Law are not taken away.", clause: "7" },
+      ]}
       title="Disclaimer"
       lede="Read this with the Terms of Service and the Privacy Policy. It explains the limits of the free Scorecard and paid work. It does not take away a right the Australian Consumer Law requires us to give you."
     >

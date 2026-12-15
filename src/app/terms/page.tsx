@@ -16,6 +16,14 @@ export default function TermsPage() {
   return (
     <LegalDocument
       page="terms"
+      summary={[
+        { text: "The Scorecard is free. Paid plans are priced in Australian dollars with no GST added.", clause: "5" },
+        { text: "Never Miss a Job has a 3-month minimum term, then runs month to month. Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
+        { text: "You can cancel at any time by email. Inside the Never Miss a Job minimum term, the remaining monthly fees stay payable, with the exceptions listed.", clause: "6", label: "Clause 6(d)" },
+        { text: "You own the pages and content we publish for you once paid for, even if the engagement ends.", clause: "8" },
+        { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue.", clause: "4" },
+        { text: "Your rights under the Australian Consumer Law stay in place.", clause: "12" },
+      ]}
       title="Terms of Service"
       lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid plans. Prices are in Australian dollars (AUD), and no GST is added."
     >
