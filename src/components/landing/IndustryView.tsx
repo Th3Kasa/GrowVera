@@ -172,6 +172,26 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         </Section>
       ) : null}
 
+      {/* 3c. After the enquiry: what the monthly plans do and the funnel steps reported each month. */}
+      {industry.followUp ? (
+        <Section id="after-the-enquiry" labelledBy="follow-up-title" width="narrow" style={{ borderTop: "1px solid var(--color-border)" }}>
+          <Eyebrow>{industry.followUp.eyebrow}</Eyebrow>
+          <h2 id="follow-up-title" style={h2}>{industry.followUp.title}</h2>
+          {industry.followUp.paras.map((para) => (
+            <p key={para} style={{ ...body, margin: "1rem 0 0" }}>{para}</p>
+          ))}
+          <h3 style={{ ...h3, margin: "1.75rem 0 0.75rem" }}>{industry.followUp.stepsTitle}</h3>
+          <ol style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", listStyle: "none", margin: 0, padding: 0 }}>
+            {industry.followUp.steps.map((step, i) => (
+              <li key={step} style={{ fontSize: "0.92rem", fontWeight: 600, color: "var(--color-accent-deep)", background: "var(--color-accent-soft)", borderRadius: 999, padding: "0.3rem 0.8rem" }}>
+                <span className="tnum">{i + 1}.</span> {step}
+              </li>
+            ))}
+          </ol>
+          <p style={{ ...muted, margin: "0.9rem 0 0" }}>{industry.followUp.stepsNote}</p>
+        </Section>
+      ) : null}
+
       {/* 4. Shared with home: how it works and what it costs. */}
       <StepsPricingSection copy={industry.stepsCopy} ctaHref={CLOSING_FORM} loop={industry.slug === "hvac" ? "breeze" : "sunny"} tint />
 

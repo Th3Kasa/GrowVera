@@ -23,15 +23,17 @@ Use only the block for the chosen plan and delete the others.
 **7-Day Enquiry Fix:** A$990, one-off, paid by card from a payment link we send you after you agree to this scope.
 If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$990 comes off your first month.
 
-**Local Growth & Reviews:** A$1,350 a month, paid by card from a payment link we send you after you agree to this scope.
+**Local Growth & Reviews (Never Miss a Job):** from A$1,350 a month (the price for your scope: [[OWNER: A$ amount]]), paid by card from a payment link we send you after you agree to this scope.
 
-**Multi-Crew Pipeline:** A$2,450 a month, paid by card from a payment link we send you after you agree to this scope.
+**Multi-Crew Pipeline:** from A$2,450 a month (the price for your scope: [[OWNER: A$ amount]]), paid by card from a payment link we send you after you agree to this scope.
+
+**Custom (several regions or brands):** [[OWNER: A$ amount]] a month, paid by card from a payment link we send you after you agree to this scope. What sets the price: [[OWNER: regions or Business Profiles, lead sources, job-software accounts]].
 
 ## 2. Term (monthly plans only)
 
-- The minimum term is 3 months from the first payment.
-- After the first 3 months, the plan runs month to month.
-- You can end it by email to help@growvera.com.au, with [[OWNER: notice period, e.g. "14 days'" or "no"]] notice, any time after the first 3 months.
+- Local Growth & Reviews (Never Miss a Job): the minimum term is 3 months from the first payment. After the first 3 months, the plan runs month to month, and you can end it by email to help@growvera.com.au any time after that.
+- Multi-Crew Pipeline and Custom: no minimum term. The plan runs month to month from the first payment, and you can end it by email to help@growvera.com.au at any time.
+- A cancellation takes effect at the end of the month you have paid for.
 - There is no exit fee. If you end the plan, we stop billing from the next billing date after your notice ends.
 - We do not move you onto a new fixed term unless you agree to it in writing.
 
@@ -44,13 +46,16 @@ Owner decision 9 Dec 2026 (rev 4). These are the listed deliverables for each pl
 - **7-Day Enquiry Fix (A$990 one-off):**
   - Tap-to-call and a quote button above the fold on your core pages
   - One-time Google Business Profile clean-up
+  - A quote follow-up script for day 2, 7 and 14 after a quote, ready for your job software's reminders
   - Your business details and services tagged so Google can read them
   - A written 90-day priority action list
 - **Local Growth & Reviews (A$1,350 a month):**
   - The enquiry path on your website checked each month
   - Follow-up on quotes and missed enquiries from your main lead source
-  - Google review requests after each install, with reply drafts
-  - Four Google Business Profile updates a month
+  - Google review requests after each install that name the suburb and the job, with reply drafts
+  - Four Google Business Profile updates a month, across the trades you sell
+  - A monthly list of past customers by what they have and what they don't yet (for example, solar without a battery)
+  - One approved message a month, only to past customers who gave express consent: the next trade, or the battery discount dates before 1 March and 1 April 2027
   - Your business details and services tagged so Google can read them
   - One local service or suburb page a month, written for search and AI answers
   - A monthly search and AI visibility check across your core region

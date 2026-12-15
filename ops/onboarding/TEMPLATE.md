@@ -19,7 +19,7 @@ Filled from the codebase, never typed in:
 | `[PLAN_NAME]` | `getPlan(tier).name`, `src/lib/plans.ts` |
 | `[PLAN_PRICE]` | `planPriceLong(plan)`, `src/lib/plans.ts` |
 | `[CREDIT_LINE]` | `OVERHAUL_CREDIT_LINE`, `src/lib/plans.ts` |
-| `[MIN_TERM_LINE]` | `MIN_TERM_LINE`, `src/lib/plans.ts` |
+| `[MIN_TERM_LINE]` | `planTermLine(tier)`, `src/lib/plans.ts` (the plan's own term) |
 | `[EMAIL]` | `SITE.email`, `src/lib/site.ts` |
 | `[FOUNDER]` | `SITE.founderFirstName`, `src/lib/site.ts` |
 | `[FOOTER]` | `INVOICE_FOOTER`, `src/lib/checkout.ts` (no-GST line and ABN) |

@@ -73,8 +73,10 @@ export const PLAN_AMOUNTS = {
   pipeline: 2450,
   /** The Enquiry Fix price comes off the first monthly invoice if a monthly plan starts within this many days. */
   overhaulCreditDays: 14,
-  /** Minimum term for both monthly plans, then month to month. */
+  /** Minimum term for Never Miss a Job, then month to month (owner decision D1, 15 Dec 2026). */
   retainerMinMonths: 3,
+  /** Pipeline and Custom: no minimum term, month to month from the first payment (owner decision D1, 15 Dec 2026). */
+  pipelineMinMonths: 0,
 } as const;
 
 export const OFFERS: Offer[] = [
@@ -137,7 +139,7 @@ export const FAQS: Faq[] = [
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
   { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
   { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
-  { q: "Is there a lock-in?", a: `The monthly plans have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month, and there is no exit fee. The Scorecard is free and the Enquiry Fix is one-off.` },
+  { q: "Is there a lock-in?", a: `Never Miss a Job has a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then runs month to month. Pipeline is month to month from the start. There is no exit fee. The Scorecard is free and the Enquiry Fix is one-off.` },
   { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
   { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
 ];

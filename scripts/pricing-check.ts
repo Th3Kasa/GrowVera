@@ -39,6 +39,9 @@ import {
   planFromParam,
   planPriceLabel,
   planPriceLong,
+  planPriceFrom,
+  FLAT_PRICE_LINE,
+  CUSTOM_BAND,
   pricingStructuredData,
   publicLadderText,
 } from "../src/lib/plans";
@@ -199,6 +202,12 @@ export function checkPricing(): void {
   assert.equal(planPriceLong(PUBLIC_PLANS[3]), "A$2,450 a month");
   assert.equal(PLAN_AMOUNTS.overhaulCreditDays, 14);
   assert.equal(PLAN_AMOUNTS.retainerMinMonths, 3);
+  // Owner decision D1 (15 Dec 2026): Pipeline and Custom have no minimum term.
+  assert.equal(PLAN_AMOUNTS.pipelineMinMonths, 0);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => (plan.price.kind === "monthly" ? plan.price.minMonths : null)), [null, null, 3, 0]);
+  // Owner decision D4 (15 Dec 2026): monthly prices are shown as starting prices on public pages.
+  assert.equal(planPriceFrom(PUBLIC_PLANS[2]), "from A$1,350 a month");
+  assert.equal(planPriceFrom(PUBLIC_PLANS[3]), "from A$2,450 a month");
   assert.equal(FOUNDING_FREE_AUDITS, 10);
   assert.equal("yearly" in PLAN_AMOUNTS, false);
   assert.ok(PRICING_DESCRIPTION.length > 0 && PRICING_DESCRIPTION.length <= 160);
@@ -256,6 +265,9 @@ export function checkPricing(): void {
   assertNoRetiredCopy("pricing page", pricing);
   for (const price of LADDER_PRICES) assert.ok(pricing.includes(price), `pricing page shows ${price}`);
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
+  assert.ok(pricing.includes(htmlEscape(FLAT_PRICE_LINE)), "pricing page states the flat price line");
+  assert.ok(pricing.includes("data-custom-band") && pricing.includes(htmlEscape(CUSTOM_BAND.raises)), "pricing page shows the Custom band and what sets its quote");
+  assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
   // Deliberate change (10 Dec 2026, round-3 polish): the H1 names the pain first.
