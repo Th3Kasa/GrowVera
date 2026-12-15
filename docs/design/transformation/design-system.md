@@ -1,6 +1,6 @@
 # GrowVera design system (transformation, Phase 0 spec)
 
-This is the source of truth for every workstream's **system critic**. It is a draft spec until Phase 0 lands in `src/app/globals.css`. Owner decision: 15 Dec 2026, option B (green plus amber CTA). Contrast ratios come from `docs/design/2026-12-brand-proposals/README.md`.
+This is the source of truth for every workstream's **system critic**. Phase 0a (tokens, button, type scale, Barlow 800) is on branch `claude/phase0-design-system`. Owner decision: 15 Dec 2026, option B (green plus amber CTA). Contrast ratios come from `docs/design/2026-12-brand-proposals/README.md`.
 
 ## Colour
 
@@ -15,7 +15,8 @@ This is the source of truth for every workstream's **system critic**. It is a dr
 | Muted text | | #5C6663 | 5.68:1, for 14px and up |
 
 Rules:
-- Amber goes **only** on the primary CTA and the single H1 highlight underline. That is at most 2 uses per screen.
+- Amber goes **only** on the primary CTA button (`.gv-btn`). The header CTA and the in-page CTA are the same action, so at most 2 amber buttons per screen. The H1 underline (`.gv-mark`) stays brand green (accent-400), so amber never appears three times above the fold (changed in Phase 0, 15 Dec 2026).
+- Live in `src/app/globals.css`: `--cta`, `--cta-hover`, `--cta-pressed`, `--cta-ink`. Buttons on dark bands use `.gv-btn--light`; secondary actions use `.gv-btn--ghost`.
 - Amber is never used for text on paper (1.75:1).
 - Secondary actions are outlined: green border with green text.
 - No gradients and no third accent.

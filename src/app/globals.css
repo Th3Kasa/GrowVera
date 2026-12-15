@@ -30,6 +30,14 @@
   --accent-brand-hover: #0B3D26;
   --accent-900: #083420;
 
+  /* Primary call to action (Phase 0, owner decision 15 Dec 2026: green + amber).
+     Amber fill takes ink text only (9.64:1); white on amber fails (1.83:1).
+     Amber is never text on paper, never a border on its own, never a third accent. */
+  --cta: #FFB020;
+  --cta-hover: #F29A00;
+  --cta-pressed: #E08E00;
+  --cta-ink: #141A18;
+
   --ink-50:  #F4F8F6;
   --ink-100: #E9EEEC;
   --ink-200: #D7DEDC;
@@ -109,8 +117,8 @@
   --step-5: 1.953rem;
   --step-6: 2.441rem;
   --step-7: 3.052rem;
-  --h1: clamp(2.125rem, 1.4rem + 2.6vw, 3.5rem);
-  --h2: clamp(1.75rem, 1.35rem + 1.2vw, 2.375rem);
+  --h1: clamp(2.25rem, 1.1rem + 3.4vw, 3.75rem);
+  --h2: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
 
   /* Space: grouping scale. Inside a block < between blocks < between sections. */
   --space-1: 0.5rem;
@@ -240,10 +248,10 @@ p { text-wrap: pretty; }
   padding: 0.8rem 1.5rem;
   white-space: nowrap;
   border-radius: 999px;
-  border: 1.5px solid var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
+  border: 1.5px solid var(--cta);
+  background: var(--cta);
+  color: var(--cta-ink);
+  font-weight: 700;
   font-size: var(--step-2);
   line-height: 1.2;
   text-decoration: none;
@@ -252,15 +260,16 @@ p { text-wrap: pretty; }
 }
 .gv-btn > svg { flex-shrink: 0; transition: transform var(--dur-1) var(--ease-out); }
 .gv-btn:hover > svg:last-child { transform: translateX(3px); }
-.gv-btn:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
-.gv-btn:active { background: var(--color-accent-pressed); border-color: var(--color-accent-pressed); transform: translateY(1px); }
+.gv-btn:hover { background: var(--cta-hover); border-color: var(--cta-hover); color: var(--cta-ink); }
+.gv-btn:active { background: var(--cta-pressed); border-color: var(--cta-pressed); transform: translateY(1px); }
 .gv-btn:disabled, .gv-btn[aria-disabled="true"] { background: var(--ink-300); border-color: var(--ink-300); color: var(--ink-700); cursor: not-allowed; transform: none; }
 .gv-btn[aria-busy="true"] { cursor: wait; }
 .gv-btn--block { width: 100%; }
 .gv-btn--sm { min-height: 2.75rem; padding: 0.55rem 1.05rem; font-size: 0.92rem; }
 @media (max-width: 380px) { .gv-btn { white-space: normal; text-align: center; } }
 
-.gv-btn--ghost { background: transparent; color: var(--color-accent-deep); }
+/* Secondary action: outlined in brand green, never amber. */
+.gv-btn--ghost { background: transparent; border-color: var(--color-accent); color: var(--color-accent-deep); }
 .gv-btn--ghost:hover { background: var(--accent-50); color: var(--accent-800); border-color: var(--color-accent-hover); }
 .gv-btn--ghost:active { background: var(--accent-100); }
 
