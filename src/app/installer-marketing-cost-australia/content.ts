@@ -4,7 +4,7 @@ import { formatAud } from "@/lib/tiers";
 
 /**
  * Cornerstone cost guide (WS5, written 15 Dec 2026). Folds in the useful half of
- * /shared-vs-exclusive-solar-leads (section id "shared-vs-exclusive-leads").
+ * the former /shared-vs-exclusive-solar-leads guide (section id "shared-vs-exclusive-leads"; the old URL redirects here).
  *
  * Sourcing rule: no lead seller, quote site, agency or vendor is named or cited, and a
  * figure that only a seller publishes is not printed. That leaves one independent

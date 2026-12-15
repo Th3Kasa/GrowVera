@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
         { source: "/ai-visibility/industries", destination: "/", permanent: true },
         { source: "/ai-visibility/for/:slug", destination: "/", permanent: true },
         { source: "/ai-visibility", destination: "/", permanent: true },
+        // Folded guides moved (308). Hash targets keep the reader on the section.
+        { source: "/missed-calls", destination: "/leads-going-cold#missed-call-text-back", permanent: true },
+        { source: "/shared-vs-exclusive-solar-leads", destination: "/installer-marketing-cost-australia#shared-vs-exclusive-leads", permanent: true },
       ]);
   },
   async headers() {

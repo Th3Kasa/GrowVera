@@ -38,6 +38,8 @@ const REDIRECTS = [
   ["/ai-visibility/for/solar-battery", "/solar-and-battery"],
   ["/ai-visibility/for/hvac", "/hvac"],
   ["/ducted-air-con", "/hvac"],
+  ["/missed-calls", "/leads-going-cold"],
+  ["/shared-vs-exclusive-solar-leads", "/installer-marketing-cost-australia"],
 ];
 
 const PURGE = [

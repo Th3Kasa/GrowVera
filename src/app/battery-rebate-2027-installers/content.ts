@@ -70,6 +70,7 @@ export const CONTENT: GuideContent = {
         "Is every decision logged against the quote: date confirmed, date moved, re-quoted or no change?",
         "How many installs can your crews finish before each date? Count crew days, then compare with the quotes that depend on that date.",
       ],
+      ordered: true,
       note: "Not sure how a homeowner finds and contacts you while they compare battery quotes? [Get my free Scorecard](/audit#check) checks your site's enquiry path on a phone.",
     },
     {

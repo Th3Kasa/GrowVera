@@ -176,7 +176,7 @@ export const CONTENT: GuideContent = {
       id: "track",
       title: "How do you track which follow-up works?",
       paragraphs: [
-        "A spreadsheet is enough: one row per quote, with the columns below. After a couple of months you can see which step brings people back, which source goes quiet most often and which reasons for a no come up again and again. That last number feeds straight into [cost per job won by lead source](/shared-vs-exclusive-solar-leads).",
+        "A spreadsheet is enough: one row per quote, with the columns below. After a couple of months you can see which step brings people back, which source goes quiet most often and which reasons for a no come up again and again. That last number feeds straight into [cost per job won by lead source](/installer-marketing-cost-australia#shared-vs-exclusive-leads).",
         "Copy the columns into any spreadsheet. Fill in the follow-up columns as you do each step, and always record a reason when a quote closes, even if the reason is \"no reply\".",
       ],
       table: {
@@ -240,7 +240,7 @@ export const CONTENT: GuideContent = {
     { label: "Clean Energy Regulator: Changes announced to the Cheaper Home Batteries Program", url: "https://cer.gov.au/news-and-media/news/2026/december/changes-announced-to-cheaper-home-batteries-program", date: "published 11 December 2026" },
   ],
   related: [
-    { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
+    { href: "/installer-marketing-cost-australia", label: "What installer marketing costs" },
     { href: "/hvac", label: "Marketing for ducted air conditioning and HVAC installers" },
   ],
   closing: {

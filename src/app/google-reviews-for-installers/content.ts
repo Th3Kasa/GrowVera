@@ -140,7 +140,7 @@ export const CONTENT: GuideContent = {
       title: "Why do reviews matter to homeowners?",
       paragraphs: [
         "Reviews appear next to your name in Google's local results, and homeowners often read them before choosing (our opinion). This applies to [ducted air conditioning](/hvac) installers as much as solar and battery. See [how homeowners find an installer](/seo-vs-ai-search). The [free Scorecard](/audit#check) checks your Google reviews next to nearby installers.",
-        "If you also buy leads, reviews help there too, because a homeowner comparing quotes will often look you up. See [shared or exclusive leads](/shared-vs-exclusive-solar-leads).",
+        "If you also buy leads, reviews help there too, because a homeowner comparing quotes will often look you up. See [shared or exclusive leads](/installer-marketing-cost-australia#shared-vs-exclusive-leads).",
       ],
     },
   ],
@@ -178,8 +178,8 @@ export const CONTENT: GuideContent = {
   ],
   related: [
     { href: "/seo-vs-ai-search", label: "How homeowners find an installer" },
-    { href: "/missed-calls", label: "Missed-call text-back: own it or rent it" },
-    { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
+    { href: "/leads-going-cold", label: "Quote follow-up and missed-call text-back" },
+    { href: "/installer-marketing-cost-australia", label: "What installer marketing costs" },
     { href: "/solar-and-battery", label: "Marketing for solar and battery installers" },
   ],
   closing: {
