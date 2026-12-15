@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { getPlan, planPriceLong, OVERHAUL_CREDIT_LINE, MIN_TERM_LINE, type PlanId } from "../src/lib/plans";
+import { getPlan, planPriceLong, planTermLine, OVERHAUL_CREDIT_LINE, type PlanId } from "../src/lib/plans";
 import { SITE } from "../src/lib/site";
 import { INVOICE_FOOTER } from "../src/lib/checkout";
 
@@ -92,7 +92,7 @@ export function renderOnboardingHtml(input: OnboardingInput): string {
     PLAN_NAME: plan.name,
     PLAN_PRICE: planPriceLong(plan),
     CREDIT_LINE: OVERHAUL_CREDIT_LINE,
-    MIN_TERM_LINE: MIN_TERM_LINE,
+    MIN_TERM_LINE: planTermLine(input.tier),
     EMAIL: SITE.email,
     FOUNDER: SITE.founderFirstName,
     FOOTER: INVOICE_FOOTER,

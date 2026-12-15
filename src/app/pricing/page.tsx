@@ -5,7 +5,14 @@ import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
 import {
+  AD_SPEND_LINE,
+  CONSENT_LINE,
+  CUSTOM_BAND,
   DOLLAR_EXAMPLE_LINE,
+  FLAT_PRICE_LINE,
+  FROM_LINE,
+  NOT_FOR,
+  sizeBands,
   GST_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
@@ -117,6 +124,37 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* 2a. Pick by size, and the Custom band for several regions or brands (owner decision D4, 15 Dec 2026). */}
+      <section id="size" aria-labelledby="size-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7">
+            <Eyebrow>By size</Eyebrow>
+            <h2 id="size-title" style={{ ...h2, marginTop: "0.75rem" }}>Pick the plan that fits your crews</h2>
+            <p style={{ margin: "0.7rem 0 1.25rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem" }}>Every plan covers solar, batteries and ducted air. What changes the price is written in your scope before you pay.</p>
+            <dl style={{ margin: 0 }}>
+              {sizeBands().map((band) => (
+                <div key={band.size} style={{ display: "grid", gridTemplateColumns: "minmax(10rem, auto) 1fr", gap: "0.25rem 1.25rem", padding: "0.85rem 0", borderTop: "1px solid var(--color-border)" }}>
+                  <dt style={{ fontWeight: 700, color: "var(--color-text)" }}>{band.size}</dt>
+                  <dd style={{ margin: 0, color: "var(--color-text)" }}>
+                    <b style={{ fontWeight: 600 }}>{band.plan}</b>, {band.price}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="lg:col-span-5">
+            <div data-custom-band="" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.4rem, 2.5vw, 1.75rem)", background: "var(--color-bg-card)", display: "grid", gap: "0.7rem" }}>
+              <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)" }}>{CUSTOM_BAND.name}</h3>
+              <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 600, color: "var(--color-accent-deep)" }}>{CUSTOM_BAND.fit}</p>
+              <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}, no GST added</p>
+              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who}</p>
+              <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{CUSTOM_BAND.raises}</p>
+              <a href={SITE.bookPath} className="gv-btn gv-btn--ghost gv-btn--block">Book a Custom call <ArrowRight size={15} weight="bold" aria-hidden="true" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2b. What the plans leave with you, and what they cost in practice */}
       <section aria-labelledby="fine-print-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)" }}>
         <div className="gv-container">
@@ -124,8 +162,18 @@ export default function PricingPage() {
           <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
           <div style={{ display: "grid", gap: "0.9rem", maxWidth: "44rem", marginTop: "1.25rem" }}>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{TOOLS_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FROM_LINE} ${CONSENT_LINE}`}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{DOLLAR_EXAMPLE_LINE}</p>
-                        <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
+            <div>
+              <h3 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1rem", fontWeight: 700, color: "var(--color-text)" }}>Who this is not for</h3>
+              <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.3rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
+                {NOT_FOR.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
           </div>
         </div>
       </section>

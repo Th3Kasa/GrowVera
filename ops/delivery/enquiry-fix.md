@@ -124,7 +124,24 @@ PLAN_MATRIX: "Business details tagged for Google".
 - **Measured by:** the requests sent from the client's tool, if they keep a count. GrowVera does not promise review numbers or timing.
 - **Manual today:** all of it.
 
-## 7. A written 90-day priority action list
+## 7. A quote follow-up script for day 2, 7 and 14 after a quote
+
+Added 15 Dec 2026 (owner decision D3, `docs/research/2026-12-growvera-differentiation-strategy.md` section 3.1).
+
+- **Client provides:** which job software they use, and the written OK on the wording.
+- **Steps:**
+  1. Draft three short messages (call or SMS) for day 2, day 7 and day 14 after a quote is sent. Each names the job, offers to answer questions, and gives one way to reply. No pressure, no urgency words, no price claims.
+  2. For battery quotes, add one plain line pointing to the official rebate dates, linked to the government source. No savings or payback claims.
+  3. Check the wording against `src/lib/claims.ts`.
+  4. Get the client's written OK on the exact wording.
+  5. Paste the approved messages into the job software's own quote reminders where it has them (ServiceM8, Simpro, AroFlo, Tradify's quote reminders). If it has none, hand them over as a one-page script for the team.
+- **Tools:** the client's job software. No GrowVera tool.
+- **How often:** once, at handover. Running the follow-up each month is part of Never Miss a Job.
+- **Done when:** the approved script is saved in the client's tool or handed over, and the written OK is on file.
+- **Measured by:** not measured in this plan.
+- **Manual today:** all of it.
+
+## 8. A written 90-day priority action list
 
 PLAN_MATRIX: "Written action list: 90-day plan".
 

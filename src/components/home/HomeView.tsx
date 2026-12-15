@@ -13,6 +13,7 @@ import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
 import { freeCheckLive, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
+import { FLAT_PRICE_LINE } from "@/lib/plans";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead, muted } from "./ui";
 import { StepsPricingSection, type StepsPricingCopy } from "./sections";
 
@@ -23,7 +24,8 @@ import { StepsPricingSection, type StepsPricingCopy } from "./sections";
  * cards live on /pricing; here the plans are steps with their prices.
  * Angle: homeowners judge an installer before anyone replies (the website enquiry
  * path on a phone, Google reviews next to nearby rivals, the answer they get).
- * Order: the problem, what leaving it costs, the GrowVera fix, then the ask.
+ * Order: the problem, what leaving it costs, the GrowVera fix, why GrowVera (the work after
+ * the lead, 15 Dec 2026), then the ask.
  * Say-it-once lines on this page: "Basem sends/checks every Scorecard" (the sample
  * section bubble), "free, no logins" (the logins FAQ), the Scorecard's three checks
  * (the solution section; the sample is only captioned elsewhere).
@@ -36,7 +38,7 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard is free and works from public information: your website, your Google listing and what AI assistants say about your area." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
   { q: "Who actually does the work?", a: "Basem, the founder. You deal with Basem from the Scorecard to the call." },
-  { q: "Is there a long-term lock-in?", a: "Only on the monthly plans: a 3-month minimum, then month to month, and you cancel by email with no exit fee. The free Scorecard has no contract." },
+  { q: "Is there a long-term lock-in?", a: "Never Miss a Job has a 3-month minimum, then runs month to month. Pipeline is month to month from the start. You cancel by email, with no exit fee. The free Scorecard has no contract." },
 ];
 
 /** What a homeowner checks before calling an installer back: the three parts of the Scorecard. */
@@ -48,6 +50,13 @@ const LOOKUPS = [
 
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
+
+/** Why GrowVera, one line each. Every line is true today (src/lib/plans.ts, /terms). */
+const WHY_LINES = [
+  FLAT_PRICE_LINE,
+  "Your website, Google profile, review links and tools stay yours.",
+  "We do not guarantee more installs. Each month you see where enquiries stall and what we fixed.",
+] as const;
 
 const HOME_STEPS: StepsPricingCopy = {
   eyebrow: "From Scorecard to monthly plan",
@@ -75,9 +84,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <h1 id="home-title" style={h1}>
               Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
             </h1>
-            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>Homeowners judge an installer before anyone replies.</p>
+            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>You already pay for leads. The work is in what happens next.</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
-              They send installer enquiries from a phone, read your Google reviews next to a rival&apos;s, and wait to see who answers clearly first. Your free Scorecard shows what they find, and what to fix first.
+              A call you can&apos;t take on a roof. A quote nobody chases. A review nobody asks for. Your free Scorecard shows what homeowners find, and GrowVera fixes the rest inside your own phone, website and job software.
             </p>
             {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
             <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
@@ -89,6 +98,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
             {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
             <ScorecardForm id="check" paidAudit={paidAudit} />
+            <p style={{ ...muted, margin: "0.75rem 0 0" }}>Free. Basem checks it before it is sent. No call needed.</p>
           </div>
         </div>
       </section>
@@ -144,6 +154,20 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </Reveal>
           </div>
         </div>
+      </Section>
+
+      {/* 4b. Why GrowVera: the work after the lead (docs/research/2026-12-growvera-differentiation-strategy.md). */}
+      <Section id="why-growvera" labelledBy="why-growvera-title" width="narrow" style={{ borderTop: "1px solid var(--color-border)" }}>
+        <Eyebrow>Why GrowVera</Eyebrow>
+        <h2 id="why-growvera-title" style={h2}>Most installer marketing stops at the lead. Your work starts there.</h2>
+        <p style={{ ...body, margin: "1rem 0 0" }}>
+          You sell solar, batteries or ducted air, and many customers want two of them. We work on the gap between their enquiry and your deposit: the reply, the quote, the follow-up and the review.
+        </p>
+        <ul style={{ ...body, margin: "1rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.4rem" }}>
+          {WHY_LINES.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </Section>
 
       {/* 5. The outcome: the Scorecard itself. */}

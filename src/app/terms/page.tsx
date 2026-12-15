@@ -47,7 +47,7 @@ export default function TermsPage() {
         </P>
         {/* Plan names and prices follow WS2's ladder (src/lib/plans.ts, branch claude/ws2-offer-scorecard). Keep them in step. */}
         <P>
-          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Never Miss a Job is A$1,350 a month. Pipeline is A$2,450 a month. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Each monthly plan has a 3-month minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Never Miss a Job is from A$1,350 a month. Pipeline is from A$2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Never Miss a Job has a 3-month minimum term. Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
@@ -103,9 +103,9 @@ export default function TermsPage() {
         <P>(d) Monthly plans.</P>
         <Ul>
           <li><strong>Renewal reminder.</strong> We email you at least 7 days before each monthly charge, at the email address we hold for you. The email gives the plan, the amount in AUD, the charge date and how to cancel.</li>
-          <li><strong>Minimum term.</strong> Each monthly plan has a minimum term of 3 months from the first monthly payment. After that, it runs month to month.</li>
+          <li><strong>Minimum term.</strong> Never Miss a Job has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
           <li><strong>Cancelling.</strong> You can cancel at any time by emailing <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or replying to any of our emails. Cancellation takes effect at the end of the month you have paid for. We do not charge you after that, and there is no cancellation or exit fee.</li>
-          <li><strong>Cancelling inside the minimum term.</strong> If you cancel before the minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
+          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Never Miss a Job before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
           <li><strong>Leaving in month 1.</strong> If we do not deliver the work the written scope sets for the first month by the date it gives, and the delay is not caused by you, you can leave at the end of that month by telling us by email before your second monthly charge. There is then no minimum term and no exit fee.</li>
           <li><strong>If we breach these Terms.</strong> If you end a plan under clause 16 because of our material breach, the rest of the minimum term is not payable, and we refund any fee you paid for a period after the date the plan ends.</li>
           <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the plan before the change applies, with no exit fee, and the rest of the minimum term is not payable.</li>
