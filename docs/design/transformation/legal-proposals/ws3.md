@@ -1,6 +1,7 @@
 # WS3 proposal: legal hub block (for owner approval)
 
 - Date: 15 Dec 2026
+- Updated 15 Dec 2026, after design loop round 2
 - Status: Proposal only. Not built: needs the owner's written yes on the exact text below.
 - Owner decision: hub = block inside LegalDocument, not a /legal route (15 Dec 2026)
 
@@ -39,7 +40,7 @@ Every new visible string, exactly:
 
 The card for the page being read has no link. It shows "You are reading this document" in an element with `aria-current="page"` instead of the action link.
 
-Layout: Terms of Service is the first card and full width. Privacy Policy and Disclaimer are equal width, side by side from 768 px up, and everything stacks at 390 px. Links use the existing accent-deep text colour, card outlines use the existing border token, and each action has a 44 px minimum height. No amber, no button styling, no CTA.
+Layout: Terms of Service is the first card and full width. Privacy Policy and Disclaimer are equal width, side by side from 768 px up, and everything stacks at 390 px. Card actions are outlined green secondary buttons (the site's `gv-btn gv-btn--ghost` style, no amber), each at least 44 px tall. The "Legal documents" heading uses the same style as the page's clause headings, and card titles are one step smaller. Card outlines use the existing border token. No amber, no CTA.
 
 ## Why each sentence is not new meaning
 
@@ -111,6 +112,28 @@ Card boxes (left, width in px): at 1280 the Terms card is 768 wide (full block w
 | M5 "In plain English" unchanged and still before clause 1 | Pass (not touched) |
 | M6 no CTA or links to /audit, /book, /pricing; no badges; `seo:check` | Pass (`seo:check` passed). Note: the site header, outside the main content, has its own Scorecard button; it is not part of this change |
 | M7 no horizontal scroll at 390; action height 44 px; body 17 px; `nav` with label and `ul` | Pass |
+
+## Design loop
+
+Round 1: brief PASS, craft PASS, system FAIL. Biggest gap: card actions were underlined text links, not the design system's outlined secondary buttons, and the block heading was no larger than the card titles. Fix applied.
+
+Round 2 (fresh critics, screenshots only): brief PASS, system PASS, craft PASS (labels stripped, judged better than the bar).
+
+Rounds: 2.
+
+Remaining notes from the critics, not blocking:
+
+- The block heading is about 20 px, below the site's H2 scale. It is kept to match the legal pages' clause headings.
+- "Covers:" lines use clause names such as "limitation of liability" because every topic must be an existing clause heading (no new meaning).
+- The site header's "Get my free Scorecard" button shows on legal pages. It is outside WS3's files (Navbar is the coordinator's) and has been raised with the coordinator for the owner.
+
+## Also for the owner: one Terms wording fix (meaning unchanged)
+
+Terms clause 6(d), "Cancelling" bullet, currently says: "We do not charge you after that, and there is no cancellation or exit fee." The next bullet keeps the rest of Never Miss a Job's minimum term payable.
+
+Proposed: replace that sentence with "We do not charge you after that. After any minimum term, there is no cancellation or exit fee."
+
+This restates the existing clause more clearly. It changes no right. Not built: the owner's yes is needed.
 
 ## Not in this proposal
 

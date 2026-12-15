@@ -1,5 +1,5 @@
 diff --git a/src/components/LegalDocument.tsx b/src/components/LegalDocument.tsx
-index 50b4855..a7ee1b1 100644
+index 50b4855..87abb6f 100644
 --- a/src/components/LegalDocument.tsx
 +++ b/src/components/LegalDocument.tsx
 @@ -80,6 +80,7 @@ export function LegalDocument({
@@ -10,7 +10,7 @@ index 50b4855..a7ee1b1 100644
          {summary && summary.length > 0 && (
            <aside aria-labelledby="plain-english" style={boxStyle}>
              <h2 id="plain-english" style={boxHeading}>In plain English</h2>
-@@ -152,6 +153,71 @@ export function Ul({ children }: { children: ReactNode }) {
+@@ -152,6 +153,95 @@ export function Ul({ children }: { children: ReactNode }) {
    );
  }
  
@@ -42,7 +42,19 @@ index 50b4855..a7ee1b1 100644
 +  return (
 +    <nav aria-label="Legal documents" style={{ marginBottom: "2rem" }}>
 +      <style>{`.legal-hub{grid-template-columns:1fr}@media (min-width:768px){.legal-hub{grid-template-columns:1fr 1fr}.legal-hub li:first-child{grid-column:1 / -1}}`}</style>
-+      <h2 style={boxHeading}>Legal documents</h2>
++      <h2
++        style={{
++          fontFamily: "var(--font-display)",
++          fontWeight: 700,
++          fontSize: "1.3rem",
++          color: "var(--color-text)",
++          letterSpacing: "0",
++          lineHeight: 1.25,
++          marginBottom: "0.75rem",
++        }}
++      >
++        Legal documents
++      </h2>
 +      <p style={{ ...copy, fontSize: "1rem", marginBottom: "1rem" }}>
 +        These three documents apply to the free Scorecard and to paid plans. If they differ on a refund or cancellation, the Terms of Service apply.
 +      </p>
@@ -60,7 +72,19 @@ index 50b4855..a7ee1b1 100644
 +              gap: "4px",
 +            }}
 +          >
-+            <h3 style={{ ...boxHeading, marginBottom: 0 }}>{d.title}</h3>
++            <h3
++              style={{
++                fontFamily: "var(--font-display)",
++                fontWeight: 700,
++                fontSize: "1.0625rem",
++                color: "var(--color-text)",
++                letterSpacing: "0",
++                lineHeight: 1.3,
++                margin: 0,
++              }}
++            >
++              {d.title}
++            </h3>
 +            <p style={{ color: "var(--color-text-body)", fontSize: "1rem", lineHeight: 1.6, margin: 0 }}>{d.covers}</p>
 +            <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", margin: 0 }}>{`Last updated ${LEGAL_UPDATED[d.page]}`}</p>
 +            {d.page === current ? (
@@ -68,7 +92,7 @@ index 50b4855..a7ee1b1 100644
 +                You are reading this document
 +              </span>
 +            ) : (
-+              <Link href={d.href} style={{ ...linkStyle, display: "inline-flex", alignItems: "center", minHeight: "44px" }}>
++              <Link href={d.href} className="gv-btn gv-btn--ghost" style={{ alignSelf: "flex-start", marginTop: "8px", minHeight: "44px" }}>
 +                {d.action}
 +              </Link>
 +            )}
