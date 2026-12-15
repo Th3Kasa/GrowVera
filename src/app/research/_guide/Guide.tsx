@@ -7,9 +7,9 @@ import { GUIDE_DETAILS } from "./registry";
 
 export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
 export interface GuideTable { caption: string; head: string[]; rows: string[][] }
-export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; table?: GuideTable; note?: string }
+export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; ordered?: boolean; table?: GuideTable; note?: string; cta?: { note: string } }
 export interface GuideQuestion { q: string; a: string }
-export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; keyPoints?: string[]; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
 
 export const QUESTIONS_HEADING = "Questions installers ask";
 export const AUTHOR_ROLE = "Founder, GrowVera";
@@ -96,6 +96,13 @@ export default function Guide({ content }: { content: GuideContent }) {
           <div data-answer-block="" style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.25rem 1.4rem", marginBottom: "2.5rem", maxWidth: "65ch" }}>
             <h2 style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)" }}>In short</h2>
             <p style={{ ...body, margin: 0 }}>{content.answer}</p>
+            {content.keyPoints && content.keyPoints.length > 0 && (
+              <ul style={{ ...body, margin: "0.9rem 0 0", paddingLeft: "1.25rem" }}>
+                {content.keyPoints.map((point, i) => (
+                  <li key={i} style={{ marginBottom: "0.35rem" }}><Inline text={point} /></li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {content.sections.map((sec, index) => {
@@ -107,11 +114,16 @@ export default function Guide({ content }: { content: GuideContent }) {
                   <p key={i} style={p}><Inline text={text} /></p>
                 ))}
                 {sec.list && sec.list.length > 0 && (
-                  <ul style={{ ...p, paddingLeft: "1.25rem" }}>
-                    {sec.list.map((item, i) => (
-                      <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
-                    ))}
-                  </ul>
+                  (() => {
+                    const List = sec.ordered ? "ol" : "ul";
+                    return (
+                      <List style={{ ...p, paddingLeft: "1.25rem" }}>
+                        {sec.list.map((item, i) => (
+                          <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
+                        ))}
+                      </List>
+                    );
+                  })()
                 )}
                 {sec.table && (
                   <div style={{ overflowX: "auto", maxWidth: "100%" }}>
@@ -137,6 +149,12 @@ export default function Guide({ content }: { content: GuideContent }) {
                   </div>
                 )}
                 {sec.note && <p style={{ ...p, color: "var(--color-text-muted)" }}><Inline text={sec.note} /></p>}
+                {sec.cta && (
+                  <div style={{ margin: "1.5rem 0 0" }}>
+                    <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
+                    <p style={{ margin: "0.6rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>{sec.cta.note}</p>
+                  </div>
+                )}
               </section>
             );
           })}

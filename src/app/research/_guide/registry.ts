@@ -7,9 +7,10 @@
 export interface GuideDetails { title: string; published: string; updated: string }
 
 export const GUIDE_DETAILS: Record<string, GuideDetails> = {
-  "/battery-rebate-2027-installers": { title: "Battery Rebate Changes 2027 for Installers", published: "2026-12-12", updated: "2026-12-13" },
+  "/battery-rebate-2027-installers": { title: "Battery Rebate Step-Down Checklist for Installers", published: "2026-12-12", updated: "2026-12-15" },
   "/shared-vs-exclusive-solar-leads": { title: "Shared vs Exclusive Solar Leads for Installers", published: "2026-12-12", updated: "2026-12-13" },
-  "/leads-going-cold": { title: "Why Solar and HVAC Leads Go Cold",published: "2026-12-12", updated: "2026-12-13" },
+  "/leads-going-cold": { title: "Quote Follow-Up and Text-Back for Installers", published: "2026-12-12", updated: "2026-12-15" },
   "/missed-calls": { title: "Missed-Call Text-Back for Installers", published: "2026-12-12", updated: "2026-12-13" },
+  "/installer-marketing-cost-australia": { title: "Installer Marketing Costs in Australia (2026)", published: "2026-12-15", updated: "2026-12-15" },
   "/google-reviews-for-installers": { title: "Google Reviews for Installers: How to Ask", published: "2026-12-12", updated: "2026-12-13" },
 };
