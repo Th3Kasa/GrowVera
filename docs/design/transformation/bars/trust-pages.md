@@ -36,14 +36,14 @@ Do not reuse its wording or name it in site copy.
 Shared rules: no testimonials, counts, logos, ratings or guarantees (GrowVera has no clients). Phone only via SITE.phone. Prices only from src/lib/plans.ts / tiers.ts. The only Scorecard CTA label is "Get my free Scorecard". CTAs are amber #FFB020 with dark ink text, never white on amber. Tests are run on a rendered 390px or 1280px screenshot or DOM measurement.
 
 **M1 Real founder face**
-- What: a real photo of Basem, no stock.
+- What: a real photo of Basem, no stock. Source: `public/founder/basem.webp` (800x800, `PROOF.founderPhoto`, already used by FounderNote).
 - Where: /about; also near the final CTA on /about and /book.
 - Pass: an img of Basem is at least 160px wide at 390, its top is within 844px of page top, and its alt describes the person and setting (not empty, not "photo"). A second founder photo sits within one screen of the final CTA on /about and /book.
 
 **M2 First action in first screen**
 - What: a primary CTA visible without scrolling on a phone.
 - Where: /about and /how-we-check (amber, dark ink, label "Get my free Scorecard"); /book keeps its booking button.
-- Pass: at 390, the CTA's top is within 844px on all three pages; computed background is #FFB020 and text colour is dark; label matches the rule.
+- Pass: at 390, the CTA's top is within 844px on all three pages; computed background is #FFB020 and text colour is ink #141A18 (tokens owned by Phase 0, `docs/design/transformation/design-system.md`); label matches the rule.
 
 **M3 Upside and downside**
 - What: one Upside/Downside pair stating one true limitation (for example: new business, no client results yet), in plain words.
@@ -74,7 +74,7 @@ Shared rules: no testimonials, counts, logos, ratings or guarantees (GrowVera ha
 ## 5. Out of scope and blind spots
 
 - The bar rendered fine at both widths, so no critic is blind.
-- No founder photo or video files exist yet. M1 and M6 "with files" checks use placeholder test files locally, never committed as real proof.
+- The founder photo exists (`public/founder/basem.webp`, 800x800), so M1 can pass now. The founder video and job photos do not exist yet; M6 "with files" checks use placeholder test files locally, never committed as real proof.
 - The shot list (docs/design/transformation/shot-list.md) is Phase B.
 - No screenshots live in the repo; they stay in the scratchpad.
 
