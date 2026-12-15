@@ -96,7 +96,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </h1>
             {/* Hero copy column uses 4 sizes only: H1, body (lead and ticks), eyebrow, small print. */}
             <p style={{ ...body, margin: "1.1rem 0 0", maxWidth: "34rem", color: "var(--color-text)" }}>
-              A shared lead can go to two other installers as well. Your free Scorecard shows where enquiries stall, and GrowVera fixes those gaps inside your own phone, website and job software.
+              A shared lead goes to other installers too. GrowVera sets up the follow-up in your own phone, website and software.
             </p>
             {/* Two actions on every screen size: the Scorecard (amber) and a call (outlined). */}
             <div className="flex flex-wrap items-center gap-3" style={{ marginTop: "1.5rem" }}>

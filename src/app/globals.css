@@ -244,7 +244,7 @@ p { text-wrap: pretty; }
 .gv-mark {
   text-decoration-line: underline;
   text-decoration-thickness: 0.14em;
-  text-decoration-color: var(--accent-400);
+  text-decoration-color: var(--accent-brand);
   text-underline-offset: 0.1em;
   text-decoration-skip-ink: none;
 }

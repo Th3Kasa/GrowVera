@@ -15,7 +15,7 @@ This is the source of truth for every workstream's **system critic**. Phase 0a (
 | Muted text | | #5C6663 | 5.68:1, for 14px and up |
 
 Rules:
-- Amber goes **only** on the primary CTA button (`.gv-btn`). The header CTA and the in-page CTA are the same action, so at most 2 amber buttons per screen. The H1 underline (`.gv-mark`) stays brand green (accent-400), so amber never appears three times above the fold (changed in Phase 0, 15 Dec 2026).
+- Amber goes **only** on the primary CTA button (`.gv-btn`). The header CTA and the in-page CTA are the same action, so at most 2 amber buttons per screen. The H1 underline (`.gv-mark`) is brand green (#0F5132, the same green as secondary buttons and frames), so amber never appears three times above the fold (changed in Phase 0, 15 Dec 2026).
 - Live in `src/app/globals.css`: `--cta`, `--cta-hover`, `--cta-pressed`, `--cta-ink`. Buttons on dark bands use `.gv-btn--light`; secondary actions use `.gv-btn--ghost`.
 - Amber is never used for text on paper (1.75:1).
 - Secondary actions are outlined: green border with green text.
@@ -30,7 +30,7 @@ Rules:
   - H2: `clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem)`, weight 700, letter-spacing -0.02em.
   - H3: 1.25 to 1.375rem, weight 700.
 - **Body:** DM Sans, `--step-2` = 17 to 18px (live since PR #91), line-height 1.65, max 66ch.
-- **Scale:** no more than 4 type sizes in a hero copy column (H1, body, eyebrow, small). Components with their own internal scale (the Scorecard form card) are judged as one unit. The H1 is at least 3x body size on desktop.
+- **Scale:** no more than 4 type sizes in a hero copy column (H1, body, eyebrow, small). Components with their own internal scale (the Scorecard form card, the Scorecard preview card) are judged as one unit. The H1 is at least 3x body size on desktop.
 
 ## Space, shape, elevation
 
