@@ -75,6 +75,34 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
         ))}
       </Section>
 
+      {/* The worked example: round numbers, labelled as an example, with the shared-enquiry economics under it. */}
+      <Section id="enquiry-value" labelledBy="worked-title" width="narrow" tint>
+        <Eyebrow>Worked example</Eyebrow>
+        <h2 id="worked-title" style={h2}>{industry.worked.title}</h2>
+        {industry.worked.paras.map((para) => (
+          <p key={para} style={{ ...body, margin: "1rem 0 0" }}>{para}</p>
+        ))}
+        <dl style={{ margin: "1.5rem 0 0" }}>
+          {industry.worked.rows.map((row) => (
+            <div key={row.label} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "0.25rem 1.25rem", padding: "0.7rem 0", borderTop: "1px solid var(--color-border)" }}>
+              <dt style={{ ...body, margin: 0 }}>{row.label}</dt>
+              <dd className="tnum" style={{ margin: 0, fontWeight: 700, color: "var(--color-text)", textAlign: "right" }}>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p style={{ ...muted, fontSize: "0.85rem", marginTop: "0.75rem" }}>{industry.worked.label}</p>
+        <p style={{ ...body, margin: "1.5rem 0 0" }}>{industry.worked.shared.text}</p>
+        {industry.worked.shared.source ? (
+          <p style={{ ...muted, fontSize: "0.85rem", marginTop: "0.5rem" }}>
+            Source:{" "}
+            <a href={industry.worked.shared.source.href} target="_blank" rel="noopener noreferrer" className="gv-link">
+              {industry.worked.shared.source.label}<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            , {industry.worked.shared.source.date}. {industry.worked.shared.source.scope}
+          </p>
+        ) : null}
+      </Section>
+
       {/* 2. What homeowners check before they call you back: the three Scorecard checks. */}
       <Section id="what-homeowners-check" labelledBy="checks-title" tint>
         <CastHead loop="starla" id="checks-title" eyebrow="Two checks plus a bonus" title={industry.checksTitle} intro={industry.checksIntro} />
