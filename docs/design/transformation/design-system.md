@@ -20,6 +20,8 @@ Rules:
 - Amber is never used for text on paper (1.75:1).
 - Secondary actions are outlined: green border with green text.
 - No gradients and no third accent.
+- Illustrations (the cast mascots in section heads) keep their own palette and do not count as accent uses, but the hero carries no illustration, so the first screen shows only green, ink and the amber CTA.
+- The header is opaque once the page scrolls: no text shows through it.
 
 ## Type
 
@@ -28,7 +30,7 @@ Rules:
   - H2: `clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem)`, weight 700, letter-spacing -0.02em.
   - H3: 1.25 to 1.375rem, weight 700.
 - **Body:** DM Sans, `--step-2` = 17 to 18px (live since PR #91), line-height 1.65, max 66ch.
-- **Scale:** no more than 4 type sizes per screen (H1, lead, body, small). The H1 is at least 3x body size on desktop.
+- **Scale:** no more than 4 type sizes in a hero copy column (H1, body, eyebrow, small). Components with their own internal scale (the Scorecard form card) are judged as one unit. The H1 is at least 3x body size on desktop.
 
 ## Space, shape, elevation
 
@@ -40,7 +42,7 @@ Rules:
 ## Components
 
 - **Header:** a floating pill (rounded, inset 12px from the edges on desktop). It holds the logo, at most 5 links, the phone number as an outlined pill, and the amber primary CTA "Get my free Scorecard".
-- **Hero:** eyebrow, H1 with one amber underline, a lead of at most 3 lines, the amber CTA plus an outlined call button, and 4 ticked bullets. On desktop the form card sits on the right.
+- **Hero:** eyebrow, H1 with one green underline, a lead of at most 3 lines, the amber CTA plus an outlined call button, and 4 ticked bullets. On desktop the form card sits on the right.
 - **Pain card:** a quoted installer sentence in bold, then one line of consequence. No icons that suggest data.
 - **Worked example:** a table with a visible "An example, not a promise" caption.
 - **Objection block:** the H2 is the sceptic's question, followed by an answer of 2 lines or fewer.
