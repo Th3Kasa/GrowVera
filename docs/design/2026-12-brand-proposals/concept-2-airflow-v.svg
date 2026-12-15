@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="GrowVera wordmark where the V carries three airflow lines">
+  <title>Concept 2: airflow V</title>
+  <rect width="520" height="120" fill="#FAFAF7"/>
+  <g font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="64" letter-spacing="-1.5">
+    <text x="20" y="80" fill="#141A18">Grow</text>
+    <text x="214" y="80" fill="#0F5132">era</text>
+  </g>
+  <!-- V built from two strokes; three curved flow lines run through it -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 40L186 80L204 40" stroke="#0F5132" stroke-width="10"/>
+    <path d="M164 22q9-7 18 0t18 0t18 0" stroke="#C2410C" stroke-width="4"/>
+    <path d="M168 31q8-6 16 0t16 0t16 0" stroke="#C2410C" stroke-width="3" opacity=".75"/>
+  </g>
+</svg>

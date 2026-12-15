@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="GrowVera wordmark with a roof pitch over the V and a small sun">
+  <title>Concept 3: roofline V</title>
+  <rect width="520" height="120" fill="#FAFAF7"/>
+  <g font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="64" letter-spacing="-1.5">
+    <text x="20" y="84" fill="#141A18">Grow<tspan fill="#0F5132">Vera</tspan></text>
+  </g>
+  <!-- an inverted-V roof pitch sits over the V, with a sun just off the ridge -->
+  <path d="M162 36L188 16L214 36" fill="none" stroke="#0F5132" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="234" cy="22" r="6" fill="#C2410C"/>
+  <path d="M234 9v-3M234 35v-3M221 22h-3M250 22h-3" stroke="#C2410C" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

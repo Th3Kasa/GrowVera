@@ -103,7 +103,7 @@
 
   /* Type. Body 1rem on mobile, 1.0625rem on desktop. */
   --step-1: 0.8rem;
-  --step-2: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem);
+  --step-2: clamp(1.0625rem, 1.05rem + 0.05vw, 1.125rem);
   --step-3: 1.25rem;
   --step-4: 1.563rem;
   --step-5: 1.953rem;
@@ -493,4 +493,10 @@ html.gv-motion .gv-said[data-reveal]:not([data-shown]) .gv-bubble { opacity: 0; 
   *, *::before, *::after { transition: none !important; animation: none !important; }
   html.gv-motion [data-reveal]:not([data-shown]) { opacity: 1; transform: none; }
   html.gv-motion .gv-timeline[data-reveal]::after { transform: none; }
+}
+
+/* Legal pages: two-column contents list and related-documents strip on wider screens. */
+@media (min-width: 640px) {
+  .legal-toc { grid-template-columns: 1fr 1fr; }
+  .legal-related { grid-template-columns: repeat(3, 1fr); }
 }

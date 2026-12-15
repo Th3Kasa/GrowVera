@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" role="img" aria-label="GrowVera wordmark with a sun in the letter o">
+  <title>Concept 1: sun in the o</title>
+  <rect width="520" height="120" fill="#FAFAF7"/>
+  <g font-family="'DM Sans','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="64" letter-spacing="-1.5">
+    <text x="20" y="80" fill="#141A18">Gr<tspan dx="58">w</tspan><tspan fill="#0F5132">Vera</tspan></text>
+  </g>
+  <!-- the first o is a sun: disc plus eight short rays -->
+  <g transform="translate(125 60)" fill="none" stroke="#C2410C" stroke-width="5" stroke-linecap="round">
+    <circle r="13" fill="#C2410C"/>
+    <path d="M0-24V-19M0 19V24M-24 0H-19M19 0H24M-17-17l3.5 3.5M13.5 13.5L17 17M17-17l-3.5 3.5M-13.5 13.5L-17 17"/>
+  </g>
+</svg>

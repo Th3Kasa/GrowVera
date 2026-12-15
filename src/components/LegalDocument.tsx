@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { h1 } from "@/components/home/ui";
 
 /**
@@ -22,17 +22,48 @@ const copy: React.CSSProperties = {
   maxWidth: "68ch",
 };
 
+/** One plain-English point. `clause` is the clause number it restates, e.g. "6" (links to #clause-6). */
+export type LegalSummaryItem = { text: string; clause: string; label?: string };
+
+/** Anchor id for a clause heading: "6. Refunds and cancellation" becomes "clause-6". */
+export function clauseId(title: string): string {
+  const n = title.match(/^(\d+)\./);
+  return n ? `clause-${n[1]}` : title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const boxStyle: React.CSSProperties = {
+  border: "1px solid var(--color-border-strong)",
+  borderRadius: "12px",
+  background: "var(--color-bg-card)",
+  padding: "1.25rem 1.4rem",
+  marginBottom: "2rem",
+};
+const boxHeading: React.CSSProperties = {
+  fontFamily: "var(--font-display)",
+  fontWeight: 700,
+  fontSize: "1.05rem",
+  color: "var(--color-text)",
+  marginBottom: "0.6rem",
+};
+const linkStyle: React.CSSProperties = { color: "var(--color-accent-deep)", fontWeight: 700 };
+
 export function LegalDocument({
   page,
   title,
   lede,
+  summary,
   children,
 }: {
   page: LegalPage;
   title: string;
   lede: string;
+  summary?: LegalSummaryItem[];
   children: ReactNode;
 }) {
+  const sections: string[] = [];
+  Children.forEach(children, (child) => {
+    if (isValidElement<{ title?: string }>(child) && typeof child.props.title === "string") sections.push(child.props.title);
+  });
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <div
@@ -48,9 +79,38 @@ export function LegalDocument({
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", marginBottom: "1rem" }}>
           {`Last updated: ${LEGAL_UPDATED[page]}`}
         </p>
-        <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "2.5rem", paddingBottom: "2rem", borderBottom: "1px solid var(--color-border-strong)" }}>{lede}</p>
+        <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "1.75rem" }}>{lede}</p>
+        {summary && summary.length > 0 && (
+          <aside aria-labelledby="plain-english" style={boxStyle}>
+            <h2 id="plain-english" style={boxHeading}>In plain English</h2>
+            <ul style={{ margin: "0 0 0.6rem 1.2rem", padding: 0, listStyle: "disc", display: "flex", flexDirection: "column", gap: "6px", color: "var(--color-text-body)", lineHeight: 1.6 }}>
+              {summary.map((item) => (
+                <li key={item.clause + item.text}>
+                  {item.text}{" "}
+                  <a href={`#clause-${item.clause}`} style={linkStyle}>{item.label ?? `Clause ${item.clause}`}</a>
+                </li>
+              ))}
+            </ul>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: 0 }}>
+              This is a short guide. The numbered clauses below are the full wording and are what applies.
+            </p>
+          </aside>
+        )}
+        {sections.length > 1 && (
+          <nav aria-label="Contents" style={{ ...boxStyle, background: "transparent" }}>
+            <h2 style={boxHeading}>Contents</h2>
+            <ol className="legal-toc" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "6px 24px" }}>
+              {sections.map((t) => (
+                <li key={t}>
+                  <a href={`#${clauseId(t)}`} style={linkStyle}>{t}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div style={{ borderTop: "1px solid var(--color-border-strong)", marginBottom: "2.25rem" }} />
         <div style={{ display: "flex", flexDirection: "column", gap: "2.25rem" }}>{children}</div>
-        <LegalNav />
+        <RelatedDocuments current={page} />
         </div>
       </div>
     </div>
@@ -59,9 +119,11 @@ export function LegalDocument({
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
+    <section aria-labelledby={clauseId(title)}>
       <h2
+        id={clauseId(title)}
         style={{
+          scrollMarginTop: "6rem",
           fontFamily: "var(--font-display)",
           fontWeight: 700,
           fontSize: "1.3rem",
@@ -87,6 +149,32 @@ export function Ul({ children }: { children: ReactNode }) {
     <ul style={{ ...copy, margin: "0 0 12px 1.2rem", padding: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
       {children}
     </ul>
+  );
+}
+
+const RELATED: { page: LegalPage; href: string; label: string; blurb: string }[] = [
+  { page: "privacy", href: "/privacy", label: "Privacy Policy", blurb: "What we collect, why, and your rights." },
+  { page: "terms", href: "/terms", label: "Terms of Service", blurb: "Plans, payment, cancellation and ownership." },
+  { page: "disclaimer", href: "/disclaimer", label: "Disclaimer", blurb: "No guaranteed ranking or AI placement." },
+];
+
+export function RelatedDocuments({ current }: { current: LegalPage }) {
+  return (
+    <nav aria-label="Related documents" style={{ marginTop: "48px", paddingTop: "20px", borderTop: "1px solid var(--color-border)" }}>
+      <h2 style={boxHeading}>Related documents</h2>
+      <ul className="legal-related" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px" }}>
+        {RELATED.map((r) => (
+          <li key={r.page} style={{ border: "1px solid var(--color-border-strong)", borderRadius: "10px", padding: "0.9rem 1rem", background: r.page === current ? "var(--color-accent-soft)" : "var(--color-bg-card)" }}>
+            {r.page === current ? (
+              <span style={{ fontWeight: 700, color: "var(--color-text)" }} aria-current="page">{r.label} (this page)</span>
+            ) : (
+              <Link href={r.href} style={linkStyle}>{r.label}</Link>
+            )}
+            <span style={{ display: "block", color: "var(--color-text-muted)", fontSize: "0.9rem", marginTop: "2px" }}>{r.blurb}</span>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
