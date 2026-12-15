@@ -281,7 +281,9 @@ p { text-wrap: pretty; }
 /* Text links. */
 .gv-link { color: var(--color-accent-deep); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s ease; }
 .gv-link:hover { color: var(--accent-800); text-decoration-thickness: 2px; }
-.gv-link-arrow { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+/* Long link text wraps on phones; the arrow stays beside the last line. */
+.gv-link-arrow { display: inline-flex; align-items: center; gap: 0.3rem; max-width: 100%; }
+@media (min-width: 640px) { .gv-link-arrow { white-space: nowrap; } }
 .gv-link--light { color: #fff; }
 .gv-link--light:hover { color: var(--accent-200); }
 

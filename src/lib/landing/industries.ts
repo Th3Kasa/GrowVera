@@ -177,7 +177,7 @@ export const WORKED_EXAMPLES = {
   hvac: { jobValue: 9000, quotesSent: 3, quotesAccepted: 1, unansweredPerWeek: 1, weeksPerYear: 52 },
 } as const;
 
-export const WORKED_EXAMPLE_LABEL = "Example only, not a client result. Round numbers for illustration, not a forecast.";
+export const WORKED_EXAMPLE_LABEL = "An example, not a promise or a client result. Round numbers for illustration, not a forecast.";
 
 export function enquiryValue(slug: keyof typeof WORKED_EXAMPLES): { perEnquiry: number; perYear: number } {
   const e = WORKED_EXAMPLES[slug];
