@@ -1,11 +1,10 @@
 import Image from "next/image";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import ScorecardForm, { type ScorecardTrade } from "@/components/ScorecardForm";
+import { ArrowRight, Phone } from "@phosphor-icons/react/dist/ssr";
+import ScorecardForm, { ScorecardRiskNote, type ScorecardTrade } from "@/components/ScorecardForm";
 import { StepsPricingSection } from "@/components/home/sections";
-import { BookLink, CastHead, Eyebrow, Section, SectionHead, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { BookLink, CastHead, CTA, Eyebrow, Section, SectionHead, body, h1, h2, h3, muted } from "@/components/home/ui";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
-import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
@@ -38,7 +37,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(industryStructuredData(industry)) }} />
 
       {/* 1. Hero: the trade, one line on the three checks, then step 1 of the form. */}
-      <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-5)" }}>
+      <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-4)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
           <div className="lg:col-span-7">
             <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: industry.name }]} />
@@ -47,13 +46,33 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
               Built for {industry.audience}
             </p>
             <h1 id="industry-title" style={h1}>{industry.h1}</h1>
-            <p style={{ ...lead, margin: "1.1rem 0 var(--space-4)" }}>{industry.sub}</p>
-            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
+            {/* Answer first: who it is for, the problem, what the Scorecard shows (at most 60 words). */}
+            <p data-hero-answer="" style={{ ...body, maxWidth: "38rem", margin: "0 0 var(--space-3)" }}>{industry.sub}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <a href="#hero-check" className="gv-btn">
+                {CTA.hero}
+                <ArrowRight size={15} weight="bold" aria-hidden="true" />
+              </a>
+              <a href={SITE.phoneHref} className="gv-btn gv-btn--ghost" aria-label={`Call GrowVera on ${SITE.phone}`}>
+                <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
+              </a>
+            </div>
+            <ScorecardRiskNote />
+            {/* The existing honest-limit sentence, moved up from the FAQ. */}
+            <p style={{ ...muted, fontSize: "0.9rem", margin: "0.75rem 0 0", maxWidth: "38rem" }}>{industry.limit}</p>
           </div>
-          {/* Desktop only, like home: the trade's pair of characters stands on the answer card. */}
+          {/* Desktop only: the made-up AI-style answer. No illustration in the hero. */}
           <div className="hidden lg:block lg:col-span-5">
-            <LoopVideo name={industry.slug === "hvac" ? "hvacpair" : "solarpair"} ratio="16 / 10" className="gv-loop-band" style={{ width: "74%", marginInline: "auto", marginBottom: "-1rem", position: "relative", zIndex: 1 }} />
             <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
+          </div>
+        </div>
+      </section>
+
+      {/* The hero form, below the first screen. The hero button jumps here. */}
+      <section aria-label="Request your free Scorecard" style={{ paddingBottom: "var(--space-section)" }}>
+        <div className="gv-container">
+          <div style={{ maxWidth: "44rem" }}>
+            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
           </div>
         </div>
       </section>
@@ -78,6 +97,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
       {/* The worked example: round numbers, labelled as an example, with the shared-enquiry economics under it. */}
       <Section id="enquiry-value" labelledBy="worked-title" width="narrow" tint>
         <Eyebrow>Worked example</Eyebrow>
+        <p style={{ display: "inline-block", fontSize: "0.85rem", fontWeight: 700, color: "var(--color-accent-deep)", border: "1.5px solid var(--color-accent)", borderRadius: 999, padding: "0.15rem 0.75rem", margin: "0 0 0.75rem" }}>{industry.worked.badge}</p>
         <h2 id="worked-title" style={h2}>{industry.worked.title}</h2>
         {industry.worked.paras.map((para) => (
           <p key={para} style={{ ...body, margin: "1rem 0 0" }}>{para}</p>
@@ -98,7 +118,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <a href={industry.worked.shared.source.href} target="_blank" rel="noopener noreferrer" className="gv-link">
               {industry.worked.shared.source.label}<span className="sr-only"> (opens in a new tab)</span>
             </a>
-            , {industry.worked.shared.source.date}. {industry.worked.shared.source.scope}
+            , {industry.worked.shared.source.date}, checked {industry.worked.shared.source.checked}. {industry.worked.shared.source.scope}
           </p>
         ) : null}
       </Section>
