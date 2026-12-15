@@ -23,6 +23,25 @@ export const SCORECARD_TRADES = [
 export type ScorecardTrade = (typeof SCORECARD_TRADES)[number]["value"];
 const tradeLabel = (value: string) => SCORECARD_TRADES.find((t) => t.value === value)?.label ?? value;
 
+/** The one risk line under every Scorecard button and submit (teardown section 2, rule 8). Only true statements; no delivery time. */
+export const SCORECARD_RISK_LINE = `Free, no logins, no call needed. ${SITE.founderFirstName} checks your Scorecard before it is emailed to you.`;
+
+/** What happens after the form is sent (teardown section 2, rule 9). Matches src/lib/freeCheck.ts FREE_CHECK_METHOD. */
+const NEXT_STEPS = [
+  "You send your business name, trade, suburb and email.",
+  `${SITE.founderFirstName} checks your enquiry path, your Google reviews and the AI answer.`,
+  "You get your Scorecard by email, with the fixes in order.",
+] as const;
+
+/** The risk line as a paragraph, for the buttons that jump to the form. */
+export function ScorecardRiskNote({ align = "left", light = false }: { align?: "left" | "center"; light?: boolean }) {
+  return (
+    <p style={{ fontSize: "0.85rem", lineHeight: 1.5, margin: "0.6rem 0 0", textAlign: align, color: light ? "rgba(255,255,255,0.92)" : "var(--color-text-muted)" }}>
+      {SCORECARD_RISK_LINE}
+    </p>
+  );
+}
+
 type Status = "idle" | "submitting" | "buying" | "done" | "error";
 type QualStatus = "idle" | "sending" | "sent" | "skipped";
 
@@ -346,7 +365,7 @@ export default function ScorecardForm({
       <button type="submit" disabled={busy} aria-busy={status === "submitting"} className="gv-btn gv-btn--block" style={{ marginTop: "1.1rem" }}>
         {status === "submitting" ? "Sending…" : <>Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" /></>}
       </button>
-      <p style={{ ...small, textAlign: "center", marginTop: "0.6rem" }}>Free · No logins needed · Checked by {founder}</p>
+      <p style={{ ...small, textAlign: "center", marginTop: "0.6rem" }}>{SCORECARD_RISK_LINE}</p>
       <p style={{ ...small, textAlign: "center", marginTop: "0.35rem" }}>
         Prefer to chat first? <a href={SITE.bookPath} className="gv-link">Talk to {founder}</a>
       </p>
@@ -354,6 +373,15 @@ export default function ScorecardForm({
         {/* The first sentence is the recorded consent-v3 wording (src/lib/consent.ts CONSENT_V3.result): never edit it in place. */}
         By sending, you ask us to email your Scorecard. See our <a href="/terms" className="gv-link" style={{ fontWeight: 600 }}>Terms</a> and <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a>.
       </p>
+
+      <div style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
+        <p style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--color-text)", margin: "0 0 0.4rem" }}>What happens next</p>
+        <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.25rem", ...small, listStyle: "decimal" }}>
+          {NEXT_STEPS.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
 
       {paidAudit && (
         <button id="full-audit" type="button" onClick={onBuy} disabled={busy} aria-busy={status === "buying"} className="gv-btn gv-btn--ghost gv-btn--block" style={{ marginTop: "0.65rem", scrollMarginTop: "6rem" }}>

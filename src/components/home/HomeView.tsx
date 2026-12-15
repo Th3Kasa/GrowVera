@@ -3,7 +3,7 @@ import CastChip from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
 import FounderNote from "@/components/FounderNote";
-import ScorecardForm from "@/components/ScorecardForm";
+import ScorecardForm, { ScorecardRiskNote } from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
 import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
@@ -62,13 +62,14 @@ const HOME_STEPS: StepsPricingCopy = {
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const leadPrice = getStat("solarquotes-lead");
   const turnaround = scorecardTurnaroundLine();
+  const founderLine = "Basem checks every Scorecard before it is emailed to you.";
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(HOME_FAQS)) }} />
 
       {/* 1. Hero. Left: the pain, then a preview of the Scorecard. Right: the one ask, with the cast standing on it. */}
-      <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(6.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
+      <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(5.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-6 items-start">
           <div className="lg:col-span-6">
             <Eyebrow>For Solar &amp; Battery and HVAC installers</Eyebrow>
@@ -79,6 +80,11 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
               They send installer enquiries from a phone, read your Google reviews next to a rival&apos;s, and wait to see who answers clearly first. Your free Scorecard shows what they find, and what to fix first.
             </p>
+            {/* Phone only: a button to the form, so the ask is on the first screen. Desktop shows the form beside the text. */}
+            <div className="lg:hidden" style={{ marginTop: "1.25rem" }}>
+              <RunCheck href="#check">{CTA.hero}</RunCheck>
+              <ScorecardRiskNote />
+            </div>
             {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
             <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
               <ScorecardPeek />
@@ -89,6 +95,9 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
             {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
             <ScorecardForm id="check" paidAudit={paidAudit} />
+            <div style={{ marginTop: "1rem" }}>
+              <FounderNote compact>{founderLine}</FounderNote>
+            </div>
           </div>
         </div>
       </section>
@@ -158,6 +167,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <span className="gv-bubble">{freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand."}</span>
             </Reveal>
             <RunCheck href="#check">{CTA.hero}</RunCheck>
+            <ScorecardRiskNote />
           </div>
           <Reveal className="lg:col-span-8">
             <ScorecardSample />
@@ -221,6 +231,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             Ask for your free Scorecard. No obligation.
           </p>
           <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
+          <ScorecardRiskNote align="center" light />
         </div>
       </section>
     </div>
