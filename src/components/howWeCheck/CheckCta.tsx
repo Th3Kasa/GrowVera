@@ -20,7 +20,7 @@ export default function CheckCta() {
             Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
           </a>
           <a href={SITE.bookPath} className="gv-btn gv-btn--outline-light">
-            {`Book a short call with ${SITE.founderFirstName}`}
+            {`Talk to ${SITE.founderFirstName}`}
           </a>
         </div>
         <p style={{ width: "100%", margin: 0, fontSize: "0.95rem", color: "var(--color-on-dark-92)", lineHeight: 1.6 }}>

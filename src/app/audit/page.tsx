@@ -30,7 +30,7 @@ const BREADCRUMB_LD = {
 /** What follows the Scorecard. The "who checks it" line is freeCheckBandLine(), shown once above. */
 const NEXT_STEPS: readonly string[] = [
   "Book a short call with Basem, if you want to talk it through.",
-  "Paid work starts only after a written scope you agree to.",
+  "Paid work only starts after a written scope you agree to.",
 ];
 
 /** The sceptic's sentence as the heading, a short true answer under it (teardown section 2, formula 8). */
@@ -82,7 +82,7 @@ export default function AuditPage() {
           <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1">
             <ScorecardForm id="check" paidAudit={paidAudit} />
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.875rem", lineHeight: 1.5, marginTop: "0.9rem" }}>
-              The form uses your details only to prepare your Scorecard and reply to you. See the <a href="/privacy" className="gv-link">Privacy Policy</a>.
+              We use your details only to prepare your Scorecard and reply to you. See our <a href="/privacy" className="gv-link">Privacy Policy</a>.
             </p>
           </ScrollReveal>
         </div>
