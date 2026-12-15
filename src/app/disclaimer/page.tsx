@@ -16,6 +16,7 @@ export default function DisclaimerPage() {
     <LegalDocument
       page="disclaimer"
       summary={[
+        { text: "This page is general information, not legal, financial or marketing advice for your business.", clause: "1" },
         { text: "There is no guarantee of a Google ranking or Map pack placement.", clause: "2" },
         { text: "There is no guarantee that an AI assistant will name or recommend your business.", clause: "3" },
         { text: "A report is a dated snapshot. Asking the same question again can give a different answer.", clause: "4" },

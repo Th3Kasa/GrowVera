@@ -17,11 +17,14 @@ export default function TermsPage() {
     <LegalDocument
       page="terms"
       summary={[
-        { text: "The Scorecard is free. Paid plans are priced in Australian dollars with no GST added.", clause: "5" },
+        { text: "The Scorecard is free.", clause: "3" },
+        { text: "Paid plans are priced in Australian dollars, with no GST added.", clause: "5" },
         { text: "Never Miss a Job has a 3-month minimum term, then runs month to month. Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
-        { text: "You can cancel at any time by email. Inside the Never Miss a Job minimum term, the remaining monthly fees stay payable, with the exceptions listed.", clause: "6", label: "Clause 6(d)" },
-        { text: "You own the pages and content we publish for you once paid for, even if the engagement ends.", clause: "8" },
-        { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue.", clause: "4" },
+        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Never Miss a Job inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
+        { text: "Pages and content we publish for you under a written scope become yours once paid for, and stay yours if the engagement ends. Our software, methods and templates stay ours, and we cannot give you third-party material we do not own.", clause: "8" },
+        { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue. Nothing on the website, in an email or in a report adds a promise these Terms do not make.", clause: "4" },
+        { text: "To the extent the law allows, each party's liability for a claim about a service is limited to the fees paid for it, and neither party is liable for indirect loss such as lost profit.", clause: "13" },
+        { text: "Messages we set up for you go to your customers, in your name. You confirm you have a lawful basis to contact them.", clause: "10" },
         { text: "Your rights under the Australian Consumer Law stay in place.", clause: "12" },
       ]}
       title="Terms of Service"
