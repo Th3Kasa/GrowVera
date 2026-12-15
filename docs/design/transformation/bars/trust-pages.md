@@ -12,7 +12,7 @@ Reference: TradieMate .au About page, https://www.tradiemate.au/about/ (robots.t
 | Measure | 390px | 1280px |
 |---|---|---|
 | H1 size | 32px | 62.4px |
-| Body text | 12px (measured once, same at both widths) | 12px |
+| Body text | 12px | 12px |
 | Photos | 17 (real people, many empty alt) | 26 |
 | Videos, tel links | 0, 0 | 0, 0 |
 | Words | 518 | 589 |
