@@ -77,7 +77,9 @@ export function buildRenewalReminder(invoice: Stripe.Invoice): ReminderBuild {
     "",
     "If you want to keep the plan, you don't need to do anything.",
     "",
-    `To cancel, reply to this email or write to help@growvera.com.au before ${date}. After the 3-month minimum term, a cancellation takes effect at the end of the month you have paid for, and there is no exit fee. If you are still inside the minimum term, clause 6(d) of our Terms of Service explains what applies: https://www.growvera.com.au/terms`,
+    plan === "capture"
+      ? `To cancel, reply to this email or write to help@growvera.com.au before ${date}. After the 3-month minimum term, a cancellation takes effect at the end of the month you have paid for, and there is no exit fee. If you are still inside the minimum term, clause 6(d) of our Terms of Service explains what applies: https://www.growvera.com.au/terms`
+      : `To cancel, reply to this email or write to help@growvera.com.au before ${date}. Your plan has no minimum term: a cancellation takes effect at the end of the month you have paid for, and there is no exit fee. Clause 6(d) of our Terms of Service has the details: https://www.growvera.com.au/terms`,
     "",
     "GrowVera · ABN 50 329 139 726 · help@growvera.com.au",
   ].join("\n");

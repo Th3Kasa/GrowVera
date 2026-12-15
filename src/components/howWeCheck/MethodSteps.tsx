@@ -1,5 +1,5 @@
 import { PLAN_AMOUNTS } from "@/lib/tiers";
-import { getPlan, planPriceLong } from "@/lib/plans";
+import { getPlan, planPriceFrom, planPriceLong } from "@/lib/plans";
 import Reveal from "@/components/motion/Reveal";
 import { Eyebrow } from "@/components/home/ui";
 import { h2, muted, section } from "./styles";
@@ -26,7 +26,7 @@ export function buildSteps() {
     },
     {
       title: "Monthly plan, optional",
-      desc: `${capture.name} is ${planPriceLong(capture)} and ${pipeline.name} is ${planPriceLong(pipeline)}. Both have a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then run month to month. All prices have no GST added.`,
+      desc: `${capture.name} is ${planPriceFrom(capture)}, with a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then month to month. ${pipeline.name} is ${planPriceFrom(pipeline)}, month to month from the start. All prices have no GST added.`,
     },
   ];
 }

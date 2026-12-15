@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
-import { getPlan, planPriceLong, OVERHAUL_CREDIT_LINE, MIN_TERM_LINE } from "../src/lib/plans";
+import { getPlan, planPriceLong, planTermLine, OVERHAUL_CREDIT_LINE } from "../src/lib/plans";
 import { SITE } from "../src/lib/site";
 import { ONBOARDING_TIERS, renderOnboardingHtml, writeOnboardingPdf, type OnboardingInput, type OnboardingTier } from "./generate-onboarding-pdf";
 
@@ -60,14 +60,14 @@ const REQUIRED_TEXT = [
 const TIER_CHECKS: Record<OnboardingTier, { includes: string[]; excludes: string[] }> = {
   overhaul: {
     includes: [OVERHAUL_CREDIT_LINE, "Send your logo"],
-    excludes: [MIN_TERM_LINE, "Tell us your main lead source", "Give us access to your CRM", "Add us to every lead source"],
+    excludes: [planTermLine("capture"), planTermLine("pipeline"), "Tell us your main lead source", "Give us access to your CRM", "Add us to every lead source"],
   },
   capture: {
-    includes: [MIN_TERM_LINE, "Tell us your main lead source"],
+    includes: [planTermLine("capture"), "Tell us your main lead source"],
     excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Give us access to your CRM", "Add us to every lead source"],
   },
   pipeline: {
-    includes: [MIN_TERM_LINE, "Give us access to your CRM", "Add us to every lead source"],
+    includes: [planTermLine("pipeline"), "Give us access to your CRM", "Add us to every lead source"],
     excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Tell us your main lead source"],
   },
 };
