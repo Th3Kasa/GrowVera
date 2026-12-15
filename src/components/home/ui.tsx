@@ -10,9 +10,9 @@ export const mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const h1: CSSProperties = {
   fontFamily: display,
   fontSize: "var(--h1)",
-  fontWeight: 700,
-  letterSpacing: "-0.015em",
-  lineHeight: 1.04,
+  fontWeight: 800,
+  letterSpacing: "-0.03em",
+  lineHeight: 1.02,
   color: "var(--color-text)",
   margin: "0 0 var(--space-3)",
 };
@@ -22,7 +22,7 @@ export const h2: CSSProperties = {
   fontSize: "var(--h2)",
   fontWeight: 700,
   color: "var(--color-text)",
-  letterSpacing: "-0.01em",
+  letterSpacing: "-0.02em",
   lineHeight: 1.08,
   margin: "0 0 var(--space-2)",
 };
