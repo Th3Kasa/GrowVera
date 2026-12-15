@@ -17,7 +17,7 @@ import { PROOF } from "@/content/proof";
 export default function FounderNote({ children, compact = false, href }: { children?: ReactNode; compact?: boolean; href?: string }) {
   const photo = PROOF.founderPhoto;
   const nameLine = <>{PROOF.founderName ?? SITE.founderFirstName}, founder of {SITE.name}</>;
-  const size = photo ? (compact ? 80 : 96) : (compact ? 52 : 64);
+  const size = photo ? (compact ? 64 : 96) : (compact ? 52 : 64);
   const bio = PROOF.founderBio;
   const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, GitHub: GithubLogo } as const;
   const socialLinks = (["LinkedIn", "GitHub"] as const)

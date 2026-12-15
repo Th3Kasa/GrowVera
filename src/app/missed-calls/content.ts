@@ -12,7 +12,7 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Missed-call text-back for installers: own it or rent it",
   lead: "When you're on a roof, the phone rings out. A missed-call text-back sends the caller a short message so they know you'll call back. Here is how it works, the cheap ways to set it up yourself, a comparison of owning it against renting it, and what to check before you sign.",
-  description: "Missed-call text-back for solar, battery and HVAC installers: how it works, DIY set-ups, own versus rent compared, what to ask before renting, and the Spam Act points.",
+  description: "Missed-call text-back for solar, battery and HVAC installers: how it works, own or rent, what to ask first, and the Spam Act points.",
   answer:
     "A missed-call text-back sends an automatic text to a caller you could not answer, saying who you are and that you will call back. Set it up on your own number with a phone app or business phone service, or rent it from an agency. Keep your own number, contact list and wording.",
   sections: [

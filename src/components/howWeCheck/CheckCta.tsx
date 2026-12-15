@@ -12,7 +12,7 @@ export default function CheckCta() {
             Run these checks on your business.
           </h2>
           <p style={{ color: "var(--color-on-dark-92)", fontSize: "var(--step-2)", lineHeight: 1.6, marginTop: "0.75rem" }}>
-            Request one for your business and compare it with the list above.
+            Get your own Scorecard and hold it up against the list above.
           </p>
         </div>
         <div className="flex flex-wrap items-center" style={{ gap: "0.75rem" }}>
@@ -24,7 +24,7 @@ export default function CheckCta() {
           </a>
         </div>
         <p style={{ width: "100%", margin: 0, fontSize: "0.95rem", color: "var(--color-on-dark-92)", lineHeight: 1.6 }}>
-          Also see how we work with <a href="/solar-and-battery" style={{ color: "#fff", textUnderlineOffset: "3px" }}>Solar & Battery installers</a> and <a href="/hvac" style={{ color: "#fff", textUnderlineOffset: "3px" }}>HVAC installers</a>.
+          Also see the Scorecard for <a href="/solar-and-battery" style={{ color: "#fff", textUnderlineOffset: "3px" }}>Solar & Battery installers</a> and <a href="/hvac" style={{ color: "#fff", textUnderlineOffset: "3px" }}>HVAC installers</a>.
         </p>
       </div>
     </section>

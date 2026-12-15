@@ -10,7 +10,7 @@ import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { bookPlanNames, getPlan } from "@/lib/plans";
+import { MIN_TERM_LINE, bookPlanNames, getPlan } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
@@ -44,16 +44,17 @@ const NOT_FOR = [
 
 const ON_THE_CALL = [
   "Your Scorecard, if you have one, and what to fix first",
-  "Where your leads come from, and how quotes are followed up today",
+  "Where your enquiries come from, and how quotes are followed up today",
   `Whether ${overhaul.name} or a monthly plan would be worth it for your business`,
   "Your questions",
 ];
 
 const FAQ = [
   { q: "Will I be pushed to buy something?", a: "No. The call is free and there is no obligation. Paid plans start only after a written scope you agree to." },
-  { q: "Do I need to prepare anything?", a: "No logins. Have your website address and a rough idea of how many leads you buy a month and where from." },
-  { q: "I only want the free Scorecard. Do I need a call?", a: "No. Send the free request instead and Basem emails it to you. The call is optional." },
-  { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. We show you what a homeowner sees today and what to fix first." },
+  { q: "Do I need to prepare anything?", a: "No logins and no passwords. Have your website address ready, and a rough idea of how many leads you buy a month and where from." },
+  { q: "Will this lock me in?", a: `No. The call is free. ${MIN_TERM_LINE}` },
+  { q: "I only want the free Scorecard. Do I need a call?", a: "No. Ask for the free Scorecard instead and Basem emails it to you. The call is optional." },
+  { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. You see what a homeowner sees today, and what to fix first." },
 ];
 
 /**
@@ -74,20 +75,20 @@ export default function BookPage() {
             <FounderNote compact href="/about" />
             <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, margin: "1rem 0 0" }}>
-              Quotes going quiet and no time to work out why? Talk it through with Basem for free.
+              A free, short video call with Basem, the founder of GrowVera, for Australian solar, battery and HVAC installers. Basem goes through your Scorecard if you have one, where your enquiries come from and how quotes are followed up. There is no obligation. Paid work starts only after a written scope you agree to.
             </p>
             <p style={{ ...muted, margin: "0.75rem 0 0" }}>
-              A short video call. Times on the calendar are Sydney time.
+              Quotes going quiet and no time to work out why? Bring it to the call. Times on the calendar are Sydney time.
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
-              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Pick a time</PickTimeLink>
+              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Book a short call with Basem</PickTimeLink>
             </div>
 
             <h2 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: "2rem 0 0.75rem" }}>On the call</h2>
             <List items={ON_THE_CALL} />
             <Reveal className="gv-said" style={{ marginTop: "1.5rem" }}>
               <CastChip name="ping" size={56} />
-              <span className="gv-bubble">Bring a recent lead you&rsquo;d like to go through.</span>
+              <span className="gv-bubble">Bring a recent quote request you&rsquo;d like to go through.</span>
             </Reveal>
 
           </div>
@@ -99,7 +100,7 @@ export default function BookPage() {
               Bookings run through Cal.com in the United States, which receives your name, email and booking time. <a href="/privacy" className="gv-link">Read our Privacy Policy</a>.
             </p>
             <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              Not ready to talk? <a href="/audit#check" className="gv-link">Get the free Scorecard instead</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
+              Not ready to talk? <a href="/audit#check" className="gv-link">Get my free Scorecard</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ marginTop: "var(--space-5)" }}>
               <div style={{ borderTop: "2px solid var(--color-text)", paddingTop: "var(--space-2)" }}>
@@ -152,10 +153,10 @@ export default function BookPage() {
           </div>
           <div className="lg:col-span-7" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
             {FAQ.map((item) => (
-              <details key={item.q} className="gv-faq">
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
+              <div key={item.q} style={{ padding: "1.1rem 0", borderBottom: "1px solid var(--color-border-strong)" }}>
+                <h3 style={{ ...h3, fontFamily: "var(--font-display)", fontWeight: 700, margin: 0 }}>{item.q}</h3>
+                <p style={{ margin: "0.4rem 0 0" }}>{item.a}</p>
+              </div>
             ))}
           </div>
         </div>

@@ -12,7 +12,7 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Why solar and HVAC leads go cold, and a follow-up that stays within the rules",
   lead: "Many leads go cold rather than get a clear no. Here is a simple follow-up rhythm for solar, battery and air conditioning quotes, with message templates, a tracker sheet you can copy and the Spam Act points that apply to texts and emails.",
-  description: "A follow-up plan for solar, battery and HVAC quotes that go quiet: timing, call and text templates, a tracker sheet, and the Spam Act rules for follow-up messages.",
+  description: "How to follow up a solar, battery or HVAC quote that goes quiet: timing, call and text templates, a tracker sheet and the Spam Act rules.",
   answer:
     "Quotes go quiet because the homeowner is comparing, waiting on a partner or unsure about the rebate. Follow up on a fixed rhythm: a call the same day, a text on day 2, an email on day 7 and a final note on day 21. Keep every message about their quote and include an opt-out.",
   sections: [
