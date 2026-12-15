@@ -126,6 +126,16 @@ export interface Industry {
     /** Optional link to a fuller guide. */
     link?: { href: string; label: string };
   };
+  /** The work after the enquiry (15 Dec 2026 restructure): what a monthly plan does, and the funnel steps reported each month. */
+  followUp?: {
+    eyebrow: string;
+    title: string;
+    paras: readonly string[];
+    stepsTitle: string;
+    /** The installer's own funnel steps, from enquiry to accepted quote. */
+    steps: readonly string[];
+    stepsNote: string;
+  };
   faqs: readonly IndustryFaq[];
   rules?: IndustryRules;
   related: readonly string[];
@@ -214,6 +224,17 @@ export const INDUSTRIES: readonly Industry[] = [
         { label: "Energy NSW: air conditioner upgrade incentive", href: "https://www.energy.nsw.gov.au/households/grants-rebates/household-energy-saving-upgrades/air-conditioner-upgrade-incentive" },
       ],
       checkedOn: "2026-12-12",
+    },
+    followUp: {
+      eyebrow: "After the enquiry",
+      title: "Ducted enquiries come on the hottest days, when your crews are flat out",
+      paras: [
+        "A text goes back to every call you can't take, from a text-back tool in your name that works with your own number.",
+        "Each ducted quote is followed up from your job software, so a big decision does not go quiet. If you also sell solar or batteries, we list past customers who could use them and message only those who said yes to hearing from you.",
+      ],
+      stepsTitle: "You see each step, by lead source",
+      steps: ["Floor plan in", "Measure-up booked", "Quote sent", "Quote accepted"],
+      stepsNote: "Each month you see where buyers stall, by lead source, and your cost per job won.",
     },
     faqs: [
       { q: "Should my site mention the NSW air conditioner discount?", a: "Yes, if you install in NSW and the discount applies to your jobs: say so in plain words and give the end date. We write only what you confirm is true for your business." },
@@ -311,6 +332,17 @@ export const INDUSTRIES: readonly Industry[] = [
       checkedOn: "2026-12-12",
       link: { href: "/battery-rebate-2027-installers", label: "Battery rebate changes in 2027: what installers need to know" },
     },
+    followUp: {
+      eyebrow: "After the enquiry",
+      title: "Your open battery quotes need an answer before 1 March",
+      paras: [
+        "The dates above change what a battery quote is worth. Open quotes need a plain update, and so do past solar customers without a battery.",
+        "On Pipeline, every open battery quote gets an update you approve first. On Never Miss a Job, we list past customers who could add a battery and message only those who said yes to hearing from you.",
+      ],
+      stepsTitle: "You see each step, by lead source",
+      steps: ["Bill in", "Site visit booked", "Quote sent", "Quote accepted"],
+      stepsNote: "Each month you see how many buyers reach each step from each lead source, how long each quote has been open, and your cost per job won.",
+    },
     faqs: [
       { q: "How should my site talk about the battery rebate?", a: "Keep to what you can confirm, treat the installation date as the deciding date, and link the official source instead of quoting figures you haven't checked. We draft only what you approve in writing." },
       { q: "Will the rebate changes affect my leads?", a: "We can't say how any one business will be affected. What we can check is whether your site and Google profile answer the questions homeowners are asking about the dates, so a quote request isn't lost to someone who did." },
@@ -363,7 +395,7 @@ function stepsCopyStrings(industry: Industry): string[] {
 
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a), ...stepsCopyStrings(industry)].join("\n");
+  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, industry.followUp?.title ?? "", ...(industry.followUp?.paras ?? []), ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a), ...stepsCopyStrings(industry)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -399,6 +431,12 @@ export function industryCopy(industry: Industry): string {
     industry.dated?.title ?? "",
     industry.dated?.intro ?? "",
     ...(industry.dated?.items.flatMap((i) => [i.when, i.text]) ?? []),
+    industry.followUp?.eyebrow ?? "",
+    industry.followUp?.title ?? "",
+    ...(industry.followUp?.paras ?? []),
+    industry.followUp?.stepsTitle ?? "",
+    ...(industry.followUp?.steps ?? []),
+    industry.followUp?.stepsNote ?? "",
     ...industry.faqs.flatMap((f) => [f.q, f.a]),
     industry.rules?.lead ?? "",
     industry.rules?.detail ?? "",

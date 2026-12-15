@@ -125,6 +125,23 @@ Built as in `ops/delivery/monthly-report.md`.
 - **Measured by:** totals only, each with its `source` and `pulled_at`.
 - **Manual today:** loading the client exports, the spend figures, the source tags and the PDF print.
 
+## 6a. A monthly list of past customers, and one approved message to those who said yes
+
+Added 15 Dec 2026 (owner decision D2, `docs/research/2026-12-growvera-differentiation-strategy.md` section 3.2). Consent rule (owner decision D5, 15 Dec 2026): until the lawyer review, which is deferred until 7 paying clients, messages go **only to customers who gave express consent** to hear from the client. No inferred consent.
+
+- **Client provides:** read access to past jobs in their job software, and a consent field or tag on each customer (who said yes to hearing from them). The written OK on each message.
+- **Steps:**
+  1. Each month, list past customers by what they bought and what they don't have yet: solar without a battery, battery without solar, ducted air without solar. Use only the client's own records, inside the client's system.
+  2. Mark who has given express consent. Everyone else is left off the send list.
+  3. Draft one message for the month: the next trade, or, before 1 March and 1 April 2027, the battery discount dates in plain words, linked to the official source. No savings, payback or urgency claims. Check against `src/lib/claims.ts`.
+  4. Get the client's written OK on the exact wording.
+  5. The client's system sends it, in the client's name, with an unsubscribe and the sender identified (Spam Act). Unsubscribes are honoured in the client's system.
+- **Tools:** the client's job software and their own email or SMS tool. No export into GrowVera systems (Terms clause 10).
+- **How often:** monthly.
+- **Done when:** the list is updated, the approved message is sent to consented customers only, and the counts (list size, sent, replies) are in the report.
+- **Measured by:** totals only: list size by gap, messages sent, replies. No names in reports.
+- **Manual today:** all of it.
+
 ## 7. A monthly review call with Basem
 
 PLAN_MATRIX: "Review calls: Monthly"; "Written action list: Monthly".
