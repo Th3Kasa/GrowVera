@@ -33,7 +33,8 @@ import LoopVideo from "@/components/motion/LoopVideo";
 export const metadata = pageMetadata({
   path: PRICING_PATH,
   title: PRICING_TITLE,
-  description: PRICING_DESCRIPTION,
+  // Same as PRICING_DESCRIPTION (src/lib/plans.ts) plus "no GST added", which the page states in GST_LINE.
+  description: "Solar and HVAC installer marketing prices in AUD, no GST added: free Scorecard, one-off Enquiry Fix and two monthly plans. No lock-in after month 3.",
 });
 
 const free = getPlan("free");
