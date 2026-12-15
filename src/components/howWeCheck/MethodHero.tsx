@@ -17,7 +17,7 @@ export default function MethodHero() {
           <Eyebrow>Open method</Eyebrow>
           <h1 id="hwc-title" style={h1}>What the installer Scorecard checks, and what it does not</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "38rem" }}>
-            An installer is often judged on a few public things: the site on a phone, the reviews, the answers an AI assistant gives. This page lists what the installer Scorecard checks, how, and where it stops.
+            The free Scorecard is for Australian solar, battery and HVAC installers. It checks three public things. First, your website on a phone. Second, your Google reviews beside nearby installers. Third, as a bonus, what AI assistants say about you. It is free and needs no logins. Basem reads it before he emails it to you.
           </p>
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", marginTop: "1rem" }}>
             Method {SAMPLE_CHECK.methodVersion}. Last updated <time dateTime={SAMPLE_CHECK.updated}>{formatSampleDate(SAMPLE_CHECK.updated)}</time>.
