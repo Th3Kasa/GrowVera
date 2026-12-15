@@ -1,4 +1,4 @@
-import { ChatText, DeviceMobile, Star } from "@phosphor-icons/react/dist/ssr";
+import { ChatText, Check, DeviceMobile, Phone, Star } from "@phosphor-icons/react/dist/ssr";
 import CastChip from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
@@ -11,6 +11,7 @@ import ScorecardPeek from "@/components/visuals/ScorecardPeek";
 import ScorecardSample from "@/components/visuals/ScorecardSample";
 import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
+import { SITE } from "@/lib/site";
 import { freeCheckLive, scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { FLAT_PRICE_LINE } from "@/lib/plans";
@@ -51,6 +52,14 @@ const LOOKUPS = [
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
 
+/** Hero ticks: four deliverables, 10 words or fewer, each a line in src/lib/plans.ts or the Scorecard. */
+const HERO_TICKS = [
+  "Your enquiry path tested on a phone, like a homeowner",
+  "Your Google reviews read beside nearby installers",
+  "Missed-call text-back set up on a tool in your name",
+  "Quote follow-up messages for day 2, 7 and 14",
+] as const;
+
 /** Why GrowVera, one line each. Every line is true today (src/lib/plans.ts, /terms). */
 const WHY_LINES = [
   FLAT_PRICE_LINE,
@@ -81,29 +90,45 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
       <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(5.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-6 items-start">
           <div className="lg:col-span-6">
-            <Eyebrow>For Solar &amp; Battery and HVAC installers</Eyebrow>
+            <p className="gv-eyebrow" style={{ color: "var(--color-text)" }}>For Solar &amp; Battery and HVAC installers</p>
             <h1 id="home-title" style={h1}>
-              Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
+              Solar &amp; HVAC installers: see where your paid leads <span className="gv-mark">go cold</span>
             </h1>
-            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>You already pay for leads. The work is in what happens next.</p>
-            <p style={{ ...lead, margin: "1.1rem 0 0" }}>
-              A call you can&apos;t take on a roof. A quote nobody chases. A review nobody asks for. Your free Scorecard shows what homeowners find, and GrowVera fixes the rest inside your own phone, website and job software.
+            {/* Hero copy column uses 4 sizes only: H1, body (lead and ticks), eyebrow, small print. */}
+            <p style={{ ...body, margin: "1.1rem 0 0", maxWidth: "34rem", color: "var(--color-text)" }}>
+              A shared lead goes to other installers too. GrowVera sets up the follow-up in your own phone, website and software.
             </p>
-            {/* Phone only: a button to the form, so the ask is on the first screen. Desktop shows the form beside the text. */}
-            <div className="lg:hidden" style={{ marginTop: "1.25rem" }}>
-              <RunCheck href="#check">{CTA.hero}</RunCheck>
-              <ScorecardRiskNote />
+            {/* Two actions on every screen size: the Scorecard (amber) and a call (outlined). */}
+            <div className="flex flex-wrap items-center gap-3" style={{ marginTop: "1.5rem" }}>
+              {/* Desktop hides this one: the form's own button sits beside it, so amber stays at 2 per screen. */}
+              <span className="lg:hidden"><RunCheck href="#check">{CTA.hero}</RunCheck></span>
+              <a href={SITE.phoneHref} className="gv-btn gv-btn--ghost" aria-label={`Call GrowVera on ${SITE.phone}`}>
+                <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
+              </a>
             </div>
+            <ScorecardRiskNote />
+            {/* Four deliverables, each one a real line in src/lib/plans.ts or the Scorecard. No results. */}
+            <ul aria-label="What GrowVera does" style={{ listStyle: "none", margin: "1.25rem 0 0", padding: 0, display: "grid", gap: "0.55rem" }}>
+              {HERO_TICKS.map((t) => (
+                <li key={t} style={{ ...body, display: "flex", gap: "0.6rem", alignItems: "flex-start", color: "var(--color-text)" }}>
+                  <span aria-hidden="true" style={{ flex: "0 0 auto", marginTop: "0.2rem", width: "1.25rem", height: "1.25rem", borderRadius: "999px", background: "var(--ink-900)", color: "#fff", display: "grid", placeItems: "center" }}>
+                    <Check size={12} weight="bold" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
             {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
             <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
               <ScorecardPeek />
             </div>
           </div>
           <div className="lg:col-span-6">
-            {/* Decorative. Kept smaller than the H1 so it never becomes the largest paint. */}
-            <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
             {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
-            <ScorecardForm id="check" paidAudit={paidAudit} />
+            {/* The capture card sits in a dark brand frame so it reads as the one place to act. */}
+            <div style={{ borderRadius: "calc(var(--radius-1) + 6px)", padding: "6px", background: "var(--accent-brand)", boxShadow: "var(--shadow-e2)", position: "relative", zIndex: 0 }}>
+              <ScorecardForm id="check" paidAudit={paidAudit} />
+            </div>
             <div style={{ marginTop: "1rem" }}>
               <FounderNote compact>{founderLine}</FounderNote>
             </div>
@@ -113,7 +138,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
 
       {/* 2. The pain, in one published figure. */}
       <Section id="why" labelledBy="why-title" tint>
-        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find can send them to the next name on the list." />
+        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="What one shared lead costs an installer" intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find can send them to the next name on the list." />
         <Reveal className="gv-e1" style={{ ...card, maxWidth: "40rem" }}>
           <StatFigure stat={leadPrice} size="small" />
         </Reveal>
