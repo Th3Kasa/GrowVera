@@ -21,7 +21,7 @@ import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
 export const PRICING_DESCRIPTION =
-  "Solar and HVAC installer marketing prices in Australian dollars: free Scorecard, one-off Enquiry Fix and monthly plans at a flat price. No fee per kW or lead.";
+  "Solar and HVAC installer marketing prices in AUD, no GST added: free Scorecard, one-off Enquiry Fix and flat monthly plans. No fee per kW or lead.";
 
 /** Research-dependent (docs/research/2026-12-ws2-textback-speed-to-lead.md). Correct it here only. */
 /** Live AU text-back tools that work alongside the client's existing number run about A$40 to A$49 a month (checked 12 Dec 2026). */
