@@ -326,7 +326,7 @@ export const INDUSTRIES: readonly Industry[] = [
     icon: "Lightning",
     path: "/solar-and-battery",
     title: "Solar & Battery Installer Marketing, Australia | GrowVera",
-    metaDescription: "Solar installer marketing in Australia: a free Scorecard checks your quote path, Google reviews and what AI assistants say about home batteries.",
+    metaDescription: "Solar installer leads in Australia: a free Enquiry & Visibility Scorecard checks your quote path, Google reviews and AI answers about batteries.",
     h1: "Solar installer leads: three quotes, and the clearest reply often wins",
     photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
