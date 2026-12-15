@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AttributionCapture from "@/components/AttributionCapture";
+import ClarityScript from "@/components/ClarityScript";
 import HideOnFocusPages from "@/components/ChromeGate";
 import MotionScript from "@/components/motion/MotionScript";
 import { SITE, SITE_URL, structuredData } from "@/lib/site";
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <AttributionCapture />
+        <ClarityScript />
         <a className="skip-link" href="#content">Skip to content</a>
         <Navbar />
         <main id="content">{children}</main>

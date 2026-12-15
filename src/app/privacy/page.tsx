@@ -145,6 +145,10 @@ export default function PrivacyPage() {
             Cloudflare keeps standard request logs such as IP address, browser and page visited. It also runs <strong>Cloudflare Web Analytics</strong>, which counts visits to the site without cookies and without tracking you across other sites. It records the page visited, the page you came from, your browser and device type, your country and how fast the page loaded.
           </li>
           <li>
+            {/* Added 14 Dec 2026: src/components/ClarityScript.tsx. Masking set to Strict in the Clarity dashboard. */}
+            <strong>Microsoft Clarity</strong> (United States) shows us how visitors use the site, so we can fix pages that confuse people. On our public pages it records clicks, scrolling, mouse movement and the pages viewed, as replays and heatmaps, with your browser and device type, screen size and approximate location. It hides the text you type into forms and the text on the page, so it does not collect your contact details. It does not run on checkout, private report or demo pages, unsubscribe links or staff pages. Microsoft&apos;s privacy statement covers how it handles this data.
+          </li>
+          <li>
             <strong>Zoho Mail</strong> (Australia) sends and receives our email at growvera.com.au, including the Scorecard, service emails and replies to you. We never use it for first-contact emails.
           </li>
           <li>
@@ -191,10 +195,13 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="6. Cookies and your browser">
-        <P>The site uses one analytics tool, Cloudflare Web Analytics, which counts visits without cookies (section 5). It uses no advertising tools and sets no tracking cookies. Our emails contain no tracking pixels.</P>
+        <P>The site uses two analytics tools: Cloudflare Web Analytics, which counts visits without cookies, and Microsoft Clarity, which uses cookies (section 5). It uses no advertising tools. Our emails contain no tracking pixels.</P>
         <Ul>
           <li>
             <strong>How you found us.</strong> On your first visit the site saves the link details from section 2 in your browser for 90 days. Nobody else can read them, and they reach us only if you send the form. You can clear them in your browser settings.
+          </li>
+          <li>
+            <strong>Microsoft Clarity.</strong> Clarity sets first-party cookies (named _clck and _clsk) that recognise a returning browser for up to a year and link the pages of one visit, and it can set Microsoft cookies such as MUID. We do not use Clarity for advertising. You can block or clear these cookies in your browser settings; the site works the same without them.
           </li>
           <li>
             <strong>Admin sign-in.</strong> One cookie is used only for our own staff sign-in. Visitors never get it.
