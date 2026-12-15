@@ -42,10 +42,11 @@ Rules:
 ## Components
 
 - **Header:** a floating pill (rounded, inset 12px from the edges on desktop). It holds the logo, at most 5 links, the phone number as an outlined pill, and the amber primary CTA "Get my free Scorecard".
-- **Hero:** eyebrow, H1 with one green underline, a lead of at most 3 lines, the amber CTA plus an outlined call button, and 4 ticked bullets. On desktop the form card sits on the right.
+- **Hero:** eyebrow, H1 with one green underline, a lead of at most 3 lines, the amber CTA plus an outlined call button, and 4 ticked bullets. On desktop the form card sits on the right, inside a 6px brand-green frame; that framed card is the hero's one lifted (E2) element.
 - **Pain card:** a quoted installer sentence in bold, then one line of consequence. No icons that suggest data.
 - **Worked example:** a table with a visible "An example, not a promise" caption.
 - **Objection block:** the H2 is the sceptic's question, followed by an answer of 2 lines or fewer.
+- **Header on phones:** a full-width bar with the logo, a call icon button and the menu; the number itself is in the menu and in the hero's outlined call button.
 - **Mobile bar:** stays as shipped. Its button turns amber.
 
 ## Logo

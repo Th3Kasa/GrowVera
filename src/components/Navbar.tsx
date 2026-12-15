@@ -66,7 +66,7 @@ export default function Navbar() {
   return (
     <>
       {/* Floating pill on desktop (inset 12px, rounded, bordered); a full-width bar on phones. */}
-      <header className="fixed inset-x-0 top-0 z-50 lg:px-3 lg:pt-3" style={{ pointerEvents: "none" }}>
+      <header className="gv-navwrap fixed inset-x-0 top-0 z-50 lg:px-3 lg:pt-3" data-scrolled={scrolled || menuOpen ? "true" : undefined} style={{ pointerEvents: "none" }}>
         <nav
           aria-label="Primary"
           className="nav-shell gv-navpill max-w-7xl mx-auto px-4 sm:px-6 lg:pl-6 lg:pr-2 flex items-center justify-between gap-3 sm:gap-6"
