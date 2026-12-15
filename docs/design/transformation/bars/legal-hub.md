@@ -7,6 +7,7 @@ The bar is the structure of the reference, never its words, look or terms.
 - Owner: WS3
 - WS3 owns `src/components/LegalDocument.tsx`, `src/components/LegalIdentity.tsx` and `src/app/{privacy,terms,disclaimer}/*`.
 - The bar: an AU trade-marketing agency's terms hub, screenshots in the WS3 session scratchpad, not in the repo. It is not named, quoted or linked here.
+- Every label quoted in this file ("Legal documents", "Read the <document title>", "Covers:", "In plain English") is GrowVera's own wording; none is taken from the bar.
 
 ## Preflight
 
