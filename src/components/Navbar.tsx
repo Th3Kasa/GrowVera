@@ -65,16 +65,14 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className="nav-shell fixed inset-x-0 top-0 z-50"
-        style={{
-          background: scrolled || menuOpen ? "var(--color-glass-strong)" : "var(--color-glass)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          borderBottom: `1px solid ${scrolled ? "var(--color-border)" : "transparent"}`,
-        }}
-      >
-        <nav aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4rem" }}>
+      {/* Floating pill on desktop (inset 12px, rounded, bordered); a full-width bar on phones. */}
+      <header className="fixed inset-x-0 top-0 z-50 lg:px-3 lg:pt-3" style={{ pointerEvents: "none" }}>
+        <nav
+          aria-label="Primary"
+          className="nav-shell gv-navpill max-w-7xl mx-auto px-4 sm:px-6 lg:pl-6 lg:pr-2 flex items-center justify-between gap-3 sm:gap-6"
+          data-scrolled={scrolled || menuOpen ? "true" : undefined}
+          style={{ height: "4rem", pointerEvents: "auto" }}
+        >
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
           <ul className="hidden lg:flex items-center gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -86,7 +84,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={SITE.phoneHref} className="gv-navlink hidden lg:inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap mr-1">
+            <a href={SITE.phoneHref} className="gv-phonepill hidden lg:inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
               <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
             </a>
             <a
