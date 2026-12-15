@@ -39,7 +39,8 @@ export default function MobileActionBar() {
 
   // Reserve the bar's height so it never covers the footer or content.
   useEffect(() => {
-    if (!visible) return;
+    // The bar is lg:hidden, so only reserve space below the lg breakpoint (1024px).
+    if (!visible || window.matchMedia("(min-width: 1024px)").matches) return;
     const prev = document.body.style.paddingBottom;
     document.body.style.paddingBottom = `calc(${BAR_HEIGHT} + env(safe-area-inset-bottom, 0px))`;
     return () => {
