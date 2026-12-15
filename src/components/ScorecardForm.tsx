@@ -67,6 +67,7 @@ export default function ScorecardForm({
   id = "check",
   defaultTrade = "solar installer",
   paidAudit = false,
+  compact = false,
 }: {
   /** Form id. Each copy on a page needs its own. The closing band uses "check", the anchor for /#check. */
   id?: string;
@@ -74,6 +75,8 @@ export default function ScorecardForm({
   defaultTrade?: ScorecardTrade;
   /** Shows the paid Full Audit button. Only when PAID_AUDIT_ENABLED is on (src/lib/tiers.ts). */
   paidAudit?: boolean;
+  /** /audit only: the form is the first thing on a phone, so business and suburb share a row and the steps list is left to the page. */
+  compact?: boolean;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -334,7 +337,7 @@ export default function ScorecardForm({
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4">
+      <div className={compact ? "grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-4 sm:gap-y-4" : "grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4"}>
         <div>
           <label style={label} htmlFor={fid("business")}>Business name</label>
           <input id={fid("business")} name="business" type="text" required autoComplete="organization" maxLength={300} className={fieldClass} />
@@ -343,11 +346,11 @@ export default function ScorecardForm({
           <label style={label} htmlFor={fid("suburb")}>Suburb</label>
           <input id={fid("suburb")} name="suburb" type="text" required maxLength={300} placeholder="e.g. Cronulla NSW" className={fieldClass} />
         </div>
-        <div>
+        <div className={compact ? "col-span-2 sm:col-span-1" : undefined}>
           <label style={label} htmlFor={fid("name")}>Your name</label>
           <input id={fid("name")} name="name" type="text" required autoComplete="name" maxLength={300} className={fieldClass} />
         </div>
-        <div>
+        <div className={compact ? "col-span-2 sm:col-span-1" : undefined}>
           <label style={label} htmlFor={fid("email")}>Email</label>
           <input id={fid("email")} name="email" type="email" required autoComplete="email" maxLength={300} className={fieldClass} />
         </div>
@@ -374,14 +377,14 @@ export default function ScorecardForm({
         By sending, you ask us to email your Scorecard. See our <a href="/terms" className="gv-link" style={{ fontWeight: 600 }}>Terms</a> and <a href="/privacy" className="gv-link" style={{ fontWeight: 600 }}>Privacy Policy</a>.
       </p>
 
-      <div style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
+      {compact ? null : <div style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
         <p style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--color-text)", margin: "0 0 0.4rem" }}>What happens next</p>
         <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.25rem", ...small, listStyle: "decimal" }}>
           {NEXT_STEPS.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-      </div>
+      </div>}
 
       {paidAudit && (
         <button id="full-audit" type="button" onClick={onBuy} disabled={busy} aria-busy={status === "buying"} className="gv-btn gv-btn--ghost gv-btn--block" style={{ marginTop: "0.65rem", scrollMarginTop: "6rem" }}>

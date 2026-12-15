@@ -47,55 +47,65 @@ export default function AuditPage() {
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_LD) }} />
       <section style={{ background: "var(--color-bg-section)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-10 lg:gap-x-14 lg:gap-y-0 items-center" style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(3rem, 7vw, 6rem)" }}>
-          <ScrollReveal className="lg:self-end">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,30rem)] gap-6 lg:gap-x-14 lg:gap-y-6 items-start" style={{ paddingTop: "clamp(5.5rem, 12vw, 9rem)", paddingBottom: "clamp(2rem, 7vw, 6rem)" }}>
+          <ScrollReveal className="lg:col-start-1 lg:row-start-1">
             <Breadcrumbs items={CRUMBS} />
-            <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
-              The free Scorecard shows you what a homeowner sees when they look up your solar, battery or HVAC business. It checks your website on a phone, your Google reviews beside nearby installers, and a bonus AI check. It costs nothing and needs no logins. Basem emails it to you.
+            <h1 style={{ ...h1, marginBottom: "0.8rem" }}>Get your free Scorecard</h1>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.55, maxWidth: "32rem", margin: 0 }}>
+              See what a homeowner sees when they look up your solar, battery or HVAC business. It needs no logins.
             </p>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
-              A homeowner with a quote request open on three installers checks each one on their phone. Few tell you why they went quiet. The Scorecard shows you.
-            </p>
-            <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What do I need to send?</h2>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
-              Your business name, trade (Solar & Battery or HVAC), suburb, name and email. Your website address is an optional question after you send the form.
-            </p>
-            <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What comes back?</h2>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "0.75rem" }}>
-              {freeCheckBandLine()} It covers:
-            </p>
-            <ol style={{ margin: "0 0 1rem", paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
-              {freeCheckMethod().map((item) => (
-                <li key={item} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>{item}</li>
-              ))}
-            </ol>
-            <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
-              {NEXT_STEPS.map((line, i) => (
-                <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
-                  {i === 0 ? <a href="/book" className="gv-link">{line}</a> : line}
-                </li>
-              ))}
-            </ul>
-            {turnaround ? <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5, marginTop: "0.6rem" }}>{turnaround}</p> : null}
           </ScrollReveal>
-          <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1">
-            <ScorecardForm id="check" paidAudit={paidAudit} />
+          <ScrollReveal delay={0.08} className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <ScorecardForm id="check" paidAudit={paidAudit} compact />
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.875rem", lineHeight: 1.5, marginTop: "0.9rem" }}>
               We use your details only to prepare your Scorecard and reply to you. See our <a href="/privacy" className="gv-link">Privacy Policy</a>.
             </p>
           </ScrollReveal>
+          <ScrollReveal className="lg:col-start-1 lg:row-start-2">
+            <div data-send="">
+              <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.4rem" }}>What do I need to send?</h2>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.5, marginBottom: "1.1rem" }}>
+                Your business name, trade (Solar & Battery or HVAC), suburb, name and email. Your website address is an optional question after you send the form.
+              </p>
+            </div>
+            <div data-comes-back="">
+              <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.4rem" }}>What comes back?</h2>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.5, marginBottom: "0.5rem" }}>
+                {freeCheckBandLine()} It covers:
+              </p>
+              <ol style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.3rem" }}>
+                {freeCheckMethod().map((item) => (
+                  <li key={item} style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.4 }}>{item}</li>
+                ))}
+              </ol>
+              {turnaround ? <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", lineHeight: 1.5, marginTop: "0.6rem" }}>{turnaround}</p> : null}
+            </div>
+          </ScrollReveal>
         </div>
       </section>
-      <section style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)" }}>
+      <section style={{ paddingTop: "clamp(1.5rem, 5vw, 4rem)" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.4rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.8rem" }}>What does the free website check look like?</h2>
-          <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6 }}>
-            One page, in the order above, with the fixes to look at first. <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.
-          </p>
+          <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--color-text)", margin: 0 }}>What does the free website check look like?</h2>
         </div>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8" style={{ marginTop: "2rem" }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8" style={{ marginTop: "1rem" }}>
           <ScorecardSample />
+        </div>
+      </section>
+      <section aria-label="What happens after the Scorecard" style={{ paddingTop: "clamp(1.5rem, 3vw, 2rem)" }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
+            {NEXT_STEPS.map((line, i) => (
+              <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
+                {i === 0 ? <a href="/book" className="gv-link">{line}</a> : line}
+              </li>
+            ))}
+          </ul>
+          <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginTop: "1rem" }}>
+            One page, in the order above. <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>.
+          </p>
+          <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginTop: "1rem" }}>
+            A homeowner with a quote request open on three installers checks each one on their phone. Few tell you why they went quiet. The Scorecard shows you.
+          </p>
         </div>
       </section>
       <section aria-label="Questions before you send the form" style={{ paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(1.5rem, 3vw, 2rem)" }}>

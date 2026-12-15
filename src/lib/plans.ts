@@ -45,9 +45,18 @@ export const GST_LINE = "Prices are in Australian dollars with no GST added. Gro
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
 export const TOOLS_LINE = `Tools in your name, paid by you to the provider: missed-call text-back is about ${formatAud(TEXT_BACK_MONTHLY_AUD.low)} to ${formatAud(TEXT_BACK_MONTHLY_AUD.high)} a month and works with your existing number, which stays yours. Your website, Business Profile, review links and tools stay yours.`;
 
+/** Label for any worked figure. Same words as the start of DOLLAR_EXAMPLE_LINE. */
+export const EXAMPLE_LABEL = "An example, not a promise";
+
+/**
+ * Dated source for the text-back price range in TOOLS_LINE. Shown beside it on /pricing.
+ * Source: docs/research/2026-12-ws2-textback-speed-to-lead.md (vendor price pages, checked 12 Dec 2026).
+ */
+export const TEXT_BACK_CHECKED_LINE = "Text-back prices checked 12 December 2026, vendor price pages.";
+
 const dollarMargin = (DOLLAR_EXAMPLE.jobValue * DOLLAR_EXAMPLE.marginPct) / 100;
 const dollarMonths = Math.round(dollarMargin / PLAN_AMOUNTS.capture);
-export const DOLLAR_EXAMPLE_LINE = `An example, not a promise: one extra ${formatAud(DOLLAR_EXAMPLE.jobValue)} battery job at an assumed ${DOLLAR_EXAMPLE.marginPct}% gross margin is ${formatAud(dollarMargin)}, about ${MONTH_WORDS[dollarMonths]} months of ${CAPTURE_NAME}.`;
+export const DOLLAR_EXAMPLE_LINE = `${EXAMPLE_LABEL}: one extra ${formatAud(DOLLAR_EXAMPLE.jobValue)} battery job at an assumed ${DOLLAR_EXAMPLE.marginPct}% gross margin is ${formatAud(dollarMargin)}, about ${MONTH_WORDS[dollarMonths]} months of ${CAPTURE_NAME}.`;
 
 export const BACKGROUND_LINE = "Included in the background: local pages, Business Profile posts and search and AI visibility checks.";
 export const ACL_LINE = "ACL rights apply";
@@ -71,12 +80,46 @@ export const FROM_LINE = "Monthly prices are starting prices. If your scope need
 /** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients). */
 export const CONSENT_LINE = "Messages to past customers go only to people who have said yes to hearing from you.";
 
-/** Who the plans are not for. Shown on /pricing. */
-export const NOT_FOR: readonly string[] = [
-  "National brands with their own call centre",
-  "Installers who want us to buy leads for them",
-  "Anyone who wants a promise of more installs",
+/** Who the plans are probably not for, each with a one-line reason. Shown on /pricing: exactly three. */
+export const NOT_FOR_REASONS: readonly { item: string; reason: string }[] = [
+  { item: "National brands with their own call centre", reason: "Your team already answers every enquiry, so there is little for us to fix." },
+  { item: "Installers who want us to buy leads for them", reason: "We fix how you answer and follow up. We do not buy or sell leads." },
+  { item: "Anyone who wants a promise of more installs", reason: "We cannot promise more installs, and nobody honest can." },
 ];
+export const NOT_FOR: readonly string[] = NOT_FOR_REASONS.map((r) => r.item);
+
+/** What GrowVera does, in short lines taken from the plan work lists. The "You still own" side is legal wording and is not built here. */
+export const HANDOVER_WE_DO: readonly string[] = [
+  "Set up missed-call text-back and keep it running.",
+  "Test your enquiry form from start to finish.",
+  "Tidy your Google Business Profile and ask for a review after each install.",
+  "Follow up your sent quotes and report each month on cost per job won.",
+];
+
+/**
+ * Worked monthly example for /pricing. Round, labelled example inputs, not a forecast.
+ * Every dollar figure comes from DOLLAR_EXAMPLE.jobValue and PLAN_AMOUNTS (src/lib/tiers.ts).
+ */
+export const WORKED_MONTHS = [
+  { label: "Typical month", enquiries: 20, jobsWon: 4 },
+  { label: "Quiet month", enquiries: 10, jobsWon: 2 },
+] as const;
+
+export function workedExample() {
+  const plan = getPlan("capture");
+  return {
+    plan,
+    jobValue: DOLLAR_EXAMPLE.jobValue,
+    price: PLAN_AMOUNTS.capture,
+    months: WORKED_MONTHS.map((m) => ({ ...m, valueWon: m.jobsWon * DOLLAR_EXAMPLE.jobValue })),
+  };
+}
+
+/** Every dollar figure the worked example shows, for scripts/pricing-check.ts. */
+export function workedExampleFigures(): number[] {
+  const w = workedExample();
+  return [w.jobValue, w.price, ...w.months.map((m) => m.valueWon)];
+}
 
 export interface PublicPlan {
   id: PlanId;
@@ -394,7 +437,7 @@ export const BILLING_NOTES: readonly string[] = [
 
 export const PRICING_FAQS: readonly Faq[] = [
   {
-    q: "How much does installer marketing cost?",
+    q: "What do the plans cost?",
     a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars with no GST added.`,
   },
   {
@@ -441,7 +484,7 @@ export function publicLadderText(): string {
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
   const custom = [CUSTOM_BAND.name, CUSTOM_BAND.fit, CUSTOM_BAND.price, CUSTOM_BAND.who, CUSTOM_BAND.raises].join("\n");
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TOOLS_LINE, DOLLAR_EXAMPLE_LINE, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TOOLS_LINE, DOLLAR_EXAMPLE_LINE, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR_REASONS.map((r) => `${r.item}. ${r.reason}`), ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
 }
 
 /**

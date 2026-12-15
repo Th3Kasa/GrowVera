@@ -32,6 +32,7 @@ import {
   PUBLIC_PLANS,
   SHARED_TERMS,
   TEXT_BACK_MONTHLY_AUD,
+  workedExampleFigures,
   TOOLS_LINE,
   PRICING_PATH,
   bookPlanNames,
@@ -144,6 +145,8 @@ function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set
     dollars.add(round2(margin));
     percents.add(round2(DOLLAR_EXAMPLE.marginPct));
   }
+  // Reason: the worked monthly table on /pricing (src/lib/plans.ts workedExample), built from DOLLAR_EXAMPLE and PLAN_AMOUNTS.
+  if (pageHtml.includes("data-worked-example")) for (const n of workedExampleFigures()) dollars.add(round2(n));
   if (pageHtml.includes(htmlEscape(TOOLS_LINE))) {
     dollars.add(round2(TEXT_BACK_MONTHLY_AUD.low));
     dollars.add(round2(TEXT_BACK_MONTHLY_AUD.high));
@@ -267,11 +270,14 @@ export function checkPricing(): void {
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes(htmlEscape(FLAT_PRICE_LINE)), "pricing page states the flat price line");
   assert.ok(pricing.includes("data-custom-band") && pricing.includes(htmlEscape(CUSTOM_BAND.raises)), "pricing page shows the Custom band and what sets its quote");
-  assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
+  // Reason: WS2 round 1 moved this to its own section with a reason per item, headed "Who this is probably not for".
+  assert.ok(pricing.includes("Who this is probably not for"), "pricing page says who the plans are not for");
+  assert.equal((pricing.match(/data-not-for=""[\s\S]*?<\/ul>/)?.[0].match(/<li\b/g) || []).length, 3, "exactly three not-for items");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  // Deliberate change (10 Dec 2026, round-3 polish): the H1 names the pain first.
-  assert.match(pricing, /<h1[^>]*>Leads going quiet\? See what it costs to fix\.<\/h1>/);
+  // Reason: WS2 round 1 puts the page keyword (installer marketing pricing) in the H1; the owner waived H1 drift on 15 Dec 2026.
+  assert.match(pricing, /<h1[^>]*>Installer marketing pricing, with a quiet month shown<\/h1>/);
+  assert.doesNotMatch(pricing, /installer marketing cost/i, "keyword handed to WS5");
   assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
