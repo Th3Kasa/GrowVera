@@ -35,6 +35,8 @@ Do not reuse its wording or name it in site copy.
 
 Shared rules: no testimonials, counts, logos, ratings or guarantees (GrowVera has no clients). Phone only via SITE.phone. Prices only from src/lib/plans.ts / tiers.ts. The only Scorecard CTA label is "Get my free Scorecard". CTAs are amber #FFB020 with dark ink text, never white on amber. Tests are run on a rendered 390px or 1280px screenshot or DOM measurement.
 
+Legal gate (owner rule, 15 Dec 2026): any wording about terms, cancellation, minimum terms, refunds, guarantees, lock-in, ownership, consent, privacy, data or liability (including M3's downside, M4's disqualifiers, M5's risk microcopy and founder-video consent) is proposed as before and after text in `docs/design/transformation/legal-proposals/ws6.md` and built only after the owner's yes.
+
 **M1 Real founder face**
 - What: a real photo of Basem, no stock. Source: `public/founder/basem.webp` (800x800, `PROOF.founderPhoto`, already used by FounderNote).
 - Where: /about; also near the final CTA on /about and /book.
