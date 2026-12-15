@@ -13,16 +13,16 @@ export function buildSteps() {
   return [
     {
       title: `Free Scorecard, ${planPriceLong(free)}`,
-      desc: "Request it with your trade and suburb. It arrives by email.",
+      desc: "Ask for it with your trade and suburb. It arrives by email.",
     },
     {
       title: "Quick call, optional",
-      desc: "If you want to talk it through, book a short call with Basem.",
+      desc: "Want to talk it through? Book a short call with Basem.",
     },
     {
       // Non-breaking spaces keep the plan name on one line at 375px.
       title: `${overhaul.name.replace(/ /g, "\u00a0")}, ${planPriceLong(overhaul)}`,
-      desc: `One-off work on the problems your Scorecard found, with the scope agreed in writing before you pay. Credited to your first month if you start a monthly plan within ${PLAN_AMOUNTS.overhaulCreditDays} days.`,
+      desc: `One-off work on the problems your Scorecard found. You agree the scope in writing before you pay. The price comes off your first month if you start a monthly plan within ${PLAN_AMOUNTS.overhaulCreditDays} days.`,
     },
     {
       title: "Monthly plan, optional",
@@ -39,7 +39,7 @@ export default function MethodSteps() {
         <div className="lg:col-span-4">
           <Eyebrow>Four steps</Eyebrow>
           <h2 id="hwc-steps" style={h2}>What happens after I ask for a Scorecard?</h2>
-          <p style={muted}>Only the first step is needed. Each paid step starts with a call and a written scope.</p>
+          <p style={muted}>You only need the first step. Each paid step starts with a written scope you agree to.</p>
         </div>
         <Reveal as="ol" className="gv-timeline lg:col-span-8">
           {steps.map((s, i) => (

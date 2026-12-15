@@ -1,6 +1,6 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FounderNote from "@/components/FounderNote";
-import { CtaRow, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { BookLink, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import { PROOF } from "@/content/proof";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 
@@ -14,10 +14,10 @@ const PAGE_URL = `${SITE_URL}/about`;
 const CRUMBS = [{ name: "Home", href: "/" }, { name: "About" }] as const;
 
 const STORY = [
-  "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice. He looked after 450 clients across four advisers and answered 60 to 80 client questions a week, each by the next business day.",
-  "Most questions were small: a form, a date, a worry about a letter. What stayed with him was how much each answer weighed. A client who got a clear reply felt looked after. A client who got a vague one, or waited, started to wonder who was running things. Trust was won or lost in how quickly and clearly he answered.",
-  "Installers face the same moment before anyone has spoken to them. Say you run a solar business. A homeowner sends you a quote request that cost them nothing, and sends two more to your competitors. Before anyone replies, they open each website on their phone and look at the reviews. In seconds they have decided who looks trustworthy and easy to reach.",
-  "So Basem built GrowVera to show you that moment from the homeowner's side, and then help you fix what they see.",
+  "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice. He looked after 450 clients across four advisers. He answered 60 to 80 client questions a week, each by the next business day.",
+  "Most questions were small: a form, a date, a worry about a letter. But each answer weighed a lot. A client who got a clear reply felt looked after. A client who got a vague one, or waited, began to wonder who was running things.",
+  "Installers face the same moment before anyone has spoken to them. Say you run a solar business. A homeowner sends you a quote request, and two more to your rivals. Before anyone replies, they open each site on their phone and read the reviews. In seconds they decide who looks easy to trust and easy to reach.",
+  "So Basem built GrowVera to show you that moment from the homeowner's side. Then you choose what to fix.",
 ];
 
 const DOES = [
@@ -27,8 +27,8 @@ const DOES = [
 ] as const;
 
 const WORKS = [
-  { title: "Plain-English handover", text: "Since January 2026 Basem has built automation for small businesses, a children's charity and community groups. Each job is handed over with plain-English guides for people without technical knowledge." },
-  { title: "Your written approval first", text: "Nothing is published on your website or Google profile until you have approved it in writing." },
+  { title: "Plain-English handover", text: "Since January 2026 Basem has built automation for small businesses, a children's charity and community groups. Each job comes with plain-English guides, so you do not need technical knowledge." },
+  { title: "Your written approval first", text: "Nothing goes on your website or Google profile until you approve the exact wording in writing." },
   { title: "Installers only", text: "Basem works only with Australian solar, battery and ducted-HVAC installers, and builds GrowVera's checks himself. He speaks English and Arabic." },
 ] as const;
 
@@ -92,7 +92,7 @@ export default function AboutPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 id="about-title" style={h1}>Meet Basem, the founder behind GrowVera</h1>
             <p style={{ ...lead, margin: "0 0 var(--space-4)" }}>
-              A homeowner sizes up an installer before anyone replies. After years of answering client questions in financial advice, Basem built GrowVera to show you what they see.
+              GrowVera is a Sydney business run by Basem. It shows Australian solar, battery and ducted-HVAC installers what a homeowner sees before they reply. That means your website, your Google reviews and a bonus AI check. You start with a free Scorecard and no logins. Paid fixes come after a written scope.
             </p>
             <FounderNote />
           </div>
@@ -120,12 +120,33 @@ export default function AboutPage() {
         <Points items={WORKS} />
       </Section>
 
+      <Section id="limit" labelledBy="limit-title" width="narrow">
+        <h2 id="limit-title" style={h2}>What can GrowVera not show you yet?</h2>
+        <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
+          GrowVera is new. There are no installer results to show yet, and this site does not pretend otherwise. That is why the Scorecard comes first. It shows you the evidence for your own business, and you decide what to do with it.
+        </p>
+      </Section>
+
+      <Section id="yours" labelledBy="yours-title" tint width="narrow">
+        <h2 id="yours-title" style={h2}>What stays yours?</h2>
+        <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
+          GrowVera checks what homeowners see and does the fixes you choose. Your website, your Google Business Profile, your review links and your tools stay yours, in your name.
+        </p>
+        <h2 style={{ ...h2, marginTop: "var(--space-4)" }}>Do you need my passwords?</h2>
+        <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
+          No. If you hire GrowVera for fixes, you invite GrowVera to your accounts as a user, by email. You never share a password.
+        </p>
+      </Section>
+
       <Section id="next" labelledBy="next-title" width="narrow">
         <h2 id="next-title" style={h2}>Start with a Scorecard, or a conversation</h2>
         <p style={{ ...body, margin: 0, maxWidth: "36rem" }}>
-          Request the Scorecard to see your business the way a homeowner does, or talk to Basem first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
+          Get the Scorecard to see your business the way a homeowner does. Or talk to Basem first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
         </p>
-        <CtaRow href="/audit#check" />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
+          <RunCheck href="/audit#check">Get my free Scorecard</RunCheck>
+          <BookLink label="Book a short call with Basem" />
+        </div>
       </Section>
     </div>
   );

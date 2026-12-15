@@ -29,9 +29,16 @@ const BREADCRUMB_LD = {
 
 /** What follows the Scorecard. The "who checks it" line is freeCheckBandLine(), shown once above. */
 const NEXT_STEPS: readonly string[] = [
-  "An optional call with Basem, if you want to talk it through.",
+  "Book a short call with Basem, if you want to talk it through.",
   "Paid work only starts after a written scope you agree to.",
 ];
+
+/** The sceptic's sentence as the heading, a short true answer under it (teardown section 2, formula 8). */
+const OBJECTIONS = [
+  { q: "Do you need my passwords?", a: "No. The Scorecard reads your public pages and what AI assistants say. The form asks for no password." },
+  { q: "Will this lock me in?", a: "No. The Scorecard is free and ends there. Paid work starts only after a written scope you agree to." },
+  { q: "What if my website is fine?", a: "Then the Scorecard says so. It is free, so a clean result costs you nothing." },
+] as const;
 
 /** The free Scorecard page: what it checks, the form, and what happens next. */
 export default function AuditPage() {
@@ -45,11 +52,14 @@ export default function AuditPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
-              A homeowner with a quote request open on three installers looks at each one on their phone, reads the reviews and picks. Few tell you why they went quiet. This free website check, which we call the Scorecard, shows you what they saw.
+              The free Scorecard shows you what a homeowner sees when they look up your solar, battery or HVAC business. It checks your website on a phone, your Google reviews beside nearby installers, and a bonus AI check. It costs nothing and needs no logins. Basem emails it to you.
+            </p>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
+              A homeowner with a quote request open on three installers checks each one on their phone. Few tell you why they went quiet. The Scorecard shows you.
             </p>
             <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What do I need to send?</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
-              Your business name, your trade (Solar & Battery or HVAC), your suburb, your name and your email. Your website address is an optional question after you send the form.
+              Your business name, trade (Solar & Battery or HVAC), suburb, name and email. Your website address is an optional question after you send the form.
             </p>
             <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.6rem" }}>What comes back?</h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "0.75rem" }}>
@@ -88,13 +98,23 @@ export default function AuditPage() {
           <ScorecardSample />
         </div>
       </section>
+      <section aria-label="Questions before you send the form" style={{ paddingTop: "clamp(2rem, 4vw, 3rem)", paddingBottom: "clamp(1.5rem, 3vw, 2rem)" }}>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8" style={{ display: "grid", gap: "1.5rem" }}>
+          {OBJECTIONS.map((o) => (
+            <div key={o.q}>
+              <h2 style={{ fontFamily: "var(--font-display), system-ui, sans-serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "0.4rem" }}>{o.q}</h2>
+              <p style={{ color: "var(--color-text-muted)", fontSize: "1rem", lineHeight: 1.6, margin: 0 }}>{o.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <section style={{ paddingTop: "clamp(1.5rem, 3vw, 2rem)", paddingBottom: "clamp(3rem, 7vw, 5rem)" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.6, marginBottom: "1rem" }}>
-            For each trade, see the <a href="/solar-and-battery" className="gv-link">Scorecard for Solar & Battery installers</a> or the <a href="/hvac" className="gv-link">Scorecard for HVAC installers</a>.
+            Pick your trade: <a href="/solar-and-battery" className="gv-link">Solar & Battery installers</a> or <a href="/hvac" className="gv-link">HVAC installers</a>.
           </p>
           <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.6 }}>
-            Paid plans are listed with their prices on the pricing page.{" "}
+            You can see every paid plan and its price on the pricing page.{" "}
             <a href="/pricing" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See pricing</a>
           </p>
         </div>
