@@ -63,11 +63,14 @@ export default function DisclaimerPage() {
         <P>
           Review requests, if they are agreed, go only to genuine customers (clause 7 of the Terms), from your own systems (clause 10 of the Terms). We will not post fake reviews.
         </P>
+        <P>
+          The Founding Offer (Terms clause 20) sets when our fee starts. It is not a promise of any number of quote visits, jobs or revenue.
+        </P>
       </LegalSection>
 
       <LegalSection title="6. Your decisions">
         <P>
-          You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a solar installer in Penrith) are illustrations, not findings about a real business.
+          You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a solar installer in Penrith) are illustrations, not findings about a real business. If a case-study video is published, it says that the work was free while we proved the offer.
         </P>
       </LegalSection>
 

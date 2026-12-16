@@ -75,6 +75,9 @@ export default function PrivacyPage() {
             <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid, a payment reference and our enquiry reference. Stripe collects your card and billing details; we don&apos;t keep them.
           </li>
           <li>
+            <strong>If you take the Founding Offer:</strong> we have the access in Terms clause 20(j). The homeowner enquiries and bookings your ads bring in stay in your Meta account, calendar and booking tool, and we see them only through that access. We keep only a count list (booking date, booking reference and suburb, with no names or contact details) to show you the count. If you agree to the case-study video, we also keep the recording, your name and your business name.
+          </li>
+          <li>
             <strong>If you email us:</strong> whatever you include.
           </li>
         </Ul>
@@ -83,6 +86,7 @@ export default function PrivacyPage() {
         <P>
           <strong>Your customers&apos; details.</strong> When we work on your follow-up or review requests, we work inside your own systems, such as your CRM or job-management tool, with access you control. We don&apos;t copy your customers&apos; details into our systems, and you can remove our access at any time.
         </P>
+        <P>The Founding Offer count list in Terms clause 20(b) holds no names or contact details.</P>
         <P>The form is for people aged 18 or over who are asking on behalf of a business.</P>
       </LegalSection>
 
@@ -155,6 +159,9 @@ export default function PrivacyPage() {
           <li>
             {/* Added 14 Dec 2026: src/components/ClarityScript.tsx. Masking set to Strict in the Clarity dashboard. */}
             <strong>Microsoft Clarity</strong> (United States) shows us how visitors use the site, so we can fix pages that confuse people. On our public pages it records clicks, scrolling, mouse movement and the pages viewed, as replays and heatmaps, with your browser and device type, screen size and approximate location. It hides the text you type into forms and the text on the page, so it does not collect your contact details. It does not run on checkout, private report or demo pages, unsubscribe links or staff pages. Microsoft&apos;s privacy statement covers how it handles this data.
+          </li>
+          <li>
+            <strong>Meta</strong> (Facebook and Instagram) runs the ads in your own ad account and collects homeowner enquiries there, under Meta&apos;s own terms and privacy policy. It is your account. We act in it with the access you give us.
           </li>
           <li>
             <strong>Zoho Mail</strong> (Australia) sends and receives our email at growvera.com.au, including the Scorecard, service emails and replies to you. We never use it for first-contact emails.
