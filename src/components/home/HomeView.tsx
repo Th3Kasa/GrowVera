@@ -39,7 +39,7 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
   { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard is free and works from public information: your website, your Google listing and what AI assistants say about your area." },
   { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
   { q: "Who actually does the work?", a: "Basem, the founder. You deal with Basem from the Scorecard to the call." },
-  { q: "Is there a long-term lock-in?", a: "Never Miss a Job has a 3-month minimum, then runs month to month. Pipeline is month to month from the start. You cancel by email, with no exit fee. The free Scorecard has no contract." },
+  { q: "Is there a long-term lock-in?", a: "Local Growth has a 3-month minimum, then runs month to month. Full Pipeline is month to month from the start. You cancel by email, with no exit fee. The free Scorecard has no contract." },
 ];
 
 /** What a homeowner checks before calling an installer back: the three parts of the Scorecard. */
