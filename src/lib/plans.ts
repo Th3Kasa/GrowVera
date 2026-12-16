@@ -95,7 +95,7 @@ export interface PublicPlan {
   summary: string;
   /** One plain line under the plan name on the /pricing card. "" for the free Scorecard. */
   tagline: string;
-  /** Three short bullets on the /pricing card (simplified 16 Dec 2026), each a plain-words version of a deliverable. The full list sits behind "Everything included". */
+  /** Up to five short bullets on the /pricing card, each a plain-words version of a deliverable. The full list sits behind "Everything included". */
   highlights: readonly string[];
   /** What the plan delivers (docs/deliverable-check.md). Empty for the free Scorecard. */
   deliverables: readonly string[];
@@ -179,8 +179,10 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     tagline: "We fix the leaks your Scorecard found, once.",
     highlights: [
       "A text back to every call you can't take",
-      "Call and quote buttons that work on a phone, and a tested form",
-      "Google profile cleaned up, a review link and a 90-day plan",
+      "Call and quote buttons easy to find on a phone",
+      "Your enquiry form tested, so nothing goes missing",
+      "Google profile cleaned up and a review link ready",
+      "A quote follow-up script and a 90-day plan",
     ],
     price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
     deliverables: [
@@ -211,9 +213,11 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     fit: "1 to 2 crews, one main lead channel, one core region",
     tagline: "Keeps your follow-up and reviews running every month.",
     highlights: [
+      "Missed-call text-back kept running",
       "Quote follow-ups and review requests from your job software",
       "Four Google profile updates and one new local page a month",
-      "A monthly report on cost per job won, and a call with Basem",
+      "A monthly report on cost per job won",
+      "A review call with Basem each month",
     ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
     deliverables: [
@@ -244,9 +248,11 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     fit: "3 or more crews, several lead channels, a wide territory",
     tagline: "Every lead source and every quote, followed up until it's won or lost.",
     highlights: [
-      `Everything in ${CAPTURE_NAME}, across every lead source`,
+      `Everything in ${CAPTURE_NAME}`,
+      "Every lead source in one place: SolarQuotes, hipages, Google, Meta, web forms and phone",
       "Old quotes chased at 14, 30 and 60 days",
       "Battery quotes re-sent before the 2027 rebate changes",
+      "Fortnightly calls and priority access to Basem",
     ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.pipeline, minMonths: pipelineMinMonths },
     deliverables: [

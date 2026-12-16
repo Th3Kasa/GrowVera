@@ -1,5 +1,7 @@
 # Service pipelines: the process each service follows
 
+> **16 Dec 2026, business change:** the owner is dropping the leak-fix plans and moving to booked quote visits with three monthly packages (`docs/plans/2026-12-lead-offer-pivot.md`). Sections 2, 3, 6 and 7 still apply. Sections 4 and 5 are retired once WS6 rewrites them for the new packages.
+
 Written 16 Dec 2026. This is the map. The step-by-step checklists it points to stay where they are:
 
 | Service | Checklist (how to do each item) | Plan id |

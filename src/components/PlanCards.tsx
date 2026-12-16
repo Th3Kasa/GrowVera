@@ -11,7 +11,7 @@ const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla
 
 /**
  * The three paid plans as cards, in order: Stop the Leaks, Local Growth, Full Pipeline (recommended).
- * Each card: name, one-line tagline, price, button, three short highlights. No crew-size line (owner, #105). The full work list
+ * Each card: name, one-line tagline, price, button, up to five short highlights. The full work list
  * (deliverables, background, not included) sits behind "Everything included" so the cards stay readable.
  * Prices, fit and deliverables come from src/lib/plans.ts and src/lib/tiers.ts. On /book (`onBookPage`) the buttons scroll to the calendar. `compact` (used on /book) keeps
  * name, price, the tagline and the button: no work lists, delivery lines or shared terms.
