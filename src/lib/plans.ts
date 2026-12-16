@@ -282,15 +282,6 @@ export function planPriceFrom(plan: PublicPlan): string {
   return plan.price.kind === "monthly" ? `from ${planPriceLong(plan)}` : planPriceLong(plan);
 }
 
-/** Custom band: not a plan id, no fixed price, so no Offer price in JSON-LD. */
-export const CUSTOM_BAND = {
-  name: "Custom",
-  fit: "Several regions or brands",
-  price: `from ${formatAud(PLAN_AMOUNTS.booked_ultra)} a month, quoted after a call`,
-  who: `For installers with several regions or brands. Everything in ${BOOKED_ULTRA_NAME}, scoped to your business, month to month.`,
-  raises: "What sets the quote: how many regions or brands, how many trades and how many lead sources.",
-} as const;
-
 /** Scope bands for /pricing and the home strip: pick by how many trades and areas, not by a sales pitch. */
 export function sizeBands(): readonly { size: string; plan: string; price: string }[] {
   const booked = getPlan("booked");
@@ -300,7 +291,6 @@ export function sizeBands(): readonly { size: string; plan: string; price: strin
     { size: "1 trade, 1 service area", plan: booked.name, price: planPriceFrom(booked) },
     { size: "Up to 3 trades or areas", plan: plus.name, price: planPriceFrom(plus) },
     { size: "Every trade and area in the scope", plan: ultra.name, price: planPriceFrom(ultra) },
-    { size: "Several regions or brands", plan: CUSTOM_BAND.name, price: "quoted after a call" },
   ];
 }
 
@@ -399,7 +389,7 @@ export function ladderSummary(): string {
   const [, booked, plus, ultra] = PUBLIC_PLANS;
   return [
     `After your Scorecard, the free trial comes first. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`,
-    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. Installers with several regions or brands get a Custom quote. ${MIN_TERM_LINE}`,
+    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. ${MIN_TERM_LINE}`,
     `None of these is sold from this website. Talk to ${SITE.founderFirstName} first; the scope is agreed in writing before you pay.`,
   ].join(" ");
 }
@@ -461,8 +451,7 @@ export function publicLadderText(): string {
       .join("\n"),
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
-  const custom = [CUSTOM_BAND.name, CUSTOM_BAND.fit, CUSTOM_BAND.price, CUSTOM_BAND.who, CUSTOM_BAND.raises].join("\n");
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
 }
 
 /**

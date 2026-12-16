@@ -38,7 +38,6 @@ import {
   planPriceLong,
   planPriceFrom,
   FLAT_PRICE_LINE,
-  CUSTOM_BAND,
   pricingStructuredData,
   publicLadderText,
 } from "../src/lib/plans";
@@ -58,7 +57,7 @@ import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagne
 const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
 
 /** Prices and names that must not reach a public page while the audit is off or the old ladder is retired. */
-const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
+const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Several regions or brands|Contact us|\bManaged\b|Full AI Visibility Audit/;
 /** Salary comparisons are held until quote chasing and speed-to-lead exist (owner decision 9 Dec 2026). */
 const SALARY_COPY = /\bsalary\b|\baward wage|appointment setter|hire an admin/i;
 const LADDER_PRICES = ["$0", "$990", "$1,650", "$2,950"];
@@ -260,7 +259,8 @@ export function checkPricing(): void {
   for (const price of LADDER_PRICES) assert.ok(pricing.includes(price), `pricing page shows ${price}`);
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes(htmlEscape(FLAT_PRICE_LINE)), "pricing page states the flat price line");
-  assert.ok(pricing.includes("data-custom-band") && pricing.includes(htmlEscape(CUSTOM_BAND.raises)), "pricing page shows the Custom band and what sets its quote");
+  assert.ok(!pricing.includes("data-custom-band"), "pricing page has no Custom band");
+  assert.ok(!/\bCustom\b|[Ss]everal regions/.test(pricing.replace(/<[^>]*>/g, " ")), "pricing page has no Custom plan or Several regions copy");
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
