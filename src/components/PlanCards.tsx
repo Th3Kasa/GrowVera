@@ -1,16 +1,15 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
-import { MIN_TERM_LINE, MONTHLY_SHARED_LINES, OVERHAUL_CREDIT_LINE, PAID_PLANS, SHARED_TERMS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
-import { PLAN_AMOUNTS } from "@/lib/tiers";
+import { MIN_TERM_LINE, MONTHLY_SHARED_LINES, PAID_PLANS, SHARED_TERMS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 
-/** Owner, 16 Dec 2026: most clients need Full Pipeline, so it carries the pill and the filled button. */
-export const RECOMMENDED_PLAN_ID = "pipeline";
+/** Owner (Basem, 16 Dec 2026): Booked Plus carries the Recommended pill and the filled button. */
+export const RECOMMENDED_PLAN_ID: string | null = "booked_plus";
 
 /** One cast member per plan (docs/design-system.md): the enquiry, the review star, the battery that scales. */
-const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla", pipeline: "volt" };
+const PLAN_CHIP: Record<string, CastName> = { booked: "ping", booked_plus: "starla", booked_ultra: "volt" };
 
 /**
- * The three paid plans as cards, in order: Stop the Leaks, Local Growth, Full Pipeline (recommended).
+ * The three paid plans as cards, in order: Booked, Booked Plus, Booked Ultra.
  * Each card: name, one-line tagline, price, button, up to five short highlights. The full work list
  * (deliverables, background, not included) sits behind "Everything included" so the cards stay readable.
  * Prices, fit and deliverables come from src/lib/plans.ts and src/lib/tiers.ts. On /book (`onBookPage`) the buttons scroll to the calendar. `compact` (used on /book) keeps
@@ -21,7 +20,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
     <div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
         {plans.map((plan, index) => {
-          const recommended = plan.id === RECOMMENDED_PLAN_ID;
+          const recommended = RECOMMENDED_PLAN_ID !== null && plan.id === RECOMMENDED_PLAN_ID;
           const picked = highlight === plan.id;
           const cta = planCta(plan, { onBookPage });
           const monthly = plan.price.kind === "monthly";
@@ -48,7 +47,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
                     Recommended
                   </span>
                 ) : (
-                  <span style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-text-muted)", padding: "0.2rem 0" }}>{monthly ? "Monthly plan" : "One-off"}</span>
+                  <span style={{ display: "inline-block", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-text-muted)", padding: "0.2rem 0" }}>Monthly package</span>
                 )}
                 {PLAN_CHIP[plan.id] ? <CastChip name={PLAN_CHIP[plan.id]} size={48} phase={index / Math.max(plans.length, 1)} /> : null}
               </div>
@@ -63,11 +62,8 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
                   {compact ? null : <span className="sr-only">{`${monthly ? "From " : ""}${planPriceLabel(plan)} ${monthly ? "a month" : "one-off"}`}</span>}
                   <span aria-hidden={compact ? undefined : "true"} style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"}</span>
                 </p>
-                {compact ? (
-                  plan.price.kind === "one_off" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>Comes off your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.</p> : null
-                ) : (
+                {compact ? null : (
                   <>
-                    {plan.price.kind === "one_off" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>{OVERHAUL_CREDIT_LINE}</p> : null}
                     {plan.price.kind === "monthly" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>{plan.price.minMonths > 0 ? `${plan.price.minMonths}-month minimum, then month to month` : "Month to month from the first payment"}</p> : null}
                     {plan.delivery && !MONTHLY_SHARED_LINES.includes(plan.delivery) ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{plan.delivery}</p> : null}
                   </>
@@ -139,7 +135,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
       </div>
       {compact ? null : (
         <div data-shared-terms="" style={{ margin: "1.75rem auto 0", maxWidth: "46rem", display: "grid", gap: "0.7rem", justifyItems: "center", textAlign: "center" }}>
-          <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)" }}>Every paid plan</h3>
+          <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.1rem", fontWeight: 700, color: "var(--color-text)" }}>Every package also has</h3>
           <ul className="flex flex-wrap justify-center" style={{ listStyle: "none", margin: 0, padding: 0, gap: "0.5rem 1.75rem", fontSize: "0.92rem", color: "var(--color-text)", lineHeight: 1.5 }}>
             {SHARED_TERMS.map((item) => (
               <li key={item} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
