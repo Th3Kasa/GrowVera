@@ -24,6 +24,7 @@ import { publicLadderText, pricingStructuredData } from "../src/lib/plans";
 import { SITE, siteDescription, structuredData } from "../src/lib/site";
 import { COMPLIANCE_FOOTER } from "../src/lib/clientMail";
 import { LEGAL_PARTY_LINE } from "../src/lib/legalParty";
+import { OFFER_PLACES_LINE, OFFER_SENTENCES } from "../src/lib/offerSentences";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -134,6 +135,10 @@ function selfTest() {
     scorecardLine.replace("within 2 business days", "within 5 business days"),
   ];
   for (const variant of variants) assert.ok(findBannedClaims(variant, { engines: false }).length > 0, `approved-sentence variant passed: ${variant}`);
+  // Offer sentences (src/lib/offerSentences.ts) must pass on their own. They are not added to APPROVED_SENTENCES,
+  // because that list is stripped before the banned rules run and would loosen the gate.
+  for (const sentence of OFFER_SENTENCES) assert.deepEqual(findBannedClaims(sentence, { engines: false }), [], `offer sentence failed: ${sentence}`);
+  assert.ok(OFFER_PLACES_LINE.includes("No guarantee."), "offer places line must keep its exact disclaimer");
   // An approved sentence inside a paragraph with clean text passes.
   const embedded = `<p>Booked is $990 a month.</p><p>${scorecardLine}</p><p>Book a call with Basem.</p>`;
   assert.deepEqual(findBannedClaims(embedded, { engines: false }), [], "approved sentence embedded in clean page text must pass");
