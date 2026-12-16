@@ -5,7 +5,7 @@ import { h2, section } from "./styles";
 
 /**
  * The worked example: a made-up Scorecard in the real section order (website
- * enquiry path, Google reviews next to nearby installers, bonus AI answers).
+ * enquiry path, Google reviews next to nearby installers, fixes).
  * Every name and number comes from SCORECARD_SAMPLE in src/lib/samplePreview.ts.
  * The one caption sits inside ScorecardSample, below the card.
  */

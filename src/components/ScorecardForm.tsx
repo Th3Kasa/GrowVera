@@ -29,7 +29,7 @@ export const SCORECARD_RISK_LINE = `Free, no logins, no call needed. ${SITE.foun
 /** What happens after the form is sent (teardown section 2, rule 9). Matches src/lib/freeCheck.ts FREE_CHECK_METHOD. */
 const NEXT_STEPS = [
   "You send your business name, trade, suburb and email.",
-  `${SITE.founderFirstName} checks your enquiry path, your Google reviews and the AI answer.`,
+  `${SITE.founderFirstName} checks your enquiry path and your Google reviews.`,
   "You get your Scorecard by email, with the fixes in order.",
 ] as const;
 

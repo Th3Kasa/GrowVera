@@ -3,7 +3,7 @@ import { SCORECARD_TURNAROUND_LINE } from "./claims";
 /**
  * The defined method of the free Scorecard, in its fixed order (owner decision
  * 9 Dec 2026): the website's enquiry path, then Google reviews next to nearby
- * installers, then the bonus AI check. The home page, /audit and /how-we-check
+ * installers, then the fixes to look at first. The home page, /audit and /how-we-check
  * use it.
  *
  * Basem reads every Scorecard before it is emailed, in both modes. While the
@@ -15,8 +15,7 @@ import { SCORECARD_TURNAROUND_LINE } from "./claims";
 export const FREE_CHECK_METHOD: readonly string[] = [
   "Your website's enquiry path: whether it has a tap-to-call link, an enquiry form, a clear way to ask for a quote, and your business details in a form Google can read.",
   "Your Google rating and review count, next to up to 3 nearby installers.",
-  "As a bonus, whether AI assistants name you for 5 questions a homeowner would ask, and who they name instead.",
-  "Fixes to look at first, each marked as something you can do yourself, part of the Enquiry Fix or part of a monthly plan. With your consent, we also time one test enquiry.",
+  "Fixes to look at first, each marked as something you can do yourself or part of a monthly package. With your consent, we also time one test enquiry.",
 ];
 
 /** Same list as FREE_CHECK_METHOD. Kept so existing imports keep working. */
@@ -40,7 +39,7 @@ export function freeCheckLive(raw: string | undefined = process.env.FREE_CHECK_L
 /** The one sentence each surface uses for what happens after the form is sent. */
 export function freeCheckLine(live: boolean = freeCheckLive()): string {
   return live
-    ? "We check your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, AI assistant answers. Basem reads every Scorecard before it is emailed to you."
+    ? "We check your website's enquiry path, your Google reviews next to nearby installers. Basem reads every Scorecard before it is emailed to you."
     : "Basem checks your Scorecard by hand and emails it to you.";
 }
 

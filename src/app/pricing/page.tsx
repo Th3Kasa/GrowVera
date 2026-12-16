@@ -7,8 +7,6 @@ import Reveal from "@/components/motion/Reveal";
 import {
   AD_SPEND_LINE,
   CONSENT_LINE,
-  CUSTOM_BAND,
-  DOLLAR_EXAMPLE_LINE,
   FLAT_PRICE_LINE,
   FROM_LINE,
   NOT_FOR,
@@ -23,7 +21,10 @@ import {
   planCta,
   planPriceLabel,
   pricingStructuredData,
-  TOOLS_LINE,
+  MIN_TERM_LINE,
+  NO_OUTCOME_LINE,
+  TRIAL_LINE,
+  TRIAL_NOT_PROMISE_LINE,
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
 import { Eyebrow, h1, h2, lead } from "@/components/home/ui";
@@ -37,8 +38,10 @@ export const metadata = pageMetadata({
 
 const free = getPlan("free");
 const PLANS = [free, ...PAID_PLANS];
-/** Column the table highlights: the same plan the cards mark as recommended (Full Pipeline). */
-const HIGHLIGHT_COL = PLANS.findIndex((p) => p.id === RECOMMENDED_PLAN_ID);
+/** Column the table highlights: the plan the cards mark as recommended (Booked Plus). */
+const HIGHLIGHT_COL = RECOMMENDED_PLAN_ID === null ? -1 : PLANS.findIndex((p) => p.id === RECOMMENDED_PLAN_ID);
+/** The owner's offer sentence, as on the home page. Keep it word for word. */
+const OFFER_LINE = "My offer: I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10.";
 
 const cell: CSSProperties = {
   padding: "0.75rem 0.9rem",
@@ -85,9 +88,9 @@ export default function PricingPage() {
             <div className="lg:col-span-7">
               <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} />
               <Eyebrow>Pricing</Eyebrow>
-              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Simple pricing. Every price on one page.</h1>
+              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Three monthly packages, one free trial.</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-                Three plans. Fix the leaks once, keep follow-up running each month, or follow up every lead source with Full Pipeline, the plan we recommend. Paid work starts after a call with Basem.
+                Start with the free Scorecard. Then try for 10 booked quote visits, with nothing paid for our work until they are counted. After that, pick one of three monthly packages. Paid work starts after a call with Basem.
               </p>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
             </div>
@@ -114,30 +117,23 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* 1a. The entry line: the free 10-visit trial, above the packages. Not a plan. */}
+      <section id="trial" aria-labelledby="trial-title" style={{ paddingBottom: "clamp(2rem, 4vw, 2.75rem)", scrollMarginTop: "5.5rem" }}>
+        <div className="gv-container">
+          <div data-trial-line="" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", background: "var(--color-bg-section)", display: "grid", gap: "0.5rem", maxWidth: "50rem" }}>
+            <h2 id="trial-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>Free until 10 booked quote visits are counted</h2>
+            <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.55 }}>{OFFER_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{`${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`}</p>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Plan cards */}
       <section id="plans" aria-labelledby="plans-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
         <div className="gv-container">
           {/* Screen-reader heading so the plan names (h3) sit under an h2, not straight under the h1. */}
-          <h2 id="plans-title" className="sr-only">Paid plans</h2>
+          <h2 id="plans-title" className="sr-only">Monthly packages</h2>
           <PlanCards />
-        </div>
-      </section>
-
-      {/* 2a. The Custom band for several regions or brands (owner decision D4, 15 Dec 2026), as one slim strip. */}
-      <section id="size" aria-labelledby="size-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="gv-container">
-          <div data-custom-band="" className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", background: "var(--color-bg-card)" }}>
-            <div className="md:col-span-8" style={{ display: "grid", gap: "0.4rem" }}>
-              <h2 id="size-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>
-                {CUSTOM_BAND.name}: {CUSTOM_BAND.fit.charAt(0).toLowerCase() + CUSTOM_BAND.fit.slice(1)}
-              </h2>
-              <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}</p>
-              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who} {CUSTOM_BAND.raises}</p>
-            </div>
-            <div className="md:col-span-4">
-              <a href={SITE.bookPath} className="gv-btn gv-btn--ghost gv-btn--block">Book a Custom call <ArrowRight size={15} weight="bold" aria-hidden="true" /></a>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -147,10 +143,9 @@ export default function PricingPage() {
           <Eyebrow>The fine print</Eyebrow>
           <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
           <div style={{ display: "grid", gap: "0.9rem", maxWidth: "44rem", marginTop: "1.25rem" }}>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{TOOLS_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${MIN_TERM_LINE} ${NO_OUTCOME_LINE}`}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`}</p>
             <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FROM_LINE} ${CONSENT_LINE}`}</p>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{DOLLAR_EXAMPLE_LINE}</p>
             <div>
               <h3 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1rem", fontWeight: 700, color: "var(--color-text)" }}>Who this is not for</h3>
               <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.3rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
@@ -171,7 +166,7 @@ export default function PricingPage() {
         <div className="gv-container">
           <Reveal>
             <Eyebrow>Side by side</Eyebrow>
-            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Compare the plans</h2>
+            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Compare the packages</h2>
             <p style={{ fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem", margin: "0.7rem 0 2rem" }}>
               Only what differs is here. A dash means not included.
             </p>

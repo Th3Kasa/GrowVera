@@ -1,18 +1,18 @@
 # GrowVera
 
-> GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
+> GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path and the Google rating and reviews next to nearby installers. Paid work is optional and is agreed in writing before it starts.
 
 - Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
-- Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
+- Free Scorecard (Enquiry & Visibility Scorecard): $0. Sending the form records a request. A Scorecard is meant to check two things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
 - Prices, in Australian dollars:
-  - Enquiry & Visibility Scorecard: A$0.
-  - Stop the Leaks (the Enquiry Fix): A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$990 comes off your first month.
-  - Local Growth: from A$1,350 a month.
-  - Full Pipeline (recommended): from A$2,450 a month. Every lead source and every quote followed up.
-  - Custom: for several regions or brands, quoted after a call.
-  - Monthly plans are a flat monthly price, with no fee per kW, per kWh, per lead or per booked job. Any price above the starting price is agreed in writing before payment.
-- Scope: every paid plan starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
-- Local Growth has a 3-month minimum, then runs month to month. Full Pipeline and Custom run month to month from the first payment. A cancellation takes effect at the end of the month paid for. There is no exit fee.
+  - Enquiry & Visibility Scorecard: $0.
+  - Free trial: nothing is paid for our work until 10 booked quote visits are counted in 60 days. It runs at the Booked level of service. 10 is the target, not a promise.
+  - Booked: from $990 a month. Meta ads (Facebook and Instagram) for 1 trade and 1 service area, 2 new ads a month, reminders before each visit and a monthly 1-page report.
+  - Booked Plus: from $1,650 a month. Everything in Booked, with retargeting, up to 3 trades or areas, 4 new ads a month, a rebooking email for every no-show, a daily call list for leads who do not book, a review request after each install, a weekly numbers email and a monthly call.
+  - Booked Ultra: from $2,950 a month. Everything in Booked Plus, with Meta and Google search ads, every trade and area in the scope, old quotes chased at 14, 30 and 60 days, battery re-quotes before 1 March and 1 April 2027, cost per job won by lead source and fortnightly calls.
+  - The three packages are month to month, with no minimum term, no setup fee and no fee per kW, per kWh, per lead or per booked visit. You pay Meta directly from your own ad account; ad money never passes through GrowVera. Any price above the starting price is agreed in writing before payment.
+- Scope: every paid package starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
+- All three packages are month to month, with no minimum term. A cancellation takes effect at the end of the month paid for.
 - The website, Google Business Profile, review links and tools stay the client's.
 - No outcome is promised. We do not guarantee more enquiries, more installs or a place in any search or AI answer.
 - GrowVera isn't registered for GST, so the price shown is what you pay. Australian Consumer Law rights apply.
@@ -23,7 +23,7 @@
 ## Key pages
 
 - [Free Scorecard](https://www.growvera.com.au/audit): Free Scorecard for Solar & HVAC Installers; request one for your business
-- [Pricing](https://www.growvera.com.au/pricing): Pricing for Solar & HVAC Installer Marketing: the free Scorecard, Stop the Leaks, Local Growth and Full Pipeline
+- [Pricing](https://www.growvera.com.au/pricing): Pricing for Booked Quote Visits: free until 10 are counted, then Booked, Booked Plus and Booked Ultra
 - [How we check](https://www.growvera.com.au/how-we-check): How the Free Installer Scorecard Works: the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [About Basem](https://www.growvera.com.au/about): About Basem: the founder's background and how he works
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO vs AI Search for Solar and HVAC Installers: how homeowners find an installer through search, reviews and AI answers

@@ -44,11 +44,12 @@ Each tool has its own condition. There is no global revenue trigger.
 
 ## Payment Links setup (founder action)
 
-1. Create three Payment Links in Stripe, one per plan.
-2. Set the link metadata `plan` to `overhaul`, `capture` or `pipeline`.
-3. For `capture` and `pipeline` (monthly), also set `subscription_data.metadata` `plan` to `capture` or `pipeline`. Stripe copies link metadata only to the checkout session, so the subscription needs its own copy.
-4. Add `overhaul_paid` as an option on the Airtable `Status` field.
-5. The webhook maps `overhaul` to `overhaul_paid`, and `capture` and `pipeline` to `retainer`. Anything else, including a link with no `plan`, is recorded as `paid_unmatched` and the founder is alerted.
+1. Create three Payment Links in Stripe, one per package: Booked, Booked Plus and Booked Ultra.
+2. Set the link metadata `plan` to `booked`, `booked_plus` or `booked_ultra`.
+3. Also set `subscription_data.metadata` `plan` to the same value. Stripe copies link metadata only to the checkout session, so the subscription needs its own copy.
+4. The webhook maps `booked`, `booked_plus` and `booked_ultra` to `retainer`. Anything else, including a link with no `plan`, is recorded as `paid_unmatched` and the founder is alerted.
+5. Links made before 16 Dec 2026 still work: `overhaul` maps to `overhaul_paid`, and `capture` and `pipeline` map to `retainer`. Their old names are in `LEGACY_PLAN_NAMES` in `src/lib/plans.ts`, for renewal emails.
+6. `overhaul_paid` stays an option on the Airtable `Status` field, for those old links.
 
 ## Scope of this change
 

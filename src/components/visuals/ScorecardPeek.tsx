@@ -1,11 +1,11 @@
 import { FICTIONAL_BUSINESSES, SCORECARD_SAMPLE } from "@/lib/samplePreview";
 import SampleLabel, { mockCard, mockWrap } from "./SampleLabel";
-import { AnswerMarks, STATUS, StatusDot } from "./ScorecardSample";
+import { STATUS, StatusDot } from "./ScorecardSample";
 
 /**
  * Hero preview of the Scorecard, laid out like an excerpt of the real report:
  * what was found on the website (with the evidence note), the review counts
- * side by side, and how many of the AI answers named the business.
+ * side by side.
  * Built from the same made-up data as the full sample further down.
  */
 
@@ -55,14 +55,6 @@ export default function ScorecardPeek() {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div style={{ ...block, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-          <p style={{ ...sectionLabel, margin: 0 }}>AI answers that named you</p>
-          <span style={{ display: "flex", alignItems: "center", gap: "0.55rem", fontSize: "0.82rem", color: "var(--color-text)" }}>
-            <AnswerMarks named={d.ai.named} asked={d.ai.questions} />
-            <span className="tnum">{d.ai.named} of {d.ai.questions}</span>
-          </span>
         </div>
       </div>
       <SampleLabel />

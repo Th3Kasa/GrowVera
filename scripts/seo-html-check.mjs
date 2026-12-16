@@ -17,14 +17,14 @@ import { ANSWER_ENGINES } from "../src/lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../src/lib/landing/industries.ts";
 import { findClinicIssues } from "../src/lib/clinicRules.ts";
 import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
-import { MIN_TERM_LINE } from "../src/lib/plans.ts";
+import { AUD_NOTE, MIN_TERM_LINE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
 import { GUIDE_ROUTES } from "../src/lib/site.ts";
 import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
-const RETIRED_COPY = [/A\$537\b/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
+const RETIRED_COPY = [/\$537\b/, /Full AI Visibility Audit/, /clinic/i, /salon/i, /plumb/i, /sole trader/i, /not registered for GST/i];
 
 const paidAudit = paidAuditEnabled();
 
@@ -101,6 +101,8 @@ const home = await expectIndexable("/", "https://www.growvera.com.au");
 if (!home.includes("Skip to content") || !home.includes('href="#content"') || !home.includes('id="content"')) {
   fail("homepage missing skip link");
 }
+// Owner, 16 Dec 2026: home shows "$" figures ($0 fee, a $10,000 example) with no GST line, so it states the currency once, by the first price.
+if ((home.replace(/<script[\s\S]*?<\/script>/gi, " ").split(AUD_NOTE).length - 1) !== 1) fail(`home must state "${AUD_NOTE}" exactly once`);
 const nav = home.match(/<nav[\s\S]*?<\/nav>/);
 if (!nav || /opacity:\s*0/.test(nav[0])) fail("primary nav is hidden with opacity 0");
 if ((home.match(/<main\b/gi) || []).length !== 1) fail("homepage main count");
@@ -151,7 +153,7 @@ if (!book.includes("Times on the calendar are Sydney time.")) fail("/book does n
 if (!/data-calendar-skeleton/.test(readFileSync(new URL("../src/components/book/CalendarEmbed.tsx", import.meta.url), "utf8"))) fail("/book calendar component has no loading skeleton");
 // CountUp must render each figure once: a doubled figure back to back means a twin text node (e.g. sr-only plus clone).
 for (const [path, html] of [["/", home], ["/book", book]]) {
-  if (/(A\$[\d,.]+)\s*\1/.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, ""))) fail(`${path} repeats a figure back to back (CountUp twin text)`);
+  if (/(\$[\d,.]+)\s*\1/.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, ""))) fail(`${path} repeats a figure back to back (CountUp twin text)`);
 }
 function claims(name, body) {
   // Only /terms may name the legal party (src/lib/legalParty.ts, owner decision 18 Nov 2026).
@@ -188,28 +190,28 @@ if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "the price shown is what you pay";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 // Home shows no plan price (Founding Offer, 16 Dec 2026: price agreed at the first meeting), so no GST line there.
-// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: Scorecard A$0 · 7-Day Enquiry Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
-for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: 16 Dec 2026 pivot: Scorecard $0 · Booked $990 · Booked Plus $1,650 · Booked Ultra $2,950, all a month.
+for (const text of ["$990", "$1,650", "$2,950", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
 // Owner, 16 Dec 2026: no "no GST added" label on prices; the one GST sentence (gstLine) says the price shown is what you pay.
 if (/no GST added/i.test(pricing)) fail('pricing page still says "no GST added"');
 for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audit], ["/book", book]]) {
-  for (const old of ["A$79", "A$149", "A$249", "A$250", "A$590", "A$790", "Custom price", "Full AI Visibility Audit"]) {
+  for (const old of ["$79", "$149", "$249", "$250", "$590", "$790", "Custom price", "Full AI Visibility Audit"]) {
     if (html.includes(old)) fail(`${name} page still shows the old price or plan ${old}`);
   }
   if (/\bManaged\b/.test(html)) fail(`${name} page still names the Managed plan`);
   if (/\bMonitor\b|\bBuild\b/.test(html.replace(/<script[\s\S]*?<\/script>/gi, " "))) fail(`${name} page still names the Monitor or Build plan`);
   // While PAID_AUDIT_ENABLED is off, the legacy audit price and the "Contact us" line stay off every public page.
-  if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${name} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
+  if (!paidAudit && (html.includes("$537") || html.includes("Contact us"))) fail(`${name} shows $537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
 }
 if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
-const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
+const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly review call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
 if (!pricing.includes(">Talk to Basem</a>")) fail("pricing page missing the Talk to Basem booking call");
-if (!pricing.includes("Compare the plans")) fail("pricing page missing the comparison heading");
+if (!pricing.includes("Compare the packages")) fail("pricing page missing the comparison heading");
 if ((pricing.match(/data-stacked-plan=/g) || []).length !== 4) fail("pricing page must render the four stacked plan cards below 768px");
 if (/swipe/i.test(pricing)) fail("pricing page has a swipe note");
 if (!pricing.includes('href="/book"')) fail("pricing page missing the /book link");
@@ -220,7 +222,7 @@ for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricin
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
-  for (const price of ["990", "1350", "2450"]) if (!blocks.some((block) => block.includes(`"price":"${price}"`))) fail(`pricing JSON-LD Offer missing price ${price}`);
+  for (const price of ["990", "1650", "2950"]) if (!blocks.some((block) => block.includes(`"price":"${price}"`))) fail(`pricing JSON-LD Offer missing price ${price}`);
   for (const block of blocks) {
     // Offers mirror the page prices (owner decision 10 Dec 2026); never ratings, reviews or a retired price.
     if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail("pricing JSON-LD has a review, a rating or a retired price");
@@ -275,11 +277,12 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
     // Structure of the sample card (src/components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
     const statusText = { ok: "Found", fix: "Needs fix", missing: "Missing" };
     let at = -1;
-    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "Fixes to look at first (sample)"]) {
       const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
       if (i <= at) fail(`/how-we-check sample heading "${heading}" is not a heading element, or is out of order`);
       at = i;
     }
+    if (/AI assistant answers|Bonus:|bonus AI|AI check|questions a homeowner would ask/i.test(card)) fail("/how-we-check sample card still promises an AI check in the free Scorecard");
     if ((card.match(/<ul\b/g) || []).length < 2 || !/<ol\b/.test(card) || !/<li\b/.test(card)) fail("/how-we-check sample lists are not ul/ol with li items");
     for (const item of SCORECARD_SAMPLE.enquiry) {
       if (!card.includes(`${item.label}</b>`)) fail(`/how-we-check sample enquiry item missing: ${item.label}`);
@@ -431,6 +434,8 @@ if (og) {
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
     if (h1 !== industry.h1) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
+    // Owner, 16 Dec 2026: /hvac shows "$" figures (the $0 Scorecard step) without the full GST line, so it states the currency once.
+    if (path === "/hvac" && (visible.split(AUD_NOTE).length - 1) !== 1) fail(`/hvac must state "${AUD_NOTE}" exactly once`);
     // The hero is the Scorecard form itself (src/components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
     const engineTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
     const tradeChecked = new RegExp(`value="${engineTrade}"[^>]*checked|checked[^>]*value="${engineTrade}"`);
@@ -464,8 +469,8 @@ if (og) {
     }
     if (/View all industries|all industries|\/ai-visibility/i.test(html)) fail(`${path} still links to the retired industry index or ai-visibility paths`);
     // The industry page renders no price summary now: it must not show the legacy audit price or "Contact us" while the audit is off.
-    if (!paidAudit && (html.includes("A$537") || html.includes("Contact us"))) fail(`${path} shows A$537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
-    for (const old of ["A$79", "A$249", "A$250", "A$790", "A$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
+    if (!paidAudit && (html.includes("$537") || html.includes("Contact us"))) fail(`${path} shows $537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
+    for (const old of ["$79", "$249", "$250", "$790", "$590", "Custom price"]) if (html.includes(old)) fail(`${path} shows the old price ${old}`);
     for (const engine of ANSWER_ENGINES) if (new RegExp(`\\b${engine}\\b`).test(visible)) fail(`${path} names ${engine}`);
     for (const word of RETIRED_COPY) if (word.test(html)) fail(`${path} shows retired copy ${word}`);
     const ld = jsonLdBlocks(html).map((b) => JSON.parse(b));

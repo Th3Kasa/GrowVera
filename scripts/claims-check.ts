@@ -24,6 +24,7 @@ import { publicLadderText, pricingStructuredData } from "../src/lib/plans";
 import { SITE, siteDescription, structuredData } from "../src/lib/site";
 import { COMPLIANCE_FOOTER } from "../src/lib/clientMail";
 import { LEGAL_PARTY_LINE } from "../src/lib/legalParty";
+import { OFFER_PLACES_LINE, OFFER_SENTENCES } from "../src/lib/offerSentences";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -86,7 +87,7 @@ function selfTest() {
   for (const text of ["Results in about 15 minutes.", "Ready in minutes.", "fifteen", "We doubled it.", "Full refund today.", "A money-back offer.", "Book a Fix Sprint.", "we make it good", "credit that month", "MORKOS, BASEM EZZAT"]) {
     assert.ok(findNamedBannedPhrases(text).length > 0, `named guard missed: ${text}`);
   }
-  assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. A$537 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
+  assert.deepEqual(findNamedBannedPhrases("Book a call with Basem. $537 comes off the first month."), [], "founder first name and the audit credit are not the banned lines");
   // Legal party (owner decision 18 Nov 2026): the exact line passes only with allowLegalParty, which only /terms uses.
   const party = `These Terms are between you and ${LEGAL_PARTY_LINE} (ABN 50 329 139 726).`;
   assert.ok(findBannedClaims(party, { engines: false }).length > 0, "legal party must fail without the /terms allowance");
@@ -115,20 +116,17 @@ function selfTest() {
     "Book a call with Basem.",
     // Ladder wording (owner decision 9 Dec 2026): a plain disclaimer and the minimum term pass.
     "We do not guarantee more enquiries, more installs or a place in any search or AI answer.",
-    "Monthly plans have a 3-month minimum, then run month to month.",
-    "Monthly plans have a 3-month minimum, then run month to month. There is no exit fee.",
+    "The three packages are month to month, with no minimum term.",
+    "The three packages are month to month, with no minimum term. There is no setup fee.",
   ];
   for (const text of allowed) assert.deepEqual(findBannedClaims(text, { engines: false }), [], `guard over-matched: ${text}`);
 
   // Approved sentences (allowlist in src/lib/claims.ts): each passes as written.
-  assert.equal(APPROVED_SENTENCES.length, 3, "approved sentence list changed");
+  assert.equal(APPROVED_SENTENCES.length, 1, "approved sentence list changed");
   for (const sentence of APPROVED_SENTENCES) assert.deepEqual(findBannedClaims(sentence, { engines: false }), [], `approved sentence failed: ${sentence}`);
   // Each variant must still fail: one word changed, a truncated sentence, or the wrong promise.
-  const enquiryFix = APPROVED_SENTENCES[0];
-  const scorecardLine = APPROVED_SENTENCES[2];
+  const scorecardLine = APPROVED_SENTENCES[0];
   const variants = [
-    enquiryFix.replace("within 7 days", "within 5 days"),
-    enquiryFix.replace("we refund the late part", "we refund in full"),
     "Delivery guarantee: more enquiries within 7 days.",
     "We guarantee more installs.",
     "Your Scorecard is emailed within 2 business days.",
@@ -137,8 +135,12 @@ function selfTest() {
     scorecardLine.replace("within 2 business days", "within 5 business days"),
   ];
   for (const variant of variants) assert.ok(findBannedClaims(variant, { engines: false }).length > 0, `approved-sentence variant passed: ${variant}`);
+  // Offer sentences (src/lib/offerSentences.ts) must pass on their own. They are not added to APPROVED_SENTENCES,
+  // because that list is stripped before the banned rules run and would loosen the gate.
+  for (const sentence of OFFER_SENTENCES) assert.deepEqual(findBannedClaims(sentence, { engines: false }), [], `offer sentence failed: ${sentence}`);
+  assert.ok(OFFER_PLACES_LINE.includes("No guarantee."), "offer places line must keep its exact disclaimer");
   // An approved sentence inside a paragraph with clean text passes.
-  const embedded = `<p>Stop the Leaks is A$990 one-off.</p><p>${enquiryFix}</p><p>Book a call with Basem.</p>`;
+  const embedded = `<p>Booked is $990 a month.</p><p>${scorecardLine}</p><p>Book a call with Basem.</p>`;
   assert.deepEqual(findBannedClaims(embedded, { engines: false }), [], "approved sentence embedded in clean page text must pass");
 
   assert.deepEqual(publicEngines(""), []);

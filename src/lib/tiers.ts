@@ -20,7 +20,6 @@
  * paidAuditEnabled below). Off is the default.
  */
 
-import { formatEngineList } from "./answerEngines";
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 
 export type OfferId = "mini" | "audit";
@@ -62,22 +61,25 @@ export const FOUNDING_FREE_AUDITS = 10;
 
 /**
  * The public price ladder, in AUD. Display only: none of these is a checkout
- * offer. Owner decision 9 Dec 2026, names 12 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
- * Stop the Leaks A$990 one-off, Local Growth A$1,350 a month, Full Pipeline
- * A$2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
- * sent with the written scope (docs/retainer-scope-template.md).
+ * offer. Owner decision 16 Dec 2026 (docs: the pivot brief, section 2.2): Booked $990,
+ * Booked Plus $1,650 and Booked Ultra $2,950 a month, month to month. Paid plans are
+ * bought after a call, by a Stripe Payment Link sent with the written scope
+ * (docs/retainer-scope-template.md). These are the only place the amounts live.
  */
+export const BOOKED_AMOUNT = 990;
+export const BOOKED_PLUS_AMOUNT = 1650;
+export const BOOKED_ULTRA_AMOUNT = 2950;
+
 export const PLAN_AMOUNTS = {
-  overhaul: 990,
-  capture: 1350,
-  pipeline: 2450,
-  /** The Enquiry Fix price comes off the first monthly invoice if a monthly plan starts within this many days. */
-  overhaulCreditDays: 14,
-  /** Minimum term for Local Growth, then month to month (owner decision D1, 15 Dec 2026). */
-  retainerMinMonths: 3,
-  /** Full Pipeline and Custom: no minimum term, month to month from the first payment (owner decision D1, 15 Dec 2026). */
-  pipelineMinMonths: 0,
+  booked: BOOKED_AMOUNT,
+  booked_plus: BOOKED_PLUS_AMOUNT,
+  booked_ultra: BOOKED_ULTRA_AMOUNT,
+  /** No minimum term on any package: month to month from the first payment. */
+  minMonths: 0,
 } as const;
+
+/** Amounts of the plans sold before the 16 Dec 2026 pivot. Internal only (onboarding packs for old clients). Never on a public page. */
+export const LEGACY_PLAN_AMOUNTS = { overhaul: 990, capture: 1350, pipeline: 2450 } as const;
 
 export const OFFERS: Offer[] = [
   {
@@ -85,12 +87,11 @@ export const OFFERS: Offer[] = [
     name: SCORECARD_NAME,
     price: 0,
     billing: "free",
-    outcome: "See what a homeowner sees when they look you up: your website's enquiry path, your Google reviews next to nearby installers, and AI answers.",
-    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers and, as a bonus, ask ${formatEngineList()} questions a homeowner would ask for your trade and suburb.`,
+    outcome: "See what a homeowner sees when they look you up: your website's enquiry path, and your Google reviews next to nearby installers.",
+    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers.`,
     includes: [
       "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
       "Your Google rating and review count next to nearby installers",
-      "Whether AI assistants name you, and who they name instead (bonus)",
       "Fixes we would look at first, with no fixed count",
     ],
     // No public turnaround until the owner has timed real checks.
@@ -133,14 +134,14 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 questions a homeowner would ask. It is not instant: it runs after you send the form, then Basem sends you a link by email." }
+    ? { q: "What's in the free Scorecard?", a: "Two checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. It is not instant: it runs after you send the form, then Basem sends you a link by email." }
     : { q: "When do I get my Scorecard?", a: "It is not instant. Basem checks it by hand and emails it to you." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. We don't send fake enquiries to time you. On the call we ask where your leads come from and how quotes are followed up today." },
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
   { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
   { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
-  { q: "Is there a lock-in?", a: `Local Growth has a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then runs month to month. Full Pipeline is month to month from the start. There is no exit fee. The Scorecard is free and the Enquiry Fix is one-off.` },
-  { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
+  { q: "Is there a lock-in?", a: "No. The three monthly packages are month to month, with no minimum term and no setup fee. The Scorecard is free." },
+  { q: "Who pays for the ads?", a: "You do, straight to Meta, from your own ad account. Ad money never passes through us. We set up the instant reply and the booking, and count booked quote visits." },
   { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
 ];
 
@@ -162,7 +163,7 @@ export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
 }
 
 /**
- * Whether the A$537 Full Audit is on sale. Only the exact strings "1" or
+ * Whether the $537 Full Audit is on sale. Only the exact strings "1" or
  * "true" turn it on; anything else, including unset, is off. Off means: no
  * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
  * emails or outreach, /buy/audit redirects to /audit and /api/checkout
@@ -190,13 +191,13 @@ export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);
 }
 
-/** Unambiguous AUD label. en-AU currency formatting often emits "$537", so the site says "A$537". */
+/** AUD price label for public copy: "$537". The currency is stated once per page (GST_LINE), so no "A" prefix. */
 export function formatAud(amount: number): string {
   const formatted = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
-  return formatted.includes("A$") ? formatted : formatted.replace("$", "A$");
+  return formatted.replace("A$", "$");
 }
 
-/** AUD label without the "A$" token, for the homepage meta description the SEO check constrains. */
+/** AUD label with an explicit "AUD" suffix, for the homepage meta description the SEO check constrains. */
 export function formatAudWords(amount: number): string {
   const amountLabel = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 0 }).format(amount);
   return `$${amountLabel} AUD`;

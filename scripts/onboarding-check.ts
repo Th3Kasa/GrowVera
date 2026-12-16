@@ -9,7 +9,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
-import { getPlan, planPriceLong, planTermLine, OVERHAUL_CREDIT_LINE } from "../src/lib/plans";
+import { LEGACY_PLAN_NAMES, getPlan, planPriceLong, planTermLine } from "../src/lib/plans";
+import { LEGACY_PLAN_AMOUNTS, formatAud } from "../src/lib/tiers";
 import { SITE } from "../src/lib/site";
 import { ONBOARDING_TIERS, renderOnboardingHtml, writeOnboardingPdf, type OnboardingInput, type OnboardingTier } from "./generate-onboarding-pdf";
 
@@ -57,26 +58,29 @@ const REQUIRED_TEXT = [
   "Penrith",
 ];
 
+const META_ITEM = "Give us access to your Meta ad account, Facebook page and booking calendar";
+const LEGACY_ONLY = ["Tell us your main lead source", "Give us access to your CRM", "Add us to every lead source", "Set up missed-call text-back in your name"];
+
 const TIER_CHECKS: Record<OnboardingTier, { includes: string[]; excludes: string[] }> = {
-  overhaul: {
-    includes: [OVERHAUL_CREDIT_LINE, "Send your logo"],
-    excludes: [planTermLine("capture"), planTermLine("pipeline"), "Tell us your main lead source", "Give us access to your CRM", "Add us to every lead source"],
-  },
-  capture: {
-    includes: [planTermLine("capture"), "Tell us your main lead source"],
-    excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Give us access to your CRM", "Add us to every lead source"],
-  },
-  pipeline: {
-    includes: [planTermLine("pipeline"), "Give us access to your CRM", "Add us to every lead source"],
-    excludes: [OVERHAUL_CREDIT_LINE, "Send your logo", "Tell us your main lead source"],
-  },
+  booked: { includes: [planTermLine("booked"), META_ITEM], excludes: [...LEGACY_ONLY, "Open a Google Ads account"] },
+  booked_plus: { includes: [planTermLine("booked_plus"), META_ITEM], excludes: [...LEGACY_ONLY, "Open a Google Ads account"] },
+  booked_ultra: { includes: [planTermLine("booked_ultra"), META_ITEM, "Open a Google Ads account in your name"], excludes: LEGACY_ONLY },
+  // Legacy: clients who bought before 16 Dec 2026.
+  capture: { includes: ["3-month minimum", "Tell us your main lead source"], excludes: [META_ITEM, "Give us access to your CRM", "Add us to every lead source"] },
+  pipeline: { includes: ["month to month from the first payment", "Give us access to your CRM", "Add us to every lead source"], excludes: [META_ITEM, "Tell us your main lead source"] },
 };
+
+function tierNameAndPrice(tier: OnboardingTier): { name: string; price: string } {
+  if (tier === "capture" || tier === "pipeline") return { name: LEGACY_PLAN_NAMES[tier], price: `${formatAud(LEGACY_PLAN_AMOUNTS[tier])} a month` };
+  const plan = getPlan(tier);
+  return { name: plan.name, price: planPriceLong(plan) };
+}
 
 async function main(): Promise<void> {
   for (const tier of ONBOARDING_TIERS) {
     const html = renderOnboardingHtml(sampleInput(tier));
     const text = visibleText(html);
-    const plan = getPlan(tier);
+    const plan = tierNameAndPrice(tier);
     const words = countWords(text);
     console.log(`${tier}: ${words} words`);
 
@@ -97,7 +101,7 @@ async function main(): Promise<void> {
     });
 
     await check(`${tier} required wording`, () => {
-      for (const phrase of [...REQUIRED_TEXT, planPriceLong(plan), plan.name]) {
+      for (const phrase of [...REQUIRED_TEXT, plan.price, plan.name]) {
         assert.ok(text.includes(phrase), `missing: ${phrase}`);
       }
     });
@@ -123,7 +127,7 @@ async function main(): Promise<void> {
   }
 
   await check("escaping", () => {
-    const html = renderOnboardingHtml({ business: "A&B <script>", contact: "Sam", suburb: "Penrith", trade: "solar", tier: "capture" });
+    const html = renderOnboardingHtml({ business: "A&B <script>", contact: "Sam", suburb: "Penrith", trade: "solar", tier: "booked" });
     assert.ok(!html.includes("<script>"), "business name was not escaped");
     assert.ok(html.includes("A&amp;B &lt;script&gt;"), "business name not escaped as expected");
   });

@@ -11,12 +11,29 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { getPlan, planPriceLong, planTermLine, OVERHAUL_CREDIT_LINE, type PlanId } from "../src/lib/plans";
+import { getPlan, planPriceLong, planTermLine, LEGACY_PLAN_NAMES, type PlanId } from "../src/lib/plans";
+import { LEGACY_PLAN_AMOUNTS, formatAud } from "../src/lib/tiers";
 import { SITE } from "../src/lib/site";
 import { INVOICE_FOOTER } from "../src/lib/checkout";
 
-export type OnboardingTier = Exclude<PlanId, "free">;
-export const ONBOARDING_TIERS = ["overhaul", "capture", "pipeline"] as const;
+/** The three packages sold since 16 Dec 2026, then capture and pipeline for clients who bought them before (legacy). */
+export const CURRENT_TIERS = ["booked", "booked_plus", "booked_ultra"] as const;
+export const LEGACY_TIERS = ["capture", "pipeline"] as const;
+export type OnboardingTier = Exclude<PlanId, "free"> | (typeof LEGACY_TIERS)[number];
+export const ONBOARDING_TIERS: readonly OnboardingTier[] = [...CURRENT_TIERS, ...LEGACY_TIERS];
+
+const LEGACY_TERM_LINES: Record<(typeof LEGACY_TIERS)[number], string> = {
+  capture: "Your plan has a 3-month minimum, then runs month to month. A cancellation takes effect at the end of the month you have paid for. There is no exit fee.",
+  pipeline: "Your plan runs month to month from the first payment. A cancellation takes effect at the end of the month you have paid for. There is no exit fee.",
+};
+
+function tierDetails(tier: OnboardingTier): { name: string; price: string; term: string } {
+  if (tier === "capture" || tier === "pipeline") {
+    return { name: LEGACY_PLAN_NAMES[tier], price: `${formatAud(LEGACY_PLAN_AMOUNTS[tier])} a month`, term: LEGACY_TERM_LINES[tier] };
+  }
+  const plan = getPlan(tier);
+  return { name: plan.name, price: planPriceLong(plan), term: planTermLine(tier) };
+}
 
 export interface OnboardingInput {
   business: string;
@@ -83,16 +100,15 @@ function applyTiers(html: string, tier: OnboardingTier): string {
 }
 
 export function renderOnboardingHtml(input: OnboardingInput): string {
-  const plan = getPlan(input.tier);
+  const details = tierDetails(input.tier);
   const values: Record<string, string> = {
     BUSINESS_NAME: input.business,
     CONTACT: input.contact,
     SUBURB: input.suburb,
     TRADE: input.trade,
-    PLAN_NAME: plan.name,
-    PLAN_PRICE: planPriceLong(plan),
-    CREDIT_LINE: OVERHAUL_CREDIT_LINE,
-    MIN_TERM_LINE: planTermLine(input.tier),
+    PLAN_NAME: details.name,
+    PLAN_PRICE: details.price,
+    MIN_TERM_LINE: details.term,
     EMAIL: SITE.email,
     FOUNDER: SITE.founderFirstName,
     FOOTER: INVOICE_FOOTER,

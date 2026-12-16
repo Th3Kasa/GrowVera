@@ -1,5 +1,4 @@
-import { PLAN_AMOUNTS } from "@/lib/tiers";
-import { getPlan, planPriceFrom, planPriceLong } from "@/lib/plans";
+import { TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceFrom, planPriceLong } from "@/lib/plans";
 import Reveal from "@/components/motion/Reveal";
 import { Eyebrow } from "@/components/home/ui";
 import { h2, muted, section } from "./styles";
@@ -7,9 +6,9 @@ import { h2, muted, section } from "./styles";
 /** The four steps, with prices from src/lib/plans.ts. */
 export function buildSteps() {
   const free = getPlan("free");
-  const overhaul = getPlan("overhaul");
-  const capture = getPlan("capture");
-  const pipeline = getPlan("pipeline");
+  const booked = getPlan("booked");
+  const plus = getPlan("booked_plus");
+  const ultra = getPlan("booked_ultra");
   return [
     {
       title: `Free Scorecard, ${planPriceLong(free)}`,
@@ -20,13 +19,12 @@ export function buildSteps() {
       desc: "Want to talk it through? Book a short call with Basem.",
     },
     {
-      // Non-breaking spaces keep the plan name on one line at 375px.
-      title: `${overhaul.name.replace(/ /g, "\u00a0")}, ${planPriceLong(overhaul)}`,
-      desc: `One-off work on the problems your Scorecard found. You agree the scope in writing before you pay. The price comes off your first month if you start a monthly plan within ${PLAN_AMOUNTS.overhaulCreditDays} days.`,
+      title: "Free 10-visit trial",
+      desc: `${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`,
     },
     {
-      title: "Monthly plan, optional",
-      desc: `${capture.name} is ${planPriceFrom(capture)}, with a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then month to month. ${pipeline.name} is ${planPriceFrom(pipeline)}, month to month from the start. All prices are in Australian dollars.`,
+      title: "Monthly package, optional",
+      desc: `${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. All three are month to month, with no minimum term. All prices are in Australian dollars.`,
     },
   ];
 }

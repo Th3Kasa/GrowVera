@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
  *   customer.subscription.created | updated | deleted, invoice.payment_failed, invoice.upcoming
  *
  *   audit (PAID_AUDIT_ENABLED on)  → Status audit_paid, welcome email, deliver.yml dispatched
- *   payment link, metadata.plan    → overhaul: Status overhaul_paid; capture or pipeline: Status retainer.
+ *   payment link, metadata.plan    → booked, booked_plus or booked_ultra: Status retainer; legacy overhaul: Status overhaul_paid; legacy capture or pipeline: Status retainer.
  *                                     Founder alert, nothing sent to the customer. The plan is set in the
  *                                     link's metadata (and subscription_data.metadata for the monthly plans).
  *   anything else                  → Status paid_unmatched, founder alert, nothing sent to the customer:
@@ -139,10 +139,12 @@ function paymentSummary(session: Stripe.Checkout.Session): string {
     .join("\n");
 }
 
-const PLAN_PURCHASES = ["overhaul", "capture", "pipeline"] as const;
+// booked, booked_plus and booked_ultra are the packages sold since 16 Dec 2026. overhaul, capture and pipeline are
+// kept so a payment link made before then still lands on a Status and never becomes paid_unmatched.
+const PLAN_PURCHASES = ["booked", "booked_plus", "booked_ultra", "overhaul", "capture", "pipeline"] as const;
 type PlanPurchase = (typeof PLAN_PURCHASES)[number];
 
-/** A Payment Link whose metadata.plan names one of the three paid plans, exactly. */
+/** A Payment Link whose metadata.plan names one of the paid plans (current or legacy), exactly. */
 function planPurchase(session: Stripe.Checkout.Session): PlanPurchase | null {
   if (!session.payment_link) return null;
   return PLAN_PURCHASES.find((p) => p === session.metadata?.plan) ?? null;
@@ -210,7 +212,7 @@ async function onUnmatched(session: Stripe.Checkout.Session, reason: string) {
   });
 }
 
-/** A paid plan from a Payment Link. Enquiry Fix is one-off; capture and pipeline are retainers. */
+/** A paid plan from a Payment Link. The legacy overhaul is one-off; every other plan is a monthly retainer. */
 async function onPlanPurchased(session: Stripe.Checkout.Session, plan: PlanPurchase) {
   const overhaul = plan === "overhaul";
   await recordPayment(session, overhaul ? "overhaul_paid" : "retainer", `Plan purchased: ${plan}.`, {

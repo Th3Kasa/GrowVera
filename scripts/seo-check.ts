@@ -38,7 +38,7 @@ const offersOf = (paid: boolean) =>
 assert.deepEqual(offersOf(false), ["Enquiry & Visibility Scorecard:0"], "JSON-LD omits the paid Offer while it is off");
 assert.deepEqual(offersOf(true), ["Enquiry & Visibility Scorecard:0", "Full AI Visibility Audit:537"]);
 assert.ok(!JSON.stringify(structuredData(false)).includes("537"));
-assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
+assert.ok(!/\$|guarantee|ranking/i.test(SITE.description));
 assert.equal(forbidden.test(SITE.description), false, SITE.description);
 assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);
 assert.equal(forbidden.test(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8")), false);

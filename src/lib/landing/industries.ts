@@ -186,9 +186,7 @@ export function enquiryValue(slug: keyof typeof WORKED_EXAMPLES): { perEnquiry: 
 }
 
 /** The shared fine print for the answer-first paragraph: the free Scorecard first, then the terms. */
-const FIX_PRICE = formatAud(PLAN_AMOUNTS.overhaul);
-const PLAN_PRICE = formatAud(PLAN_AMOUNTS.capture);
-const MIN_MONTHS = PLAN_AMOUNTS.retainerMinMonths;
+const PLAN_PRICE = formatAud(PLAN_AMOUNTS.booked);
 
 const solarEx = WORKED_EXAMPLES["solar-battery"];
 const solarValue = enquiryValue("solar-battery");
@@ -214,7 +212,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "Which ducted air conditioning leads get answered first?",
       a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
-    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Any fix is your call: one job at ${FIX_PRICE}, or a monthly plan from ${PLAN_PRICE}. Only Local Growth has a minimum, of ${MIN_MONTHS} months. We add no GST.`,
+    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Every step after it is your call: nothing is paid for our work until 10 booked quote visits are counted, then a monthly package from ${PLAN_PRICE}, month to month. We add no GST.`,
     problem: {
       title: "Enquiries land on a hot day, while your team is on the roof",
       paras: [
@@ -310,9 +308,10 @@ export const INDUSTRIES: readonly Industry[] = [
       heading: "Hot-day enquiries do not wait. Start free, then agree the work in writing.",
       lead: "The Scorecard costs nothing, and every step after it is your call.",
       showGst: false,
+      audNote: true,
       stepText: {
         call: "Go through the Scorecard together, with your busy-season enquiry path in front of you.",
-        fix: "A written work list for the enquiry form, phone number and Google profile, agreed before you pay.",
+        fix: "Nothing is paid for our work until 10 booked quote visits are counted. 10 is the target, not a promise.",
       },
     },
   },
@@ -333,7 +332,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What decides which solar installer leads win after the rebate news?",
       a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Full Pipeline runs month to month. Prices are in Australian dollars.`,
+    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Every step after it is optional: nothing is paid for our work until 10 booked quote visits are counted, then packages from ${PLAN_PRICE} a month, month to month. Prices are in Australian dollars.`,
     problem: {
       title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [
@@ -412,7 +411,7 @@ export const INDUSTRIES: readonly Industry[] = [
       title: "Your open battery quotes need an answer before 1 March",
       paras: [
         "The dates above change what a battery quote is worth. Open quotes need a plain update, and so do past solar customers without a battery.",
-        "On Full Pipeline, every open battery quote gets an update you approve first. On Local Growth, we list past customers who could add a battery and message only those who said yes to hearing from you.",
+        "On Booked Ultra, open battery quotes are re-quoted before 1 March and 1 April 2027, and offers go to past customers who agreed to hear from you.",
       ],
       stepsTitle: "You see each step, by lead source",
       steps: ["Bill in", "Site visit booked", "Quote sent", "Quote accepted"],
@@ -436,7 +435,7 @@ export const INDUSTRIES: readonly Industry[] = [
       showGst: false,
       stepText: {
         call: "Go through the Scorecard together, with the rebate questions your homeowners ask in mind.",
-        fix: "A written work list for the quote form, Google profile and battery page, agreed before you pay.",
+        fix: "Nothing is paid for our work until 10 booked quote visits are counted. 10 is the target, not a promise.",
       },
     },
   },

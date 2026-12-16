@@ -61,12 +61,12 @@ const { findBannedClaims } = await import("../src/lib/claims");
   assert.equal(r.plan, "capture");
   assert.equal(r.subject, "Your Local Growth plan renews on Tuesday 19 January 2027");
   for (const s of [r.subject, r.text]) assert.ok(s.includes("Local Growth"), "plan name");
-  assert.ok(r.text.includes("A$1,350.00"), "amount in AUD");
+  assert.ok(r.text.includes("$1,350.00"), "amount in AUD");
   assert.ok(r.text.includes("Tuesday 19 January 2027"), "Sydney renewal date");
   assert.ok(r.text.includes("help@growvera.com.au"), "help address");
   assert.ok(r.text.includes("ABN 50 329 139 726"), "ABN");
   assert.ok(r.text.includes("no exit fee"), "no exit fee wording");
-  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Local Growth plan renews on Tuesday 19 January 2027. Stripe will charge A$1,350.00 to the card on file that day. No GST is added.\n"), "opening paragraph");
+  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Local Growth plan renews on Tuesday 19 January 2027. Stripe will charge $1,350.00 to the card on file that day. Prices are in Australian dollars. No GST is added.\n"), "opening paragraph");
   assert.equal(findBannedClaims(r.text).length, 0, "reminder text passes the claims guard");
   console.log("✓ builder: capture plan → subject, AUD amount, Sydney date, ABN, help address, no exit fee");
 }
@@ -77,10 +77,27 @@ const { findBannedClaims } = await import("../src/lib/claims");
   assert.equal(r.ok, true);
   if (r.ok) {
     assert.ok(r.text.includes("Full Pipeline"));
-    assert.ok(r.text.includes("A$2,450.00"));
+    assert.ok(r.text.includes("$2,450.00"));
     assert.ok(r.text.includes("Monday 18 January 2027"), "period_end used when next_payment_attempt is null (13:00 Sydney on 18 Jan)");
   }
   console.log("✓ builder: pipeline plan, period_end fallback");
+}
+
+// ===== 2b. Builder: the three packages (names from src/lib/plans.ts), each at its own amount
+{
+  const { PLAN_AMOUNTS } = await import("../src/lib/tiers");
+  const { PLAN_NAMES: current } = await import("../src/lib/plans");
+  for (const id of ["booked", "booked_plus", "booked_ultra"] as const) {
+    const r = buildRenewalReminder(invoice({ amount_due: PLAN_AMOUNTS[id] * 100 }, { plan: id }));
+    assert.equal(r.ok, true, `${id} → ok`);
+    if (!r.ok) throw new Error("unreachable");
+    assert.equal(r.plan, id);
+    assert.ok(r.subject.includes(current[id]), `${id} subject names the package`);
+    assert.ok(r.text.includes(`$${PLAN_AMOUNTS[id].toLocaleString("en-AU")}.00`), `${id} amount in AUD`);
+    assert.ok(!r.text.includes("3-month minimum"), `${id} has no minimum term`);
+    assert.equal(findBannedClaims(r.text).length, 0, `${id} reminder passes the claims guard`);
+  }
+  console.log("✓ builder: booked, booked_plus and booked_ultra → names, amounts, no minimum term");
 }
 
 // ===== 3. Builder: refusals

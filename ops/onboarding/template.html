@@ -242,9 +242,7 @@ th.never, td.never { background: var(--never-bg); }
     <li class="step"><strong>Approved work goes live.</strong> We make only the approved changes and tell you what changed.</li>
   </ol>
 
-  <div class="callout" data-tiers="overhaul"><strong>Thinking about a monthly plan?</strong> {{CREDIT_LINE}}</div>
-
-  <div class="callout" data-tiers="capture pipeline"><strong>Your plan term.</strong> {{MIN_TERM_LINE}}</div>
+  <div class="callout" data-tiers="booked booked_plus booked_ultra capture pipeline"><strong>Your plan term.</strong> {{MIN_TERM_LINE}}</div>
 
   <div class="callout"><strong>Tools stay yours.</strong> They run in your name.</div>
 
@@ -302,7 +300,9 @@ th.never, td.never { background: var(--never-bg); }
 
     <li><span class="badge required">REQUIRED</span> <strong>Confirm your services and suburbs.</strong> Reply with the jobs you want more of and the suburbs you cover around {{SUBURB}}.</li>
 
-    <li data-tiers="overhaul"><span class="badge scope">IF IN SCOPE</span> <strong>Send your logo and a few job photos.</strong> Your own photos of real installs, with customer details and house numbers out of shot.</li>
+    <li data-tiers="booked booked_plus booked_ultra"><span class="badge required">REQUIRED</span> <strong>Give us access to your Meta ad account, Facebook page and booking calendar.</strong> Invite {{EMAIL}} as a user on each one. They stay yours, and you pay Meta directly.</li>
+
+    <li data-tiers="booked_ultra"><span class="badge required">REQUIRED</span> <strong>Open a Google Ads account in your name</strong> and invite {{EMAIL}} as a user.</li>
 
     <li data-tiers="capture"><span class="badge scope">IF IN SCOPE</span> <strong>Tell us your main lead source and how you ask for reviews now.</strong> For example your web form, phone or a quote site, and who sends review requests. We draft any customer message for your approval first.</li>
 
@@ -310,7 +310,7 @@ th.never, td.never { background: var(--never-bg); }
 
     <li data-tiers="pipeline"><span class="badge required">REQUIRED</span> <strong>Give us access to your CRM, quoting tool or job software.</strong> Invite {{EMAIL}} as a user. We copy nothing out. If you don't use one, tell us.</li>
 
-    <li data-tiers="overhaul capture pipeline"><span class="badge required">REQUIRED</span> <strong>Set up missed-call text-back in your name.</strong></li>
+    <li data-tiers="capture pipeline"><span class="badge required">REQUIRED</span> <strong>Set up missed-call text-back in your name.</strong></li>
 
     <li data-tiers="capture"><span class="badge required">REQUIRED</span> <strong>Add us as a user on your job software:</strong> ServiceM8, Tradify, Simpro or AroFlo.</li>
 
