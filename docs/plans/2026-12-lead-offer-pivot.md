@@ -21,49 +21,72 @@ Owner decisions, 16 Dec 2026 (Basem, in session). This brief tells WS1 to WS6 wh
 
 ## 2. The three packages (proposal for Basem to approve)
 
-### 2.1 What the competitor research says
+### 2.1 What competitors' tiers include
 
-From `docs/research/2026-12-competitor-website-teardown.md` and its §11. Prices are each vendor's own published claim and weren't re-checked.
+The full tier-by-tier tables are in `docs/research/2026-12-competitor-packages.md` (checked 16 Dec 2026). Prices are each vendor's own published claim. Ad spend is extra everywhere.
 
-| Market band (A$ a month, management fee, ad spend separate) | Who | What they include |
+| Our tier | Closest competitor tiers (monthly fee) | What those tiers include |
 |---|---|---|
-| 300 to 1,000 | TradeAds (from 500 + GST), Veblen Systems (from 997), Zero Missed (297, answering only) | One ad channel, a lead form, call tracking, basic reporting |
-| 990 to 2,500 | Webco (990 to 4,500 by business stage: solo, growing, multi-van, commercial), Uprise (from 2,000) | Google and/or Meta ads, landing pages, SMS follow-up (Webco), monthly reporting |
-| 2,500 to 6,000+ | Solar BPO (2,500 to 3,500 + per-kW fees), StudioHawk (3,000 to 5,000), Veblen Group (from 5,990) | Multi-channel, speed-to-lead promises, outsourced sales staff, dedicated contact |
+| Low | Webco Solo A$990–1,500; ROI Minds Starter US$799 (about A$1,206) | One channel (Google), call tracking, a landing page, monthly report |
+| Middle | Webco Growing A$1,500–2,800; ROI Minds Growth about A$2,263; Uprise from A$2,000 | Adds Meta, retargeting, SMS or email follow-up, review requests, more landing pages, fortnightly calls |
+| Top | Webco Multi-van A$2,800–4,500; ROI Minds Enterprise about A$4,226; Solar BPO A$2,500+ plus per-kW fees; Veblen A$5,990+ | Adds more areas, past-customer reactivation, video, CRM setup, a dedicated manager, weekly calls |
 
-**What none of them does,** and we keep as our edge:
-- counting **booked quote visits**, not leads;
-- the ad account, page, booking tool and data all **stay the installer's**;
-- **flat fee**, with no per-lead, per-kW or per-visit charge;
-- **month to month**, with no auto-renewal, no setup fee and no exit fee;
-- **free until 10 booked visits are counted**.
+**What no competitor offers:**
+- a free trial counted in booked visits;
+- booked visits counted live, in the installer's own calendar;
+- the ad account, page and data written into the terms as the installer's, with a handover;
+- getting homeowners to turn up, included in the entry tier;
+- old-quote follow-up as a package feature;
+- cost per job won, by lead source;
+- dated battery-rebate re-quotes;
+- no setup fee, no minimum term and no per-kW fee, all together.
 
-**What to avoid:**
-- guarantees the terms disclaim (5 of the 14 agencies);
-- "more leads in 90 days or we work free"-style outcome promises (TradeAds);
-- agency-owned ad accounts (TradieMate).
+**What not to copy:**
+- outcome guarantees (five Australian sites make them, and their own terms disclaim them);
+- per-kW fees;
+- setup fees and lock-ins (Webco's is 6 to 12 months);
+- agency-owned accounts (TradieMate).
+
+**Month to month alone is not a headline.** It's normal at small US agencies and at Uprise. It only stands out against the Australian installer agencies: Webco, Veblen, TradeAds and TradieMate.
 
 ### 2.2 The packages
 
-Names are placeholders. WS2 proposes final names, and they go through the claims gate: no name that reads like a promise.
+Names are placeholders. WS2 proposes the final names, and they go through the claims gate: no name that reads like a promise.
 
-| | **Booked** (low) | **Booked Plus** (middle) | **Full Pipeline** (maximum) |
+Every tier also has:
+- the installer's own Meta ad account, page, Instant Form and booking calendar, written into the terms;
+- instant email reply with a booking link;
+- Cal.com reminders;
+- a live count page of booked visits;
+- month to month, with no setup fee and no fee per kW, lead or visit;
+- Basem directly, with no account-manager layer.
+
+| | **Booked** (low) | **Booked Plus** (middle) | **Full Pipeline** (top) |
 |---|---|---|---|
-| Proposed price | **from A$990 a month** | **from A$1,650 a month** | **from A$2,450 a month** |
-| Market position | Bottom of the agency band. A step up from cheap ads-only tools, because we count booked visits | Middle of the agency band | Bottom of the multi-channel band |
-| Ad channels | Meta (Facebook + Instagram) | Meta, with retargeting | Meta + Google search ads |
-| Trades and areas | 1 trade, 1 service area | Up to 3 trades or areas as separate campaigns | Every trade and area in the scope |
-| New ads | 2 a month | 4 a month, tested weekly | 6 or more a month, tested weekly, plus one landing page a month |
-| Lead reply and booking | Instant reply with the booking link; Cal.com reminders | Same, plus a call script and follow-up plan for leads who don't book | Same, plus every lead source (SolarQuotes, hipages, website, phone) gets the same first reply |
-| Quotes and customers | | Review request after each install | Old quotes chased at 14, 30 and 60 days; battery re-quotes before rebate dates; consented past-customer offers |
-| Numbers | Live count page; 1-page monthly report (spend, leads, booked visits, cost per booked visit) | Weekly numbers email; monthly call with Basem | Fortnightly calls; cost per job won, by lead source |
-| Term | Month to month | Month to month | Month to month |
+| Price | **from A$990 a month** | **from A$1,650 a month** | **from A$2,450 a month** |
+| Ad channels | Meta (Facebook + Instagram) | Meta, plus retargeting of people who opened the form or visited | Meta + Google search ads |
+| Trades and areas | 1 trade, 1 service area | Up to 3 trades or areas, each as its own campaign | Every trade and area in the scope |
+| New ads | 2 a month | 4 a month, tested weekly. For HVAC: ready-made hot-day ads, switched on when a heatwave is forecast | 6 or more a month, plus 1 short video ad a month cut from the installer's own job footage, and 1 landing page a month |
+| Getting homeowners to turn up | Reminders before each visit | Plus every no-show gets a rebooking email, and leads who don't book go on a daily call list with a script | Same as Booked Plus |
+| Quotes and customers | | Review request after each install | Plus old quotes chased at 14, 30 and 60 days; battery re-quotes before 1 Mar and 1 Apr 2027; offers to past customers who agreed to hear from you; every lead source (SolarQuotes, hipages, website, phone) gets the same first reply |
+| Numbers | Monthly 1-page report: spend, leads, booked visits, cost per booked visit | Plus a weekly numbers email and a monthly call | Plus cost per job won, by lead source, and fortnightly calls |
+
+**Where each tier stands against the competitors:**
+
+| | Matches the market | Beats the closest competitor tier | Only us |
+|---|---|---|---|
+| **Booked** | One channel, monthly report, conversion tracking | Bottom of Webco Solo's range (A$990–1,500), but Webco Solo has no instant reply, booking or reminders. ROI Minds keeps follow-up for its middle tier. | Booked visits counted in your calendar; free until 10 are booked; ad account written into the terms as yours |
+| **Booked Plus** | Retargeting, follow-up, review requests (Webco Growing, ROI Minds Growth) | Near the bottom of Webco Growing (A$1,500–2,800), below ROI Minds Growth (about A$2,263) and Uprise (A$2,000). Hot-day ads are only in Webco's A$2,800+ tier. | Every no-show gets a rebooking email; daily call list of leads who didn't book; weekly numbers |
+| **Full Pipeline** | Google + Meta, landing pages, past-customer offers, video, fortnightly calls | A$350 below Webco Multi-van's floor (A$2,800), well under ROI Minds Enterprise (about A$4,226), with no per-kW fees (Solar BPO) | Old quotes chased at 14/30/60 days; dated battery re-quotes; cost per job won, by lead source |
 
 **Notes for WS2 and Basem:**
-- **Prices reuse amounts the site checks already know** (990 and 2,450), plus one new one (1,650). The A$1,650 middle tier is a proposal. Revisit all three after 3 to 5 clients' measured hours.
-- **Full Pipeline adds Google Ads management.** That's new work and new access (a Google Ads account in the client's name). Write it into the delivery process before selling it.
-- **SMS to homeowners stays owner-gated** (Terms 20(j)/(k) and Privacy; PR #112 stores only `leadgen_id`). Until it's approved, "follow-up" means a call script and email.
-- **Recommended minimum ad budget per tier,** set in each client's scope from the feasibility check in `ops/delivery/service-pipelines.md` §3.1, not a fixed figure on the site.
+- **Prices:** these reuse amounts the site checks already know (990 and 2,450), plus one new one (1,650). Full Pipeline has room to rise towards A$2,800 once measured hours show the real cost. Revisit all three after 3 to 5 clients.
+- **New work to write into the delivery process before selling:**
+  - Google Ads in Full Pipeline, which needs a Google Ads account in the client's name;
+  - the monthly video cut from the client's footage, which needs no shoot;
+  - hot-day ads for HVAC: a paused ad set, switched on by hand from the Bureau of Meteorology forecast.
+- **No-show rebooking and the non-booker call list use email and phone only.** SMS to homeowners stays owner-gated: Terms 20(j)/(k) and Privacy, and PR #112 stores only `leadgen_id`.
+- **Minimum ad budget per tier** is set in each client's scope from the feasibility check in `ops/delivery/service-pipelines.md` §3.1, not shown as a fixed figure on the site.
 - **The free 10-visit trial runs at Booked-tier service level.**
 
 ## 3. The new Scorecard: real value, quiet upsell
