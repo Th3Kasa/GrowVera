@@ -985,7 +985,7 @@
       "post": {
         "operationId": "founding_create",
         "summary": "Create a Founding client with a random view token, webhook secret and salt. Returns the webhook path and the client view path; the secret is never returned (read it from D1 to set up Cal.com).",
-        "description": "Create a Founding client with a random view token, webhook secret and salt. Returns the webhook path and the client view path; the secret is never returned (read it from D1 to set up Cal.com). Roles: ceo.",
+        "description": "Create a Founding client with a random view token, webhook secret and salt. Returns the webhook path and the client view path; the secret is never returned (read it from D1 to set up Cal.com). Also seeds the 7 trial stages F0 to F6. Roles: ceo.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1109,6 +1109,133 @@
                   "clientId",
                   "days",
                   "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.stages": {
+      "post": {
+        "operationId": "founding_stages",
+        "summary": "The 7 trial stages (F0 to F6) for a Founding client, seeding them if missing. Internal tracking: due and done dates, hours, blocker, evidence link and note.",
+        "description": "The 7 trial stages (F0 to F6) for a Founding client, seeding them if missing. F0 is due at the start date, F6 on day 61 Sydney time; F1 to F5 have no fixed date. Read-only (keeps working when agents are paused). Roles: all.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  }
+                },
+                "required": [
+                  "clientId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.stage_update": {
+      "post": {
+        "operationId": "founding_stage_update",
+        "summary": "Update one trial stage: mark done, add hours, a blocker, an evidence link or a note. No homeowner contact details.",
+        "description": "Update one trial stage (F0 to F6). Only the fields given change; an empty string clears blocker, note, evidenceUrl or doneAt. Blocker, note and evidenceUrl are rejected if they contain an email address or phone number, and evidenceUrl must be an http or https link. UpdatedBy is set to the calling role. Roles: delivery, ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "F0",
+                      "F1",
+                      "F2",
+                      "F3",
+                      "F4",
+                      "F5",
+                      "F6"
+                    ],
+                    "description": "Stage id"
+                  },
+                  "done": {
+                    "type": "boolean",
+                    "description": "true sets DoneAt to now; false clears it"
+                  },
+                  "doneAt": {
+                    "type": "string",
+                    "description": "ISO date-time the stage was done (empty clears)"
+                  },
+                  "hours": {
+                    "type": "number",
+                    "description": "Hours spent, 0 to 1000"
+                  },
+                  "blocker": {
+                    "type": "string",
+                    "description": "What is in the way, up to 500 characters; no emails or phone numbers"
+                  },
+                  "evidenceUrl": {
+                    "type": "string",
+                    "description": "A link only (http or https), up to 300 characters; never personal data"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Up to 1000 characters; no emails or phone numbers"
+                  }
+                },
+                "required": [
+                  "clientId",
+                  "stage"
                 ]
               }
             }

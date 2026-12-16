@@ -81,6 +81,7 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["OutreachEvents", "outreach_events_leadid", `"LeadId"`],
   ["FoundingClients", "founding_clients_viewtoken", `"ViewToken"`],
   ["FoundingVisits", "founding_visits_client_ref", `"FoundingClientId", "BookingRef"`],
+  ["FoundingStages", "founding_stages_client_stage", `"FoundingClientId", "Stage"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */

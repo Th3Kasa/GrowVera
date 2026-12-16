@@ -280,6 +280,23 @@ CREATE TABLE IF NOT EXISTS "FoundingLeads" (
   "extra" TEXT
 );
 
+-- Founding Offer trial stages F0 to F6 per client: due and done dates, hours, blocker, an evidence link and a note (internal delivery tracking; no homeowner data, no names, emails or phones)
+CREATE TABLE IF NOT EXISTS "FoundingStages" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "FoundingClientId" TEXT,
+  "Stage" TEXT,
+  "DueAt" TEXT,
+  "DoneAt" TEXT,
+  "Hours" REAL,
+  "Blocker" TEXT,
+  "EvidenceUrl" TEXT,
+  "Note" TEXT,
+  "UpdatedBy" TEXT,
+  "UpdatedAt" TEXT,
+  "extra" TEXT
+);
+
 CREATE INDEX IF NOT EXISTS "leads_leadid" ON "Leads" ("LeadId");
 CREATE INDEX IF NOT EXISTS "leads_email" ON "Leads" (lower("Email"));
 CREATE INDEX IF NOT EXISTS "leads_status" ON "Leads" ("Status");
@@ -297,3 +314,4 @@ CREATE INDEX IF NOT EXISTS "outreach_queue_key" ON "OutreachQueue" ("Key");
 CREATE INDEX IF NOT EXISTS "outreach_events_leadid" ON "OutreachEvents" ("LeadId");
 CREATE INDEX IF NOT EXISTS "founding_clients_viewtoken" ON "FoundingClients" ("ViewToken");
 CREATE INDEX IF NOT EXISTS "founding_visits_client_ref" ON "FoundingVisits" ("FoundingClientId", "BookingRef");
+CREATE INDEX IF NOT EXISTS "founding_stages_client_stage" ON "FoundingStages" ("FoundingClientId", "Stage");

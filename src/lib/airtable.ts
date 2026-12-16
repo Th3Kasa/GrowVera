@@ -43,6 +43,7 @@ export const AIRTABLE = {
     foundingClients: () => "FoundingClients", // D1 only: no Airtable override
     foundingVisits: () => "FoundingVisits", // D1 only: no Airtable override
     foundingLeads: () => "FoundingLeads", // D1 only: no Airtable override
+    foundingStages: () => "FoundingStages", // D1 only: no Airtable override
   },
 };
 

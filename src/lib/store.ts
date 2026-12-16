@@ -46,6 +46,7 @@ export const TABLES = {
   foundingClients: name("foundingClients"),
   foundingVisits: name("foundingVisits"),
   foundingLeads: name("foundingLeads"),
+  foundingStages: name("foundingStages"),
 };
 
 /** Whether the active backend is reachable (callers degrade gracefully when not). */

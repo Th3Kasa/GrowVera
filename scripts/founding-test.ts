@@ -635,4 +635,138 @@ function base() {
   }
 }
 
+// ===== 9. trial stages F0 to F6 (D1 only table FoundingStages)
+{
+  const St = await import("../src/lib/foundingStages");
+  const START = "2027-03-01T09:00:00+11:00";
+
+  // pure: the stage list, the default due rules, the F6 due date
+  assert.deepEqual(St.STAGE_IDS, ["F0", "F1", "F2", "F3", "F4", "F5", "F6"]);
+  assert.deepEqual(St.STAGES.map((x) => x.owner), ["Basem", "System", "Installer (we check daily)", "Installer", "System, Basem", "Installer", "Basem"]);
+  assert.equal(St.defaultDue("F0", START), new Date(START).toISOString(), "F0 is due at the start");
+  assert.equal(St.defaultDue("F0", undefined), null, "no start date, no F0 due date");
+  for (const id of ["F1", "F2", "F3", "F4", "F5"] as const) assert.equal(St.defaultDue(id, START), null, `${id} has no fixed due date`);
+  const f6 = St.defaultDue("F6", START)!;
+  assert.equal(F.sydneyDate(f6), "2027-04-30", "F6 is day 61 Sydney: day 1 is 1 Mar, so day 61 is 30 Apr");
+  assert.equal(F.sydneyDate(f6), St.sydneyDayN(START, 61));
+  assert.equal(f6, new Date(F.sydneyMidnight(2027, 4, 30)).toISOString(), "00:00 Sydney on day 61");
+  assert.equal(f6, F.windowEnd(START, 0).toISOString(), "F6 reuses the window end helper");
+  assert.equal(F.sydneyDate(St.defaultDue("F6", START, 3)!), "2027-05-03", "each paused day moves F6 out by one day");
+  assert.equal(F.sydneyDate(St.defaultDue("F6", "2027-03-01T00:30:00+11:00")!), "2027-04-30", "start just after Sydney midnight is still day 1 = 1 Mar");
+  assert.equal(F.sydneyDate(St.defaultDue("F6", "2027-02-28T23:30:00Z")!), "2027-04-30", "13:30 on 1 Mar Sydney is 1 Mar, not 28 Feb");
+  assert.equal(St.seedRows("c1", START).length, 7);
+
+  // validation
+  const v = (i: Record<string, unknown>) => St.validateStageUpdate({ stage: "F2", ...i }, "delivery", new Date("2027-03-05T00:00:00Z"));
+  const okv = v({ done: true, hours: 1.5, blocker: "Installer on leave until Monday", evidenceUrl: "https://example.test/evidence/1", note: "Called the installer on 2027-03-05" });
+  assert.ok(okv.ok && okv.fields.DoneAt === "2027-03-05T00:00:00.000Z" && okv.fields.Hours === 1.5 && okv.fields.UpdatedBy === "delivery" && okv.fields.UpdatedAt === "2027-03-05T00:00:00.000Z");
+  assert.equal(St.validateStageUpdate({ stage: "f6", note: "ok" }, "ceo").ok, true, "stage id is case-insensitive");
+  const rej = (i: Record<string, unknown>, re: RegExp) => { const r = v(i); assert.ok(!r.ok && re.test(r.error), `rejects ${JSON.stringify(i)}: ${JSON.stringify(r)}`); };
+  rej({ stage: "F7", note: "x" }, /stage must be/);
+  rej({ stage: undefined, note: "x" }, /stage must be/);
+  rej({}, /nothing to update/);
+  rej({ note: "email sam@example.test about it" }, /note looks like/);
+  rej({ blocker: "waiting on sam@example.test" }, /blocker looks like/);
+  for (const phone of ["call 0412 345 678", "ring +61 412 345 678", "(02) 9123 4567", "mobile 0412345678", "61412345678"]) {
+    rej({ note: phone }, /note looks like/);
+    rej({ blocker: phone }, /blocker looks like/);
+  }
+  assert.equal(v({ note: "Booked for 2027-03-05, 3 leads, 12 min reply" }).ok, true, "dates and small numbers are fine");
+  rej({ evidenceUrl: "ftp://example.test/x" }, /http or https/);
+  rej({ evidenceUrl: "javascript:alert(1)" }, /http or https/);
+  rej({ evidenceUrl: "example.test/x" }, /http or https/);
+  rej({ evidenceUrl: "https://example.test/?email=sam@example.test" }, /evidenceUrl looks like/);
+  rej({ evidenceUrl: "http://example.test/call/0412345678" }, /evidenceUrl looks like/);
+  rej({ evidenceUrl: "https://example.test/" + "a".repeat(300) }, /too long/);
+  rej({ note: "a".repeat(St.NOTE_MAX + 1) }, /too long/);
+  rej({ blocker: "a".repeat(St.BLOCKER_MAX + 1) }, /too long/);
+  rej({ hours: -1 }, /hours must be/);
+  rej({ hours: "lots" }, /hours must be/);
+  rej({ doneAt: "not a date" }, /doneAt must be/);
+  rej({ done: "yes" }, /done must be/);
+  rej({ note: 5 }, /note must be text/);
+  const cleared = v({ done: false, blocker: "", evidenceUrl: null });
+  assert.ok(cleared.ok && cleared.fields.DoneAt === "" && cleared.fields.Blocker === "" && cleared.fields.EvidenceUrl === "", "empty clears");
+
+  // tools on an in-memory D1
+  const { db, raw } = sqliteD1();
+  setD1ForTests(db as never);
+  try {
+    const rows = (id: string) => raw.prepare(`SELECT * FROM "FoundingStages" WHERE "FoundingClientId" = ? ORDER BY "Stage"`).all(id) as Record<string, unknown>[];
+    const created = await runTool("founding.create", "ceo", { business: "Stage Solar Pty", trade: "solar", areas: ["Parramatta"], startDate: START });
+    const cid = (created.body as { id: string; stagesSeeded: boolean }).id;
+    assert.equal((created.body as { stagesSeeded: boolean }).stagesSeeded, true, "founding.create seeds the stages");
+    assert.equal(rows(cid).length, 7);
+
+    // seeding is idempotent: read twice, row ids and count do not change
+    const a = (await runTool("founding.stages", "website", { clientId: cid })).body as { stages: { stage: string; dueAt: string | null; doneAt: string | null; owner: string }[] };
+    const idsBefore = rows(cid).map((r) => r.id);
+    const b = (await runTool("founding.stages", "website", { clientId: cid })).body as typeof a;
+    assert.deepEqual(a, b);
+    assert.deepEqual(rows(cid).map((r) => r.id), idsBefore, "second read changes nothing");
+    assert.equal(rows(cid).length, 7);
+    assert.deepEqual(a.stages.map((x) => x.stage), ["F0", "F1", "F2", "F3", "F4", "F5", "F6"]);
+    assert.equal(a.stages[0].dueAt, new Date(START).toISOString());
+    assert.equal(F.sydneyDate(a.stages[6].dueAt!), "2027-04-30");
+    assert.deepEqual(a.stages.slice(1, 6).map((x) => x.dueAt), [null, null, null, null, null]);
+    // a missing row is re-created, the others are untouched
+    raw.prepare(`DELETE FROM "FoundingStages" WHERE "FoundingClientId" = ? AND "Stage" = 'F3'`).run(cid);
+    await runTool("founding.stages", "ceo", { clientId: cid });
+    assert.equal(rows(cid).length, 7);
+    assert.equal(rows(cid).filter((r) => r.Stage === "F3").length, 1);
+    assert.equal(St.seedRows(cid, START).length, 7);
+    // a client made without a start date gets undated rows, then the dates fill in when the start is known
+    const nd = (await runTool("founding.create", "ceo", { business: "No Date Co", trade: "solar", areas: ["Parramatta"] })).body as { id: string };
+    assert.equal(rows(nd.id).length, 7);
+    assert.ok(rows(nd.id).every((r) => !r.DueAt), "no start date, no due dates");
+    raw.prepare(`UPDATE "FoundingClients" SET "StartDate" = ? WHERE id = ?`).run(new Date(START).toISOString(), nd.id);
+    const filled = (await runTool("founding.stages", "ceo", { clientId: nd.id })).body as { stages: { dueAt: string | null }[] };
+    assert.equal(F.sydneyDate(filled.stages[6].dueAt!), "2027-04-30", "F6 due date fills in once the start date is set");
+    // pausing moves F6 out by a day per paused day
+    assert.equal((await runTool("founding.pause", "delivery", { clientId: cid, days: 2, note: "ads off" })).status, 200);
+    const paused = (await runTool("founding.stages", "ceo", { clientId: cid })).body as { stages: { dueAt: string | null }[] };
+    assert.equal(F.sydneyDate(paused.stages[6].dueAt!), "2027-05-02");
+
+    // stage_update: roles, validation, effect
+    assert.equal((await runTool("founding.stage_update", "website", { clientId: cid, stage: "F1", note: "x" })).status, 403, "delivery and ceo only");
+    assert.equal((await runTool("founding.stage_update", "acquisition", { clientId: cid, stage: "F1", note: "x" })).status, 403);
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: "nope", stage: "F1", note: "x" })).status, 404);
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F9", note: "x" })).status, 400);
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F2", note: "sam@example.test said yes" })).status, 400, "email rejected");
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F2", blocker: "call 0412 345 678" })).status, 400, "phone rejected");
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F2", evidenceUrl: "ftp://example.test/x" })).status, 400, "non-http link rejected");
+    assert.equal(rows(cid).filter((r) => r.Stage === "F2")[0].Note ?? null, null, "a rejected update writes nothing");
+    const up = await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F0", done: true, hours: 2.5, evidenceUrl: "https://example.test/checklist", note: "Go-live checklist ticked", blocker: "" });
+    assert.equal(up.status, 200);
+    const f0 = rows(cid).find((r) => r.Stage === "F0")!;
+    assert.ok(f0.DoneAt && f0.Hours === 2.5 && f0.EvidenceUrl === "https://example.test/checklist" && f0.Note === "Go-live checklist ticked" && f0.UpdatedBy === "delivery" && f0.UpdatedAt);
+    assert.equal((await runTool("founding.stage_update", "ceo", { clientId: cid, stage: "F6", blocker: "waiting on the count" })).status, 200);
+    assert.equal(rows(cid).find((r) => r.Stage === "F6")!.UpdatedBy, "ceo", "UpdatedBy is the role");
+    assert.equal(rows(cid).length, 7, "updates do not add rows");
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F0", done: false })).status, 200);
+    assert.equal(rows(cid).find((r) => r.Stage === "F0")!.DoneAt, "", "done:false clears DoneAt");
+    // a client without rows (created before 0016) is seeded by the update too
+    raw.prepare(`DELETE FROM "FoundingStages" WHERE "FoundingClientId" = ?`).run(cid);
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F4", note: "counted" })).status, 200);
+    assert.equal(rows(cid).length, 7);
+    // no homeowner data got in
+    assert.ok(!/@|\b04\d{2}/.test(JSON.stringify(raw.prepare(`SELECT * FROM "FoundingStages"`).all())), "no email or phone stored");
+
+    // readOnly: founding.stages keeps working when agents are paused; founding.stage_update does not
+    process.env.AGENTS_ENABLED = "false";
+    try {
+      assert.equal((await runTool("founding.stages", "website", { clientId: cid })).status, 200, "read-only tool works while paused");
+      assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F1", note: "x" })).status, 423, "write tool is paused");
+    } finally {
+      delete process.env.AGENTS_ENABLED;
+    }
+    assert.equal((await runTool("founding.stage_update", "delivery", { clientId: cid, stage: "F1", note: "x" })).status, 200);
+    // the stage tools are not on the public count page
+    const tok = (raw.prepare(`SELECT "ViewToken" FROM "FoundingClients" WHERE id = ?`).all(cid)[0] as { ViewToken: string }).ViewToken;
+    assert.ok(!JSON.stringify(await CountPage({ params: Promise.resolve({ token: tok }) })).includes("Go-live"), "stages are not on /count");
+  } finally {
+    setD1ForTests(null);
+  }
+}
+
 console.log("founding:test ok");

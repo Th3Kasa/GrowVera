@@ -15,7 +15,7 @@
  *   Experiments  pipeline/optimizer.ts
  *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
  *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
- *   FoundingClients, FoundingVisits, FoundingLeads  src/lib/foundingStore.ts (Founding Offer count, D1 only)
+ *   FoundingClients, FoundingVisits, FoundingLeads, FoundingStages  src/lib/foundingStore.ts (Founding Offer count, D1 only)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -320,6 +320,24 @@ export const SCHEMA: TableSpec[] = [
       f("FirstReplyAt", "dateTime", false, "when the instant reply went out"),
       f("BookedAt", "dateTime", false, "when a booking carrying this lead id arrived"),
       f("Note", "longText", false),
+    ],
+  },
+  {
+    key: "foundingStages",
+    defaultName: "FoundingStages",
+    required: false,
+    purpose: "Founding Offer trial stages F0 to F6 per client: due and done dates, hours, blocker, an evidence link and a note (internal delivery tracking; no homeowner data, no names, emails or phones)",
+    fields: [
+      f("FoundingClientId"),
+      f("Stage", "select", true, "F0 | F1 | F2 | F3 | F4 | F5 | F6"),
+      f("DueAt", "dateTime", false, "empty = no fixed due date"),
+      f("DoneAt", "dateTime", false, "empty = not done"),
+      f("Hours", "number", false, "hours spent on the stage"),
+      f("Blocker", "longText", false, "what is in the way; never homeowner data"),
+      f("EvidenceUrl", "text", false, "a link only (http or https), never personal data"),
+      f("Note", "longText", false, "never homeowner data"),
+      f("UpdatedBy", "text", false, "the agent role that last changed the row"),
+      f("UpdatedAt", "dateTime"),
     ],
   },
 ];
