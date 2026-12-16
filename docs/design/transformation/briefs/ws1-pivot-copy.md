@@ -46,7 +46,7 @@ SEO drift column: filled where an H1 changes by more than half. Only the two ind
 | /leads-going-cold | WS5 | keep, re-point CTA | Fits Booked Ultra old-quote follow-up. | none |
 | /shared-vs-exclusive-solar-leads | WS5 | keep, re-point CTA | Supports "your own ads come only to you". | none |
 | /missed-calls | WS5 | keep, decide CTA | Text-back tooling came with the dropped plans. Guide stays useful, no redirect. Do not add a text-back product line. | none |
-| /seo-vs-ai-search | WS5 | keep, shrink footprint | The AI check is a bonus line now (plan section 3). | none |
+| /seo-vs-ai-search | WS5 | keep, shrink footprint | The Scorecard has no AI check now (owner, 16 Dec 2026), so the guide stops pointing at one. WS5 owns the line. | none |
 | /research/[slug] | WS5 | keep | Not touched by the pivot. | none |
 | /terms, /privacy, /disclaimer | WS3 | keep (WS3 edits) | Legal documents. | none |
 | /unsubscribe | WS1 | keep | Spam Act page. No offer wording. | none |
@@ -150,7 +150,13 @@ Keep "A good fit if" and "Not a fit if" lists unchanged. The first fit line chan
 >
 > Lead (W1-31): See how fast your business replies to an enquiry, which nearby installers are running ads, and what a homeowner sees when they look you up. Free, no logins. If you tick the box, one labelled test enquiry is sent to your business, and only then.
 
-The Scorecard sections themselves are WS2's v3. The Scorecard form and its risk note are unchanged.
+> Interim lead if WS2's v3 has not landed (W1-162): See what a homeowner sees when they look you up: your website enquiry path on a phone, and your Google reviews beside nearby installers. Free, no logins.
+
+The Scorecard sections themselves are WS2's v3. The Scorecard form and its risk note are unchanged. Next-steps line beside the form (W1-164, all pages that carry the form): 
+
+> Basem checks your website enquiry path on a phone, and your Google reviews beside nearby installers.
+
+The hero preview card (`ScorecardPeek`) loses its "AI answers that named you" row (W1-163).
 
 **10. Final band**
 
@@ -250,9 +256,9 @@ Rows are in W1-65. The SolarQuotes paragraph, source line and date stay (W1-67).
 >
 > Card 3 text: You see each booked visit as it is counted, on the way to 10.
 >
-> Note line: The free Scorecard shows how your business looks to a homeowner today. Get my free Scorecard.
+> Note line (W1-172, two checks): The free Scorecard checks two things: your website enquiry path on a phone, and your Google reviews beside nearby installers. Get my free Scorecard.
 
-Scripts to change with this (flag, not copy): `scripts/seo-html-check.mjs` requires the H2 to contain "What homeowners check before they call you back", and `scripts/landing-check.ts` expects exactly three Scorecard checks and a meta description that names the free Scorecard. See open question C.
+Scripts to change with this (flag, not copy): `scripts/seo-html-check.mjs` requires the H2 to contain "What homeowners check before they call you back", and `scripts/landing-check.ts` expects exactly three Scorecard checks and a meta description that names the free Scorecard. The full list of assertions is in section 14a.
 
 **6. Dates to know.** Unchanged. The three dated, sourced items and sources (checked 12 Dec 2026) already meet the bar.
 
@@ -388,7 +394,23 @@ Closing band, related links, title and meta: as solar. Title stays "Ducted Air C
 
 ## 6. /how-we-check
 
-H1 stays: "What the installer Scorecard checks, and what it does not". Its job is now to explain the Scorecard, so the page is kept. The three check sections, the sample and the answer block describe Scorecard v1 and are WS2's to update for v3 (referenced, not rewritten).
+H1 stays: "What the installer Scorecard checks, and what it does not". Its job is now to explain the Scorecard, so the page is kept. The Scorecard is now two checks (owner decision, Basem, 16 Dec 2026): the website enquiry path on a phone, and Google reviews beside nearby installers. The AI section is gone from this page. Copy below is the two-check version. Anything about reply speed, ads or other v3 sections is still WS2's.
+
+> Quotable definition (W1-166, 42 words): The free Scorecard is a one-page check of how an Australian solar, battery or ducted air conditioning (HVAC) installer looks to a homeowner. It looks at two things: the website enquiry path on a phone, and Google reviews next to nearby installers.
+>
+> Hero lead (W1-167): The free Scorecard is for Australian solar, battery and HVAC installers. It checks two public things. First, your website enquiry path on a phone. Second, your Google reviews beside nearby installers. It is free and needs no logins. Basem reads it before he emails it to you.
+>
+> Check cards (W1-168, two cards, was three): 1. Website enquiry path 2. Google reviews next to nearby installers
+>
+> "How is each check done?" list (W1-169): keep the website bullet and the Google bullet. Remove the AI bullet and the closing paragraph that links to /seo-vs-ai-search.
+>
+> Sample report (W1-165): two numbered panels (1. Website enquiry path, 2. Google reviews, next to nearby installers), then "Fixes to look at first (sample)". The "3. Bonus: AI assistant answers" panel is removed.
+>
+> Limits, not checked (W1-171): Anything private. It reads public pages and your public Google reviews.
+>
+> Limits, passwords (W1-171): No. The Scorecard reads public pages and your public Google reviews. The form asks for no password.
+>
+> Meta description (W1-170): Exactly what the free installer Scorecard checks on your website enquiry path and Google reviews, how each check is done, and what it leaves out.
 
 > Steps heading: What happens after I ask for a Scorecard?
 >
@@ -482,8 +504,8 @@ Footer legal column, copyright line and ABN stay. MobileActionBar: label "Get my
 | sub (answer-first) | rewrite | W1-60 and W1-61 |
 | answer (quotable) | rewrite | Sections 4 and 5, item 9 |
 | problem | rewrite | Hedged, no behaviour claim as fact (sections 4 and 5, item 3) |
-| checksTitle, checksIntro, checks | retire | Replaced by "What is set up" cards. The free Scorecard is one note line. WS2 owns v3 content. |
-| shiftTitle, shiftNote, shiftAside, shift (search and answer mock data) | retire | The AI-answer section is not the offer. The Scorecard keeps a bonus line only if WS2 keeps it. |
+| checksTitle, checksIntro, checks | retire | Replaced by "What is set up" cards. The free Scorecard is one note line (two checks, W1-172). Decided by Basem, 16 Dec 2026. |
+| shiftTitle, shiftNote, shiftAside, shift (search and answer mock data) | retire | The AI-answer section is not the offer, and the Scorecard has no AI check. Decided by Basem, 16 Dec 2026 (W1-173). |
 | dated | keep | Unchanged, sourced and dated |
 | worked | rewrite | W1-65 to W1-68. `WORKED_EXAMPLES` constants change to include visits (10) and drop the "unanswered per week" fields. |
 | followUp | rewrite | Items 7 in sections 4 and 5 |
@@ -503,7 +525,7 @@ Footer legal column, copyright line and ABN stay. MobileActionBar: label "Get my
 | /about title | About Basem, Founder | keep |
 | /about description | W1-40 BEFORE | W1-40 AFTER |
 | /how-we-check title | What the Installer Scorecard Checks | keep |
-| /how-we-check description | Exactly what the free installer Scorecard checks on your enquiry path, Google reviews and AI answers, how each check is done, and what it leaves out. | keep until WS2's v3 lands |
+| /how-we-check description | Exactly what the free installer Scorecard checks on your enquiry path, Google reviews and AI answers, how each check is done, and what it leaves out. | W1-170: Exactly what the free installer Scorecard checks on your website enquiry path and Google reviews, how each check is done, and what it leaves out. |
 | /book title | Book a Free Call for Solar & HVAC Installers | keep |
 | /book description | W1-120 BEFORE | W1-120 AFTER |
 | /audit/received title | Free check request | Free Scorecard request |
@@ -551,9 +573,31 @@ Footer legal column, copyright line and ABN stay. MobileActionBar: label "Get my
 ## 14. Open questions for the owner
 
 A. Primary action. Home leads with "Apply for one of the 5 places" and keeps the Scorecard as the second action. Industry pages keep the Scorecard form in the first screen (their bar) and add the trial as a text link. The pivot says the Scorecard leads to the trial without a hard sell. Is that the right order on each page?
-B. Industry pages drop the AI search-or-answer section and the three Scorecard-check cards. WS2 decides whether the AI check survives as a bonus line. Drop now, or wait?
-C. Check scripts. `scripts/landing-check.ts` and `scripts/seo-html-check.mjs` assert the old structure (three checks, the "What homeowners check..." H2, the meta description naming the Scorecard). Who updates them with the copy?
+B. DECIDED by Basem, 16 Dec 2026 (this was the owner's "question 8"): industry pages drop the AI search-or-answer section and the three Scorecard-check cards, and the free Scorecard goes out without the AI section anywhere. It is two checks: the website enquiry path on a phone, and Google reviews beside nearby installers. Rows W1-162 to W1-176 in legal-proposals/ws1.md carry the wording. WS2 no longer decides this.
+C. Check scripts. `scripts/landing-check.ts`, `scripts/seo-html-check.mjs` and `scripts/how-we-check-check.ts` assert the old structure. They need updating at build time, with the copy, in the same change (list in section 14a). Who does it? Default: whoever builds WS1.
 D. The legal questions 1 to 9 at the end of `legal-proposals/ws1.md` (offer name, the kept "I'll get you 10" sentence, the video, "instant", places timing, booked or attended).
+
+## 14a. Scripts that assert the AI check (update at build time)
+
+The Scorecard drops its AI section (Basem, 16 Dec 2026). These assertions fail until they are changed. Nothing here was edited.
+
+| File and line | Asserts today | Change |
+|---|---|---|
+| `scripts/landing-check.ts` line 109 (also header comment lines 5 to 6) | `ind.checks.length !== 3` ("needs exactly 3") | Drop the check, or require 0 once W1-172 removes `checks`. Header comment says "exactly 3 checks". |
+| `scripts/landing-check.ts` lines 123 to 128 | `ind.shift` has `answer.names` and every mock name is on the FICTIONAL_BUSINESSES list | Remove with W1-173 (the shift mock goes). |
+| `scripts/landing-check.ts` lines 107 to 108 | `ind.answer.a` is 40 to 60 words | Keep. The new quotable answers (sections 4 and 5, item 9) must still land in 40 to 60. |
+| `scripts/landing-check.ts` line 113 | each page has a "Can you promise ... recommended?" FAQ with an honest "No" | Conflicts with W1-76 and W1-81, which replace that FAQ. Update the regex with W1-76 and W1-81. Not new, but it fails at the same build. |
+| `scripts/seo-html-check.mjs` line 278 | `/how-we-check` shows the headings "1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)" | Delete the "3. Bonus..." entry (W1-165). |
+| `scripts/seo-html-check.mjs` line 298 | `/how-we-check` includes the text "AI assistants" | Delete the assertion. Nothing on the page says it after W1-166 to W1-171. |
+| `scripts/seo-html-check.mjs` line 448 | each industry page shows "What homeowners check before they call you back" | Replace with the new "What is set up" heading (W1-172). |
+| `scripts/seo-html-check.mjs` line 449 | each industry page shows every `industry.checks` title | Delete (checks retired). |
+| `scripts/seo-html-check.mjs` line 456 | each industry page shows the AI mock's business names (`industry.shift.answer.names`) | Delete (W1-173). |
+| `scripts/how-we-check-check.ts` line 94 | same four headings as seo-html-check line 278 | Same change. |
+| `scripts/how-we-check-check.ts` line 140 | rendered page includes "AI assistants" for every PUBLIC_ENGINES setting | Delete. The engine-name checks next to it (lines 137 to 138) can stay as a guard. |
+| `scripts/how-we-check-check.ts` lines 61 to 73 | sample questions match `buildPrompts(..., "mini")`, `FREE_CHECK_METHOD.questions` equals the question count, assistant cap equals `maxAssistants` | The sample data (`rows`, `questions`) belongs to the AI check. Remove with W1-165 and the matching `sampleCheck.ts` fields, or leave the data and the test if the pipeline still uses it. Owner call. |
+| `scripts/seo-check.ts` line 129 | Service `serviceType` is "AI visibility / answer engine optimisation for ${audience}" | Change to the W1-175 value. WS2 changes `plans.ts` at the same time. |
+| `scripts/seo-check.ts` line 62 | a fixture offer titled "Free AI Visibility Check" | Check whether it is a fixture only. If it mirrors `tiers.ts`, WS2 renames it. |
+| `scripts/pricing-check.ts` | bans "Full AI Visibility Audit" and other retired names; no AI-check assertion found | No change for this decision. |
 
 ## 15. Claims run
 
@@ -564,7 +608,7 @@ Run on 16 Dec 2026 with `findBannedClaims` (`src/lib/claims.ts`, engine rules of
 | Every AFTER cell in legal-proposals/ws1.md (W1-01 to W1-161) | 100 | 0 |
 | Every blockquote line in this brief (H1s, answer paragraphs, headings, body lines) | 149 | 0 |
 
-Total: 249 strings, 0 hits. The first run flagged one note cell (W1-152, the word "guarantee" inside an instruction, not copy). It was reworded and the rerun is clean.
+Total: 249 strings, 0 hits. Added 16 Dec 2026 for the Scorecard AI removal: 12 new AFTER strings (W1-162 to W1-176, plus the two-check note line), 0 hits. The first run flagged one note cell (W1-152, the word "guarantee" inside an instruction, not copy). It was reworded and the rerun is clean.
 
 H1s checked: home "10 booked quote visits in 60 days, free until 10 are counted"; solar "Solar installer leads, counted as booked quote visits"; HVAC "Ducted air conditioning leads, counted as booked quote visits". All pass.
 
