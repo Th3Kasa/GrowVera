@@ -437,7 +437,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "Is the ad account mine?",
-    a: "Yes. Your Meta ad account, Facebook page, Instagram account, calendar and booking tool stay yours, and so do the leads and bookings from your ads. We work through access you give us, and you can remove it at any time. We never buy, sell or share your leads.",
+    a: "Yes. Your Meta ad account, Facebook page, Instagram account, calendar and booking tool stay yours, and so do the leads and bookings from your ads. We work through access you give us, and you can remove it at any time.",
   },
   {
     q: "How much does it cost?",
