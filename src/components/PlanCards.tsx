@@ -11,7 +11,7 @@ const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla
 
 /**
  * The three paid plans as cards, in order: Stop the Leaks, Local Growth, Full Pipeline (recommended).
- * Each card: name, one-line tagline, price, button, up to five short highlights. The full work list
+ * Each card: name, one-line tagline, who it fits, price, button, three short highlights. The full work list
  * (deliverables, background, not included) sits behind "Everything included" so the cards stay readable.
  * Prices, fit and deliverables come from src/lib/plans.ts and src/lib/tiers.ts. On /book (`onBookPage`) the buttons scroll to the calendar. `compact` (used on /book) keeps
  * name, price, the tagline and the button: no work lists, delivery lines or shared terms.
@@ -55,6 +55,8 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
               <div style={{ display: "grid", gap: "0.4rem" }}>
                 <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.15 }}>{plan.name}</h3>
                 {plan.tagline && !compact ? <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text)", lineHeight: 1.45 }}>{plan.tagline}</p> : null}
+                {/* Size band at a glance, the way installers think about it: crews, lead channels, territory. */}
+                {plan.fit && !compact ? <p data-plan-fit="" style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.45 }}>{`Fits: ${plan.fit.charAt(0).toLowerCase() + plan.fit.slice(1)}`}</p> : null}
               </div>
               <div style={{ display: "grid", gap: "0.25rem", paddingBottom: "1.1rem", borderBottom: "1px solid var(--color-border)" }}>
                 <p className="tnum" style={{ margin: 0, display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.15rem 0.45rem", color: "var(--color-text)" }}>
