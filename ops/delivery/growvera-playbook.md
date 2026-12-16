@@ -1,14 +1,15 @@
-# GrowVera playbook: running each plan on GrowVera itself
+# GrowVera playbook: running the Booked packages on GrowVera itself
 
-GrowVera runs its own plan work on growvera.com.au, so clients can see real, dated records. Those records show the system working. They don't show what a client will get, and this page promises no leads, rankings or revenue.
+GrowVera runs the parts of its own package work that make sense on growvera.com.au, so clients can see real, dated records. Those records show the system working. They don't show what a client will get, and this page promises no leads, rankings or revenue.
 
-The per-plan checklists are in this folder:
+**16 Dec 2026, business change (owner decision):** the packages are Booked, Booked Plus and Booked Ultra. Stop the Leaks, Local Growth and Full Pipeline are retired, and their checklist files (`enquiry-fix.md`, `local-growth.md`, `multi-crew.md`) are stubs. The package process is in `ops/delivery/service-pipelines.md` §4 to §6, with one file per new deliverable:
 
-- `enquiry-fix.md` (Stop the Leaks)
-- `local-growth.md` (Local Growth)
-- `multi-crew.md` (Full Pipeline)
-
-<!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
+- `hot-day-hvac-ads.md`
+- `no-show-rebooking.md`
+- `non-booker-call-list.md`
+- `google-ads-setup.md`
+- `video-ad.md`
+- `old-quote-chase.md`
 
 Shared references, used by the checklists above:
 
@@ -18,9 +19,11 @@ Shared references, used by the checklists above:
 - `rebate-requote-sprint.md`
 - `monthly-report.md`
 
+`missed-call-text-back.md` isn't part of the Booked packages: it texts callers, and SMS to homeowners waits for Basem's approval. Keep it as reference only.
+
 ## Owner decisions this playbook follows
 
-- **GrowVera has no Google Business Profile.** It works by phone and video only. Google allows a profile only for a business with premises customers visit, or one that travels to its customers. So the profile items (clean-up, four updates a month, review requests and replies) are shown on the first client, with that client's written OK. GrowVera doesn't run them on itself.
+- **GrowVera has no Google Business Profile.** It works by phone and video only. Google allows a profile only for a business with premises customers visit, or one that travels to its customers. So anything that needs a profile (profile checks and review replies) isn't run on GrowVera itself. The Booked packages don't include profile updates.
 - **Stand-ins, labelled.** Some items can't be done honestly on GrowVera:
   - review requests after installs;
   - follow-up on quotes;
@@ -44,24 +47,32 @@ Save each item with its date, in a private place (not this repository).
 
 ## Step 2: Monthly steps on GrowVera
 
-| Plan item | On GrowVera | Real or stand-in |
+GrowVera doesn't run Meta or Google ads for installers on itself, and it has no homeowner customers. So most package items can't be run for real here. The table says which can, and which are stand-ins or don't apply.
+
+| Package item | On GrowVera | Real, stand-in or n/a |
 |---|---|---|
-| Tap-to-call and quote button on core pages (Stop the Leaks) | Check the home, industry and /book pages on a phone and log the result. | Real |
-| Business details tagged (Stop the Leaks) | Re-run the validators on the core pages; log the result. | Real |
-| 90-day action list (Stop the Leaks) | Keep GrowVera's own list, updated monthly. | Real |
-| Profile clean-up and 4 updates a month | Not on GrowVera (no profile). Shown on the first client, with written OK. | Client demo |
-| Review requests and reply drafts | Stand-in: a sample request and reply on test data. | Stand-in |
-| Follow-up on quotes and missed enquiries | Stand-in: the follow-up sequence run on test leads in a test pipeline. | Stand-in |
-| Missed-call text-back (Local Growth, Stop the Leaks) | Stand-in: text-back run on a test number, per `missed-call-text-back.md`. Labelled test data only. | Stand-in |
-| Job software triggers: quote follow-up, review requests, lead-source tags (Local Growth, Full Pipeline) | Stand-in: the triggers in `job-software-triggers.md` checked on test jobs in a test account. Labelled test data only. | Stand-in |
-| Response test (Local Growth, Full Pipeline) | Real: one labelled test enquiry through GrowVera's own form, with the reply time logged. | Real |
-| Monthly client report in Evidence (`monthly-report.md`) | Real: the six sections, built from GrowVera's own records, as a dated PDF. The Business Profile sections show as not applicable, because GrowVera has no profile. | Real |
-| Routing across lead sources | Stand-in: test enquiries from labelled sample sources. | Stand-in |
-| 1 new page a month (Local Growth) or 3 to 4 a month (Full Pipeline) | Real pages on growvera.com.au, written to the same rules and checked with `src/lib/claims.ts`. | Real |
-| Directory details match | Real for the directories GrowVera is listed on; log each. | Real |
-| Search and AI visibility check | Real: Step 1 checks, re-run monthly. | Real |
-| Quote-page improvements | Real: one logged change a month to /book or the free-check form, with before and after enquiry counts. | Real |
-| Review calls | Not applicable to GrowVera itself. | n/a |
+| Instant reply with a booking link (Booked) | Stand-in: a labelled test lead through a test Instant Form or GrowVera's own free-check form, with the reply time logged. Test data only. | Stand-in |
+| Reminders before each visit (Booked) | Stand-in: a test booking in a test Cal.com event. Email only. | Stand-in |
+| Live count page and monthly 1-page report (Booked) | Real for GrowVera's own free-check and call bookings, built from its own records as a dated PDF (`monthly-report.md`). Spend, leads, booked visits and cost per booked visit only where those records exist. | Real |
+| Enquiry path check: tap-to-call, quote button, form test (Booked) | Check the home, industry and /book pages on a phone and log the result. | Real |
+| New ads each month (all packages) | Not run for installers on GrowVera. Any GrowVera ad is the owner's call and is claims-checked the same way. | n/a |
+| Retargeting (Booked Plus) | Not applicable. | n/a |
+| Hot-day HVAC ads (Booked Plus) | Not applicable: GrowVera isn't an HVAC installer. | n/a |
+| No-show rebooking email (Booked Plus) | Stand-in: the process in `no-show-rebooking.md` run on a test booking marked as a no-show. Test data only. | Stand-in |
+| Daily call list (Booked Plus) | Stand-in: `non-booker-call-list.md` run on test leads. | Stand-in |
+| Review request after each install (Booked Plus) | Stand-in: a sample request on test data. GrowVera has no installs. | Stand-in |
+| Weekly numbers email (Booked Plus) | Real: GrowVera's own weekly numbers, from records. | Real |
+| Google Ads set-up (Booked Ultra) | Not applicable unless Basem decides to run Google ads for GrowVera. | n/a |
+| Video ad from client footage (Booked Ultra) | Not applicable: GrowVera has no client footage. | n/a |
+| Landing page each month (Booked Ultra) | Real pages on growvera.com.au, written to the same rules and checked with `src/lib/claims.ts`. | Real |
+| Old quotes chased at 14, 30 and 60 days (Booked Ultra) | Stand-in: `old-quote-chase.md` run on test quotes in a test pipeline. | Stand-in |
+| Battery re-quotes (Booked Ultra) | Not applicable: dates unconfirmed, and GrowVera has no battery quotes. | n/a |
+| Every lead source gets the same first reply (Booked Ultra) | Stand-in: test enquiries from labelled sample sources. | Stand-in |
+| Directory check (Booked Ultra) | Real for the directories GrowVera is listed on; log each. | Real |
+| Quote-page check (Booked Ultra) | Real: one logged change a month to /book or the free-check form, with before and after enquiry counts. | Real |
+| Cost per job won by lead source (Booked Ultra) | Not applicable: GrowVera has no jobs won by source. | n/a |
+| Business details tagged and a 90-day action list | Dropped with the leak-fix plans. GrowVera still re-runs the site validators on its core pages and keeps its own action list, as good practice. | Real |
+| Monthly and fortnightly calls | Not applicable to GrowVera itself. | n/a |
 
 Tag every link GrowVera places elsewhere with `utm_source`, `utm_medium` and `utm_campaign`, for example `?utm_source=newsletter&utm_medium=email&utm_campaign=dec-2026`. `src/lib/attribution.ts` then records where each free-check enquiry came from.
 

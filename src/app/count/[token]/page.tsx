@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Section, body, h1, h2, mono, muted } from "@/components/home/ui";
 import { REASON_LABEL, type ExcludeReason } from "@/lib/founding";
-import { clientSafeCount, foundingReady, getClientByToken, listVisits } from "@/lib/foundingStore";
+import { clientSafeCount, foundingReady, getClientByToken, listLeads, listVisits } from "@/lib/foundingStore";
 
 /** A client's private count page: noindex, never in the sitemap, and robots.txt disallows /count/. */
 export const metadata: Metadata = { title: "Your booked quote visit count | GrowVera", robots: { index: false, follow: false, nocache: true } };
@@ -15,8 +15,15 @@ export default async function CountPage({ params }: { params: Promise<{ token: s
   if (!foundingReady()) notFound();
   const client = await getClientByToken(token);
   if (!client) notFound();
-  const visits = await listVisits(client.id);
-  const { business, summary, list } = clientSafeCount(client, visits.map((v) => v.fields));
+  const [visits, leads] = await Promise.all([listVisits(client.id), listLeads(client.id)]);
+  const { business, summary, list, funnel } = clientSafeCount(client, visits.map((v) => v.fields), new Date(), leads.map((l) => l.fields));
+  const fastShare = funnel.answeredFastPct === null ? "n/a" : `${funnel.answeredFastPct}% (${funnel.answeredFast} of ${funnel.leads})`;
+  const numbers: [string, string][] = [
+    ["Leads", String(funnel.leads)],
+    ["Answered in 5 min or less", fastShare],
+    ["Booked", String(funnel.booked)],
+    ["Showed", String(funnel.showed)],
+  ];
   // Not-counted items: the reason only. No reference, no suburb, no dates beyond the counts.
   const reasons = Object.entries(summary.excludedByReason) as [ExcludeReason, number][];
   const cell = { padding: "0.6rem 0.75rem", borderBottom: "1px solid var(--color-border, #e5e5e5)", textAlign: "left" as const };
@@ -31,7 +38,17 @@ export default async function CountPage({ params }: { params: Promise<{ token: s
         <strong style={{ fontSize: "var(--step-5, 2rem)" }}>{summary.counted} of {summary.target}</strong> booked quote visits counted.
       </p>
 
-      <h2 style={h2}>Counted bookings</h2>
+      <h2 style={h2}>From lead to visit</h2>
+      <dl style={{ ...body, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "var(--space-3)", margin: 0 }}>
+        {numbers.map(([label, value]) => (
+          <div key={label}>
+            <dt style={muted}>{label}</dt>
+            <dd style={{ margin: 0, fontSize: "var(--step-3, 1.5rem)", fontWeight: 600 }}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 style={{ ...h2, marginTop: "var(--space-5)" }}>Counted bookings</h2>
       {list.length ? (
         <div style={{ overflowX: "auto" }}>
           <table style={{ borderCollapse: "collapse", width: "100%", fontSize: "var(--step-2)" }}>

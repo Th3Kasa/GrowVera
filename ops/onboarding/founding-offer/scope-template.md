@@ -4,7 +4,7 @@ Terms clause 20(a): "The written scope you sign before any ads run sets out the 
 
 Fill every blank at the first meeting. Sign before any ad runs. Keep a copy for both sides. Placeholders only: do not paste real names, emails or phone numbers into this file in the repo. Fill a copy outside the repo.
 
-Plan names and prices: check against src/lib/plans.ts before each use.
+Package names and prices: check against src/lib/plans.ts before each use.
 
 ## 1. The parties
 
@@ -20,14 +20,14 @@ Plan names and prices: check against src/lib/plans.ts before each use.
 
 | Field | Entry |
 |---|---|
-| Trade or trades (solar, battery and/or ducted HVAC) | [TRADE] |
+| Trade or trades (solar, battery and ducted HVAC together; one or more) | [TRADE] |
 | Service area, postcode list (the count matches on postcode) | [POSTCODE_LIST] |
 | Suburbs (optional, display only) | [SUBURBS] |
 | Services in scope, one line each | [SERVICES] |
 
 ### Booking set-up details
 
-The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
+The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Cal.com sends confirmations and reminders (default email text on Free). Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
 
 | Field | Entry |
 |---|---|
@@ -37,22 +37,25 @@ The booking tool is Cal.com, in the client's name. Homeowner names, addresses an
 | Maximum visits per day | [MAX_PER_DAY] |
 | Buffer between visits | [BUFFER] |
 | Calendar (Google or Microsoft 365) | [CALENDAR_TYPE]; account email: [CALENDAR_ACCOUNT_EMAIL] |
-| Cal.com account in the client's name, GrowVera as admin or team member | [ ] exists  [ ] created during onboarding with our help |
-| Reminders | [ ] email only (free)  [ ] email plus SMS, billed to the client's account (needs the client's written yes) |
+| Cal.com account owned by the client. Access: Teams trial, or the client sets it up with us on a screen share (open decision for Basem; never passwords) | [ ] exists  [ ] created during onboarding with our help |
+| Reminders | Cal.com email, default text (free). No SMS to homeowners. |
 | Meta ad account ID | [AD_ACCOUNT_ID] |
 | Facebook page name | [PAGE_NAME] |
 | Ad go-live date | [DATE] |
 
-## 3. Plan and price (Terms clause 20(e))
+## 3. Package and price (Terms clause 20(e))
 
 Terms clause 20(e): "At our first meeting, and before any ad runs, we agree in writing which plan you move to (Local Growth or Full Pipeline) and its monthly price. It is recorded in the scope."
 
-Tick one. Plan facts as they render from src/lib/plans.ts. Check against src/lib/plans.ts before each use.
+The free trial runs at the Booked level of service. After the 10 counted visits the client picks one package. Tick one. Package facts follow the pivot of 16 Dec 2026; check against src/lib/plans.ts before each use.
 
-- [ ] Local Growth. Starting price A$1,350 a month. Term: 3-month minimum, then month to month.
-- [ ] Full Pipeline. Starting price A$2,450 a month. Term: month to month from the first payment.
+- [ ] Booked. From $990 a month.
+- [ ] Booked Plus. From $1,650 a month.
+- [ ] Booked Ultra. From $2,950 a month.
 
-Monthly price agreed for this client: A$[AGREED_MONTHLY_PRICE] a month.
+All three are month to month: no minimum term, no setup fee, no fee per kW, lead or visit.
+
+Monthly price agreed for this client: $[AGREED_MONTHLY_PRICE] a month.
 
 ## 4. Ad budget (Terms clause 20(d))
 
@@ -60,7 +63,7 @@ Terms clause 20(d): "The daily or monthly ad budget is agreed in the scope. You 
 
 | Field | Entry |
 |---|---|
-| Ad budget (daily or monthly) | A$[AD_BUDGET] [per day / per month] |
+| Ad budget (daily or monthly) | $[AD_BUDGET] [per day / per month] |
 | Paid to Meta from | the client's own ad account, by the client's own payment method |
 
 ## 5. What counts as a booked quote visit (Terms clause 20(b))

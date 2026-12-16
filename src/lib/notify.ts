@@ -16,6 +16,12 @@ function sender(): string {
 export interface SendOptions {
   /** Extra message headers, e.g. List-Unsubscribe on marketing mail. */
   headers?: Record<string, string>;
+  /** Display name for the From header; the address stays the authenticated mailbox. */
+  fromName?: string;
+  /** Reply-To address (for example the installer's own email on a Founding Offer reply). */
+  replyTo?: string;
+  /** The recipient is a homeowner: keep the address and any send error out of the logs. */
+  redactRecipient?: boolean;
 }
 
 /**
@@ -27,7 +33,7 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
   const user = sender();
 
   if (!pass) {
-    console.log(`[notify] (no SMTP configured) → ${to}: ${subject}`);
+    console.log(`[notify] (no SMTP configured) → ${opts.redactRecipient ? "(recipient withheld)" : to}: ${subject}`);
     return false;
   }
 
@@ -38,13 +44,14 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
       secure: true,
       auth: { user, pass },
     });
-    const info = await transport.sendMail({ from: `GrowVera <${user}>`, to, subject, text, ...(opts.headers ? { headers: opts.headers } : {}) });
+    const info = await transport.sendMail({ from: `${(opts.fromName ?? "GrowVera").replace(/[<>"\r\n]/g, "").trim() || "GrowVera"} <${user}>`, to, subject, text, ...(opts.replyTo ? { replyTo: opts.replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}) });
     // Proof that Zoho took the message, so a missing alert can be traced: the
     // Message-ID and Zoho's SMTP reply. No address or subject (they carry personal details).
     console.log("[notify] sent:", info.messageId, String(info.response ?? "").slice(0, 120));
     return true;
   } catch (err) {
-    console.error("[notify] send failed:", err);
+    if (opts.redactRecipient) console.error(`[notify] send failed: ${(err as { code?: string }).code ?? (err as Error).name}`);
+    else console.error("[notify] send failed:", err);
     return false;
   }
 }

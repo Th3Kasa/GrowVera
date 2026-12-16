@@ -237,6 +237,10 @@ CREATE TABLE IF NOT EXISTS "FoundingClients" (
   "RepeatHashing" INTEGER,
   "Options" TEXT,
   "Notes" TEXT,
+  "PageId" TEXT,
+  "BookingUrl" TEXT,
+  "SenderName" TEXT,
+  "ReplyTo" TEXT,
   "extra" TEXT
 );
 
@@ -257,6 +261,22 @@ CREATE TABLE IF NOT EXISTS "FoundingVisits" (
   "ExcludeReason" TEXT,
   "Note" TEXT,
   "CreatedAt" TEXT,
+  "LeadgenId" TEXT,
+  "ShowedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Founding Offer Meta leads: leadgen id, page id and timestamps only; never a name, email, phone or address (the contact is fetched from Meta at send time and dropped)
+CREATE TABLE IF NOT EXISTS "FoundingLeads" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "FoundingClientId" TEXT,
+  "LeadgenId" TEXT,
+  "PageId" TEXT,
+  "ReceivedAt" TEXT,
+  "FirstReplyAt" TEXT,
+  "BookedAt" TEXT,
+  "Note" TEXT,
   "extra" TEXT
 );
 
