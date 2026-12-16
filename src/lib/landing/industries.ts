@@ -137,7 +137,7 @@ export interface Industry {
   dated?: {
     title: string;
     intro: string;
-    items: readonly { when: string; text: string }[];
+    items: readonly { when: string; text: string; source?: { label: string; href: string } }[];
     sources: readonly { label: string; href: string }[];
     /** ISO date the sources were checked. */
     checkedOn: string;
@@ -218,19 +218,19 @@ export const INDUSTRIES: readonly Industry[] = [
     path: "/hvac",
     title: "Ducted Air Conditioning Leads for HVAC Installers | GrowVera",
     metaDescription: "Ducted air conditioning leads for HVAC installers in Australia. A free Enquiry & Visibility Scorecard checks your enquiry path, reviews and AI answers.",
-    h1: "Ducted air conditioning leads: the first clear quote often wins",
+    h1: "Ducted air conditioning leads: what households check first",
     photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
-      q: "Which ducted air conditioning leads get answered first?",
-      a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
+      q: "What does the Scorecard check for ducted air conditioning leads?",
+      a: "Ducted air conditioning leads often start with an enquiry sent from a phone. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems, so you know which fix to look at first.",
     },
-    sub: "For ducted air conditioning installers. On the first hot days, households ask several firms for a price and often reply to whichever clear quote lands first. Your free Scorecard shows how your enquiry form works on a phone, where your Google rating sits next to nearby installers and, as a bonus, who AI assistants name for ducted systems.",
+    sub: "For ducted air conditioning installers: a free Scorecard of what households see when they look you up.",
     limit: HVAC_LIMIT,
     problem: {
-      title: "Enquiries land on a hot day, while your team is on the roof",
+      title: "Enquiries can land on a hot day, while your team is on the roof",
       paras: [
-        "On the first hot stretch of the season the phone and the enquiry form both light up. Your team is in a roof space or on a ladder, and the form sits unread until the van is back.",
-        "A household that has just lost its cooling wants a price, so it writes to several firms and reads whatever arrives first. If your reply comes after theirs, or the form was awkward on a phone, your quote may be read second. A buried phone number and a thin review count can show before you say a word.",
+        "When it turns hot, the phone and the enquiry form can both light up while your team is in a roof space or on a ladder.",
+        "A household that wants a price can write to several firms from its phone. A buried phone number, an awkward form or a thin review count is visible before you say a word.",
       ],
     },
     checksTitle: "What homeowners check before they call you back about a ducted quote",
@@ -272,7 +272,7 @@ export const INDUSTRIES: readonly Industry[] = [
       items: [
         { when: "Now to 30 June 2027", text: "In eligible NSW postcodes, a larger air conditioner discount runs until June 2027 or until funding runs out. Installs must be finished by 30 June 2027." },
         { when: "No set end date", text: "Outside those postcodes, the NSW Energy Savings Scheme discount on efficient air conditioners has no closing date as of December 2026." },
-        { when: "How it is paid", text: "The discount comes off the installer's quote through an Accredited Certificate Provider. The household signs a nomination form before the install." },
+        { when: "Before each install", text: "The discount comes off the installer's quote through an Accredited Certificate Provider. The household signs a nomination form before the install.", source: { label: "Energy NSW: air conditioner upgrade incentive", href: "https://www.energy.nsw.gov.au/households/grants-rebates/household-energy-saving-upgrades/air-conditioner-upgrade-incentive" } },
       ],
       sources: [
         { label: "Energy NSW: air conditioner discount", href: "https://www.energy.nsw.gov.au/aircon-discount" },
@@ -293,7 +293,7 @@ export const INDUSTRIES: readonly Industry[] = [
         { label: "One enquiry is worth about", value: formatAud(hvacPerEnquiry) },
         { label: `${hvacEx.hotWeekendEnquiries} enquiries on one hot weekend, about`, value: `${formatAud(hvacWeekendTotal)} in all` },
       ],
-      shared: { text: "If you buy shared enquiries, the same household may be asking several installers at once. You are then racing the others to the first clear quote. Enquiries from your own site don't have that crowd, as long as the form works on a phone." },
+      shared: { text: "If you buy shared enquiries, the same household may be asking several installers at once. Enquiries from your own site don't have that crowd, as long as the form works on a phone." },
     },
     followUp: {
       eyebrow: "After the enquiry",
@@ -339,19 +339,19 @@ export const INDUSTRIES: readonly Industry[] = [
     path: "/solar-and-battery",
     title: "Solar & Battery Installer Marketing, Australia | GrowVera",
     metaDescription: "Solar installer leads in Australia: a free Enquiry & Visibility Scorecard checks your quote path, Google reviews and AI answers about batteries.",
-    h1: "Solar installer leads: the clearest reply often wins",
+    h1: "Solar installer leads: what homeowners see before they choose",
     photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
-      q: "What decides which solar installer leads win after the rebate news?",
-      a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
+      q: "What does the Scorecard check for solar installer leads?",
+      a: "Solar installer leads often start with a battery quote request sent from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix to look at first.",
     },
-    sub: "Built for Australian solar and battery installers. Homeowners now ask several of you for a battery quote, and the clearest reply often wins the call. Your free Scorecard shows what they see: how easy a quote is to request, how your Google reviews compare with nearby installers and, as a bonus, which installers AI assistants name.",
+    sub: "For solar and battery installers: a free Scorecard of what homeowners see when they look you up.",
     limit: SOLAR_LIMIT,
     problem: {
-      title: "The 2027 rebate has homeowners asking three installers at once",
+      title: "Homeowners can compare installers from their phone",
       paras: [
-        "A homeowner reads that the battery discount is changing and asks for quotes. Three replies come back. The one that explains the dates plainly, and is easy to answer on a phone, tends to get the call. The others may get a polite no, or silence.",
-        "You do the site visit and build the number, then the job goes to whoever was clearer sooner. A hidden quote button, a thin Google profile or a battery page silent on the dates can send a homeowner to the next name.",
+        "The battery discount steps down through 2027, so homeowners are reading about the dates and asking for quotes. In a few minutes, a homeowner can open several installers' sites and Google profiles.",
+        "A hidden quote button, a thin Google profile or a battery page that says nothing about the dates is visible in that comparison. The Scorecard shows you what they can see.",
       ],
     },
     checksTitle: "What homeowners check before they call you back on a battery quote",

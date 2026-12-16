@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, Phone } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Check, Phone } from "@phosphor-icons/react/dist/ssr";
 import ScorecardForm, { ScorecardRiskNote, type ScorecardTrade } from "@/components/ScorecardForm";
 import { StepsPricingSection } from "@/components/home/sections";
 import { BookLink, CastHead, CTA, Eyebrow, Section, SectionHead, body, h1, h2, h3, muted } from "@/components/home/ui";
@@ -38,7 +38,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
 
       {/* 1. Hero: the trade, one line on the three checks, then step 1 of the form. */}
       <section id="hero" aria-labelledby="industry-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "var(--space-4)" }}>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-center">
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 items-start">
           <div className="lg:col-span-7">
             <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: industry.name }]} />
             <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-display)", fontSize: "1rem", fontWeight: 600, color: "var(--color-accent-deep)", margin: "0 0 var(--space-2)" }}>
@@ -60,19 +60,23 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
             <ScorecardRiskNote />
             {/* The existing honest-limit sentence, moved up from the FAQ. */}
             <p style={{ ...muted, fontSize: "0.9rem", margin: "0.75rem 0 0", maxWidth: "38rem" }}>{industry.limit}</p>
+            {/* Four deliverables, the same three checks the Scorecard runs plus the fix order. No results. */}
+            <ul aria-label="What the Scorecard covers" style={{ listStyle: "none", margin: "1.25rem 0 0", padding: 0, display: "grid", gap: "0.55rem" }}>
+              {industry.heroTicks.map((t) => (
+                <li key={t} style={{ ...body, display: "flex", gap: "0.6rem", alignItems: "flex-start", color: "var(--color-text)" }}>
+                  <span aria-hidden="true" style={{ flex: "0 0 auto", marginTop: "0.2rem", width: "1.25rem", height: "1.25rem", borderRadius: "999px", background: "var(--ink-900)", color: "#fff", display: "grid", placeItems: "center" }}>
+                    <Check size={12} weight="bold" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
-          {/* Desktop only: the made-up AI-style answer. No illustration in the hero. */}
-          <div className="hidden lg:block lg:col-span-5">
-            <ChatAnswerMock data={industry.shift.answer} caption="An AI-style answer" />
-          </div>
-        </div>
-      </section>
-
-      {/* The hero form, below the first screen. The hero button jumps here. */}
-      <section aria-label="Request your free Scorecard" style={{ paddingBottom: "var(--space-section)" }}>
-        <div className="gv-container">
-          <div style={{ maxWidth: "44rem" }}>
-            <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
+          {/* The form sits right of the copy on desktop, in the brand-green frame, and follows it on a phone. The hero button jumps here. */}
+          <div className="lg:col-span-5">
+            <div style={{ borderRadius: "calc(var(--radius-1) + 6px)", padding: "6px", background: "var(--accent-brand)", boxShadow: "var(--shadow-e2)", position: "relative", zIndex: 0 }}>
+              <ScorecardForm id="hero-check" defaultTrade={scorecardTrade} />
+            </div>
           </div>
         </div>
       </section>
