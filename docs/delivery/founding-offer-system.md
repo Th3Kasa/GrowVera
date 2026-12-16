@@ -390,6 +390,16 @@ Sharing:
 - Known limit: there is no UNIQUE index on BookingRef, so two simultaneous duplicate deliveries could double-insert. This is unlikely. Dedupe is by lookup.
 - Disputes: the client can say a counted row is fake or a repeat. The owner reviews and uses `founding.exclude` with a reason. The count page is the single record.
 
+### Trial stages (F0–F6) in D1
+
+Each Founding client has 7 rows in the D1-only `FoundingStages` table (migration 0016), one per trial stage in `ops/delivery/service-pipelines.md`: F0 Go-live, F1 Lead arrives, F2 First contact, F3 Booking, F4 Counted, F5 Visit held (information only, not a counting condition) and F6 Day-60 close. Each row holds the due date, done date, hours, a blocker, an evidence link and a note, plus who changed it last (`UpdatedBy`, the agent role) and when. It is internal: the `/count` page, Terms, Privacy and site copy do not use it.
+
+- Default due dates: F0 is the client's `StartDate` (go-live happens before the first ad). F6 is 00:00 Sydney time on day 61, which is the 60-day window end including paused days. F1 to F5 have no fixed date unless one is given.
+- `founding.stages` (all roles, read-only) returns the 7 rows for a client and creates any that are missing, so it is safe to call again. `founding.create` seeds them too.
+- `founding.stage_update` (delivery and ceo, 100 calls a day) sets `done` (now) or `doneAt`, `hours`, `blocker`, `evidenceUrl` and `note` on one stage.
+- No homeowner data goes in. `EvidenceUrl` must be an http or https link. The link, blocker and note are rejected if they contain an email address or a phone number, and the blocker and note are length-limited.
+- Until the D1 switch, the stages stay in the private run sheet (one row per stage: stage id, due date, done date, hours, blocker and evidence link). This table replaces that run sheet once D1 is live; no Airtable table is added.
+
 ## 8. Risks and alternatives
 
 | Risk | Detail | Mitigation |

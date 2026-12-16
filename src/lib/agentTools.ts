@@ -13,6 +13,7 @@
  *  - founding free audits capped at FOUNDING_FREE_AUDITS
  *  - founding.* tools (Founding Offer count): client-safe output only, never the webhook secret, salt or homeowner details
  *    (founding.showed sets or clears ShowedAt on a visit; the Meta lead webhook and instant reply live in src/app/api/founding-meta)
+ *    (founding.stages and founding.stage_update track the trial stages F0 to F6 in D1; blocker, note and link reject emails and phones)
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
@@ -27,6 +28,7 @@ import { notifyFounder } from "./notify";
 import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
 import { EXCLUDE_REASONS, summarise, type ExcludeReason } from "./founding";
 import { clientSafeCount, createFoundingClient, foundingReady, getClientById, getClientByPageId, listClients, listLeads, listVisits, pauseClient, publicClient, setVisitShowed, setVisitState } from "./foundingStore";
+import { ensureStages, stageView, updateStage, validateStageUpdate } from "./foundingStages";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -411,8 +413,40 @@ export const TOOLS: Record<string, Tool> = {
         ...(replyTo ? { replyTo } : {}),
       });
       if (!made) return bad("could not create the founding client", 502);
+      // Seed the 7 trial stages. A failure (for example migration 0016 not applied yet) must not undo the client; founding.stages seeds again on first read.
+      let stagesSeeded = false;
+      try {
+        stagesSeeded = (await ensureStages(made.id, startDate ? new Date(startDate).toISOString() : undefined, 0)).length === 7;
+      } catch (err) {
+        console.error("[agent] founding.create could not seed stages:", err);
+      }
       // The webhook secret is deliberately not returned (results are logged); the owner reads it from D1 to set up Cal.com.
-      return ok({ id: made.id, webhookPath: made.webhookPath, viewPath: made.viewPath, secret: "stored in D1 FoundingClients.WebhookSecret; not returned" });
+      return ok({ id: made.id, webhookPath: made.webhookPath, viewPath: made.viewPath, stagesSeeded, secret: "stored in D1 FoundingClients.WebhookSecret; not returned" });
+    },
+  },
+  "founding.stages": {
+    roles: "all",
+    readOnly: true,
+    async run(args) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0016 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const rows = await ensureStages(c.id, c.fields.StartDate, c.fields.PausedDays ?? 0);
+      return ok({ clientId: c.id, business: c.fields.Business, stages: rows.map(stageView) });
+    },
+  },
+  "founding.stage_update": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0016 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const v = validateStageUpdate({ stage: args.stage, done: args.done, doneAt: args.doneAt, hours: args.hours, blocker: args.blocker, evidenceUrl: args.evidenceUrl, note: args.note }, role);
+      if (!v.ok) return bad(v.error);
+      if (!(await updateStage(c.id, c.fields.StartDate, c.fields.PausedDays ?? 0, v.stage, v.fields))) return bad("update failed", 502);
+      const row = (await ensureStages(c.id, c.fields.StartDate, c.fields.PausedDays ?? 0)).find((r) => r.fields.Stage === v.stage);
+      return ok({ updated: v.stage, stage: row ? stageView(row) : null });
     },
   },
   "founding.pause": {

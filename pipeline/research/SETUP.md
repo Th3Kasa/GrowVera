@@ -87,7 +87,10 @@ On Cloudflare D1 these come from `migrations/0003_outreach_store.sql` (Actions �
 ### `FoundingLeads`
 `FoundingClientId`, `LeadgenId`, `PageId`, `ReceivedAt` (date/time), `FirstReplyAt` (date/time, when the instant reply went out), `BookedAt` (date/time, when a booking carrying the lead id arrived), `Note` (long text). Meta leads as ids and timestamps only: never a name, email, phone or address (the contact is fetched from Meta at send time and dropped). Written by `/api/founding-meta`.
 
-All three Founding tables are D1 only (no Airtable path, no name override): they come from `migrations/0014_founding_visits.sql` and `migrations/0015_founding_booking.sql` (Actions → D1 migrate). See `docs/delivery/founding-offer-system.md`.
+### `FoundingStages`
+`FoundingClientId`, `Stage` (select: F0 to F6), `DueAt` (date/time), `DoneAt` (date/time), `Hours` (number), `Blocker` (long text), `EvidenceUrl` (text: a link only, never personal data), `Note` (long text), `UpdatedBy` (text: the agent role), `UpdatedAt` (date/time). The Founding Offer trial stages, 7 rows per client, seeded by `founding.create` or the first `founding.stages` call and changed with `founding.stage_update`. Internal delivery tracking; blocker, note and link reject email addresses and phone numbers. It replaces the private run sheet once D1 is live.
+
+All four Founding tables are D1 only (no Airtable path, no name override): they come from `migrations/0014_founding_visits.sql`, `migrations/0015_founding_booking.sql` and `migrations/0016_founding_stages.sql` (Actions → D1 migrate). See `docs/delivery/founding-offer-system.md`.
 
 Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE`, `AIRTABLE_EXPERIMENTS_TABLE`, `AIRTABLE_CONTACT_EVIDENCE_TABLE`, `AIRTABLE_PROSPECT_LEADS_TABLE`, `AIRTABLE_OUTREACH_QUEUE_TABLE` and `AIRTABLE_OUTREACH_EVENTS_TABLE`; preflight follows the overrides.
 
