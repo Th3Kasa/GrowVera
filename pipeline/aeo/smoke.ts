@@ -113,10 +113,10 @@ async function main() {
 
   // S6: priced findings, requested-Scorecard sections, the review queue.
   const allFixes = [...buildFixes({ ...gapInput, nearby: [{ name: "Sample A", reviews: 100 }] }), ...sim.fixes, ...fullSim.fixes];
-  assert.ok(allFixes.length > 0 && allFixes.every((f) => ["diy", "enquiry-fix", "monthly"].includes(f.offer)), "every fix has an offer");
+  assert.ok(allFixes.length > 0 && allFixes.every((f) => ["diy", "booked", "monthly"].includes(f.offer)), "every fix has an offer");
   const overhaul = getPlan("booked");
   const miniPage = renderReport(sim);
-  assert.ok(miniPage.includes(offerTag("enquiry-fix")) && miniPage.includes(`In ${overhaul.name} (`), "enquiry-fix tag names the plan and price");
+  assert.ok(miniPage.includes(offerTag("booked")) && miniPage.includes(`In ${overhaul.name} (`), "booked tag names the package and price");
   assert.ok(!miniPage.includes("7-Day Enquiry Fix"), "plan name comes from plans.ts");
   assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "diy" }] }).includes(">DIY<"), "DIY tag");
   assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "monthly" }] }).includes("In a monthly plan"), "monthly tag");
@@ -143,7 +143,7 @@ async function main() {
   assert.deepEqual(gbpRiskFlags(risky).map((x) => x.flag), ["Business name may be keyword-stuffed"], "trade + suburb in the profile name is flagged");
   assert.deepEqual(gbpRiskFlags({ ...risky, gbp: { found: true, name: "Rapid Response Pty Ltd" } }), [], "a plain name is not flagged");
   assert.deepEqual(gbpRiskFlags({ ...risky, gbp: { found: false } }), [], "no profile, no flag");
-  assert.ok(buildFixes({ ...gapInput, gbp: risky.gbp }).some((f) => f.title === "Lower your Business Profile suspension risk" && f.offer === "enquiry-fix"), "risk flag adds the fix");
+  assert.ok(buildFixes({ ...gapInput, gbp: risky.gbp }).some((f) => f.title === "Lower your Business Profile suspension risk" && f.offer === "booked"), "risk flag adds the fix");
 
   assert.equal("requested" in outreachSubject({ ...subject, requested }), false, "outreachSubject strips requested");
   assert.equal(nextMiniStep("mini_requested", false), "run-and-queue");

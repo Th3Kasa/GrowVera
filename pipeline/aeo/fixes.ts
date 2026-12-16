@@ -40,7 +40,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Make your phone number a tap-to-call link",
       why: "On a phone, a customer who is ready to ring should be able to tap the number once. A plain number makes them copy it first.",
       how: "Wrap your phone number in a tel: link in the header and on every page that shows it.",
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
   if (site.reachable && !site.hasEnquiryForm) {
@@ -50,7 +50,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Add an enquiry form",
       why: "Without a form, a customer who is not ready to call has no way to send you a question from the site.",
       how: `A short form on the contact page asking for name, phone, suburb and the job, sent to your inbox.`,
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
   if (site.reachable && !site.quotePathOnHome) {
@@ -60,7 +60,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Put a quote link near the top of the home page",
       why: "Most people land on the home page. A quote, enquiry or contact link in the first screen is quick to find on a phone.",
       how: "Add a 'Get a quote' button to the header and near the first screen of the home page.",
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
   if (gbp.found && nearbyMedian > 0 && (gbp.reviews ?? 0) < nearbyMedian) {
@@ -81,7 +81,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: subject.website ? "Get your website back online" : ai ? "Get a website AI can read" : "Get a website customers can find",
       why: ai ? "AI assistants lean on websites to decide who to recommend. Without one they can only go on directory listings and reviews." : "Without a working website, customers can only go on directory listings and reviews.",
       how: `A fast, simple site with a page for each service you offer in ${sub}, your phone number, service area, and structured data.`,
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
 
@@ -93,7 +93,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Stop blocking AI assistants from reading your site",
       why: `Your robots.txt blocks ${blocked.join(", ")}. Those assistants can't read your site, so they can't recommend you from it.`,
       how: "Update robots.txt to allow these crawlers. It is a small change.",
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
 
@@ -131,7 +131,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Add LocalBusiness structured data",
       why: "Structured data tells machines exactly who you are, what you do, where you work and how to contact you.",
       how: `Add JSON-LD with your business type, services, ${sub} service area, phone, hours and review rating to every page.`,
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
 
@@ -153,7 +153,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: `Say clearly that you're ${trade === "real estate agent" ? "an agent" : `a ${trade}`} in ${sub}`,
       why: `Your homepage doesn't clearly state your trade and suburb, so ${ai ? "AI" : "customers"} can't easily match you to local searches.`,
       how: "Put the trade and suburbs served in the title, headline, and first paragraph.",
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
 
@@ -200,7 +200,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       title: "Lower your Business Profile suspension risk",
       why: "Google can suspend a profile whose name or details break its rules, and a suspended profile does not show in local search.",
       how: "Check the profile name matches the name you trade under, then review the address and service-area settings against Google's guidelines.",
-      owner: "GrowVera", offer: "enquiry-fix",
+      owner: "GrowVera", offer: "booked",
     });
   }
 

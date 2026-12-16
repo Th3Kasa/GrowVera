@@ -29,7 +29,7 @@ export interface Mail {
 
 /**
  * The free Scorecard email: the report link, the top fixes, then the next
- * steps: the Enquiry Fix, the monthly plans and a free call with the founder
+ * steps: the free 10-visit trial, the monthly packages and a free call with the founder
  * (/book). The full audit and its checkout link appear only while
  * PAID_AUDIT_ENABLED is on.
  */

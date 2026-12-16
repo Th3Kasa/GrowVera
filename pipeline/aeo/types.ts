@@ -98,7 +98,7 @@ export interface Fix {
   how: string;
   owner: "GrowVera" | "You";
   /** Who does it: the owner alone (diy), the one-off enquiry fix, or a monthly plan. */
-  offer: "diy" | "enquiry-fix" | "monthly";
+  offer: "diy" | "booked" | "monthly";
 }
 
 export interface AuditScore {

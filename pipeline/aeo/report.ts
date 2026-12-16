@@ -34,7 +34,7 @@ function dial(value: number, label: string): string {
 /** The pricing tag on a finding: who does it, and where it sits in the plans. */
 export function offerTag(offer: Fix["offer"]): string {
   if (offer === "diy") return "DIY";
-  if (offer === "enquiry-fix") {
+  if (offer === "booked") {
     const plan = getPlan("booked");
     return `In ${plan.name} (${planPriceFrom(plan)})`;
   }

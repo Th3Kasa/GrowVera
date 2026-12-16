@@ -4,9 +4,9 @@
  * AEO delivery runner, so every path reads and writes the same fields.
  *
  * Lifecycle (Status): New → mini_requested → mini_sent → audit_paid →
- * audit_delivered, or refunded at any paid stage. overhaul_paid: the Enquiry Fix
+ * audit_delivered, or refunded at any paid stage. overhaul_paid (legacy, pre-pivot): the Enquiry Fix
  * was bought by Payment Link (one-off, delivered by hand). retainer: a monthly
- * plan (capture or pipeline) was bought by Payment Link. "churned" is a legacy
+ * package (booked, booked_plus or booked_ultra; legacy capture or pipeline) was bought by Payment Link. "churned" is a legacy
  * value only. paid_unmatched: the Stripe webhook took money that no
  * offer claims; the founder resolves it by hand. mini_unsent / audit_unsent:
  * the report is stored but its email did not go out; the delivery runner
