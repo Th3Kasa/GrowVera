@@ -44,6 +44,8 @@ const MONTH_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 
 /** The one GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
 export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
+/** The currency sentence alone, for pages that show a "$" figure but not the full GST_LINE. Derived so the wording cannot drift. */
+export const AUD_NOTE = GST_LINE.split(". ")[0] + ".";
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
 export const TOOLS_LINE = `Tools in your name, paid by you to the provider: missed-call text-back is about ${formatAud(TEXT_BACK_MONTHLY_AUD.low)} to ${formatAud(TEXT_BACK_MONTHLY_AUD.high)} a month and works with your existing number, which stays yours. Your website, Business Profile, review links and tools stay yours.`;
 

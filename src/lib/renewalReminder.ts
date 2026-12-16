@@ -8,6 +8,7 @@
 import type Stripe from "stripe";
 import { sendClientEmail, type MailResult } from "./clientMail";
 import { notifyFounder } from "./notify";
+import { AUD_NOTE } from "./plans";
 
 export const RENEWAL_NOTICE_DAYS = 7;
 
@@ -67,13 +68,13 @@ export function buildRenewalReminder(invoice: Stripe.Invoice): ReminderBuild {
   if (renewalSeconds === undefined) return { ok: false, reason: "no renewal date on the invoice" };
 
   const date = DATE_FORMAT.format(new Date(renewalSeconds * 1000));
-  const amount = `A$${MONEY_FORMAT.format(amountDue / 100)}`;
+  const amount = `$${MONEY_FORMAT.format(amountDue / 100)}`;
 
   const subject = `Your ${planName} plan renews on ${date}`;
   const text = [
     "Hi,",
     "",
-    `This is your reminder that your GrowVera ${planName} plan renews on ${date}. Stripe will charge ${amount} to the card on file that day. No GST is added.`,
+    `This is your reminder that your GrowVera ${planName} plan renews on ${date}. Stripe will charge ${amount} to the card on file that day. ${AUD_NOTE} No GST is added.`,
     "",
     "If you want to keep the plan, you don't need to do anything.",
     "",

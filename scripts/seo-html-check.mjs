@@ -17,7 +17,7 @@ import { ANSWER_ENGINES } from "../src/lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../src/lib/landing/industries.ts";
 import { findClinicIssues } from "../src/lib/clinicRules.ts";
 import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
-import { MIN_TERM_LINE } from "../src/lib/plans.ts";
+import { AUD_NOTE, MIN_TERM_LINE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
 import { GUIDE_ROUTES } from "../src/lib/site.ts";
@@ -101,6 +101,8 @@ const home = await expectIndexable("/", "https://www.growvera.com.au");
 if (!home.includes("Skip to content") || !home.includes('href="#content"') || !home.includes('id="content"')) {
   fail("homepage missing skip link");
 }
+// Owner, 16 Dec 2026: home shows "$" figures ($0 fee, a $10,000 example) with no GST line, so it states the currency once, by the first price.
+if ((home.replace(/<script[\s\S]*?<\/script>/gi, " ").split(AUD_NOTE).length - 1) !== 1) fail(`home must state "${AUD_NOTE}" exactly once`);
 const nav = home.match(/<nav[\s\S]*?<\/nav>/);
 if (!nav || /opacity:\s*0/.test(nav[0])) fail("primary nav is hidden with opacity 0");
 if ((home.match(/<main\b/gi) || []).length !== 1) fail("homepage main count");
@@ -431,6 +433,8 @@ if (og) {
     const h1 = visibleText((html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "").replace(/<!--[\s\S]*?-->/g, "")).trim();
     if (h1 !== industry.h1) fail(`${path} H1 reads "${h1}"`);
     if (!visible.includes(`Built for ${industry.audience}`)) fail(`${path} missing the eyebrow`);
+    // Owner, 16 Dec 2026: /hvac shows "$" figures (the $0 Scorecard step) without the full GST line, so it states the currency once.
+    if (path === "/hvac" && (visible.split(AUD_NOTE).length - 1) !== 1) fail(`/hvac must state "${AUD_NOTE}" exactly once`);
     // The hero is the Scorecard form itself (src/components/ScorecardForm.tsx), posting natively to /api/lead without JavaScript, starting on this page's trade.
     const engineTrade = industry.slug === "hvac" ? "air conditioning installer" : "solar installer";
     const tradeChecked = new RegExp(`value="${engineTrade}"[^>]*checked|checked[^>]*value="${engineTrade}"`);
