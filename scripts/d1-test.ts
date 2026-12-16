@@ -288,20 +288,45 @@ async function main() {
       const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return create !== undefined && new RegExp(`"${esc(column)}" ${esc(type)}(?=\\s*[,)\\n]|$)`).test(create);
     };
-    // An older CREATE TABLE IF NOT EXISTS whose table later gained columns by ALTER (0015 on the 0014 tables): every
-    // column it creates is still in 0001's CREATE with the same type, so on a database built from 0001 it is a no-op.
-    const createIsOlderVersionOf0001 = (st: string, all: string[]): boolean => {
+    // An older CREATE TABLE IF NOT EXISTS whose table a LATER migration extends by ALTER (0014's tables, extended by 0015).
+    // It is accepted only when every column it creates is in 0001's CREATE with the same type, AND every 0001 column it
+    // lacks is added by an ALTER TABLE ... ADD COLUMN (same type) in a later migration file. So a fresh database built
+    // from the migrations in order ends up with the full 0001 table, and on a database built from 0001 it is a no-op.
+    const cols = (sql: string) => [...sql.matchAll(/^\s*"([^"]+)" (\w+)/gm)].map((x) => `${x[1]} ${x[2]}`);
+    const createIsOlderVersionOf0001 = (st: string, all: string[], laterStatements: string[]): boolean => {
       const m = /^CREATE TABLE IF NOT EXISTS "([^"]+)" \(([\s\S]*)\)$/.exec(st);
       if (!m) return false;
-      const current = all.find((s) => s.startsWith(`CREATE TABLE IF NOT EXISTS "${m[1]}" `) || s.startsWith(`CREATE TABLE "${m[1]}" `));
+      const table = m[1];
+      const current = all.find((s) => s.startsWith(`CREATE TABLE IF NOT EXISTS "${table}" `) || s.startsWith(`CREATE TABLE "${table}" `));
       if (!current) return false;
-      const cols = (sql: string) => [...sql.matchAll(/^\s*"([^"]+)" (\w+)/gm)].map((x) => `${x[1]} ${x[2]}`);
-      const have = new Set(cols(current));
-      return cols(m[2]).every((c) => have.has(c));
+      const have = cols(current);
+      const older = new Set(cols(m[2]));
+      if (![...older].every((c) => have.includes(c))) return false;
+      const added = new Set(
+        laterStatements
+          .map((x) => /^ALTER\s+TABLE\s+"([^"]+)"\s+ADD\s+(?:COLUMN\s+)?"([^"]+)"\s+(\w+)$/i.exec(x))
+          .filter((x): x is RegExpExecArray => !!x && x[1] === table)
+          .map((x) => `${x[2]} ${x[3]}`),
+      );
+      return have.filter((c) => !older.has(c)).every((c) => added.has(c));
     };
-    for (const f of files.slice(1)) {
-      // Each later migration creates exactly what schemaSql() emits (or an older version of a table that later ALTERs extend), so it is a no-op after 0001.
-      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st) || addColumnMatches0001(st, all) || createIsOlderVersionOf0001(st, all), `${f} statement matches 0001: ${st.slice(0, 60)}`);
+    const perFile = files.map((f) => statements(readFileSync(`migrations/${f}`, "utf8")));
+    for (let i = 1; i < files.length; i++) {
+      // Each later migration creates exactly what schemaSql() emits (or an older version of a table that later ALTERs complete), so it is a no-op after 0001.
+      const later = perFile.slice(i + 1).flat();
+      for (const st of perFile[i]) assert.ok(all.includes(st) || addColumnMatches0001(st, all) || createIsOlderVersionOf0001(st, all, later), `${files[i]} statement matches 0001: ${st.slice(0, 60)}`);
+    }
+    {
+      // The older-CREATE rule fails when a 0001 column is missing and no later ALTER adds it.
+      const t = all.find((s) => s.startsWith('CREATE TABLE IF NOT EXISTS "FoundingVisits" ') || s.startsWith('CREATE TABLE "FoundingVisits" '));
+      assert.ok(t, "0001 has FoundingVisits");
+      const full = cols(t!);
+      const dropped = full[full.length - 1];
+      const [dropName, dropType] = dropped.split(" ");
+      const olderCreate = `CREATE TABLE IF NOT EXISTS "FoundingVisits" (\n${full.filter((c) => c !== dropped).map((c) => `  "${c.split(" ")[0]}" ${c.split(" ")[1]}`).join(",\n")}\n)`;
+      assert.equal(createIsOlderVersionOf0001(olderCreate, all, []), false, "older CREATE with a missing column and no later ALTER is rejected");
+      assert.equal(createIsOlderVersionOf0001(olderCreate, all, [`ALTER TABLE "FoundingVisits" ADD COLUMN "${dropName}" ${dropType}`]), true, "older CREATE is accepted when a later ALTER adds the missing column");
+      assert.equal(createIsOlderVersionOf0001(olderCreate, all, [`ALTER TABLE "FoundingClients" ADD COLUMN "${dropName}" ${dropType}`]), false, "an ALTER on another table does not count");
     }
     assert.equal(addColumnMatches0001('ALTER TABLE "Leads" ADD COLUMN "ScorecardAnswers" INTEGER', all), false, "wrong type is not a match");
     assert.equal(addColumnMatches0001('ALTER TABLE "Nope" ADD COLUMN "ScorecardAnswers" TEXT', all), false, "wrong table is not a match");
