@@ -13,7 +13,7 @@ Owner decisions, 16 Dec 2026 (Basem, in session). This brief tells WS1 to WS6 wh
 |---|---|
 | P1 | **The business is now lead generation by booked quote visits.** GrowVera runs Meta ads (Facebook and Instagram) in the installer's own ad account. The installer pays Meta directly, so ad money never passes through us. We set up the instant reply and the booking, and count booked quote visits. |
 | P2 | **The entry offer:** 10 booked quote visits in 60 days, and nothing is paid for our work until 10 are counted (today's Founding Offer, Terms clause 20). After 10, the installer moves to one of three monthly packages, **month to month** with no minimum term. |
-| P3 | **Three monthly packages:** a low tier with the basics, a middle tier with more detailed work, and Full Pipeline with the most. The proposed scope and prices are in section 2. Prices are owner-approved before they go live. |
+| P3 | **Three monthly packages:** a low tier with the basics, a middle tier with more detailed work, and a top tier with the most. The proposed scope and prices are in section 2. Prices are owner-approved before they go live. |
 | P4 | **Trades:** start with solar, battery and ducted HVAC together. After 3 to 5 clients, focus on whichever trade most of them are. For example, if 3 or 4 of 5 are HVAC, focus on HVAC. |
 | P5 | **The leak-fix plans are dropped as products:** Stop the Leaks (A$990 one-off), Local Growth and the old Full Pipeline scope. The parts that make ads convert (fast reply, booking link, follow-up, reviews) live on inside the packages. |
 | P6 | **The free Scorecard is redesigned** to give an installer real value and to lead, without a hard sell, to the free 10-visit trial and the packages (section 3). |
@@ -51,7 +51,7 @@ The full tier-by-tier tables are in `docs/research/2026-12-competitor-packages.m
 
 ### 2.2 The packages
 
-Names are placeholders. WS2 proposes the final names, and they go through the claims gate: no name that reads like a promise.
+Names: Booked Ultra was chosen by Basem on 16 Dec 2026. Booked and Booked Plus are working names. Every name goes through the claims gate: no name that reads like a promise.
 
 Every tier also has:
 - the installer's own Meta ad account, page, Instant Form and booking calendar, written into the terms;
@@ -61,9 +61,9 @@ Every tier also has:
 - month to month, with no setup fee and no fee per kW, lead or visit;
 - Basem directly, with no account-manager layer.
 
-| | **Booked** (low) | **Booked Plus** (middle) | **Full Pipeline** (top) |
+| | **Booked** (low) | **Booked Plus** (middle) | **Booked Ultra** (top) |
 |---|---|---|---|
-| Price | **from A$990 a month** | **from A$1,650 a month** | **from A$2,450 a month** |
+| Price | **from A$990 a month** | **from A$1,650 a month** | **from A$2,950 a month** |
 | Ad channels | Meta (Facebook + Instagram) | Meta, plus retargeting of people who opened the form or visited | Meta + Google search ads |
 | Trades and areas | 1 trade, 1 service area | Up to 3 trades or areas, each as its own campaign | Every trade and area in the scope |
 | New ads | 2 a month | 4 a month, tested weekly. For HVAC: ready-made hot-day ads, switched on when a heatwave is forecast | 6 or more a month, plus 1 short video ad a month cut from the installer's own job footage, and 1 landing page a month |
@@ -77,12 +77,13 @@ Every tier also has:
 |---|---|---|---|
 | **Booked** | One channel, monthly report, conversion tracking | Bottom of Webco Solo's range (A$990–1,500), but Webco Solo has no instant reply, booking or reminders. ROI Minds keeps follow-up for its middle tier. | Booked visits counted in your calendar; free until 10 are booked; ad account written into the terms as yours |
 | **Booked Plus** | Retargeting, follow-up, review requests (Webco Growing, ROI Minds Growth) | Near the bottom of Webco Growing (A$1,500–2,800), below ROI Minds Growth (about A$2,263) and Uprise (A$2,000). Hot-day ads are only in Webco's A$2,800+ tier. | Every no-show gets a rebooking email; daily call list of leads who didn't book; weekly numbers |
-| **Full Pipeline** | Google + Meta, landing pages, past-customer offers, video, fortnightly calls | A$350 below Webco Multi-van's floor (A$2,800), well under ROI Minds Enterprise (about A$4,226), with no per-kW fees (Solar BPO) | Old quotes chased at 14/30/60 days; dated battery re-quotes; cost per job won, by lead source |
+| **Booked Ultra** | Google + Meta, landing pages, past-customer offers, video, fortnightly calls | Near the bottom of Webco Multi-van (A$2,800–4,500), well under ROI Minds Enterprise (about A$4,226), with no per-kW fees (Solar BPO) | Old quotes chased at 14/30/60 days; dated battery re-quotes; cost per job won, by lead source |
 
 **Notes for WS2 and Basem:**
-- **Prices:** these reuse amounts the site checks already know (990 and 2,450), plus one new one (1,650). Full Pipeline has room to rise towards A$2,800 once measured hours show the real cost. Revisit all three after 3 to 5 clients.
+- **Prices:** Basem approved Booked Ultra at A$2,950 on 16 Dec 2026. It was raised from A$2,450 because it carries the most hours: an estimated 20 to 28 a month, about A$105 to A$150 an hour, not yet measured. Booked (A$990) is an amount the site checks already know; A$1,650 and A$2,950 are new, so `scripts/pricing-check.ts` and the JSON-LD Offer prices change with the pricing rewrite. Revisit all three after 3 to 5 clients' measured hours.
+- **GST, open:** the site says GrowVera isn't GST-registered, while Webco, Uprise, TradeAds and Veblen quote "+GST". Five clients at about A$1,650 average is about A$99k a year, over the A$75k registration threshold. Basem decides before launch whether prices show "+GST" or include it, with his accountant confirming the timing.
 - **New work to write into the delivery process before selling:**
-  - Google Ads in Full Pipeline, which needs a Google Ads account in the client's name;
+  - Google Ads in Booked Ultra, which needs a Google Ads account in the client's name;
   - the monthly video cut from the client's footage, which needs no shoot;
   - hot-day ads for HVAC: a paused ad set, switched on by hand from the Bureau of Meteorology forecast.
 - **No-show rebooking and the non-booker call list use email and phone only.** SMS to homeowners stays owner-gated: Terms 20(j)/(k) and Privacy, and PR #112 stores only `leadgen_id`.
@@ -96,10 +97,10 @@ Each section gives the installer something useful today, and each one maps to a 
 | Section | What the installer learns | Leads to |
 |---|---|---|
 | 1. Reply speed | One labelled test enquiry, with their consent: how fast did anyone reply? | Instant reply and booking (every tier) |
-| 2. Who's advertising near you | From the public Meta Ad Library and Google Ads Transparency Center, checked by hand: which local installers run ads right now, how many, and what offer they lead with. No scraping; a person looks it up | Meta ads (every tier), Google search ads (Full Pipeline) |
+| 2. Who's advertising near you | From the public Meta Ad Library and Google Ads Transparency Center, checked by hand: which local installers run ads right now, how many, and what offer they lead with. No scraping; a person looks it up | Meta ads (every tier), Google search ads (Booked Ultra) |
 | 3. Trust before the click | Google rating and review count against 3 nearby installers; whether their site has tap-to-call and a quote button on a phone | Review requests (Booked Plus and up) |
 | 4. What 10 booked visits would take | The feasibility arithmetic with labelled assumptions: leads needed, ad budget range, daily budget | The free 10-visit trial |
-| 5. Dated hooks | The battery rebate dates (1 Mar and 1 Apr 2027) and the HVAC season, with sources | Re-quotes (Full Pipeline) |
+| 5. Dated hooks | The battery rebate dates (1 Mar and 1 Apr 2027) and the HVAC season, with sources | Re-quotes (Booked Ultra) |
 | Close | "Want us to try for 10 booked quote visits, free until they're counted?" | The trial. No hard sell, no urgency, no countdown |
 
 The current AI-answers check can stay as a small bonus line or be dropped (WS2 to decide). It no longer leads.
@@ -124,7 +125,7 @@ The current AI-answers check can stay as a small bonus line or be dropped (WS2 t
 | **WS3 Legal** | Terms clause 20 (5 places, all trades, move to a package, month to month); remove the leak-fix plan clauses; check the Scorecard's ad-library section and test enquiry wording; privacy lines for the Meta lead flow. Lawyer sign-off stays deferred per the owner's 13 Dec decision |
 | **WS4 Outbound** | Rewrite the email sequence to the new offer. Basem still approves the first 3 prospects; `LEADGEN_AUTOSEND` stays owner-gated |
 | **WS5 Inbound** | Re-point guides and LinkedIn posts to booked visits and cost per booked visit. Keep the rebate explainer |
-| **WS6 Delivery** | Delivery process per package (rewrite `ops/delivery/service-pipelines.md` §4 and §5; retire `enquiry-fix.md`, `local-growth.md` and `multi-crew.md`, or fold them in). Add Google Ads set-up for Full Pipeline. Take PR #112 to go-live. Build the D1 stage table |
+| **WS6 Delivery** | Delivery process per package (rewrite `ops/delivery/service-pipelines.md` §4 and §5; retire `enquiry-fix.md`, `local-growth.md` and `multi-crew.md`, or fold them in). Add Google Ads set-up for Booked Ultra. Take PR #112 to go-live. Build the D1 stage table |
 
 ## 6. Not changing
 
