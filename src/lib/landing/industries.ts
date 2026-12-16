@@ -333,7 +333,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What decides which solar installer leads win after the rebate news?",
       a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Full Pipeline runs month to month. Prices carry no GST.`,
+    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Full Pipeline runs month to month. Prices are in Australian dollars.`,
     problem: {
       title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [

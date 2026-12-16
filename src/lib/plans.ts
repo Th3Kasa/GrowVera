@@ -21,7 +21,7 @@ import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
 export const PRICING_DESCRIPTION =
-  "Solar and HVAC installer marketing prices in AUD, no GST added: free Scorecard, one-off Enquiry Fix and flat monthly plans. No fee per kW or lead.";
+  "Solar and HVAC installer marketing prices in AUD: free Scorecard, a one-off Enquiry Fix and flat monthly plans. No fee per kW or per lead.";
 
 /** Research-dependent (docs/research/2026-12-ws2-textback-speed-to-lead.md). Correct it here only. */
 /** Live AU text-back tools that work alongside the client's existing number run about A$40 to A$49 a month (checked 12 Dec 2026). */
@@ -42,8 +42,8 @@ const CAPTURE_NAME = "Local Growth";
 const PIPELINE_NAME = "Full Pipeline";
 const MONTH_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] as const;
 
-/** First sentence: kept because scripts/seo-html-check.mjs (WS1) and the home page require it. Second: the brief's plain statement. */
-export const GST_LINE = "Prices are in Australian dollars with no GST added. GrowVera isn't registered for GST, so the price shown is what you pay.";
+/** The one GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
+export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
 export const TOOLS_LINE = `Tools in your name, paid by you to the provider: missed-call text-back is about ${formatAud(TEXT_BACK_MONTHLY_AUD.low)} to ${formatAud(TEXT_BACK_MONTHLY_AUD.high)} a month and works with your existing number, which stays yours. Your website, Business Profile, review links and tools stay yours.`;
 
@@ -431,7 +431,7 @@ export const BILLING_NOTES: readonly string[] = [
 export const PRICING_FAQS: readonly Faq[] = [
   {
     q: "How much does installer marketing cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars with no GST added.`,
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars.`,
   },
   {
     q: "Which plan do you recommend?",

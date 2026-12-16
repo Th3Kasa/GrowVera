@@ -61,8 +61,8 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
                 <p className="tnum" style={{ margin: 0, display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.15rem 0.45rem", color: "var(--color-text)" }}>
                   {monthly ? <span aria-hidden={compact ? undefined : "true"} style={{ fontSize: "0.95rem", fontWeight: 600, alignSelf: "flex-start" }}>From</span> : null}
                   <span aria-hidden={compact ? undefined : "true"} style={{ fontFamily: "var(--font-display)", fontSize: "2.6rem", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.01em" }}>{planPriceLabel(plan)}</span>
-                  {compact ? null : <span className="sr-only">{`${monthly ? "From " : ""}${planPriceLabel(plan)} ${monthly ? "a month" : "one-off"}, no GST added`}</span>}
-                  <span aria-hidden={compact ? undefined : "true"} style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"}{compact ? "" : " · no GST added"}</span>
+                  {compact ? null : <span className="sr-only">{`${monthly ? "From " : ""}${planPriceLabel(plan)} ${monthly ? "a month" : "one-off"}`}</span>}
+                  <span aria-hidden={compact ? undefined : "true"} style={{ fontSize: "0.95rem", fontWeight: 600 }}>{monthly ? "a month" : "one-off"}</span>
                 </p>
                 {compact ? (
                   plan.price.kind === "one_off" ? <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--color-accent-deep)", lineHeight: 1.45 }}>Comes off your first month if you start a monthly plan within {PLAN_AMOUNTS.overhaulCreditDays} days.</p> : null

@@ -131,7 +131,7 @@ export default function PricingPage() {
               <h2 id="size-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>
                 {CUSTOM_BAND.name}: {CUSTOM_BAND.fit.charAt(0).toLowerCase() + CUSTOM_BAND.fit.slice(1)}
               </h2>
-              <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}, no GST added</p>
+              <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}</p>
               <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who} {CUSTOM_BAND.raises}</p>
             </div>
             <div className="md:col-span-4">

@@ -272,7 +272,8 @@ export function checkPricing(): void {
   assert.match(pricing, />Talk to Basem<\/a>/);
   // Deliberate change (16 Dec 2026, owner): simpler pricing page, Full Pipeline recommended.
   assert.match(pricing, /<h1[^>]*>Simple pricing\. Every price on one page\.<\/h1>/);
-  assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
+  // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
+  assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
@@ -427,7 +428,7 @@ export function checkPricing(): void {
     if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
   }
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
-  assert.equal((book.match(/no GST added/g) || []).length, 1, "book page says no GST added once");
+  assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");
   assertNoRetiredCopy("book page", book);
   // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);
