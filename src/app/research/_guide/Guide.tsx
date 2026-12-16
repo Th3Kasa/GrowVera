@@ -7,9 +7,9 @@ import { GUIDE_DETAILS } from "./registry";
 
 export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
 export interface GuideTable { caption: string; head: string[]; rows: string[][] }
-export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; table?: GuideTable; note?: string }
+export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; ordered?: boolean; table?: GuideTable; note?: string; cta?: { note?: string } }
 export interface GuideQuestion { q: string; a: string }
-export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; keyPoints?: string[]; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
 
 export const QUESTIONS_HEADING = "Questions installers ask";
 export const AUTHOR_ROLE = "Founder, GrowVera";
@@ -96,6 +96,13 @@ export default function Guide({ content }: { content: GuideContent }) {
           <div data-answer-block="" style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.25rem 1.4rem", marginBottom: "2.5rem", maxWidth: "65ch" }}>
             <h2 style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)" }}>In short</h2>
             <p style={{ ...body, margin: 0 }}>{content.answer}</p>
+            {content.keyPoints && content.keyPoints.length > 0 && (
+              <ul style={{ ...body, margin: "0.9rem 0 0", paddingLeft: "1.25rem" }}>
+                {content.keyPoints.map((point, i) => (
+                  <li key={i} style={{ marginBottom: "0.35rem" }}><Inline text={point} /></li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {content.sections.map((sec, index) => {
@@ -107,36 +114,61 @@ export default function Guide({ content }: { content: GuideContent }) {
                   <p key={i} style={p}><Inline text={text} /></p>
                 ))}
                 {sec.list && sec.list.length > 0 && (
-                  <ul style={{ ...p, paddingLeft: "1.25rem" }}>
-                    {sec.list.map((item, i) => (
-                      <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
-                    ))}
-                  </ul>
+                  (() => {
+                    const List = sec.ordered ? "ol" : "ul";
+                    return (
+                      <List style={{ ...p, paddingLeft: "1.25rem" }}>
+                        {sec.list.map((item, i) => (
+                          <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
+                        ))}
+                      </List>
+                    );
+                  })()
                 )}
                 {sec.table && (
-                  <div style={{ overflowX: "auto", maxWidth: "100%" }}>
-                  <table style={{ width: "100%", marginInline: "auto", borderCollapse: "collapse", margin: "0 auto 0.75rem", fontSize: "var(--step-1)" }}>
-                    <caption style={{ textAlign: "center", fontSize: "0.9rem", color: "var(--color-text-muted)", padding: "0 0 0.6rem" }}>{sec.table.caption}</caption>
-                    <thead>
-                      <tr>
-                        {sec.table.head.map((h) => (
-                          <th key={h} scope="col" style={{ ...headCell, whiteSpace: "nowrap" }}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <figure style={{ margin: "0 0 0.75rem" }}>
+                    <figcaption style={{ textAlign: "left", fontSize: "0.9375rem", color: "var(--color-text-muted)", padding: "0 0 0.6rem" }}>{sec.table.caption}</figcaption>
+                    <div className="grid gap-3 sm:hidden">
                       {sec.table.rows.map((row, r) => (
-                        <tr key={r}>
-                          {row.map((value, c) => (
-                            <td key={c} style={cell}>{value}</td>
+                        <dl key={r} style={{ margin: 0, padding: "0.9rem 1rem", border: "1px solid var(--color-border)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)", fontSize: "0.9375rem", lineHeight: 1.5, color: "var(--color-text-body)" }}>
+                          <dt style={{ fontWeight: 700, color: "var(--color-text)", marginBottom: "0.4rem", overflowWrap: "anywhere" }}>{row[0]}</dt>
+                          {row.slice(1).map((value, c) => (
+                            <dd key={c} style={{ margin: "0 0 0.25rem", overflowWrap: "anywhere" }}>
+                              <span style={{ color: "var(--color-text-muted)" }}>{sec.table!.head[c + 1]}: </span>{value}
+                            </dd>
                           ))}
-                        </tr>
+                        </dl>
                       ))}
-                    </tbody>
-                  </table>
-                  </div>
+                    </div>
+                    <div className="hidden sm:block" style={{ overflowX: "auto", maxWidth: "100%" }}>
+                      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9375rem" }}>
+                        <thead>
+                          <tr>
+                            {sec.table.head.map((h) => (
+                              <th key={h} scope="col" style={{ ...headCell, whiteSpace: "nowrap" }}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sec.table.rows.map((row, r) => (
+                            <tr key={r}>
+                              {row.map((value, c) => (
+                                <td key={c} style={cell}>{value}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </figure>
                 )}
                 {sec.note && <p style={{ ...p, color: "var(--color-text-muted)" }}><Inline text={sec.note} /></p>}
+                {sec.cta && (
+                  <div style={{ margin: "1.5rem 0 0" }}>
+                    <RunCheck href="/audit#check">{CTA.hero}</RunCheck>
+                    {sec.cta.note && <p style={{ margin: "0.6rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>{sec.cta.note}</p>}
+                  </div>
+                )}
               </section>
             );
           })}
