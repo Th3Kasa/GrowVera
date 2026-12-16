@@ -1,71 +1,65 @@
 /**
- * Public wording for the price ladder (WS2 offer, 12 Dec 2026; restructure 15 Dec 2026,
- * docs/research/2026-12-growvera-differentiation-strategy.md, owner decisions D1 to D4):
- * Enquiry & Visibility Scorecard $0 · Stop the Leaks $990 one-off ·
- * Local Growth from $1,350 a month (3-month minimum) · Full Pipeline from $2,450 a month
- * (month to month) · Custom for several regions or brands, quoted after a call.
- * Plan ids (overhaul, capture, pipeline) are unchanged: payments and records use them.
- * Public URLs use the slug (/book?plan=stop-the-leaks), and the id is still accepted.
+ * Public wording for the price ladder (pivot, owner decisions 16 Dec 2026: booked quote visits from
+ * Meta ads in the installer's own ad account; the installer pays Meta directly).
+ * Free Scorecard $0 · free 10-visit trial (an entry line, not a plan) ·
+ * Booked from $990 a month · Booked Plus from $1,650 a month · Booked Ultra from $2,950 a month.
+ * All three packages are month to month, with no minimum term, no setup fee and no fee per kW, lead or visit.
+ * Plan ids: free, booked, booked_plus, booked_ultra. Public URLs use the slug (/book?plan=booked-plus);
+ * the id is still accepted. The old ids (overhaul, capture, pipeline) live on only in LEGACY_PLAN_NAMES,
+ * for renewal emails and the webhook on subscriptions bought before the pivot.
  *
- * Amounts come from src/lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the
- * website: there is no checkout id and no Stripe price. Paid plans are bought
- * after a call, from a payment link sent with a written scope
- * (docs/retainer-scope-template.md). Each paid plan lists its deliverables
- * (docs/deliverable-check.md); PLAN_MATRIX sets them side by side for /pricing.
+ * Amounts come from src/lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the website:
+ * there is no checkout id and no Stripe price. Paid plans are bought after a call, from a payment link
+ * sent with a written scope (docs/retainer-scope-template.md). PLAN_MATRIX sets the packages side by side for /pricing.
  */
-import { ENQUIRY_FIX_GUARANTEE, MONTHLY_GUARANTEE } from "./claims";
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
+import { DEFAULT_TARGET, WINDOW_DAYS } from "./founding";
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
 export const PRICING_PATH = "/pricing";
-export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
+export const PRICING_TITLE = "Pricing for Booked Quote Visits";
 export const PRICING_DESCRIPTION =
-  "Solar and HVAC installer marketing prices in AUD: free Scorecard, a one-off Enquiry Fix and flat monthly plans. No fee per kW or per lead.";
+  "Free until 10 booked quote visits are counted, then three monthly packages from $990 in AUD. Month to month. No fee per kW, lead or visit.";
 
-/** Research-dependent (docs/research/2026-12-ws2-textback-speed-to-lead.md). Correct it here only. */
-/** Live AU text-back tools that work alongside the client's existing number run about $40 to $49 a month (checked 12 Dec 2026). */
-export const TEXT_BACK_MONTHLY_AUD = { low: 40, high: 49 } as const;
+/** Names of the plans sold before the 16 Dec 2026 pivot. Internal only: renewal emails and the webhook on old subscriptions. Never on a public page. */
+export const LEGACY_PLAN_NAMES = { overhaul: "Stop the Leaks", capture: "Local Growth", pipeline: "Full Pipeline" } as const;
 
-/**
- * Research-dependent (docs/research/2026-12-ws2-job-software-apis.md, 12 Dec 2026). Only ServiceM8
- * has self-serve webhooks; Simpro and AroFlo need per-account API set-up; Tradify has no public API,
- * so its own reminders and review link are configured instead. Never say "integrates with Tradify".
- */
-export const JOB_SOFTWARE_LINE = "ServiceM8 automatically; Simpro and AroFlo by arrangement; Tradify through its own quote reminders and review link.";
-
-/** The worked example behind DOLLAR_EXAMPLE_LINE. An example, not a promise. */
-export const DOLLAR_EXAMPLE = { jobValue: 15000, marginPct: 30 } as const;
-
-/** Renamed 16 Dec 2026 (owner): "Never Miss a Job" read like a promise. */
-const CAPTURE_NAME = "Local Growth";
-const PIPELINE_NAME = "Full Pipeline";
-const MONTH_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] as const;
-
-/** The one GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
+/** The GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
 export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
 /** The currency sentence alone, for pages that show a "$" figure but not the full GST_LINE. Derived so the wording cannot drift. */
 export const AUD_NOTE = GST_LINE.split(". ")[0] + ".";
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
-export const TOOLS_LINE = `Tools in your name, paid by you to the provider: missed-call text-back is about ${formatAud(TEXT_BACK_MONTHLY_AUD.low)} to ${formatAud(TEXT_BACK_MONTHLY_AUD.high)} a month and works with your existing number, which stays yours. Your website, Business Profile, review links and tools stay yours.`;
 
-const dollarMargin = (DOLLAR_EXAMPLE.jobValue * DOLLAR_EXAMPLE.marginPct) / 100;
-const dollarMonths = Math.round(dollarMargin / PLAN_AMOUNTS.capture);
-export const DOLLAR_EXAMPLE_LINE = `An example, not a promise: one extra ${formatAud(DOLLAR_EXAMPLE.jobValue)} battery job at an assumed ${DOLLAR_EXAMPLE.marginPct}% gross margin is ${formatAud(dollarMargin)}, about ${MONTH_WORDS[dollarMonths]} months of ${CAPTURE_NAME}.`;
-
-export const BACKGROUND_LINE = "Included in the background: local pages, Business Profile posts and search and AI visibility checks.";
 export const ACL_LINE = "ACL rights apply";
 export const NO_OUTCOME_LINE = "We do not guarantee more enquiries, more installs or a place in any search or AI answer.";
 export const SCOPE_LINE = "Scope agreed in writing before any work starts";
 // Terms clause 3: nothing is published or sent without the client's written approval of the exact wording.
 export const APPROVAL_LINE = "Nothing published for your business until you approve the exact wording in writing";
 
-/** Said once, in the "Every paid plan" block on /pricing. Not repeated in the cards or the comparison table. */
-export const SHARED_TERMS: readonly string[] = [SCOPE_LINE, APPROVAL_LINE];
+/**
+ * The free trial, as an entry line above the packages (Terms clause 20). Not a plan id.
+ * Built from the founding constants in src/lib/founding.ts (DEFAULT_TARGET, WINDOW_DAYS).
+ */
+export const TRIAL_LINE = `Free trial: nothing is paid for our work until ${DEFAULT_TARGET} booked quote visits are counted in ${WINDOW_DAYS} days. It runs at the Booked level of service.`;
+export const TRIAL_NOT_PROMISE_LINE = `${DEFAULT_TARGET} is the target, not a promise. We do not guarantee any number of visits or jobs.`;
 
-export type PlanId = "free" | "overhaul" | "capture" | "pipeline";
+/** What every package has (pivot brief section 2.2, "Every tier also has"). */
+export const EVERY_TIER_LINES: readonly string[] = [
+  "Your own Meta ad account, page, Instant Form and booking calendar, written into the terms",
+  "Instant email reply with a booking link",
+  "Cal.com reminders",
+  "A live count page of booked visits",
+  "Month to month, with no setup fee and no fee per kW, lead or visit",
+  "Basem directly, with no account-manager layer",
+];
+
+/** Said once, in the "Every paid plan" block on /pricing. Not repeated in the cards or the comparison table. */
+export const SHARED_TERMS: readonly string[] = [...EVERY_TIER_LINES, SCOPE_LINE, APPROVAL_LINE];
+
+export type PlanId = "free" | "booked" | "booked_plus" | "booked_ultra";
 export type PlanCta = "free-check" | "book";
-export type PlanPrice = { kind: "free" } | { kind: "one_off"; amount: number } | { kind: "monthly"; amount: number; minMonths: number };
+export type PlanPrice = { kind: "free" } | { kind: "monthly"; amount: number; minMonths: number };
 
 /** Flat pricing (owner decision 15 Dec 2026). Said once, on /pricing and in the ladder. */
 export const FLAT_PRICE_LINE = "One flat monthly price. No fee per kW, per kWh, per lead or per booked job.";
@@ -78,7 +72,6 @@ export const CONSENT_LINE = "Messages to past customers go only to people who ha
 /** Who the plans are not for. Shown on /pricing. */
 export const NOT_FOR: readonly string[] = [
   "National brands with their own call centre",
-  "Installers who want us to buy leads for them",
   "Anyone who wants a promise of more installs",
 ];
 
@@ -89,26 +82,24 @@ export interface PublicPlan {
   /** URL value for /book?plan=. Public; the id stays internal. */
   slug: string;
   price: PlanPrice;
-  /** One line: who the plan is for. */
+  /** One line: what the plan is for. */
   who: string;
   /** One line for the home strip. */
   summary: string;
   /** One plain line under the plan name on the /pricing card. "" for the free Scorecard. */
   tagline: string;
-  /** Up to five short bullets on the /pricing card, each a plain-words version of a deliverable. The full list sits behind "Everything included". */
+  /** Up to five short bullets on the /pricing card. The full list sits behind "Everything included". */
   highlights: readonly string[];
-  /** What the plan delivers (docs/deliverable-check.md). Empty for the free Scorecard. */
+  /** What the plan delivers, beyond EVERY_TIER_LINES. Empty for the free Scorecard. */
   deliverables: readonly string[];
-  /** Included in the background, not the headline work. Empty for the free Scorecard and the Enquiry Fix. */
+  /** Included in the background, not the headline work. Empty for every plan today. */
   background: readonly string[];
-  /** The approved on-time delivery sentence for this plan (src/lib/claims.ts APPROVED_SENTENCES). "" for the free Scorecard. */
+  /** Approved sentence for this plan (src/lib/claims.ts APPROVED_SENTENCES). "" when there is none. */
   onTime: string;
-  /** Delivery window sentence. "" for the free Scorecard. */
+  /** Delivery window sentence. "" when there is none. */
   delivery: string;
-  /** Short label for table columns and buttons, e.g. "Enquiry Fix". */
+  /** Short label for table columns and buttons. */
   short: string;
-  /** Who it fits, in a few words: crews, lead channels, territory. */
-  fit: string;
   /** Things people ask about that this plan does not include. */
   notIncluded?: readonly string[];
   /** "What you get": true today, no conditional hedging. */
@@ -118,29 +109,24 @@ export interface PublicPlan {
   cta: PlanCta;
 }
 
-const overhaulPrice = formatAud(PLAN_AMOUNTS.overhaul);
-const minMonths = PLAN_AMOUNTS.retainerMinMonths;
-const pipelineMinMonths = PLAN_AMOUNTS.pipelineMinMonths;
-const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
+const BOOKED_NAME = "Booked";
+const BOOKED_PLUS_NAME = "Booked Plus";
+const BOOKED_ULTRA_NAME = "Booked Ultra";
+const minMonths = PLAN_AMOUNTS.minMonths;
 
-export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Enquiry Fix, the ${overhaulPrice} comes off your first month.`;
-export const MIN_TERM_LINE = `${CAPTURE_NAME} has a ${minMonths}-month minimum, then runs month to month. ${PIPELINE_NAME} and Custom run month to month from the first payment. ${CANCEL_LINE} There is no exit fee.`;
+export const MIN_TERM_LINE = `All three packages are month to month, with no minimum term. ${CANCEL_LINE}`;
 /** One plan's term, for that client's own paperwork (the onboarding pack). Public pages use MIN_TERM_LINE. */
 export function planTermLine(id: PlanId): string {
   const plan = PUBLIC_PLANS.find((p) => p.id === id);
   if (!plan || plan.price.kind !== "monthly") return "";
-  return plan.price.minMonths > 0
-    ? `Your plan has a ${plan.price.minMonths}-month minimum, then runs month to month. ${CANCEL_LINE} There is no exit fee.`
-    : `Your plan runs month to month from the first payment. A cancellation takes effect at the end of the month you have paid for. There is no exit fee.`;
+  return "Your plan runs month to month from the first payment, with no minimum term. A cancellation takes effect at the end of the month you have paid for.";
 }
 
-/** Delivery window shared by both monthly plans. PlanCards shows it once in the "Every paid plan" block. */
-export const MONTHLY_DELIVERY_LINE = "Work starts within 7 days of scope sign-off, then runs each month.";
-/** The two sentences both monthly plans share. PlanCards shows each once in the "Every paid plan" block. */
-export const MONTHLY_SHARED_LINES: readonly string[] = [MONTHLY_DELIVERY_LINE, MONTHLY_GUARANTEE];
+/** Sentences the monthly packages share beyond the lists above. None today: no delivery window or guarantee is published. */
+export const MONTHLY_SHARED_LINES: readonly string[] = [];
 
 const retainerHow: readonly string[] = [
-  `Talk to ${SITE.founderFirstName} about your Scorecard first`,
+  `Talk to ${SITE.founderFirstName} first`,
   "Paid monthly by card from a payment link sent with the scope",
 ];
 
@@ -152,7 +138,6 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     short: "Scorecard",
     tagline: "",
     highlights: [],
-    fit: "Any installer, first look",
     price: { kind: "free" },
     deliverables: [],
     background: [],
@@ -171,125 +156,117 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     cta: "free-check",
   },
   {
-    id: "overhaul",
-    name: "Stop the Leaks",
-    slug: "stop-the-leaks",
-    short: "Stop the Leaks",
-    fit: "Any size of business, fixed once",
-    tagline: "We fix the leaks your Scorecard found, once.",
+    id: "booked",
+    name: BOOKED_NAME,
+    slug: "booked",
+    short: BOOKED_NAME,
+    tagline: "Meta ads, an instant reply and a count of booked visits.",
     highlights: [
-      "A text back to every call you can't take",
-      "Call and quote buttons easy to find on a phone",
-      "Your enquiry form tested, so nothing goes missing",
-      "Google profile cleaned up and a review link ready",
-      "A quote follow-up script and a 90-day plan",
+      "Meta ads on Facebook and Instagram",
+      "1 trade and 1 service area",
+      "2 new ads a month",
+      "Reminders before each visit",
+      "A monthly 1-page report",
     ],
-    price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
+    price: { kind: "monthly", amount: PLAN_AMOUNTS.booked, minMonths },
     deliverables: [
-      "Missed-call text-back set up on a tool in your name",
-      "Tap-to-call and a quote button above the fold on your core pages",
-      "Your enquiry form tested end to end, so every enquiry reaches a phone you check",
-      "Google Business Profile clean-up and a suspension-risk check, with a reinstatement playbook",
-      "Your business details and services tagged so Google can read them",
-      "A review link in your name, ready to send after each install",
-      "A quote follow-up script for day 2, 7 and 14 after a quote, ready for your job software's reminders",
-      "A written 90-day priority action list",
+      "Meta ads (Facebook and Instagram)",
+      "1 trade and 1 service area",
+      "2 new ads a month",
+      "Reminders before each visit",
+      "A monthly 1-page report: spend, leads, booked visits and cost per booked visit",
     ],
     background: [],
-    onTime: ENQUIRY_FIX_GUARANTEE,
-    delivery: "", // the on-time sentence (ENQUIRY_FIX_GUARANTEE) already states the 7-day window
-    notIncluded: ["Ongoing follow-up", "Monthly reporting", "New local pages"],
-    who: "For installers who want the leaks in their Scorecard fixed once, before deciding on a monthly plan.",
-    summary: `One-off work on the problems your Scorecard found. ${OVERHAUL_CREDIT_LINE}`,
-    includes: [],
-    how: [`Talk to ${SITE.founderFirstName} about your Scorecard first`, "Paid by card from a payment link sent with the work list"],
-    cta: "book",
-  },
-  {
-    id: "capture",
-    name: CAPTURE_NAME,
-    slug: "local-growth",
-    short: "Local Growth",
-    fit: "1 to 2 crews, one main lead channel, one core region",
-    tagline: "Keeps your follow-up and reviews running every month.",
-    highlights: [
-      "Missed-call text-back kept running",
-      "Quote follow-ups and review requests from your job software",
-      "Four Google profile updates and one new local page a month",
-      "A monthly report on cost per job won",
-      "A review call with Basem each month",
-    ],
-    price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
-    deliverables: [
-      "Missed-call text-back kept running on a tool in your name",
-      `Quote follow-up and review requests from your job software: ${JOB_SOFTWARE_LINE}`,
-      "A monthly response test, with your consent: one labelled test enquiry and how fast it was answered",
-      "Google review requests after each install that name the suburb and the job, with reply drafts",
-      "Four Google Business Profile updates a month, across the trades you sell",
-      "A monthly list of past customers by what they have and what they don't yet, such as solar without a battery",
-      "One message a month you approve, sent only to past customers who said yes: the next trade, or the battery discount dates before 1 March and 1 April 2027",
-      "A monthly report that leads with cost per job won, by lead source, and shows each step from enquiry to accepted quote",
-      `A monthly review call with ${SITE.founderFirstName}`,
-    ],
-    background: ["One local service or suburb page a month", "A monthly search and AI visibility check across your core region"],
-    onTime: MONTHLY_GUARANTEE,
-    delivery: MONTHLY_DELIVERY_LINE,
-    who: "For installers with one or two crews and one main lead source who want more quotes followed up and a stronger local Google presence.",
-    summary: "Monthly work on how enquiries and sent quotes are followed up, on reviews from each install, on past customers who said yes to hearing from you, and one new local page each month.",
+    onTime: "",
+    delivery: "",
+    who: "For installers who want Meta ads, an instant reply and booked quote visits for one trade in one service area.",
+    summary: "Meta ads for one trade in one service area, with an instant reply, reminders before each visit and a monthly report.",
     includes: [],
     how: retainerHow,
     cta: "book",
   },
   {
-    id: "pipeline",
-    name: PIPELINE_NAME,
-    slug: "pipeline",
-    short: PIPELINE_NAME,
-    fit: "3 or more crews, several lead channels, a wide territory",
-    tagline: "Every lead source and every quote, followed up until it's won or lost.",
+    id: "booked_plus",
+    name: BOOKED_PLUS_NAME,
+    slug: "booked-plus",
+    short: BOOKED_PLUS_NAME,
+    tagline: "More campaigns, and a follow-up for every no-show.",
     highlights: [
-      `Everything in ${CAPTURE_NAME}`,
-      "Every lead source in one place: SolarQuotes, hipages, Google, Meta, web forms and phone",
-      "Old quotes chased at 14, 30 and 60 days",
-      "Battery quotes re-sent before the 2027 rebate changes",
-      "Fortnightly calls and priority access to Basem",
+      `Everything in ${BOOKED_NAME}`,
+      "Retargeting of people who opened the form or visited",
+      "Up to 3 trades or areas, each as its own campaign",
+      "Every no-show gets a rebooking email",
+      "A weekly numbers email and a monthly call",
     ],
-    price: { kind: "monthly", amount: PLAN_AMOUNTS.pipeline, minMonths: pipelineMinMonths },
+    price: { kind: "monthly", amount: PLAN_AMOUNTS.booked_plus, minMonths },
     deliverables: [
-      `Everything in ${CAPTURE_NAME}`,
-      "Enquiry capture and routing across every lead source: SolarQuotes, hipages, Google and Meta ads, web forms and phone",
-      "Follow-up on stalled and old quotes at 14, 30 and 60 days",
-      "A rebate re-quote message for every open battery quote before the announced 1 March and 1 April 2027 rebate changes",
-      "Past-customer reactivation, only to customers who have agreed to hear from you",
-      "Short video updates in place of some fortnightly calls",
-      `Fortnightly review calls and priority access to ${SITE.founderFirstName}`,
+      `Everything in ${BOOKED_NAME}`,
+      "Meta ads, plus retargeting of people who opened the form or visited",
+      "Up to 3 trades or areas, each as its own campaign",
+      "4 new ads a month, tested weekly",
+      "For HVAC: ready-made hot-day ads, switched on when a heatwave is forecast",
+      "Every no-show gets a rebooking email",
+      "Leads who don't book go on a daily call list with a script",
+      "A review request after each install",
+      "A weekly numbers email and a monthly call",
     ],
-    background: [
-      "Three to four new pages a month for suburbs, system brands and comparisons",
-      "The same name, address and phone on every directory",
-      "Tracking where you show in Google and AI answers, suburb by suburb",
+    background: [],
+    onTime: "",
+    delivery: "",
+    who: "For installers who want more detailed work: up to 3 trades or areas, retargeting and follow-up of every no-show.",
+    summary: `Everything in ${BOOKED_NAME}, with retargeting, up to 3 trades or areas, rebooking emails for no-shows, a daily call list and review requests.`,
+    includes: [],
+    how: retainerHow,
+    cta: "book",
+  },
+  {
+    id: "booked_ultra",
+    name: BOOKED_ULTRA_NAME,
+    slug: "booked-ultra",
+    short: BOOKED_ULTRA_NAME,
+    tagline: "Google and Meta ads, old quotes chased and cost per job won.",
+    highlights: [
+      `Everything in ${BOOKED_PLUS_NAME}`,
+      "Meta and Google search ads",
+      "Every trade and area in the scope",
+      "Old quotes chased at 14, 30 and 60 days",
+      "Cost per job won, by lead source",
     ],
-    onTime: MONTHLY_GUARANTEE,
-    delivery: MONTHLY_DELIVERY_LINE,
-    who: "For installers with three or more crews, several lead sources and a wide service area.",
-    summary: `Everything in ${CAPTURE_NAME}, across every lead source and a wider territory: older quotes followed up, more local pages each month and tracking across your suburbs.`,
+    price: { kind: "monthly", amount: PLAN_AMOUNTS.booked_ultra, minMonths },
+    deliverables: [
+      `Everything in ${BOOKED_PLUS_NAME}`,
+      "Meta and Google search ads",
+      "Every trade and area in the scope",
+      "6 or more new ads a month, plus 1 short video ad a month cut from your own job footage, and 1 landing page a month",
+      "Old quotes chased at 14, 30 and 60 days",
+      "Battery re-quotes before 1 Mar and 1 Apr 2027",
+      "Offers to past customers who agreed to hear from you",
+      "Every lead source (SolarQuotes, hipages, website, phone) gets the same first reply",
+      "Cost per job won, by lead source",
+      "Fortnightly calls",
+    ],
+    background: [],
+    onTime: "",
+    delivery: "",
+    who: "For installers who want the most: every trade and area in the scope, Google and Meta ads and old quotes chased.",
+    summary: `Everything in ${BOOKED_PLUS_NAME}, with Google search ads, every trade and area in the scope, video and landing pages, old-quote follow-up and cost per job won.`,
     includes: [],
     how: retainerHow,
     cta: "book",
   },
 ];
 
-/** Public plan names by id, one source for other modules (e.g. the renewal reminder) instead of hard-coding them. */
+/** Public plan names by id, one source for other modules instead of hard-coding them. */
 export const PLAN_NAMES: Readonly<Record<PlanId, string>> = Object.fromEntries(PUBLIC_PLANS.map((p) => [p.id, p.name])) as Record<PlanId, string>;
 
 export function getPlan(id: PlanId): PublicPlan {
   return PUBLIC_PLANS.find((p) => p.id === id)!;
 }
 
-/** The three paid plans, in ladder order: Stop the Leaks, Local Growth, Full Pipeline. */
+/** The three paid plans, in ladder order: Booked, Booked Plus, Booked Ultra. */
 export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
 
-/** The big number: "$0", "$990", "$1,350". */
+/** The big number: "$0", "$990", "$1,650". */
 export function planPriceLabel(plan: PublicPlan): string {
   if (plan.price.kind === "free") return formatAud(0);
   return formatAud(plan.price.amount);
@@ -298,52 +275,52 @@ export function planPriceLabel(plan: PublicPlan): string {
 /** The small words next to the big number. */
 export function planPriceNote(plan: PublicPlan): string {
   if (plan.price.kind === "free") return "Free";
-  if (plan.price.kind === "one_off") return "one-off";
   return plan.price.minMonths > 0 ? `a month · ${plan.price.minMonths}-month minimum` : "a month · month to month";
 }
 
-/** Public marketing label for a plan's price: monthly plans are starting prices ("from $1,350 a month"). Client paperwork uses planPriceLong. */
+/** Public marketing label for a plan's price: monthly plans are starting prices ("from $990 a month"). Client paperwork uses planPriceLong. */
 export function planPriceFrom(plan: PublicPlan): string {
   return plan.price.kind === "monthly" ? `from ${planPriceLong(plan)}` : planPriceLong(plan);
 }
 
-/** Custom band (owner decision D4, 15 Dec 2026): not a plan id, no fixed price, so no Offer price in JSON-LD. */
+/** Custom band: not a plan id, no fixed price, so no Offer price in JSON-LD. */
 export const CUSTOM_BAND = {
   name: "Custom",
-  fit: "Several regions, brands or job-software accounts",
-  price: `from ${formatAud(PLAN_AMOUNTS.pipeline)} a month, quoted after a call`,
-  who: `For installers with several regions or brands. Everything in ${PIPELINE_NAME}, scoped to your business, month to month.`,
-  raises: "What sets the quote: how many regions or Business Profiles, how many lead sources, and job software that needs set-up per account.",
+  fit: "Several regions or brands",
+  price: `from ${formatAud(PLAN_AMOUNTS.booked_ultra)} a month, quoted after a call`,
+  who: `For installers with several regions or brands. Everything in ${BOOKED_ULTRA_NAME}, scoped to your business, month to month.`,
+  raises: "What sets the quote: how many regions or brands, how many trades and how many lead sources.",
 } as const;
 
-/** Size bands for /pricing and the home strip: pick by crews, not by a sales pitch. */
+/** Scope bands for /pricing and the home strip: pick by how many trades and areas, not by a sales pitch. */
 export function sizeBands(): readonly { size: string; plan: string; price: string }[] {
-  const capture = getPlan("capture");
-  const pipeline = getPlan("pipeline");
+  const booked = getPlan("booked");
+  const plus = getPlan("booked_plus");
+  const ultra = getPlan("booked_ultra");
   return [
-    { size: "1 to 2 crews", plan: capture.name, price: planPriceFrom(capture) },
-    { size: "3 or more crews", plan: pipeline.name, price: planPriceFrom(pipeline) },
+    { size: "1 trade, 1 service area", plan: booked.name, price: planPriceFrom(booked) },
+    { size: "Up to 3 trades or areas", plan: plus.name, price: planPriceFrom(plus) },
+    { size: "Every trade and area in the scope", plan: ultra.name, price: planPriceFrom(ultra) },
     { size: "Several regions or brands", plan: CUSTOM_BAND.name, price: "quoted after a call" },
   ];
 }
 
-/** "$0", "$990 one-off", "$1,350 a month": the price in one label, for tables and strips. */
+/** "$0", "$990 a month": the price in one label, for tables and strips. */
 export function planPriceLong(plan: PublicPlan): string {
-  if (plan.price.kind === "one_off") return `${planPriceLabel(plan)} one-off`;
   if (plan.price.kind === "monthly") return `${planPriceLabel(plan)} a month`;
   return planPriceLabel(plan);
 }
 
 /** Button words per paid plan, so three cards never repeat the same label. */
 const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
-  overhaul: "Book a Stop the Leaks call",
-  capture: "Book a Local Growth call",
-  pipeline: "Book a Full Pipeline call",
+  booked: "Book a Booked call",
+  booked_plus: "Book a Booked Plus call",
+  booked_ultra: "Book a Booked Ultra call",
 };
 
 /**
  * Which value the site writes into /book?plan= and data-plan-card: the readable slug. /book keys its plan
- * names with bookPlanNames() (slug and legacy id), and planFromParam accepts both.
+ * names with bookPlanNames() (slug and id), and planFromParam accepts both.
  */
 export const PLAN_PARAM: "slug" | "id" = "slug";
 
@@ -352,14 +329,11 @@ export function planParam(plan: PublicPlan): string {
   return PLAN_PARAM === "slug" ? plan.slug : plan.id;
 }
 
-/** Slugs from before the 16 Dec 2026 rename, still accepted so old links name the right plan. */
-const LEGACY_SLUGS: Readonly<Record<string, PlanId>> = { "never-miss-a-job": "capture" };
-
-/** The paid plan a /book?plan= value names (slug first, then the legacy id), or null. */
+/** The paid plan a /book?plan= value names (slug first, then the id), or null. Old pre-pivot slugs name no plan. */
 export function planFromParam(value: unknown): PublicPlan | null {
   const raw = Array.isArray(value) ? value[0] : value;
   if (typeof raw !== "string") return null;
-  return PAID_PLANS.find((p) => p.slug === raw) ?? PAID_PLANS.find((p) => p.id === raw) ?? PAID_PLANS.find((p) => LEGACY_SLUGS[raw] === p.id) ?? null;
+  return PAID_PLANS.find((p) => p.slug === raw) ?? PAID_PLANS.find((p) => p.id === raw) ?? null;
 }
 
 /** Plan names the booking page shows, keyed by both slug and id, for every paid plan. */
@@ -369,7 +343,6 @@ export function bookPlanNames(): Record<string, string> {
     names[plan.slug] = plan.name;
     names[plan.id] = plan.name;
   }
-  for (const [slug, id] of Object.entries(LEGACY_SLUGS)) names[slug] = getPlan(id).name;
   return names;
 }
 
@@ -391,33 +364,43 @@ export interface MatrixRow { label: string; values: readonly [string, string, st
 export interface MatrixGroup { title: string; rows: readonly MatrixRow[] }
 
 /**
- * Side by side: only what differs between plans. What every paid plan shares is in SHARED_TERMS and MIN_TERM_LINE,
+ * Side by side: only what differs between plans. What every package shares is in SHARED_TERMS and MIN_TERM_LINE,
  * and each plan's own work list is on its card, so neither is repeated here.
  */
 export const PLAN_MATRIX: readonly MatrixGroup[] = [
   {
-    title: "Reach of the work",
+    title: "Ads and reach",
     rows: [
-      { label: "Quote and enquiry follow-up", values: ["dash", "dash", "Main lead channel", "Every lead source"] },
-      { label: "New local pages each month", values: ["dash", "dash", "1", "3 to 4"] },
-      { label: "Where you show in Google and AI answers", values: ["Bonus check", "dash", "Core region, monthly", "Every suburb you cover"] },
+      { label: "Ad channels", values: ["dash", "Meta", "Meta, plus retargeting", "Meta and Google search"] },
+      { label: "Trades and areas", values: ["dash", "1 trade, 1 area", "Up to 3, each its own campaign", "Every one in the scope"] },
+      { label: "New ads a month", values: ["dash", "2", "4, tested weekly", "6 or more"] },
     ],
   },
   {
-    title: `Time with ${SITE.founderFirstName}`,
+    title: "Getting homeowners to turn up",
     rows: [
-      { label: "Calls", values: ["Optional first call", "dash", "Monthly", "Fortnightly, priority access"] },
-      { label: "Written action list", values: ["Top fixes", "90-day plan", "Monthly", "Monthly"] },
+      { label: "Rebooking email for every no-show", values: ["dash", "dash", "tick", "tick"] },
+      { label: "Daily call list for leads who don't book", values: ["dash", "dash", "tick", "tick"] },
+      { label: "Review request after each install", values: ["dash", "dash", "tick", "tick"] },
+      { label: "Old-quote follow-up (14, 30, 60 days)", values: ["dash", "dash", "dash", "tick"] },
+    ],
+  },
+  {
+    title: `Numbers and time with ${SITE.founderFirstName}`,
+    rows: [
+      { label: "Reporting", values: ["dash", "Monthly 1-page report", "Weekly email", "Weekly email"] },
+      { label: "Cost per job won", values: ["dash", "dash", "dash", "tick"] },
+      { label: "Calls", values: ["Optional first call", "dash", "Monthly", "Fortnightly"] },
     ],
   },
 ];
 
-/** What /audit says about the paid plans. Not a buy button. */
+/** What /audit says about the packages. Not a buy button. */
 export function ladderSummary(): string {
-  const [, overhaul, capture, pipeline] = PUBLIC_PLANS;
+  const [, booked, plus, ultra] = PUBLIC_PLANS;
   return [
-    `After your Scorecard, the ${overhaul.name} is ${planPriceLong(overhaul)}: one-off work on the problems it found, with the work list agreed in writing first. ${OVERHAUL_CREDIT_LINE}`,
-    `${capture.name} is ${planPriceFrom(capture)} and ${pipeline.name} is ${planPriceFrom(pipeline)}. Installers with several regions or brands get a Custom quote. ${MIN_TERM_LINE}`,
+    `After your Scorecard, the free trial comes first. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`,
+    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. Installers with several regions or brands get a Custom quote. ${MIN_TERM_LINE}`,
     `None of these is sold from this website. Talk to ${SITE.founderFirstName} first; the scope is agreed in writing before you pay.`,
   ].join(" ");
 }
@@ -425,6 +408,7 @@ export function ladderSummary(): string {
 /** What we do not promise. Rendered as one /pricing FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
+  TRIAL_NOT_PROMISE_LINE,
   "The Scorecard times one test enquiry only if you tick the box and agree to it.",
   "Basem reads every Scorecard before it is emailed.",
   "Australian Consumer Law rights apply.",
@@ -432,28 +416,28 @@ export const BILLING_NOTES: readonly string[] = [
 
 export const PRICING_FAQS: readonly Faq[] = [
   {
-    q: "How much does installer marketing cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars.`,
+    q: "How much does it cost?",
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} After that, ${BOOKED_NAME} is ${planPriceFrom(getPlan("booked"))}, ${BOOKED_PLUS_NAME} is ${planPriceFrom(getPlan("booked_plus"))} and ${BOOKED_ULTRA_NAME} is ${planPriceFrom(getPlan("booked_ultra"))}. Prices are in Australian dollars.`,
   },
   {
-    q: "Which plan do you recommend?",
-    a: `${PIPELINE_NAME}. It follows up every lead source and every quote, so fewer quotes go quiet. If you only want the leaks fixed once, start with ${getPlan("overhaul").name}. Not sure? Start with the free Scorecard.`,
+    q: "Who pays for the ads?",
+    a: `You do, straight to Meta, from your own ad account. Ad money never passes through us. ${AD_SPEND_LINE}`,
   },
   {
-    q: `Why does ${PIPELINE_NAME} cost more than ${CAPTURE_NAME}?`,
-    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked.`,
+    q: "Which package fits?",
+    a: `${BOOKED_NAME} covers 1 trade and 1 service area. ${BOOKED_PLUS_NAME} covers up to 3 trades or areas, each as its own campaign. ${BOOKED_ULTRA_NAME} covers every trade and area in the scope.`,
   },
   {
     q: "Do you charge per kW, per kWh or per lead?",
     a: `No. ${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`,
   },
   {
-    q: "I sell solar, batteries and ducted air. Which plan fits?",
-    a: `Every plan covers all three, so you don't pick by trade. ${CAPTURE_NAME} also lists past customers who could use your next trade, and messages only those who said yes.`,
+    q: "Is there a lock-in or a setup fee?",
+    a: `No setup fee. ${MIN_TERM_LINE}`,
   },
   {
-    q: "How do I cancel a monthly plan?",
-    a: `Email ${SITE.email} and name the plan. It ends when the month you have paid for ends.`,
+    q: "How do I cancel a monthly package?",
+    a: `Email ${SITE.email} and name the package. It ends when the month you have paid for ends.`,
   },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
 ];
@@ -479,7 +463,7 @@ export function publicLadderText(): string {
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
   const custom = [CUSTOM_BAND.name, CUSTOM_BAND.fit, CUSTOM_BAND.price, CUSTOM_BAND.who, CUSTOM_BAND.raises].join("\n");
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TOOLS_LINE, DOLLAR_EXAMPLE_LINE, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
 }
 
 /**
@@ -492,7 +476,6 @@ export function pricingStructuredData() {
   const offer = (plan: PublicPlan) => {
     const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, availability: "https://schema.org/InStock", areaServed: { "@type": "Country", name: "Australia" } };
     if (plan.price.kind === "free") return { ...base, price: "0" };
-    if (plan.price.kind === "one_off") return { ...base, price: String(plan.price.amount) };
     return {
       ...base,
       price: String(plan.price.amount),

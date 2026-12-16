@@ -80,9 +80,9 @@ async function planFlow(base, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
   // Direct link.
-  await page.goto(`${base}/book?plan=pipeline`, { waitUntil: "load" });
+  await page.goto(`${base}/book?plan=booked-plus`, { waitUntil: "load" });
   await page.waitForTimeout(500);
-  const direct = await page.locator('[data-plan-card="pipeline"][data-picked]').count();
+  const direct = await page.locator('[data-plan-card="booked-plus"][data-picked]').count();
   // From /pricing: follow the first /book?plan= link.
   await page.goto(`${base}/pricing`, { waitUntil: "load" });
   const link = page.locator('a[href^="/book?plan="]').first();
@@ -171,7 +171,7 @@ async function checkBase(base) {
     r[`Lead form consent-v3 unticked @${width}`] = { ok: form.box && form.checked === false && form.version === "consent-v3", detail: `box ${form.box}, checked ${form.checked}, ${form.version}` };
     r[`LCP not a video @${width}`] = { ok: !!lcp && lcp.tag !== "VIDEO", detail: lcp ? `${lcp.tag}${lcp.url ? ` ${lcp.url.replace(base, "").slice(0, 60)}` : ""}` : "no LCP entry" };
     const plan = await planFlow(base, width);
-    r[`Plan param flow @${width}`] = { ok: plan.direct && plan.fromPricing, detail: `?plan=pipeline ${plan.direct ? "picked" : "NOT picked"}; pricing → ${plan.id} ${plan.fromPricing ? "picked" : "NOT picked"}` };
+    r[`Plan param flow @${width}`] = { ok: plan.direct && plan.fromPricing, detail: `?plan=booked-plus ${plan.direct ? "picked" : "NOT picked"}; pricing → ${plan.id} ${plan.fromPricing ? "picked" : "NOT picked"}` };
   }
 
   const caps = { "/": await captions(base, "/"), "/hvac": await captions(base, "/hvac"), "/solar-and-battery": await captions(base, "/solar-and-battery") };

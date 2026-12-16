@@ -358,7 +358,7 @@ async function main() {
     console.log("✓ automated report email skips the throttle; an unsent report is held and resent");
   }
 
-  // ===== 12. Payment Link plans: capture and pipeline → retainer, overhaul → overhaul_paid; nothing emailed
+  // ===== 12. Payment Link plans: booked, booked_plus, booked_ultra (and legacy capture, pipeline) → retainer, legacy overhaul → overhaul_paid; nothing emailed
   {
     const plan = (email: string, metadata: Record<string, string>, extra: Partial<Stripe.Checkout.Session> = {}) =>
       sessionEvent(`evt_${email}`, {
@@ -385,13 +385,26 @@ async function main() {
     assert.equal(pipeline?.fields.Status, "retainer", "pipeline link → retainer");
     assert.equal(founderMails().length, before + 2, "pipeline: one founder alert");
 
+    // The packages sold since 16 Dec 2026: every new id → retainer, one founder alert each, nothing emailed to the customer.
+    const packages = [["booked", 99000], ["booked_plus", 165000], ["booked_ultra", 295000]] as const;
+    for (const [i, [id, cents]] of packages.entries()) {
+      const email = `${id}@example.test`;
+      assert.equal((await webhook(signed(plan(email, { plan: id }, { amount_total: cents })))).status, 200);
+      const row = leads().find((l) => l.fields.Email === email);
+      assert.equal(row?.fields.Status, "retainer", `${id} link → retainer`);
+      assert.ok(String(row?.fields.Notes).includes(`Plan purchased: ${id}.`), `${id} named in Notes`);
+      assert.equal(founderMails().length, before + 3 + i, `${id}: one founder alert`);
+      assert.ok(founderMails().at(-1)!.subject.includes(`${(cents / 100).toFixed(2)} AUD`), `${id}: founder alert shows the amount`);
+      assert.equal(customerMails().filter((m) => m.to === email).length, 0, `${id}: nothing emailed to the customer`);
+    }
+
     assert.equal((await webhook(signed(plan("overhaul@example.test", { plan: "overhaul" }, { mode: "payment", subscription: null, payment_intent: "pi_overhaul_fixture", amount_total: 99000 })))).status, 200);
     const overhaul = leads().find((l) => l.fields.Email === "overhaul@example.test");
     assert.equal(overhaul?.fields.Status, "overhaul_paid", "overhaul link → overhaul_paid");
-    assert.equal(founderMails().length, before + 3, "overhaul: one founder alert");
+    assert.equal(founderMails().length, before + 6, "overhaul: one founder alert");
     assert.equal(customerMails().filter((m) => ["capture@example.test", "pipeline@example.test", "overhaul@example.test"].includes(m.to)).length, 0, "no plan email to the customer");
     assert.equal(dispatches, 1, "no delivery dispatched for plan purchases (still only the audit from step 7)");
-    console.log("✓ plan links: capture and pipeline → retainer, overhaul → overhaul_paid; one alert each; nothing emailed");
+    console.log("✓ plan links: booked, booked_plus, booked_ultra and legacy capture, pipeline → retainer; legacy overhaul → overhaul_paid; one alert each; nothing emailed");
   }
 
   // ===== 13. Payment link with an unknown plan, or no plan → paid_unmatched (today's behaviour)

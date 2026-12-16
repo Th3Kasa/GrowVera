@@ -1,6 +1,6 @@
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
-import { AUD_NOTE, GST_LINE, getPlan, planPriceLabel } from "@/lib/plans";
+import { AUD_NOTE, GST_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceLabel } from "@/lib/plans";
 import { freeCheckLive } from "@/lib/freeCheck";
 import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 
@@ -10,9 +10,9 @@ import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
  * cards and the comparison table live on /pricing.
  */
 
-const overhaulPlan = getPlan("overhaul");
-const capturePlan = getPlan("capture");
-const pipelinePlan = getPlan("pipeline");
+const bookedPlan = getPlan("booked");
+const plusPlan = getPlan("booked_plus");
+const ultraPlan = getPlan("booked_ultra");
 
 /**
  * Copy for StepsPricingSection. Pages pass their own copy so home, /hvac and
@@ -36,12 +36,12 @@ export const DEFAULT_STEPS_COPY: StepsPricingCopy = {
 const STEPS = [
   { key: "scorecard", title: "Free Scorecard", price: "$0", text: freeCheckLive() ? "Emailed to you by Basem." : "Checked by hand by Basem and emailed to you." },
   { key: "call", title: "Quick call", price: "Free, optional", text: "Go through your Scorecard together." },
-  { key: "fix", title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off`, text: "Work list agreed in writing before you pay." },
+  { key: "fix", title: "Free 10-visit trial", price: "Nothing paid until 10 are counted", text: `${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}` },
   {
     key: "monthly",
-    title: "Monthly plan",
-    price: `From ${planPriceLabel(capturePlan)} or ${planPriceLabel(pipelinePlan)} a month`,
-    text: `${capturePlan.name} has a 3-month minimum. ${pipelinePlan.name} is month to month. Start either within 14 days and the ${planPriceLabel(overhaulPlan)} comes off month 1.`,
+    title: "Monthly package",
+    price: `From ${planPriceLabel(bookedPlan)}, ${planPriceLabel(plusPlan)} or ${planPriceLabel(ultraPlan)} a month`,
+    text: `${bookedPlan.name}, ${plusPlan.name} and ${ultraPlan.name} are month to month, with no minimum term.`,
   },
 ] as const;
 

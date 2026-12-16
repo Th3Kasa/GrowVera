@@ -8,14 +8,18 @@
 import type Stripe from "stripe";
 import { sendClientEmail, type MailResult } from "./clientMail";
 import { notifyFounder } from "./notify";
-import { AUD_NOTE } from "./plans";
+import { AUD_NOTE, LEGACY_PLAN_NAMES, PLAN_NAMES as CURRENT_PLAN_NAMES } from "./plans";
 
 export const RENEWAL_NOTICE_DAYS = 7;
 
-// Public names from WS2's ladder (plan ids never change). TODO(WS2): import from src/lib/plans.ts once WS2 lands.
+// Monthly plans that can renew: the three packages (booked, booked_plus, booked_ultra) and, for subscriptions
+// bought before the 16 Dec 2026 pivot, the old capture and pipeline plans. The one-off overhaul has no renewal.
 export const PLAN_NAMES: Record<string, string> = {
-  capture: "Local Growth",
-  pipeline: "Full Pipeline",
+  booked: CURRENT_PLAN_NAMES.booked,
+  booked_plus: CURRENT_PLAN_NAMES.booked_plus,
+  booked_ultra: CURRENT_PLAN_NAMES.booked_ultra,
+  capture: LEGACY_PLAN_NAMES.capture,
+  pipeline: LEGACY_PLAN_NAMES.pipeline,
 };
 
 export type ReminderBuild = { ok: true; to: string; subject: string; text: string; plan: string } | { ok: false; reason: string };
