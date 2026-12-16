@@ -8,7 +8,9 @@
  * Pure apart from the injected route, transport and ledger (unused in v3, kept
  * so callers keep compiling). Drafts carry lead ids and the stored finding only.
  */
+import { DEFAULT_TARGET, WINDOW_DAYS } from "../../src/lib/founding";
 import { lintBatch, type Draft } from "../../src/lib/outreachLint";
+import { OFFER_FEASIBILITY_FRAGMENT, OFFER_HOW_IT_WORKS, OFFER_PLACES_LINE, OFFER_REBATE_LINE, OFFER_REBATE_SOURCE, OFFER_TEST_ENQUIRY_FRAGMENT, OFFER_TRIAL_ASK, OFFER_WHAT_WE_DO } from "../../src/lib/offerSentences";
 import { findingMatchesData } from "./gates";
 import { DRY_RUN_SENDER, domainOf, formatAuPhone, longDate, pageLabel, senderBlock, sydneyDay, type Sender } from "./letters";
 import { bestFinding } from "./score";
@@ -25,7 +27,7 @@ export const PROMPT_VERSION = "seq-v3.0";
  * Regulator in January 2027 and remove a line if it changed. "announced" keeps the sentence true either way.
  */
 export const REBATE_LINES: { trade: Trade; until: string; text: string; source: string }[] = [
-  { trade: "solar", until: "2027-03-01", text: "The government has announced the battery rebate steps down on 1 March 2027 and again on 1 April 2027.", source: "https://minister.dcceew.gov.au/bowen/media-releases/sustainable-changes-provide-ongoing-support-labors-successful-cheaper-home-batteries" },
+  { trade: "solar", until: "2027-03-01", text: OFFER_REBATE_LINE, source: OFFER_REBATE_SOURCE },
   { trade: "solar", until: "2027-04-01", text: "The government has announced the battery rebate steps down again on 1 April 2027.", source: "https://reneweconomy.com.au/home-battery-rebate-slashed-by-3-2-billion-as-labor-returns-focus-to-smaller-systems/" },
 ];
 
@@ -62,17 +64,17 @@ export interface Drafting {
 }
 
 const DRAFT_SENDER_LINE = "Reply \"no\" and I'll stop emailing you, or unsubscribe: {{unsubscribe_url}}";
-const OFFER = `Want a free Scorecard? I do it by hand: how fast you reply to a test enquiry (with your OK), who's advertising near you, how your site and reviews look on a phone, and the arithmetic for 10 booked quote visits (assumptions shown, not a forecast). Just reply "yes".`;
-const INTRO = "I'm Basem from GrowVera. We help solar, battery and HVAC installers reply to homeowner enquiries fast and book quote visits.";
+const OFFER = `Want a free Scorecard? I do it by hand: ${OFFER_TEST_ENQUIRY_FRAGMENT}, who's advertising near you, how your site and reviews look on a phone, and ${OFFER_FEASIBILITY_FRAGMENT}. Just reply "yes".`;
+const INTRO = `I'm Basem from GrowVera. ${OFFER_WHAT_WE_DO}`;
 const WALK_THROUGH = (domain: string) => `I recorded a 90-second walk-through of what I saw on ${domain}. Want me to send it? Just reply "yes".`;
-const WHAT_WE_DO = "What we do, in one sentence: we run Meta ads in your own ad account, you pay Meta directly, and we set up the instant reply and booking.";
+const WHAT_WE_DO = `What we do, in one sentence: ${OFFER_HOW_IT_WORKS}.`;
 const EMAIL2_ASK = `If that's useful, I'll send the free Scorecard first. Just reply "yes".`;
 const BUMP_ASK = `If you'd like the free Scorecard, just reply "yes".`;
-const EMAIL3_PLACES_OPEN = `Places are limited; I'll tell you if one is open. The free trial is 10 booked quote visits in 60 days, free until they're counted. No guarantee.
+const EMAIL3_PLACES_OPEN = `${OFFER_PLACES_LINE}
 
 Reply with a number and I'll take it from there:
 1 - send me the free Scorecard
-2 - tell me about the free 10-visit trial
+2 - ${OFFER_TRIAL_ASK}
 3 - stop emailing me`;
 const EMAIL3_NO_PLACES = `Reply with a number and I'll take it from there:
 1 - send me the free Scorecard
@@ -208,10 +210,10 @@ function otherFinding(lead: Lead, chosen: Signal, domain: string): FindingParts 
 
 /**
  * Gate extras: the dates and numbers the drafts may quote beyond the lead's own data. 10 and 60 are allowed in
- * every draft (60 is only used by the places-open email 3 variant; allowing it always keeps this simple).
+ * every draft (DEFAULT_TARGET and WINDOW_DAYS from founding.ts; 60 is only used by the places-open email 3 variant; allowing it always keeps this simple).
  */
 export function gateExtras(o: Pick<SequenceOptions, "contact" | "now" | "tier">): string[] {
-  const out = [longDate(o.contact.seenAt), "10", "60"];
+  const out = [longDate(o.contact.seenAt), String(DEFAULT_TARGET), String(WINDOW_DAYS)];
   if (o.tier === "A") out.push("90");
   for (const r of REBATE_LINES) out.push(r.until, longDate(`${r.until}T12:00:00Z`));
   return out;

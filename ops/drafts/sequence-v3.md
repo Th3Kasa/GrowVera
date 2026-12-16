@@ -196,21 +196,21 @@ Code changes `sequence.ts` needs (not made here):
 - Two email 3 bodies chosen by a new `trialPlaceOpen` flag on `SequenceOptions` (default false), and the chosen variant stored with the step so `replies.ts` can map "2".
 - Removal of the AI-check branch of email 2 (`usableAi`, `AiFinding`, the `asked {assistant}` subject), so email 2 is a second finding or the bump only.
 
-## Claims gate TODO(WS2)
+## Claims gate (WS2-approved, src/lib/offerSentences.ts)
 
-I ran every offer sentence below through `findBannedClaims` (see the lint result in the build notes). None is blocked today. Marked TODO(WS2) are the sentences WS2 should add to its approved set (or `APPROVED_SENTENCES`) so a later edit to `claims.ts` cannot silently ban them, and so the site and the emails say the same thing.
+I ran every offer sentence below through `findBannedClaims` (see the lint result in the build notes). None is blocked today. WS2 has approved the sentences marked "approved: NAME" and they live in `src/lib/offerSentences.ts`. `pipeline/leadgen/sequence.ts` imports those constants, so copy changes go through WS2, not this file or the code here.
 
 | Sentence | Used in | Why it might be blocked | Status |
 |---|---|---|---|
-| "We help solar, battery and HVAC installers reply to homeowner enquiries fast and book quote visits." | email 1 | "fast" and "book quote visits" could read as an outcome or speed promise if reworded. It describes what we do, not a result | TODO(WS2) approve exact sentence |
-| "the arithmetic for 10 booked quote visits (assumptions shown, not a forecast)" | email 1 (Scorecard section 4) | Reads as a forecast if reworded. It is feasibility arithmetic with labelled assumptions | TODO(WS2) approve |
-| "10 booked quote visits in 60 days, free until they're counted" | email 3 places-open | A reworded "results" rule could catch "booked quote visits" as an outcome promise | TODO(WS2) approve exact sentence |
-| "Places are limited; I'll tell you if one is open. The free trial is 10 booked quote visits in 60 days, free until they're counted. No guarantee." | email 3 places-open | "guarantee" is banned unless inside "no guarantee" (allowed phrase). Must stay "No guarantee" exactly. "Places are limited" must stay true (pivot §4: at most 5) | TODO(WS2) approve whole sentence |
-| "tell me about the free 10-visit trial" | email 3 places-open, option 2 | Not blocked | TODO(WS2) approve with the trial name |
+| "We help solar, battery and HVAC installers reply to homeowner enquiries fast and book quote visits." | email 1 | "fast" and "book quote visits" could read as an outcome or speed promise if reworded. It describes what we do, not a result | approved: OFFER_WHAT_WE_DO |
+| "the arithmetic for 10 booked quote visits (assumptions shown, not a forecast)" | email 1 (Scorecard section 4) | Reads as a forecast if reworded. It is feasibility arithmetic with labelled assumptions | approved: OFFER_FEASIBILITY_FRAGMENT |
+| "10 booked quote visits in 60 days, free until they're counted" | email 3 places-open | A reworded "results" rule could catch "booked quote visits" as an outcome promise | approved: OFFER_TRIAL_FRAGMENT |
+| "Places are limited; I'll tell you if one is open. The free trial is 10 booked quote visits in 60 days, free until they're counted. No guarantee." | email 3 places-open | "guarantee" is banned unless inside "no guarantee" (allowed phrase). Must stay "No guarantee" exactly. "Places are limited" must stay true (pivot §4: at most 5) | approved: OFFER_PLACES_LINE |
+| "tell me about the free 10-visit trial" | email 3 places-open, option 2 | Not blocked | approved: OFFER_TRIAL_ASK |
 | "not now, try me in a few months" | email 3 default, option 2 | Not blocked. No trial mention | none |
-| "we run Meta ads in your own ad account, you pay Meta directly, and we set up the instant reply and booking" | email 2 | Must stay true to pivot P1 and Terms; no outcome claim | TODO(WS2) approve |
-| "The government has announced the battery rebate steps down on 1 March 2027 and again on 1 April 2027." | email 2 (`REBATE_LINES`) | Must stay "announced", dated and sourced, never a deadline or "before it's gone" | TODO(WS2) approve with source |
-| "how fast you reply to a test enquiry (with your OK)" | email 1 | Must not become a time promise. `timing: minutes` and `within N hours` are banned, so never add a speed figure | TODO(WS2) approve |
+| "we run Meta ads in your own ad account, you pay Meta directly, and we set up the instant reply and booking" | email 2 | Must stay true to pivot P1 and Terms; no outcome claim | approved: OFFER_HOW_IT_WORKS |
+| "The government has announced the battery rebate steps down on 1 March 2027 and again on 1 April 2027, subject to regulations being made." | email 2 (`REBATE_LINES`) | Must stay "announced", dated and sourced, never a deadline or "before it's gone" | approved: OFFER_REBATE_LINE (source: OFFER_REBATE_SOURCE) |
+| "how fast you reply to a test enquiry (with your OK)" | email 1 | Must not become a time promise. `timing: minutes` and `within N hours` are banned, so never add a speed figure | approved: OFFER_TEST_ENQUIRY_FRAGMENT |
 | "who's advertising near you" | email 1 | Not blocked. Describes the hand-checked Ad Library look-up | none, WS3 to check the wording |
 
 ## Which finding each email uses, and where its evidence is

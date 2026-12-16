@@ -12,6 +12,7 @@ import { checkSequence, gateExtras, buildSequence, draftSequence, email3Variant,
 import { sydneyYmd } from "../schedule";
 import type { Lead, Signal } from "../types";
 import { lintBatch } from "../../../src/lib/outreachLint";
+import { OFFER_FEASIBILITY_FRAGMENT, OFFER_HOW_IT_WORKS, OFFER_PLACES_LINE, OFFER_REBATE_LINE, OFFER_TEST_ENQUIRY_FRAGMENT, OFFER_TRIAL_ASK, OFFER_WHAT_WE_DO } from "../../../src/lib/offerSentences";
 
 const NOW = new Date("2026-12-12T00:00:00Z");
 
@@ -111,8 +112,8 @@ export async function run(): Promise<void> {
   {
     const lead = solar();
     const [e1] = buildSequence(lead, opts(lead));
-    assert.ok(e1.includes("I'm Basem from GrowVera. We help solar, battery and HVAC installers reply to homeowner enquiries fast and book quote visits."), "intro sentence");
-    assert.ok(e1.includes('Want a free Scorecard? I do it by hand: how fast you reply to a test enquiry (with your OK), who\'s advertising near you, how your site and reviews look on a phone, and the arithmetic for 10 booked quote visits (assumptions shown, not a forecast). Just reply "yes".'), "Scorecard line");
+    assert.ok(e1.includes(`I'm Basem from GrowVera. ${OFFER_WHAT_WE_DO}`), "intro sentence");
+    assert.ok(e1.includes(`Want a free Scorecard? I do it by hand: ${OFFER_TEST_ENQUIRY_FRAGMENT}, who's advertising near you, how your site and reviews look on a phone, and ${OFFER_FEASIBILITY_FRAGMENT}. Just reply "yes".`), "Scorecard line");
     assert.ok(!e1.includes("copy it out") && !e1.includes("small fix"), "no interpretive sentence");
   }
 
@@ -132,8 +133,8 @@ export async function run(): Promise<void> {
     const { drafts, drafting } = await draftSequence(lead, open);
     assert.equal(drafting.step3Variant, "places_open", "variant recorded with the step");
     assert.equal(drafting.verdict, "pass", drafting.reasons.join("; "));
-    assert.ok(drafts[2].includes("The free trial is 10 booked quote visits in 60 days, free until they're counted. No guarantee."), "trial sentence");
-    assert.ok(drafts[2].includes("2 - tell me about the free 10-visit trial"), "trial option");
+    assert.ok(drafts[2].includes(OFFER_PLACES_LINE), "trial sentence");
+    assert.ok(drafts[2].includes(`2 - ${OFFER_TRIAL_ASK}`), "trial option");
     assert.ok(!drafts[2].includes("not now, try me"), "no not-now option");
     await lintOk(lead, drafts);
     // The recorded variant drives the reply mapping of a bare "2".
@@ -167,8 +168,8 @@ export async function run(): Promise<void> {
   {
     const lead = solar();
     const [, e2] = buildSequence(lead, opts(lead));
-    assert.ok(e2.includes("The government has announced the battery rebate steps down on 1 March 2027"), "solar email 2 carries the rebate line");
-    assert.ok(e2.includes("What we do, in one sentence: we run Meta ads in your own ad account, you pay Meta directly, and we set up the instant reply and booking."), "what we do");
+    assert.ok(e2.includes(OFFER_REBATE_LINE), "solar email 2 carries the rebate line");
+    assert.ok(e2.includes(`What we do, in one sentence: ${OFFER_HOW_IT_WORKS}.`), "what we do");
     assert.ok(e2.includes('If that\'s useful, I\'ll send the free Scorecard first. Just reply "yes".'));
     const [, , e3] = buildSequence(lead, opts(lead));
     assert.ok(!e3.includes("rebate"), "no rebate line in email 3");
