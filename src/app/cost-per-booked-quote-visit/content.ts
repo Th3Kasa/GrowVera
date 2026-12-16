@@ -1,4 +1,11 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
+import { PLAN_AMOUNTS, formatAud } from "@/lib/tiers";
+
+// Invented example row: the fee is the entry package price, read from tiers.ts so it follows any change.
+const exampleSpend = 1500;
+const exampleFee = PLAN_AMOUNTS.booked;
+const exampleTotal = exampleSpend + exampleFee;
+const cents = (n: number) => `$${n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
  * Month-1 content batch, written 16 Dec 2026. Every figure below was read on a page
@@ -64,8 +71,7 @@ export const CONTENT: GuideContent = {
         rows: [
           ["Lead seller", "$600", "12", "3", "$50", "$200"],
           ["Meta ads you run", "$1,500", "40", "6", "$37.50", "$250"],
-          // $990 is the entry monthly package price (owner-approved 16 Dec 2026); keep in step with src/lib/plans.ts.
-          ["Meta ads run for you ($1,500 spend plus a $990 fee)", "$2,490", "45", "7", "$55.33", "$355.71"],
+          [`Meta ads run for you (${formatAud(exampleSpend)} spend plus a ${formatAud(exampleFee)} fee)`, formatAud(exampleTotal), "45", "7", cents(exampleTotal / 45), cents(exampleTotal / 7)],
         ],
       },
       note: "In this example the cheapest lead is not the cheapest visit. That is why the visit is the number to count.",
