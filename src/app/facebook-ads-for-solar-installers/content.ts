@@ -14,7 +14,7 @@ export const CONTENT: GuideContent = {
   eyebrow: "Guide for installers",
   h1: "Facebook and Instagram ads for solar, battery and HVAC installers: how they work and what to track",
   lead: "What to know before you run Meta ads, or pay someone to run them. How lead ads and booking pages differ, what Meta says about budgets and costs, how to target your area, and why a booked quote visit is the number to watch.",
-  description: "Facebook and Instagram ads for solar, battery and HVAC installers: lead forms vs a booking page, Meta's budget and auction rules, area targeting and what to track.",
+  description: "Facebook and Instagram ads for solar, battery, HVAC installers: lead forms vs booking page, Meta's budget and auction rules, area targeting, what to track.",
   answer:
     "A Meta lead ad collects a name and number in a form inside Facebook or Instagram. A booking page asks the homeowner to pick a time. Meta says there is no minimum budget, and costs come from an auction. Track booked quote visits, not form fills. Reply fast, and keep the ad account in your name.",
   keyPoints: [
