@@ -51,7 +51,7 @@ The full tier-by-tier tables are in `docs/research/2026-12-competitor-packages.m
 
 ### 2.2 The packages
 
-**Approved by Basem on 16 Dec 2026:** Booked from A$990, Booked Plus from A$1,650 and Booked Ultra from A$2,950 a month, names and prices. Every name still goes through the claims gate when it goes on the site. Prices show without "+GST" (see the notes below).
+**Approved by Basem on 16 Dec 2026:** Booked from A$990, Booked Plus from A$1,650 and Booked Ultra from A$2,950 a month, names and prices. Every name still goes through the claims gate when it goes on the site. Prices show without "+GST" (see the notes below). **Booked Plus carries the "Recommended" badge** (owner decision 16 Dec 2026, replacing the #105 rule that recommended Full Pipeline). Still no "Best for" or crew-size lines.
 
 Every tier also has:
 - the installer's own Meta ad account, page, Instant Form and booking calendar, written into the terms;
