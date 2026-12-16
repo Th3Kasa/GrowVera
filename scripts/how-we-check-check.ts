@@ -17,7 +17,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FREE_CHECK_METHOD, SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../src/lib/sampleCheck";
+import { SAMPLE_BUSINESS, SAMPLE_CHECK, tallySample } from "../src/lib/sampleCheck";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview";
 import { ANSWER_ENGINES } from "../src/lib/answerEngines";
 import { findBannedClaims, formatClaimHits } from "../src/lib/claims";
@@ -66,14 +66,9 @@ function fixture() {
   assert.deepEqual(s.rows.map((row) => row.question), mini, "sample questions drifted from buildPrompts(…, \"mini\")");
 
   // Method facts stated on the page.
-  assert.equal(FREE_CHECK_METHOD.questions, mini.length, "free check question count");
+  // The free Scorecard page copy no longer promises an AI check, so the question and assistant counts are not page facts.
   const allKeys = Object.fromEntries(ENGINE_ENV.map((key) => [key, "set"]));
-  const allPublic = { ...allKeys, PUBLIC_ENGINES: ANSWER_ENGINES.join(",") };
-  assert.equal(withEnv(allPublic, () => enginesFor("mini").length), FREE_CHECK_METHOD.maxAssistants, "free check assistant cap");
   assert.equal(withEnv({ ...allKeys, PUBLIC_ENGINES: "" }, () => enginesFor("mini").length), 0, "free check asks only engines in PUBLIC_ENGINES");
-  assert.ok(s.assistantsAsked <= FREE_CHECK_METHOD.maxAssistants);
-  const audit = readFileSync(join(root, "pipeline/aeo/audit.ts"), "utf8");
-  assert.ok(/tier === "full" && !simulated \? 2 : 1/.test(audit) && FREE_CHECK_METHOD.runsPerQuestion === 1, "free check runs each question once");
   const score = readFileSync(join(root, "pipeline/aeo/score.ts"), "utf8");
   assert.ok(score.includes("ok.filter((a) => a.mentioned).length / ok.length"), "share is named answers over answers received");
 
@@ -91,7 +86,7 @@ const STATUS_TEXT = { ok: "Found", fix: "Needs fix", missing: "Missing" } as con
 /** Structure of the sample card: headings in order, lists, status labels and one subject row. */
 function assertScorecardStructure(label: string, card: string) {
   let at = -1;
-  for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+  for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "Fixes to look at first (sample)"]) {
     const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
     assert.ok(i > at, `${label}: section heading "${heading}" is a heading element, in order`);
     at = i;
@@ -123,6 +118,8 @@ function rendered() {
     assert.ok(!html.includes("data-sample-ribbon") && !/Made-up example/.test(html), `${label}: no top ribbon or "Made-up example" bar`);
     assert.equal((card.match(/Illustrative example using fictional businesses\./g) || []).length, 1, `${label}: exactly one caption on the sample card`);
     assertScorecardStructure(label, card);
+    assert.ok(!/AI assistant answers|Bonus:|bonus AI|AI check/i.test(card), `${label}: the free Scorecard sample has no AI section`);
+    assert.ok(!card.includes("questions a homeowner would ask"), `${label}: the free Scorecard sample promises no AI questions`);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, `${label}: one h1`);
     assert.ok(html.includes('href="/audit#check"'), `${label}: links to the form at /audit#check`);
     assert.ok(!/cal\.com/.test(html), `${label}: CTA goes to the form, not straight to the booking page`);

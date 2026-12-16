@@ -16,8 +16,8 @@
  * engine is named and no outcome is described: the "fixes" are neutral sample
  * actions, with no claim about what they changed.
  *
- * The Scorecard sample follows the free Scorecard's own shape: 5 AI questions
- * and three sections in a fixed order.
+ * The Scorecard sample follows the free Scorecard's own shape: the website's
+ * enquiry path, the Google profile next to nearby installers, then fixes.
  */
 
 export const SAMPLE_CAPTION = "Illustrative example using fictional businesses.";
@@ -63,9 +63,8 @@ export interface ChatSample {
 }
 
 /**
- * An AI-assistant style answer, for the bonus AI check. The solar answer sits beside the
- * sample Scorecard on the home page, so it names the Scorecard's business (the 1 of 5) and
- * the two businesses its "named instead" lists, and no one else.
+ * An AI-assistant style answer, for the home page chat mock. It is not part of the free
+ * Scorecard sample. It names the sample solar business and two other made-up businesses.
  */
 export const CHAT_SAMPLES: Record<"solar" | "hvac", ChatSample> = {
   solar: {
@@ -143,14 +142,13 @@ export type ScorecardStatus = "ok" | "fix" | "missing";
 
 /**
  * A made-up Scorecard, in the order the real one uses: the website's enquiry
- * path, the Google profile next to nearby installers, then the bonus AI check.
+ * path, the Google profile next to nearby installers, then fixes.
  * scripts/pricing-check.ts asserts every name reads as made up.
  */
 export interface ScorecardSampleData {
   business: string;
   enquiry: { label: string; status: ScorecardStatus; note: string }[];
   google: { name: string; rating: number; reviews: number; isSubject?: boolean }[];
-  ai: { questions: number; named: number; namedInstead: string[] };
   /** Neutral sample actions. No result is claimed for any of them. */
   fixes: string[];
 }
@@ -167,7 +165,6 @@ export const SCORECARD_SAMPLE: ScorecardSampleData = {
     { name: SAMPLE_BUSINESSES.solar3, rating: 4.7, reviews: 158 },
     { name: SAMPLE_BUSINESSES.solar, rating: 4.6, reviews: 41, isSubject: true },
   ],
-  ai: { questions: 5, named: 1, namedInstead: [SAMPLE_BUSINESSES.solar2, SAMPLE_BUSINESSES.solar3] },
   fixes: [
     "Make the phone number tap-to-call",
     "Put a quote button at the top on phones",

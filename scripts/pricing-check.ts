@@ -38,7 +38,6 @@ import {
   planPriceLong,
   planPriceFrom,
   FLAT_PRICE_LINE,
-  CUSTOM_BAND,
   pricingStructuredData,
   publicLadderText,
 } from "../src/lib/plans";
@@ -51,7 +50,6 @@ import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, 
 import { PUBLIC_STATS } from "../src/lib/publicStats";
 import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../src/lib/stakes";
 import { JOB_VALUES } from "../src/lib/qualify";
-import { FREE_CHECK_METHOD } from "../src/lib/sampleCheck";
 import { freeCheckBandLine, freeCheckLive, freeCheckMethod } from "../src/lib/freeCheck";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../src/components/proof/slots";
 
@@ -59,7 +57,7 @@ import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagne
 const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
 
 /** Prices and names that must not reach a public page while the audit is off or the old ladder is retired. */
-const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
+const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Several regions or brands|Contact us|\bManaged\b|Full AI Visibility Audit/;
 /** Salary comparisons are held until quote chasing and speed-to-lead exist (owner decision 9 Dec 2026). */
 const SALARY_COPY = /\bsalary\b|\baward wage|appointment setter|hire an admin/i;
 const LADDER_PRICES = ["$0", "$990", "$1,650", "$2,950"];
@@ -261,7 +259,8 @@ export function checkPricing(): void {
   for (const price of LADDER_PRICES) assert.ok(pricing.includes(price), `pricing page shows ${price}`);
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes(htmlEscape(FLAT_PRICE_LINE)), "pricing page states the flat price line");
-  assert.ok(pricing.includes("data-custom-band") && pricing.includes(htmlEscape(CUSTOM_BAND.raises)), "pricing page shows the Custom band and what sets its quote");
+  assert.ok(!pricing.includes("data-custom-band"), "pricing page has no Custom band");
+  assert.ok(!/\bCustom\b|[Ss]everal regions/.test(pricing.replace(/<[^>]*>/g, " ")), "pricing page has no Custom plan or Several regions copy");
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
@@ -340,7 +339,6 @@ export function checkPricing(): void {
     ...SEARCH_SAMPLE.results.map((r) => (r.url === FICTIONAL_BUSINESSES.tradeshortlist.domain ? FICTIONAL_BUSINESSES.tradeshortlist.name : (r.site ?? r.title.split(" | ")[0]))),
     SCORECARD_SAMPLE.business,
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
-    ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
   // One approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names checked on the listed date; domains use the reserved .example TLD.
   const approved = Object.values(FICTIONAL_BUSINESSES);
@@ -362,10 +360,7 @@ export function checkPricing(): void {
   const sc = SCORECARD_SAMPLE;
   assert.equal(sc.google.filter((g) => g.isSubject).length, 1, "exactly one Scorecard row is the subject");
   assert.equal(sc.google.find((g) => g.isSubject)?.name, sc.business, "the subject row is the sample business");
-  assert.equal(sc.ai.questions, FREE_CHECK_METHOD.questions, "the sample asks the free check's number of questions");
-  assert.ok(sc.ai.named >= 0 && sc.ai.named <= sc.ai.questions, "named questions cannot exceed questions asked");
-  assert.ok(!sc.ai.namedInstead.includes(sc.business), "the subject is not listed as named instead");
-  for (const name of sc.ai.namedInstead) assert.ok(sc.google.some((g) => g.name === name), `named instead ${name} is a listed installer`);
+  assert.ok(!("ai" in sc), "the free Scorecard sample carries no AI answer");
   assert.ok(sc.google.every((g) => g.rating >= 0 && g.rating <= 5 && Number.isInteger(g.reviews) && g.reviews >= 0), "ratings are 0 to 5 and review counts are whole numbers");
   assert.ok(sc.enquiry.length >= 1 && sc.fixes.length >= 1, "the sample lists enquiry checks and fixes");
   assertClean("sample preview data", JSON.stringify({ SAMPLE_BUSINESSES, CHAT_SAMPLES, SEARCH_SAMPLE, SCORECARD_SAMPLE }));
@@ -396,6 +391,7 @@ export function checkPricing(): void {
   assert.ok(audit.includes(htmlEscape(freeCheckBandLine())), "audit page shows the free check band line");
   if (freeCheckLive()) assert.doesNotMatch(audit, BY_HAND_CLAIM, "live: audit page never says the Scorecard is checked by hand");
   for (const item of freeCheckMethod()) assert.ok(audit.includes(htmlEscape(item)), `audit page lists the check: ${item}`);
+  assert.doesNotMatch(audit.replace(/<script[\s\S]*?<\/script>/g, " "), /bonus AI|AI check|AI assistant answers|what AI assistants say/i, "audit page promises no AI check in the free Scorecard");
   assert.ok(audit.includes("We use your details only to prepare your Scorecard and reply to you. See our "), "audit page has the privacy sentence");
   assert.match(audit, /<a[^>]*href="\/privacy"[^>]*>Privacy Policy<\/a>\./, "audit page links the Privacy Policy");
   assert.ok(audit.includes("Paid work only starts after a written scope you agree to."), "audit page says paid work follows a written scope");

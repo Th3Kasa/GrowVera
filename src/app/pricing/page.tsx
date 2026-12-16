@@ -7,7 +7,6 @@ import Reveal from "@/components/motion/Reveal";
 import {
   AD_SPEND_LINE,
   CONSENT_LINE,
-  CUSTOM_BAND,
   FLAT_PRICE_LINE,
   FROM_LINE,
   NOT_FOR,
@@ -135,24 +134,6 @@ export default function PricingPage() {
           {/* Screen-reader heading so the plan names (h3) sit under an h2, not straight under the h1. */}
           <h2 id="plans-title" className="sr-only">Monthly packages</h2>
           <PlanCards />
-        </div>
-      </section>
-
-      {/* 2a. The Custom band for several regions or brands (owner decision D4, 15 Dec 2026), as one slim strip. */}
-      <section id="size" aria-labelledby="size-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="gv-container">
-          <div data-custom-band="" className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", background: "var(--color-bg-card)" }}>
-            <div className="md:col-span-8" style={{ display: "grid", gap: "0.4rem" }}>
-              <h2 id="size-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>
-                {CUSTOM_BAND.name}: {CUSTOM_BAND.fit.charAt(0).toLowerCase() + CUSTOM_BAND.fit.slice(1)}
-              </h2>
-              <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}</p>
-              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who} {CUSTOM_BAND.raises}</p>
-            </div>
-            <div className="md:col-span-4">
-              <a href={SITE.bookPath} className="gv-btn gv-btn--ghost gv-btn--block">Book a Custom call <ArrowRight size={15} weight="bold" aria-hidden="true" /></a>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -3,7 +3,8 @@ import { OFFERS, formatAud } from "../../src/lib/tiers";
 import { APPROVAL_LINE, MIN_TERM_LINE, SCOPE_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceFrom } from "../../src/lib/plans";
 import { scorecardLeak, formatAudWhole, formatInstalls } from "../../src/lib/stakes";
 import { describeEnginesUsed } from "../../src/lib/answerEngines";
-import { competitorReviewMedian } from "./score";
+import { SCORECARD_NAME } from "../../src/lib/freeCheck";
+import { competitorReviewMedian, hasAi } from "./score";
 
 /**
  * The client-facing deliverable: one self-contained HTML page (served from
@@ -33,7 +34,7 @@ function dial(value: number, label: string): string {
 /** The pricing tag on a finding: who does it, and where it sits in the plans. */
 export function offerTag(offer: Fix["offer"]): string {
   if (offer === "diy") return "DIY";
-  if (offer === "enquiry-fix") {
+  if (offer === "booked") {
     const plan = getPlan("booked");
     return `In ${plan.name} (${planPriceFrom(plan)})`;
   }
@@ -147,6 +148,8 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
     .join("");
 
   const mini = r.tier === "mini";
+  // A no-AI run (no engines were called) carries no AI wording anywhere: no AI section, score, dial, line or promise.
+  const noAi = !hasAi(r);
   const req = s.requested;
   const named = okAnswers.filter((a) => a.mentioned).length;
   const aiLine = `<section><p class="lede">AI check (bonus): named in ${named} of ${okAnswers.length} answers to homeowner-style questions.</p></section>`;
@@ -195,17 +198,18 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const acl = "Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If you have a problem with a service, contact us at help@growvera.com.au.";
   // Free check → the next steps: a call with the founder, the full audit, Managed. Prices from src/lib/tiers.ts.
   const auditPrice = formatAud(audit.price);
-  const upsell =
-    r.tier === "mini"
-      ? `<div class="next"><h2>What this free check cannot show you</h2>
+  const aiUpsell = `<h2>What this free check cannot show you</h2>
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
 <h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
-<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
+<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>`;
+  const upsell =
+    r.tier === "mini"
+      ? `<div class="next">${noAi ? `<h2>Next steps</h2>` : aiUpsell}
 <h3>Free 10-visit trial</h3>
 <p>${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} ${SCOPE_LINE}. ${APPROVAL_LINE}.</p>
 <p>${MIN_TERM_LINE}</p>
 <p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
-<p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
+<p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl && !noAi ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
 <p class="small">${acl}</p></div>`
       : "";
 
@@ -221,7 +225,7 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const answersFull = `<section><h2>Every answer we recorded</h2><p class="lede">The raw answers, so you can check our work.</p>${answersDetail}</section>`;
 
   return `<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}: ${esc(s.business)} | GrowVera</title>
+<title>${noAi ? SCORECARD_NAME : `AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}`}: ${esc(s.business)} | GrowVera</title>
 <style>
 :root{--bg:#FAFAF7;--sec:#F1F2EE;--card:#fff;--text:#15181A;--muted:#5A5F5C;--faint:#6C716D;--accent:#0A8555;--soft:rgba(15,169,104,.09);--border:rgba(21,24,26,.1);--deep:#0D2A1B}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "DM Sans",system-ui,-apple-system,Segoe UI,sans-serif}
@@ -249,11 +253,11 @@ ul.cited{list-style:none;padding:0;display:grid;grid-template-columns:repeat(aut
 @media print{details{break-inside:avoid}details>*{display:block}.btn{display:none}}
 </style></head><body>
 <div class="top"><div class="wrap">
-<div class="eyebrow">AI Visibility ${r.tier === "mini" ? "Check" : "Audit"} · ${esc(date)}</div>
+<div class="eyebrow">${noAi ? SCORECARD_NAME : `AI Visibility ${r.tier === "mini" ? "Check" : "Audit"}`} · ${esc(date)}</div>
 <h1>${esc(s.business)}</h1>
 <p>${esc(s.trade)} · ${esc(s.suburb)}${s.website ? ` · ${esc(s.website)}` : ""}</p>
 ${r.simulated ? `<div class="sim">Simulated data: this is a test report generated without live AI engines.</div>` : ""}
-<div class="dials">${dial(r.score.overall, "AEO score")}${dial(Math.round(r.score.shareOfAnswer * 100), "Share of AI answers %")}${dial(r.score.visibility, "Visibility")}${dial(r.score.technical, "Technical")}</div>
+<div class="dials">${noAi ? dial(r.score.overall, "Scorecard score") : `${dial(r.score.overall, "AEO score")}${dial(Math.round(r.score.shareOfAnswer * 100), "Share of AI answers %")}${dial(r.score.visibility, "Visibility")}${dial(r.score.technical, "Technical")}`}</div>
 </div></div>
 <main class="wrap">
 <section><h2>The short version</h2><p class="summary">${esc(r.summary)}</p>${test ? "" : `<p class="lede">The Scorecard does not time how fast you reply to enquiries. We ask you about that on the call.</p>`}</section>
@@ -262,8 +266,8 @@ ${r.simulated ? `<div class="sim">Simulated data: this is a test report generate
 ${riskSection}${numbersSection}${testSection}
 ${aiFull}
 <section><h2>Your fix plan</h2><p class="lede">Ranked by impact. P1 first. Each item comes from a gap measured above.</p>${fixesByHorizon || "<p>No material gaps found.</p>"}</section>
-${mini ? aiLine : answersFull}
+${mini ? (noAi ? "" : aiLine) : answersFull}
 ${upsell}
-<p class="foot">${upsell ? "" : `${acl} `}Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen. GrowVera · Sydney · ABN 50 329 139 726.</p>
+<p class="foot">${upsell ? "" : `${acl} `}${noAi ? `Method: checked ${esc(date)} from your public website and Google listing data. This report is a dated snapshot of what customers would have seen.` : `Method: answers collected ${esc(date)} with live web search on ${esc(describeEnginesUsed(r.engines))}. AI answers vary between runs and over time; this report is a dated snapshot of what customers would have seen.`} GrowVera · Sydney · ABN 50 329 139 726.</p>
 </main></body></html>`;
 }

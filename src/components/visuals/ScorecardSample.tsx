@@ -26,17 +26,6 @@ export function StatusDot({ status }: { status: ScorecardStatus }) {
   return <span aria-hidden="true" style={{ display: "inline-block", width: 7, height: 7, borderRadius: 999, background: STATUS[status].dot, flexShrink: 0 }} />;
 }
 
-/** The AI result as one mark per question asked, filled where the business was named. */
-export function AnswerMarks({ named, asked }: { named: number; asked: number }) {
-  return (
-    <span aria-hidden="true" style={{ display: "inline-flex", gap: 3, verticalAlign: "middle" }}>
-      {Array.from({ length: asked }, (_, i) => (
-        <span key={i} style={{ width: 9, height: 9, borderRadius: 2, background: i < named ? "var(--color-accent)" : "transparent", border: `1px solid ${i < named ? "var(--color-accent)" : "var(--color-border-strong)"}` }} />
-      ))}
-    </span>
-  );
-}
-
 function Bar({ value, max, strong }: { value: number; max: number; strong?: boolean }) {
   return (
     <span aria-hidden="true" style={{ display: "block", height: "0.55rem", borderRadius: 999, background: "var(--paper-200)", overflow: "hidden" }}>
@@ -89,11 +78,6 @@ export default function ScorecardSample() {
                 </li>
               ))}
             </ul>
-          </Panel>
-          <Panel title="3. Bonus: AI assistant answers" className="md:col-span-2">
-            <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-              <span style={{ marginRight: "0.5rem" }}><AnswerMarks named={d.ai.named} asked={d.ai.questions} /></span>Named in <b>{d.ai.named} of {d.ai.questions}</b> questions a homeowner would ask. Named instead: {d.ai.namedInstead.join(", ")}.
-            </p>
           </Panel>
           <Panel title="Fixes to look at first (sample)" className="md:col-span-2">
             <ol style={{ listStyle: "decimal", margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.35rem" }}>
