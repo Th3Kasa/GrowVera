@@ -13,8 +13,8 @@ Makes the 2-page welcome PDF for each paying client.
 | Tier id | Plan |
 |---|---|
 | `overhaul` | the one-off fix: see `src/lib/plans.ts` [Stop the Leaks] |
-| `capture` | the smaller monthly plan: see `src/lib/plans.ts` [Never Miss a Job] |
-| `pipeline` | the larger monthly plan: see `src/lib/plans.ts` [Pipeline] |
+| `capture` | the smaller monthly plan: see `src/lib/plans.ts` [Local Growth] |
+| `pipeline` | the larger monthly plan: see `src/lib/plans.ts` [Full Pipeline] |
 
 Names in `src/lib/plans.ts` (`PUBLIC_PLANS`) win. The names in brackets are WS2's and not merged yet. The ids never change because Stripe uses them, so this table stays right through a rename.
 

@@ -13,8 +13,8 @@ export const RENEWAL_NOTICE_DAYS = 7;
 
 // Public names from WS2's ladder (plan ids never change). TODO(WS2): import from src/lib/plans.ts once WS2 lands.
 export const PLAN_NAMES: Record<string, string> = {
-  capture: "Never Miss a Job",
-  pipeline: "Pipeline",
+  capture: "Local Growth",
+  pipeline: "Full Pipeline",
 };
 
 export type ReminderBuild = { ok: true; to: string; subject: string; text: string; plan: string } | { ok: false; reason: string };

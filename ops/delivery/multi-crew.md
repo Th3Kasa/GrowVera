@@ -1,4 +1,4 @@
-# Pipeline: delivery checklist
+# Full Pipeline: delivery checklist
 
 Plan id `pipeline`. Monthly, with the minimum term in `src/lib/plans.ts` (`MIN_TERM_LINE`). The plan name, price and deliverables live in `src/lib/plans.ts` (`PUBLIC_PLANS`, `PLAN_MATRIX`). If this file and `src/lib/plans.ts` disagree, `src/lib/plans.ts` wins: fix this file.
 

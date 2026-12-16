@@ -2,7 +2,7 @@
  * Public wording for the price ladder (WS2 offer, 12 Dec 2026; restructure 15 Dec 2026,
  * docs/research/2026-12-growvera-differentiation-strategy.md, owner decisions D1 to D4):
  * Enquiry & Visibility Scorecard A$0 · Stop the Leaks A$990 one-off ·
- * Never Miss a Job from A$1,350 a month (3-month minimum) · Pipeline from A$2,450 a month
+ * Local Growth from A$1,350 a month (3-month minimum) · Full Pipeline from A$2,450 a month
  * (month to month) · Custom for several regions or brands, quoted after a call.
  * Plan ids (overhaul, capture, pipeline) are unchanged: payments and records use them.
  * Public URLs use the slug (/book?plan=stop-the-leaks), and the id is still accepted.
@@ -21,7 +21,7 @@ import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 export const PRICING_PATH = "/pricing";
 export const PRICING_TITLE = "Pricing for Solar & HVAC Installer Marketing";
 export const PRICING_DESCRIPTION =
-  "Solar and HVAC installer marketing prices in AUD, no GST added: free Scorecard, one-off Enquiry Fix and flat monthly plans. No fee per kW or lead.";
+  "Solar and HVAC installer marketing prices in AUD: free Scorecard, a one-off Enquiry Fix and flat monthly plans. No fee per kW or per lead.";
 
 /** Research-dependent (docs/research/2026-12-ws2-textback-speed-to-lead.md). Correct it here only. */
 /** Live AU text-back tools that work alongside the client's existing number run about A$40 to A$49 a month (checked 12 Dec 2026). */
@@ -37,26 +37,19 @@ export const JOB_SOFTWARE_LINE = "ServiceM8 automatically; Simpro and AroFlo by 
 /** The worked example behind DOLLAR_EXAMPLE_LINE. An example, not a promise. */
 export const DOLLAR_EXAMPLE = { jobValue: 15000, marginPct: 30 } as const;
 
-const CAPTURE_NAME = "Never Miss a Job";
+/** Renamed 16 Dec 2026 (owner): "Never Miss a Job" read like a promise. */
+const CAPTURE_NAME = "Local Growth";
+const PIPELINE_NAME = "Full Pipeline";
 const MONTH_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"] as const;
 
-/** First sentence: kept because scripts/seo-html-check.mjs (WS1) and the home page require it. Second: the brief's plain statement. */
-export const GST_LINE = "Prices are in Australian dollars with no GST added. GrowVera isn't registered for GST, so the price shown is what you pay.";
+/** The one GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
+export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
 export const TOOLS_LINE = `Tools in your name, paid by you to the provider: missed-call text-back is about ${formatAud(TEXT_BACK_MONTHLY_AUD.low)} to ${formatAud(TEXT_BACK_MONTHLY_AUD.high)} a month and works with your existing number, which stays yours. Your website, Business Profile, review links and tools stay yours.`;
 
-/** Label for any worked figure. Same words as the start of DOLLAR_EXAMPLE_LINE. */
-export const EXAMPLE_LABEL = "An example, not a promise";
-
-/**
- * Dated source for the text-back price range in TOOLS_LINE. Shown beside it on /pricing.
- * Source: docs/research/2026-12-ws2-textback-speed-to-lead.md (vendor price pages, checked 12 Dec 2026).
- */
-export const TEXT_BACK_CHECKED_LINE = "Text-back prices checked 12 December 2026, vendor price pages.";
-
 const dollarMargin = (DOLLAR_EXAMPLE.jobValue * DOLLAR_EXAMPLE.marginPct) / 100;
 const dollarMonths = Math.round(dollarMargin / PLAN_AMOUNTS.capture);
-export const DOLLAR_EXAMPLE_LINE = `${EXAMPLE_LABEL}: one extra ${formatAud(DOLLAR_EXAMPLE.jobValue)} battery job at an assumed ${DOLLAR_EXAMPLE.marginPct}% gross margin is ${formatAud(dollarMargin)}, about ${MONTH_WORDS[dollarMonths]} months of ${CAPTURE_NAME}.`;
+export const DOLLAR_EXAMPLE_LINE = `An example, not a promise: one extra ${formatAud(DOLLAR_EXAMPLE.jobValue)} battery job at an assumed ${DOLLAR_EXAMPLE.marginPct}% gross margin is ${formatAud(dollarMargin)}, about ${MONTH_WORDS[dollarMonths]} months of ${CAPTURE_NAME}.`;
 
 export const BACKGROUND_LINE = "Included in the background: local pages, Business Profile posts and search and AI visibility checks.";
 export const ACL_LINE = "ACL rights apply";
@@ -80,46 +73,12 @@ export const FROM_LINE = "Monthly prices are starting prices. If your scope need
 /** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients). */
 export const CONSENT_LINE = "Messages to past customers go only to people who have said yes to hearing from you.";
 
-/** Who the plans are probably not for, each with a one-line reason. Shown on /pricing: exactly three. */
-export const NOT_FOR_REASONS: readonly { item: string; reason: string }[] = [
-  { item: "National brands with their own call centre", reason: "Your team already answers every enquiry, so there is little for us to fix." },
-  { item: "Installers who want us to buy leads for them", reason: "We fix how you answer and follow up. We do not buy or sell leads." },
-  { item: "Anyone who wants a promise of more installs", reason: "We cannot promise more installs, and nobody honest can." },
+/** Who the plans are not for. Shown on /pricing. */
+export const NOT_FOR: readonly string[] = [
+  "National brands with their own call centre",
+  "Installers who want us to buy leads for them",
+  "Anyone who wants a promise of more installs",
 ];
-export const NOT_FOR: readonly string[] = NOT_FOR_REASONS.map((r) => r.item);
-
-/** What GrowVera does, in short lines taken from the plan work lists. The "You still own" side is legal wording and is not built here. */
-export const HANDOVER_WE_DO: readonly string[] = [
-  "Set up missed-call text-back and keep it running.",
-  "Test your enquiry form from start to finish.",
-  "Tidy your Google Business Profile and ask for a review after each install.",
-  "Follow up your sent quotes and report each month on cost per job won.",
-];
-
-/**
- * Worked monthly example for /pricing. Round, labelled example inputs, not a forecast.
- * Every dollar figure comes from DOLLAR_EXAMPLE.jobValue and PLAN_AMOUNTS (src/lib/tiers.ts).
- */
-export const WORKED_MONTHS = [
-  { label: "Typical month", enquiries: 20, jobsWon: 4 },
-  { label: "Quiet month", enquiries: 10, jobsWon: 2 },
-] as const;
-
-export function workedExample() {
-  const plan = getPlan("capture");
-  return {
-    plan,
-    jobValue: DOLLAR_EXAMPLE.jobValue,
-    price: PLAN_AMOUNTS.capture,
-    months: WORKED_MONTHS.map((m) => ({ ...m, valueWon: m.jobsWon * DOLLAR_EXAMPLE.jobValue })),
-  };
-}
-
-/** Every dollar figure the worked example shows, for scripts/pricing-check.ts. */
-export function workedExampleFigures(): number[] {
-  const w = workedExample();
-  return [w.jobValue, w.price, ...w.months.map((m) => m.valueWon)];
-}
 
 export interface PublicPlan {
   id: PlanId;
@@ -132,6 +91,10 @@ export interface PublicPlan {
   who: string;
   /** One line for the home strip. */
   summary: string;
+  /** One plain line under the plan name on the /pricing card. "" for the free Scorecard. */
+  tagline: string;
+  /** Up to five short bullets on the /pricing card, each a plain-words version of a deliverable. The full list sits behind "Everything included". */
+  highlights: readonly string[];
   /** What the plan delivers (docs/deliverable-check.md). Empty for the free Scorecard. */
   deliverables: readonly string[];
   /** Included in the background, not the headline work. Empty for the free Scorecard and the Enquiry Fix. */
@@ -159,7 +122,7 @@ const pipelineMinMonths = PLAN_AMOUNTS.pipelineMinMonths;
 const creditDays = PLAN_AMOUNTS.overhaulCreditDays;
 
 export const OVERHAUL_CREDIT_LINE = `If you start a monthly plan within ${creditDays} days of paying for the Enquiry Fix, the ${overhaulPrice} comes off your first month.`;
-export const MIN_TERM_LINE = `${CAPTURE_NAME} has a ${minMonths}-month minimum, then runs month to month. Pipeline and Custom run month to month from the first payment. ${CANCEL_LINE} There is no exit fee.`;
+export const MIN_TERM_LINE = `${CAPTURE_NAME} has a ${minMonths}-month minimum, then runs month to month. ${PIPELINE_NAME} and Custom run month to month from the first payment. ${CANCEL_LINE} There is no exit fee.`;
 /** One plan's term, for that client's own paperwork (the onboarding pack). Public pages use MIN_TERM_LINE. */
 export function planTermLine(id: PlanId): string {
   const plan = PUBLIC_PLANS.find((p) => p.id === id);
@@ -185,6 +148,8 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     name: SCORECARD_NAME,
     slug: "scorecard",
     short: "Scorecard",
+    tagline: "",
+    highlights: [],
     fit: "Any installer, first look",
     price: { kind: "free" },
     deliverables: [],
@@ -207,8 +172,16 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     id: "overhaul",
     name: "Stop the Leaks",
     slug: "stop-the-leaks",
-    short: "Enquiry Fix",
-    fit: "Fix the leaks once",
+    short: "Stop the Leaks",
+    fit: "Any size of business, fixed once",
+    tagline: "We fix the leaks your Scorecard found, once.",
+    highlights: [
+      "A text back to every call you can't take",
+      "Call and quote buttons easy to find on a phone",
+      "Your enquiry form tested, so nothing goes missing",
+      "Google profile cleaned up and a review link ready",
+      "A quote follow-up script and a 90-day plan",
+    ],
     price: { kind: "one_off", amount: PLAN_AMOUNTS.overhaul },
     deliverables: [
       "Missed-call text-back set up on a tool in your name",
@@ -233,9 +206,17 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   {
     id: "capture",
     name: CAPTURE_NAME,
-    slug: "never-miss-a-job",
+    slug: "local-growth",
     short: "Local Growth",
     fit: "1 to 2 crews, one main lead channel, one core region",
+    tagline: "Keeps your follow-up and reviews running every month.",
+    highlights: [
+      "Missed-call text-back kept running",
+      "Quote follow-ups and review requests from your job software",
+      "Four Google profile updates and one new local page a month",
+      "A monthly report on cost per job won",
+      "A review call with Basem each month",
+    ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.capture, minMonths },
     deliverables: [
       "Missed-call text-back kept running on a tool in your name",
@@ -259,10 +240,18 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
   },
   {
     id: "pipeline",
-    name: "Pipeline",
+    name: PIPELINE_NAME,
     slug: "pipeline",
-    short: "Multi-Crew",
+    short: PIPELINE_NAME,
     fit: "3 or more crews, several lead channels, a wide territory",
+    tagline: "Every lead source and every quote, followed up until it's won or lost.",
+    highlights: [
+      `Everything in ${CAPTURE_NAME}`,
+      "Every lead source in one place: SolarQuotes, hipages, Google, Meta, web forms and phone",
+      "Old quotes chased at 14, 30 and 60 days",
+      "Battery quotes re-sent before the 2027 rebate changes",
+      "Fortnightly calls and priority access to Basem",
+    ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.pipeline, minMonths: pipelineMinMonths },
     deliverables: [
       `Everything in ${CAPTURE_NAME}`,
@@ -295,7 +284,7 @@ export function getPlan(id: PlanId): PublicPlan {
   return PUBLIC_PLANS.find((p) => p.id === id)!;
 }
 
-/** The three paid plans, in ladder order: Stop the Leaks, Never Miss a Job, Pipeline. */
+/** The three paid plans, in ladder order: Stop the Leaks, Local Growth, Full Pipeline. */
 export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
 
 /** The big number: "A$0", "A$990", "A$1,350". */
@@ -321,7 +310,7 @@ export const CUSTOM_BAND = {
   name: "Custom",
   fit: "Several regions, brands or job-software accounts",
   price: `from ${formatAud(PLAN_AMOUNTS.pipeline)} a month, quoted after a call`,
-  who: "For installers with several regions or brands. Everything in Pipeline, scoped to your business, month to month.",
+  who: `For installers with several regions or brands. Everything in ${PIPELINE_NAME}, scoped to your business, month to month.`,
   raises: "What sets the quote: how many regions or Business Profiles, how many lead sources, and job software that needs set-up per account.",
 } as const;
 
@@ -346,8 +335,8 @@ export function planPriceLong(plan: PublicPlan): string {
 /** Button words per paid plan, so three cards never repeat the same label. */
 const PLAN_CTA_LABEL: Record<Exclude<PlanId, "free">, string> = {
   overhaul: "Book a Stop the Leaks call",
-  capture: "Book a Never Miss a Job call",
-  pipeline: "Book a Pipeline call",
+  capture: "Book a Local Growth call",
+  pipeline: "Book a Full Pipeline call",
 };
 
 /**
@@ -361,11 +350,14 @@ export function planParam(plan: PublicPlan): string {
   return PLAN_PARAM === "slug" ? plan.slug : plan.id;
 }
 
+/** Slugs from before the 16 Dec 2026 rename, still accepted so old links name the right plan. */
+const LEGACY_SLUGS: Readonly<Record<string, PlanId>> = { "never-miss-a-job": "capture" };
+
 /** The paid plan a /book?plan= value names (slug first, then the legacy id), or null. */
 export function planFromParam(value: unknown): PublicPlan | null {
   const raw = Array.isArray(value) ? value[0] : value;
   if (typeof raw !== "string") return null;
-  return PAID_PLANS.find((p) => p.slug === raw) ?? PAID_PLANS.find((p) => p.id === raw) ?? null;
+  return PAID_PLANS.find((p) => p.slug === raw) ?? PAID_PLANS.find((p) => p.id === raw) ?? PAID_PLANS.find((p) => LEGACY_SLUGS[raw] === p.id) ?? null;
 }
 
 /** Plan names the booking page shows, keyed by both slug and id, for every paid plan. */
@@ -375,6 +367,7 @@ export function bookPlanNames(): Record<string, string> {
     names[plan.slug] = plan.name;
     names[plan.id] = plan.name;
   }
+  for (const [slug, id] of Object.entries(LEGACY_SLUGS)) names[slug] = getPlan(id).name;
   return names;
 }
 
@@ -437,16 +430,16 @@ export const BILLING_NOTES: readonly string[] = [
 
 export const PRICING_FAQS: readonly Faq[] = [
   {
-    q: "What do the plans cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars with no GST added.`,
+    q: "How much does installer marketing cost?",
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${getPlan("overhaul").name} (the Enquiry Fix) is ${planPriceLong(getPlan("overhaul"))}. ${getPlan("capture").name} is ${planPriceFrom(getPlan("capture"))} and ${getPlan("pipeline").name} is ${planPriceFrom(getPlan("pipeline"))}. Prices are in Australian dollars.`,
   },
   {
-    q: "Where should I start?",
-    a: `With the free Scorecard. If it finds problems you want fixed once, ${getPlan("overhaul").name} covers them. The monthly plans are for work that carries on after that.`,
+    q: "Which plan do you recommend?",
+    a: `${PIPELINE_NAME}. It follows up every lead source and every quote, so fewer quotes go quiet. If you only want the leaks fixed once, start with ${getPlan("overhaul").name}. Not sure? Start with the free Scorecard.`,
   },
   {
-    q: "Why does Pipeline cost more than Never Miss a Job?",
-    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked. ${CAPTURE_NAME} suits one or two crews with one main lead channel.`,
+    q: `Why does ${PIPELINE_NAME} cost more than ${CAPTURE_NAME}?`,
+    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked.`,
   },
   {
     q: "Do you charge per kW, per kWh or per lead?",
@@ -454,7 +447,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "I sell solar, batteries and ducted air. Which plan fits?",
-    a: `Pick by crews, not trades. Every plan covers all three. ${CAPTURE_NAME} also lists past customers who could use your next trade, and messages only those who said yes.`,
+    a: `Every plan covers all three, so you don't pick by trade. ${CAPTURE_NAME} also lists past customers who could use your next trade, and messages only those who said yes.`,
   },
   {
     q: "How do I cancel a monthly plan?",
@@ -484,7 +477,7 @@ export function publicLadderText(): string {
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
   const custom = [CUSTOM_BAND.name, CUSTOM_BAND.fit, CUSTOM_BAND.price, CUSTOM_BAND.who, CUSTOM_BAND.raises].join("\n");
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TOOLS_LINE, DOLLAR_EXAMPLE_LINE, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR_REASONS.map((r) => `${r.item}. ${r.reason}`), ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TOOLS_LINE, DOLLAR_EXAMPLE_LINE, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, custom, ...faqs].join("\n");
 }
 
 /**
@@ -527,7 +520,7 @@ export function pricingStructuredData() {
         "@type": "Service",
         "@id": `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`,
         name: plan.name,
-        description: plan.who,
+        description: plan.tagline || plan.who,
         serviceType: SERVICE_TYPE,
         provider: { "@id": `${SITE_URL}/#organization` },
         areaServed: { "@type": "Country", name: "Australia" },
