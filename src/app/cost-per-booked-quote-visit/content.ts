@@ -64,10 +64,11 @@ export const CONTENT: GuideContent = {
         rows: [
           ["Lead seller", "$600", "12", "3", "$50", "$200"],
           ["Meta ads you run", "$1,500", "40", "6", "$37.50", "$250"],
-          ["Meta ads run for you ($1,500 spend plus $800 fee)", "$2,300", "45", "7", "$51.11", "$328.57"],
+          // $990 is the entry monthly package price (owner-approved 16 Dec 2026); keep in step with src/lib/plans.ts.
+          ["Meta ads run for you ($1,500 spend plus a $990 fee)", "$2,490", "45", "7", "$55.33", "$355.71"],
         ],
       },
-      note: "In this example the cheapest lead is not the cheapest visit, and the dearest visit is not the dearest lead. That is why the visit is the number to count.",
+      note: "In this example the cheapest lead is not the cheapest visit. That is why the visit is the number to count.",
     },
     {
       id: "factors",
