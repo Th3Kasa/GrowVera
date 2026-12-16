@@ -67,7 +67,7 @@ Terms clause 20(d): "The daily or monthly ad budget is agreed in the scope. You 
 
 Terms clause 20(b): "A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake."
 
-Terms clause 20(b): "a booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts."
+Terms clause 20(b): "A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts."
 
 Terms clause 20(b): "We keep a count you can see at any time. It lists each counted booking by date, booking reference and suburb."
 

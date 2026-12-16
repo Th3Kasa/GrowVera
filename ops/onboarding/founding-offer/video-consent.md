@@ -24,7 +24,7 @@ Do not fill this form with real details inside the repo. Fill a copy outside it.
 
 ## What we keep
 
-If you agree, we keep the recording, your name and your business name (Privacy policy, Founding Offer section).
+If you agree, we keep the recording, your name and your business name (Privacy policy, 'If you take the Founding Offer').
 
 ## Your choices
 

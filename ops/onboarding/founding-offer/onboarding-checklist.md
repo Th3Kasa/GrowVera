@@ -64,7 +64,7 @@ Terms clause 20(b): "We keep a count you can see at any time. It lists each coun
 - [ ] One row per counted booking: date, booking reference (the Cal.com booking uid), suburb.
 - [ ] No names. No contact details.
 - [ ] Do not count a repeat booking for the same person or property, a booking outside the trade or area in the scope, or a booking the client shows us is fake (Terms clause 20(b)).
-- [ ] Terms clause 20(b): "a booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts."
+- [ ] Terms clause 20(b): "A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts."
 - [ ] Show the client the count list when they ask.
 
 ## 6. Pauses

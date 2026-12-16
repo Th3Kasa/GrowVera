@@ -17,8 +17,11 @@ Say it in your own words. Keep it plain.
 2. "You pay us nothing for our work until 10 booked quote visits are counted within 60 days." (Terms clause 20(f), 20(g).)
 3. "If we reach 10, you move to the plan and price we agree today. If we do not, you owe us nothing for our work. The ad spend stays yours to bear."
 4. "We cannot promise you will reach 10." (Terms clause 20(h): "We do not guarantee that you will get 10 booked quote visits, any number of visits, any jobs or any revenue.")
-5. "A booked quote visit is a booking made by a homeowner who responds to the ads. It counts once it is made and not cancelled by the homeowner before the visit." (Terms clause 20(b).)
-6. "The 60 days start the day your first ad goes live." (Terms clause 20(c).)
+5. "A booked quote visit is a booking made by a homeowner who responds to the ads. It counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts." (Terms clause 20(b).)
+6. "Only bookings made through the booking set-up we install, for the service and area in the scope, count. Repeat bookings, bookings outside the area and fake bookings do not count." (Terms clause 20(b).)
+7. "The 60 days start the day your first ad goes live." (Terms clause 20(c).)
+8. "Days when the ads are off at your request, because your ad account or payment method is paused, or because you removed our access, do not count towards the 60. We tell you in writing when that happens." (Terms clause 20(c).)
+9. "When we reach 10, we email you the count. Your first monthly payment is due 7 days after that email. If you are on Local Growth, the 3-month minimum runs from that first payment." (Terms clause 20(f).)
 
 ## Compare the two plans (plans.ts facts only)
 

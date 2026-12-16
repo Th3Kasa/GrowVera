@@ -1,8 +1,8 @@
 # Founding Offer: onboarding documents
 
-Working documents for the Founding Offer (3 places, 10 booked quote visits in 60 days). The source of truth is Terms clause 20 in docs/design/transformation/legal-proposals/ws3-founding.md. These files quote the clause. If a clause changes, change the quote here the same day.
+Working documents for the Founding Offer (3 places, 10 booked quote visits in 60 days). The source of truth is the live Terms page (src/app/terms/page.tsx, clause 20) once WS3's PR #107 merges. Until then it is docs/design/transformation/legal-proposals/ws3-founding.md. These files quote the clause. If a clause changes, change the quote here the same day.
 
-Owner choice recorded: clause 20(b) Option 1 (booked). A booking counts once it is made and not cancelled by the homeowner before the visit. A no-show still counts.
+Owner choice recorded: clause 20(b) Option 1 (booked). A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.
 
 Plan names, prices and terms come from src/lib/plans.ts. Check against src/lib/plans.ts before each use. The booking system is WS6's (docs/delivery/founding-offer-system.md): confirm with WS6 before use.
 
@@ -49,5 +49,3 @@ Every line that states a term, a price, consent or ownership. Line numbers are i
 | onboarding-checklist.md | Both email templates (payment due 7 days, 3-month minimum, nothing owed, access removal, ownership of set-up) | 20(f), 20(g) |
 | onboarding-checklist.md | Leads never bought, sold or shared | 20(k) |
 | onboarding-checklist.md and scope-template.md | Homeowner details stay in the client's Cal.com | 20(j) |
-
-Still open in ws3-founding.md: the 7-day payment date (20(f)), the 14-day take-down (20(i)) and the pause rules (20(c)) are drafting choices the owner has yet to confirm.
