@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import PlanCards from "@/components/PlanCards";
+import PlanCards, { RECOMMENDED_PLAN_ID } from "@/components/PlanCards";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
@@ -12,7 +12,6 @@ import {
   FLAT_PRICE_LINE,
   FROM_LINE,
   NOT_FOR,
-  sizeBands,
   GST_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
@@ -38,8 +37,8 @@ export const metadata = pageMetadata({
 
 const free = getPlan("free");
 const PLANS = [free, ...PAID_PLANS];
-/** Column the table highlights: the same plan the cards mark as the recommended first step. */
-const HIGHLIGHT_COL = 1;
+/** Column the table highlights: the same plan the cards mark as recommended (Full Pipeline). */
+const HIGHLIGHT_COL = PLANS.findIndex((p) => p.id === RECOMMENDED_PLAN_ID);
 
 const cell: CSSProperties = {
   padding: "0.75rem 0.9rem",
@@ -86,9 +85,9 @@ export default function PricingPage() {
             <div className="lg:col-span-7">
               <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} />
               <Eyebrow>Pricing</Eyebrow>
-              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Leads going quiet? See what it costs to fix.</h1>
+              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Simple pricing. Every price on one page.</h1>
               <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-                Every price is on this page. Start with the free Scorecard. Paid work comes after a call with Basem.
+                Three plans. Fix the leaks once, keep follow-up running each month, or follow up every lead source with Full Pipeline, the plan we recommend. Paid work starts after a call with Basem.
               </p>
               <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
             </div>
@@ -124,31 +123,18 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 2a. Pick by size, and the Custom band for several regions or brands (owner decision D4, 15 Dec 2026). */}
+      {/* 2a. The Custom band for several regions or brands (owner decision D4, 15 Dec 2026), as one slim strip. */}
       <section id="size" aria-labelledby="size-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)", scrollMarginTop: "5.5rem" }}>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7">
-            <Eyebrow>By size</Eyebrow>
-            <h2 id="size-title" style={{ ...h2, marginTop: "0.75rem" }}>Pick the plan that fits your crews</h2>
-            <p style={{ margin: "0.7rem 0 1.25rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "40rem" }}>Every plan covers solar, batteries and ducted air. What changes the price is written in your scope before you pay.</p>
-            <dl style={{ margin: 0 }}>
-              {sizeBands().map((band) => (
-                <div key={band.size} style={{ display: "grid", gridTemplateColumns: "minmax(10rem, auto) 1fr", gap: "0.25rem 1.25rem", padding: "0.85rem 0", borderTop: "1px solid var(--color-border)" }}>
-                  <dt style={{ fontWeight: 700, color: "var(--color-text)" }}>{band.size}</dt>
-                  <dd style={{ margin: 0, color: "var(--color-text)" }}>
-                    <b style={{ fontWeight: 600 }}>{band.plan}</b>, {band.price}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="lg:col-span-5">
-            <div data-custom-band="" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.4rem, 2.5vw, 1.75rem)", background: "var(--color-bg-card)", display: "grid", gap: "0.7rem" }}>
-              <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)" }}>{CUSTOM_BAND.name}</h3>
-              <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 600, color: "var(--color-accent-deep)" }}>{CUSTOM_BAND.fit}</p>
+        <div className="gv-container">
+          <div data-custom-band="" className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", background: "var(--color-bg-card)" }}>
+            <div className="md:col-span-8" style={{ display: "grid", gap: "0.4rem" }}>
+              <h2 id="size-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>
+                {CUSTOM_BAND.name}: {CUSTOM_BAND.fit.charAt(0).toLowerCase() + CUSTOM_BAND.fit.slice(1)}
+              </h2>
               <p className="tnum" style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>{CUSTOM_BAND.price}, no GST added</p>
-              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who}</p>
-              <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>{CUSTOM_BAND.raises}</p>
+              <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{CUSTOM_BAND.who} {CUSTOM_BAND.raises}</p>
+            </div>
+            <div className="md:col-span-4">
               <a href={SITE.bookPath} className="gv-btn gv-btn--ghost gv-btn--block">Book a Custom call <ArrowRight size={15} weight="bold" aria-hidden="true" /></a>
             </div>
           </div>

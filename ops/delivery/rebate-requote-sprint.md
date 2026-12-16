@@ -2,7 +2,7 @@
 
 Sprint reference for re-quoting open battery quotes when the rebate changes.
 
-**Who it is for.** Clients on the Pipeline plan who have open battery quotes.
+**Who it is for.** Clients on the Full Pipeline plan who have open battery quotes.
 <!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
 
 **Rules for every item**

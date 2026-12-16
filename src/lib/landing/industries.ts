@@ -214,7 +214,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "Which ducted air conditioning leads get answered first?",
       a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
-    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Any fix is your call: one job at ${FIX_PRICE}, or a monthly plan from ${PLAN_PRICE}. Only Never Miss a Job has a minimum, of ${MIN_MONTHS} months. We add no GST.`,
+    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Any fix is your call: one job at ${FIX_PRICE}, or a monthly plan from ${PLAN_PRICE}. Only Local Growth has a minimum, of ${MIN_MONTHS} months. We add no GST.`,
     problem: {
       title: "Enquiries land on a hot day, while your team is on the roof",
       paras: [
@@ -333,7 +333,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What decides which solar installer leads win after the rebate news?",
       a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Pipeline runs month to month. Prices carry no GST.`,
+    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Full Pipeline runs month to month. Prices carry no GST.`,
     problem: {
       title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [
@@ -412,7 +412,7 @@ export const INDUSTRIES: readonly Industry[] = [
       title: "Your open battery quotes need an answer before 1 March",
       paras: [
         "The dates above change what a battery quote is worth. Open quotes need a plain update, and so do past solar customers without a battery.",
-        "On Pipeline, every open battery quote gets an update you approve first. On Never Miss a Job, we list past customers who could add a battery and message only those who said yes to hearing from you.",
+        "On Full Pipeline, every open battery quote gets an update you approve first. On Local Growth, we list past customers who could add a battery and message only those who said yes to hearing from you.",
       ],
       stepsTitle: "You see each step, by lead source",
       steps: ["Bill in", "Site visit booked", "Quote sent", "Quote accepted"],
