@@ -1,5 +1,7 @@
 # Outreach drafts: format and pre-send lint
 
+**Current cold sequence: `sequence-v3.md` (16 Dec 2026).** `sequence-v2.md` is superseded. The consented email, follow-up and partner examples (`examples/email.md`, `followup-1.md`, `followup-2.md`, `partner.md`) are legacy, kept for reference only; their AI-answers wording is not current.
+
 Every letter, consented email, follow-up, partner email and call card the bots
 draft is a file in this format, and every batch passes `npm run outreach:lint`
 before anything is posted, rung or sent. The linter is `scripts/outreach-lint.ts`

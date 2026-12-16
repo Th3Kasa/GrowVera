@@ -314,7 +314,7 @@ I checked the home page of ${domain} on ${day}. ${f.body}
 
 That's a snapshot, checked on ${day}; sites change. I haven't seen your enquiries or results.
 
-If useful, the free Scorecard checks your site on a phone, your Google reviews and AI assistant answers:
+If useful, the free Scorecard checks your site on a phone and your Google reviews:
 ${coldLink(lead.code)}`
       : `Hi ${o.businessName},
 
