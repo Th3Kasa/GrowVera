@@ -10,6 +10,23 @@
   - Raw per-competitor reports, screenshots and scripts are kept out of the repo (scratchpad). Screenshots of third-party sites are not committed.
 - Correction to earlier research: the "growwithba: Sydney solar from $3,500/month up to $12,000+" figure came from search summaries and is wrong. The live site is an India and Delaware agency showing USD $1,500 / $4,500 / $12,000 tiers, and its solar page is a template. Drop it from the pricing benchmark.
 
+## Status, 16 Dec 2026 (what shipped from section 10)
+
+| Section 10 item | Status | Where |
+|---|---|---|
+| 1. Tap-to-call in the mobile header, number in the desktop header | Shipped | `src/components/Navbar.tsx` |
+| 2. Sticky mobile bar with Scorecard button and call icon | Shipped | `src/components/MobileActionBar.tsx` |
+| 3. "What happens next" under the Scorecard button | Shipped | `src/components/ScorecardForm.tsx`, `HowWeHelp.tsx` |
+| 3. Risk microcopy under every CTA | Partly done: Scorecard form only | |
+| 4. Installer-funnel words and a worked enquiry-value example on `/solar-and-battery` and `/hvac` | Not checked in this update | |
+| 5. "Who this is not for" and the worked dollar example on `/pricing` | Shipped (`NOT_FOR`, `DOLLAR_EXAMPLE_LINE`) | `src/app/pricing/page.tsx` |
+| 5. Solar BPO-style "quiet month" example | Not done | |
+| 6. Size bands and "from" anchors | "From" prices and the Custom band shipped. **Size bands and crew-size steering were removed by the owner (#105, 16 Dec)** so plans aren't filtered by size; Full Pipeline is recommended for everyone | `src/lib/plans.ts`, `PlanCards.tsx` |
+| 7. FAQPage and Service schema, answer-first paragraphs | Not checked in this update | |
+| 8. Founder photo near the CTA, designed 404 | Not checked in this update | |
+
+Plan names have changed since this teardown: the A$1,350 plan is **Local Growth** and the A$2,450 plan is **Full Pipeline** (`src/lib/plans.ts`). Section 11 is new.
+
 ## 1. Who they are (and who actually competes with us)
 
 | Competitor | What it is | Sells to solar / HVAC? | Price shown | CMS |
@@ -270,3 +287,33 @@ Already ahead of most peers: published prices, a light prerendered site, privacy
 - A draft PR for items 1 to 3: mobile call icon and header number, mobile CTA above the fold, CTA microcopy. These are small changes in `src/components/` and the home page, checked with the claims gate, seo:check and Playwright at iPhone 13.
 - Fold items 5 and 6 into the "from" pricing PR.
 - Measure GrowVera's own Flesch and you:we ratio on home, `/audit`, `/pricing`, `/solar-and-battery` and `/hvac` against the table in section 2.
+
+## 11. Added 16 Dec 2026: the cheaper and speed-to-lead competitors, and where our prices sit
+
+The 14 sites above are agencies. A second group sells the same post-enquiry fix as a tool or a cheap retainer. Prices are each vendor's own published claim, from `docs/research/2026-12-ws2-textback-speed-to-lead.md` (checked 12 Dec 2026), and were not re-checked for this update.
+
+| Vendor | What it sells | Price shown | Term | Outcome promise |
+|---|---|---|---|---|
+| Zero Missed | AI answering, free "2-minute audit" and lost-revenue calculator | A$297/mo | 30-day trial, "walk away and pay nothing" | None formal |
+| TradeAds | Ads, sites, call tracking, free "Marketing Health Check" | From A$500/mo + GST | 90 days, then month to month (its FAQ also says "no lock-in") | "More leads in 90 days, or we work for free until they increase" |
+| Veblen Group (Gold Coast) | Speed-to-lead: "responds to every enquiry in under 60 seconds" | From A$5,990/mo + ad spend; smaller "Veblen Systems" from A$997 | 3-month minimum | None |
+| Solvr (NZ) | Self-serve 2-minute "lead leak" scorecard | NZ$197/mo | 30 days' notice | None ("zero risk", 14 days free) |
+| Text-back tools (Tradie Texts, MissedCalls.com.au) | The text-back alone | About A$35 to 49/mo | Monthly | None |
+
+**What this means:**
+- **The free "lead leak" check is not unique.** Zero Missed, TradeAds and Solvr each run one. The Scorecard's edge is that a person checks it, and it covers the website, Google reviews and AI answers for one trade group. Say that plainly. Don't say "nobody else checks".
+- **The text-back alone is a commodity** at A$35 to 49 a month. That is why it sits in the client's name inside Stop the Leaks, and isn't sold as a product.
+- **Two of these make outcome promises** (TradeAds in its terms, Veblen with a time promise). We can't and won't; the claims gate blocks both.
+
+**Where GrowVera's prices sit (A$ a month, published starting prices):**
+
+| Band | Who | Price |
+|---|---|---|
+| Tools | Text-back tools, Solvr, Zero Missed | 35 to 300 |
+| Cheap retainers | TradeAds, Veblen Systems | 500 to 1,000 |
+| **GrowVera Local Growth** | | **1,350, flat** |
+| Agencies, management fee only | Webco (990 to 4,500 + ad spend), Uprise (2,000+) | 990 to 4,500 |
+| **GrowVera Full Pipeline** | | **2,450, flat** |
+| Multi-crew and outsourced sales | Solar BPO (2,500 to 3,500 + per-kW fees), StudioHawk (3,000 to 5,000), Marketing Eye (3,500), Veblen (5,990+) | 2,500 to 6,000+ |
+
+Local Growth sits between the tools and the agencies, and is defensible only because it runs inside the client's own job software and reports cost per job won. Full Pipeline sits at the bottom of the multi-crew band (see the strategy doc §6, flag 2).
