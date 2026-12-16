@@ -13,26 +13,23 @@
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { APPROVED_SENTENCES, MONTHLY_GUARANTEE, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
+import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SITE, SITE_URL, structuredData } from "../src/lib/site";
 import { SCORECARD_NAME } from "../src/lib/freeCheck";
 import { PROOF } from "../src/content/proof";
 import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../src/lib/tiers";
 import {
   CANCEL_LINE,
-  DOLLAR_EXAMPLE,
-  DOLLAR_EXAMPLE_LINE,
   GST_LINE,
   MIN_TERM_LINE,
-  MONTHLY_DELIVERY_LINE,
-  OVERHAUL_CREDIT_LINE,
+  LEGACY_PLAN_NAMES,
+  TRIAL_LINE,
+  TRIAL_NOT_PROMISE_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
   PRICING_DESCRIPTION,
   PUBLIC_PLANS,
   SHARED_TERMS,
-  TEXT_BACK_MONTHLY_AUD,
-  TOOLS_LINE,
   PRICING_PATH,
   bookPlanNames,
   planParam,
@@ -65,7 +62,9 @@ const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
 const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
 /** Salary comparisons are held until quote chasing and speed-to-lead exist (owner decision 9 Dec 2026). */
 const SALARY_COPY = /\bsalary\b|\baward wage|appointment setter|hire an admin/i;
-const LADDER_PRICES = ["$0", "$990", "$1,350", "$2,450"];
+const LADDER_PRICES = ["$0", "$990", "$1,650", "$2,950"];
+/** Names of the plans sold before 16 Dec 2026. None may appear on a public page. */
+const LEGACY_NAMES = /Stop the Leaks|Local Growth|Full Pipeline|Enquiry Fix/;
 
 /** The founding price (src/lib/tiers.ts FOUNDING_OFFER) must never reach a public page. */
 const FOUNDING_PRICE = /(?<![\d.,])495(?![\d.,])/;
@@ -137,17 +136,6 @@ function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set
     if (!pageHtml.includes(stat.url)) continue;
     (stat.figure.includes("%") ? percents : dollars).add(numberOf(stat.figure));
   }
-  // Fine-print examples (src/lib/plans.ts DOLLAR_EXAMPLE and TEXT_BACK_MONTHLY_AUD), only on a page that shows the line they build.
-  if (pageHtml.includes(htmlEscape(DOLLAR_EXAMPLE_LINE))) {
-    const margin = (DOLLAR_EXAMPLE.jobValue * DOLLAR_EXAMPLE.marginPct) / 100;
-    dollars.add(round2(DOLLAR_EXAMPLE.jobValue));
-    dollars.add(round2(margin));
-    percents.add(round2(DOLLAR_EXAMPLE.marginPct));
-  }
-  if (pageHtml.includes(htmlEscape(TOOLS_LINE))) {
-    dollars.add(round2(TEXT_BACK_MONTHLY_AUD.low));
-    dollars.add(round2(TEXT_BACK_MONTHLY_AUD.high));
-  }
   // Calculator defaults, presets and limits (src/lib/stakes.ts).
   for (const value of [STAKE_DEFAULTS.jobValue, STAKE_DEFAULTS.costPerLead, STAKE_LIMITS.jobValue.min, STAKE_LIMITS.jobValue.max, STAKE_LIMITS.costPerLead.min, STAKE_LIMITS.costPerLead.max]) dollars.add(round2(value));
   for (const value of [STAKE_DEFAULTS.closeRate, STAKE_DEFAULTS.coldPct, ...COLD_PRESETS, STAKE_LIMITS.closeRate.min, STAKE_LIMITS.closeRate.max, STAKE_LIMITS.coldPct.max, STAKE_LIMITS.marginPct.min, STAKE_LIMITS.marginPct.max]) percents.add(round2(value));
@@ -196,20 +184,27 @@ export function checkPricing(): void {
   // The paid audit stays in code (PAID_AUDIT_ENABLED, off by default) and is not on any public page.
   assert.equal(getOffer("audit")?.price, 537);
   // Owner decision 9 Dec 2026 (docs/deliverable-check.md): the public ladder.
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "overhaul", "capture", "pipeline"]);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["$0", "$990", "$1,350", "$2,450"]);
-  assert.equal(planPriceLong(PUBLIC_PLANS[2]), "$1,350 a month");
-  assert.equal(planPriceLong(PUBLIC_PLANS[3]), "$2,450 a month");
-  assert.equal(PLAN_AMOUNTS.overhaulCreditDays, 14);
-  assert.equal(PLAN_AMOUNTS.retainerMinMonths, 3);
-  // Owner decision D1 (15 Dec 2026): Pipeline and Custom have no minimum term.
-  assert.equal(PLAN_AMOUNTS.pipelineMinMonths, 0);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => (plan.price.kind === "monthly" ? plan.price.minMonths : null)), [null, null, 3, 0]);
-  // Owner decision D4 (15 Dec 2026): monthly prices are shown as starting prices on public pages.
-  assert.equal(planPriceFrom(PUBLIC_PLANS[2]), "from $1,350 a month");
-  assert.equal(planPriceFrom(PUBLIC_PLANS[3]), "from $2,450 a month");
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "booked", "booked_plus", "booked_ultra"]);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.name), [SCORECARD_NAME, "Booked", "Booked Plus", "Booked Ultra"]);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.slug), ["scorecard", "booked", "booked-plus", "booked-ultra"]);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["$0", "$990", "$1,650", "$2,950"]);
+  assert.equal(planPriceLong(PUBLIC_PLANS[1]), "$990 a month");
+  assert.equal(planPriceLong(PUBLIC_PLANS[2]), "$1,650 a month");
+  assert.equal(planPriceLong(PUBLIC_PLANS[3]), "$2,950 a month");
+  // Owner decision 16 Dec 2026: all three packages are month to month, no minimum term.
+  assert.equal(PLAN_AMOUNTS.minMonths, 0);
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => (plan.price.kind === "monthly" ? plan.price.minMonths : null)), [null, 0, 0, 0]);
+  // Monthly prices are shown as starting prices on public pages.
+  assert.equal(planPriceFrom(PUBLIC_PLANS[1]), "from $990 a month");
+  assert.equal(planPriceFrom(PUBLIC_PLANS[2]), "from $1,650 a month");
+  assert.equal(planPriceFrom(PUBLIC_PLANS[3]), "from $2,950 a month");
+  assert.deepEqual(LEGACY_PLAN_NAMES, { overhaul: "Stop the Leaks", capture: "Local Growth", pipeline: "Full Pipeline" });
+  // The free trial is an entry line, not a plan id, and never reads as a promise of 10.
+  assert.match(TRIAL_LINE, /nothing is paid for our work until 10 booked quote visits are counted in 60 days/);
+  assert.match(TRIAL_NOT_PROMISE_LINE, /target, not a promise/);
   assert.equal(FOUNDING_FREE_AUDITS, 10);
   assert.equal("yearly" in PLAN_AMOUNTS, false);
+  assert.doesNotMatch(publicLadderText(), LEGACY_NAMES, "the public ladder names no old plan");
   assert.ok(PRICING_DESCRIPTION.length > 0 && PRICING_DESCRIPTION.length <= 160);
   assert.notEqual(PRICING_DESCRIPTION, SITE.description);
   assert.ok(PUBLIC_PLANS.every((plan) => plan.cta === "free-check" || plan.cta === "book"));
@@ -242,7 +237,7 @@ export function checkPricing(): void {
   // Each paid Service has its own @id, one Offer at the page price, and the same name.
   assert.deepEqual(services.map((n) => n["@id"]), PAID_PLANS.map((plan) => `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`), "each paid Service has its @id");
   const offerPrices = services.map((n) => (n.offers as Offer).price);
-  assert.deepEqual(offerPrices, [String(PLAN_AMOUNTS.overhaul), String(PLAN_AMOUNTS.capture), String(PLAN_AMOUNTS.pipeline)], "one Offer per paid plan, at the page price");
+  assert.deepEqual(offerPrices, [String(PLAN_AMOUNTS.booked), String(PLAN_AMOUNTS.booked_plus), String(PLAN_AMOUNTS.booked_ultra)], "one Offer per paid plan, at the page price");
   assert.deepEqual(offerPrices, PAID_PLANS.map((plan) => String(numberOf(planPriceLabel(plan)))), "JSON-LD Offer prices equal the visible prices");
   assert.deepEqual(services.map((n) => (n.offers as Offer).name), PAID_PLANS.map((plan) => plan.name), "JSON-LD Offer names equal the public plan names");
   // One serviceType across the site's Scorecard Service and every paid Service.
@@ -251,7 +246,7 @@ export function checkPricing(): void {
   const bookNames = bookPlanNames();
   for (const plan of PAID_PLANS) {
     assert.equal(planFromParam(plan.slug)?.id, plan.id, `/book?plan=${plan.slug} names ${plan.id}`);
-    assert.equal(planFromParam(plan.id)?.id, plan.id, `/book?plan=${plan.id} (legacy id) names ${plan.id}`);
+    assert.equal(planFromParam(plan.id)?.id, plan.id, `/book?plan=${plan.id} (id) names ${plan.id}`);
     assert.equal(bookNames[plan.slug], plan.name, `booking page names ${plan.slug}`);
     assert.equal(bookNames[plan.id], plan.name, `booking page names ${plan.id}`);
   }
@@ -270,37 +265,31 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  // Deliberate change (16 Dec 2026, owner): simpler pricing page, Full Pipeline recommended.
-  assert.match(pricing, /<h1[^>]*>Simple pricing\. Every price on one page\.<\/h1>/);
+  // 16 Dec 2026 pivot: the page leads with the packages and the free trial.
+  assert.match(pricing, /<h1[^>]*>Three monthly packages, one free trial\.<\/h1>/);
+  assert.doesNotMatch(pricing, LEGACY_NAMES, "pricing page names no old plan");
+  assert.ok(pricing.includes("data-trial-line") && pricing.includes(htmlEscape(TRIAL_LINE)) && pricing.includes(htmlEscape(TRIAL_NOT_PROMISE_LINE)), "pricing page shows the free-trial entry line above the packages");
+  assert.ok(pricing.indexOf("data-trial-line") < pricing.indexOf("data-plan-card"), "the trial line sits above the package cards");
+  assert.ok(pricing.includes(htmlEscape("I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10")), "the owner offer wording is unchanged");
   // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
   assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
-  assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
-  // Owner, 16 Dec 2026: Full Pipeline carries the one Recommended pill.
+  assert.ok(pricing.includes("Compare the packages"), "comparison heading matches the table");
+  // Owner, 16 Dec 2026: Booked Plus carries the one Recommended pill.
   assert.equal((pricing.match(/data-recommended=""/g) || []).length, 1, "one plan card carries the Recommended pill");
-  assert.match(pricing, /data-plan-card="pipeline"[\s\S]*?data-recommended=""/, "the Recommended pill is on Full Pipeline");
+  assert.match(pricing, /data-plan-card="booked-plus"[\s\S]*?data-recommended=""/, "the Recommended pill is on Booked Plus");
   for (const plan of PAID_PLANS) {
     assert.ok(plan.tagline && plan.highlights.length > 0 && plan.highlights.length <= 5, `${plan.name} has a tagline and up to five highlights`);
     for (const item of plan.highlights) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows highlight: ${item}`);
   }
-  // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.
-  assert.equal(pricing.split(htmlEscape(OVERHAUL_CREDIT_LINE)).length - 1, 1, "Enquiry Fix card states the credit once");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
   for (const plan of PAID_PLANS) for (const item of plan.background) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows background line: ${item}`);
   for (const plan of PAID_PLANS) assert.ok(pricing.includes(`href="/book?plan=${planParam(plan)}"`), `${plan.id} CTA names the plan on /book`);
-  // Each plan's guarantee and delivery window, and the three fine-print paragraphs (src/lib/plans.ts).
-  // Reason: the two monthly plans share one guarantee and one delivery line, which /pricing renders once in the "Every paid plan" block.
-  for (const plan of PUBLIC_PLANS) {
-    if (plan.onTime && plan.onTime !== MONTHLY_GUARANTEE) assert.ok(pricing.includes(htmlEscape(plan.onTime)), `pricing shows the ${plan.name} guarantee`);
-    if (plan.delivery && plan.delivery !== MONTHLY_DELIVERY_LINE) assert.ok(pricing.includes(htmlEscape(plan.delivery)), `pricing shows the ${plan.name} delivery window`);
-  }
-  for (const [label, line] of [["monthly guarantee", MONTHLY_GUARANTEE], ["monthly delivery line", MONTHLY_DELIVERY_LINE]] as const) {
-    assert.equal(pricing.split(htmlEscape(line)).length - 1, 1, `pricing shows the ${label} exactly once: ${line}`);
-  }
+  // No package carries a delivery promise or an on-time line: none is approved (src/lib/claims.ts APPROVED_SENTENCES).
+  for (const plan of PUBLIC_PLANS) assert.equal(plan.onTime + plan.delivery, "", `${plan.name} has no delivery promise`);
   // Reason: CANCEL_LINE is part of MIN_TERM_LINE, which the "Every paid plan" block shows, so it is not repeated as its own paragraph.
   assert.ok(MIN_TERM_LINE.includes(CANCEL_LINE) && pricing.includes(htmlEscape(CANCEL_LINE)), "pricing page states the cancellation line");
-  for (const line of [TOOLS_LINE, DOLLAR_EXAMPLE_LINE]) assert.ok(pricing.includes(htmlEscape(line)), `pricing page shows: ${line}`);
   assert.ok(pricing.includes("What you own and what it costs"), "pricing page has the fine-print section");
   assert.doesNotMatch(pricing, FOUNDING_PRICE, "pricing page does not show the founding price");
   assert.match(pricing, /href="\/audit#check"/);
@@ -313,16 +302,15 @@ export function checkPricing(): void {
   for (const item of SHARED_TERMS) {
     assert.equal(pricing.split(htmlEscape(item)).length - 1, 1, `pricing page says the shared term once: ${item}`);
   }
-  assert.ok(pricing.includes("Every paid plan"), "pricing page has the Every paid plan block");
-  assert.ok(pricing.includes(htmlEscape(OVERHAUL_CREDIT_LINE)), "pricing page states the Overhaul credit");
+  assert.ok(pricing.includes("Every package also has"), "pricing page has the shared block");
   // Comparison table: scoped column and row headers.
   assert.ok((pricing.match(/<th scope="col"/g) || []).length >= 4, "comparison table has column headers");
   // Reason: the table shows differences only. The billing rows (minimum term, exit fee, credit, scope, written OK) moved to the
   // shared block and the cards, so the table must not restate them and must keep its difference rows.
-  for (const row of ["Quote and enquiry follow-up", "New local pages each month", "Calls"]) {
+  for (const row of ["Ad channels", "Trades and areas", "New ads a month", "Calls"]) {
     assert.ok(pricing.includes(`<th scope="row"`) && pricing.includes(`>${row}</th>`), `comparison table has the ${row} row`);
   }
-  for (const row of ["Minimum term", "Exit fee", "Written scope before you pay", "Your written OK before anything is published"]) {
+  for (const row of ["Minimum term", "Exit fee", "Setup fee", "Written scope before you pay", "Your written OK before anything is published"]) {
     assert.equal(pricing.includes(`>${row}</th>`), false, `comparison table no longer restates ${row}`);
   }
   for (const group of PLAN_MATRIX) for (const row of group.rows) {
@@ -335,7 +323,7 @@ export function checkPricing(): void {
   assert.doesNotMatch(pricing.replace(/<script[\s\S]*?<\/script>/g, " "), /20\+|AEO score|30\/60\/90|\bschema\b|crawler/i);
   assert.ok(pricing.includes(htmlEscape(GST_LINE)), "pricing page states the GST line (apostrophe escaped)");
   assert.doesNotMatch(pricing, /make it good|credit that month|MORKOS|BASEM EZZAT/i);
-  assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler|tracked weekly/i);
+  assert.doesNotMatch(pricing, /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly review call|implement the fixes|content plan|Q&A pack|available now|coming soon|dashboard|scheduler|tracked weekly/i);
   assert.doesNotMatch(pricing, /buy\.stripe\.com|Buy now|\/api\/checkout|id="full-audit"/);
   assert.doesNotMatch(stripAllowedRefunds(pricing), /refund/i);
   oneH1("pricing page", pricing);
@@ -426,7 +414,6 @@ export function checkPricing(): void {
   for (const plan of PAID_PLANS) {
     assert.ok(book.includes(`data-plan-card="${planParam(plan)}"`), `book page shows the ${plan.name} card`);
     for (const item of plan.deliverables) assert.equal(book.includes(htmlEscape(item)), false, `book page stays light: no work list (${item})`);
-    if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
   }
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
   assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");

@@ -17,7 +17,6 @@ const australia = { "@type": "Country", name: "Australia" } as const;
 function planOffer(plan: PublicPlan) {
   const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, areaServed: australia };
   if (plan.price.kind === "free") return { ...base, price: "0", url: `${SITE_URL}/audit` };
-  if (plan.price.kind === "one_off") return { ...base, price: String(plan.price.amount) };
   return {
     ...base,
     price: String(plan.price.amount),

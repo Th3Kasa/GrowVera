@@ -62,22 +62,25 @@ export const FOUNDING_FREE_AUDITS = 10;
 
 /**
  * The public price ladder, in AUD. Display only: none of these is a checkout
- * offer. Owner decision 9 Dec 2026, names 12 Dec 2026 (docs/deliverable-check.md): Scorecard $0,
- * Stop the Leaks $990 one-off, Local Growth $1,350 a month, Full Pipeline
- * $2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
- * sent with the written scope (docs/retainer-scope-template.md).
+ * offer. Owner decision 16 Dec 2026 (docs: the pivot brief, section 2.2): Booked $990,
+ * Booked Plus $1,650 and Booked Ultra $2,950 a month, month to month. Paid plans are
+ * bought after a call, by a Stripe Payment Link sent with the written scope
+ * (docs/retainer-scope-template.md). These are the only place the amounts live.
  */
+export const BOOKED_AMOUNT = 990;
+export const BOOKED_PLUS_AMOUNT = 1650;
+export const BOOKED_ULTRA_AMOUNT = 2950;
+
 export const PLAN_AMOUNTS = {
-  overhaul: 990,
-  capture: 1350,
-  pipeline: 2450,
-  /** The Enquiry Fix price comes off the first monthly invoice if a monthly plan starts within this many days. */
-  overhaulCreditDays: 14,
-  /** Minimum term for Local Growth, then month to month (owner decision D1, 15 Dec 2026). */
-  retainerMinMonths: 3,
-  /** Full Pipeline and Custom: no minimum term, month to month from the first payment (owner decision D1, 15 Dec 2026). */
-  pipelineMinMonths: 0,
+  booked: BOOKED_AMOUNT,
+  booked_plus: BOOKED_PLUS_AMOUNT,
+  booked_ultra: BOOKED_ULTRA_AMOUNT,
+  /** No minimum term on any package: month to month from the first payment. */
+  minMonths: 0,
 } as const;
+
+/** Amounts of the plans sold before the 16 Dec 2026 pivot. Internal only (onboarding packs for old clients). Never on a public page. */
+export const LEGACY_PLAN_AMOUNTS = { overhaul: 990, capture: 1350, pipeline: 2450 } as const;
 
 export const OFFERS: Offer[] = [
   {
@@ -139,8 +142,8 @@ export const FAQS: Faq[] = [
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },
   { q: "Do I need to give you any logins?", a: "No. The form asks for your business name, trade, suburb and email (website and mobile if you have them) and, if you choose, five quick multiple-choice questions about your business. It does not ask for a password." },
   { q: "Who does the work?", a: "Basem, GrowVera's founder. Nothing is published for your business without your written approval of the exact wording." },
-  { q: "Is there a lock-in?", a: `Local Growth has a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then runs month to month. Full Pipeline is month to month from the start. There is no exit fee. The Scorecard is free and the Enquiry Fix is one-off.` },
-  { q: "Do you buy or sell leads?", a: "No. We work on what happens to the leads you already get: your website, your Google profile and, under a monthly plan, how enquiries and quotes are followed up." },
+  { q: "Is there a lock-in?", a: "No. The three monthly packages are month to month, with no minimum term and no setup fee. The Scorecard is free." },
+  { q: "Who pays for the ads?", a: "You do, straight to Meta, from your own ad account. Ad money never passes through us. We set up the instant reply and the booking, and count booked quote visits." },
   { q: "Do you write fake reviews or buy links?", a: "No. We do not write, buy or reward reviews, and we do not swap or pay for links." },
 ];
 
