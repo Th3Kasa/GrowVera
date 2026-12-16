@@ -703,6 +703,355 @@
           }
         }
       }
+    },
+    "/api/agent/founding.list": {
+      "post": {
+        "operationId": "founding_list",
+        "summary": "List Founding Offer clients with counts. No secrets, tokens or homeowner details.",
+        "description": "List Founding Offer clients with counts. No secrets, tokens or homeowner details. Roles: all.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.count": {
+      "post": {
+        "operationId": "founding_count",
+        "summary": "Client-safe count for one Founding client: totals and the list of date, booking reference and suburb, plus visit ids and reasons for items not counted.",
+        "description": "Client-safe count for one Founding client: totals and the list of date, booking reference and suburb, plus visit ids and reasons for items not counted. Roles: all.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  }
+                },
+                "required": [
+                  "clientId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.exclude": {
+      "post": {
+        "operationId": "founding_exclude",
+        "summary": "Mark a booked visit as not counting, with a reason and a note (e.g. repeat, fake).",
+        "description": "Mark a booked visit as not counting, with a reason and a note (e.g. repeat, fake). Roles: delivery, ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  },
+                  "visitId": {
+                    "type": "string",
+                    "description": "Visit id from founding.count"
+                  },
+                  "bookingRef": {
+                    "type": "string",
+                    "description": "Booking reference, instead of visitId"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "repeat",
+                      "out_of_area",
+                      "out_of_trade",
+                      "fake",
+                      "not_from_ads",
+                      "homeowner_cancelled"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Why (required)"
+                  }
+                },
+                "required": [
+                  "clientId",
+                  "reason",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.restore": {
+      "post": {
+        "operationId": "founding_restore",
+        "summary": "Put an excluded or cancelled visit back to counted, with a note.",
+        "description": "Put an excluded or cancelled visit back to counted, with a note. Roles: delivery, ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  },
+                  "visitId": {
+                    "type": "string",
+                    "description": "Visit id from founding.count"
+                  },
+                  "bookingRef": {
+                    "type": "string",
+                    "description": "Booking reference, instead of visitId"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Why (required)"
+                  }
+                },
+                "required": [
+                  "clientId",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.create": {
+      "post": {
+        "operationId": "founding_create",
+        "summary": "Create a Founding client with a random view token, webhook secret and salt. Returns the webhook path and the client view path; the secret is never returned (read it from D1 to set up Cal.com).",
+        "description": "Create a Founding client with a random view token, webhook secret and salt. Returns the webhook path and the client view path; the secret is never returned (read it from D1 to set up Cal.com). Roles: ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "business": {
+                    "type": "string",
+                    "description": "Business name"
+                  },
+                  "trade": {
+                    "type": "string",
+                    "description": "Trades in scope, comma-separated, e.g. solar,battery"
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Allowed suburbs and 4-digit postcodes"
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "description": "ISO time the first ad goes live; can be set later"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "description": "Leads LeadId, optional"
+                  },
+                  "target": {
+                    "type": "number",
+                    "description": "default 10"
+                  },
+                  "repeatHashing": {
+                    "type": "boolean",
+                    "description": "default false; true stores salted hashes for repeat detection (needs approved Privacy wording)"
+                  },
+                  "requireAdSource": {
+                    "type": "boolean",
+                    "description": "default true"
+                  }
+                },
+                "required": [
+                  "business",
+                  "trade",
+                  "areas"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
+    "/api/agent/founding.pause": {
+      "post": {
+        "operationId": "founding_pause",
+        "summary": "Add paused days (ads off at the client's request or access removed); moves the 60-day end later by that many days.",
+        "description": "Add paused days (ads off at the client's request or access removed); moves the 60-day end later by that many days. Roles: delivery, ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  },
+                  "days": {
+                    "type": "number",
+                    "description": "1 to 60"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Why the ads were off (required)"
+                  }
+                },
+                "required": [
+                  "clientId",
+                  "days",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
     }
   }
 }

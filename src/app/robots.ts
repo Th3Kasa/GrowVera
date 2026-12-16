@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
  * Private and transactional paths stay out of the index. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/report/", "/buy/", "/demo/", "/unsubscribe"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/report/", "/buy/", "/demo/", "/unsubscribe", "/count/"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
