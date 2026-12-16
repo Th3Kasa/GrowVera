@@ -21,7 +21,7 @@ How to ask: ask the client to add GrowVera as a partner or a user from their own
 3. [ ] Facebook page: access to post and run ads from it.
 4. [ ] Instagram account: access linked to the Business account.
 5. [ ] Calendar (Google or Microsoft 365): access to see and add visit times.
-6. [ ] Booking tool: a free Cal.com account in the client's name, with GrowVera as admin or team member. If they have none, they create it during onboarding with our help.
+6. [ ] Booking tool: a free Cal.com account owned by the client. Free is one user, so a team member needs Teams, and Cal.com's help docs show no safe access path on Free. Access: Teams trial, or the client sets it up with us on a screen share. OPEN DECISION for Basem. We never ask for passwords. If they have no account, they create it during onboarding with our help.
 
 Record each date in the scope (section 7).
 
@@ -37,8 +37,8 @@ Hand this to WS6. Their system is described in docs/delivery/founding-offer-syst
 | 4 | Services in scope, one line each | [SERVICES] |
 | 5 | Visit rules: length, days and hours, minimum notice, maximum visits per day, buffer | [VISIT_RULES] |
 | 6 | Calendar: Google or Microsoft 365, plus the account email to connect | [CALENDAR_TYPE], [CALENDAR_ACCOUNT_EMAIL] |
-| 7 | Free Cal.com account in the client's name, GrowVera as admin or team member | [EXISTS / CREATE DURING ONBOARDING] |
-| 8 | Reminders: email only (free), or plus SMS billed to the client's account (needs their written yes) | [REMINDERS] |
+| 7 | Free Cal.com account owned by the client. Access: Teams trial, or the client sets it up with us on a screen share (open decision for Basem; never passwords) | [EXISTS / CREATE DURING ONBOARDING] |
+| 8 | Reminders: Cal.com email with default text (free; a 24h reminder from GrowVera's Worker is planned, WS6, behind a flag), or plus SMS using credits the client buys (needs their written yes) | [REMINDERS] |
 | 9 | Meta: Business Manager partner access to the ad account, Facebook page and Instagram; ad account ID and page name | [AD_ACCOUNT_ID], [PAGE_NAME] |
 | 10 | From the scope: ad go-live date, budget, agreed plan and price | [DATE], [AD_BUDGET], [PLAN_AND_PRICE] |
 | 11 | A test contact email for one test booking, deleted afterwards | [TEST_EMAIL] |

@@ -27,7 +27,7 @@ Plan names and prices: check against src/lib/plans.ts before each use.
 
 ### Booking set-up details
 
-The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
+The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Cal.com sends confirmations and reminders (default email text on Free). A 24h reminder from GrowVera's Worker is planned (WS6, behind a flag). Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
 
 | Field | Entry |
 |---|---|
@@ -37,8 +37,8 @@ The booking tool is Cal.com, in the client's name. Homeowner names, addresses an
 | Maximum visits per day | [MAX_PER_DAY] |
 | Buffer between visits | [BUFFER] |
 | Calendar (Google or Microsoft 365) | [CALENDAR_TYPE]; account email: [CALENDAR_ACCOUNT_EMAIL] |
-| Cal.com account in the client's name, GrowVera as admin or team member | [ ] exists  [ ] created during onboarding with our help |
-| Reminders | [ ] email only (free)  [ ] email plus SMS, billed to the client's account (needs the client's written yes) |
+| Cal.com account owned by the client. Access: Teams trial, or the client sets it up with us on a screen share (open decision for Basem; never passwords) | [ ] exists  [ ] created during onboarding with our help |
+| Reminders | [ ] Cal.com email, default text (free)  [ ] plus SMS using credits the client buys (needs the client's written yes) |
 | Meta ad account ID | [AD_ACCOUNT_ID] |
 | Facebook page name | [PAGE_NAME] |
 | Ad go-live date | [DATE] |
