@@ -6,7 +6,7 @@ Reference: the Alviad solar-installers marketing page (alviad.au/industries/sola
 
 1. **Big, tight H1.** On desktop at 1280, the H1 is at least 58px (bar: 60px), with letter-spacing of -0.03em or tighter (bar: -2.1px), in 4 lines or fewer. On a 390 phone it is at least 34px.
    - Ours today: 55.7px at 1280, -0.83px tracking.
-2. **One highlight in the H1.** Exactly one phrase gets a single underline in the accent colour. Nothing else in the hero copy (eyebrow, H1, sub-line, bullets) is coloured. Buttons are judged by mechanism 4 and the header by mechanism 7.
+2. **One highlight in the H1.** Exactly one phrase gets a single underline in the accent colour. Nothing else in the hero is coloured.
 3. **The hero sub-line argues the economics.** One or two sentences, at most 3 lines at 1280, that name the incumbent channel's cost (shared or bought leads chased by several installers) and say what stays yours. No adjectives about us.
 4. **Two actions, side by side, above the fold.** One filled primary button in the single loud accent (amber, ink text) plus the phone number as a call action. On a 390 phone the first action's top edge sits at 520px or less (bar: 488px; ours today: 541px). On desktop both sit above 640px.
 5. **Four ticked deliverable bullets under the actions.** Exactly four, each 10 words or fewer, each naming something concrete GrowVera delivers. No claims of results.
