@@ -66,7 +66,7 @@ Bar check (bars/home.md): keep exactly one underlined H1 phrase ("free until 10 
 >
 > H1: 10 booked quote visits in 60 days, free until 10 are counted
 >
-> Answer-first paragraph (59 words): More installer enquiries only help if they become booked quote visits. I run Facebook and Instagram ads in your own ad account, set up an instant reply and booking, and count each booked visit. You pay Meta directly. My work is free until 10 are counted. Then you pick a monthly package, month to month, with no setup fee.
+> Answer-first paragraph (59 words): More installer enquiries only help if they become booked quote visits. I run Facebook and Instagram ads in your own ad account, set up an automatic reply and booking, and count each booked visit. You pay Meta directly. My work is free until 10 are counted. Then you pick a monthly package, month to month, with no setup fee.
 >
 > Limit line (W1-03): I can't promise any number of visits, jobs or revenue. You pay Meta for your ads whatever the result.
 >
@@ -102,7 +102,7 @@ Remove from the hero: the bold line "More quote visits means more chances to win
 >
 > Step 2 title: I build and run your ads
 >
-> Step 3 title: I set up instant replies and booking
+> Step 3 title: I set up automatic replies and booking
 >
 > Step 4 title: We count to 10
 
@@ -116,7 +116,7 @@ Step texts are W1-13 to W1-16. The button under the steps repeats the primary la
 >
 > Lead (W1-17): After your free 10, you pick one of three monthly packages. Every package is month to month, with no setup fee and no fee per kW, lead or visit.
 >
-> Card 1: {BOOKED.name} from {BOOKED.price} a month. Meta ads for 1 trade in 1 service area, with an instant reply, booking and reminders.
+> Card 1: {BOOKED.name} from {BOOKED.price} a month. Meta ads for 1 trade in 1 service area, with an automatic reply, booking and reminders.
 >
 > Card 2: {PLUS.name} from {PLUS.price} a month. Up to 3 trades or areas, retargeting, a rebooking email after every no-show and review requests.
 >
@@ -174,7 +174,7 @@ H1 stays: "Meet Basem, the founder behind GrowVera". Eyebrow none. Section order
 >
 > Item 1 title: Your Facebook and Instagram ads
 >
-> Item 2 title: Instant replies and booking, set up for you
+> Item 2 title: Automatic replies and booking, set up for you
 >
 > Item 3 title: A count you can see
 >
@@ -202,7 +202,7 @@ Section order: 1 Hero, 2 Photo band, 3 The problem, 4 Worked example, 5 What is 
 >
 > H1: Solar installer leads, counted as booked quote visits
 >
-> Answer-first paragraph (W1-60, 52 words): You install solar and batteries. Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up an instant reply and booking, and counts each booked quote visit. GrowVera's work is free until 10 are counted. Then you pick a monthly package, month to month.
+> Answer-first paragraph (W1-60, 52 words): You install solar and batteries. Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up an automatic reply and booking, and counts each booked quote visit. GrowVera's work is free until 10 are counted. Then you pick a monthly package, month to month.
 >
 > Under the Scorecard button (existing risk line, unchanged): Free, no logins, no call needed. Basem checks your Scorecard before it is emailed to you.
 >
@@ -218,7 +218,7 @@ The right side of the hero (AI-answer mock) goes. In its place: a small card, he
 >
 > Paragraph 1: Picture a homeowner who reads that the battery discount is changing and asks three installers for a quote. The reply that explains the rebate dates plainly, and is easy to answer from a phone, may get the call. The others may get a polite no, or silence.
 >
-> Paragraph 2: Ads can bring the enquiry. What happens next is up to the reply. An instant reply with a booking link lets a homeowner pick a visit time while you are still on site.
+> Paragraph 2: Ads can bring the enquiry. What happens next is up to the reply. An automatic reply with a booking link lets a homeowner pick a visit time while you are still on site.
 
 **4. Worked example (W1-65, W1-67)**
 
@@ -242,7 +242,7 @@ Rows are in W1-65. The SolarQuotes paragraph, source line and date stay (W1-67).
 >
 > Card 1 text: You approve each ad before it goes live and pay Meta directly. The account, the page and the calendar stay yours.
 >
-> Card 2 title: An instant reply and a booking link
+> Card 2 title: An automatic reply and a booking link
 >
 > Card 2 text: Each enquiry gets a reply with a link to book a solar or battery quote visit in your calendar, plus a reminder before the visit.
 >
@@ -296,7 +296,7 @@ Remove: the "Stop the Leaks" step and the 14-day credit line.
 
 > H2: Solar & Battery questions, answered first
 >
-> Quotable answer beside the FAQ (50 words): Q: What is a booked quote visit for a solar installer? A: A booked quote visit is a homeowner from your ads who books a time for you to quote at their place. Your ads run in your own ad account, and GrowVera sets up the instant reply and booking and counts each visit. The work is free until 10 are counted.
+> Quotable answer beside the FAQ (50 words): Q: What is a booked quote visit for a solar installer? A: A booked quote visit is a homeowner from your ads who books a time for you to quote at their place. Your ads run in your own ad account, and GrowVera sets up the automatic reply and booking and counts each visit. The work is free until 10 are counted.
 
 Eight FAQs, in order: how should my site talk about the battery rebate (unchanged), will the rebate changes affect my leads (unchanged), W1-73, W1-74, W1-75, W1-76, W1-77, and "Do you write about savings or system payback?" (unchanged). Removed: AI-assistant questions, SEO agency overlap, "battery pages help ordinary search", "how long before a fix shows up".
 
@@ -312,7 +312,7 @@ Same structure and bar as solar, with different inputs and words so the two page
 >
 > H1: Ducted air conditioning leads, counted as booked quote visits
 >
-> Answer-first paragraph (W1-61, 54 words): You install ducted air conditioning. Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up an instant reply with a booking link, and counts each booked quote visit. Its work is free until 10 are counted. Then you pick a monthly package, no minimum term.
+> Answer-first paragraph (W1-61, 54 words): You install ducted air conditioning. Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up an automatic reply with a booking link, and counts each booked quote visit. Its work is free until 10 are counted. Then you pick a monthly package, no minimum term.
 >
 > Limit line (W1-62): same sentence as solar.
 >
@@ -324,7 +324,7 @@ Same structure and bar as solar, with different inputs and words so the two page
 >
 > Paragraph 1: On the first hot stretch of the season, the phone and the enquiry form can both light up. Your team may be in a roof space or on a ladder, and the form can sit unread until the van is back.
 >
-> Paragraph 2: If the reply waits until the van is back, the household may have booked someone else. An instant reply with a booking link lets them pick a visit time straight away.
+> Paragraph 2: If the reply waits until the van is back, the household may have booked someone else. An automatic reply with a booking link lets them pick a visit time straight away.
 
 **4. Worked example (W1-66, W1-68)**
 
@@ -342,7 +342,7 @@ Same structure and bar as solar, with different inputs and words so the two page
 >
 > Card 2 title: A reply with a booking link
 >
-> Card 2 text: Each household gets an instant reply and a link to pick a time for you to measure up and quote. A reminder goes out before the visit.
+> Card 2 text: Each household gets an automatic reply and a link to pick a time for you to measure up and quote. A reminder goes out before the visit.
 >
 > Card 3 title: A count you can see
 >
@@ -380,7 +380,7 @@ Steps 3 and 4 and the links are the same as solar.
 
 > H2: Ducted air conditioning questions from installers
 >
-> Quotable answer (44 words): Q: How does an HVAC installer get booked quote visits from Meta ads? A: Your Facebook and Instagram ads run in your own ad account. An instant reply sends each household a link to book a time for you to measure up and quote. GrowVera counts each booked visit, and its work is free until 10 are counted.
+> Quotable answer (44 words): Q: How does an HVAC installer get booked quote visits from Meta ads? A: Your Facebook and Instagram ads run in your own ad account. An automatic reply sends each household a link to book a time for you to measure up and quote. GrowVera counts each booked visit, and its work is free until 10 are counted.
 
 Eight FAQs, in order: NSW discount (unchanged), W1-78, W1-79, W1-80, W1-81, W1-82, W1-83, "Should I list the brands I install?" (unchanged). Removed: AI-assistant questions, SEO agency, "ducted and suburb pages help ordinary search", "how long until a change shows".
 
@@ -400,7 +400,7 @@ H1 stays: "What the installer Scorecard checks, and what it does not". Its job i
 >
 > Step 3 title (W1-101): Free 10-visit trial, $0 until 10 are counted
 >
-> Step 3 text (W1-101): Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up the instant reply and booking, and counts booked quote visits. Its work is free until 10 are counted.
+> Step 3 text (W1-101): Your Facebook and Instagram ads run in your own ad account, and you pay Meta directly. GrowVera sets up the automatic reply and booking, and counts booked quote visits. Its work is free until 10 are counted.
 >
 > Step 4 (W1-102): Monthly package, optional. {BOOKED.name} is from {BOOKED.price} a month, {PLUS.name} from {PLUS.price} and {ULTRA.name} from {ULTRA.price}. Every package is month to month, with no setup fee. All prices are in Australian dollars.
 >
