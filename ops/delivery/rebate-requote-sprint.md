@@ -2,8 +2,9 @@
 
 Sprint reference for re-quoting open battery quotes when the rebate changes.
 
-**Who it is for.** Clients on the Full Pipeline plan who have open battery quotes.
-<!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
+**Who it is for.** Booked Ultra clients who have open battery quotes (`service-pipelines.md` §6, stage U5).
+
+**Status, 16 Dec 2026.** The dates below are unconfirmed and no message is drafted. Booked Ultra lists battery re-quotes before 1 March and 1 April 2027, so confirm each date on the DCCEEW or Clean Energy Regulator site before this is sold as dated. Email and phone only: no SMS to homeowners until Basem approves it.
 
 **Rules for every item**
 
@@ -32,7 +33,7 @@ None of these dates is in the WS6 research notes; they come from a web search on
 3. Re-price each flagged quote with the client.
 4. Draft one factual message per quote. It says what changes, when it changes, and the new price. No pressure wording. No promise about government decisions.
 5. The client approves the exact wording in writing.
-6. The client sends each message from their own system, with their business name and an unsubscribe option.
+6. The client sends each message by email from their own system, with their business name and an unsubscribe option. Follow-up calls are made by the client's team.
 7. The client confirms that the customer asked for the quote.
 8. Log counts only: quotes reviewed, quotes flagged, quotes re-priced, messages sent. Date each entry.
 
