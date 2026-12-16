@@ -2,6 +2,8 @@
 
 How the monthly client report is built in Evidence, and what each section says.
 
+**Which package uses it (16 Dec 2026).** Booked sends the 1-page report in `service-pipelines.md` §4.3: spend, leads, booked visits and cost per booked visit. Booked Plus adds a weekly numbers email. Booked Ultra uses the six sections below, led by cost per job won by lead source. Business Profile updates aren't part of the Booked packages, so section 4 shows what the client's own profile screen reports, or is left out if they have no profile.
+
 **Rules for every item**
 
 - Totals only. No customer names, phone numbers or addresses in a report (Terms clause 10).
