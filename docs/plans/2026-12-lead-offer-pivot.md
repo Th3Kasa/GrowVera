@@ -19,7 +19,7 @@ Owner decisions, 16 Dec 2026 (Basem, in session). This brief tells WS1 to WS6 wh
 | P6 | **The free Scorecard is redesigned** to give an installer real value and to lead, without a hard sell, to the free 10-visit trial and the packages (section 3). |
 | P7 | **5 free-trial places, but only once the CRM and processes can manage 5** (section 4). |
 
-## 2. The three packages (proposal for Basem to approve)
+## 2. The three packages (approved 16 Dec 2026)
 
 ### 2.1 What competitors' tiers include
 
@@ -51,7 +51,7 @@ The full tier-by-tier tables are in `docs/research/2026-12-competitor-packages.m
 
 ### 2.2 The packages
 
-Names: Booked Ultra was chosen by Basem on 16 Dec 2026. Booked and Booked Plus are working names. Every name goes through the claims gate: no name that reads like a promise.
+**Approved by Basem on 16 Dec 2026:** Booked from A$990, Booked Plus from A$1,650 and Booked Ultra from A$2,950 a month, names and prices. Every name still goes through the claims gate when it goes on the site. GST display is still open (see the notes below).
 
 Every tier also has:
 - the installer's own Meta ad account, page, Instant Form and booking calendar, written into the terms;
@@ -80,7 +80,7 @@ Every tier also has:
 | **Booked Ultra** | Google + Meta, landing pages, past-customer offers, video, fortnightly calls | Near the bottom of Webco Multi-van (A$2,800–4,500), well under ROI Minds Enterprise (about A$4,226), with no per-kW fees (Solar BPO) | Old quotes chased at 14/30/60 days; dated battery re-quotes; cost per job won, by lead source |
 
 **Notes for WS2 and Basem:**
-- **Prices:** Basem approved Booked Ultra at A$2,950 on 16 Dec 2026. It was raised from A$2,450 because it carries the most hours: an estimated 20 to 28 a month, about A$105 to A$150 an hour, not yet measured. Booked (A$990) is an amount the site checks already know; A$1,650 and A$2,950 are new, so `scripts/pricing-check.ts` and the JSON-LD Offer prices change with the pricing rewrite. Revisit all three after 3 to 5 clients' measured hours.
+- **Prices:** all three approved on 16 Dec 2026. Booked Ultra was raised from A$2,450 because it carries the most hours: an estimated 20 to 28 a month, about A$105 to A$150 an hour, not yet measured. Booked (A$990) is an amount the site checks already know; A$1,650 and A$2,950 are new, so `scripts/pricing-check.ts` and the JSON-LD Offer prices change with the pricing rewrite. Revisit all three after 3 to 5 clients' measured hours.
 - **GST, open:** the site says GrowVera isn't GST-registered, while Webco, Uprise, TradeAds and Veblen quote "+GST". Five clients at about A$1,650 average is about A$99k a year, over the A$75k registration threshold. Basem decides before launch whether prices show "+GST" or include it, with his accountant confirming the timing.
 - **New work to write into the delivery process before selling:**
   - Google Ads in Booked Ultra, which needs a Google Ads account in the client's name;
