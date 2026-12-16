@@ -3,6 +3,7 @@ import path from "node:path";
 import { OUTPUT_DIR } from "../config";
 import { encodeAudit } from "../../src/lib/auditStore";
 import { updateClient, newReportKey, reportUrl, type ClientRecord, type ClientFields } from "../../src/lib/clients";
+import { hasAi } from "./score";
 import type { AuditResult } from "./types";
 
 /**
@@ -28,14 +29,17 @@ export async function saveAudit(client: ClientRecord, result: AuditResult): Prom
     AuditAt: result.createdAt,
     AuditCostUsd: result.costUsd,
     AeoScore: result.score.overall,
-    ShareOfAnswer: Math.round(result.score.shareOfAnswer * 1000) / 1000,
-    CurrentShare: Math.round(result.score.shareOfAnswer * 1000) / 1000,
     LastMeasuredAt: result.createdAt,
   };
+  // A no-AI run has no share of answer: leave those fields unset rather than store a false 0.
+  if (hasAi(result)) {
+    fields.ShareOfAnswer = Math.round(result.score.shareOfAnswer * 1000) / 1000;
+    fields.CurrentShare = fields.ShareOfAnswer;
+  }
   if (!client.fields.Website && result.subject.website) fields.Website = result.subject.website;
   if (result.tier === "full" && !client.fields.PromptSet) {
     fields.PromptSet = JSON.stringify(result.prompts);
-    fields.BaselineShare = fields.ShareOfAnswer;
+    if (fields.ShareOfAnswer != null) fields.BaselineShare = fields.ShareOfAnswer;
   }
   await updateClient(client.id, fields);
   return { key, url };

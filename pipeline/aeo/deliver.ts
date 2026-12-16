@@ -10,15 +10,17 @@
  *
  * Guardrails: daily spend cap (AEO_DAILY_BUDGET_USD, default 50), audits call
  * only approved engines (configured AND in PUBLIC_ENGINES, see approvedEngines;
- * with none, queued audits are held with one note and one founder alert, and
+ * with none, free Scorecards run in no-AI mini mode with zero engines, and
+ * queued full audits are held with one note and one founder alert, and
  * not run), never emails a simulated audit, and every send goes through
  * src/lib/clientMail (suppression, daily ceiling, Messages log). A lead is marked
  * delivered only once its report email has actually been sent; until then it
  * sits at mini_unsent / audit_unsent and the next sweep resends the stored
  * report without paying for the audit again.
  *
- * Review queue: Basem reads every Scorecard before it is emailed. A freshly run
- * mini audit is saved, set to mini_review and announced to the founder, and
+ * Review queue: Basem reads every Scorecard before it is emailed (owner decision,
+ * 16 Dec 2026: free Scorecards go out without the AI section, each hand-checked).
+ * A freshly run mini audit, with or without AI, is saved, set to mini_review and announced to the founder, and
  * nothing is sent. Once he sets Status to mini_approved the next sweep emails
  * the stored report (no engine call) and sets mini_sent.
  */
@@ -162,7 +164,9 @@ async function deliverOne(c: ClientRecord): Promise<"delivered" | "queued" | "sk
       await refuseMissingIntake(c, "Audit");
       return "skipped";
     }
-    result = await runAudit(subject, tier, { log: (m) => console.log(`   ${m}`) });
+    // No approved engine: the free Scorecard runs with zero engines (no-AI mini mode, never simulated).
+    const noAi = tier === "mini" && approvedEngines().length === 0;
+    result = await runAudit(subject, tier, { log: (m) => console.log(`   ${m}`), ...(noAi ? { noAi } : {}) });
     if (result.simulated && process.env.AEO_ALLOW_SIMULATED !== "1") {
       console.log("   ✗ no live AI engines configured; refusing to deliver a simulated audit");
       return "failed";
@@ -227,19 +231,19 @@ export function storedReport(c: ClientRecord, tier: "mini" | "full"): { result: 
 export const NO_APPROVED_ENGINE_NOTE = "No approved answer engine configured; set PUBLIC_ENGINES";
 
 /**
- * Split a sweep by what it needs. With no approved engine, every lead that
- * would run a fresh audit is held; only stored reports whose email did not go
- * out (no engine call) still run.
+ * Split a sweep by what it needs. With no approved engine, free Scorecards
+ * still run (no-AI mini mode: no engine call, and they only ever end at
+ * mini_review); a full audit that would run fresh is held, and a stored full
+ * report whose email did not go out still runs.
  */
 export function planSweep(queue: ClientRecord[], approvedCount: number): { run: ClientRecord[]; hold: ClientRecord[] } {
   if (approvedCount > 0) return { run: queue, hold: [] };
   const run: ClientRecord[] = [];
   const hold: ClientRecord[] = [];
   for (const c of queue) {
-    const approved = c.fields.Status === APPROVED_STATUS;
-    const tier = approved ? "mini" : QUEUE_STATUSES[c.fields.Status ?? ""];
-    // An approved lead never makes an engine call: it sends its stored report, or is noted and skipped.
-    (approved || (tier && storedUnsentReport(c, tier)) ? run : hold).push(c);
+    const tier = c.fields.Status === APPROVED_STATUS ? "mini" : QUEUE_STATUSES[c.fields.Status ?? ""];
+    // A mini lead makes no engine call here (no-AI mini mode, or an approved lead sending its stored report). Only a fresh full audit needs an engine.
+    (tier === "mini" || (tier && storedUnsentReport(c, tier)) ? run : hold).push(c);
   }
   return { run, hold };
 }
@@ -266,8 +270,8 @@ export async function holdForNoApprovedEngine(leads: ClientRecord[], deps: HoldD
   deps.log(`   holding ${leads.length} audit(s), not run: ${NO_APPROVED_ENGINE_NOTE} (${fresh.length} newly noted)`);
   if (fresh.length) {
     await deps.notifyFounder(
-      "[GrowVera] Audits waiting: no approved answer engine",
-      `${fresh.length} newly queued audit(s) (${leads.length} waiting in all) are held and were not run: no engine is both configured (key + model in GitHub Actions) and listed in PUBLIC_ENGINES. Set PUBLIC_ENGINES to the engines that have passed QA. The leads stay queued and run on the next sweep after that.`,
+      "[GrowVera] Full audits waiting: no approved answer engine",
+      `${fresh.length} newly queued full audit(s) (${leads.length} waiting in all) are held and were not run: no engine is both configured (key + model in GitHub Actions) and listed in PUBLIC_ENGINES. Set PUBLIC_ENGINES to the engines that have passed QA. The leads stay queued and run on the next sweep after that. Free Scorecards are not held: they run without the AI section and wait for your read.`,
     );
   }
   return fresh.length;
@@ -289,7 +293,7 @@ async function main() {
   queue.sort((a, b) => paidFirst(a) - paidFirst(b) || (a.createdTime ?? "").localeCompare(b.createdTime ?? ""));
   console.log(`\n📦 Delivery runner: ${queue.length} in queue`);
   if (queue.length && approvedEngines().length === 0 && process.env.AEO_ALLOW_SIMULATED !== "1") {
-    console.log(`   ${noApprovedEngineReason()}`);
+    console.log(`   ${noApprovedEngineReason()} Free Scorecards run without the AI section; full audits are held.`);
     const plan = planSweep(queue, 0);
     await holdForNoApprovedEngine(plan.hold);
     queue = plan.run; // stored reports whose email did not go out can still be resent: no engine is called

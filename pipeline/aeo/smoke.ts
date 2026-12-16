@@ -220,23 +220,50 @@ async function approvedEnginesOnly(subject: { leadId: string; business: string; 
     ];
     assert.deepEqual(planSweep(queue, 1).run.length, 4, "with an approved engine everything runs");
     const plan = planSweep(queue, 0);
-    assert.deepEqual(plan.hold.map((c) => c.id), ["rec1", "rec2"], "fresh audits are held");
-    assert.deepEqual(plan.run.map((c) => c.id), ["rec3", "rec5"], "stored reports can still be sent: no engine call");
+    assert.deepEqual(plan.hold.map((c) => c.id), ["rec2"], "only the fresh full audit is held");
+    assert.deepEqual(plan.run.map((c) => c.id), ["rec1", "rec3", "rec5"], "free Scorecards run without engines; stored reports can still be sent");
     const updates: { id: string; fields: Record<string, unknown> }[] = [];
     const alerts: string[] = [];
     const deps = { updateClient: async (id: string, fields: Record<string, unknown>) => void updates.push({ id, fields }), notifyFounder: async (subject: string) => void alerts.push(subject), log: () => {} };
-    assert.equal(await holdForNoApprovedEngine(plan.hold, deps), 2);
+    assert.equal(await holdForNoApprovedEngine(plan.hold, deps), 1);
     assert.equal(await holdForNoApprovedEngine(planSweep(queue, 0).hold, deps), 0, "second sweep: nothing new");
-    assert.equal(updates.length, 2, "one note per lead");
+    assert.equal(updates.length, 1, "one note per held lead");
     for (const u of updates) {
       assert.deepEqual(Object.keys(u.fields), ["Notes"], "status untouched: not delivered, not failed");
       assert.equal(String(u.fields.Notes).split(NO_APPROVED_ENGINE_NOTE).length - 1, 1);
     }
     assert.equal(alerts.length, 1, "one founder alert, not one per sweep");
-    queue.push(lead("rec4", { Status: "mini_requested" }));
+    queue.push(lead("rec4", { Status: "audit_paid" }));
     assert.equal(await holdForNoApprovedEngine(planSweep(queue, 0).hold, deps), 1);
-    assert.equal(alerts.length, 2, "a newly queued lead alerts once more");
-    console.log("✓ checks call only approved engines; none approved → held, one note, one alert");
+    assert.equal(alerts.length, 2, "a newly queued full audit alerts once more");
+    console.log("✓ checks call only approved engines; none approved → full audits held, one note, one alert");
+
+    // No-AI mini mode (owner decision, 16 Dec 2026): zero engines, never simulated, no AI wording, held at mini_review.
+    calls.length = 0;
+    const noAi = await runAudit(subject, "mini", { noAi: true });
+    assert.deepEqual(calls, [], "no-AI run makes no engine call");
+    assert.equal(noAi.simulated, false, "never marked simulated");
+    assert.deepEqual([noAi.engines, noAi.answers, noAi.prompts], [[], [], []], "zero engines, answers and questions");
+    assert.equal(noAi.score.overall, noAi.score.technical, "overall is the non-AI score alone");
+    const noAiHtml = renderReport(noAi, { bookUrl: "https://example.test/book", upgradeUrl: "https://example.test/buy" });
+    const noAiMail = miniDelivered(noAi, "https://example.test/r", "smoke", true);
+    // The email signature carries the standing "run by AI agents" disclosure; the body above it must have no AI wording.
+    const mailBody = noAiMail.text.split("\n\nVera\n")[0];
+    const AI_WORDING = /\bAI\b|\bAEO\b|assistant|llms|chatgpt|gemini|perplexity|grok|artificial|bonus|share of answer/i;
+    for (const [label, text] of [["report", noAiHtml.replace(/<style>[\s\S]*?<\/style>/, "")], ["email subject", noAiMail.subject], ["email body", mailBody]] as const) {
+      assert.deepEqual(text.match(AI_WORDING), null, `no-AI ${label} has no AI wording`);
+    }
+    assert.ok(noAiHtml.includes("Your website's enquiry path") && noAiHtml.includes("Your Google profile against nearby installers"), "no-AI report keeps the enquiry path and Google sections");
+    assert.deepEqual(findBannedClaims(noAiHtml, { engines: false }), [], "no-AI report passes the claims rules");
+    assert.deepEqual(findBannedClaims(`${noAiMail.subject}\n${noAiMail.text}`, { engines: false }), [], "no-AI email passes the claims rules");
+    assert.ok(noAi.fixes.length > 0 && noAi.fixes.every((f) => !AI_WORDING.test(`${f.title} ${f.why} ${f.how}`)), "no-AI fixes have no AI wording");
+    assert.ok(!AI_WORDING.test(noAi.summary), "no-AI summary has no AI wording");
+    assert.deepEqual(decodeAudit(encodeAudit(noAi))?.engines, [], "no-AI result round-trips");
+    // Always held for the hand check: a fresh no-AI lead is run and queued (deliverOne ends it at mini_review), never sent.
+    assert.equal(nextMiniStep("mini_requested", false), "run-and-queue", "no email on the first pass");
+    assert.equal(nextMiniStep("mini_review", true), "skip", "no email while under review");
+    assert.equal(nextMiniStep("mini_approved", true), "send-stored", "sent only after mini_approved");
+    console.log("✓ no-AI mini: no engine calls, no AI wording in report or email, claims pass, held until approved");
   } finally {
     ALL_ENGINES.forEach((e, i) => (e.ask = savedAsk[i]));
     for (const [k, v] of Object.entries(savedEnv)) {

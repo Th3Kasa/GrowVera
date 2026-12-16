@@ -1,6 +1,7 @@
 import { OFFERS, formatAud, paidAuditEnabled } from "../../src/lib/tiers";
 import { APPROVAL_LINE, MIN_TERM_LINE, SCOPE_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE } from "../../src/lib/plans";
 import { SCORECARD_NAME } from "../../src/lib/freeCheck";
+import { hasAi } from "./score";
 import type { AuditResult } from "./types";
 
 /**
@@ -36,20 +37,22 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   const a = offer("audit");
   const price = formatAud(a.price);
   const top = r.fixes.slice(0, 3).map((f, i) => `${i + 1}. ${f.title}`).join("\n");
+  const noAi = !hasAi(r); // no AI wording, no AI promise and no full-audit offer in a no-AI Scorecard email
   const next =
-    `What this free Scorecard cannot show you: it asked each AI question once, while AI answers change from one run to the next.\n\n` +
-    (paidAudit ? `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
+    (noAi ? "" : `What this free Scorecard cannot show you: it asked each AI question once, while AI answers change from one run to the next.\n\n`) +
+    (paidAudit && !noAi ? `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
     `${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
     `${MIN_TERM_LINE}\n\n` +
     `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +
-    (paidAudit ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +
+    (paidAudit && !noAi ? `\nOr get the full audit now:\n${site()}/buy/audit?lead=${encodeURIComponent(leadId)}\n` : "") +
     `\n${acl()}`;
   return {
     subject: `Your free Scorecard: ${r.subject.business}`,
     text:
       `Hi,\n\nYour free ${SCORECARD_NAME} for ${r.subject.business} is ready:\n${reportUrl}\n\n${r.summary}\n\n` +
       (top ? `Your top fixes:\n${top}\n\n` : "") +
-      `The AI section put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s).\n\n${next}` +
+      (noAi ? "" : `The AI section put ${r.prompts.length} questions to ${r.engines.length} AI assistant(s).\n\n`) +
+      `${next}` +
       signoff(),
   };
 }

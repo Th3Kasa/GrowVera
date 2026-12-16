@@ -1,5 +1,5 @@
 import type { AuditResult, Fix } from "./types";
-import { competitorReviewMedian } from "./score";
+import { competitorReviewMedian, hasAi } from "./score";
 import { domainOf } from "./analyze";
 
 /**
@@ -27,6 +27,7 @@ export function gbpRiskFlags(r: Pick<AuditResult, "gbp" | "subject">): { flag: s
 export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
   const fixes: Fix[] = [];
   const { site, gbp, subject, competitors, citedDomains, score } = r;
+  const ai = hasAi(r); // false for a no-AI mini run: no AI wording and no AI-only fixes
   const sub = subject.suburb;
   const trade = subject.trade.toLowerCase();
   const nearbyMedian = competitorReviewMedian((r.nearby ?? []).map((n) => ({ name: n.name, mentions: 0, rating: n.rating, reviews: n.reviews })));
@@ -77,15 +78,15 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
     fixes.push({
       priority: 1,
       horizon: 30,
-      title: subject.website ? "Get your website back online" : "Get a website AI can read",
-      why: "AI assistants lean on websites to decide who to recommend. Without one they can only go on directory listings and reviews.",
+      title: subject.website ? "Get your website back online" : ai ? "Get a website AI can read" : "Get a website customers can find",
+      why: ai ? "AI assistants lean on websites to decide who to recommend. Without one they can only go on directory listings and reviews." : "Without a working website, customers can only go on directory listings and reviews.",
       how: `A fast, simple site with a page for each service you offer in ${sub}, your phone number, service area, and structured data.`,
       owner: "GrowVera", offer: "enquiry-fix",
     });
   }
 
   const blocked = Object.entries(site.aiCrawlers).filter(([, ok]) => !ok).map(([bot]) => bot);
-  if (blocked.length) {
+  if (ai && blocked.length) {
     fixes.push({
       priority: 1,
       horizon: 30,
@@ -101,7 +102,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       priority: 1,
       horizon: 30,
       title: "Claim and complete your Google Business Profile",
-      why: "We couldn't find a Google Business Profile for you. AI assistants use Google's local data heavily for 'near me' questions.",
+      why: ai ? "We couldn't find a Google Business Profile for you. AI assistants use Google's local data heavily for 'near me' questions." : "We couldn't find a Google Business Profile for you, so customers searching nearby cannot see your rating or reviews.",
       how: "Claim the profile, set your exact service categories, service area, hours, photos and website link.",
       owner: "You", offer: "diy",
     });
@@ -111,7 +112,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
     }
     const bar = Math.max(30, competitorReviewMedian(competitors));
     // The nearby comparison above covers this gap when there is nearby data.
-    if (!nearbyMedian && (gbp.reviews ?? 0) < bar) {
+    if (ai && !nearbyMedian && (gbp.reviews ?? 0) < bar) {
       fixes.push({
         priority: 1,
         horizon: 60,
@@ -138,8 +139,8 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
     fixes.push({
       priority: 2,
       horizon: 30,
-      title: "Publish answers to the exact questions customers ask AI",
-      why: "Assistants quote pages that directly answer the question. Right now no page on your site does.",
+      title: ai ? "Publish answers to the exact questions customers ask AI" : "Publish answers to the questions customers ask",
+      why: ai ? "Assistants quote pages that directly answer the question. Right now no page on your site does." : "A customer with a question looks for a page that answers it directly. Right now no page on your site does.",
       how: `An FAQ and service pages answering questions like "${r.prompts[0]?.text ?? `best ${trade} in ${sub}`}", in plain language, with FAQPage schema.`,
       owner: "GrowVera", offer: "monthly",
     });
@@ -150,7 +151,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
       priority: 2,
       horizon: 30,
       title: `Say clearly that you're ${trade === "real estate agent" ? "an agent" : `a ${trade}`} in ${sub}`,
-      why: "Your homepage doesn't clearly state your trade and suburb, so AI can't easily match you to local questions.",
+      why: `Your homepage doesn't clearly state your trade and suburb, so ${ai ? "AI" : "customers"} can't easily match you to local searches.`,
       how: "Put the trade and suburbs served in the title, headline, and first paragraph.",
       owner: "GrowVera", offer: "enquiry-fix",
     });
@@ -158,7 +159,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
 
   const mine = domainOf(subject.website);
   const directories = citedDomains.filter((d) => d.domain !== mine).slice(0, 6);
-  if (directories.length) {
+  if (ai && directories.length) {
     fixes.push({
       priority: score.shareOfAnswer < 0.2 ? 1 : 2,
       horizon: 60,
@@ -169,7 +170,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
     });
   }
 
-  if (competitors.length && score.shareOfAnswer < 0.5) {
+  if (ai && competitors.length && score.shareOfAnswer < 0.5) {
     const top = competitors.slice(0, 3).map((c) => c.name).join(", ");
     fixes.push({
       priority: 2,
@@ -181,7 +182,7 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
     });
   }
 
-  if (site.reachable && !site.llmsTxt) {
+  if (ai && site.reachable && !site.llmsTxt) {
     fixes.push({
       priority: 3,
       horizon: 90,
@@ -207,6 +208,10 @@ export function buildFixes(r: Omit<AuditResult, "fixes" | "summary">): Fix[] {
 }
 
 export function buildSummary(r: Omit<AuditResult, "summary">): string {
+  if (!hasAi(r)) {
+    const t0 = r.fixes[0]?.title ?? "";
+    return `We checked ${r.subject.business}'s website enquiry path and Google reviews against nearby installers.${t0 ? ` The single biggest fix: ${t0.charAt(0).toLowerCase()}${t0.slice(1)}.` : ""}`;
+  }
   const pct = Math.round(r.score.shareOfAnswer * 100);
   const ok = r.answers.filter((a) => !a.error).length;
   const named = r.answers.filter((a) => a.mentioned).length;
