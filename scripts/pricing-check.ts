@@ -51,7 +51,6 @@ import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, 
 import { PUBLIC_STATS } from "../src/lib/publicStats";
 import { COLD_PRESETS, JOB_PRESETS, STAKE_DEFAULTS, STAKE_LIMITS, estimateStakes } from "../src/lib/stakes";
 import { JOB_VALUES } from "../src/lib/qualify";
-import { FREE_CHECK_METHOD } from "../src/lib/sampleCheck";
 import { freeCheckBandLine, freeCheckLive, freeCheckMethod } from "../src/lib/freeCheck";
 import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagnet, PartnerBlock, Reviews, SocialLinks, Testimonials, VideoSlot } from "../src/components/proof/slots";
 
@@ -340,7 +339,6 @@ export function checkPricing(): void {
     ...SEARCH_SAMPLE.results.map((r) => (r.url === FICTIONAL_BUSINESSES.tradeshortlist.domain ? FICTIONAL_BUSINESSES.tradeshortlist.name : (r.site ?? r.title.split(" | ")[0]))),
     SCORECARD_SAMPLE.business,
     ...SCORECARD_SAMPLE.google.map((g) => g.name),
-    ...SCORECARD_SAMPLE.ai.namedInstead,
   ];
   // One approved list (src/lib/samplePreview.ts FICTIONAL_BUSINESSES): coined names checked on the listed date; domains use the reserved .example TLD.
   const approved = Object.values(FICTIONAL_BUSINESSES);
@@ -362,10 +360,7 @@ export function checkPricing(): void {
   const sc = SCORECARD_SAMPLE;
   assert.equal(sc.google.filter((g) => g.isSubject).length, 1, "exactly one Scorecard row is the subject");
   assert.equal(sc.google.find((g) => g.isSubject)?.name, sc.business, "the subject row is the sample business");
-  assert.equal(sc.ai.questions, FREE_CHECK_METHOD.questions, "the sample asks the free check's number of questions");
-  assert.ok(sc.ai.named >= 0 && sc.ai.named <= sc.ai.questions, "named questions cannot exceed questions asked");
-  assert.ok(!sc.ai.namedInstead.includes(sc.business), "the subject is not listed as named instead");
-  for (const name of sc.ai.namedInstead) assert.ok(sc.google.some((g) => g.name === name), `named instead ${name} is a listed installer`);
+  assert.ok(!("ai" in sc), "the free Scorecard sample carries no AI answer");
   assert.ok(sc.google.every((g) => g.rating >= 0 && g.rating <= 5 && Number.isInteger(g.reviews) && g.reviews >= 0), "ratings are 0 to 5 and review counts are whole numbers");
   assert.ok(sc.enquiry.length >= 1 && sc.fixes.length >= 1, "the sample lists enquiry checks and fixes");
   assertClean("sample preview data", JSON.stringify({ SAMPLE_BUSINESSES, CHAT_SAMPLES, SEARCH_SAMPLE, SCORECARD_SAMPLE }));
@@ -396,6 +391,7 @@ export function checkPricing(): void {
   assert.ok(audit.includes(htmlEscape(freeCheckBandLine())), "audit page shows the free check band line");
   if (freeCheckLive()) assert.doesNotMatch(audit, BY_HAND_CLAIM, "live: audit page never says the Scorecard is checked by hand");
   for (const item of freeCheckMethod()) assert.ok(audit.includes(htmlEscape(item)), `audit page lists the check: ${item}`);
+  assert.doesNotMatch(audit.replace(/<script[\s\S]*?<\/script>/g, " "), /bonus AI|AI check|AI assistant answers|what AI assistants say/i, "audit page promises no AI check in the free Scorecard");
   assert.ok(audit.includes("We use your details only to prepare your Scorecard and reply to you. See our "), "audit page has the privacy sentence");
   assert.match(audit, /<a[^>]*href="\/privacy"[^>]*>Privacy Policy<\/a>\./, "audit page links the Privacy Policy");
   assert.ok(audit.includes("Paid work only starts after a written scope you agree to."), "audit page says paid work follows a written scope");

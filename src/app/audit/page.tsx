@@ -12,7 +12,7 @@ const paidAudit = paidAuditEnabled();
 export const metadata = pageMetadata({
   path: "/audit",
   title: "Free Website Check for Solar & HVAC Installers",
-  description: "Request a free website check for solar, battery and HVAC installers: your enquiry path, Google reviews next to nearby installers and AI assistant answers.",
+  description: "Request a free website check for solar, battery and HVAC installers: your enquiry path, Google reviews next to nearby installers.",
 });
 
 /** Visible breadcrumb trail; the BreadcrumbList JSON-LD below uses the same names. */
@@ -35,7 +35,7 @@ const NEXT_STEPS: readonly string[] = [
 
 /** The sceptic's sentence as the heading, a short true answer under it (teardown section 2, formula 8). */
 const OBJECTIONS = [
-  { q: "Do you need my passwords?", a: "No. The Scorecard reads your public pages and what AI assistants say. The form asks for no password." },
+  { q: "Do you need my passwords?", a: "No. The Scorecard reads your public pages. The form asks for no password." },
   { q: "Will this lock me in?", a: "No. The Scorecard is free and ends there. Paid work starts only after a written scope you agree to." },
   { q: "What if my website is fine?", a: "Then the Scorecard says so. It is free, so a clean result costs you nothing." },
 ] as const;
@@ -52,7 +52,7 @@ export default function AuditPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 style={{ ...h1, marginBottom: "1.1rem" }}>Get your free Scorecard</h1>
             <p style={{ color: "var(--color-text-muted)", fontSize: "1.0625rem", lineHeight: 1.65, maxWidth: "32rem", marginBottom: "1.5rem" }}>
-              The free Scorecard shows you what a homeowner sees when they look up your solar, battery or HVAC business. It checks your website on a phone, your Google reviews beside nearby installers, and a bonus AI check. It costs nothing and needs no logins. Basem emails it to you.
+              The free Scorecard shows you what a homeowner sees when they look up your solar, battery or HVAC business. It checks your website on a phone, and your Google reviews beside nearby installers. It costs nothing and needs no logins. Basem emails it to you.
             </p>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "1.5rem" }}>
               A homeowner with a quote request open on three installers checks each one on their phone. Few tell you why they went quiet. The Scorecard shows you.

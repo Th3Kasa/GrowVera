@@ -277,11 +277,12 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
     // Structure of the sample card (src/components/visuals/ScorecardSample.tsx): headings in order, lists, status labels, one subject row.
     const statusText = { ok: "Found", fix: "Needs fix", missing: "Missing" };
     let at = -1;
-    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "3. Bonus: AI assistant answers", "Fixes to look at first (sample)"]) {
+    for (const heading of ["1. Website enquiry path", "2. Google reviews, next to nearby installers", "Fixes to look at first (sample)"]) {
       const i = card.search(new RegExp(`<h[2-4][^>]*>${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h[2-4]>`));
       if (i <= at) fail(`/how-we-check sample heading "${heading}" is not a heading element, or is out of order`);
       at = i;
     }
+    if (/AI assistant answers|Bonus:|bonus AI|AI check|questions a homeowner would ask/i.test(card)) fail("/how-we-check sample card still promises an AI check in the free Scorecard");
     if ((card.match(/<ul\b/g) || []).length < 2 || !/<ol\b/.test(card) || !/<li\b/.test(card)) fail("/how-we-check sample lists are not ul/ol with li items");
     for (const item of SCORECARD_SAMPLE.enquiry) {
       if (!card.includes(`${item.label}</b>`)) fail(`/how-we-check sample enquiry item missing: ${item.label}`);

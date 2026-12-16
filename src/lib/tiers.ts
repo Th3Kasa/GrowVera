@@ -20,7 +20,6 @@
  * paidAuditEnabled below). Off is the default.
  */
 
-import { formatEngineList } from "./answerEngines";
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 
 export type OfferId = "mini" | "audit";
@@ -88,12 +87,11 @@ export const OFFERS: Offer[] = [
     name: SCORECARD_NAME,
     price: 0,
     billing: "free",
-    outcome: "See what a homeowner sees when they look you up: your website's enquiry path, your Google reviews next to nearby installers, and AI answers.",
-    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers and, as a bonus, ask ${formatEngineList()} questions a homeowner would ask for your trade and suburb.`,
+    outcome: "See what a homeowner sees when they look you up: your website's enquiry path, and your Google reviews next to nearby installers.",
+    desc: `We check your website's enquiry and quote path, set your Google reviews next to nearby installers.`,
     includes: [
       "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
       "Your Google rating and review count next to nearby installers",
-      "Whether AI assistants name you, and who they name instead (bonus)",
       "Fixes we would look at first, with no fixed count",
     ],
     // No public turnaround until the owner has timed real checks.
@@ -136,7 +134,7 @@ export const VISIBLE_FAQ_COUNT = 5;
 
 export const FAQS: Faq[] = [
   freeCheckLive()
-    ? { q: "What's in the free Scorecard?", a: "Three checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. And, as a bonus, whether AI assistants name you for 5 questions a homeowner would ask. It is not instant: it runs after you send the form, then Basem sends you a link by email." }
+    ? { q: "What's in the free Scorecard?", a: "Two checks, in this order. Your website's enquiry path: a tap-to-call link, an enquiry form, a clear way to ask for a quote, and business details in structured data. Your Google rating and review count next to up to 3 nearby installers. It is not instant: it runs after you send the form, then Basem sends you a link by email." }
     : { q: "When do I get my Scorecard?", a: "It is not instant. Basem checks it by hand and emails it to you." },
   { q: "Does the Scorecard check how fast I reply to leads?", a: "No. We don't send fake enquiries to time you. On the call we ask where your leads come from and how quotes are followed up today." },
   { q: "Can you promise more installs?", a: "No. Nobody can honestly promise that. The Scorecard shows what a homeowner sees today and what to fix first. Paid work is set out in a written scope before you pay." },

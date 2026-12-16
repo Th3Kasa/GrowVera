@@ -148,7 +148,6 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     includes: [
       "Your website's enquiry path: tap-to-call, an enquiry form and a clear way to ask for a quote",
       "Your Google rating and review count next to nearby installers",
-      "Whether AI assistants name you for customer-style questions, as a bonus check",
       "A short list of the top fixes",
       `An optional first call with ${SITE.founderFirstName}`,
     ],
