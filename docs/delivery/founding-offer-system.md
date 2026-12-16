@@ -6,7 +6,7 @@ Currency: where a vendor prices in USD, AUD figures use A$1 = US$0.65 (about A$1
 
 ## 1. Summary
 
-The Founding Offer is 3 places: "10 booked quote visits in 60 days" for Australian solar, battery and ducted-HVAC installers. The installer pays ad spend straight to Meta. GrowVera charges nothing until 10 booked quote visits are counted.
+The Founding Offer is the entry offer, with 5 free places: "10 booked quote visits in 60 days" for Australian solar, battery and ducted-HVAC installers. The installer pays ad spend straight to Meta. GrowVera charges nothing until 10 booked quote visits are counted.
 
 The system runs on the client's own accounts and free tiers, so the owner's A$196 total budget is not touched by running costs.
 
@@ -197,7 +197,7 @@ Australian SMS sender-ID rules (registration, alpha tags) are not verified here;
 | Workers | 100,000 requests per day, 10 ms CPU per invocation | [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
 | D1 | 5 million rows read per day, 100,000 rows written per day, 5 GB storage, 10 databases | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 
-Founding webhook volume is a few hundred requests per client in 60 days. HMAC verification with Web Crypto fits inside 10 ms CPU. The free tier is more than enough for 3 clients.
+Founding webhook volume is a few hundred requests per client in 60 days. HMAC verification with Web Crypto fits inside 10 ms CPU. The free tier is more than enough for 5 clients.
 
 ## 4. Who pays
 
@@ -222,7 +222,7 @@ With optional SMS reminders:
 
 SMS from GrowVera's Worker (the instant reply, `FOUNDING_SMS`): not yet priced. No provider is chosen (section 9), so there is no per-message cost to quote and the flag stays off. The email reply costs A$0 (existing mailbox).
 
-Plan costs after day 60 are not part of this document (Terms 20(e), 20(f)).
+Monthly package costs after day 60 are not part of this document (Terms 20(e), 20(f)).
 
 If a client wants a Cal.com paid plan, for example Teams for team calendars, that is the client's cost (about A$18 to A$25 per user per month), not GrowVera's.
 
@@ -346,7 +346,7 @@ Automated tests: `npm run founding:test` covers the pure rules (hashing, signatu
 1. The window runs from Sydney midnight on the start date to 00:00 on day 61, plus paused days. Stop counting then.
 2. Export the final count list: dates, booking reference, suburb, status, reason.
 3. If 10 or more: owner emails the client the count (Terms 20(f)); payment due 7 days later (owner to confirm that wording).
-4. If fewer than 10: the offer ends, nothing owed (Terms 20(g)). Leave the set-up in the client's accounts, then remove GrowVera's partner and Cal.com access unless the client asks to continue on a paid plan.
+4. If fewer than 10: the offer ends, nothing owed (Terms 20(g)). Leave the set-up in the client's accounts, then remove GrowVera's partner and Cal.com access unless the client asks to continue on the agreed monthly package.
 5. Delete the client's rows from D1 or archive as the owner decides, and rotate or remove the webhook secret and count token in D1.
 
 ### 6.8 Meta lead webhook and instant reply (per client, after the owner steps in section 9)
