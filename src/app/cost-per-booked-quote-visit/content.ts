@@ -42,7 +42,7 @@ export const CONTENT: GuideContent = {
         caption: "Three sources of quote visits, compared on what you pay for",
         head: ["", "Lead seller", "Meta ads you run", "Meta ads someone runs for you"],
         rows: [
-          ["You pay for", "Each lead, or a plan that includes lead credits. Check the seller's own price page.", "Ad spend, paid to Meta from your account. The daily budget is an average, so some days can spend more (Meta, Budgets).", "Ad spend to Meta, plus a fee to whoever runs the ads."],
+          ["You pay for", "Each lead, or a plan that includes lead credits. Check the seller's own price page.", "Ad spend, paid to Meta from your account. The daily budget is an average, so some days can spend more (Meta, About budgets).", "Ad spend to Meta, plus a fee to whoever runs the ads."],
           ["You get", "A homeowner's details after they asked a seller's site for quotes.", "Leads or messages from your own ads, in your own account.", "The same as running them yourself, with someone else doing the set-up and changes."],
           ["Shared with others?", "Often. SolarQuotes says it refers a customer to up to three installers (SolarQuotes home page).", "No. The enquiry is sent to you. Other installers may be advertising in the same suburbs.", "No, if the ads and accounts are yours."],
           ["Minimum spend", "Check the seller's terms.", "Meta says there is no minimum budget (Meta Ads page). It suggests running ads for at least 7 days.", "Ask. Any minimum comes from the provider, not from Meta."],
@@ -50,7 +50,7 @@ export const CONTENT: GuideContent = {
           ["Count visits by", "Your calendar, matched to the lead source.", "Your calendar, matched to the ad.", "A count you can see for yourself, not only a report."],
         ],
       },
-      note: "Sources: SolarQuotes, home page, read 16 Dec 2026. Meta, Meta Ads page, read 16 Dec 2026. Meta for Developers, Budgets, read 16 Dec 2026. Links are in Sources below.",
+      note: "Sources: SolarQuotes, home page, read 16 Dec 2026. Meta, Meta Ads page, read 16 Dec 2026. Meta Business Help Center, About budgets, read 16 Dec 2026. Links are in Sources below.",
     },
     {
       id: "example",
@@ -119,7 +119,7 @@ export const CONTENT: GuideContent = {
   sources: [
     { label: "SolarQuotes, home page (says it refers a customer to up to three installers; the page showed a maintenance notice when opened)", url: "https://www.solarquotes.com.au/", date: "read 16 Dec 2026" },
     { label: "Meta, \"Meta Ads: Start Advertising on Facebook, Instagram, Messenger & WhatsApp\" (no minimum budget; run ads for at least 7 days)", url: "https://www.facebook.com/business/ads", date: "read 16 Dec 2026, page undated" },
-    { label: "Meta for Developers, \"Budgets\" (daily budget is an average; up to 25% more may be spent on some days)", url: "https://developers.facebook.com/documentation/ads-commerce/marketing-api/bidding/overview/budgets.md", date: "read 16 Dec 2026, page undated" },
+    { label: "Meta Business Help Center, \"About budgets in Meta Ads Manager\" (a daily budget is an average; some days spend more, the week stays within 7 times the daily budget)", url: "https://www.facebook.com/business/help/214319341922580", date: "read 16 Dec 2026, page undated" },
   ],
   related: [
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared vs exclusive solar leads" },
