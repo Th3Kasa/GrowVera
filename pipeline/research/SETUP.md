@@ -78,12 +78,16 @@ The lead system's own store, kept in the CRM so scheduled jobs can run it (pipel
 On Cloudflare D1 these come from `migrations/0003_outreach_store.sql` (Actions → D1 migrate).
 
 ### `FoundingClients`
-`ClientId`, `Business`, `Trade`, `Areas` (long text: JSON), `StartDate`, `EndDate` (date/time), `PausedDays`, `Target` (number), `Status` (select), `ViewToken`, `WebhookSecret`, `Salt`, `RepeatHashing` (checkbox, off by default), `Options` (long text: JSON), `Notes` (long text). Founding Offer clients; created only through the `founding.create` agent tool.
+`ClientId`, `Business`, `Trade`, `Areas` (long text: JSON), `StartDate`, `EndDate` (date/time), `PausedDays`, `Target` (number), `Status` (select), `ViewToken`, `WebhookSecret`, `Salt`, `RepeatHashing` (checkbox, off by default), `Options` (long text: JSON; includes `datasetId` for the Meta CRM event), `Notes` (long text), `PageId` (the client's Facebook Page id), `BookingUrl` (the client's Cal.com link), `SenderName` (the installer's brand), `ReplyTo` (the installer's email). Founding Offer clients; created only through the `founding.create` agent tool.
 
 ### `FoundingVisits`
 `FoundingClientId`, `BookingRef`, `BookedAt`, `VisitAt` (date/time), `Suburb`, `Source`, `PersonHash`, `PhoneHash`, `PropertyHash` (written only when the client's `RepeatHashing` is on), `Status`, `ExcludeReason` (select), `Note` (long text), `CreatedAt` (date/time). Never names, emails, phones, addresses or postcodes.
+`LeadgenId` (the Meta lead a booking came from, set only when it matched a `FoundingLeads` row) and `ShowedAt` (date/time, set by `founding.showed`) were added by migration 0015.
 
-Both Founding tables are D1 only (no Airtable path, no name override): they come from `migrations/0014_founding_visits.sql` (Actions → D1 migrate). See `docs/delivery/founding-offer-system.md`.
+### `FoundingLeads`
+`FoundingClientId`, `LeadgenId`, `PageId`, `ReceivedAt` (date/time), `FirstReplyAt` (date/time, when the instant reply went out), `BookedAt` (date/time, when a booking carrying the lead id arrived), `Note` (long text). Meta leads as ids and timestamps only: never a name, email, phone or address (the contact is fetched from Meta at send time and dropped). Written by `/api/founding-meta`.
+
+All three Founding tables are D1 only (no Airtable path, no name override): they come from `migrations/0014_founding_visits.sql` and `migrations/0015_founding_booking.sql` (Actions → D1 migrate). See `docs/delivery/founding-offer-system.md`.
 
 Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE`, `AIRTABLE_EXPERIMENTS_TABLE`, `AIRTABLE_CONTACT_EVIDENCE_TABLE`, `AIRTABLE_PROSPECT_LEADS_TABLE`, `AIRTABLE_OUTREACH_QUEUE_TABLE` and `AIRTABLE_OUTREACH_EVENTS_TABLE`; preflight follows the overrides.
 

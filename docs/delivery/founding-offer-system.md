@@ -6,23 +6,23 @@ Currency: where a vendor prices in USD, AUD figures use A$1 = US$0.65 (about A$1
 
 ## 1. Summary
 
-The Founding Offer is 3 places: "10 booked quote visits in 60 days" for Australian solar, battery and ducted-HVAC installers. The installer pays ad spend straight to Meta. GrowVera charges nothing until 10 booked quote visits are counted.
+The Founding Offer is the entry offer, with 5 free places: "10 booked quote visits in 60 days" for Australian solar, battery and ducted-HVAC installers. The installer pays ad spend straight to Meta. GrowVera charges nothing until 10 booked quote visits are counted.
 
 The system runs on the client's own accounts and free tiers, so the owner's A$196 total budget is not touched by running costs.
 
 | Layer | Tool | Lives in | Cost to run (typical) |
 |---|---|---|---|
 | Lead capture | Meta Instant Form (lead ad), Messenger and Instagram DMs | Client's Meta account | Ad spend only, paid to Meta by the client |
-| Instant reply | Form completion button, Meta Business Suite automated replies | Client's Meta account | A$0 |
+| Instant reply | Form completion button, Meta Business Suite automated replies; and, behind a flag that is off by default, one instant email (SMS later) to a new lead from the GrowVera Worker, carrying the booking link with `?lead=` | Client's Meta account; GrowVera Worker | A$0 for email; SMS not yet priced (section 4) |
 | Booking | Cal.com free account, one event type | Client's Cal.com account | A$0 |
 | Confirmation and reminders | Cal.com email confirmations and workflows | Client's Cal.com account | A$0 for email; SMS is paid (see section 3) |
-| Counting | Cal.com webhook to GrowVera Worker, D1 store, read-only count page | GrowVera Cloudflare account | A$0 (free tier) |
+| Counting | Meta lead webhook and Cal.com webhook to GrowVera Worker, D1 store, read-only count page with four numbers (leads, answered in 5 min or less, booked, showed) | GrowVera Cloudflare account | A$0 (free tier) |
 
 Three things to know before reading on:
 
 1. Email reminders and confirmations are free. SMS is not free on any Cal.com plan for Australia. Reminders by email only is the default recommendation.
-2. Meta's lead-ad follow-up options are thin and partly unverified. The reliable instant reply for form leads is the completion-screen button, not an automatic message.
-3. The count store holds no names, contact details or postcode, in line with Terms 20(j)-(k) and Privacy L19. Repeat hashing is off by default, so by default it holds no hashes either.
+2. Meta's own lead-ad follow-up options are thin and partly unverified. Two things cover form leads: the completion-screen button (always on), and the Worker's instant reply email (built, off by default, needs the owner's approval of the privacy wording first, section 9). Reminders before the visit are Cal.com's, not the Worker's.
+3. The count store holds no names, contact details or postcode, in line with Terms 20(j)-(k) and Privacy L19. Repeat hashing is off by default, so by default it holds no hashes either. A Meta lead is stored as its leadgen id, page id and timestamps only; its email or phone is fetched from Meta at send time, used in memory and dropped.
 
 ## 2. Flow
 
@@ -32,10 +32,10 @@ Numbered steps:
 2. Form leads see the completion screen with a "Book your quote visit" button linking to the booking link with the ad marker `?utm_source=facebook&utm_medium=paid&utm_campaign=<campaign>`.
 3. Messenger and Instagram DM enquirers get an instant automated reply and keyword/FAQ replies, each containing the booking link.
 4. The homeowner opens the Cal.com booking page, picks a time and answers the booking questions: suburb (required), postcode (required, 4 digits, used only in memory for the area check), and optionally address and service. The hidden fields `utm_source`, `utm_medium` and `utm_campaign` are filled from the URL.
-5. Cal.com sends the email confirmation, and the reminder workflows send reminders 24 hours and 2 hours before.
+5. Cal.com sends the email confirmation. On Free, Cal.com reminder workflows (24 hours and 2 hours before) send email with the default text, which can't be edited; SMS needs credits the client buys. Unverified until tested on a real free account (section 6.5).
 6. Cal.com posts BOOKING_CREATED, BOOKING_CANCELLED or BOOKING_RESCHEDULED to the Worker at `/api/founding-webhook/<clientId>`, signed with the per-client secret in the `X-Cal-Signature-256` header.
 7. The Worker verifies the signature, reads the postcode in memory for the area check only (it is never written to a record), stores booking date, visit date, booking reference, suburb, source tags, status and reason, classifies the booking, and returns 200. Salted hashes are stored only for a client with RepeatHashing on (off by default).
-8. The client reads the count at `/count/<token>` (read-only). Bots use `founding.list / count / exclude / restore / create / pause`.
+8. The client reads the count at `/count/<token>` (read-only). Bots use `founding.list / count / exclude / restore / showed / create / pause`.
 9. On the target count (10 by default) the owner gets one internal notice and emails the client the count by hand (Terms 20(f)). The client gets nothing automatic.
 
 Text diagram:
@@ -58,6 +58,31 @@ Text diagram:
                                          /count/<token> (client, read-only)   founding.* agent tools   owner notice at 10
 ```
 
+### 2.1 Meta lead layer (booking layer)
+
+This is the part that turns more Meta leads into booked quote visits. It adds no platform: one route, three columns of ids and times, and Cal.com's existing booking page.
+
+1. Meta posts a `leadgen` event to `POST /api/founding-meta` (one callback URL per Meta app, so one route for every client). The Worker checks `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with `META_APP_SECRET`, timing-safe). The subscription handshake is `GET /api/founding-meta`, which answers `hub.challenge` when `hub.verify_token` equals `META_VERIFY_TOKEN`.
+2. For each change the Worker maps `page_id` to a client (`FoundingClients.PageId`) and stores a `FoundingLeads` row: `LeadgenId`, `PageId`, `ReceivedAt` (Meta's `created_time`, or now). It is idempotent on `LeadgenId`. An unknown page is a 200 and a log line with no personal data. A store failure is a 500 so Meta retries.
+3. If `FOUNDING_INSTANT_REPLY=1`, the Worker fetches the lead from the Graph API (`GET /<META_GRAPH_VERSION, default v21.0>/<leadgen_id>`, with `META_SYSTEM_USER_TOKEN`), reads the email (and phone, only if `FOUNDING_SMS=1`) from `field_data`, sends one email through the existing client mail path (suppression and throttle checks kept; kind `founding`), and drops the contact. The email's display name is the client's `SenderName` (or business name), its Reply-To is the client's `ReplyTo`, and the address stays GrowVera's authenticated mailbox. `FirstReplyAt` is set. No homeowner name is read or used.
+4. The email's booking link is the client's `BookingUrl` plus `?lead=<leadgen_id>&utm_source=facebook&utm_medium=paid-social`. The Cal.com event has a hidden booking question with slug `lead`, which Cal.com prefills from the URL (unverified until the section 6.5 test, like the `utm_*` fields). `utm_source=facebook` is what keeps the booking counted as from the ads.
+5. When the Cal.com webhook (steps 6 to 7 above) arrives with a `lead` answer that matches a `FoundingLeads` row of the same client, the Worker sets the lead's `BookedAt` and stores `LeadgenId` on the visit. A duplicate delivery of the same booking changes nothing.
+6. Then, if `FOUNDING_CAPI=1` and not `FOUNDING_CAPI_DRY_RUN=1`, it sends a Conversions API CRM event to `POST /<ver>/<datasetId>/events` with `META_CAPI_TOKEN`: event `booked`, `action_source` `system_generated`, `custom_data` `{event_source: "crm", lead_event_source: "GrowVera"}`, `user_data` `{lead_id}`. The dataset id comes from the client's Options (`datasetId`). Off or dry run, it only logs the payload (the lead id, no personal data). A CAPI failure never changes the webhook answer.
+7. After the visit, delivery or the CEO bot records who turned up with `founding.showed` (sets or clears `ShowedAt`, with a note).
+
+Flags, all off by default (set as Worker environment values; the tokens are Worker secrets):
+
+| Name | Kind | Effect |
+|---|---|---|
+| `FOUNDING_INSTANT_REPLY` | flag | `1` = instant reply email to each new lead |
+| `FOUNDING_SMS` | flag | `1` = the reply also goes through the SMS provider. No real provider is chosen: the `NullProvider` only logs a dry run (lead id and length, no number, no text) |
+| `FOUNDING_CAPI` | flag | `1` = send the CRM `booked` event to Meta |
+| `FOUNDING_CAPI_DRY_RUN` | flag | `1` = log the CAPI payload only, send nothing |
+| `META_GRAPH_VERSION` | value | default `v21.0` |
+| `META_VERIFY_TOKEN`, `META_APP_SECRET`, `META_SYSTEM_USER_TOKEN`, `META_CAPI_TOKEN` | Worker secrets | See section 9 |
+
+Reminders before the visit: Cal.com workflows send them (24 hours and 2 hours before; step 5 above), not the Worker. Scheduler choice, and why: the Worker has no cron in this repo and the only scheduler is GitHub Actions (`deliver.yml`, whose schedule is owner-gated). A Worker-side reminder would need a new scheduled workflow, a Meta contact fetch for every reminder and another send path that needs privacy sign-off. Cal.com already does the job, so the Worker reminder was dropped (coordinator decision) and nothing for it is in the code. The SMS provider seam exists only for the instant reply.
+
 The booking question slugs, the ad marker and the webhook are defined in `src/lib/founding.ts` and the webhook route:
 
 | Slug | Type | Notes |
@@ -67,6 +92,7 @@ The booking question slugs, the ad marker and the webhook are defined in `src/li
 | `address` | Optional | Read only when the client has RepeatHashing on |
 | `service` | Optional | The trade, matched against the client's scope |
 | `utm_source`, `utm_medium`, `utm_campaign` | Hidden | Filled from the ad link |
+| `lead` | Hidden | The Meta leadgen id, filled from `?lead=` in the booking link the instant reply sends. When it matches a lead of this client, the lead's `BookedAt` is set and the visit keeps the id. An id that matches nothing is ignored and not stored |
 
 - Ad marker: `utm_source` must be one of facebook, fb, instagram, ig or meta. Both the requirement and the list are configurable per client through Options `{requireAdSource, adSources}`.
 - Webhook URL: `https://www.growvera.com.au/api/founding-webhook/<FoundingClients id>`. Triggers: BOOKING_CREATED, BOOKING_CANCELLED, BOOKING_RESCHEDULED. Signature header: `X-Cal-Signature-256`. Payload version: default.
@@ -106,7 +132,7 @@ All pages checked 16 Dec 2026. "Unverified" means a source did not state it or s
 | Free plan | "Free forever", 1 user, unlimited links and calendar connections, listed with email and SMS notifications, Zapier and Make integrations, Stripe and PayPal. | [cal.com/pricing](https://cal.com/pricing) |
 | Teams | US$12 per user per month billed yearly (US$16 monthly), about A$18 and A$25. 14-day trial. | [cal.com/pricing](https://cal.com/pricing) |
 | Organizations | US$28 per user per month yearly (US$37 monthly). | [cal.com/pricing](https://cal.com/pricing) |
-| Workflows on Free | The pricing page lists workflows and booking notifications on all tiers. Cal.com's v5.3 announcement says SMS and WhatsApp workflows are available on every plan. Confirm inside a real free account before promising it to a client. | [cal.com/pricing](https://cal.com/pricing), [v5.3 blog](https://cal.com/blog/cal-com-v5-3); treat as unverified until tested |
+| Workflows on Free | The pricing page lists workflows and booking notifications on all tiers. Cal.com's v5.3 announcement says SMS and WhatsApp workflows are available on every plan. Superseded by the help docs: Free can build workflows, but email steps use the default text and can't be edited; SMS text is editable; SMS and WhatsApp use credits, and Free has no included credits (they can be bought). Confirm inside a real free account before promising it to a client. | [Workflows overview](https://cal.com/help/workflows/workflowsoverview), [Workflow SMS credits](https://cal.com/docs/features/workflow-sms-credits), [cal.com/pricing](https://cal.com/pricing), [v5.3 blog](https://cal.com/blog/cal-com-v5-3) (superseded); treat as unverified until tested |
 | SMS credits, Free plan | "No free credits included". Credits can be bought in Billing Settings. | [Messaging credits](https://cal.com/help/billing-and-usage/messaging-credits) |
 | SMS credits, Teams | 750 credits per team member per month. | [Messaging credits](https://cal.com/help/billing-and-usage/messaging-credits) |
 | Credit value and SMS price | 1 credit = US$0.01. Cost per SMS is Twilio's regional rate plus an 80% processing fee, charged per segment (160 characters, or 70 with emoji or special characters). An Australia rate is not listed by Cal.com. | [Messaging credits](https://cal.com/help/billing-and-usage/messaging-credits) |
@@ -154,7 +180,7 @@ Status: unverified. Not needed for v1; the client can download leads from Meta's
 
 | Option | Price | Notes | Source |
 |---|---|---|---|
-| Cal.com SMS (workflow) | About A$0.14 per segment (derived, see 3.3) | Billed to the Cal.com account holder in prepaid credits. No free credits on Free plan. | [Messaging credits](https://cal.com/help/billing-and-usage/messaging-credits) |
+| Cal.com SMS (workflow) | About A$0.14 per segment (derived, see 3.3) | Billed to the Cal.com account holder in prepaid credits. No free credits on Free plan; any earlier claim of free SMS or included credits is superseded by [Workflows overview](https://cal.com/help/workflows/workflowsoverview) and [Workflow SMS credits](https://cal.com/docs/features/workflow-sms-credits). | [Messaging credits](https://cal.com/help/billing-and-usage/messaging-credits) |
 | Twilio AU outbound mobile | US$0.0515 per segment (about A$0.079), carrier fees may apply, US$0.001 per failed message. Number rental extra (not checked). | Needs a Twilio account, alpha sender or number, and Australian sender registration (not checked). Not usable from Cal.com directly. | [Twilio AU SMS pricing](https://www.twilio.com/en-us/sms/pricing/au) |
 | ClickSend AU | A$0.0720 per SMS at the A$20 top-up tier (ex GST), A$0.0670 at A$500. Inbound free. Dedicated number A$19 per month. 14-day trial. | Prepaid, credits expire after 12 months idle. Needs a Zapier/Make step or custom call to send. | [ClickSend AU pricing](https://www.clicksend.com/au/pricing/) |
 
@@ -171,7 +197,7 @@ Australian SMS sender-ID rules (registration, alpha tags) are not verified here;
 | Workers | 100,000 requests per day, 10 ms CPU per invocation | [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
 | D1 | 5 million rows read per day, 100,000 rows written per day, 5 GB storage, 10 databases | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) |
 
-Founding webhook volume is a few hundred requests per client in 60 days. HMAC verification with Web Crypto fits inside 10 ms CPU. The free tier is more than enough for 3 clients.
+Founding webhook volume is a few hundred requests per client in 60 days. HMAC verification with Web Crypto fits inside 10 ms CPU. The free tier is more than enough for 5 clients.
 
 ## 4. Who pays
 
@@ -194,7 +220,9 @@ With optional SMS reminders:
 | Cal.com SMS credits (prepaid top-up in client's account) | About A$0.42 per booking; suggest a first top-up of about US$5 to US$10 (about A$8 to A$15) | No |
 | Minimum top-up amount | Not verified | |
 
-Plan costs after day 60 are not part of this document (Terms 20(e), 20(f)).
+SMS from GrowVera's Worker (the instant reply, `FOUNDING_SMS`): not yet priced. No provider is chosen (section 9), so there is no per-message cost to quote and the flag stays off. The email reply costs A$0 (existing mailbox).
+
+Monthly package costs after day 60 are not part of this document (Terms 20(e), 20(f)).
 
 If a client wants a Cal.com paid plan, for example Teams for team calendars, that is the client's cost (about A$18 to A$25 per user per month), not GrowVera's.
 
@@ -209,6 +237,8 @@ What lives where:
 | Ad account, page, Instagram | Client's Meta Business account, GrowVera has partner access | Client |
 | Count list: booking date, visit date, booking reference, suburb, source tags, status | GrowVera D1 | GrowVera |
 | Exclusion reason (repeat, out of area, out of trade, not from ads, homeowner cancelled, fake) | GrowVera D1 | GrowVera |
+| Meta lead: leadgen id, page id, received, first reply and booked times (`FoundingLeads`), and the leadgen id on the matching visit | GrowVera D1. No name, email, phone or address | GrowVera |
+| A lead's email or phone, for one instant reply | Fetched from Meta by leadgen id at send time, held in memory for that send, dropped. Never stored, logged, or put in the mail ledger (the `Messages` row is keyed `lead:<leadgen id>` and holds no address or text) or AgentLog. Only when `FOUNDING_INSTANT_REPLY` is on | Client (Meta) |
 | Salted hashes for repeat detection (address, email, phone) | GrowVera D1, only for a client with RepeatHashing on (off by default). When off, none are computed or stored | GrowVera |
 | Per-client webhook secret, count-page token, salt | GrowVera D1 (`FoundingClients`), generated by `founding.create`. Not Worker secrets, not in the repo | GrowVera |
 
@@ -223,7 +253,8 @@ Rules for the Worker:
 1. Read the webhook body, verify the signature, extract only the allowed fields, then discard the raw payload. Only if the client has RepeatHashing on, hash the address and attendee email or phone with the per-client salt first. Never log the raw payload.
 2. Never store attendee name, email, phone or street address. When RepeatHashing is on, hash inputs only.
 3. Bots through `founding.*` see the same limited fields.
-4. Delete test data (section 6.4) and delete a client's rows on request or at close, subject to the retention wording in the Privacy policy (not checked here).
+4. Never log a Graph URL (it carries a token), a Graph response, a recipient address or a phone number. The instant reply and the CAPI event log status codes and lead ids only. `founding:test` fails if an email, phone or name reaches storage or a log line.
+5. Delete test data (section 6.4) and delete a client's rows on request or at close, subject to the retention wording in the Privacy policy (not checked here).
 
 ## 6. Per-client set-up runbook
 
@@ -235,7 +266,7 @@ Send before any work. Prefer access over shared passwords.
 |---|---|---|
 | Meta Business Portfolio | Client adds GrowVera's Business as a partner with access to the ad account, the Facebook Page and the Instagram account | Partner access, not personal login. The client can remove it any time (Terms 20(j)). Choose the minimum: manage ads, manage Page messages and content, manage Instagram messages |
 | Page and Instagram messaging | Page task "Messages" and Instagram messaging access, so replies can be configured in Business Suite | Instagram business account must be connected to the Page |
-| Cal.com | Option A (preferred): client creates their account and invites a GrowVera admin by email. This may require a Teams plan; test whether a free account allows a second member (unverified). Option B: client creates the account and shares a screen session for set-up, then GrowVera has no standing access. Option C (last resort): temporary shared login with the client changing the password afterwards | Never store a client's Cal.com password in the repo or in notes |
+| Cal.com | Option A: client creates their account and invites a GrowVera admin by email. Cal.com Free has one user and no team-member access, so this needs a paid plan with a second seat (Teams, the client's cost, section 4). Option B: client creates the account and shares a screen session for set-up, then GrowVera has no standing access. Which path to use is an open owner decision (section 9) | Never store a client's Cal.com password in the repo or in notes. No shared logins |
 | Calendar | Client connects their own Google or Microsoft calendar inside Cal.com | GrowVera does not need calendar access |
 | Webhook | GrowVera provides the webhook URL. The owner reads the client's WebhookSecret from D1 and pastes it into the Cal.com webhook settings (the client, or a screen session) | `founding.create` never returns the secret. Do not send it by email in the clear |
 
@@ -266,6 +297,7 @@ Send before any work. Prefer access over shared passwords.
    - `postcode` (required, 4 digits)
    - `address` (optional)
    - `service` (optional)
+   - `lead` (hidden, filled from `?lead=` in the link the instant reply sends; needed only when the instant reply is on). Test that `?lead=123` stores `123`.
    - `utm_source`, `utm_medium`, `utm_campaign` (hidden, filled from the link). Test that a link with `?utm_source=facebook` stores `facebook`, and that a booking without the parameter stores blank. This is unverified for hidden custom fields, so it is a gating test.
 5. Confirmation: leave Cal.com email confirmations on (default). Edit the text to say what the homeowner should have ready (roof or switchboard access).
 6. Workflows (Automation, Workflows). Create:
@@ -314,8 +346,15 @@ Automated tests: `npm run founding:test` covers the pure rules (hashing, signatu
 1. The window runs from Sydney midnight on the start date to 00:00 on day 61, plus paused days. Stop counting then.
 2. Export the final count list: dates, booking reference, suburb, status, reason.
 3. If 10 or more: owner emails the client the count (Terms 20(f)); payment due 7 days later (owner to confirm that wording).
-4. If fewer than 10: the offer ends, nothing owed (Terms 20(g)). Leave the set-up in the client's accounts, then remove GrowVera's partner and Cal.com access unless the client asks to continue on a paid plan.
+4. If fewer than 10: the offer ends, nothing owed (Terms 20(g)). Leave the set-up in the client's accounts, then remove GrowVera's partner and Cal.com access unless the client asks to continue on the agreed monthly package.
 5. Delete the client's rows from D1 or archive as the owner decides, and rotate or remove the webhook secret and count token in D1.
+
+### 6.8 Meta lead webhook and instant reply (per client, after the owner steps in section 9)
+
+1. `founding.create` with `pageId` (the client's Facebook Page id), `bookingUrl` (their Cal.com link, https), `senderName` (the installer's brand), `replyTo` (the installer's email) and `datasetId` (their Meta dataset, only if CAPI will be used). One Page id belongs to one client.
+2. Add a hidden `lead` question to the Cal.com event (section 6.4).
+3. Subscribe the Page to the app's `leadgen` field (owner step, section 9). Submit a Meta test lead. Check: a `FoundingLeads` row with ids and times only; with the flag on, one email arrives with the installer's name and a link containing `lead=`; booking through that link sets `BookedAt` on the lead and `LeadgenId` on the visit.
+4. Check no email, phone or name appears in D1 or the Worker logs.
 
 ## 7. How the count list is produced and shared
 
@@ -339,12 +378,13 @@ Producing the list:
 
 1. `founding.list` returns the clients with their counts. `founding.count` gives the rows for one client.
 2. `founding.count <clientId>` returns the counted total, the client-safe list and the not-counted items with their reasons.
-3. `founding.exclude` and `founding.restore` change status with a reason and a note. Every change is noted on the row.
+3. `founding.exclude` and `founding.restore` change status with a reason and a note. Every change is noted on the row. `founding.showed` (delivery and ceo) sets or clears `ShowedAt` on a visit, with a note. `founding.count` also returns the four numbers below.
 4. `founding.create` creates a client (not a row). It generates the WebhookSecret, ViewToken and Salt, stores them in D1 and never returns the secret. Pass repeatHashing:true only after the Privacy wording is approved. `founding.pause` records ad pauses for the 60-day clock.
 
 Sharing:
 
-- The client sees `/count/<token>`: a read-only table of date, booking reference and suburb, the counted total against the target, and counts of excluded items by reason. It shows no postcode, hashes or source tags.
+- The client sees `/count/<token>`: a read-only table of date, booking reference and suburb, the counted total against the target, counts of excluded items by reason, and four numbers. It shows no postcode, hashes or source tags.
+- The four numbers: Leads (`FoundingLeads` received inside the window); Answered in 5 min or less (leads with `FirstReplyAt` minus `ReceivedAt` of 5 minutes or less, as a percentage of leads with the count, for example "50% (2 of 4)", or "n/a" when there are no leads); Booked (counted visits); Showed (counted visits with `ShowedAt` set).
 - The token is long, random and per client. It can be rotated.
 - On the target count the owner gets one internal notice and emails the client (Terms 20(f)). The email is sent by a person, not by the Worker. The client gets nothing automatic.
 - Known limit: there is no UNIQUE index on BookingRef, so two simultaneous duplicate deliveries could double-insert. This is unlikely. Dedupe is by lookup.
@@ -355,7 +395,7 @@ Sharing:
 | Risk | Detail | Mitigation |
 |---|---|---|
 | Form leads never book | Instant Forms give a phone number but the homeowner may not tap the booking button. The completion button is the only automatic nudge. | Treat form leads as warm: the client phones within minutes and sends the booking link by hand. Consider a Meta Messenger follow-up if confirmed available (unverified). Or run a Messenger or "click to message" ad instead of, or alongside, the form so the booking link goes out instantly. |
-| Instant email or SMS for form leads has no free reliable path | Zapier Free has no webhooks and 100 tasks; Make Free needs another account; Meta's own follow-up is unverified. | Recommended v1: no automatic email or SMS for form leads. Completion button plus client phone call. If the client wants more, use Meta's lead email notification to the client for speed (unverified). |
+| Instant email or SMS for form leads has no free reliable path | Zapier Free has no webhooks and 100 tasks; Make Free needs another account; Meta's own follow-up is unverified. | Recommended v1: the completion button plus a client phone call. An instant reply email from the Worker now exists (section 2.1) but is off until the owner approves the privacy wording; SMS has no provider. If the client wants more, use Meta's lead email notification to the client for speed (unverified). |
 | Spam and fake bookings | Free booking pages are open to bots. | Required questions, minimum notice, the ad marker, manual `founding.exclude` (or automatic repeat hashing where approved). Keep the booking link off the open web; share it only in ads and replies. |
 | Link scraped or shared | Bookings without an ad `utm_source` are not counted, which also protects the client. | Document that organic bookings are excluded by design. |
 | Cal.com free limits | Workflows, webhooks and SMS availability were stated inconsistently. Free is 1 user; a second admin may need Teams. | Test in a real free account before promising. Use screen-share set-up if admin invite is paywalled. |
@@ -388,11 +428,18 @@ Before any client:
 | # | Task | Type | Notes |
 |---|---|---|---|
 | 1 | Only if you want automatic repeat detection later: approve wording for salted hashes, then create clients with repeatHashing:true | Optional, legal copy | Default is off. Without it, repeats are marked by hand with `founding.exclude` reason `repeat` |
-| 2 | Apply the D1 migration `migrations/0014_founding_visits.sql` with `npm run d1:migrate` using the Cloudflare D1 env | Deploy (owner-gated) | Back up first. The app needs `CRM_BACKEND=d1`; otherwise the webhook and tools answer 503 |
+| 2 | Apply the D1 migrations `migrations/0014_founding_visits.sql` and `migrations/0015_founding_booking.sql` (the Meta lead table and the new columns) with `npm run d1:migrate` using the Cloudflare D1 env | Deploy (owner-gated) | Back up first. The app needs `CRM_BACKEND=d1`; otherwise the webhook and tools answer 503 |
 | 3 | Per client: after `founding.create`, read the WebhookSecret from D1 (`SELECT WebhookSecret FROM FoundingClients WHERE id='...'`) and paste it into the client's Cal.com webhook settings | Owner action | There are no Worker secrets for this. `founding.create` generates the WebhookSecret, ViewToken and Salt, stores them in D1 and never returns the secret. Do not paste it into chat or commit it |
 | 4 | Deploy the Worker with the `/api/founding-webhook/<id>` and `/count/<token>` routes and the `founding.*` agent tools | Deploy | After the code is merged |
 | 5 | Run the section 6.5 test script against a real free Cal.com account (create a throwaway Cal.com Free account with a GrowVera-controlled email) | Sign-up (free) | Also checks: workflows on Free, hidden fields, webhook, Cal.com payload field names, second admin invite |
 | 6 | Check D1 Worker free-tier alerts and the GrowVera Cloudflare billing page for surprises | Check | Free tier is ample |
+| 6a | Create the Meta app (one app for all clients) with the Webhooks product and Leads Access, and get it through whatever app review Meta needs for lead retrieval | Meta action | Unverified requirement. Meta allows one callback URL per app: `https://www.growvera.com.au/api/founding-meta` |
+| 6b | Set the Worker secrets `META_APP_SECRET` (the app secret), `META_VERIFY_TOKEN` (any long random string you choose, also typed into the Meta webhook form), `META_SYSTEM_USER_TOKEN` (the system user token with partner access, used to fetch each lead from the Graph API) and `META_CAPI_TOKEN` (Conversions API token, only if CAPI will be used) | Owner action, Worker secrets | Owner-gated. Never in the repo, chat or logs. Without `META_APP_SECRET` the route answers 503; without `META_VERIFY_TOKEN` the handshake fails |
+| 6c | Add the webhook subscription (`leadgen`) for each client's Facebook Page, and note the Page id for `founding.create` | Meta action, per client | The client's Page must grant GrowVera's system user access first (section 6.1) |
+| 6d | Approve the privacy wording before any flag goes on (Terms 20(j) "Bookings and homeowner details stay in your systems."; Privacy "We don't copy your customers' details into our systems", the Founding Offer bullet, and the Meta and Zoho Mail processor entries) | Legal copy, owner | `FOUNDING_INSTANT_REPLY`, `FOUNDING_SMS` and `FOUNDING_CAPI` stay off until then. No Terms or Privacy text was changed by this work |
+| 6e | Choose an SMS provider (Twilio, ClickSend or other) or decide on none | Decision | Only the `SmsProvider` interface and a dry-run `NullProvider` exist. Not yet priced. A real provider needs its own code, secret and Privacy processor line |
+| 6f | Decide the Cal.com access path (6.1): the client pays for a second seat (Teams), or set-up happens in a screen session with no standing access | Decision | Cal.com Free has one user and no team-member access. No shared logins |
+| 6g | Turn flags on one at a time, in a test first: `FOUNDING_INSTANT_REPLY`, then `FOUNDING_CAPI_DRY_RUN=1` with `FOUNDING_CAPI=1`, then `FOUNDING_CAPI` live | Owner action | Each is off by default |
 
 Per client:
 

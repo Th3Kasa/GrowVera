@@ -42,6 +42,7 @@ export const AIRTABLE = {
     // Founding Offer delivery (src/lib/foundingStore.ts) runs on D1 only; these names are for the shared schema list.
     foundingClients: () => "FoundingClients", // D1 only: no Airtable override
     foundingVisits: () => "FoundingVisits", // D1 only: no Airtable override
+    foundingLeads: () => "FoundingLeads", // D1 only: no Airtable override
   },
 };
 

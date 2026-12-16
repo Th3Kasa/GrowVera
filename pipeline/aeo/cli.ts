@@ -22,13 +22,13 @@ function arg(name: string, def = ""): string {
 async function main() {
   const business = arg("name");
   if (!business) {
-    console.error('Usage: npm run aeo -- --name "Business" --suburb "Suburb NSW" --trade Plumber [--website url] [--tier mini|full] [--simulate]');
+    console.error('Usage: npm run aeo -- --name "Business" --suburb "Suburb NSW" --trade Plumber [--website url] [--phone "02 9123 4567"] [--tier mini|full] [--simulate]');
     process.exitCode = 1;
     return;
   }
   const tier = (arg("tier", "mini") as AuditTier) === "full" ? "full" : "mini";
   const result = await runAudit(
-    { leadId: "local", business, suburb: arg("suburb", "Sydney NSW"), trade: arg("trade", "Plumber"), website: arg("website") || null },
+    { leadId: "local", business, suburb: arg("suburb", "Sydney NSW"), trade: arg("trade", "Plumber"), website: arg("website") || null, phone: arg("phone") || undefined },
     tier,
     { simulate: process.argv.includes("--simulate"), log: console.log },
   );

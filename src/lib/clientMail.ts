@@ -27,7 +27,7 @@ import { findClientByEmail } from "./clients";
 import { SITE } from "./site";
 import { createUnsubscribeToken, listUnsubscribeHeaders, unsubscribeConfigured, unsubscribePageUrl } from "./unsubscribe";
 
-export type MailKind = "transactional" | "reply" | "marketing";
+export type MailKind = "transactional" | "reply" | "marketing" | "founding";
 
 /** Sender identity and opt-out line on every marketing email (the unsubscribe link is added per recipient). */
 export const COMPLIANCE_FOOTER =
@@ -82,6 +82,16 @@ export interface ClientMail {
    * the daily ceiling still applies. Agents never set this.
    */
   automated?: boolean;
+  /**
+   * kind "founding" only (the instant reply to a Meta lead, src/app/api/founding-meta/route.ts). `to` is a homeowner's
+   * address fetched from Meta for this one send: it is never stored or logged. The throttle, the daily ceiling and the
+   * Messages row use this opaque key (the leadgen_id) instead of the address. Suppression is still checked on the address.
+   */
+  leadKey?: string;
+  /** Display name on the From header (the installer's brand). The address stays our authenticated mailbox. */
+  fromName?: string;
+  /** Reply-To address (the installer's email). */
+  replyTo?: string;
 }
 
 export interface MailResult {
@@ -128,6 +138,10 @@ export async function marketingBlocked(email: string): Promise<boolean> {
 export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   const to = mail.to.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return { ok: false, reason: "invalid recipient" };
+  const founding = mail.kind === "founding";
+  if (founding && !mail.leadKey) return { ok: false, reason: "founding mail needs a leadKey" };
+  // Founding mail never puts the address in the Messages table: the throttle and the log use the lead key.
+  const ledgerKey = founding ? `lead:${mail.leadKey}` : to;
   const requestedResult = mail.kind === "transactional" && mail.automated === true;
   if (!requestedResult) {
     // Only the automated result the person asked for (a receipt, the requested check) skips this.
@@ -149,7 +163,7 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
 
   let recent: { lastAt: number | null; today: number };
   try {
-    recent = await recentSends(to);
+    recent = await recentSends(ledgerKey);
   } catch (err) {
     // The throttle and the daily ceiling cannot be checked: refuse, except the automated result the person asked for.
     if (!requestedResult) return { ok: false, reason: `could not check recent sends (${(err as Error).message}); not sending` };
@@ -157,23 +171,23 @@ export async function sendClientEmail(mail: ClientMail): Promise<MailResult> {
   }
   const { lastAt, today } = recent;
   if (today >= DAILY_PER_RECIPIENT) return { ok: false, reason: `daily limit (${DAILY_PER_RECIPIENT}) reached for this recipient` };
-  const throttled = mail.kind === "marketing" || (mail.kind === "transactional" && !mail.automated);
+  const throttled = mail.kind === "marketing" || founding || (mail.kind === "transactional" && !mail.automated);
   if (throttled && lastAt && Date.now() - lastAt < THROTTLE_MINUTES * 60_000) {
     return { ok: false, reason: `already emailed within ${THROTTLE_MINUTES} minutes; batch it into one message` };
   }
 
   const marketing = mail.kind === "marketing" ? buildMarketingMessage(to, mail.text, mail.footer) : null;
   const text = marketing ? marketing.text : mail.text;
-  const sent = await sendEmail(to, mail.subject, text, marketing ? { headers: marketing.headers } : {});
+  const sent = await sendEmail(to, mail.subject, text, marketing ? { headers: marketing.headers } : { ...(mail.fromName ? { fromName: mail.fromName } : {}), ...(mail.replyTo ? { replyTo: mail.replyTo } : {}), ...(founding ? { redactRecipient: true } : {}) });
   if (!sent) return { ok: false, reason: "SMTP not configured or send failed" };
 
   if (isConfigured()) {
     await createRecords(TABLES.messages(), [
       {
-        To: to,
+        To: ledgerKey,
         LeadId: mail.leadId ?? "",
         Subject: mail.subject,
-        Body: text.slice(0, 20000),
+        Body: founding ? "(founding instant reply: text and recipient not stored)" : text.slice(0, 20000),
         Kind: mail.kind,
         Sender: mail.sender,
         SentAt: new Date().toISOString(),
