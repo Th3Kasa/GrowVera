@@ -176,6 +176,7 @@ const PRIVATE_ROUTES: Record<string, string> = {
  */
 const DYNAMIC_ROUTES: Record<string, string> = {
   "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
+  "/count/[token]": "a Founding Offer client's private count page: noindex, out of the sitemap, disallowed in robots.txt",
 };
 function pageRoutes(dir: string, prefix = ""): string[] {
   const routes: string[] = [];

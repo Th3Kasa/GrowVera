@@ -1,4 +1,4 @@
-# Never Miss a Job: delivery checklist
+# Local Growth: delivery checklist
 
 <!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
 

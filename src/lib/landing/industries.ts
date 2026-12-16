@@ -24,7 +24,7 @@
 import { FICTIONAL_BUSINESSES as F, type ChatSample, type SearchSample } from "@/lib/samplePreview";
 import type { StepsPricingCopy } from "@/components/home/sections";
 import { getStat } from "@/lib/publicStats";
-import { formatAud } from "@/lib/tiers";
+import { PLAN_AMOUNTS, formatAud } from "@/lib/tiers";
 
 export type IndustryGroup = "trades" | "professional" | "health-beauty";
 
@@ -74,11 +74,9 @@ export interface WorkedExample {
   paras: readonly string[];
   /** Printed beside the numbers: an example, never a client result. */
   label: string;
-  /** Badge at the top of the block, so every figure in it is labelled. */
-  badge: string;
   rows: readonly { label: string; value: string }[];
   /** The shared, bought enquiries paragraph, with a sourced figure when the page has one. */
-  shared: { text: string; source?: { label: string; href: string; date: string; checked: string; scope: string } };
+  shared: { text: string; source?: { label: string; href: string; date: string; scope: string } };
 }
 
 export interface IndustryRules {
@@ -105,10 +103,7 @@ export interface Industry {
   title: string;
   metaDescription: string;
   h1: string;
-  /** The answer-first paragraph under the H1: at most 60 words (who it is for, the problem, what the Scorecard shows). */
   sub: string;
-  /** The existing honest-limit sentence, shown in the hero and reused in the "Can you promise" FAQ. */
-  limit: string;
   /** Problem first, then the cost of leaving it: the H2 and paragraphs that open the body, one angle per page. */
   problem: { title: string; paras: readonly string[] };
   /** H2 of the three-checks section. Must contain "What homeowners check before they call you back" (scripts/seo-html-check.mjs). */
@@ -137,7 +132,7 @@ export interface Industry {
   dated?: {
     title: string;
     intro: string;
-    items: readonly { when: string; text: string; source?: { label: string; href: string } }[];
+    items: readonly { when: string; text: string }[];
     sources: readonly { label: string; href: string }[];
     /** ISO date the sources were checked. */
     checkedOn: string;
@@ -175,36 +170,31 @@ export const REGULATED_SLUGS: readonly string[] = [];
 /**
  * The numbers behind each page's worked example. Round and illustrative: not a client
  * result and not a forecast. Percentages are avoided on purpose (scripts/pricing-check.ts
- * wants a source for each), so the share is "1 in N quotes accepted". The two pages use
- * different inputs: solar spreads one enquiry a week over a year, HVAC takes one hot weekend.
+ * wants a source for each), so the share is "1 in N quotes accepted".
  */
 export const WORKED_EXAMPLES = {
-  "solar-battery": { jobValue: 15000, quotesSent: 4, quotesAccepted: 1, enquiriesPerWeek: 1, weeksPerYear: 52 },
-  hvac: { jobValue: 9000, quotesSent: 3, quotesAccepted: 1, hotWeekendEnquiries: 6 },
+  "solar-battery": { jobValue: 15000, quotesSent: 4, quotesAccepted: 1, unansweredPerWeek: 1, weeksPerYear: 52 },
+  hvac: { jobValue: 9000, quotesSent: 3, quotesAccepted: 1, unansweredPerWeek: 1, weeksPerYear: 52 },
 } as const;
 
 export const WORKED_EXAMPLE_LABEL = "An example, not a promise or a client result. Round numbers for illustration, not a forecast.";
-export const WORKED_EXAMPLE_BADGE = "Illustrative example";
 
-/** One enquiry is worth the job value times the share of quotes accepted. */
-function valuePerEnquiry(e: { jobValue: number; quotesSent: number; quotesAccepted: number }): number {
-  return (e.jobValue * e.quotesAccepted) / e.quotesSent;
+export function enquiryValue(slug: keyof typeof WORKED_EXAMPLES): { perEnquiry: number; perYear: number } {
+  const e = WORKED_EXAMPLES[slug];
+  const perEnquiry = (e.jobValue * e.quotesAccepted) / e.quotesSent;
+  return { perEnquiry, perYear: perEnquiry * e.unansweredPerWeek * e.weeksPerYear };
 }
 
-const solarEx = WORKED_EXAMPLES["solar-battery"];
-const solarPerEnquiry = valuePerEnquiry(solarEx);
-const solarEnquiriesAYear = solarEx.enquiriesPerWeek * solarEx.weeksPerYear;
-const solarYearTotal = solarPerEnquiry * solarEnquiriesAYear;
-const hvacEx = WORKED_EXAMPLES.hvac;
-const hvacPerEnquiry = valuePerEnquiry(hvacEx);
-const hvacWeekendTotal = hvacPerEnquiry * hvacEx.hotWeekendEnquiries;
-const leadPrice = getStat("solarquotes-lead");
-/** The lead-price stat's source was found by web search on 9 Dec 2026 (src/lib/publicStats.ts checkedVia). */
-const LEAD_PRICE_CHECKED = "9 December 2026";
+/** The shared fine print for the answer-first paragraph: the free Scorecard first, then the terms. */
+const FIX_PRICE = formatAud(PLAN_AMOUNTS.overhaul);
+const PLAN_PRICE = formatAud(PLAN_AMOUNTS.capture);
+const MIN_MONTHS = PLAN_AMOUNTS.retainerMinMonths;
 
-/** The existing honest-limit sentences (they were the "Can you promise" FAQ answers). Shown in the hero and in that FAQ. */
-const HVAC_LIMIT = "Assistants change their answers from one run to the next, so nobody can promise a place.";
-const SOLAR_LIMIT = "Battery questions get different answers on different days, so nobody can honestly promise a place.";
+const solarEx = WORKED_EXAMPLES["solar-battery"];
+const solarValue = enquiryValue("solar-battery");
+const hvacEx = WORKED_EXAMPLES.hvac;
+const hvacValue = enquiryValue("hvac");
+const leadPrice = getStat("solarquotes-lead");
 
 export const INDUSTRIES: readonly Industry[] = [
   {
@@ -218,19 +208,18 @@ export const INDUSTRIES: readonly Industry[] = [
     path: "/hvac",
     title: "Ducted Air Conditioning Leads for HVAC Installers | GrowVera",
     metaDescription: "Ducted air conditioning leads for HVAC installers in Australia. A free Enquiry & Visibility Scorecard checks your enquiry path, reviews and AI answers.",
-    h1: "Ducted air conditioning leads: what households check first",
+    h1: "Ducted air conditioning leads: the first clear quote back often wins",
     photo: { src: "/visuals/hvac-condenser-side-path.jpg", alt: "An air conditioning outdoor unit on a concrete pad beside a brick house, late afternoon" },
     answer: {
-      q: "What does the Scorecard check for ducted air conditioning leads?",
-      a: "Ducted air conditioning leads often start with an enquiry sent from a phone. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems, so you know which fix to look at first.",
+      q: "Which ducted air conditioning leads get answered first?",
+      a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
-    sub: "For ducted air conditioning installers: a free Scorecard of what households see when they look you up.",
-    limit: HVAC_LIMIT,
+    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Any fix is your call: one job at ${FIX_PRICE}, or a monthly plan from ${PLAN_PRICE}. Only Local Growth has a minimum, of ${MIN_MONTHS} months. We add no GST.`,
     problem: {
-      title: "Enquiries can land on a hot day, while your team is on the roof",
+      title: "Enquiries land on a hot day, while your team is on the roof",
       paras: [
-        "When it turns hot, the phone and the enquiry form can both light up while your team is in a roof space or on a ladder.",
-        "A household that wants a price can write to several firms from its phone. A buried phone number, an awkward form or a thin review count is visible before you say a word.",
+        "On the first hot stretch of the season the phone and the enquiry form both light up. Your team is in a roof space or on a ladder, and the form sits unread until the van is back.",
+        "A household that has just lost its cooling wants a price, so it writes to several firms and reads whatever arrives first. If your reply comes after theirs, or the form was awkward on a phone, your quote may be read second. A buried phone number and a thin review count can show before you say a word.",
       ],
     },
     checksTitle: "What homeowners check before they call you back about a ducted quote",
@@ -272,7 +261,7 @@ export const INDUSTRIES: readonly Industry[] = [
       items: [
         { when: "Now to 30 June 2027", text: "In eligible NSW postcodes, a larger air conditioner discount runs until June 2027 or until funding runs out. Installs must be finished by 30 June 2027." },
         { when: "No set end date", text: "Outside those postcodes, the NSW Energy Savings Scheme discount on efficient air conditioners has no closing date as of December 2026." },
-        { when: "Before each install", text: "The discount comes off the installer's quote through an Accredited Certificate Provider. The household signs a nomination form before the install.", source: { label: "Energy NSW: air conditioner upgrade incentive", href: "https://www.energy.nsw.gov.au/households/grants-rebates/household-energy-saving-upgrades/air-conditioner-upgrade-incentive" } },
+        { when: "How it is paid", text: "The discount comes off the installer's quote through an Accredited Certificate Provider. The household signs a nomination form before the install." },
       ],
       sources: [
         { label: "Energy NSW: air conditioner discount", href: "https://www.energy.nsw.gov.au/aircon-discount" },
@@ -283,17 +272,16 @@ export const INDUSTRIES: readonly Industry[] = [
     worked: {
       title: "What one ducted enquiry is worth to you",
       paras: [
-        `Take a ducted job of ${formatAud(hvacEx.jobValue)}, where ${hvacEx.quotesAccepted} in ${hvacEx.quotesSent} quotes is accepted. One enquiry is then worth about ${formatAud(hvacPerEnquiry)}. A hot weekend that brings ${hvacEx.hotWeekendEnquiries} enquiries puts about ${formatAud(hvacWeekendTotal)} of quotable work in your inbox before Monday.`,
+        `Take a ducted job of ${formatAud(hvacEx.jobValue)}, where ${hvacEx.quotesAccepted} in ${hvacEx.quotesSent} quotes is accepted. One enquiry is then worth about ${formatAud(hvacValue.perEnquiry)}. Leave one a week unanswered through summer and the year's gap is about ${formatAud(hvacValue.perYear)} of work you never price.`,
       ],
       label: WORKED_EXAMPLE_LABEL,
-      badge: WORKED_EXAMPLE_BADGE,
       rows: [
-        { label: "Average ducted job", value: formatAud(hvacEx.jobValue) },
+        { label: "Average job", value: formatAud(hvacEx.jobValue) },
         { label: "Quotes accepted", value: `${hvacEx.quotesAccepted} in ${hvacEx.quotesSent}` },
-        { label: "One enquiry is worth about", value: formatAud(hvacPerEnquiry) },
-        { label: `${hvacEx.hotWeekendEnquiries} enquiries on one hot weekend, about`, value: `${formatAud(hvacWeekendTotal)} in all` },
+        { label: "One enquiry is worth about", value: formatAud(hvacValue.perEnquiry) },
+        { label: "One unanswered enquiry a week, about", value: `${formatAud(hvacValue.perYear)} a year` },
       ],
-      shared: { text: "If you buy shared enquiries, the same household may be asking several installers at once. Enquiries from your own site don't have that crowd, as long as the form works on a phone." },
+      shared: { text: "If you buy shared enquiries, the same household may be asking several installers at once. You are then racing the others to the first clear quote. Enquiries from your own site don't have that crowd, as long as the form works on a phone." },
     },
     followUp: {
       eyebrow: "After the enquiry",
@@ -312,7 +300,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { q: "What if enquiries peak when no one can answer?", a: "Then the enquiry path is the first thing to look at. The Scorecard checks whether a household can reach you from a phone in a few taps, and what they see after they send the form. We can't answer your phone, and we don't promise reply times." },
       { q: "Is this different from what my SEO agency does?", a: "Partly. SEO aims at search results. We check what an assistant tells a Castle Hill household about ducted installs, and which dealer lists it leans on." },
       { q: "Do ducted and suburb pages help ordinary search too?", a: "A little. A page for each ducted service and suburb helps ordinary search too. We don't promise a search position." },
-      { q: "Can you promise my HVAC business will be recommended?", a: `No. ${HVAC_LIMIT} The Scorecard shows where you stand.` },
+      { q: "Can you promise my HVAC business will be recommended?", a: "No. Assistants change their answers from one run to the next, so nobody can promise a place. The Scorecard shows where you stand." },
       { q: "How long until a change shows?", a: "There is no fixed timeframe. Some fixes show quickly, and directories can take weeks to refresh." },
       { q: "Should I list the brands I install?", a: "Yes, if you install them. It helps a household who asks about a brand. We only use what you tell us is true and never claim a dealer status you don't hold." },
     ],
@@ -339,25 +327,24 @@ export const INDUSTRIES: readonly Industry[] = [
     path: "/solar-and-battery",
     title: "Solar & Battery Installer Marketing, Australia | GrowVera",
     metaDescription: "Solar installer leads in Australia: a free Enquiry & Visibility Scorecard checks your quote path, Google reviews and AI answers about batteries.",
-    h1: "Solar installer leads: what homeowners see before they choose",
+    h1: "Solar installer leads: three quotes, and the clearest reply often wins",
     photo: { src: "/visuals/solar-battery-home.jpg", alt: "Solar panels on the tiled roof of a brick house, with a home battery on the side wall, late afternoon" },
     answer: {
-      q: "What does the Scorecard check for solar installer leads?",
-      a: "Solar installer leads often start with a battery quote request sent from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix to look at first.",
+      q: "What decides which solar installer leads win after the rebate news?",
+      a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: "For solar and battery installers: a free Scorecard of what homeowners see when they look you up.",
-    limit: SOLAR_LIMIT,
+    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Fixes are optional: ${FIX_PRICE} one-off, or plans from ${PLAN_PRICE} a month. Full Pipeline runs month to month. Prices are in Australian dollars.`,
     problem: {
-      title: "Homeowners can compare installers from their phone",
+      title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [
-        "The battery discount steps down through 2027, so homeowners are reading about the dates and asking for quotes. In a few minutes, a homeowner can open several installers' sites and Google profiles.",
-        "A hidden quote button, a thin Google profile or a battery page that says nothing about the dates is visible in that comparison. The Scorecard shows you what they can see.",
+        "A homeowner reads that the battery discount is changing, asks for quotes, and gets three replies. The one that explains the rebate dates plainly and is easy to answer from a phone tends to get the call. The others may get a polite no, or silence.",
+        "The price of that is a quote that was good and never read. You do the site visit and build the number, and the job can go to whoever was clearer sooner. A hidden quote button, a thin Google profile or a battery page silent on the dates can nudge a homeowner towards the next name.",
       ],
     },
     checksTitle: "What homeowners check before they call you back on a battery quote",
     checksIntro: "Before they reply to your quote, a homeowner looks you up. The Scorecard walks the same three steps, in the same order.",
     shiftNote: "A search shows installers to compare. An assistant gives a short answer. Nobody can promise yours will be named.",
-    shiftAside: "On a list, the homeowner chooses. In an answer, a short pick is made for them, and it can include an installer from further down the page.",
+    shiftAside: "On a list the homeowner chooses. In an answer a short pick is made for them, and it can include an installer from further down.",
     faqTitle: "Solar & Battery questions, answered first",
     relatedTitle: "If you also install ducted systems",
     closingLine: "It costs nothing and needs no account. Basem reads your Scorecard before it is emailed.",
@@ -389,7 +376,7 @@ export const INDUSTRIES: readonly Industry[] = [
     shiftTitle: "Ask an AI assistant who adds a battery to existing solar, and it names a few installers.",
     dated: {
       title: "The 2027 battery rebate dates behind solar installer leads",
-      intro: "Homeowners ask about these dates before they sign. The discount follows the installation date, not the day they sign or pay a deposit.",
+      intro: "Homeowners ask about these dates before they sign. The discount is set by the installation date, not the day the customer signs or pays a deposit.",
       items: [
         { when: "1 January 2027", text: "The federal Cheaper Home Batteries discount drops. The certificate rate per usable kWh falls from 6.8 to 5.7." },
         { when: "1 March 2027", text: "Announced on 11 December 2026, subject to regulations being made: a lower discount on the part of a battery between 14 and 28 kWh." },
@@ -406,27 +393,26 @@ export const INDUSTRIES: readonly Industry[] = [
     worked: {
       title: "What one battery enquiry is worth to you",
       paras: [
-        `Say your average solar and battery job is ${formatAud(solarEx.jobValue)} and you win ${solarEx.quotesAccepted} of every ${solarEx.quotesSent} quotes. That makes one enquiry worth about ${formatAud(solarPerEnquiry)}. One enquiry a week is ${solarEnquiriesAYear} enquiries a year, together worth about ${formatAud(solarYearTotal)} of quotable work.`,
+        `Say your average solar and battery job is ${formatAud(solarEx.jobValue)} and you win ${solarEx.quotesAccepted} of every ${solarEx.quotesSent} quotes. That makes one enquiry worth about ${formatAud(solarValue.perEnquiry)}. If a single enquiry a week gets no reply, about ${formatAud(solarValue.perYear)} of job value a year goes unquoted.`,
       ],
       label: WORKED_EXAMPLE_LABEL,
-      badge: WORKED_EXAMPLE_BADGE,
       rows: [
-        { label: "Average solar and battery job", value: formatAud(solarEx.jobValue) },
+        { label: "Average job", value: formatAud(solarEx.jobValue) },
         { label: "Quotes accepted", value: `${solarEx.quotesAccepted} in ${solarEx.quotesSent}` },
-        { label: "One enquiry is worth about", value: formatAud(solarPerEnquiry) },
-        { label: `One enquiry a week for ${solarEx.weeksPerYear} weeks, about`, value: `${formatAud(solarYearTotal)} in all` },
+        { label: "One enquiry is worth about", value: formatAud(solarValue.perEnquiry) },
+        { label: "One unanswered enquiry a week, about", value: `${formatAud(solarValue.perYear)} a year` },
       ],
       shared: {
         text: `Bought enquiries change the sum. One marketplace charges installers ${leadPrice.figure} ex GST for a solar lead that is shared with up to three installers, so up to three of you can be chasing the same homeowner.`,
-        source: { label: "Published marketplace lead pricing", href: leadPrice.url, date: leadPrice.date, checked: LEAD_PRICE_CHECKED, scope: leadPrice.scope },
+        source: { label: "Published marketplace lead pricing", href: leadPrice.url, date: leadPrice.date, scope: leadPrice.scope },
       },
     },
     followUp: {
       eyebrow: "After the enquiry",
       title: "Your open battery quotes need an answer before 1 March",
       paras: [
-        "The dates above change what a battery quote is worth. Open quotes need a plain update. So do past solar customers who have no battery.",
-        "On Pipeline, every open battery quote gets an update you approve first. On Never Miss a Job, we list past customers who could add a battery and message only those who said yes to hearing from you.",
+        "The dates above change what a battery quote is worth. Open quotes need a plain update, and so do past solar customers without a battery.",
+        "On Full Pipeline, every open battery quote gets an update you approve first. On Local Growth, we list past customers who could add a battery and message only those who said yes to hearing from you.",
       ],
       stepsTitle: "You see each step, by lead source",
       steps: ["Bill in", "Site visit booked", "Quote sent", "Quote accepted"],
@@ -438,7 +424,7 @@ export const INDUSTRIES: readonly Industry[] = [
       { q: "Which questions do you ask an AI assistant about my business?", a: "New solar systems, batteries for existing solar, inverter compatibility and switchboard upgrades, each set in a suburb you cover." },
       { q: "Does this overlap with my SEO agency?", a: "Partly. SEO aims at your pages in a results list. We look at what an assistant tells a Penrith homeowner about battery installs, and which sources it uses." },
       { q: "Do battery pages help ordinary search as well?", a: "A little. Separate pages for battery retrofits and each suburb help ordinary search too. No search position is promised." },
-      { q: "Can you promise my Solar & Battery installation business will be recommended?", a: `No. ${SOLAR_LIMIT} You see where you stand and which fix comes first.` },
+      { q: "Can you promise my Solar & Battery installation business will be recommended?", a: "No. Battery questions get different answers on different days, so nobody can honestly promise a place. You see where you stand and which fix comes first." },
       { q: "How long before a fix shows up?", a: "There is no fixed timeframe. A website fix can show up quickly, while review sites update more slowly." },
       { q: "Do you write about savings or system payback?", a: "No. We don't write savings, payback or generation claims, and you approve every word in writing before anything is published." },
     ],
@@ -484,7 +470,7 @@ function stepsCopyStrings(industry: Industry): string[] {
 
 /** The text that must differ between industry pages (scripts/landing-check.ts uniqueness). */
 export function industrySpecificText(industry: Industry): string {
-  return [industry.sub, industry.limit, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, industry.worked.title, ...industry.worked.paras, industry.followUp?.title ?? "", ...(industry.followUp?.paras ?? []), ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a), ...stepsCopyStrings(industry)].join("\n");
+  return [industry.sub, industry.problem.title, ...industry.problem.paras, industry.shiftTitle, industry.worked.title, ...industry.worked.paras, industry.followUp?.title ?? "", ...(industry.followUp?.paras ?? []), ...industry.checks.flatMap((c) => [c.title, c.text]), ...industry.faqs.map((f) => f.a), ...stepsCopyStrings(industry)].join("\n");
 }
 
 /** All customer-facing copy in a record, for the claims guard. */
@@ -498,7 +484,6 @@ export function industryCopy(industry: Industry): string {
     industry.metaDescription,
     industry.h1,
     industry.sub,
-    industry.limit,
     industry.problem.title,
     ...industry.problem.paras,
     industry.checksTitle,
@@ -524,7 +509,6 @@ export function industryCopy(industry: Industry): string {
     industry.worked.title,
     ...industry.worked.paras,
     industry.worked.label,
-    industry.worked.badge,
     ...industry.worked.rows.flatMap((r) => [r.label, r.value]),
     industry.worked.shared.text,
     industry.followUp?.eyebrow ?? "",

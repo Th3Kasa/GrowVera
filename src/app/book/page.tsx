@@ -10,13 +10,12 @@ import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { MIN_TERM_LINE, bookPlanNames, getPlan } from "@/lib/plans";
+import { MIN_TERM_LINE, bookPlanNames } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
 
 const founder = SITE.founderFirstName;
-const overhaul = getPlan("overhaul");
 /** Plan slug and id → name, for the ?plan= note and the Cal.com booking notes (client side). */
 const PLAN_NAMES: Record<string, string> = bookPlanNames();
 
@@ -27,7 +26,7 @@ const PLAN_NAMES: Record<string, string> = bookPlanNames();
 const bookMetadata = pageMetadata({
   path: SITE.bookPath,
   title: "Book a Free Call for Solar & HVAC Installers",
-  description: `Book a free call with ${founder}, founder of GrowVera, about your Scorecard, where your solar or HVAC leads come from and how quotes are followed up.`,
+  description: `Book a free call with ${founder}, founder of GrowVera, about getting your solar or HVAC business 10 booked quote visits in 60 days, with no fee until you hit 10.`,
 });
 export const metadata: Metadata = { ...bookMetadata, alternates: undefined, robots: { index: false, follow: true } };
 
@@ -43,9 +42,9 @@ const NOT_FOR = [
 ];
 
 const ON_THE_CALL = [
-  "Your Scorecard, if you have one, and what to fix first",
-  "Where your enquiries come from, and how quotes are followed up today",
-  `Whether ${overhaul.name} or a monthly plan would be worth it for your business`,
+  "Your area, the jobs you want more of and how many quotes you can take on",
+  "The ad budget you're comfortable with, paid straight to Meta",
+  "My price once you've had 10 booked quote visits, agreed before anything starts",
   "Your questions",
 ];
 
@@ -75,7 +74,7 @@ export default function BookPage() {
             <FounderNote compact href="/about" />
             <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
             <p style={{ ...lead, margin: "1rem 0 0" }}>
-              A free, short video call with Basem, the founder of GrowVera, for Australian solar, battery and HVAC installers. Basem goes through your Scorecard if you have one, where your enquiries come from and how quotes are followed up. There is no obligation. Paid work starts only after a written scope you agree to.
+              A free, short video call with Basem, the founder of GrowVera, about one of the 3 places: 10 booked quote visits in 60 days, and you pay Basem nothing until you hit 10. We agree the price on the call, before any ads run. There is no obligation.
             </p>
             <p style={{ ...muted, margin: "0.75rem 0 0" }}>
               Quotes going quiet and no time to work out why? Bring it to the call. Times on the calendar are Sydney time.
@@ -136,7 +135,7 @@ export default function BookPage() {
           <Eyebrow>Pricing</Eyebrow>
           <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>Plans and prices, if we decide to work together</h2>
           <p style={{ ...muted, maxWidth: "40rem", margin: "0.75rem 0 var(--space-4)" }}>
-            Pick the plan closest to your business and the booking note names it. Monthly plans run three months, then month to month. Amounts are in Australian dollars, no GST added.
+            Pick the plan closest to your business and the booking note names it. Monthly plans run three months, then month to month. Amounts are in Australian dollars.
           </p>
           <PlanCards onBookPage compact />
         </div>

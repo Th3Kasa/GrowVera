@@ -270,13 +270,20 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  // Deliberate change (10 Dec 2026, round-3 polish): the H1 names the pain first.
-  assert.match(pricing, /<h1[^>]*>Leads going quiet\? See what it costs to fix\.<\/h1>/);
-  assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
+  // Deliberate change (16 Dec 2026, owner): simpler pricing page, Full Pipeline recommended.
+  assert.match(pricing, /<h1[^>]*>Simple pricing\. Every price on one page\.<\/h1>/);
+  // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
+  assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
-  assert.ok(pricing.includes("Recommended first step"), "Enquiry Fix card carries the recommended-first-step pill");
+  // Owner, 16 Dec 2026: Full Pipeline carries the one Recommended pill.
+  assert.equal((pricing.match(/data-recommended=""/g) || []).length, 1, "one plan card carries the Recommended pill");
+  assert.match(pricing, /data-plan-card="pipeline"[\s\S]*?data-recommended=""/, "the Recommended pill is on Full Pipeline");
+  for (const plan of PAID_PLANS) {
+    assert.ok(plan.tagline && plan.highlights.length > 0 && plan.highlights.length <= 5, `${plan.name} has a tagline and up to five highlights`);
+    for (const item of plan.highlights) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows highlight: ${item}`);
+  }
   // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.
   assert.equal(pricing.split(htmlEscape(OVERHAUL_CREDIT_LINE)).length - 1, 1, "Enquiry Fix card states the credit once");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
@@ -335,7 +342,8 @@ export function checkPricing(): void {
   figureGate("/pricing", pricing);
 
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
-  for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(home.includes(price), `home shows ${price}`);
+  // Home leads with the Founding Offer (owner, 16 Dec 2026); plan prices live on /pricing. Each term of the deal must show.
+  for (const term of ["A$0", "paid straight to Meta", "The price we agreed at our first meeting", "You owe me nothing", "An honest video about how it went"]) assert.ok(home.includes(term), `home shows the offer term: ${term}`);
   assertNoRetiredCopy("home", home);
   // Homepage mocks (src/lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
   const sampleNames = [
@@ -383,13 +391,13 @@ export function checkPricing(): void {
   }
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
-  // Four mocks on the home page (hero SearchResultsMock, solution SearchResultsMock and ChatAnswerMock, ScorecardSample), one caption each, below the card.
-  assert.equal((home.match(/data-sample-label/g) || []).length, 4, "every homepage mock carries one caption");
-  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 4, "the caption text reads once on each homepage mock");
+  // One mock on the home page (the ScorecardPeek beside the Scorecard form), with one caption, below the card.
+  assert.equal((home.match(/data-sample-label/g) || []).length, 1, "every homepage mock carries one caption");
+  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 1, "the caption text reads once on each homepage mock");
   assert.equal(home.includes("Example only"), false, "the retired label is gone");
   assert.doesNotMatch(home, /refund/i);
   oneH1("home", home);
-  assert.ok(home.includes(htmlEscape(GST_LINE)), "home states the GST line (apostrophe escaped)");
+  // Home shows no plan price (the Founding Offer price is agreed at the first meeting), so no GST line there.
   figureGate("home", home);
 
   const audit = renderToStaticMarkup(createElement(AuditPage));
@@ -421,7 +429,7 @@ export function checkPricing(): void {
     if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
   }
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
-  assert.equal((book.match(/no GST added/g) || []).length, 1, "book page says no GST added once");
+  assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");
   assertNoRetiredCopy("book page", book);
   // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);

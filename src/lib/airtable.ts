@@ -39,6 +39,9 @@ export const AIRTABLE = {
     prospectLeads: () => process.env.AIRTABLE_PROSPECT_LEADS_TABLE || "ProspectLeads",
     outreachQueue: () => process.env.AIRTABLE_OUTREACH_QUEUE_TABLE || "OutreachQueue",
     outreachEvents: () => process.env.AIRTABLE_OUTREACH_EVENTS_TABLE || "OutreachEvents",
+    // Founding Offer delivery (src/lib/foundingStore.ts) runs on D1 only; these names are for the shared schema list.
+    foundingClients: () => "FoundingClients", // D1 only: no Airtable override
+    foundingVisits: () => "FoundingVisits", // D1 only: no Airtable override
   },
 };
 

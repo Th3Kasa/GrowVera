@@ -385,7 +385,7 @@ export default function ScorecardForm({
 
       {paidAudit && (
         <button id="full-audit" type="button" onClick={onBuy} disabled={busy} aria-busy={status === "buying"} className="gv-btn gv-btn--ghost gv-btn--block" style={{ marginTop: "0.65rem", scrollMarginTop: "6rem" }}>
-          {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice} <span style={{ fontWeight: 400 }}>(no GST added)</span></>}
+          {status === "buying" ? "Starting checkout…" : <>Full Audit · {fullAuditPrice}</>}
         </button>
       )}
     </form>

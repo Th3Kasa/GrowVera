@@ -79,6 +79,8 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["ProspectLeads", "prospect_leads_leadid", `"LeadId"`],
   ["OutreachQueue", "outreach_queue_key", `"Key"`],
   ["OutreachEvents", "outreach_events_leadid", `"LeadId"`],
+  ["FoundingClients", "founding_clients_viewtoken", `"ViewToken"`],
+  ["FoundingVisits", "founding_visits_client_ref", `"FoundingClientId", "BookingRef"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */
@@ -228,7 +230,7 @@ export function newRecordId(): string {
 
 function columnExpr(table: string) {
   const types = columnTypes(table);
-  return (field: string) => (types.has(field) ? ident(field) : `json_extract("extra", '$.' || ${`'${field.replace(/'/g, "''")}'`})`);
+  return (field: string) => (types.has(field) || field === "id" ? ident(field) : `json_extract("extra", '$.' || ${`'${field.replace(/'/g, "''")}'`})`);
 }
 
 // ---------------------------------------------------------------- operations

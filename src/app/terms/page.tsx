@@ -19,13 +19,14 @@ export default function TermsPage() {
       summary={[
         { text: "The Scorecard is free.", clause: "3" },
         { text: "Paid plans are priced in Australian dollars, with no GST added.", clause: "5" },
-        { text: "Never Miss a Job has a 3-month minimum term, then runs month to month. Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
-        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Never Miss a Job inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
+        { text: "Local Growth has a 3-month minimum term, then runs month to month. Full Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
+        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Local Growth inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
         { text: "Pages and content we publish for you under a written scope become yours once paid for, and stay yours if the engagement ends. Our software, methods and templates stay ours, and we cannot give you third-party material we do not own.", clause: "8" },
         { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue. Nothing on the website, in an email or in a report adds a promise these Terms do not make.", clause: "4" },
         { text: "To the extent the law allows, each party's liability for a claim about a service is limited to the fees paid for it, and neither party is liable for indirect loss such as lost profit.", clause: "13" },
         { text: "Messages we set up for you go to your customers, in your name. You confirm you have a lawful basis to contact them.", clause: "10" },
         { text: "Your rights under the Australian Consumer Law stay in place.", clause: "12" },
+        { text: "The Founding Offer: no GrowVera fee until you have 10 booked quote visits from the ads we run for you, within 60 days. Ad spend is yours, paid to Meta. We do not guarantee any number of visits.", clause: "20" },
       ]}
       title="Terms of Service"
       lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid plans. Prices are in Australian dollars (AUD), and no GST is added."
@@ -58,10 +59,13 @@ export default function TermsPage() {
         </P>
         {/* Plan names and prices follow WS2's ladder (src/lib/plans.ts, branch claude/ws2-offer-scorecard). Keep them in step. */}
         <P>
-          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Never Miss a Job is from A$1,350 a month. Pipeline is from A$2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Never Miss a Job has a 3-month minimum term. Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Local Growth is from A$1,350 a month. Full Pipeline is from A$2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Local Growth has a 3-month minimum term. Full Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
+        </P>
+        <P>
+          (c) Founding Offer. A limited offer for the first 3 businesses we accept, set out in clause 20.
         </P>
         <P>
           The monthly plans in clause 3(b) are ongoing until cancelled under clause 6(d).
@@ -114,9 +118,9 @@ export default function TermsPage() {
         <P>(d) Monthly plans.</P>
         <Ul>
           <li><strong>Renewal reminder.</strong> We email you at least 7 days before each monthly charge, at the email address we hold for you. The email gives the plan, the amount in AUD, the charge date and how to cancel.</li>
-          <li><strong>Minimum term.</strong> Never Miss a Job has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
+          <li><strong>Minimum term.</strong> Local Growth has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Full Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
           <li><strong>Cancelling.</strong> You can cancel at any time by emailing <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or replying to any of our emails. Cancellation takes effect at the end of the month you have paid for. We do not charge you after that, and there is no cancellation or exit fee.</li>
-          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Never Miss a Job before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
+          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Local Growth before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
           <li><strong>Leaving in month 1.</strong> If we do not deliver the work the written scope sets for the first month by the date it gives, and the delay is not caused by you, you can leave at the end of that month by telling us by email before your second monthly charge. There is then no minimum term and no exit fee.</li>
           <li><strong>If we breach these Terms.</strong> If you end a plan under clause 16 because of our material breach, the rest of the minimum term is not payable, and we refund any fee you paid for a period after the date the plan ends.</li>
           <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the plan before the change applies, with no exit fee, and the rest of the minimum term is not payable.</li>
@@ -248,6 +252,51 @@ export default function TermsPage() {
           <li>You may not assign these Terms without our written consent. We may assign them to a buyer of the business.</li>
           <li>Notices: email help@growvera.com.au, or the email we hold for you.</li>
         </Ul>
+      </LegalSection>
+
+      <LegalSection title="20. Founding Offer">
+        <P>
+          (a) What it is. The Founding Offer is a limited offer for the first 3 businesses we accept in writing. We may decline an application. The offer closes when 3 places are taken. The written scope you sign before any ads run sets out the details below.
+        </P>
+        <P>
+          (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake.
+        </P>
+        <P>
+          A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.
+        </P>
+        <P>
+          We keep a count you can see at any time. It lists each counted booking by date, booking reference and suburb.
+        </P>
+        <P>
+          (c) The 60 days. The 60 days start on the day your first ad goes live, after the scope is signed, the price is agreed and we have the access in (j). They end at midnight Sydney time on day 60. Days when the ads are off at your request, because your ad account or payment method is paused, or because you removed our access, do not count towards the 60. We tell you in writing when that happens.
+        </P>
+        <P>
+          (d) Ad spend. The daily or monthly ad budget is agreed in the scope. You pay it directly to Meta from your own ad account. It never passes through us, we do not mark it up, and it is owed to Meta whatever the result. It is not part of our fee.
+        </P>
+        <P>
+          (e) Our price. At our first meeting, and before any ad runs, we agree in writing which plan you move to (Local Growth or Full Pipeline) and its monthly price. It is recorded in the scope.
+        </P>
+        <P>
+          (f) Reaching 10. When the 10th booked quote visit is counted within the 60 days, we email you the count. From then you are a client on the plan and price agreed in (e). These Terms apply to that plan as they do to any client, including clause 6(d). For Local Growth, the 3-month minimum term runs from your first monthly payment. Your first monthly payment is due 7 days after our email.
+        </P>
+        <P>
+          (g) Not reaching 10. If fewer than 10 booked quote visits are counted by the end of the 60 days, the Founding Offer finishes and you owe us nothing for our work. The ad spend paid to Meta stays yours to bear. What we set up in your accounts stays yours. We remove our access unless you ask us to continue on a paid plan by a new written agreement.
+        </P>
+        <P>
+          (h) No promise of results. We do not guarantee that you will get 10 booked quote visits, any number of visits, any jobs or any revenue. The Founding Offer only sets when our fee starts. Clause 4 and the Disclaimer apply.
+        </P>
+        <P>
+          (i) The case-study video. We will ask you for an honest video about working with us. It is your choice, and saying no does not affect the offer. We record and publish one only with your written consent. You say what you think in your own words, and we do not script results. If we publish it, it says that GrowVera did the work free while it proved the offer. You can withdraw your consent before we publish. After publication you can ask us to take it down. We remove it from our website and our own channels within 14 days. We cannot recall copies others have made.
+        </P>
+        <P>
+          (j) Your accounts. We work through user or partner access you give us to your Meta Business account, ad account, Facebook page, Instagram account, calendar and booking tool. They stay yours. You can remove our access at any time. If you remove it during the 60 days, the work stops and (c) applies. Bookings and homeowner details stay in your systems.
+        </P>
+        <P>
+          (k) Leads. Leads and bookings from your ads are yours. We never buy, sell or share them.
+        </P>
+        <P>
+          (l) Your rights. Nothing in this clause limits your rights under the Australian Consumer Law (clause 12).
+        </P>
       </LegalSection>
     </LegalDocument>
   );
