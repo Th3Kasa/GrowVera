@@ -65,7 +65,7 @@ export type PlanPrice = { kind: "free" } | { kind: "monthly"; amount: number; mi
 export const FLAT_PRICE_LINE = "One flat monthly price. No fee per kW, per kWh, per lead or per booked job.";
 export const AD_SPEND_LINE = "Ad spend, if any, goes straight from you to Google or Meta, never through us.";
 /** Monthly prices are starting prices; anything above is agreed in the written scope before payment. */
-export const FROM_LINE = "Monthly prices are starting prices. If your scope needs more, such as extra lead sources or regions, the price is agreed in writing before you pay.";
+export const FROM_LINE = "Monthly prices are starting prices. If your scope needs more, the price is agreed in writing before you pay.";
 /** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients). */
 export const CONSENT_LINE = "Messages to past customers go only to people who have said yes to hearing from you.";
 
@@ -400,7 +400,7 @@ export function ladderSummary(): string {
   const [, booked, plus, ultra] = PUBLIC_PLANS;
   return [
     `After your Scorecard, the free trial comes first. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`,
-    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. Installers with several regions or brands get a Custom quote. ${MIN_TERM_LINE}`,
+    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. ${MIN_TERM_LINE}`,
     `None of these is sold from this website. Talk to ${SITE.founderFirstName} first; the scope is agreed in writing before you pay.`,
   ].join(" ");
 }
@@ -409,35 +409,39 @@ export function ladderSummary(): string {
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
   TRIAL_NOT_PROMISE_LINE,
-  "The Scorecard times one test enquiry only if you tick the box and agree to it.",
-  "Basem reads every Scorecard before it is emailed.",
   "Australian Consumer Law rights apply.",
 ];
 
+// Answers follow the pivot brief (sections 1, 2.2 and 6) and Terms clauses 6(d) and 20(b) to (k).
+// Terms 20(a), (e) and (f) still name the old plans, so the "after 10" answer says only what the brief says.
 export const PRICING_FAQS: readonly Faq[] = [
   {
-    q: "How much does it cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} After that, ${BOOKED_NAME} is ${planPriceFrom(getPlan("booked"))}, ${BOOKED_PLUS_NAME} is ${planPriceFrom(getPlan("booked_plus"))} and ${BOOKED_ULTRA_NAME} is ${planPriceFrom(getPlan("booked_ultra"))}. Prices are in Australian dollars.`,
+    q: "What counts as a booked quote visit?",
+    a: "A homeowner responds to a Facebook or Instagram ad we run for you and books a time for you to visit and quote. It is booked through the booking set-up we install, for a service and area named in your written scope. It counts once it is made and the homeowner has not cancelled before the visit. A homeowner who does not turn up still counts. A repeat booking for the same person or property does not count. Neither does a booking outside your trade or area, or one you show us is fake. You can see the count at any time.",
   },
   {
-    q: "Who pays for the ads?",
-    a: `You do, straight to Meta, from your own ad account. Ad money never passes through us. ${AD_SPEND_LINE}`,
+    q: "Who pays Meta?",
+    a: `You do, straight to Meta, from your own ad account. It never passes through us and we do not mark it up. It is owed to Meta whatever the result. The budget is agreed in your written scope. ${AD_SPEND_LINE}`,
   },
   {
-    q: "Which package fits?",
-    a: `${BOOKED_NAME} covers 1 trade and 1 service area. ${BOOKED_PLUS_NAME} covers up to 3 trades or areas, each as its own campaign. ${BOOKED_ULTRA_NAME} covers every trade and area in the scope.`,
+    q: "What happens after 10?",
+    a: `When the 10th booked quote visit is counted within the ${WINDOW_DAYS} days, we email you the count. You then move to one of the three monthly packages, at the monthly price agreed in writing. They are month to month, with no minimum term.`,
   },
   {
-    q: "Do you charge per kW, per kWh or per lead?",
-    a: `No. ${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`,
-  },
-  {
-    q: "Is there a lock-in or a setup fee?",
-    a: `No setup fee. ${MIN_TERM_LINE}`,
+    q: "What if you don't get to 10?",
+    a: `If fewer than ${DEFAULT_TARGET} are counted by the end of the ${WINDOW_DAYS} days, you owe us nothing for our work. The ad spend you paid Meta is still yours to pay. What we set up in your accounts stays yours.`,
   },
   {
     q: "How do I cancel a monthly package?",
-    a: `Email ${SITE.email} and name the package. It ends when the month you have paid for ends.`,
+    a: `Email ${SITE.email} and name the package. It ends when the month you have paid for ends. There is no exit fee.`,
+  },
+  {
+    q: "Is the ad account mine?",
+    a: "Yes. Your Meta ad account, Facebook page, Instagram account, calendar and booking tool stay yours, and so do the leads and bookings from your ads. We work through access you give us, and you can remove it at any time. We never buy, sell or share your leads.",
+  },
+  {
+    q: "How much does it cost?",
+    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} After that, ${BOOKED_NAME} is ${planPriceFrom(getPlan("booked"))}, ${BOOKED_PLUS_NAME} is ${planPriceFrom(getPlan("booked_plus"))} and ${BOOKED_ULTRA_NAME} is ${planPriceFrom(getPlan("booked_ultra"))}. ${FLAT_PRICE_LINE} There is no setup fee.`,
   },
   { q: "What don't you promise?", a: BILLING_NOTES.join(" ") },
 ];

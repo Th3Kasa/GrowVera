@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUp, Check, Minus } from "@phosphor-icons/react/dist/ssr";
-import { MIN_TERM_LINE, MONTHLY_SHARED_LINES, PAID_PLANS, SHARED_TERMS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
+import { MONTHLY_SHARED_LINES, PAID_PLANS, SHARED_TERMS, planCta, planParam, planPriceLabel, type PublicPlan } from "@/lib/plans";
 import CastChip, { type CastName } from "@/components/motion/CastChip";
 
 /** Owner (Basem, 16 Dec 2026): Booked Plus carries the Recommended pill and the filled button. */
@@ -144,15 +144,6 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
               </li>
             ))}
           </ul>
-          <details className="gv-faq" style={{ width: "100%", maxWidth: "40rem", textAlign: "left", borderTop: "1px solid var(--color-border)" }}>
-            <summary style={{ fontSize: "0.92rem" }}>Terms in brief: start date, minimum term, cancelling</summary>
-            <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.6rem" }}>
-              {MONTHLY_SHARED_LINES.map((line) => (
-                <p key={line} style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text)", lineHeight: 1.55 }}>{line}</p>
-              ))}
-              <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>{MIN_TERM_LINE}</p>
-            </div>
-          </details>
         </div>
       )}
     </div>

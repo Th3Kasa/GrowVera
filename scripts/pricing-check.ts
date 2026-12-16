@@ -39,6 +39,7 @@ import {
   planPriceFrom,
   FLAT_PRICE_LINE,
   CUSTOM_BAND,
+  NO_OUTCOME_LINE,
   pricingStructuredData,
   publicLadderText,
 } from "../src/lib/plans";
@@ -261,12 +262,18 @@ export function checkPricing(): void {
   for (const price of LADDER_PRICES) assert.ok(pricing.includes(price), `pricing page shows ${price}`);
   assert.ok(pricing.includes(MIN_TERM_LINE), "pricing page states the minimum term");
   assert.ok(pricing.includes(htmlEscape(FLAT_PRICE_LINE)), "pricing page states the flat price line");
-  assert.ok(pricing.includes("data-custom-band") && pricing.includes(htmlEscape(CUSTOM_BAND.raises)), "pricing page shows the Custom band and what sets its quote");
+  // Owner, 16 Dec 2026: the Custom band is dropped from /pricing.
+  assert.ok(!pricing.includes("data-custom-band") && !/\bCustom\b|several regions/.test(pricing.replace(/<script[\s\S]*?<\/script>/g, " ")), "pricing page has no Custom band");
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
   // 16 Dec 2026 pivot: the page leads with the packages and the free trial.
-  assert.match(pricing, /<h1[^>]*>Three monthly packages, one free trial\.<\/h1>/);
+  assert.match(pricing, /<h1[^>]*>Pricing for booked quote visits<\/h1>/);
+  // Order: Scorecard step, trial line, package cards, every-package lines, fine print, FAQ.
+  const order = ["data-scorecard-step", "data-trial-line", "data-plan-card", "data-shared-terms", "What you own and what it costs", 'id="faq"'].map((m) => pricing.indexOf(m));
+  assert.ok(order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), `pricing sections are in order: ${order.join(",")}`);
+  // The one allowed mention is the NO_OUTCOME_LINE disclaimer ("... a place in any search or AI answer").
+  assert.ok(!/\bAI\b/.test(pricing.replace(/<script[\s\S]*?<\/script>/g, " ").split(htmlEscape(NO_OUTCOME_LINE)).join(" ")), "pricing page makes no AI claim");
   assert.doesNotMatch(pricing, LEGACY_NAMES, "pricing page names no old plan");
   assert.ok(pricing.includes("data-trial-line") && pricing.includes(htmlEscape(TRIAL_LINE)) && pricing.includes(htmlEscape(TRIAL_NOT_PROMISE_LINE)), "pricing page shows the free-trial entry line above the packages");
   assert.ok(pricing.indexOf("data-trial-line") < pricing.indexOf("data-plan-card"), "the trial line sits above the package cards");
