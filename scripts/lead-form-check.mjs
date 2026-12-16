@@ -83,7 +83,7 @@ const choose = (page, name, label) => page.locator(`label.gv-choice:has(input[na
 
 /** The five optional questions, by their visible labels. */
 async function answerQuestions(page, a = {}) {
-  const answers = { teamSize: "2–5", jobValue: "A$500–2,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free Scorecard", ...a };
+  const answers = { teamSize: "2–5", jobValue: "$500–2,000", capacity: "5–15", findsVia: "Referrals", interest: "Just the free Scorecard", ...a };
   for (const [k, v] of Object.entries(answers)) await choose(page, k, v);
 }
 
@@ -140,7 +140,7 @@ async function answerQuestions(page, a = {}) {
   await page.click('button:has-text("Send answers")');
   assert.equal(state.qualifyPosts.length, 0, "a bad website blocks the answers");
   await page.fill("#check-q-website", "example.com.au");
-  await answerQuestions(page, { teamSize: "6–15", jobValue: "A$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
+  await answerQuestions(page, { teamSize: "6–15", jobValue: "$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
   await page.fill("#check-n-avgJobValue", "1.5");
   await page.click('button:has-text("Send answers")');
   assert.equal(state.qualifyPosts.length, 0, "a decimal in the numbers is refused before the post");
@@ -149,7 +149,7 @@ async function answerQuestions(page, a = {}) {
   await page.fill("#check-n-leadsPerMonth", "30");
   await page.check("#check-response-test");
   await page.fill("#check-q-phone", "0412 345 678");
-  await answerQuestions(page, { teamSize: "6–15", jobValue: "A$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
+  await answerQuestions(page, { teamSize: "6–15", jobValue: "$2,000–10,000", capacity: "15–40", findsVia: "Google search", interest: "The Scorecard, then a call about my leads and quotes" });
   await page.click('button:has-text("Send answers")');
   await page.waitForSelector("text=Thanks, your answers are in.");
   assert.equal(state.qualifyPosts.length, 1);
@@ -165,7 +165,7 @@ async function answerQuestions(page, a = {}) {
   assert.equal(href.searchParams.get("email"), "owner@example.test");
   assert.equal(href.searchParams.get("attendeePhoneNumber"), "+61412345678", "mobile from the optional questions is prefilled");
   const notes = href.searchParams.get("notes");
-  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: HVAC", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Room for new jobs a month: 15–40", "Customers find them via: Google search", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+  for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: HVAC", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: $2,000–10,000", "Room for new jobs a month: 15–40", "Customers find them via: Google search", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
   console.log("✓ optional questions post to /api/lead/qualify with the token; booking link prefilled with the answers");
   await context.close();
 }
@@ -231,7 +231,7 @@ async function answerQuestions(page, a = {}) {
   await c.page.click("button[type=submit]");
   await c.page.waitForSelector("text=Want a sharper Scorecard?");
   assert.equal(await c.page.locator("#check-n-openBatteryQuotes").count(), 1, "Solar & Battery is asked about battery quotes");
-  await answerQuestions(c.page, { teamSize: "Just me", jobValue: "Under A$500", capacity: "Under 5", interest: "Just the free Scorecard" });
+  await answerQuestions(c.page, { teamSize: "Just me", jobValue: "Under $500", capacity: "Under 5", interest: "Just the free Scorecard" });
   await c.page.click('button:has-text("Send answers")');
   await c.page.waitForSelector("text=Thanks, your answers are in.");
   assert.equal(c.state.qualifyPosts[0].responseTest, undefined, "an unticked box is not posted");
@@ -248,33 +248,33 @@ async function answerQuestions(page, a = {}) {
   await hydrated(page);
   const est = page.locator("[data-estimator]");
   const out = (k) => est.locator(`[data-out="${k}"]`).textContent();
-  // Defaults: Solar & Battery A$15,000, 30 leads at A$60, 25% close rate, 25% go cold.
+  // Defaults: Solar & Battery $15,000, 30 leads at $60, 25% close rate, 25% go cold.
   assert.deepEqual(
     [await out("lead-spend"), await out("cost-now"), await out("cost-all-worked"), await out("cold-leads"), await out("cold-spend-year"), await out("cold-jobs"), await out("cold-revenue-month"), await out("headline-value")],
-    ["A$1,800", "A$320", "A$240", "7.5", "A$5,400", "1.9", "A$28,125", "A$337,500"],
+    ["$1,800", "$320", "$240", "7.5", "$5,400", "1.9", "$28,125", "$337,500"],
   );
   assert.equal(await est.locator('[data-out="cold-gp-month"]').count(), 0, "no gross profit lines while margin is blank");
   assert.equal(await est.getByLabel("Close rate to test").count(), 0, "no second close rate");
   // Preset: HVAC.
   await est.getByRole("button", { name: "HVAC" }).click();
   assert.equal(await est.getByLabel("Average job value").inputValue(), "10756");
-  assert.equal(await out("headline-value"), "A$242,010");
+  assert.equal(await out("headline-value"), "$242,010");
   // Cold quick pick: 40%.
   await est.getByRole("button", { name: "40%" }).click();
   assert.equal(await est.getByLabel("Leads that go cold").inputValue(), "40");
   assert.equal(await out("cold-leads"), "12");
-  // Your own numbers, then a margin: 40 leads, 20% close, 30% cold, A$12,000 jobs.
+  // Your own numbers, then a margin: 40 leads, 20% close, 30% cold, $12,000 jobs.
   await est.getByLabel("Leads you buy a month").fill("40");
   await est.getByLabel("Close rate on leads you quote").fill("20");
   await est.getByLabel("Leads that go cold").fill("30");
   await est.getByLabel("Average job value").fill("12000");
   assert.equal(await est.getByRole("button", { name: "Custom" }).getAttribute("aria-pressed"), "true", "typing a job value switches to Custom");
-  // 12 cold leads, A$720 a month on them, 2.4 jobs, A$28,800 a month. Cost per sale: A$2,400 / 5.6 = A$429, all worked A$2,400 / 8 = A$300.
-  assert.deepEqual([await out("cold-leads"), await out("cold-spend-month"), await out("cold-jobs"), await out("cold-revenue-month"), await out("cost-now"), await out("cost-all-worked")], ["12", "A$720", "2.4", "A$28,800", "A$429", "A$300"]);
+  // 12 cold leads, $720 a month on them, 2.4 jobs, $28,800 a month. Cost per sale: $2,400 / 5.6 = $429, all worked $2,400 / 8 = $300.
+  assert.deepEqual([await out("cold-leads"), await out("cold-spend-month"), await out("cold-jobs"), await out("cold-revenue-month"), await out("cost-now"), await out("cost-all-worked")], ["12", "$720", "2.4", "$28,800", "$429", "$300"]);
   await est.getByLabel("Gross margin (optional)").fill("30");
-  assert.equal(await out("cold-gp-month"), "A$8,640");
+  assert.equal(await out("cold-gp-month"), "$8,640");
   assert.match(await out("headline-label"), /Gross profit those leads were worth, a year/);
-  assert.equal(await out("headline-value"), "A$103,680");
+  assert.equal(await out("headline-value"), "$103,680");
   // Zero close rate: no cost per sale.
   await est.getByLabel("Close rate on leads you quote").fill("0");
   assert.equal(await out("cost-now"), "Not available");
@@ -290,8 +290,8 @@ async function answerQuestions(page, a = {}) {
   const { context, page } = await openPage({ javaScriptEnabled: false });
   await page.goto(`${base}/`);
   const est = page.locator("[data-estimator]");
-  assert.equal(await est.locator('[data-out="cost-now"]').textContent(), "A$320");
-  assert.equal(await est.locator('[data-out="cold-revenue-month"]').textContent(), "A$28,125");
+  assert.equal(await est.locator('[data-out="cost-now"]').textContent(), "$320");
+  assert.equal(await est.locator('[data-out="cold-revenue-month"]').textContent(), "$28,125");
   console.log("✓ estimator without JavaScript: server-rendered defaults");
   await context.close();
 }

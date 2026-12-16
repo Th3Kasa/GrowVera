@@ -13,7 +13,7 @@
  *  3. Redirect table: fixed old paths must return 308 in one hop to their target.
  *  4. Purge: the visible text (scripts, styles and tags stripped) of each page
  *     must not contain retired copy. <title> and meta description must not
- *     contain "Full AI Visibility Audit" or "A$537".
+ *     contain "Full AI Visibility Audit" or "$537".
  *  5. Identity: every non-/admin page shows "ABN 50 329 139 726" and "© 2026 GrowVera".
  *
  * Self-test hook: LINK_CHECK_EXTRA_PURGE adds purge strings, separated by "|".
@@ -41,7 +41,7 @@ const REDIRECTS = [
 ];
 
 const PURGE = [
-  "All industries", "e.g. Plumber", "plumber", "clinic", "salon", "A$537",
+  "All industries", "e.g. Plumber", "plumber", "clinic", "salon", "$537",
   "Managed plan", "Sole trader", "sole trader", "Not registered for GST",
   "not registered for GST", "Online only", "online only",
   "No street address is published", "stores a request", "no promised turnaround",
@@ -51,7 +51,7 @@ const PURGE = [
 ];
 // The only allowed body mention: the /terms clause, when marked "(only if offered)".
 const TERMS_ALLOWED = "Full AI Visibility Audit (only if offered)";
-const META_BANNED = ["Full AI Visibility Audit", "A$537"];
+const META_BANNED = ["Full AI Visibility Audit", "$537"];
 
 const extra = (process.env.LINK_CHECK_EXTRA_PURGE || "").split("|").map((s) => s.trim()).filter(Boolean);
 PURGE.push(...extra);

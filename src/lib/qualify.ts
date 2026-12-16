@@ -6,9 +6,9 @@
  * /api/lead, so the browser and the server always agree.
  *
  * FitScore (written to Leads.FitScore and prefixed to the founder alert):
- *   A  asked for a call; or (typical job A$2,000+ or a team of 6+) and room
+ *   A  asked for a call; or (typical job $2,000+ or a team of 6+) and room
  *      for 5+ new jobs a month
- *   C  works alone, typical job under A$500 and room for under 5 new jobs a
+ *   C  works alone, typical job under $500 and room for under 5 new jobs a
  *      month (and did not ask for a call)
  *   B  everyone else
  * It is a triage hint for the founder, not a judgement shown to the visitor.
@@ -28,10 +28,10 @@ export const TEAM_SIZES = [
 ] as const satisfies readonly Choice[];
 
 export const JOB_VALUES = [
-  { value: "under-500", label: "Under A$500" },
-  { value: "500-2000", label: "A$500–2,000" },
-  { value: "2000-10000", label: "A$2,000–10,000" },
-  { value: "over-10000", label: "Over A$10,000" },
+  { value: "under-500", label: "Under $500" },
+  { value: "500-2000", label: "$500–2,000" },
+  { value: "2000-10000", label: "$2,000–10,000" },
+  { value: "over-10000", label: "Over $10,000" },
 ] as const satisfies readonly Choice[];
 
 export const CAPACITIES = [
@@ -117,8 +117,8 @@ export function fitScore(q: Qualification): FitScore {
 export function fitReason(q: Qualification): string {
   if (q.interest === "call") return "asked for a call";
   const score = fitScore(q);
-  if (score === "A") return `${BIG_JOB.has(q.jobValue) ? "typical job A$2,000+" : "team of 6+"} and room for 5+ new jobs a month`;
-  if (score === "C") return "works alone, typical job under A$500, room for under 5 new jobs a month";
+  if (score === "A") return `${BIG_JOB.has(q.jobValue) ? "typical job $2,000+" : "team of 6+"} and room for 5+ new jobs a month`;
+  if (score === "C") return "works alone, typical job under $500, room for under 5 new jobs a month";
   return "neither A nor C rule matched";
 }
 
@@ -184,9 +184,9 @@ export interface ScorecardNumberField {
 }
 
 export const SCORECARD_NUMBER_FIELDS: readonly ScorecardNumberField[] = [
-  { key: "avgJobValue", label: "Average job value (A$)", min: 0, max: 200000 },
+  { key: "avgJobValue", label: "Average job value ($)", min: 0, max: 200000 },
   { key: "leadsPerMonth", label: "New leads a month", min: 0, max: 2000 },
-  { key: "leadSpendPerMonth", label: "Spend on bought leads a month (A$)", min: 0, max: 200000 },
+  { key: "leadSpendPerMonth", label: "Spend on bought leads a month ($)", min: 0, max: 200000 },
   { key: "jobsWonPerMonth", label: "Jobs won a month from bought leads", min: 0, max: 2000 },
   { key: "openBatteryQuotes", label: "Open battery quotes due to install after 1 March 2027", min: 0, max: 2000, solarOnly: true },
 ];
@@ -210,7 +210,7 @@ export type ScorecardNumbersResult = { ok: true; value: ScorecardNumbers } | { o
 /**
  * Server-side check of the optional numbers. Blank or missing fields are omitted.
  * Otherwise the value must be a whole number (digits, optionally with thousands
- * commas, and a leading A$ or $ is ignored) within the field's limits.
+ * commas, and a leading $ is ignored) within the field's limits.
  */
 export function validateScorecardNumbers(body: Record<string, unknown>): ScorecardNumbersResult {
   const value: ScorecardNumbers = {};
@@ -230,14 +230,14 @@ export function validateScorecardNumbers(body: Record<string, unknown>): Scoreca
   return { ok: true, value };
 }
 
-/** Plain-text lines for the founder alert: "Average job value: A$15,000". Only the numbers given. */
+/** Plain-text lines for the founder alert: "Average job value: $15,000". Only the numbers given. */
 export function scorecardLines(n: ScorecardNumbers): string[] {
   const whole = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 0 });
   const lines: string[] = [];
   for (const f of SCORECARD_NUMBER_FIELDS) {
     const v = n[f.key];
     if (v == null) continue;
-    const shown = SCORECARD_MONEY_KEYS.has(f.key) ? `A$${whole.format(v)}` : whole.format(v);
+    const shown = SCORECARD_MONEY_KEYS.has(f.key) ? `$${whole.format(v)}` : whole.format(v);
     lines.push(`${SCORECARD_LINE_NAMES[f.key]}: ${shown}`);
   }
   return lines;

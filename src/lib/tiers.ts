@@ -62,9 +62,9 @@ export const FOUNDING_FREE_AUDITS = 10;
 
 /**
  * The public price ladder, in AUD. Display only: none of these is a checkout
- * offer. Owner decision 9 Dec 2026, names 12 Dec 2026 (docs/deliverable-check.md): Scorecard A$0,
- * Stop the Leaks A$990 one-off, Local Growth A$1,350 a month, Full Pipeline
- * A$2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
+ * offer. Owner decision 9 Dec 2026, names 12 Dec 2026 (docs/deliverable-check.md): Scorecard $0,
+ * Stop the Leaks $990 one-off, Local Growth $1,350 a month, Full Pipeline
+ * $2,450 a month. Paid plans are bought after a call, by a Stripe Payment Link
  * sent with the written scope (docs/retainer-scope-template.md).
  */
 export const PLAN_AMOUNTS = {
@@ -162,7 +162,7 @@ export function faqStructuredData(faqs: readonly Faq[] = visibleFaqs()) {
 }
 
 /**
- * Whether the A$537 Full Audit is on sale. Only the exact strings "1" or
+ * Whether the $537 Full Audit is on sale. Only the exact strings "1" or
  * "true" turn it on; anything else, including unset, is off. Off means: no
  * button or price on the site, no paid offer in JSON-LD, no upsell in reports,
  * emails or outreach, /buy/audit redirects to /audit and /api/checkout
@@ -190,13 +190,13 @@ export function getOffer(id: string): Offer | undefined {
   return OFFERS.find((o) => o.id === id);
 }
 
-/** Unambiguous AUD label. en-AU currency formatting often emits "$537", so the site says "A$537". */
+/** AUD price label for public copy: "$537". The currency is stated once per page (GST_LINE), so no "A" prefix. */
 export function formatAud(amount: number): string {
   const formatted = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(amount);
-  return formatted.includes("A$") ? formatted : formatted.replace("$", "A$");
+  return formatted.replace("A$", "$");
 }
 
-/** AUD label without the "A$" token, for the homepage meta description the SEO check constrains. */
+/** AUD label with an explicit "AUD" suffix, for the homepage meta description the SEO check constrains. */
 export function formatAudWords(amount: number): string {
   const amountLabel = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 0 }).format(amount);
   return `$${amountLabel} AUD`;

@@ -3,12 +3,12 @@
 > GrowVera is an Australian online business that gives Solar & Battery and HVAC installers a free Scorecard. It checks the website's enquiry and quote path, the Google rating and reviews next to nearby installers, and, as a bonus, how AI assistants answer customer questions. Paid work is optional and is agreed in writing before it starts.
 
 - Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
-- Free Scorecard (Enquiry & Visibility Scorecard): A$0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
+- Free Scorecard (Enquiry & Visibility Scorecard): $0. Sending the form records a request. A Scorecard is meant to check three things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers; (3) as a bonus, whether AI assistants name the business for 5 customer-style questions, and who they name instead. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
 - Prices, in Australian dollars:
-  - Enquiry & Visibility Scorecard: A$0.
-  - Stop the Leaks (the Enquiry Fix): A$990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan within 14 days of paying for the Enquiry Fix, the A$990 comes off your first month.
-  - Local Growth: from A$1,350 a month.
-  - Full Pipeline (recommended): from A$2,450 a month. Every lead source and every quote followed up.
+  - Enquiry & Visibility Scorecard: $0.
+  - Stop the Leaks (the Enquiry Fix): $990 one-off, for the problems the Scorecard found. The work list is agreed in writing before you pay. If you start a monthly plan within 14 days of paying for the Enquiry Fix, the $990 comes off your first month.
+  - Local Growth: from $1,350 a month.
+  - Full Pipeline (recommended): from $2,450 a month. Every lead source and every quote followed up.
   - Custom: for several regions or brands, quoted after a call.
   - Monthly plans are a flat monthly price, with no fee per kW, per kWh, per lead or per booked job. Any price above the starting price is agreed in writing before payment.
 - Scope: every paid plan starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.

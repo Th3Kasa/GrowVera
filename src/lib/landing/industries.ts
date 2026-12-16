@@ -310,6 +310,7 @@ export const INDUSTRIES: readonly Industry[] = [
       heading: "Hot-day enquiries do not wait. Start free, then agree the work in writing.",
       lead: "The Scorecard costs nothing, and every step after it is your call.",
       showGst: false,
+      audNote: true,
       stepText: {
         call: "Go through the Scorecard together, with your busy-season enquiry path in front of you.",
         fix: "A written work list for the enquiry form, phone number and Google profile, agreed before you pay.",
