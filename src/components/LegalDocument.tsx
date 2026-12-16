@@ -8,9 +8,9 @@ import { h1 } from "@/components/home/ui";
  * scripts/seo-html-check.mjs checks each rendered page against this map.
  */
 export const LEGAL_UPDATED = {
-  privacy: "14 December 2026",
-  terms: "15 December 2026",
-  disclaimer: "12 December 2026",
+  privacy: "16 December 2026",
+  terms: "16 December 2026",
+  disclaimer: "16 December 2026",
 } as const;
 export type LegalPage = keyof typeof LEGAL_UPDATED;
 
@@ -80,6 +80,7 @@ export function LegalDocument({
           {`Last updated: ${LEGAL_UPDATED[page]}`}
         </p>
         <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "1.75rem" }}>{lede}</p>
+        <LegalHub current={page} />
         {summary && summary.length > 0 && (
           <aside aria-labelledby="plain-english" style={boxStyle}>
             <h2 id="plain-english" style={boxHeading}>In plain English</h2>
@@ -149,6 +150,95 @@ export function Ul({ children }: { children: ReactNode }) {
     <ul style={{ ...copy, margin: "0 0 12px 1.2rem", padding: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
       {children}
     </ul>
+  );
+}
+
+const HUB: { page: LegalPage; href: string; title: string; covers: string; action: string }[] = [
+  {
+    page: "terms",
+    href: "/terms",
+    title: "Terms of Service",
+    covers: "Covers: services, fees and payment, refunds and cancellation, limitation of liability, the Founding Offer.",
+    action: "Read the Terms of Service",
+  },
+  {
+    page: "privacy",
+    href: "/privacy",
+    title: "Privacy Policy",
+    covers: "Covers: what we collect, how we use it, who we share it with, cookies and your browser, your rights.",
+    action: "Read the Privacy Policy",
+  },
+  {
+    page: "disclaimer",
+    href: "/disclaimer",
+    title: "Disclaimer",
+    covers: "Covers: no guaranteed Google ranking, no guaranteed AI-answer placement, reports are snapshots, consumer rights.",
+    action: "Read the Disclaimer",
+  },
+];
+
+export function LegalHub({ current }: { current: LegalPage }) {
+  return (
+    <nav aria-label="Legal documents" style={{ marginBottom: "2rem" }}>
+      <style>{`.legal-hub{grid-template-columns:1fr}@media (min-width:768px){.legal-hub{grid-template-columns:1fr 1fr}.legal-hub li:first-child{grid-column:1 / -1}}`}</style>
+      <h2
+        style={{
+          fontFamily: "var(--font-display)",
+          fontWeight: 700,
+          fontSize: "1.3rem",
+          color: "var(--color-text)",
+          letterSpacing: "0",
+          lineHeight: 1.25,
+          marginBottom: "0.75rem",
+        }}
+      >
+        Legal documents
+      </h2>
+      <p style={{ ...copy, fontSize: "1rem", marginBottom: "1rem" }}>
+        These three documents apply to the free Scorecard and to paid plans. If they differ on a refund or cancellation, the Terms of Service apply.
+      </p>
+      <ul className="legal-hub" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px" }}>
+        {HUB.map((d) => (
+          <li
+            key={d.page}
+            style={{
+              border: "1px solid var(--color-border-strong)",
+              borderRadius: "12px",
+              padding: "1rem 1.2rem",
+              background: d.page === current ? "var(--color-accent-soft)" : "var(--color-bg-card)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "4px",
+            }}
+          >
+            <h3
+              style={{
+                fontFamily: "var(--font-display)",
+                fontWeight: 700,
+                fontSize: "1.0625rem",
+                color: "var(--color-text)",
+                letterSpacing: "0",
+                lineHeight: 1.3,
+                margin: 0,
+              }}
+            >
+              {d.title}
+            </h3>
+            <p style={{ color: "var(--color-text-body)", fontSize: "1rem", lineHeight: 1.6, margin: 0 }}>{d.covers}</p>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", margin: 0 }}>{`Last updated ${LEGAL_UPDATED[d.page]}`}</p>
+            {d.page === current ? (
+              <span aria-current="page" style={{ display: "flex", alignItems: "center", minHeight: "44px", fontWeight: 700, color: "var(--color-text)" }}>
+                You are reading this document
+              </span>
+            ) : (
+              <Link href={d.href} className="gv-btn gv-btn--ghost" style={{ alignSelf: "flex-start", marginTop: "8px", minHeight: "44px" }}>
+                {d.action}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
