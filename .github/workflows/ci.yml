@@ -37,6 +37,8 @@ jobs:
         run: npm run cell:test
       - name: Lead generation system (offline fixtures, no network, no Places key)
         run: npm run leads:test
+      - name: Founding Offer count list (offline, node:sqlite)
+        run: npm run founding:test
       - name: Running-cost ledger
         run: npm run costs:test
       - name: SEO metadata regression

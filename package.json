@@ -20,6 +20,7 @@
     "payments:test": "tsx scripts/payments-test.ts",
     "renewal:test": "tsx scripts/renewal-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
+    "founding:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/founding-test.ts",
     "stakes:test": "tsx scripts/stakes-test.ts",
     "seo:check": "tsx --import ./scripts/next-cjs-interop.mjs scripts/seo-check.ts",
     "env:check": "tsx scripts/env-check.ts",

@@ -15,6 +15,7 @@
  *   Experiments  pipeline/optimizer.ts
  *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
  *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
+ *   FoundingClients, FoundingVisits  src/lib/foundingStore.ts (Founding Offer count, D1 only)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -255,6 +256,51 @@ export const SCHEMA: TableSpec[] = [
     required: false,
     purpose: "append-only outreach log (sends, replies, opt-outs, collector results; no email address), used when outreach runs on GitHub Actions",
     fields: [f("LeadId"), f("Type"), f("At", "dateTime"), f("Data", "longText", true, "the event as JSON")],
+  },
+  {
+    key: "foundingClients",
+    defaultName: "FoundingClients",
+    required: false,
+    purpose: "Founding Offer clients: scope, 60-day window, per-client webhook secret and read-only view token (no homeowner details)",
+    fields: [
+      f("ClientId", "text", false, "Leads LeadId, when the client is also a lead"),
+      f("Business"),
+      f("Trade", "text", true, "comma-separated trades in scope, e.g. solar,battery"),
+      f("Areas", "longText", true, "JSON array of allowed suburbs and 4-digit postcodes"),
+      f("StartDate", "dateTime", true, "when the first ad went live"),
+      f("EndDate", "dateTime", true, "midnight Sydney time on day 60, plus paused days"),
+      f("PausedDays", "number"),
+      f("Status", "select", true, "setup | live | paused | won | ended"),
+      f("Target", "number"),
+      f("ViewToken", "text", true, "random; the client's read-only count page"),
+      f("WebhookSecret", "text", true, "random, per client; verifies Cal.com X-Cal-Signature-256"),
+      f("Salt", "text", true, "random; salts the repeat-detection hashes"),
+      f("RepeatHashing", "checkbox", false, "off by default: when on, salted hashes of email, phone and address are stored for repeat detection (needs approved Privacy wording)"),
+      f("Options", "longText", false, "JSON: requireAdSource, adSources"),
+      f("Notes", "longText", false),
+    ],
+  },
+  {
+    key: "foundingVisits",
+    defaultName: "FoundingVisits",
+    required: false,
+    purpose: "Founding Offer booked quote visits: reference, dates, suburb and salted hashes only (never names, emails, phones or addresses)",
+    fields: [
+      f("FoundingClientId"),
+      f("BookingRef"),
+      f("BookedAt", "dateTime"),
+      f("VisitAt", "dateTime"),
+      f("Suburb"),
+      f("Postcode"),
+      f("Source"),
+      f("PersonHash", "text", true, "salted SHA-256 of the normalised email"),
+      f("PhoneHash", "text", false, "salted SHA-256 of the normalised phone"),
+      f("PropertyHash", "text", true, "salted SHA-256 of the normalised address and postcode"),
+      f("Status", "select", true, "counted | excluded | cancelled"),
+      f("ExcludeReason", "select", false, "repeat | out_of_area | out_of_trade | fake | not_from_ads | homeowner_cancelled"),
+      f("Note", "longText", false),
+      f("CreatedAt", "dateTime"),
+    ],
   },
 ];
 

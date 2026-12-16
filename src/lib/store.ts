@@ -43,6 +43,8 @@ export const TABLES = {
   prospectLeads: name("prospectLeads"),
   outreachQueue: name("outreachQueue"),
   outreachEvents: name("outreachEvents"),
+  foundingClients: name("foundingClients"),
+  foundingVisits: name("foundingVisits"),
 };
 
 /** Whether the active backend is reachable (callers degrade gracefully when not). */
