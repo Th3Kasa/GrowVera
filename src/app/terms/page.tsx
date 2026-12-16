@@ -7,7 +7,7 @@ import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
 export const metadata = pageMetadata({
   path: "/terms",
   title: "Terms of Service",
-  description: "Terms for the free GrowVera Scorecard and paid plans, including payments, refunds and Australian Consumer Law.",
+  description: "Terms for the free GrowVera Scorecard and monthly packages, including payments, cancellation and Australian Consumer Law.",
 });
 
 export default function TermsPage() {
@@ -18,9 +18,9 @@ export default function TermsPage() {
       page="terms"
       summary={[
         { text: "The Scorecard is free.", clause: "3" },
-        { text: "Paid plans are priced in Australian dollars, with no GST added.", clause: "5" },
-        { text: "Local Growth has a 3-month minimum term, then runs month to month. Full Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
-        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Local Growth inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
+        { text: "The packages are Booked, Booked Plus and Booked Ultra, from $990, $1,650 and $2,950 a month. Prices are in Australian dollars, with no GST added. There is no setup fee and no fee per kW, lead or visit.", clause: "3" },
+        { text: "Every package runs month to month from the first monthly payment, with no minimum term.", clause: "6", label: "Clause 6(d)" },
+        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for.", clause: "6", label: "Clause 6(d)" },
         { text: "Pages and content we publish for you under a written scope become yours once paid for, and stay yours if the engagement ends. Our software, methods and templates stay ours, and we cannot give you third-party material we do not own.", clause: "8" },
         { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue. Nothing on the website, in an email or in a report adds a promise these Terms do not make.", clause: "4" },
         { text: "To the extent the law allows, each party's liability for a claim about a service is limited to the fees paid for it, and neither party is liable for indirect loss such as lost profit.", clause: "13" },
@@ -29,7 +29,7 @@ export default function TermsPage() {
         { text: "The Founding Offer: no GrowVera fee until you have 10 booked quote visits from the ads we run for you, within 60 days. Ad spend is yours, paid to Meta. We do not guarantee any number of visits.", clause: "20" },
       ]}
       title="Terms of Service"
-      lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid plans. Prices are in Australian dollars (AUD), and no GST is added."
+      lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid packages. Prices are in Australian dollars (AUD), and no GST is added."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -57,18 +57,18 @@ export default function TermsPage() {
         <P>
           (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
         </P>
-        {/* Plan names and prices follow WS2's ladder (src/lib/plans.ts, branch claude/ws2-offer-scorecard). Keep them in step. */}
+        {/* Package names and prices follow src/lib/plans.ts. WS2 will rename the plans there: keep these in step. */}
         <P>
-          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is $990 one-off. Local Growth is from $1,350 a month. Full Pipeline is from $2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Local Growth has a 3-month minimum term. Full Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Packages. Booked is from $990 a month. Booked Plus is from $1,650 a month. Booked Ultra is from $2,950 a month, and adds Google search ads. The monthly price for your package is the one in your written scope. No GST is added to these prices. The packages renew automatically each month, and Stripe charges your card each month until the package is cancelled. Every package runs month to month from your first monthly payment, with no minimum term. There is no setup fee and no fee per kW, lead or visit. You pay ad spend directly to Meta, and to Google for Booked Ultra. It never passes through us and is not part of our fee. Clause 6(d) sets out renewal reminders and how to cancel.
         </P>
         <P>
-          Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
+          Each package is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
         </P>
         <P>
-          (c) Founding Offer. A limited offer for the first 3 businesses we accept, set out in clause 20.
+          (c) Founding Offer. A limited offer for the first 5 businesses we accept, set out in clause 20.
         </P>
         <P>
-          The monthly plans in clause 3(b) are ongoing until cancelled under clause 6(d).
+          The packages in clause 3(b) are ongoing until cancelled under clause 6(d).
         </P>
         <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree.</P>
         <P>
@@ -90,7 +90,7 @@ export default function TermsPage() {
 
       <LegalSection title="5. Fees and payment">
         <P>
-          All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD: Stop the Leaks once, before the work starts, and a monthly plan each month. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, Stripe's payment references and the contact details Stripe returns.
+          All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD, each month for a package. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, Stripe's payment references and the contact details Stripe returns.
         </P>
         <P>
           Prices are GST-free. No GST is added to our prices, and Stripe does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
@@ -115,19 +115,14 @@ export default function TermsPage() {
         <P>
           (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
         </P>
-        <P>(d) Monthly plans.</P>
+        <P>(d) Packages.</P>
         <Ul>
           <li><strong>Renewal reminder.</strong> We email you at least 7 days before each monthly charge, at the email address we hold for you. The email gives the plan, the amount in AUD, the charge date and how to cancel.</li>
-          <li><strong>Minimum term.</strong> Local Growth has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Full Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
+          <li><strong>No minimum term.</strong> Every package runs month to month from the first monthly payment, with no minimum term. There is no exit fee.</li>
           <li><strong>Cancelling.</strong> You can cancel at any time by emailing <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or replying to any of our emails. Cancellation takes effect at the end of the month you have paid for. We do not charge you after that, and there is no cancellation or exit fee.</li>
-          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Local Growth before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
-          <li><strong>Leaving in month 1.</strong> If we do not deliver the work the written scope sets for the first month by the date it gives, and the delay is not caused by you, you can leave at the end of that month by telling us by email before your second monthly charge. There is then no minimum term and no exit fee.</li>
-          <li><strong>If we breach these Terms.</strong> If you end a plan under clause 16 because of our material breach, the rest of the minimum term is not payable, and we refund any fee you paid for a period after the date the plan ends.</li>
-          <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the plan before the change applies, with no exit fee, and the rest of the minimum term is not payable.</li>
+          <li><strong>If we breach these Terms.</strong> If you end a package under clause 16 because of our material breach, we refund any fee you paid for a period after the date the package ends.</li>
+          <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the package before the change applies, with no exit fee.</li>
         </Ul>
-        <P>
-          (e) Stop the Leaks delivery. We deliver the agreed work list in the written scope within 7 days of scope sign-off, once you have given us the access it lists. If an item is late and the delay is not caused by you, we refund the late part: the part of the fee the written scope gives for that item. This is in addition to your rights under the Australian Consumer Law.
-        </P>
         <P>
           Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
         </P>
@@ -163,7 +158,7 @@ export default function TermsPage() {
           We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth).
         </P>
         <P>
-          Your customer data. You control the personal information of your customers. Where our work needs it, we access it only inside systems you own, using access you give us and can remove at any time, and only to deliver the agreed work. We do not copy it into our own systems or use it for any other purpose. If we become aware of unauthorised access to it through our account, we will tell you promptly so you can meet your own obligations. When the work ends, you remove our access.
+          Your customer data. You control the personal information of your customers. Where our work needs it, we access it only inside systems you own, using access you give us and can remove at any time, and only to deliver the agreed work. We do not copy it into our own systems or use it for any other purpose. The exception is the Founding Offer count records in clause 20(b), as the Privacy Policy describes. If we become aware of unauthorised access to it through our account, we will tell you promptly so you can meet your own obligations. When the work ends, you remove our access.
         </P>
         <P>
           Follow-up and review-request messages we set up are sent from your systems, to your customers, in your name. You confirm you have a lawful basis to contact those customers and that doing so complies with the Spam Act 2003 (Cth) and the Privacy Act.
@@ -225,7 +220,7 @@ export default function TermsPage() {
         </P>
         <P>Work already published to your website or profiles remains yours if clause 8 says it does. Where a refund is required, it is paid through Stripe when the original payment was by card.</P>
         <P>
-          Ending the engagement does not change what you have already paid for. If you end it because of our breach, clause 6(d) applies and the rest of any minimum term is not payable. If we end it for a reason other than your breach, the rest of any minimum term is not payable either.
+          Ending the engagement does not change what you have already paid for. If you end it because of our breach, clause 6(d) applies and we refund any fee you paid for a period after the date the package ends. If we end it for a reason other than your breach, we also refund any fee you paid for a period after the date it ends.
         </P>
       </LegalSection>
 
@@ -234,7 +229,7 @@ export default function TermsPage() {
           We may update these Terms by posting a new version on this page and changing the date. If a change affects a plan you already have, we email you at least 30 days before it applies to you.
         </P>
         <P>
-          A change that is to your detriment does not apply to a plan you already have during its minimum term unless you agree in writing. After the minimum term, it applies from your first monthly renewal at least 30 days after our email, and you can end the plan before then with no exit fee (clause 6(d)). A change never reduces the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires it or you agree. Silence is not agreement to a change that reduces a right you already have.
+          A change that is to your detriment applies to a package you already have only from your first monthly renewal at least 30 days after our email, and you can end the package before then with no exit fee (clause 6(d)). A change never reduces the price, refund rights or consumer guarantees of a service you have already paid for, unless the law requires it or you agree. Silence is not agreement to a change that reduces a right you already have.
         </P>
       </LegalSection>
 
@@ -256,7 +251,7 @@ export default function TermsPage() {
 
       <LegalSection title="20. Founding Offer">
         <P>
-          (a) What it is. The Founding Offer is a limited offer for the first 3 businesses we accept in writing. We may decline an application. The offer closes when 3 places are taken. The written scope you sign before any ads run sets out the details below.
+          (a) What it is. The Founding Offer is a limited offer for up to 5 businesses we accept in writing. They are solar, battery or ducted HVAC installers. We open places in stages. We may decline an application. The offer closes when 5 places are taken. During the 60 days our work is the work of the Booked package, as set out in the written scope. The written scope you sign before any ads run sets out the details below.
         </P>
         <P>
           (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake.
@@ -274,10 +269,10 @@ export default function TermsPage() {
           (d) Ad spend. The daily or monthly ad budget is agreed in the scope. You pay it directly to Meta from your own ad account. It never passes through us, we do not mark it up, and it is owed to Meta whatever the result. It is not part of our fee.
         </P>
         <P>
-          (e) Our price. At our first meeting, and before any ad runs, we agree in writing which plan you move to (Local Growth or Full Pipeline) and its monthly price. It is recorded in the scope.
+          (e) Our price. At our first meeting, and before any ad runs, we agree in writing which package you move to (Booked, Booked Plus or Booked Ultra) and its monthly price. It is recorded in the scope.
         </P>
         <P>
-          (f) Reaching 10. When the 10th booked quote visit is counted within the 60 days, we email you the count. From then you are a client on the plan and price agreed in (e). These Terms apply to that plan as they do to any client, including clause 6(d). For Local Growth, the 3-month minimum term runs from your first monthly payment. Your first monthly payment is due 7 days after our email.
+          (f) Reaching 10. When the 10th booked quote visit is counted within the 60 days, we email you the count. From then you are a client on the package and price agreed in (e). These Terms apply to that package as they do to any client, including clause 6(d). Every package runs month to month from the first monthly payment, with no minimum term. Your first monthly payment is due 7 days after our email.
         </P>
         <P>
           (g) Not reaching 10. If fewer than 10 booked quote visits are counted by the end of the 60 days, the Founding Offer finishes and you owe us nothing for our work. The ad spend paid to Meta stays yours to bear. What we set up in your accounts stays yours. We remove our access unless you ask us to continue on a paid plan by a new written agreement.

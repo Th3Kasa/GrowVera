@@ -195,7 +195,7 @@ export function LegalHub({ current }: { current: LegalPage }) {
         Legal documents
       </h2>
       <p style={{ ...copy, fontSize: "1rem", marginBottom: "1rem" }}>
-        These three documents apply to the free Scorecard and to paid plans. If they differ on a refund or cancellation, the Terms of Service apply.
+        These three documents apply to the free Scorecard and to the packages. If they differ on a refund or cancellation, the Terms of Service apply.
       </p>
       <ul className="legal-hub" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px" }}>
         {HUB.map((d) => (
@@ -244,7 +244,7 @@ export function LegalHub({ current }: { current: LegalPage }) {
 
 const RELATED: { page: LegalPage; href: string; label: string; blurb: string }[] = [
   { page: "privacy", href: "/privacy", label: "Privacy Policy", blurb: "What we collect, why, and your rights." },
-  { page: "terms", href: "/terms", label: "Terms of Service", blurb: "Plans, payment, cancellation and ownership." },
+  { page: "terms", href: "/terms", label: "Terms of Service", blurb: "Packages, payment, cancellation and ownership." },
   { page: "disclaimer", href: "/disclaimer", label: "Disclaimer", blurb: "No guaranteed ranking or AI placement." },
 ];
 
