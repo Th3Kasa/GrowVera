@@ -12,7 +12,7 @@ Clause 20(b) has two bracketed options. Pick one and delete the other and the br
 - Option 1, booked: a booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.
 - Option 2, attended: a booking counts once the visit takes place, or if you cancel or do not attend. A homeowner's cancellation or no-show does not count.
 
-WS3 recommends Option 2 wording behaviour under the 'booked' name only if the site copy also changes to 'attended'; otherwise use Option 1 so the terms match the site's word 'booked'. Mixing 'booked' on the site with an attended count in the terms risks the copy and the contract saying different things.
+Recommendation: use the same word on the site and in the Terms. If the owner keeps 'booked' on the site, choose Option 1, so a booking counts when it is made and not cancelled by the homeowner. If the owner prefers Option 2, which only counts visits that take place (or that you cancel or miss), change the site copy to 'attended' as well. Option 2 is fairer to the installer; Option 1 matches the current site copy. The owner decides.
 
 The patch ships with both options in the text so the owner sees them. It must not go live with the brackets still in.
 
@@ -29,7 +29,7 @@ Owner facts: F1 = 10 booked quote visits in 60 days. F2 = ad spend paid to Meta 
 | L5 | Terms | 20(b) first paragraph | (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake. | F1, F6 | Defines the unit that triggers the fee. |
 | L6 | Terms | 20(b) Option 1 | [Option 1, booked: a booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.] | F1 | Owner choice. |
 | L7 | Terms | 20(b) Option 2 | [Option 2, attended: a booking counts once the visit takes place, or if you cancel or do not attend. A homeowner's cancellation or no-show does not count.] | F1 | Owner choice. |
-| L8 | Terms | 20(b) last paragraph | We keep a count you can see at any time. It lists each counted booking by date, booking reference and suburb. | F1 | Makes the count checkable. Matches the Privacy count list (L17). |
+| L8 | Terms | 20(b) last paragraph | We keep a count you can see at any time. It lists each counted booking by date, booking reference and suburb. | F1 | Makes the count checkable. Matches the Privacy count list (L19). |
 | L9 | Terms | 20(c) | (c) The 60 days. The 60 days start on the day your first ad goes live, after the scope is signed, the price is agreed and we have the access in (j). They end at midnight Sydney time on day 60. Days when the ads are off at your request, because your ad account or payment method is paused, or because you removed our access, do not count towards the 60. We tell you in writing when that happens. | F1, F4, F8 | Fixes start, end and pauses. |
 | L10 | Terms | 20(d) | (d) Ad spend. The daily or monthly ad budget is agreed in the scope. You pay it directly to Meta from your own ad account. It never passes through us, we do not mark it up, and it is owed to Meta whatever the result. It is not part of our fee. | F2 | Ad spend stays with the installer. |
 | L11 | Terms | 20(e) | (e) Our price. At our first meeting, and before any ad runs, we agree in writing which plan you move to (Local Growth or Full Pipeline) and its monthly price. It is recorded in the scope. | F4 | Price set before ads. Plan names from src/lib/plans.ts. |
@@ -44,9 +44,32 @@ Owner facts: F1 = 10 booked quote visits in 60 days. F2 = ad spend paid to Meta 
 | L20 | Privacy | Section 2, after "Your customers' details." paragraph | The Founding Offer count list in Terms clause 20(b) holds no names or contact details. | F8 | That paragraph says "We don't copy your customers' details", so the count list is cross-referenced. |
 | L21 | Privacy | Section 5 provider list, before Zoho Mail | Meta (Facebook and Instagram) runs the ads in your own ad account and collects homeowner enquiries there, under Meta's own terms and privacy policy. It is your account. We act in it with the access you give us. | F2, F8 | Names Meta as a provider. |
 | L22 | Disclaimer | Section 5, after the reviews paragraph | The Founding Offer (Terms clause 20) sets when our fee starts. It is not a promise of any number of quote visits, jobs or revenue. | Claims rules | |
-| L23 | Disclaimer | Section 6, after the examples sentence | If a case-study video is published, it says that the work was free while we proved the offer. | F7 | |
-| L24 | Legal hub | Terms card, "Covers" line (LegalDocument.tsx) | Covers: services, fees and payment, refunds and cancellation, limitation of liability, the Founding Offer. | Clause 20 | "Ending the engagement" drops out to keep 5 topics. |
-| L25 | Legal hub | New LegalHub block under the lede, on all three legal pages | Heading "Legal documents", intro, three cards (title, Covers line, Last updated, ghost button "Read the ..."), copied from the ws3-legal hub patch, applied by hand to main. | Hub design | The patch applied cleanly to main's current file. Only the Terms Covers line differs from that patch. The Privacy and Disclaimer cards are unchanged from it. |
+| L23 | Disclaimer | Section 6, last sentence added (changed line) | BEFORE: You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a solar installer in Penrith) are illustrations, not findings about a real business.<br>AFTER: You remain responsible for how you spend money, how you describe your business, and whether you act on a report. Examples on the site (such as a solar installer in Penrith) are illustrations, not findings about a real business. If a case-study video is published, it says that the work was free while we proved the offer. | F7 | The existing text is unchanged. Only the last sentence is added. |
+| L24 | Legal hub | nav aria-label | Legal documents | Hub (all three pages) |  |
+| L25 | Legal hub | Heading (h2) | Legal documents | Hub |  |
+| L26 | Legal hub | Intro sentence | These three documents apply to the free Scorecard and to paid plans. If they differ on a refund or cancellation, the Terms of Service apply. | Terms clause 2 |  |
+| L27 | Legal hub | Card title, Terms | Terms of Service | Terms |  |
+| L28 | Legal hub | Card title, Privacy | Privacy Policy | Privacy |  |
+| L29 | Legal hub | Card title, Disclaimer | Disclaimer | Disclaimer |  |
+| L30 | Legal hub | Covers line, Terms | Covers: services, fees and payment, refunds and cancellation, limitation of liability, the Founding Offer. | Terms clauses 3, 5, 6, 13, 20 | Only line that differs from the hub design. "Ending the engagement" drops out to keep 5 topics. |
+| L31 | Legal hub | Covers line, Privacy | Covers: what we collect, how we use it, who we share it with, cookies and your browser, your rights. | Privacy clauses 2, 3, 5, 6, 8 |  |
+| L32 | Legal hub | Covers line, Disclaimer | Covers: no guaranteed Google ranking, no guaranteed AI-answer placement, reports are snapshots, consumer rights. | Disclaimer clauses 2, 3, 4, 7 |  |
+| L33 | Legal hub | Last updated format | Last updated <date> (date from LEGAL_UPDATED for that page) | LEGAL_UPDATED | Set at build time. |
+| L34 | Legal hub | Action label, Terms | Read the Terms of Service | Link to /terms |  |
+| L35 | Legal hub | Action label, Privacy | Read the Privacy Policy | Link to /privacy |  |
+| L36 | Legal hub | Action label, Disclaimer | Read the Disclaimer | Link to /disclaimer |  |
+| L37 | Legal hub | Current page marker | You are reading this document | Hub | Shown instead of the action label on the current page. |
+
+Apostrophes are shown as typed; the source uses the HTML entity &apos; where JSX needs it.
+
+Hub design: the hub passed the design-loop critics in the closed PR #102 (`ws3.md` on this branch). Only the Terms Covers line (L30) differs from that design. Rows L24 to L37 are copied from the `LegalDocument.tsx` hunk of the patch, applied by hand to main.
+
+## Owner to confirm
+
+- Booked or attended (see the decision above).
+- First monthly payment due 7 days after the count email (20(f)).
+- Video take-down within 14 days (20(i)).
+- The 60-day pause rules in 20(c).
 
 Wording changes made to pass checks: clause 20(g) says "the Founding Offer finishes" (the claims guard flags "offer ends" as urgency). Meaning is unchanged. Clause 20(a) keeps "the offer closes when 3 places are taken", which the guard accepts: owner may prefer to soften it.
 
