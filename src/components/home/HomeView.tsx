@@ -33,7 +33,7 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
 
 /** The deal, one line each. The owner's terms, word for word where possible. */
 const DEAL = [
-  { label: "My fee until we hit 10", value: "A$0" },
+  { label: "My fee until we hit 10", value: "$0" },
   { label: "Ad budget", value: "Yours, paid straight to Meta" },
   { label: "After 10 booked quote visits", value: "The price we agreed at our first meeting" },
   { label: "If we don't hit 10", value: "You owe me nothing" },
@@ -126,7 +126,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               Every booked visit is a homeowner who wants a price from you, at their place, at a time they picked. Put more of those in the calendar and more of them turn into signed jobs.
             </p>
             <p style={{ ...body, margin: "1rem 0 0", maxWidth: "34rem" }}>
-              Here&apos;s a made-up example. Say you win 1 in 4 quotes and your average job is A$10,000. Ten extra quote visits could mean two or three extra jobs. Put in your own numbers. It&apos;s an example, not a promise.
+              Here&apos;s a made-up example. Say you win 1 in 4 quotes and your average job is $10,000. Ten extra quote visits could mean two or three extra jobs. Put in your own numbers. It&apos;s an example, not a promise.
             </p>
           </div>
           <div className="lg:col-span-6">

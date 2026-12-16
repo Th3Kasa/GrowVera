@@ -40,7 +40,7 @@ export const PUBLIC_STATS: readonly PublicStat[] = [
   // render it with getStat("first-quote") (see git history for the old entry and its two placements).
   {
     id: "solarquotes-lead",
-    figure: "A$60",
+    figure: "$60",
     text: "ex GST is what SolarQuotes charges an installer for one solar lead, shared with up to three installers.",
     source: "SolarQuotes lead pricing article",
     date: "June 2026",

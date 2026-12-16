@@ -168,7 +168,7 @@ async function main() {
     console.log("✓ switch off: checkout 503, /buy/* → /audit, JSON-LD free offer only");
   }
 
-  // ===== 2. Payment gate: switch ON restores the A$537 checkout
+  // ===== 2. Payment gate: switch ON restores the $537 checkout
   {
     process.env.PAID_AUDIT_ENABLED = "1";
     const blank = await checkoutReq({ ...auditBody, trade: " " });
@@ -214,7 +214,7 @@ async function main() {
     delete process.env.PAID_AUDIT_ENABLED;
     delete process.env.STRIPE_SECRET_KEY;
     leads().length = 0;
-    console.log("✓ switch on: A$537 AUD checkout, /buy/audit → Checkout, JSON-LD lists the paid Offer; only \"1\"/\"true\" enable");
+    console.log("✓ switch on: $537 AUD checkout, /buy/audit → Checkout, JSON-LD lists the paid Offer; only \"1\"/\"true\" enable");
   }
 
   // ===== 3. Webhook: configuration and signatures

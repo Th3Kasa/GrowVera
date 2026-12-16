@@ -339,7 +339,7 @@ footer :focus-visible { outline-color: var(--accent-300); }
 }
 .gv-field:hover { border-color: var(--ink-700); }
 .gv-field:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: var(--color-accent); border-radius: 0.75rem; }
-/* Estimator fields: A$ before or % after the number, inside the field (src/components/StakeEstimator.tsx). */
+/* Estimator fields: $ before or % after the number, inside the field (src/components/StakeEstimator.tsx). */
 .gv-adorn { position: relative; }
 .gv-adorn::after { content: attr(data-adorn); position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.95rem; font-weight: 600; color: var(--color-text-muted); pointer-events: none; }
 .gv-adorn--pre::after { left: 0.9rem; }

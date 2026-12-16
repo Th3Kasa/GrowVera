@@ -1,8 +1,8 @@
 /**
  * Public wording for the price ladder (WS2 offer, 12 Dec 2026; restructure 15 Dec 2026,
  * docs/research/2026-12-growvera-differentiation-strategy.md, owner decisions D1 to D4):
- * Enquiry & Visibility Scorecard A$0 · Stop the Leaks A$990 one-off ·
- * Local Growth from A$1,350 a month (3-month minimum) · Full Pipeline from A$2,450 a month
+ * Enquiry & Visibility Scorecard $0 · Stop the Leaks $990 one-off ·
+ * Local Growth from $1,350 a month (3-month minimum) · Full Pipeline from $2,450 a month
  * (month to month) · Custom for several regions or brands, quoted after a call.
  * Plan ids (overhaul, capture, pipeline) are unchanged: payments and records use them.
  * Public URLs use the slug (/book?plan=stop-the-leaks), and the id is still accepted.
@@ -24,7 +24,7 @@ export const PRICING_DESCRIPTION =
   "Solar and HVAC installer marketing prices in AUD: free Scorecard, a one-off Enquiry Fix and flat monthly plans. No fee per kW or per lead.";
 
 /** Research-dependent (docs/research/2026-12-ws2-textback-speed-to-lead.md). Correct it here only. */
-/** Live AU text-back tools that work alongside the client's existing number run about A$40 to A$49 a month (checked 12 Dec 2026). */
+/** Live AU text-back tools that work alongside the client's existing number run about $40 to $49 a month (checked 12 Dec 2026). */
 export const TEXT_BACK_MONTHLY_AUD = { low: 40, high: 49 } as const;
 
 /**
@@ -287,7 +287,7 @@ export function getPlan(id: PlanId): PublicPlan {
 /** The three paid plans, in ladder order: Stop the Leaks, Local Growth, Full Pipeline. */
 export const PAID_PLANS: readonly PublicPlan[] = PUBLIC_PLANS.filter((p) => p.price.kind !== "free");
 
-/** The big number: "A$0", "A$990", "A$1,350". */
+/** The big number: "$0", "$990", "$1,350". */
 export function planPriceLabel(plan: PublicPlan): string {
   if (plan.price.kind === "free") return formatAud(0);
   return formatAud(plan.price.amount);
@@ -300,7 +300,7 @@ export function planPriceNote(plan: PublicPlan): string {
   return plan.price.minMonths > 0 ? `a month · ${plan.price.minMonths}-month minimum` : "a month · month to month";
 }
 
-/** Public marketing label for a plan's price: monthly plans are starting prices ("from A$1,350 a month"). Client paperwork uses planPriceLong. */
+/** Public marketing label for a plan's price: monthly plans are starting prices ("from $1,350 a month"). Client paperwork uses planPriceLong. */
 export function planPriceFrom(plan: PublicPlan): string {
   return plan.price.kind === "monthly" ? `from ${planPriceLong(plan)}` : planPriceLong(plan);
 }
@@ -325,7 +325,7 @@ export function sizeBands(): readonly { size: string; plan: string; price: strin
   ];
 }
 
-/** "A$0", "A$990 one-off", "A$1,350 a month": the price in one label, for tables and strips. */
+/** "$0", "$990 one-off", "$1,350 a month": the price in one label, for tables and strips. */
 export function planPriceLong(plan: PublicPlan): string {
   if (plan.price.kind === "one_off") return `${planPriceLabel(plan)} one-off`;
   if (plan.price.kind === "monthly") return `${planPriceLabel(plan)} a month`;
@@ -513,7 +513,7 @@ export function pricingStructuredData() {
           { "@type": "ListItem", position: 2, name: PRICING_TITLE, item: `${SITE_URL}${PRICING_PATH}` },
         ] },
       },
-      // The free Scorecard is the global Service `${SITE_URL}/#service` (src/lib/site.ts), which already carries its A$0 Offer.
+      // The free Scorecard is the global Service `${SITE_URL}/#service` (src/lib/site.ts), which already carries its $0 Offer.
       // Reference it here instead of emitting a second Service for the same product.
       { "@id": `${SITE_URL}/#service` },
       ...PAID_PLANS.map((plan) => ({

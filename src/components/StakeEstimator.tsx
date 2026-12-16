@@ -21,7 +21,7 @@ type Raw = Record<keyof StakeInputs, string>;
  * "What are leads that go cold worth to you?": the visitor's own lead numbers in,
  * their own arithmetic out (src/lib/stakes.ts). The leak is one input they recognise,
  * the share of leads that go cold, not a second close rate to guess. Inputs sit left in an even two-column
- * grid with A$ and % inside the fields; the results, and the next step (`cta`), sit in a card on the right.
+ * grid with $ and % inside the fields; the results, and the next step (`cta`), sit in a card on the right.
  * Nothing is sent anywhere.
  * Server-rendered with the defaults, so it reads sensibly before (or without) JavaScript.
  */
@@ -82,7 +82,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
           <div>
             <label htmlFor={fid("job")} style={label}>Average job value</label>
-            <div className="gv-adorn gv-adorn--pre" data-adorn="A$">
+            <div className="gv-adorn gv-adorn--pre" data-adorn="$">
               <input id={fid("job")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.jobValue.min} max={STAKE_LIMITS.jobValue.max} step={STAKE_LIMITS.jobValue.step} value={raw.jobValue} onChange={typedJob} aria-invalid={adjusted("jobValue") || undefined} aria-describedby={fid("job-hint")} />
             </div>
             <p id={fid("job-hint")} style={hint}>
@@ -99,11 +99,11 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
 
           <div>
             <label htmlFor={fid("cpl")} style={label}>Cost per lead</label>
-            <div className="gv-adorn gv-adorn--pre" data-adorn="A$">
+            <div className="gv-adorn gv-adorn--pre" data-adorn="$">
               <input id={fid("cpl")} className="gv-field tnum" type="number" inputMode="numeric" min={STAKE_LIMITS.costPerLead.min} max={STAKE_LIMITS.costPerLead.max} step={1} value={raw.costPerLead} onChange={set("costPerLead")} aria-invalid={adjusted("costPerLead") || undefined} aria-describedby={fid("cpl-hint")} />
             </div>
             <p id={fid("cpl-hint")} style={hint}>
-              Default A$60, <a href={solarQuotes.url} target="_blank" rel="noopener noreferrer" className="gv-link">SolarQuotes&apos; published price per residential solar lead</a>.
+              Default $60, <a href={solarQuotes.url} target="_blank" rel="noopener noreferrer" className="gv-link">SolarQuotes&apos; published price per residential solar lead</a>.
             </p>
           </div>
 

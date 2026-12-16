@@ -33,7 +33,7 @@ export const DEFAULT_STEPS_COPY: StepsPricingCopy = {
 };
 
 const STEPS = [
-  { key: "scorecard", title: "Free Scorecard", price: "A$0", text: freeCheckLive() ? "Emailed to you by Basem." : "Checked by hand by Basem and emailed to you." },
+  { key: "scorecard", title: "Free Scorecard", price: "$0", text: freeCheckLive() ? "Emailed to you by Basem." : "Checked by hand by Basem and emailed to you." },
   { key: "call", title: "Quick call", price: "Free, optional", text: "Go through your Scorecard together." },
   { key: "fix", title: overhaulPlan.name, price: `${planPriceLabel(overhaulPlan)} one-off`, text: "Work list agreed in writing before you pay." },
   {
