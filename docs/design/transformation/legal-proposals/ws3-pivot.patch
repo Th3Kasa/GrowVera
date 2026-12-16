@@ -25,7 +25,7 @@ index 1c17746..fade5a2 100644
        </LegalSection>
  
 diff --git a/src/app/privacy/page.tsx b/src/app/privacy/page.tsx
-index ec3cdc7..193e933 100644
+index ec3cdc7..6c16d90 100644
 --- a/src/app/privacy/page.tsx
 +++ b/src/app/privacy/page.tsx
 @@ -63,7 +63,7 @@ export default function PrivacyPage() {
@@ -37,16 +37,19 @@ index ec3cdc7..193e933 100644
            </li>
            <li>
              <strong>If we contact your business first:</strong> your business name, trade, area and public phone from your Google Business Profile, your ABN details from the public ABN Lookup, the checks we ran on your public website, and the business email address your website shows. Either a person copies it from your website, or our software finds it on your own website: the software reads only your site (your home page and up to three of your contact, enquiry, quote or about pages on the same site), takes only an address published there for contacting the business, and skips your business if any page it reads says you don&apos;t want unsolicited messages, or if anything about the address is unclear. We don&apos;t use addresses from directories, social media or bought lists, and we don&apos;t guess addresses or test whether they work. For each address we keep a record of why we emailed: the address, the page it was on, the date and time we read the page, a short extract of the text around the address, a fingerprint of each page we read (so we can show the page was not changed later), the rule the address met, and the result of the check for a &quot;no unsolicited messages&quot; statement. We also keep the emails we send, any reply, and any opt-out (section 4).
-@@ -75,7 +75,7 @@ export default function PrivacyPage() {
+@@ -75,7 +75,10 @@ export default function PrivacyPage() {
              <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid, a payment reference and our enquiry reference. Stripe collects your card and billing details; we don&apos;t keep them.
            </li>
            <li>
 -            <strong>If you take the Founding Offer:</strong> we have the access in Terms clause 20(j). The homeowner enquiries and bookings your ads bring in stay in your Meta account, calendar and booking tool, and we see them only through that access. We keep only a count list (booking date, booking reference and suburb, with no names or contact details) to show you the count. If you agree to the case-study video, we also keep the recording, your name and your business name.
 +            <strong>If you take the Founding Offer:</strong> we have the access in Terms clause 20(j). The homeowner enquiries and bookings your ads bring in stay in your Meta account, calendar and booking tool. We see them through that access, with one exception: if your scope includes our instant reply, our server fetches the homeowner&apos;s email address from your Meta lead form when the enquiry arrives, uses it to send one email with your booking link, and does not keep it. We keep Meta&apos;s lead id, your Facebook Page id, the times a lead was received, first replied to and booked, and whether the homeowner turned up. We also keep a count list of booking date, visit date, booking reference, suburb, ad source tags and status. None of these hold a name, email address or phone number. We read the homeowner&apos;s postcode in memory only, to check the area, and do not keep it. If you agree, we tell Meta that a lead booked, using only Meta&apos;s lead id (Meta&apos;s Conversions API). If you agree to the case-study video, we also keep the recording, your name and your business name.
++          </li>
++          <li>
++            <strong>If you take a package:</strong> we work in your own Meta ad account and, for Booked Ultra, your own Google Ads account. We may set up a Meta pixel or Conversions API events, and retargeting audiences, in your accounts. Meta and Google hold the audiences. We do not receive or keep the identities in them. Where a booking is reported to Google by import, it uses Google&apos;s click ID only. We do not send Google a hashed email address or phone number. The homeowner enquiries, bookings and call lists stay in your systems. The instant reply and the Meta lead records described in the Founding Offer item above apply to packages too.
            </li>
            <li>
              <strong>If you email us:</strong> whatever you include.
-@@ -86,14 +86,17 @@ export default function PrivacyPage() {
+@@ -86,14 +89,17 @@ export default function PrivacyPage() {
          <P>
            <strong>Your customers&apos; details.</strong> When we work on your follow-up or review requests, we work inside your own systems, such as your CRM or job-management tool, with access you control. We don&apos;t copy your customers&apos; details into our systems, and you can remove our access at any time.
          </P>
@@ -66,7 +69,7 @@ index ec3cdc7..193e933 100644
            <li>run the reply-speed test, only if you asked for it;</li>
            <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
            <li>take payment, send renewal reminders, issue refunds and keep tax records;</li>
-@@ -102,9 +105,6 @@ export default function PrivacyPage() {
+@@ -102,9 +108,6 @@ export default function PrivacyPage() {
            <li>keep a do-not-contact list so we never send marketing email to an address that opted out;</li>
            <li>meet our legal duties.</li>
          </Ul>
@@ -76,7 +79,7 @@ index ec3cdc7..193e933 100644
          <P>
            <strong>Decisions our software makes.</strong> Some choices are made by our software, without a person deciding each one:
          </P>
-@@ -112,7 +112,7 @@ export default function PrivacyPage() {
+@@ -112,7 +115,7 @@ export default function PrivacyPage() {
            <li>which local businesses to check and contact first, scored from their public listing (trade, area, Google rating, review count and whether they have a website);</li>
            <li>whether an email address found on a business&apos;s website may be used, by the rules in section 2 (if any rule is not met, the business is skipped);</li>
            <li>when first-contact emails and follow-ups are sent. {SITE.founderFirstName} reads and approves the first three first-contact emails before any is sent. After that, the software sends them on its own, within the limits in section 4, and {SITE.founderFirstName} checks a sample of sent emails every week. Any reply, opt-out or bounce stops the emails to that business;</li>
@@ -85,7 +88,7 @@ index ec3cdc7..193e933 100644
          </Ul>
          <P>
            A language model writes parts of the Scorecard and of our emails. None of these choices decides whether you can buy from us, what you pay or your legal rights: {SITE.founderFirstName} agrees every paid plan and its price with you. If you want to know how software was involved in something we sent you, email us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>.
-@@ -161,10 +161,13 @@ export default function PrivacyPage() {
+@@ -161,10 +164,13 @@ export default function PrivacyPage() {
              <strong>Microsoft Clarity</strong> (United States) shows us how visitors use the site, so we can fix pages that confuse people. On our public pages it records clicks, scrolling, mouse movement and the pages viewed, as replays and heatmaps, with your browser and device type, screen size and approximate location. It hides the text you type into forms and the text on the page, so it does not collect your contact details. It does not run on checkout, private report or demo pages, unsubscribe links or staff pages. Microsoft&apos;s privacy statement covers how it handles this data.
            </li>
            <li>
@@ -101,7 +104,7 @@ index ec3cdc7..193e933 100644
            </li>
            <li>
              <strong>Instantly</strong> (United States) sends our first-contact emails and follow-ups and collects replies and opt-outs: the business email address, the business name, the email text, any reply and any opt-out.
-@@ -237,7 +240,8 @@ export default function PrivacyPage() {
+@@ -237,7 +243,8 @@ export default function PrivacyPage() {
            <li>client records: while you are a client, then as long as tax law requires (usually 5 years after the last payment);</li>
            <li>for a business we contacted first and that did not become a client: the business details, our emails and any reply, 2 years after our last email; the record of where and when we found the address, 6 years after our last email, because we may have to show why we emailed;</li>
            <li>the do-not-contact list: the email address only, for as long as we send email, so it is never emailed marketing again;</li>
@@ -112,7 +115,7 @@ index ec3cdc7..193e933 100644
          <P>
            We review our records at least once a year against these periods. Payment and tax records are kept for as long as Australian tax law requires.
 diff --git a/src/app/terms/page.tsx b/src/app/terms/page.tsx
-index 5707e16..2bf21f3 100644
+index 5707e16..2ee53d3 100644
 --- a/src/app/terms/page.tsx
 +++ b/src/app/terms/page.tsx
 @@ -7,7 +7,7 @@ import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
@@ -146,7 +149,7 @@ index 5707e16..2bf21f3 100644
      >
        <LegalSection title="1. Parties">
          <P>
-@@ -55,20 +55,20 @@ export default function TermsPage() {
+@@ -55,20 +55,23 @@ export default function TermsPage() {
        <LegalSection title="3. Services">
          <P>The services described here are:</P>
          <P>
@@ -157,7 +160,7 @@ index 5707e16..2bf21f3 100644
 +        {/* Package names and prices follow src/lib/plans.ts. WS2 will rename the plans there: keep these in step. */}
          <P>
 -          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is $990 one-off. Local Growth is from $1,350 a month. Full Pipeline is from $2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Local Growth has a 3-month minimum term. Full Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
-+          (b) Packages. Booked is from $990 a month. Booked Plus is from $1,650 a month. Booked Ultra is from $2,950 a month, and adds Google search ads. The monthly price for your package is the one in your written scope. No GST is added to these prices. The packages renew automatically each month, and Stripe charges your card each month until the package is cancelled. Every package runs month to month from your first monthly payment, with no minimum term. There is no setup fee and no fee per kW, lead or visit. You pay ad spend directly to Meta, and to Google for Booked Ultra. It never passes through us and is not part of our fee. Clause 6(d) sets out renewal reminders and how to cancel.
++          (b) Packages. Booked is from $990 a month. Booked Plus is from $1,650 a month. Booked Ultra is from $2,950 a month, and adds Google search ads. The monthly price for your package is the one in your written scope. No GST is added to these prices. The packages renew automatically each month, and Stripe charges your card each month until the package is cancelled. Every package runs month to month from your first monthly payment, with no minimum term. There is no setup fee and no fee per kW, lead or visit. You can start a package without the Founding Offer, under a written scope. You pay ad spend directly to Meta, and to Google for Booked Ultra. It never passes through us and is not part of our fee. Clause 6(d) sets out renewal reminders and how to cancel.
          </P>
          <P>
 -          Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
@@ -170,10 +173,13 @@ index 5707e16..2bf21f3 100644
          <P>
 -          The monthly plans in clause 3(b) are ongoing until cancelled under clause 6(d).
 +          The packages in clause 3(b) are ongoing until cancelled under clause 6(d).
++        </P>
++        <P>
++          (d) Your accounts for a package. For a package we work in your own Meta ad account and, for Booked Ultra, your own Google Ads account, with the access you give us. We may set up a Meta pixel or Conversions API events, and retargeting audiences, in those accounts. Meta and Google hold the audiences. We never receive or keep the identities in them. Your website must have a privacy notice that covers the pixel and ad tracking. That notice is your responsibility.
          </P>
          <P>Other work, such as changes to your website or listings, is provided only under a separate written proposal that we both agree.</P>
          <P>
-@@ -90,7 +90,7 @@ export default function TermsPage() {
+@@ -90,7 +93,7 @@ export default function TermsPage() {
  
        <LegalSection title="5. Fees and payment">
          <P>
@@ -182,7 +188,7 @@ index 5707e16..2bf21f3 100644
          </P>
          <P>
            Prices are GST-free. No GST is added to our prices, and Stripe does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
-@@ -115,19 +115,14 @@ export default function TermsPage() {
+@@ -115,19 +118,14 @@ export default function TermsPage() {
          <P>
            (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
          </P>
@@ -206,7 +212,15 @@ index 5707e16..2bf21f3 100644
          <P>
            Nothing in this clause removes a cooling-off right that applies to you. How long a card issuer takes to show a Stripe refund depends on the issuer.
          </P>
-@@ -163,7 +158,7 @@ export default function TermsPage() {
+@@ -146,6 +144,7 @@ export default function TermsPage() {
+ 
+       <LegalSection title="8. Intellectual property">
+         <P>We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.</P>
++        <P>If you give us footage or photos for ads, you confirm that you own them or have permission to use them, and that everyone who can be identified in them has agreed to appear in ads. We use them only for your ads.</P>
+         <P>
+           You may use your report inside your business. Pages, structured data and other content we publish for you under a written scope or proposal belong to you once paid for, and stay yours if the engagement ends. We do not assign third-party material we do not own, such as someone else&apos;s photo, directory copy or trademark. You do not receive our tools.
+         </P>
+@@ -163,7 +162,7 @@ export default function TermsPage() {
            We handle personal information as described in the <Link href="/privacy">Privacy Policy</Link> and the Privacy Act 1988 (Cth).
          </P>
          <P>
@@ -215,7 +229,7 @@ index 5707e16..2bf21f3 100644
          </P>
          <P>
            Follow-up and review-request messages we set up are sent from your systems, to your customers, in your name. You confirm you have a lawful basis to contact those customers and that doing so complies with the Spam Act 2003 (Cth) and the Privacy Act.
-@@ -225,7 +220,7 @@ export default function TermsPage() {
+@@ -225,7 +224,7 @@ export default function TermsPage() {
          </P>
          <P>Work already published to your website or profiles remains yours if clause 8 says it does. Where a refund is required, it is paid through Stripe when the original payment was by card.</P>
          <P>
@@ -224,7 +238,7 @@ index 5707e16..2bf21f3 100644
          </P>
        </LegalSection>
  
-@@ -234,7 +229,7 @@ export default function TermsPage() {
+@@ -234,7 +233,7 @@ export default function TermsPage() {
            We may update these Terms by posting a new version on this page and changing the date. If a change affects a plan you already have, we email you at least 30 days before it applies to you.
          </P>
          <P>
@@ -233,7 +247,7 @@ index 5707e16..2bf21f3 100644
          </P>
        </LegalSection>
  
-@@ -256,7 +251,7 @@ export default function TermsPage() {
+@@ -256,10 +255,10 @@ export default function TermsPage() {
  
        <LegalSection title="20. Founding Offer">
          <P>
@@ -241,8 +255,12 @@ index 5707e16..2bf21f3 100644
 +          (a) What it is. The Founding Offer is a limited offer for up to 5 businesses we accept in writing. They are solar, battery or ducted HVAC installers. We open places in stages. We may decline an application. The offer closes when 5 places are taken. During the 60 days our work is the work of the Booked package, as set out in the written scope. The written scope you sign before any ads run sets out the details below.
          </P>
          <P>
-           (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake.
-@@ -274,10 +269,10 @@ export default function TermsPage() {
+-          (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake.
++          (b) Booked quote visit. A booked quote visit is a booking by a homeowner who responds to the Facebook or Instagram ads we run for you, for a time for you to visit their property to quote, using the booking set-up we install, for a service and area named in the written scope. These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake. A rebooking by a homeowner whose earlier booking was already counted does not count again.
+         </P>
+         <P>
+           A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.
+@@ -274,10 +273,10 @@ export default function TermsPage() {
            (d) Ad spend. The daily or monthly ad budget is agreed in the scope. You pay it directly to Meta from your own ad account. It never passes through us, we do not mark it up, and it is owed to Meta whatever the result. It is not part of our fee.
          </P>
          <P>
@@ -255,7 +273,7 @@ index 5707e16..2bf21f3 100644
          </P>
          <P>
            (g) Not reaching 10. If fewer than 10 booked quote visits are counted by the end of the 60 days, the Founding Offer finishes and you owe us nothing for our work. The ad spend paid to Meta stays yours to bear. What we set up in your accounts stays yours. We remove our access unless you ask us to continue on a paid plan by a new written agreement.
-@@ -289,7 +284,7 @@ export default function TermsPage() {
+@@ -289,7 +288,7 @@ export default function TermsPage() {
            (i) The case-study video. We will ask you for an honest video about working with us. It is your choice, and saying no does not affect the offer. We record and publish one only with your written consent. You say what you think in your own words, and we do not script results. If we publish it, it says that GrowVera did the work free while it proved the offer. You can withdraw your consent before we publish. After publication you can ask us to take it down. We remove it from our website and our own channels within 14 days. We cannot recall copies others have made.
          </P>
          <P>

@@ -4,7 +4,7 @@ Date: 16 Dec 2026
 Status: proposal only. Nothing here is live. Live legal pages are owner-gated.
 Not legal advice. Lawyer review was deferred by the owner on 13 Dec 2026 until 7 monthly clients.
 Source decisions: `docs/plans/2026-12-lead-offer-pivot.md` (branch `claude/quirky-turing-j753jx`) and PR #112 (`claude/ws6-delivery-ops`, `docs/delivery/founding-offer-system.md` sections 1 to 2.1, `migrations/0015_founding_booking.sql`).
-Patch: `ws3-pivot.patch` (Part A only, 4 files, 43 lines added and 44 removed). It applies cleanly to origin/main 0b33535 (`git apply --check`). Typecheck and `npm run seo:check` pass with it applied. Every added line passes `findBannedClaims` and `findNamedBannedPhrases` with no hits.
+Patch: `ws3-pivot.patch` (Part A only, 4 files, 51 lines added and 45 removed). It applies cleanly to origin/main 0b33535 (`git apply --check`). Typecheck and `npm run seo:check` pass with it applied. Every added line passes `findBannedClaims` and `findNamedBannedPhrases` with no hits.
 Dates: `LEGAL_UPDATED` is not changed in the patch. Set the three dates at build time, after approval.
 
 Line numbers below are origin/main line numbers. "Before" is the current text. Apostrophes are shown as typed. The source uses `&apos;` in JSX.
@@ -227,23 +227,62 @@ Before: We ask questions a homeowner would ask, with web search where the engine
 After: If a report includes AI answers, we ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. ... (rest unchanged)
 Why: conditional, so it is true whether or not a report carries AI answers. Disclaimer sections 2 and 3 and the P33 line (section 4, line 52) stay as they are: the no-guarantee wording is protective, and P33 still reads coherently.
 
+### Package terms for the WS6 processes (PR #120)
+
+Source: `ops/delivery/service-pipelines.md` §4, §5.2 and §7 and the process files on `origin/claude/ws6-pipeline-docs`. Positions for each process are in the section "Legal positions for WS6 processes (WS3)" below.
+
+Where the text goes, and why: clause 8 already says "You keep the business information you give us", so the footage sentence extends clause 8 (P56). Clause 7 is about what you give us, but it names no accounts. No clause covers working in your own Meta and Google accounts for a package (clause 20(j) covers only the Founding Offer). The least disruptive spot is a new 3(d) after the existing 3(c) and its closing line, because clause numbers 4 to 20 and every cross-reference stay the same (P55).
+
+**P55. NEW Terms clause 3(d), after the line "The packages in clause 3(b) are ongoing..." (line 71 on main).**
+Before: (none)
+After: (d) Your accounts for a package. For a package we work in your own Meta ad account and, for Booked Ultra, your own Google Ads account, with the access you give us. We may set up a Meta pixel or Conversions API events, and retargeting audiences, in those accounts. Meta and Google hold the audiences. We never receive or keep the identities in them. Your website must have a privacy notice that covers the pixel and ad tracking. That notice is your responsibility.
+Why: `service-pipelines.md` §5.2 (Meta pixel on the client's site for retargeting; the client approves the site change), §5.3 P1 (audiences built inside Meta), `google-ads-setup.md` (account in the client's own name). The notice duty is the client's, as the owner decided.
+
+**P56. Terms clause 8, new paragraph after line 148.**
+Before: (none). Line 148 reads: We keep our software, methodology, question library, templates and agent systems. You keep the business information you give us.
+After (new paragraph): If you give us footage or photos for ads, you confirm that you own them or have permission to use them, and that everyone who can be identified in them has agreed to appear in ads. We use them only for your ads.
+Why: `video-ad.md` rules (the client supplies and owns the footage; consent for everyone identifiable; used only for the client's ads). Extends the existing clause 8 instead of adding a clause.
+
+**P57. Terms clause 20(b), end of the first paragraph (line 262). Changes owner-approved live text.**
+Before: ...These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake.
+After: ...These do not count: a repeat booking for the same person or property, a booking outside the trade or area in the scope, and a booking you show us is fake. A rebooking by a homeowner whose earlier booking was already counted does not count again.
+Why: `no-show-rebooking.md` asks WS3 to confirm that a rebooking after a no-show is a repeat booking. Under Option 1 (booked), a booking the homeowner cancels was never counted, so their later booking can count once. Flag: 20(b) is owner-approved text, so this needs the owner's yes (Owner to decide item 8).
+
+**P58. Terms 3(b), one added sentence (after P7).**
+Before (end of P7 After): ...Every package runs month to month from your first monthly payment, with no minimum term. There is no setup fee and no fee per kW, lead or visit. You pay ad spend directly to Meta...
+After: ...There is no setup fee and no fee per kW, lead or visit. You can start a package without the Founding Offer, under a written scope. You pay ad spend directly to Meta...
+Why: `service-pipelines.md` §7 lists "Direct sign-up to a package without the 10-visit trial" as not covered by the pivot brief. Owner decides (item 9).
+
+**P59. Privacy section 2, new item before "If you email us" (line 80).**
+Before: (none)
+After: If you take a package: we work in your own Meta ad account and, for Booked Ultra, your own Google Ads account. We may set up a Meta pixel or Conversions API events, and retargeting audiences, in your accounts. Meta and Google hold the audiences. We do not receive or keep the identities in them. Where a booking is reported to Google by import, it uses Google's click ID only. We do not send Google a hashed email address or phone number. The homeowner enquiries, bookings and call lists stay in your systems. The instant reply and the Meta lead records described in the Founding Offer item above apply to packages too.
+Why: `google-ads-setup.md` Tracking item 2 (import by click ID or hashed details is not used until WS3 approves) and `service-pipelines.md` §5.3 P1. Click ID only is the WS3 position. No hashed-details upload, because it conflicts with "we do not keep contact details" (Owner to decide item 10).
+
 ### Optional lines, not in the patch
 
 **P37. "There is no exit fee." (owner decides separately).**
 Add the sentence "There is no exit fee." to the end of the 6(d) "No minimum term" bullet (P13). It is its own line so the owner can approve or refuse it alone. Recommendation: approve. With no minimum term it is now true, and the "Cancelling" bullet already says there is no exit fee. The patch does not contain these words in the summary, 3(b), P13 or clause 16. The only "no exit fee" wording in the patch is the live text in 6(d) "If we change" and clause 17, kept as is.
 
-**P52. Privacy section 5, "AI assistant providers" line (line 188). Apply when WS2 confirms no Scorecard or report calls AI assistants or OpenRouter for answer checks.**
+**P52. Privacy section 5, "AI assistant providers" line (line 188). Apply when PUBLIC_ENGINES is confirmed empty (or no AI check is planned).**
+Facts (WS2, PR B, not merged): AI providers are called only when an engine is listed in the owner-gated variable PUBLIC_ENGINES. Other routes that can still call them: a paid full audit, the manual answer capture, and the outreach pipeline running audits on prospects (not clients). So the line is not deleted outright.
 Before: AI assistant providers (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
-After: DELETE the line.
-Why: other pipelines may still call them, so it is not in the patch.
+After: AI assistant providers (United States) answer homeowner-style questions only if we run an AI check, which the free Scorecard no longer includes. They receive a trade and suburb only, never contact details.
+Owner question: confirm PUBLIC_ENGINES is empty. If it is and no AI check is planned, deleting the line is also acceptable.
 
-**P53. Privacy section 5, OpenRouter line (line 191). Same condition as P52.**
+**P53. Privacy section 5, OpenRouter line (line 191). Apply when PR B is live.**
+Facts (WS2, PR B): OpenRouter is still used (a) to read AI answers for business names, only when an AI check runs, and (b) by the older demo-site pipeline on prospects. Lead-gen email drafting does not use it.
 Before: OpenRouter (United States), and the language model it sends each request to (in the United States or, depending on the model, other countries including China), pick out business names from AI answers and help write the Scorecard, reports and demo pages. The answer text can name local businesses. When we build a demo page or notes about a business, they also receive its public listing details (...), the checks we ran on its website, the findings of our AI-answer check, including the names of other businesses those answers mention, the link to its private report, the demo link and screenshots of the demo page.
-After (if OpenRouter is still used for the Scorecard, reports or demo pages): and the language model it sends each request to (in the United States or, depending on the model, other countries including China), help write the Scorecard, reports and demo pages. When we build a demo page or notes about a business, they also receive its public listing details (unchanged list), the checks we ran on its website, the link to its private report, the demo link and screenshots of the demo page. (Remove "pick out business names from AI answers", "The answer text can name local businesses" and "the findings of our AI-answer check, including the names of other businesses those answers mention".) If OpenRouter is no longer used at all, delete the line.
+After: OpenRouter (United States), and the language model it sends each request to (in the United States or, depending on the model, other countries including China), pick out business names from AI answers, but only when we run an AI check. They also help build demo pages and notes about a business we have not yet worked with. For those, they receive its public listing details (unchanged list), the checks we ran on its website, the link to its private report, the demo link and screenshots of the demo page. If an AI check has run, they also receive its findings, including the names of other businesses the answers mention.
+Why: covers both uses and keeps the country wording. "help write the Scorecard, reports" is dropped because the Scorecard is technical-only. Whether a full audit report still uses a model is for WS2 to confirm.
 
-**P54. Terms 6(c) "Later measurements" (line 116). Owner decides.**
+**P54. Terms 6(c) "Later measurements" (line 116). Recommend delete.**
 Before: (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
-After: DELETE. It describes a paid AI measurement that is no longer sold. Deleting it leaves clause 6(d) letter order intact because (d) follows (c): rename (d) to (c) if the owner wants no gap (this also changes the cross-references to 6(d) in clauses 3, 16, 17 and 20, so keep the gap unless the owner asks).
+After: DELETE. Nothing sells it (it is not in the packages or `plans.ts`), and nothing produces it unless an engine is approved and a full audit runs. Deleting it leaves the 6(d) letter in place. Renaming 6(d) to 6(c) would change the cross-references in clauses 3, 16, 17 and 20, so keep the gap unless the owner asks.
+
+**P60. Privacy section 3, line 118. Apply when WS2's PR B is live and no engine is approved.**
+Before: A language model writes parts of the Scorecard and of our emails. None of these choices decides...
+After: A language model writes parts of our emails. None of these choices decides...
+Why: "our emails" stays because outreach drafts are model-written.
 
 **Option B alternates for the instant reply (not in the patch; see Owner to decide, item 4).**
 
@@ -299,6 +338,54 @@ After: When we run your Scorecard: your public website, your public Google Busin
 - Test enquiry (time only): the reply-speed item already says we record "when it was sent and when your business replied" and "only how long it took". Add: We keep only the time to first reply and the date, and we stop if you withdraw your agreement.
 - Ad lookup: When we look at other businesses' public ads: a person checks Meta's Ad Library and Google's Ads Transparency Center by hand. We record each advertiser's business name, the number of active ads, the offer shown, the date we checked and the link. We do not collect personal information about the people behind those businesses.
 
+## Legal positions for WS6 processes (WS3)
+
+Not legal advice. The lawyer review is deferred until 7 monthly clients. These are WS3's working positions for the process files in PR #120 (`ops/delivery/`). Facts about each process come from those files. Each item gives the position, the law it rests on, what the process must include, and an owner question where marked.
+
+**1. No-show rebooking email (`no-show-rebooking.md`).**
+- Position: treat it as a commercial electronic message under the Spam Act 2003 (Cth), because it offers to supply a service (a new quote visit). Do not treat it as exempt.
+- Consent: inferred from the homeowner's own enquiry and booking.
+- The process must include: the installer named as the authorising sender, with contact details; a functional unsubscribe, honoured within 5 working days (the Act's limit); one email only per missed visit (the process file already says this); no pressure wording; sent from the installer's own system (Cal.com or their mailbox), as the process file already says.
+- Draft wording (from `no-show-rebooking.md`), with the lines that need a change:
+  - Subject: Rebook your quote visit with [business name]. No change.
+  - "Hi [first name]," No change.
+  - "We had a time booked to visit and quote on [date], and we weren't able to see you. If you still want a quote, you can choose a new time here: [booking link]. If you don't, you don't need to reply." No change.
+  - "[Business name], [licence number or ABN], [business phone]". CHANGE: add the installer's business email address, so the sender is easy to contact.
+  - "[Unsubscribe line, if WS3 says one is needed]". CHANGE: WS3 says it is needed. Proposed line: If you do not want emails from [business name], reply with the word unsubscribe or use this link: [unsubscribe link].
+- Owner question (item 11): approve the draft with those two changes.
+
+**2. Calling form leads (`non-booker-call-list.md`).**
+- Position: the installer makes the calls, not GrowVera. AGENTS.md says GrowVera makes no cold calls, and the process file says we never phone a homeowner. Under the Do Not Call Register Act 2006 (Cth), consent can be express or inferred.
+- Recommend an express consent line on the Instant Form, for example "We may call you about your quote request."
+- Calls follow the telemarketing industry standard's calling hours. ACMA is remaking that standard, with consultation open to 31 Jan 2027, so say "check the current standard" and do not quote hours as settled.
+- The list stays in the client's own Leads Center or CRM, read on screen with no export. That is consistent with Terms 20(j) and the Privacy Policy.
+- The process must include: the consent line on the form, a record of any "do not call me" the same day, the check of the current calling-hours standard before go-live, and the installer's statuses set on every lead.
+- Owner question (item 12): the text of the consent line.
+
+**3. Old-quote chase and battery re-quotes (`old-quote-chase.md`, `rebate-requote-sprint.md`).**
+- Position: inferred consent from an existing business relationship, the quote the installer gave, for a reasonable period (Spam Act 2003, Schedule 2). Use express consent for "past customers who agreed to hear from you".
+- The process must include: every message identifies the installer and has an unsubscribe; data stays in the client's systems (Terms clause 10 and 20(j)); email and phone only; the client confirms the customer asked for the quote.
+- Recommend a cap: chase only quotes from the last 12 months. Owner question (item 13).
+- Battery dates (1 Jan, 1 Mar and 1 Apr 2027 in `rebate-requote-sprint.md`) are unconfirmed. Each must be confirmed on the DCCEEW or Clean Energy Regulator site before use. WS3 has not verified them.
+
+**4. Video ads from client footage (`video-ad.md`).**
+- Position: the client owns the footage. Each identifiable person gives written consent for paid ads (ACL s18 and s29 for what the ad says; Privacy Act APPs for the people shown). Terms 8 (P56) puts the confirmation in the Terms. The case-study consent in `ops/onboarding/founding-offer/video-consent.md` is a different document.
+- The process must include: consent on file before editing (V0); withdrawal pauses the ad the same day (the process file says so) and removes it as below.
+- Proposed release template (owner approves; item 14):
+  > Release for use in [business name]'s ads
+  > I am [name]. On [date], at [place], [business name] filmed or photographed me. I agree that [business name] and GrowVera may use that video or those photos in [business name]'s paid ads on Facebook and Instagram [and Google]. They will use them only for those ads.
+  > I can withdraw this agreement at any time by emailing [address]. After I withdraw, the ad is paused and the video is removed from GrowVera's channels and the ad account within 14 days. Copies that others have made cannot be recalled.
+  > Name, signature, date.
+- Whether footage that shows a customer's home needs further consent or notice is open (the process file lists it). Not decided here.
+
+**5. Hot-day HVAC ads (`hot-day-hvac-ads.md`).**
+- Position: ACL s18 and s29 apply to every ad. An ad set runs only when the Bureau of Meteorology forecast meets the threshold the client agreed in writing, inside the agreed season, under the agreed cap. No false urgency or scarcity, and no countdowns (the process file says the same).
+- The switch-on and switch-off emails to the client are service emails, not marketing.
+- The process must include: the written H0 agreement (location, threshold, days, season, daily and season cap, capacity, contact); a log row for every switch-on and switch-off; the line that the client alone decides the ad money.
+- Owner question (item 15): the threshold and cap agreement.
+
+**6. SMS to homeowners.** Stays owner-gated. No wording proposed here. Every process file in PR #120 says email and phone only.
+
 ## Owner to decide (with recommendations)
 
 1. **6(d) changes (P13 to P17, P18 deletion, plus P20 and P21).** The owner paused 6(d) edits earlier. These follow from the no-minimum-term decision and need his line-by-line yes. Recommend approve.
@@ -310,7 +397,15 @@ After: When we run your Scorecard: your public website, your public Google Busin
    - Recommendation: approve one wording before the flag is switched on. Option B carries less privacy exposure. Option A is what is built.
 5. **Retention for Meta lead records (P32).** Recommend 12 months after the Founding Offer finishes, or client-record rules if they convert.
 6. **Clause 10 exceptions (P19).** Not in the brief. The count records in 20(b) and the instant reply in 20(j) are both exceptions to "we do not copy it". Recommend approve. Under Option B only the instant-reply half drops.
-7. **Delete 6(c) "Later measurements" (P54), and the AI provider lines (P52, P53) once WS2 confirms.** 6(c) describes a paid AI measurement that is no longer sold. The provider lines stay until WS2 confirms no Scorecard or report calls AI assistants or OpenRouter for answer checks. Recommend delete once confirmed.
+7. **Delete 6(c) "Later measurements" (P54), and trim the AI provider lines (P52, P53) and line 118 (P60) once WS2's PR B is live.** Nothing sells 6(c), so recommend delete. P52 and P53 are trimmed, not deleted, because AI providers and OpenRouter can still be called (a paid full audit, manual answer capture, the outreach pipeline on prospects, and the older demo-site pipeline). Question: confirm PUBLIC_ENGINES is empty. If it is and no AI check is planned, deleting the P52 line is also acceptable.
+8. **Clause 20(b) rebooking sentence (P57).** This changes owner-approved live text. Recommend approve: it settles the no-show rebooking question in `no-show-rebooking.md` and, under Option 1, a booking the homeowner cancels was never counted, so a later booking counts once.
+9. **Start a package without the Founding Offer (P58).** The pivot brief is silent. Recommend approve, since packages are month to month with no setup fee and need only a written scope.
+10. **No hashed-details upload to Google (enhanced conversions) (P59).** WS3 position: click ID only, because hashed uploads conflict with "we do not keep contact details". Recommend approve that position.
+11. **No-show rebooking email wording (position 1 above).** Approve the draft in `no-show-rebooking.md` with the marked changes.
+12. **Consent line on the Meta Instant Form (position 2 above).** Approve the line, for example "We may call you about your quote request."
+13. **Old-quote cap (position 3 above).** Recommend quotes from the last 12 months.
+14. **Release template for people in ad footage (position 4 above).** Approve the template.
+15. **Hot-day threshold and cap agreement (position 5 above).** Approve the agreement wording and who sets the figures (the client).
 
 ## Not changed
 
@@ -336,7 +431,7 @@ After: When we run your Scorecard: your public website, your public Google Busin
 ## Review notes
 
 - Terms 6(c) "Later measurements" describes a paid AI measurement that is no longer sold. P54 proposes deleting it. Owner decides.
-- Privacy line 118 ("A language model writes parts of the Scorecard and of our emails.") is kept. WS2 to confirm it is still true once the Scorecard is technical-only. If no model writes any part of the Scorecard, change it to "A language model writes parts of our emails."
+- Privacy line 118 ("A language model writes parts of the Scorecard and of our emails.") is kept in the patch. P60 is the optional change to "A language model writes parts of our emails." once WS2's PR B is live and no engine is approved.
 - The privacy phrases "If we contact your business first" and "our software finds it on your own website" are unchanged, for `pipeline/leadgen/send.ts` and the seo-html-check.
 
 Coverage of the lines WS6 flagged (origin/main, `src/app/terms/page.tsx`):
