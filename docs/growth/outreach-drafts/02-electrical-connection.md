@@ -24,11 +24,11 @@ The installer explainer on the 2027 battery rebate dates and the solar deeming c
 ```
 Hello,
 
-I run GrowVera, a small Sydney business that works with solar and HVAC installers on how they handle enquiries.
+I run GrowVera, a Sydney business that helps solar and HVAC installers reply to homeowner enquiries quickly and get them booked in for quote visits.
 
 I have written a plain explainer for installers on the 2027 rebate dates. One point you can check against the Clean Energy Regulator's page on calculating small-scale technology certificates: rooftop solar installed in 2026 is deemed over 5 years and solar installed in 2027 over 4, so the same system installed on 2 January 2027 earns about 20% fewer certificates than in December (checked 12 December 2026). A solar-plus-battery quote takes both reductions on the same day.
 
-If it is useful to your electrician readers, it is here: https://www.growvera.com.au/battery-rebate-2027-installers
+The explainer also covers what the dates mean for quotes already in an installer's pipeline. If it is useful to your electrician readers, it is here: https://www.growvera.com.au/battery-rebate-2027-installers
 
 Basem
 GrowVera
@@ -40,4 +40,5 @@ growvera.com.au
 - Re-check the Lanella form URL (the outlet home page links it as http://, the plan checked it as https://) and that "Editorial" is still a department option.
 - Re-read the explainer solar section and confirm 5 years (2026) and 4 years (2027) against the Clean Energy Regulator deeming page.
 - The plan could not confirm that this outlet links out to sources (criterion 3 unverified). Do not promise or expect a link.
+- Self-description "a Sydney business": basis is the live About page (`src/app/about/page.tsx`) and `areaServed` Greater Sydney in `src/lib/site.ts`.
 - Send once. No follow-up.

@@ -22,9 +22,9 @@ The installer explainer on the 2027 battery rebate dates, as a free resource for
 ```
 Hello,
 
-I run GrowVera, a small Sydney business that works with solar and HVAC installers on how they handle enquiries.
+I run GrowVera, a Sydney business that helps solar and HVAC installers reply to homeowner enquiries quickly and get them booked in for quote visits.
 
-I have written a plain explainer on the 2027 Cheaper Home Batteries dates for installers. One checkable example, using the Clean Energy Regulator's published factor and tiers (checked 12 December 2026): a 20 kWh battery earns about 100.3 certificates if installed in January or February 2027, and about 90.1 in March if the announced 11 December change to the 14 to 28 kWh tier becomes law. The page shows the working.
+I have written a plain explainer on the 2027 Cheaper Home Batteries dates for installers. One checkable example, using the Clean Energy Regulator's published factor and tiers (checked 12 December 2026): a 20 kWh battery earns about 100.3 certificates if installed in January or February 2027, and about 90.1 in March if the announced 11 December change to the 14 to 28 kWh tier becomes law. The page shows the working, and it covers what the dates mean for quotes already in an installer's pipeline.
 
 It is free to read. If your Knowledge Centre lists outside guides and you think it suits, it is here: https://www.growvera.com.au/battery-rebate-2027-installers
 
@@ -38,4 +38,5 @@ growvera.com.au
 - Re-open the contact page. Confirm which staff forms exist and pick one by its stated purpose.
 - Confirm the Knowledge Centre exists and whether it lists outside material. The plan could not verify a route for third-party guides (criterion 4 unverified). If it does not, drop the last paragraph's offer and do not send.
 - Re-check the worked example against the explainer and the Clean Energy Regulator pages, and whether the March change has since become law (then drop "if").
+- Self-description "a Sydney business": basis is the live About page (`src/app/about/page.tsx`) and `areaServed` Greater Sydney in `src/lib/site.ts`.
 - Do not join, pay or sponsor anything. Send once. No follow-up.
