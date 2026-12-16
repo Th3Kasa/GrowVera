@@ -17,14 +17,14 @@ const CRUMBS = [{ name: "Home", href: "/" }, { name: "About" }] as const;
 const STORY = [
   "I'm Basem. I've spent this year deep in AI, and now I want to use it to help local businesses get more work.",
   "I'm looking for 3 solar or HVAC businesses that want more jobs. My offer: I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10.",
-  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). My system replies to every enquiry straight away, books the quote into your calendar, and reminds the customer so they turn up.",
+  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). As part of the work, I set up instant replies to your enquiries, booking into your calendar, and reminders so the customer turns up.",
   "We agree my price in our first meeting. If I get you to 10, you become a paying client at that price. If I don't, you owe me nothing.",
   "I'm doing it this way because I'm building my first case studies, so I'm putting my time on the line to prove it works. All I ask in return is an honest video about how it went.",
 ];
 
 const DOES = [
   { title: "Your Facebook and Instagram ads", text: "Built and run for your business. You approve every ad before it goes live, and you pay Meta for the ad budget from your own account." },
-  { title: "A reply to every enquiry, straight away", text: "Each enquiry gets an instant reply, the quote is booked into your calendar, and the customer gets a reminder so they turn up." },
+  { title: "Instant replies and booking, set up for you", text: "As part of the work, I set up an instant reply to each enquiry, booking into your calendar, and a reminder so the customer turns up." },
   { title: "A count you can see", text: "Every booked quote visit is counted, so you both know where you are on the way to 10." },
 ] as const;
 

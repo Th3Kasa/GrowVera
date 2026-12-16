@@ -43,7 +43,7 @@ const DEAL = [
 const STEPS = [
   { title: "We meet and agree the price", text: "A free call. We talk about your area, the jobs you want more of and how many quotes you can take on, and agree what you'll pay me once I get you to 10. You pay nothing on the day." },
   { title: "I build and run your ads", text: "Facebook and Instagram ads for your business, approved by you before they go live. You set the budget and pay Meta directly." },
-  { title: "Every enquiry gets a reply straight away", text: "My system replies to each enquiry, books the quote into your calendar and reminds the customer so they turn up. You go and quote." },
+  { title: "I set up instant replies and booking", text: "As part of the work, I set up an instant reply to each enquiry, booking into your calendar, and a reminder so the customer turns up. You go and quote." },
   { title: "We count to 10", text: "You see each booked visit as it comes in. At 10, you become a paying client at the price we agreed. If we don't get there, you owe me nothing." },
 ] as const;
 
@@ -51,7 +51,7 @@ const STEPS = [
 const STORY = [
   "I'm Basem. I've spent this year deep in AI, and now I want to use it to help local businesses get more work.",
   "I'm looking for 3 solar or HVAC businesses that want more jobs. My offer: I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10.",
-  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). My system replies to every enquiry straight away, books the quote into your calendar, and reminds the customer so they turn up.",
+  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). As part of the work, I set up instant replies to your enquiries, booking into your calendar, and reminders so the customer turns up.",
   "We agree my price in our first meeting. If I get you to 10, you become a paying client at that price. If I don't, you owe me nothing.",
   "I'm doing it this way because I'm building my first case studies, so I'm putting my time on the line to prove it works. All I ask in return is an honest video about how it went.",
 ] as const;
@@ -89,7 +89,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </h1>
             <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>More quote visits means more chances to win a job. More jobs means more money in the business.</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
-              I run your Facebook and Instagram ads, reply to every enquiry straight away and book the quote into your calendar. You cover the ad budget, paid straight to Meta. My fee starts only once you&apos;ve had 10 booked quote visits.
+              I run your Facebook and Instagram ads and set up instant replies and booking into your calendar. You cover the ad budget, paid straight to Meta. My fee starts only once you&apos;ve had 10 booked quote visits.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", marginTop: "1.5rem" }}>
               <RunCheck href={SITE.bookPath}>{APPLY}</RunCheck>
