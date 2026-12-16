@@ -29,9 +29,9 @@ Say it in your own words. Keep it plain.
 |---|---|---|
 | Starting price | A$1,350 a month | A$2,450 a month |
 | Term | 3-month minimum, then month to month | month to month from the first payment |
-| Who it is for | 1 to 2 crews, one main lead channel, one core region | 3 or more crews, several lead channels, a wide territory |
+| Recommended | | Recommended |
 
-Ask which fits their crews and lead sources. Read the "who it is for" line from src/lib/plans.ts if they want more. Do not add claims that are not in plans.ts.
+Full Pipeline is the recommended plan. Ask which they prefer, and record their choice in the scope. Do not add claims that are not in plans.ts.
 
 ## Agree and record
 
