@@ -171,11 +171,13 @@ export default function BookPage() {
 
       {/* Final call to action, with the founder beside it. */}
       <section aria-labelledby="book-final" style={{ paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="gv-container" style={{ maxWidth: "48rem" }}>
+        <div className="gv-container">
+          <div style={{ maxWidth: "48rem" }}>
           <h2 id="book-final" style={h2}>Ready to talk it through?</h2>
           <FounderNote />
           <div style={{ marginTop: "var(--space-3)" }}>
             <PickTimeLink targetId="book-call" className="gv-btn">Book a short call with Basem</PickTimeLink>
+          </div>
           </div>
         </div>
       </section>
@@ -197,9 +199,9 @@ export default function BookPage() {
               <a href={SITE.phoneHref} className="footer-link">{SITE.phone}</a>
             </nav>
           </div>
-          <p className="text-xs" style={{ color: "var(--color-on-dark-text-muted)", margin: "1.25rem 0 0" }}>
+          <small style={{ display: "block", fontSize: "0.95rem", color: "var(--color-on-dark-text-muted)", margin: "1.25rem 0 0" }}>
             &copy; {new Date().getFullYear()} {SITE.name}
-          </p>
+          </small>
           <LegalIdentity />
         </div>
       </footer>

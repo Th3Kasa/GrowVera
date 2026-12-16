@@ -67,7 +67,7 @@ export default function CalendarEmbed({ url, title, planNames }: { url: string; 
           <button type="button" className="gv-btn gv-js-only" onClick={() => setOpen(true)}>
             Load the calendar
           </button>
-          <p style={{ margin: 0, fontSize: "var(--step-1)", color: "var(--color-text-muted)" }}>Loading the calendar connects to Cal.com. Nothing is sent to Cal.com before you press the button.</p>
+          <small style={{ display: "block", margin: 0, fontSize: "0.95rem", lineHeight: 1.5, color: "var(--color-text-muted)" }}>Loading the calendar connects to Cal.com. Nothing is sent to Cal.com before you press the button.</small>
         </div>
       )}
       <div style={{ padding: "0.9rem clamp(1.25rem, 3vw, 2rem)", borderTop: "1px solid var(--color-border)" }}>

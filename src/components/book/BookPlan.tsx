@@ -48,7 +48,7 @@ export default function BookPlan({ names }: { names: Record<string, string> }) {
 
   if (!plan) return null;
   return (
-    <p data-plan-note="" role="status" style={{ margin: "0 0 0.9rem", display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", fontSize: "0.92rem", color: "var(--color-text)", background: "var(--color-accent-soft)", border: "1px solid var(--color-accent-border-soft)", borderRadius: 999, padding: "0.35rem 0.85rem" }}>
+    <p data-plan-note="" role="status" style={{ margin: "0 0 0.9rem", display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", fontSize: "1.0625rem", color: "var(--color-text)", background: "var(--color-accent-soft)", border: "1px solid var(--color-accent-border-soft)", borderRadius: 999, padding: "0.35rem 0.85rem" }}>
       You&apos;re booking about: <b style={{ fontWeight: 700 }}>{names[plan]}</b>
     </p>
   );

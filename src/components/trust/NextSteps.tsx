@@ -21,7 +21,7 @@ export const SCORECARD_STEPS = [
 
 /** The three steps after booking a call. */
 export const CALL_STEPS = [
-  "Pick a time on the calendar. Times are Sydney time.",
+  "Pick a time on the calendar.",
   "Basem goes through your Scorecard if you have one, and where your enquiries come from.",
   "You decide what, if anything, to do next.",
 ] as const;
