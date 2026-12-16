@@ -14,7 +14,7 @@ const PLAN_CHIP: Record<string, CastName> = { overhaul: "ping", capture: "starla
  * Each card: name, one-line tagline, price, button, up to five short highlights. The full work list
  * (deliverables, background, not included) sits behind "Everything included" so the cards stay readable.
  * Prices, fit and deliverables come from src/lib/plans.ts and src/lib/tiers.ts. On /book (`onBookPage`) the buttons scroll to the calendar. `compact` (used on /book) keeps
- * name, fit, price, one line on who it is for and the button: no work lists, delivery lines or shared terms.
+ * name, price, the tagline and the button: no work lists, delivery lines or shared terms.
  */
 export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, compact = false, highlight }: { plans?: readonly PublicPlan[]; onBookPage?: boolean; compact?: boolean; highlight?: string | null } = {}) {
   return (
@@ -55,7 +55,6 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
               <div style={{ display: "grid", gap: "0.4rem" }}>
                 <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.15 }}>{plan.name}</h3>
                 {plan.tagline && !compact ? <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text)", lineHeight: 1.45 }}>{plan.tagline}</p> : null}
-                <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 600, color: "var(--color-accent-deep)", lineHeight: 1.4 }}>Best for: {plan.fit.charAt(0).toLowerCase() + plan.fit.slice(1)}</p>
               </div>
               <div style={{ display: "grid", gap: "0.25rem", paddingBottom: "1.1rem", borderBottom: "1px solid var(--color-border)" }}>
                 <p className="tnum" style={{ margin: 0, display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "0.15rem 0.45rem", color: "var(--color-text)" }}>
@@ -81,7 +80,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
                   {onBookPage ? <ArrowUp size={15} weight="bold" aria-hidden="true" /> : <ArrowRight size={15} weight="bold" aria-hidden="true" />}
                 </a>
               </div>
-              {compact ? <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{plan.who}</p> : null}
+              {compact && plan.tagline ? <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{plan.tagline}</p> : null}
               {compact ? null : (
                 <>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.6rem" }}>
@@ -94,8 +93,7 @@ export default function PlanCards({ plans = PAID_PLANS, onBookPage = false, comp
               </ul>
               <details className="gv-faq" style={{ borderTop: "1px solid var(--color-border)" }}>
                 <summary style={{ fontSize: "0.9rem" }}>Everything included</summary>
-                <p style={{ margin: "0.6rem 0", fontSize: "0.88rem", color: "var(--color-text-body)", lineHeight: 1.5 }}>{plan.who}</p>
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.45rem" }}>
+                <ul style={{ listStyle: "none", margin: "0.6rem 0 0", padding: 0, display: "grid", gap: "0.45rem" }}>
                   {plan.deliverables.map((item) => (
                     <li key={item} style={{ display: "grid", gridTemplateColumns: "1.15rem 1fr", gap: "0.5rem", alignItems: "start", fontSize: "0.86rem", color: "var(--color-text)", lineHeight: 1.45 }}>
                       <Check size={14} weight="bold" aria-hidden="true" style={{ color: "var(--color-accent-deep)", marginTop: "0.2rem" }} />

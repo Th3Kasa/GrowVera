@@ -435,11 +435,11 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "Which plan do you recommend?",
-    a: `${PIPELINE_NAME}, for most installers who buy leads from more than one place. It follows up every lead source and every quote. If you have one or two crews and one main lead source, ${CAPTURE_NAME} is enough. If you only want the leaks fixed once, start with ${getPlan("overhaul").name}. Not sure? Start with the free Scorecard.`,
+    a: `${PIPELINE_NAME}. It follows up every lead source and every quote, so fewer quotes go quiet. If you only want the leaks fixed once, start with ${getPlan("overhaul").name}. Not sure? Start with the free Scorecard.`,
   },
   {
     q: `Why does ${PIPELINE_NAME} cost more than ${CAPTURE_NAME}?`,
-    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked. ${CAPTURE_NAME} suits one or two crews with one main lead channel.`,
+    a: `The job is bigger: every lead source instead of one, old quotes chased, more pages and every suburb tracked.`,
   },
   {
     q: "Do you charge per kW, per kWh or per lead?",
@@ -447,7 +447,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "I sell solar, batteries and ducted air. Which plan fits?",
-    a: `Pick by crews, not trades. Every plan covers all three. ${CAPTURE_NAME} also lists past customers who could use your next trade, and messages only those who said yes.`,
+    a: `Every plan covers all three, so you don't pick by trade. ${CAPTURE_NAME} also lists past customers who could use your next trade, and messages only those who said yes.`,
   },
   {
     q: "How do I cancel a monthly plan?",
@@ -520,7 +520,7 @@ export function pricingStructuredData() {
         "@type": "Service",
         "@id": `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`,
         name: plan.name,
-        description: plan.who,
+        description: plan.tagline || plan.who,
         serviceType: SERVICE_TYPE,
         provider: { "@id": `${SITE_URL}/#organization` },
         areaServed: { "@type": "Country", name: "Australia" },
