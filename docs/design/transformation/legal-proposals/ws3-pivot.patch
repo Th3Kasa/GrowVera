@@ -1,9 +1,13 @@
 diff --git a/src/app/disclaimer/page.tsx b/src/app/disclaimer/page.tsx
-index 1c17746..0a51369 100644
+index 1c17746..fade5a2 100644
 --- a/src/app/disclaimer/page.tsx
 +++ b/src/app/disclaimer/page.tsx
-@@ -49,7 +49,7 @@ export default function DisclaimerPage() {
-           We ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
+@@ -46,10 +46,10 @@ export default function DisclaimerPage() {
+ 
+       <LegalSection title="4. Reports are snapshots">
+         <P>
+-          We ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
++          If a report includes AI answers, we ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. A report is evidence of what was returned at that time, on the engines that were configured and responded. It is not a prediction.
          </P>
          <P>
 -          The free Scorecard is a short run, and the monthly plans include a monthly search and AI visibility check. Neither covers every question a customer might ask. These pages do not promise a delivery time.
@@ -21,9 +25,18 @@ index 1c17746..0a51369 100644
        </LegalSection>
  
 diff --git a/src/app/privacy/page.tsx b/src/app/privacy/page.tsx
-index ec3cdc7..5a168fc 100644
+index ec3cdc7..193e933 100644
 --- a/src/app/privacy/page.tsx
 +++ b/src/app/privacy/page.tsx
+@@ -63,7 +63,7 @@ export default function PrivacyPage() {
+             <strong>When you visit the site:</strong> the link you arrived from (campaign tags, referring page, first page visited, time, and any reference code in the link). This stays in your browser and reaches us only if you send the form. Our hosts&apos; standard request logs (section 5) may also record the address of a page you visit, including any tags in it.
+           </li>
+           <li>
+-            <strong>When we run your Scorecard:</strong> your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
++            <strong>When we run your Scorecard:</strong> your public website and your public Google Business Profile (including rating, review count and public phone).
+           </li>
+           <li>
+             <strong>If we contact your business first:</strong> your business name, trade, area and public phone from your Google Business Profile, your ABN details from the public ABN Lookup, the checks we ran on your public website, and the business email address your website shows. Either a person copies it from your website, or our software finds it on your own website: the software reads only your site (your home page and up to three of your contact, enquiry, quote or about pages on the same site), takes only an address published there for contacting the business, and skips your business if any page it reads says you don&apos;t want unsolicited messages, or if anything about the address is unclear. We don&apos;t use addresses from directories, social media or bought lists, and we don&apos;t guess addresses or test whether they work. For each address we keep a record of why we emailed: the address, the page it was on, the date and time we read the page, a short extract of the text around the address, a fingerprint of each page we read (so we can show the page was not changed later), the rule the address met, and the result of the check for a &quot;no unsolicited messages&quot; statement. We also keep the emails we send, any reply, and any opt-out (section 4).
 @@ -75,7 +75,7 @@ export default function PrivacyPage() {
              <strong>If you buy a paid plan:</strong> your name, email and phone, your business name, trade, suburb and website (sent to Stripe with your order), the optional business name and ABN you enter at checkout, the amount paid, a payment reference and our enquiry reference. Stripe collects your card and billing details; we don&apos;t keep them.
            </li>
@@ -33,7 +46,7 @@ index ec3cdc7..5a168fc 100644
            </li>
            <li>
              <strong>If you email us:</strong> whatever you include.
-@@ -86,7 +86,10 @@ export default function PrivacyPage() {
+@@ -86,14 +86,17 @@ export default function PrivacyPage() {
          <P>
            <strong>Your customers&apos; details.</strong> When we work on your follow-up or review requests, we work inside your own systems, such as your CRM or job-management tool, with access you control. We don&apos;t copy your customers&apos; details into our systems, and you can remove our access at any time.
          </P>
@@ -45,7 +58,34 @@ index ec3cdc7..5a168fc 100644
          <P>The form is for people aged 18 or over who are asking on behalf of a business.</P>
        </LegalSection>
  
-@@ -161,10 +164,13 @@ export default function PrivacyPage() {
+       <LegalSection title="3. How we use it">
+         <P>We use your information to:</P>
+         <Ul>
+-          <li>check your website, Google reviews and AI answers, and email you the Scorecard you asked for;</li>
++          <li>check your website and Google reviews, and email you the Scorecard you asked for;</li>
+           <li>run the reply-speed test, only if you asked for it;</li>
+           <li>reply to you, arrange a call if you want one, and deliver paid work you agree to;</li>
+           <li>take payment, send renewal reminders, issue refunds and keep tax records;</li>
+@@ -102,9 +105,6 @@ export default function PrivacyPage() {
+           <li>keep a do-not-contact list so we never send marketing email to an address that opted out;</li>
+           <li>meet our legal duties.</li>
+         </Ul>
+-        <P>
+-          <strong>How the AI check works.</strong> We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example &quot;Who is the best solar installer in Penrith?&quot;. The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
+-        </P>
+         <P>
+           <strong>Decisions our software makes.</strong> Some choices are made by our software, without a person deciding each one:
+         </P>
+@@ -112,7 +112,7 @@ export default function PrivacyPage() {
+           <li>which local businesses to check and contact first, scored from their public listing (trade, area, Google rating, review count and whether they have a website);</li>
+           <li>whether an email address found on a business&apos;s website may be used, by the rules in section 2 (if any rule is not met, the business is skipped);</li>
+           <li>when first-contact emails and follow-ups are sent. {SITE.founderFirstName} reads and approves the first three first-contact emails before any is sent. After that, the software sends them on its own, within the limits in section 4, and {SITE.founderFirstName} checks a sample of sent emails every week. Any reply, opt-out or bounce stops the emails to that business;</li>
+-          <li>the score and list of fixes in a Scorecard, from the checks on your website, Google profile and AI answers.</li>
++          <li>the score and list of fixes in a Scorecard, from the checks on your website and Google profile.</li>
+         </Ul>
+         <P>
+           A language model writes parts of the Scorecard and of our emails. None of these choices decides whether you can buy from us, what you pay or your legal rights: {SITE.founderFirstName} agrees every paid plan and its price with you. If you want to know how software was involved in something we sent you, email us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>.
+@@ -161,10 +161,13 @@ export default function PrivacyPage() {
              <strong>Microsoft Clarity</strong> (United States) shows us how visitors use the site, so we can fix pages that confuse people. On our public pages it records clicks, scrolling, mouse movement and the pages viewed, as replays and heatmaps, with your browser and device type, screen size and approximate location. It hides the text you type into forms and the text on the page, so it does not collect your contact details. It does not run on checkout, private report or demo pages, unsubscribe links or staff pages. Microsoft&apos;s privacy statement covers how it handles this data.
            </li>
            <li>
@@ -61,7 +101,7 @@ index ec3cdc7..5a168fc 100644
            </li>
            <li>
              <strong>Instantly</strong> (United States) sends our first-contact emails and follow-ups and collects replies and opt-outs: the business email address, the business name, the email text, any reply and any opt-out.
-@@ -237,7 +243,8 @@ export default function PrivacyPage() {
+@@ -237,7 +240,8 @@ export default function PrivacyPage() {
            <li>client records: while you are a client, then as long as tax law requires (usually 5 years after the last payment);</li>
            <li>for a business we contacted first and that did not become a client: the business details, our emails and any reply, 2 years after our last email; the record of where and when we found the address, 6 years after our last email, because we may have to show why we emailed;</li>
            <li>the do-not-contact list: the email address only, for as long as we send email, so it is never emailed marketing again;</li>
@@ -72,7 +112,7 @@ index ec3cdc7..5a168fc 100644
          <P>
            We review our records at least once a year against these periods. Payment and tax records are kept for as long as Australian tax law requires.
 diff --git a/src/app/terms/page.tsx b/src/app/terms/page.tsx
-index 5707e16..ede5b3c 100644
+index 5707e16..2bf21f3 100644
 --- a/src/app/terms/page.tsx
 +++ b/src/app/terms/page.tsx
 @@ -7,7 +7,7 @@ import { LEGAL_PARTY_LINE } from "@/lib/legalParty";
@@ -106,9 +146,12 @@ index 5707e16..ede5b3c 100644
      >
        <LegalSection title="1. Parties">
          <P>
-@@ -57,18 +57,18 @@ export default function TermsPage() {
+@@ -55,20 +55,20 @@ export default function TermsPage() {
+       <LegalSection title="3. Services">
+         <P>The services described here are:</P>
          <P>
-           (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
+-          (a) Free Scorecard. A short report on your website&apos;s enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
++          (a) Free Scorecard. A short report on your website&apos;s enquiry path and your Google reviews next to nearby installers. A person checks each Scorecard before we send it. There is no charge. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
          </P>
 -        {/* Plan names and prices follow WS2's ladder (src/lib/plans.ts, branch claude/ws2-offer-scorecard). Keep them in step. */}
 +        {/* Package names and prices follow src/lib/plans.ts. WS2 will rename the plans there: keep these in step. */}

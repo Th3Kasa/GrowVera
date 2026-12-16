@@ -4,7 +4,7 @@ Date: 16 Dec 2026
 Status: proposal only. Nothing here is live. Live legal pages are owner-gated.
 Not legal advice. Lawyer review was deferred by the owner on 13 Dec 2026 until 7 monthly clients.
 Source decisions: `docs/plans/2026-12-lead-offer-pivot.md` (branch `claude/quirky-turing-j753jx`) and PR #112 (`claude/ws6-delivery-ops`, `docs/delivery/founding-offer-system.md` sections 1 to 2.1, `migrations/0015_founding_booking.sql`).
-Patch: `ws3-pivot.patch` (Part A only, 4 files, 38 lines added and 36 removed). It applies cleanly to origin/main 0b33535 (`git apply --check`). Typecheck and `npm run seo:check` pass with it applied. Every added line passes `findBannedClaims` and `findNamedBannedPhrases` with no hits.
+Patch: `ws3-pivot.patch` (Part A only, 4 files, 43 lines added and 44 removed). It applies cleanly to origin/main 0b33535 (`git apply --check`). Typecheck and `npm run seo:check` pass with it applied. Every added line passes `findBannedClaims` and `findNamedBannedPhrases` with no hits.
 Dates: `LEGAL_UPDATED` is not changed in the patch. Set the three dates at build time, after approval.
 
 Line numbers below are origin/main line numbers. "Before" is the current text. Apostrophes are shown as typed. The source uses `&apos;` in JSX.
@@ -195,10 +195,55 @@ Before: Plans, payment, cancellation and ownership.
 After: Packages, payment, cancellation and ownership.
 The hub "Covers" lines are unchanged (the Terms line already lists "the Founding Offer").
 
+### Scorecard without the AI section (owner decision, 16 Dec 2026)
+
+The free Scorecard now goes out without the AI section, and a person checks each one before it is sent. These lines are in the patch. They describe today's Scorecard (website enquiry path and Google reviews next to nearby installers) and do not describe v3.
+
+**P46. Terms 3(a) (line 58).**
+Before: (a) Free Scorecard. A short report on your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks...
+After: (a) Free Scorecard. A short report on your website's enquiry path and your Google reviews next to nearby installers. A person checks each Scorecard before we send it. There is no charge. The form asks...
+Why: removes the AI bonus and its no-promise sentence. Adds the plain fact about the check. Every other sentence (form fields, optional box, extra questions, no logins) is unchanged.
+
+**P47. Privacy section 2, "When we run your Scorecard" (line 66).**
+Before: When we run your Scorecard: your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
+After: When we run your Scorecard: your public website and your public Google Business Profile (including rating, review count and public phone).
+Why: removes the AI answers.
+
+**P48. Privacy section 3, list item (line 96).**
+Before: check your website, Google reviews and AI answers, and email you the Scorecard you asked for;
+After: check your website and Google reviews, and email you the Scorecard you asked for;
+
+**P49. DELETE Privacy section 3, "How the AI check works" (line 106).**
+Before (deleted): How the AI check works. We ask AI assistants questions a homeowner would ask, built from your trade and suburb only, for example "Who is the best solar installer in Penrith?". The questions never include your name, email, phone or business name. We compare the answers with your business name on our side.
+Why: no AI check in the Scorecard.
+
+**P50. Privacy section 3, software decisions list (line 115).**
+Before: the score and list of fixes in a Scorecard, from the checks on your website, Google profile and AI answers.
+After: the score and list of fixes in a Scorecard, from the checks on your website and Google profile.
+Why: accuracy.
+
+**P51. Disclaimer section 4, method paragraph (line 49).**
+Before: We ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. ...
+After: If a report includes AI answers, we ask questions a homeowner would ask, with web search where the engine supports it, and we store the answers we received. Asking the same question again can produce a different answer. ... (rest unchanged)
+Why: conditional, so it is true whether or not a report carries AI answers. Disclaimer sections 2 and 3 and the P33 line (section 4, line 52) stay as they are: the no-guarantee wording is protective, and P33 still reads coherently.
+
 ### Optional lines, not in the patch
 
 **P37. "There is no exit fee." (owner decides separately).**
 Add the sentence "There is no exit fee." to the end of the 6(d) "No minimum term" bullet (P13). It is its own line so the owner can approve or refuse it alone. Recommendation: approve. With no minimum term it is now true, and the "Cancelling" bullet already says there is no exit fee. The patch does not contain these words in the summary, 3(b), P13 or clause 16. The only "no exit fee" wording in the patch is the live text in 6(d) "If we change" and clause 17, kept as is.
+
+**P52. Privacy section 5, "AI assistant providers" line (line 188). Apply when WS2 confirms no Scorecard or report calls AI assistants or OpenRouter for answer checks.**
+Before: AI assistant providers (United States) answer the homeowner-style questions. They receive your trade and suburb only, never your contact details.
+After: DELETE the line.
+Why: other pipelines may still call them, so it is not in the patch.
+
+**P53. Privacy section 5, OpenRouter line (line 191). Same condition as P52.**
+Before: OpenRouter (United States), and the language model it sends each request to (in the United States or, depending on the model, other countries including China), pick out business names from AI answers and help write the Scorecard, reports and demo pages. The answer text can name local businesses. When we build a demo page or notes about a business, they also receive its public listing details (...), the checks we ran on its website, the findings of our AI-answer check, including the names of other businesses those answers mention, the link to its private report, the demo link and screenshots of the demo page.
+After (if OpenRouter is still used for the Scorecard, reports or demo pages): and the language model it sends each request to (in the United States or, depending on the model, other countries including China), help write the Scorecard, reports and demo pages. When we build a demo page or notes about a business, they also receive its public listing details (unchanged list), the checks we ran on its website, the link to its private report, the demo link and screenshots of the demo page. (Remove "pick out business names from AI answers", "The answer text can name local businesses" and "the findings of our AI-answer check, including the names of other businesses those answers mention".) If OpenRouter is no longer used at all, delete the line.
+
+**P54. Terms 6(c) "Later measurements" (line 116). Owner decides.**
+Before: (c) Later measurements. A later measurement on the same questions is a report of what the assistants answered. It is not a promise that your share of AI answers will improve or reach any percentage, and it does not by itself create a refund.
+After: DELETE. It describes a paid AI measurement that is no longer sold. Deleting it leaves clause 6(d) letter order intact because (d) follows (c): rename (d) to (c) if the owner wants no gap (this also changes the cross-references to 6(d) in clauses 3, 16, 17 and 20, so keep the gap unless the owner asks).
 
 **Option B alternates for the instant reply (not in the patch; see Owner to decide, item 4).**
 
@@ -235,18 +280,20 @@ Each rests on the Australian Consumer Law s18 (misleading or deceptive conduct) 
 
 **B5. Dated hooks.** The battery-rebate dates (the pivot doc says 1 Mar and 1 Apr 2027) each need a primary government source link before use. WS3 has not verified them. (ACL s18, s29.)
 
+**B7. No AI-answer section.** The Scorecard has no AI-answer section unless the owner reinstates it. If it does, the Terms 3(a), Privacy line 66, the AI check paragraph (P49) and the provider lines (P52, P53) come back, and the Disclaimer P51 condition applies. (ACL s18, s29.)
+
 **B6. Close.** No urgency or countdown. The 5-place limit may be stated only while it is true (places taken and places left), and only with the staged-opening rule: places 1 and 2 first, 3 to 5 later. (ACL s18, s29.)
 
 ### Proposed wording (not in the patch)
 
 **P43. Terms 3(a), replacement.**
 Before: (a) Free Scorecard. A short report on your website's enquiry path, your Google reviews next to nearby installers and, as a bonus, answers that selected AI assistants gave to questions a homeowner would ask, including whether the business was named. There is no charge. It is not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
-After: (a) Free Scorecard. A short report with: how fast your business replies to one test enquiry, if you agree; which local installers show ads in Meta's public Ad Library and Google's public Ads Transparency Center, as checked by hand on the date shown; your Google reviews next to nearby installers; whether your website has tap-to-call and a quote button on a phone; and a worked example of what 10 booked quote visits could take, with every assumption labelled. It may also include answers that selected AI assistants gave to questions a homeowner would ask. There is no charge. It is not a promise of any number of visits, enquiries or jobs, and not a promise that an assistant will recommend the business. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
-Why: describes v3. WS2 trims it to what v3 really includes.
+After: (a) Free Scorecard. A short report, checked by a person before we send it, with: how fast your business replies to one test enquiry, if you agree; which local installers show ads in Meta's public Ad Library and Google's public Ads Transparency Center, as checked by hand on the date shown; your Google reviews next to nearby installers; whether your website has tap-to-call and a quote button on a phone; and a worked example of what 10 booked quote visits could take, with every assumption labelled. There is no charge. It is not a promise of any number of visits, enquiries or jobs. The form asks for your trade, business name, suburb, your name and your email, and has an optional, unticked box for marketing email. After you send it, you can add your website and mobile number and answer five short questions about the business, or skip them. No logins are required for the check.
+Why: describes v3, with no AI section (owner decision 16 Dec 2026). WS2 trims it to what v3 really includes. It builds on P46.
 
 **P44. Privacy section 2, "When we run your Scorecard" (line 66).**
-Before: When we run your Scorecard: your public website, your public Google Business Profile (including rating, review count and public phone), and the answers AI assistants give to questions about your trade and suburb.
-After: When we run your Scorecard: your public website, your public Google Business Profile (including rating, review count and public phone), the public ads of businesses near you in Meta's Ad Library and Google's Ads Transparency Center, and, if you ask for it, the answers AI assistants give to questions about your trade and suburb.
+Before (after P47): When we run your Scorecard: your public website and your public Google Business Profile (including rating, review count and public phone).
+After: When we run your Scorecard: your public website, your public Google Business Profile (including rating, review count and public phone), and the public ads of businesses near you in Meta's Ad Library and Google's Ads Transparency Center.
 
 **P45. Privacy section 2, new text under the reply-speed item (line 60) and the Scorecard item.**
 - Test enquiry (time only): the reply-speed item already says we record "when it was sent and when your business replied" and "only how long it took". Add: We keep only the time to first reply and the date, and we stop if you withdraw your agreement.
@@ -263,17 +310,20 @@ After: When we run your Scorecard: your public website, your public Google Busin
    - Recommendation: approve one wording before the flag is switched on. Option B carries less privacy exposure. Option A is what is built.
 5. **Retention for Meta lead records (P32).** Recommend 12 months after the Founding Offer finishes, or client-record rules if they convert.
 6. **Clause 10 exceptions (P19).** Not in the brief. The count records in 20(b) and the instant reply in 20(j) are both exceptions to "we do not copy it". Recommend approve. Under Option B only the instant-reply half drops.
+7. **Delete 6(c) "Later measurements" (P54), and the AI provider lines (P52, P53) once WS2 confirms.** 6(c) describes a paid AI measurement that is no longer sold. The provider lines stay until WS2 confirms no Scorecard or report calls AI assistants or OpenRouter for answer checks. Recommend delete once confirmed.
 
 ## Not changed
 
 - 6(d) "Renewal reminder" and "Cancelling" bullets (lines 120, 122).
 - Clause 20(b), (c), (d), (g), (h), (i), (k), (l). Clause 20(f) "Your first monthly payment is due 7 days after our email."
-- Terms clause 6(b), 6(c), the cooling-off paragraph (line 132), clauses 12, 13, and the other sentences of clause 17.
+- Terms clause 6(b), the cooling-off paragraph (line 132), clauses 12, 13, and the other sentences of clause 17.
 - Privacy phrases "If we contact your business first" and "our software finds it on your own website". The existing "Google" language-model line (line 197).
 - Privacy line 75 "If you buy a paid plan" and line 72 "the plan you picked": generic, and tied to WS2 plan ids.
 - Disclaimer section 5 first paragraph ("Work on your public information...") reads as the old leak-fix model. Left for WS1 and WS3 follow-up once the delivery model is final.
 - `LEGAL_UPDATED` dates. Set them at build time after approval.
 - `/unsubscribe`: no plan references.
+
+- Terms clauses 4, 6(c) (see P54), and the AI no-promise lines (106, 139, 144, 200, 218): kept. They are protective disclaimers. Disclaimer sections 2 and 3 are kept for the same reason.
 
 ## Needs from other workstreams
 
@@ -284,6 +334,10 @@ After: When we run your Scorecard: your public website, your public Google Busin
 - **WS6:** confirm the stored-fields list in P26 matches PR #112 at merge. Confirm Google Ads delivery for Booked Ultra (P30). Confirm what the instant-reply email says about stopping, and who handles a stop request (see review notes). Under Option B, the code changes.
 
 ## Review notes
+
+- Terms 6(c) "Later measurements" describes a paid AI measurement that is no longer sold. P54 proposes deleting it. Owner decides.
+- Privacy line 118 ("A language model writes parts of the Scorecard and of our emails.") is kept. WS2 to confirm it is still true once the Scorecard is technical-only. If no model writes any part of the Scorecard, change it to "A language model writes parts of our emails."
+- The privacy phrases "If we contact your business first" and "our software finds it on your own website" are unchanged, for `pipeline/leadgen/send.ts` and the seo-html-check.
 
 Coverage of the lines WS6 flagged (origin/main, `src/app/terms/page.tsx`):
 
