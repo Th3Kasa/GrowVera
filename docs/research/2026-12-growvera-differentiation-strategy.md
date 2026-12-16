@@ -11,10 +11,10 @@ Plan names in this doc now match `src/lib/plans.ts`: "Never Miss a Job" was rena
 | D1 minimum term | Adopted as recommended: Local Growth keeps the 3-month minimum; Full Pipeline and Custom are month to month from the first payment | `PLAN_AMOUNTS.retainerMinMonths = 3`, `pipelineMinMonths = 0` in `src/lib/tiers.ts`; `MIN_TERM_LINE` |
 | D2 cross-sell list and rebate-date message in the A$1,350 plan | Adopted | Local Growth deliverables in `src/lib/plans.ts`; `ops/delivery/local-growth.md` §6a |
 | D3 quote follow-up script in Stop the Leaks | Adopted | Stop the Leaks deliverables; `ops/delivery/enquiry-fix.md` §7 |
-| D4 Custom band, "from" prices, size bands | Adopted | `CUSTOM_BAND` and `sizeBands()` in `src/lib/plans.ts`; the Custom strip on `/pricing` |
+| D4 Custom band, "from" prices, size bands | Custom band and "from" prices adopted. **Crew-size steering was then removed by the owner (#105, 16 Dec):** the cards show no "Best for" or crew line, so plans aren't filtered by size, and Full Pipeline is recommended for everyone | `CUSTOM_BAND` in `src/lib/plans.ts`; the Custom strip on `/pricing` |
 | D5 inferred consent | Still deferred to 7 paying clients; express consent only | `CONSENT_LINE` |
 | Full Pipeline recommended | Owner decision, 16 Dec 2026 | `RECOMMENDED_PLAN_ID` in `src/components/PlanCards.tsx` |
-| Pricing cards simplified to 3 bullets each plus a "Fits:" crew line | Done 16 Dec 2026 (draft PR) | `highlights` in `src/lib/plans.ts`, `PlanCards.tsx` |
+| Pricing cards simplified to 3 bullets each | Draft PR #115, **owner to approve the wording**. The full work list stays behind "Everything included". No crew line (#105) | `highlights` in `src/lib/plans.ts` |
 | Test H1 on the home page | Not run | Section 4.1 |
 | Section 1 hypotheses checked in the first 10 Scorecard calls | Not started (no calls yet) | Section 1 |
 

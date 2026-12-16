@@ -282,7 +282,8 @@ export function checkPricing(): void {
   assert.match(pricing, /data-plan-card="pipeline"[\s\S]*?data-recommended=""/, "the Recommended pill is on Full Pipeline");
   for (const plan of PAID_PLANS) {
     assert.ok(plan.tagline && plan.highlights.length === 3, `${plan.name} has a tagline and three highlights (simplified 16 Dec 2026)`);
-    assert.ok(pricing.includes(`Fits: ${htmlEscape(plan.fit.charAt(0).toLowerCase() + plan.fit.slice(1))}`), `${plan.name} card says who it fits`);
+    // Owner, #105: no crew-size line on the cards, so plans aren't filtered by size.
+    assert.equal(pricing.includes(htmlEscape(plan.fit)), false, `${plan.name} card shows no crew-size line`);
     for (const item of plan.highlights) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows highlight: ${item}`);
   }
   // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.

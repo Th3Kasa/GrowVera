@@ -66,23 +66,34 @@ Worked example. Every input is an assumption to replace, not a benchmark or a pr
 | # | Stage | Done when | Time box | Owner |
 |---|---|---|---|---|
 | F0 | Go-live | Every box in founding-offer-system §6.6 ticked; day 1 written down | Before any ad runs | Basem |
-| F1 | Lead arrives | Instant Form lead or DM received; the installer is notified | Instant (Meta) | System |
+| F1 | Lead arrives | Instant Form lead or DM received; instant reply sent; the installer is notified | Instant | System (PR #112 when its flags are on) |
 | F2 | First contact | The installer calls or texts every lead that **didn't** book from the completion screen | 15 minutes in business hours; first thing next morning otherwise | Installer (we check daily) |
-| F3 | Booking | Cal.com booking made with the `utm_*` tags | 2 attempts: day 0 and day 1. Third: day 3, by SMS | Installer |
+| F3 | Booking | Cal.com booking made with the `utm_*` tags; Cal.com's own 24-hour and 2-hour reminder workflows on (email default; SMS only on credits the client buys) | 2 calls: day 0 and day 1. Third attempt day 3 | Installer |
 | F4 | Counted | Worker classifies it (founding-offer-system §7) | Automatic; exclusions by hand within 2 days | System, Basem |
-| F5 | Visit held | The installer confirms on the count list | Visit date + 1 day | Installer |
+| F5 | Visit held (information only) | The installer tells us whether the visit happened | Visit date + 1 day | Installer |
 | F6 | Day-60 close | founding-offer-system §6.7 done | Day 61 | Basem |
+
+F5 is **not** a counting condition. Terms clause 20(b) counts a booking once it is made and not cancelled by the homeowner, and a no-show still counts (owner's choice: "booked"). F5 only tells us about lead quality.
 
 F2 is the step the original flow lacked. Today only homeowners who press "Book your quote visit" reach Cal.com, and every other form lead depends on the installer phoning them. Agree who answers leads at the first meeting and write it in the scope.
 
-**Proposed automation for F1 to F3** (`docs/research/2026-12-delivery-tools.md` §A; not built, needs the owner's OK and a GrowVera Meta app):
-1. A Worker receives Meta's `leadgen` webhook and fetches the lead.
-2. It stores the lead in D1.
-3. Within a minute it texts and emails the homeowner the booking link, and alerts the installer.
-4. If the homeowner hasn't booked, it follows up at 1 hour, 24 hours and 72 hours.
-5. A daily cron reads ad spend, so cost per booking is on the count page.
+**What is built for F1 to F4: PR #112 (WS6, draft, every flag off).** It adds:
+- a signed Meta webhook at `/api/founding-meta`, which maps `page_id` to the client;
+- an instant reply to the lead by email;
+- a "booked" event sent back to Meta through the Conversions API;
+- the funnel numbers on `/count/<token>`.
 
-Until it's built, F2 is done by the installer by hand, and we check it daily from Leads Center.
+Its privacy design stores only `leadgen_id` and timestamps. Contact details are fetched from Meta when needed and then dropped. The flow is described in `docs/delivery/founding-offer-system.md`, with PR #113's corrections to §2, §3.3 and §3.7. Link to those; don't duplicate them here.
+
+**Reminders:** Cal.com Free runs the timed 24-hour and 2-hour workflows. Email uses the default text; SMS uses credits the client buys. No Worker reminder is planned (PR #113).
+
+**Proposed, owner-gated, not the plan:**
+- SMS follow-ups to leads who haven't booked, at 1 hour, 24 hours and 72 hours.
+- A daily ad-spend pull, so cost per booking shows on the count page.
+
+Texting homeowners, or keeping their details, needs owner-approved Terms and Privacy changes first: Terms 20(j) and 20(k), the Founding Offer privacy bullet, the processor lines and the Zoho line.
+
+Until then, F2 is done by the installer by hand, and we check it daily against Leads Center.
 
 ### 3.3 Daily numbers (5 minutes, from Ads Manager and `/count/<token>`)
 
@@ -170,9 +181,10 @@ None of these is promised to the client (`NO_OUTCOME_LINE`).
 
 ## 7. Where the runs are tracked
 
-- **Today (no new spend):**
-  - The CRM in Airtable holds a client record and a "Delivery" table: one row per client per stage, with fields stage id (S1…F6…L7), due date, done date, hours, blocker and a link to the evidence.
-  - Founding Offer counts stay in D1 (`/count/<token>`, `founding.*` agent tools).
-- **Later:** the D1 switch (`docs/hosting/d1-plan.md`) moves the tracker with the CRM.
+The production CRM is Cloudflare D1 (owner, Dec 2026). The switch is waiting on the owner's migrate, import and `CRM_BACKEND=d1` steps (`docs/hosting/d1-plan.md`). So:
 
-The tool options are compared in `docs/research/2026-12-delivery-tools.md`. Until one is adopted, the tracker above is the record.
+- **Founding Offer:** counts and funnel numbers are already in D1 (`/count/<token>`, `founding.*` agent tools).
+- **Other stages, until the switch:** a private markdown or spreadsheet run sheet per client, outside this public repo. One row per stage: stage id (S1…F6…L7), due date, done date, hours, blocker and a link to the evidence. Don't add a new Airtable table; that works against the D1 switch.
+- **After the switch:** a D1 stage table with the same fields, read through the agent API. It needs a migration and an owner OK.
+
+Tool options are compared in `docs/research/2026-12-delivery-tools.md`.

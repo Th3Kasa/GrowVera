@@ -21,7 +21,7 @@
 | 4. Installer-funnel words and a worked enquiry-value example on `/solar-and-battery` and `/hvac` | Not checked in this update | |
 | 5. "Who this is not for" and the worked dollar example on `/pricing` | Shipped (`NOT_FOR`, `DOLLAR_EXAMPLE_LINE`) | `src/app/pricing/page.tsx` |
 | 5. Solar BPO-style "quiet month" example | Not done | |
-| 6. Size bands and "from" anchors | Shipped: "from" prices, Custom band, and a "Fits:" crew line on each card (16 Dec) | `src/lib/plans.ts`, `PlanCards.tsx` |
+| 6. Size bands and "from" anchors | "From" prices and the Custom band shipped. **Size bands and crew-size steering were removed by the owner (#105, 16 Dec)** so plans aren't filtered by size; Full Pipeline is recommended for everyone | `src/lib/plans.ts`, `PlanCards.tsx` |
 | 7. FAQPage and Service schema, answer-first paragraphs | Not checked in this update | |
 | 8. Founder photo near the CTA, designed 404 | Not checked in this update | |
 

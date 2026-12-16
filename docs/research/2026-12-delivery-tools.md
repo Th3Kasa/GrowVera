@@ -6,10 +6,11 @@ Checked 16 Dec 2026. Research only: nothing here was signed up for or bought. US
 
 | Need | Recommendation | Cost | Status |
 |---|---|---|---|
-| Founding Offer: every Meta lead gets an SMS within minutes, plus follow-ups until it books | Our own Worker on Meta's `leadgen` webhook. It fetches the lead from the Graph API, stores it in D1, texts and emails the Cal.com link, then follows up at 1 hour, 24 hours and 72 hours while unbooked | A$0 plus SMS (about A$0.02 to 0.08 each) | **Proposed.** Needs a GrowVera Meta app and an owner OK |
+| Founding Offer: instant reply to every Meta lead | **Already built in PR #112** (WS6, flags off): signed `/api/founding-meta` webhook, instant email reply, booked event to Meta, funnel numbers on `/count`. It stores only `leadgen_id` and timestamps | A$0 | Use #112; don't build a second one |
+| Founding Offer: SMS follow-ups to leads who don't book (1 hour, 24 hours, 72 hours) | An extension of #112 | about A$0.02 to 0.08 an SMS | **Proposed, owner-gated.** Texting homeowners or storing their details needs Terms 20(j) and 20(k) and Privacy changes first. Booking reminders stay on Cal.com's own workflows (PR #113) |
 | Founding Offer: daily spend, cost per lead and cost per booking | A Worker cron reads Marketing API insights into D1; cost per booking = spend ÷ counted bookings | A$0 | **Proposed** |
-| Telling Meta which leads booked | Send the E2 to E5 stages to the Conversions API with `lead_id`. They cost nothing and build history | A$0 (no fee stated, UNVERIFIED) | **Proposed.** Steer by hand: see the finding below |
-| A pipeline per service | Keep Airtable for stage tracking (one Engagements table), D1 for events, and a markdown process per service in `ops/` | A$0 on Free | **Adopt now** |
+| Telling Meta which leads booked | #112 sends the booked event. Later stages (E2 to E5) could follow with `lead_id` | A$0 (no fee stated, UNVERIFIED) | Booked: built in #112. Later stages: proposed. Steer by hand either way: see the finding below |
+| A pipeline per service | A markdown process per service in `ops/` (`ops/delivery/service-pipelines.md`). Stage tracking goes in D1 after the CRM switch; until then, a private run sheet | A$0 | **Adopt now**. No new Airtable tables: D1 is the production CRM |
 | Rank tracking without DataForSEO | SerpBear with serper.dev as the scraper | about A$1.54 per 1,000 queries | Owner choice |
 | Map-pack (local grid) checks | Local Falcon pay-as-you-go credits | about A$1.92 per 5×5 scan | Owner decision on the Maps exclusion first |
 | Google Business Profile numbers | GBP Performance API (calls, clicks, directions, search keywords) | Free | **Apply now**; access form needed |
@@ -74,11 +75,10 @@ Checked 16 Dec 2026. Research only: nothing here was signed up for or bought. US
 
 **Airtable Free limits** (official page): 1,000 records per base, 100 automation runs, and **1,000 API calls per workspace a month**.
 
-The API cap is the first we'd hit. So:
-- D1 is the system of record for events (leads, bookings, E1 to E5).
-- Airtable gets one Engagements table: stage, owner, due date and an SLA-breach formula.
-- A Worker pushes a daily rollup to Airtable, not every event.
-- Move to Baserow, or pay for Team, only when the record or API cap is hit.
+The owner has confirmed Cloudflare D1 as the production CRM (switch pending, `docs/hosting/d1-plan.md`). So the general research answer, "Airtable plus markdown", becomes "D1 plus markdown" here:
+- D1 is the system of record for events and, after the switch, for stage tracking.
+- Airtable only matters until the switch.
+- Baserow stays the open-source option if a spreadsheet-style view over the data is ever wanted.
 
 ## C. Alternatives to DataForSEO
 
