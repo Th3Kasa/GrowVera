@@ -15,7 +15,7 @@
  *   Experiments  pipeline/optimizer.ts
  *   ContactEvidence pipeline/leadgen/evidence.ts (append-only)
  *   ProspectLeads, OutreachQueue, OutreachEvents  pipeline/leadgen/crmStore.ts (outreach on GitHub Actions)
- *   FoundingClients, FoundingVisits  src/lib/foundingStore.ts (Founding Offer count, D1 only)
+ *   FoundingClients, FoundingVisits, FoundingLeads  src/lib/foundingStore.ts (Founding Offer count, D1 only)
  *
  * Airtable rejects a write that names a field that does not exist, so a missing
  * field fails the whole write, not just that column.
@@ -276,8 +276,12 @@ export const SCHEMA: TableSpec[] = [
       f("WebhookSecret", "text", true, "random, per client; verifies Cal.com X-Cal-Signature-256"),
       f("Salt", "text", true, "random; salts the repeat-detection hashes"),
       f("RepeatHashing", "checkbox", false, "off by default: when on, salted hashes of email, phone and address are stored for repeat detection (needs approved Privacy wording)"),
-      f("Options", "longText", false, "JSON: requireAdSource, adSources"),
+      f("Options", "longText", false, "JSON: requireAdSource, adSources, datasetId (Meta dataset for the CRM booked event)"),
       f("Notes", "longText", false),
+      f("PageId", "text", false, "the client's Facebook Page id: maps a Meta leadgen webhook to this client"),
+      f("BookingUrl", "text", false, "the client's Cal.com booking link (https); the instant reply adds ?lead=<leadgen_id>&utm_source=facebook&utm_medium=paid-social"),
+      f("SenderName", "text", false, "the installer's brand: the display name on the instant reply"),
+      f("ReplyTo", "text", false, "the installer's email: Reply-To on the instant reply (a business address, not a homeowner's)"),
     ],
   },
   {
@@ -299,6 +303,23 @@ export const SCHEMA: TableSpec[] = [
       f("ExcludeReason", "select", false, "repeat | out_of_area | out_of_trade | fake | not_from_ads | homeowner_cancelled"),
       f("Note", "longText", false),
       f("CreatedAt", "dateTime"),
+      f("LeadgenId", "text", false, "the Meta lead this booking came from (the booking link's ?lead=), only when it matched a FoundingLeads row"),
+      f("ShowedAt", "dateTime", false, "when the homeowner turned up, set by founding.showed; empty = not recorded"),
+    ],
+  },
+  {
+    key: "foundingLeads",
+    defaultName: "FoundingLeads",
+    required: false,
+    purpose: "Founding Offer Meta leads: leadgen id, page id and timestamps only; never a name, email, phone or address (the contact is fetched from Meta at send time and dropped)",
+    fields: [
+      f("FoundingClientId"),
+      f("LeadgenId"),
+      f("PageId"),
+      f("ReceivedAt", "dateTime"),
+      f("FirstReplyAt", "dateTime", false, "when the instant reply went out"),
+      f("BookedAt", "dateTime", false, "when a booking carrying this lead id arrived"),
+      f("Note", "longText", false),
     ],
   },
 ];

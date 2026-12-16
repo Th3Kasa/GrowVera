@@ -12,6 +12,7 @@
  *  - Stripe-only statuses (audit_paid) can't be set by a bot
  *  - founding free audits capped at FOUNDING_FREE_AUDITS
  *  - founding.* tools (Founding Offer count): client-safe output only, never the webhook secret, salt or homeowner details
+ *    (founding.showed sets or clears ShowedAt on a visit; the Meta lead webhook and instant reply live in src/app/api/founding-meta)
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
@@ -25,7 +26,7 @@ import { getSummary } from "./dashboard";
 import { notifyFounder } from "./notify";
 import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
 import { EXCLUDE_REASONS, summarise, type ExcludeReason } from "./founding";
-import { clientSafeCount, createFoundingClient, foundingReady, getClientById, listClients, listVisits, pauseClient, publicClient, setVisitState } from "./foundingStore";
+import { clientSafeCount, createFoundingClient, foundingReady, getClientById, getClientByPageId, listClients, listLeads, listVisits, pauseClient, publicClient, setVisitShowed, setVisitState } from "./foundingStore";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -324,13 +325,13 @@ export const TOOLS: Record<string, Tool> = {
       if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
       const c = await getClientById(str(args.clientId, 60));
       if (!c) return bad("founding client not found", 404);
-      const visits = await listVisits(c.id);
+      const [visits, leads] = await Promise.all([listVisits(c.id), listLeads(c.id)]);
       // Bots get the client-safe list (date, reference, suburb) plus the visit ids of items that are not counted, with reason and note, so they can restore or exclude.
       const review = visits
         .filter((v) => v.fields.Status !== "counted")
         .map((v) => ({ visitId: v.id, ref: v.fields.BookingRef, status: v.fields.Status, reason: v.fields.ExcludeReason, note: v.fields.Note }));
       const counted = visits.filter((v) => v.fields.Status === "counted").map((v) => ({ visitId: v.id, ref: v.fields.BookingRef }));
-      return ok({ ...clientSafeCount(c, visits.map((v) => v.fields)), countedVisitIds: counted, notCounted: review });
+      return ok({ ...clientSafeCount(c, visits.map((v) => v.fields), new Date(), leads.map((l) => l.fields)), countedVisitIds: counted, notCounted: review });
     },
   },
   "founding.exclude": {
@@ -361,6 +362,20 @@ export const TOOLS: Record<string, Tool> = {
       return r.ok ? ok({ restored: true }) : bad(r.error ?? "failed", 404);
     },
   },
+  "founding.showed": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 and 0015 migrations", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const note = str(args.note, 500);
+      if (!note) return bad("note required (who said the homeowner turned up, or why it is cleared)");
+      const showed = args.showed !== false;
+      const r = await setVisitShowed(c, str(args.visitId, 60) || str(args.bookingRef, 100), showed, note, role);
+      return r.ok ? ok({ showed }) : bad(r.error ?? "failed", 404);
+    },
+  },
   "founding.create": {
     roles: ["ceo"],
     dailyCap: 10,
@@ -372,6 +387,15 @@ export const TOOLS: Record<string, Tool> = {
       if (!business || !trade || !areas.length) return bad("business, trade and areas (suburbs or 4-digit postcodes) are required");
       const startDate = str(args.startDate, 40);
       if (startDate && Number.isNaN(new Date(startDate).getTime())) return bad("startDate must be an ISO date-time");
+      const pageId = str(args.pageId, 40);
+      if (pageId && !/^\d{1,40}$/.test(pageId)) return bad("pageId must be the Facebook Page id (digits only)");
+      if (pageId && (await getClientByPageId(pageId))) return bad("another founding client already has this pageId", 409);
+      const bookingUrl = str(args.bookingUrl, 300);
+      if (bookingUrl && !/^https:\/\/[^\s]+$/.test(bookingUrl)) return bad("bookingUrl must be an https link");
+      const replyTo = str(args.replyTo, 200);
+      if (replyTo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(replyTo)) return bad("replyTo must be an email address (the installer's)");
+      const datasetId = str(args.datasetId, 32);
+      if (datasetId && !/^\d{5,32}$/.test(datasetId)) return bad("datasetId must be the Meta dataset id (digits only)");
       const made = await createFoundingClient({
         business,
         trade,
@@ -380,7 +404,11 @@ export const TOOLS: Record<string, Tool> = {
         ...(str(args.leadId, 100) ? { clientId: str(args.leadId, 100) } : {}),
         ...(Number(args.target) > 0 ? { target: Number(args.target) } : {}),
         repeatHashing: args.repeatHashing === true,
-        ...(args.requireAdSource === false ? { options: { requireAdSource: false } } : {}),
+        ...(args.requireAdSource === false || datasetId ? { options: { ...(args.requireAdSource === false ? { requireAdSource: false } : {}), ...(datasetId ? { datasetId } : {}) } } : {}),
+        ...(pageId ? { pageId } : {}),
+        ...(bookingUrl ? { bookingUrl } : {}),
+        ...(str(args.senderName, 120) ? { senderName: str(args.senderName, 120) } : {}),
+        ...(replyTo ? { replyTo } : {}),
       });
       if (!made) return bad("could not create the founding client", 502);
       // The webhook secret is deliberately not returned (results are logged); the owner reads it from D1 to set up Cal.com.

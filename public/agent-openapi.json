@@ -408,8 +408,8 @@
     "/api/agent/leadengine.run": {
       "post": {
         "operationId": "leadengine_run",
-        "summary": "Run the prospecting engine now for a suburb \u00d7 trade (mini-audit + pitch + capped outreach).",
-        "description": "Run the prospecting engine now for a suburb \u00d7 trade (mini-audit + pitch + capped outreach). Roles: acquisition, ceo.",
+        "summary": "Run the prospecting engine now for a suburb × trade (mini-audit + pitch + capped outreach).",
+        "description": "Run the prospecting engine now for a suburb × trade (mini-audit + pitch + capped outreach). Roles: acquisition, ceo.",
         "requestBody": {
           "required": false,
           "content": {
@@ -745,8 +745,8 @@
     "/api/agent/founding.count": {
       "post": {
         "operationId": "founding_count",
-        "summary": "Client-safe count for one Founding client: totals and the list of date, booking reference and suburb, plus visit ids and reasons for items not counted.",
-        "description": "Client-safe count for one Founding client: totals and the list of date, booking reference and suburb, plus visit ids and reasons for items not counted. Roles: all.",
+        "summary": "Client-safe count for one Founding client: totals, the list of date, booking reference and suburb, the four numbers (leads, share answered in 5 min or less, booked, showed), plus visit ids and reasons for items not counted.",
+        "description": "Client-safe count for one Founding client: totals, the list of date, booking reference and suburb, the four numbers (leads, share answered in 5 min or less, booked, showed), plus visit ids and reasons for items not counted. Roles: all.",
         "requestBody": {
           "required": true,
           "content": {
@@ -918,6 +918,69 @@
         }
       }
     },
+    "/api/agent/founding.showed": {
+      "post": {
+        "operationId": "founding_showed",
+        "summary": "Set or clear ShowedAt on a booked visit (the homeowner turned up), with a note. Feeds the Showed number on the client's count page.",
+        "description": "Set or clear ShowedAt on a booked visit (the homeowner turned up), with a note. Feeds the Showed number on the client's count page. Roles: delivery, ceo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientId": {
+                    "type": "string",
+                    "description": "Founding client id (from founding.list)"
+                  },
+                  "visitId": {
+                    "type": "string",
+                    "description": "Visit id from founding.count"
+                  },
+                  "bookingRef": {
+                    "type": "string",
+                    "description": "Booking reference, instead of visitId"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Why (required)"
+                  },
+                  "showed": {
+                    "type": "boolean",
+                    "description": "default true; false clears ShowedAt"
+                  }
+                },
+                "required": [
+                  "clientId",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad input"
+          },
+          "401": {
+            "description": "Bad token"
+          },
+          "403": {
+            "description": "Not allowed for this role / rule"
+          },
+          "423": {
+            "description": "Agents paused"
+          },
+          "429": {
+            "description": "Cap or throttle reached; do not retry immediately"
+          }
+        }
+      }
+    },
     "/api/agent/founding.create": {
       "post": {
         "operationId": "founding_create",
@@ -964,6 +1027,26 @@
                   "requireAdSource": {
                     "type": "boolean",
                     "description": "default true"
+                  },
+                  "pageId": {
+                    "type": "string",
+                    "description": "the client's Facebook Page id (digits); maps Meta leads to this client"
+                  },
+                  "bookingUrl": {
+                    "type": "string",
+                    "description": "the client's Cal.com booking link (https); the instant reply adds ?lead=<leadgen_id>&utm_source=facebook&utm_medium=paid-social"
+                  },
+                  "senderName": {
+                    "type": "string",
+                    "description": "the installer's brand, shown as the sender name on the instant reply"
+                  },
+                  "replyTo": {
+                    "type": "string",
+                    "description": "the installer's email, used as Reply-To on the instant reply"
+                  },
+                  "datasetId": {
+                    "type": "string",
+                    "description": "Meta dataset id (digits) that receives the CRM 'booked' event when FOUNDING_CAPI is on"
                   }
                 },
                 "required": [

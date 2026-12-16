@@ -288,9 +288,20 @@ async function main() {
       const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return create !== undefined && new RegExp(`"${esc(column)}" ${esc(type)}(?=\\s*[,)\\n]|$)`).test(create);
     };
+    // An older CREATE TABLE IF NOT EXISTS whose table later gained columns by ALTER (0015 on the 0014 tables): every
+    // column it creates is still in 0001's CREATE with the same type, so on a database built from 0001 it is a no-op.
+    const createIsOlderVersionOf0001 = (st: string, all: string[]): boolean => {
+      const m = /^CREATE TABLE IF NOT EXISTS "([^"]+)" \(([\s\S]*)\)$/.exec(st);
+      if (!m) return false;
+      const current = all.find((s) => s.startsWith(`CREATE TABLE IF NOT EXISTS "${m[1]}" `) || s.startsWith(`CREATE TABLE "${m[1]}" `));
+      if (!current) return false;
+      const cols = (sql: string) => [...sql.matchAll(/^\s*"([^"]+)" (\w+)/gm)].map((x) => `${x[1]} ${x[2]}`);
+      const have = new Set(cols(current));
+      return cols(m[2]).every((c) => have.has(c));
+    };
     for (const f of files.slice(1)) {
-      // Each later migration creates exactly what schemaSql() emits, so it is a no-op after 0001.
-      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st) || addColumnMatches0001(st, all), `${f} statement matches 0001: ${st.slice(0, 60)}`);
+      // Each later migration creates exactly what schemaSql() emits (or an older version of a table that later ALTERs extend), so it is a no-op after 0001.
+      for (const st of statements(readFileSync(`migrations/${f}`, "utf8"))) assert.ok(all.includes(st) || addColumnMatches0001(st, all) || createIsOlderVersionOf0001(st, all), `${f} statement matches 0001: ${st.slice(0, 60)}`);
     }
     assert.equal(addColumnMatches0001('ALTER TABLE "Leads" ADD COLUMN "ScorecardAnswers" INTEGER', all), false, "wrong type is not a match");
     assert.equal(addColumnMatches0001('ALTER TABLE "Nope" ADD COLUMN "ScorecardAnswers" TEXT', all), false, "wrong table is not a match");

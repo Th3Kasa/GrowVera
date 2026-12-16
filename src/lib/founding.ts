@@ -16,7 +16,7 @@
  *
  * Cal.com booking questions (slugs) the webhook reads from payload.responses (see foundingWebhook docs
  * in the route): suburb, postcode (read in memory for the area check, never stored), address (street address, hashed only), service (the trade, optional),
- * and hidden fields utm_source, utm_medium, utm_campaign filled from the ad's link.
+ * and hidden fields utm_source, utm_medium, utm_campaign and lead (the Meta leadgen_id, from the booking link's ?lead=) filled from the link.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
@@ -161,6 +161,8 @@ export interface FoundingOptions {
   requireAdSource?: boolean;
   /** utm_source values that mean "from the ads" (lower case). */
   adSources?: string[];
+  /** Meta dataset (pixel) id that receives the CRM "booked" event (Conversions API). Not a secret. */
+  datasetId?: string;
 }
 export const DEFAULT_AD_SOURCES = ["facebook", "fb", "instagram", "ig", "meta"];
 
@@ -187,6 +189,21 @@ export interface VisitRow {
   Status?: VisitStatus;
   ExcludeReason?: ExcludeReason;
   Note?: string;
+  /** The Meta leadgen_id this booking came from (the booking link's ?lead=), only when it matched a FoundingLeads row. */
+  LeadgenId?: string;
+  /** When the homeowner turned up (set by hand with founding.showed). Empty = not recorded. */
+  ShowedAt?: string;
+}
+
+/** One Meta lead: ids and times only. Never a name, email, phone or address. */
+export interface LeadRow {
+  FoundingClientId?: string;
+  LeadgenId?: string;
+  PageId?: string;
+  ReceivedAt?: string;
+  FirstReplyAt?: string;
+  BookedAt?: string;
+  Note?: string;
 }
 
 export interface BookingEvent {
@@ -200,6 +217,8 @@ export interface BookingEvent {
   /** The service/trade the homeowner picked, when the form asks. */
   trade: string;
   hashes: Hashes;
+  /** The `lead` hidden booking answer (a Meta leadgen_id), or "". Matched against FoundingLeads before it is kept. */
+  leadgenId?: string;
 }
 
 export interface Classification {
@@ -233,7 +252,8 @@ export function parseOptions(json: string | undefined): Required<FoundingOptions
     /* defaults */
   }
   const adSources = Array.isArray(o.adSources) && o.adSources.length ? o.adSources.map(lc).filter(Boolean) : DEFAULT_AD_SOURCES;
-  return { requireAdSource: o.requireAdSource !== false, adSources };
+  const datasetId = typeof o.datasetId === "string" && /^\d{5,32}$/.test(o.datasetId.trim()) ? o.datasetId.trim() : "";
+  return { requireAdSource: o.requireAdSource !== false, adSources, datasetId };
 }
 
 export function inArea(areas: string[], suburb: string, postcode: string): boolean {
@@ -374,7 +394,7 @@ export function buildCountList(visits: VisitRow[], c: ClientScope): CountListIte
 // ---------------------------------------------------------------- Cal.com payload
 
 /** The Cal.com booking-question slugs the webhook reads (payload.responses.<slug>.value). Document these in the runbook. */
-export const CAL_SLUGS = { suburb: "suburb", postcode: "postcode", address: "address", service: "service", utmSource: "utm_source", utmMedium: "utm_medium", utmCampaign: "utm_campaign" } as const;
+export const CAL_SLUGS = { suburb: "suburb", postcode: "postcode", address: "address", service: "service", utmSource: "utm_source", utmMedium: "utm_medium", utmCampaign: "utm_campaign", lead: "lead" } as const;
 
 interface CalPayload {
   uid?: unknown;
@@ -435,8 +455,51 @@ export function parseBooking(p: CalPayload, salt: string, hashing = false, now =
       source,
       trade: ans(CAL_SLUGS.service),
       hashes,
+      leadgenId: /^[A-Za-z0-9_-]{1,64}$/.test(ans(CAL_SLUGS.lead)) ? ans(CAL_SLUGS.lead) : "",
     },
     rescheduledFrom: s(p.rescheduleUid, 100) || s(p.rescheduledFromUid, 100),
     cancelledByClient: by && org ? by === org : null,
+  };
+}
+
+// ---------------------------------------------------------------- lead funnel (count page)
+
+/** A lead answered within this many minutes counts toward the "answered quickly" share. */
+export const FAST_REPLY_MINUTES = 5;
+
+export interface Funnel {
+  /** Meta leads received inside the window. */
+  leads: number;
+  /** Of those, first reply sent within FAST_REPLY_MINUTES of ReceivedAt. */
+  answeredFast: number;
+  /** answeredFast / leads as a whole percent, or null when there are no leads. */
+  answeredFastPct: number | null;
+  /** Counted visits. */
+  booked: number;
+  /** Counted visits with ShowedAt set. */
+  showed: number;
+}
+
+const ms = (iso: string | undefined) => (iso ? new Date(iso).getTime() : NaN);
+
+/** The four numbers on /count/<token>. Leads are filtered to the window by ReceivedAt; no StartDate means no window and no leads. */
+export function funnel(leads: LeadRow[], visits: VisitRow[], c: ClientScope): Funnel {
+  const lo = c.StartDate ? windowStart(c.StartDate).getTime() : NaN;
+  const hi = c.StartDate ? windowEnd(c.StartDate, c.PausedDays ?? 0).getTime() : NaN;
+  const inWin = leads.filter((l) => {
+    const t = ms(l.ReceivedAt);
+    return !Number.isNaN(t) && t >= lo && t < hi;
+  });
+  const fast = inWin.filter((l) => {
+    const d = ms(l.FirstReplyAt) - ms(l.ReceivedAt);
+    return !Number.isNaN(d) && d <= FAST_REPLY_MINUTES * 60_000;
+  }).length;
+  const counted = countedVisits(visits, c);
+  return {
+    leads: inWin.length,
+    answeredFast: fast,
+    answeredFastPct: inWin.length ? Math.round((fast / inWin.length) * 100) : null,
+    booked: counted.length,
+    showed: counted.filter((v) => !!v.ShowedAt).length,
   };
 }

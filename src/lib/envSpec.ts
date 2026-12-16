@@ -93,6 +93,17 @@ export const ENV_SPEC: EnvSpec[] = [
   ...ROLES.map((role) => e(`AGENT_TOKEN_${role.toUpperCase()}`, [V], false, `bearer token for the ${role} bot (before setting one, add the agent platform to /privacy section 5 as a processor)`, true)),
   e("CAL_WEBHOOK_SECRET", [V], true, "Cal.com booking webhook signing secret (unset = bookings are refused)"),
 
+  // --- Founding Offer Meta lead layer (src/app/api/founding-meta, src/lib/metaLeads.ts). Every send path is off unless its flag is 1
+  e("FOUNDING_INSTANT_REPLY", [V], false, "1 = a new Meta lead gets one instant reply email (the installer's booking link with ?lead=). Off by default; owner turns it on after the privacy wording is approved"),
+  e("FOUNDING_SMS", [V], false, "1 = the instant reply also goes through the SMS provider. No real provider exists yet: the NullProvider only logs a dry run. Off by default"),
+  e("FOUNDING_CAPI", [V], false, "1 = a matched booking sends a CRM 'booked' event to Meta's Conversions API. Off by default (the payload is only logged)"),
+  e("FOUNDING_CAPI_DRY_RUN", [V], false, "1 = with FOUNDING_CAPI on, still only log the payload (lead id only) and send nothing"),
+  e("META_GRAPH_VERSION", [V], false, "Meta Graph API version for the lead fetch and the Conversions API (default v21.0)"),
+  e("META_VERIFY_TOKEN", [V], false, "Worker secret: the token Meta sends on the webhook subscription handshake (GET /api/founding-meta). Unset = the handshake is refused"),
+  e("META_APP_SECRET", [V], false, "Worker secret: the Meta app secret; verifies X-Hub-Signature-256 on POST /api/founding-meta. Unset = the endpoint answers 503"),
+  e("META_SYSTEM_USER_TOKEN", [V], false, "Worker secret: system user token with partner access, used to fetch a lead's contact from the Graph API at send time (never stored or logged)"),
+  e("META_CAPI_TOKEN", [V], false, "Worker secret: Conversions API access token for the client's dataset (needed only when FOUNDING_CAPI=1)"),
+
   // --- Answer engines (delivery runs in GitHub Actions)
   e("OPENAI_API_KEY", [S], false, "ChatGPT engine key"),
   e("OPENAI_SEARCH_MODEL", [G], false, "ChatGPT model id with web search"),
