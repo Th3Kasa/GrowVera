@@ -2,6 +2,22 @@
 
 Written 15 Dec 2026. A proposal for Basem to review. Nothing on the site changes until he says yes. Copy changes go in a separate draft PR.
 
+## Status, 16 Dec 2026 (read this first)
+
+Plan names in this doc now match `src/lib/plans.ts`: "Never Miss a Job" was renamed **Local Growth**, and "Pipeline" is **Full Pipeline** (owner, 16 Dec 2026, because "Never Miss a Job" read like a promise). The rest of the body is the 15 Dec proposal as written. Sections 6 to 8 are new.
+
+| Item | Outcome | Where it lives now |
+|---|---|---|
+| D1 minimum term | Adopted as recommended: Local Growth keeps the 3-month minimum; Full Pipeline and Custom are month to month from the first payment | `PLAN_AMOUNTS.retainerMinMonths = 3`, `pipelineMinMonths = 0` in `src/lib/tiers.ts`; `MIN_TERM_LINE` |
+| D2 cross-sell list and rebate-date message in the A$1,350 plan | Adopted | Local Growth deliverables in `src/lib/plans.ts`; `ops/delivery/local-growth.md` §6a |
+| D3 quote follow-up script in Stop the Leaks | Adopted | Stop the Leaks deliverables; `ops/delivery/enquiry-fix.md` §7 |
+| D4 Custom band, "from" prices, size bands | Custom band and "from" prices adopted. **Crew-size steering was then removed by the owner (#105, 16 Dec):** the cards show no "Best for" or crew line, so plans aren't filtered by size, and Full Pipeline is recommended for everyone | `CUSTOM_BAND` in `src/lib/plans.ts`; the Custom strip on `/pricing` |
+| D5 inferred consent | Still deferred to 7 paying clients; express consent only | `CONSENT_LINE` |
+| Full Pipeline recommended | Owner decision, 16 Dec 2026 | `RECOMMENDED_PLAN_ID` in `src/components/PlanCards.tsx` |
+| Pricing cards simplified to 3 bullets each | Draft PR #115, **owner to approve the wording**. The full work list stays behind "Everything included". No crew line (#105) | `highlights` in `src/lib/plans.ts` |
+| Test H1 on the home page | Not run | Section 4.1 |
+| Section 1 hypotheses checked in the first 10 Scorecard calls | Not started (no calls yet) | Section 1 |
+
 Inputs:
 - `docs/research/2026-12-competitor-website-teardown.md` (14 agency sites, PR #88)
 - a last30days run on 15 Dec 2026, plus web supplements; the raw file is in Basem's local research folder, not in this repo
@@ -63,7 +79,7 @@ Those pains match vendor material and the teardown, but recent installer voices 
    - **1 Apr 2027:** only the first 25 kWh earns a discount, and the rate steps down every quarter. Batteries up to 100 kWh stay eligible.
    - **1 Jan 2030:** the programme ends.
    - The MYEFO saving is A$3.2bn. Neither article gives advice on quotes already signed.
-   - **Service link:** the rebate re-quote (Pipeline) and the proposed rebate-date message to consented past customers (Never Miss a Job).
+   - **Service link:** the rebate re-quote (Full Pipeline) and the proposed rebate-date message to consented past customers (Local Growth).
 2. **Homeowners judge battery quotes in public, line by line.** Directional, low engagement.
    - Between 1 and 12 Dec 2026, r/AusSolar carried several "is this a reasonable quote" threads, with replies comparing brands and totals. Examples:
      - [Solar Quote advice, 3 Dec](https://www.reddit.com/r/AusSolar/comments/1ybrv83/solar_quote_advice/)
@@ -79,7 +95,7 @@ Those pains match vendor material and the teardown, but recent installer voices 
      - [Ausgreen](http://ausgreensolarsolutions.com.au/air-conditioning)
      - [Evitech](https://evitech.com.au/)
    - Victorian Energy Upgrades adds discounts when reverse-cycle replaces gas ([All Electric Homes](https://www.allelectrichomes.com.au/servicesheatingandcooling/), undated).
-   - **Service link:** the cross-sell list (Never Miss a Job). None of the 14 agencies in the teardown works across trades.
+   - **Service link:** the cross-sell list (Local Growth). None of the 14 agencies in the teardown works across trades.
 4. **Slow replies cost work, says one large but thinly documented survey.** Medium confidence, outside the 30-day window.
    - 45% of construction respondents said they had lost potential work because of slow response times.
    - The survey was commissioned by OpenAI, covered "more than 1,000" Australian SMBs, and named no pollster or construction sample size ([Dynamic Business, 6 Sep 2026](https://dynamicbusiness.com/article/commbank-and-openai-are-betting-ai-can-fix-the-tradie-admin-problem)).
@@ -190,7 +206,7 @@ Data access:
 
 **Effort estimate (Basem alone, not measured yet):** 8 to 12 hours. At A$990 that is about A$80 to A$125 an hour before tools, which the client pays directly.
 
-### 3.2 Service 2, the cross-trade engine: Never Miss a Job (A$1,350/mo, 1 to 2 crews)
+### 3.2 Service 2, the cross-trade engine: Local Growth (A$1,350/mo, 1 to 2 crews)
 
 **Promise:**
 - Each quote is followed up from your job software.
@@ -212,8 +228,8 @@ Data access:
 | Consented monthly response test: one labelled test enquiry, timed | Existing |
 | Google review requests after each install, with reply drafts. **Proposed refinement:** the request names the suburb and the trade, so reviews read "battery install in Kellyville", which helps local search honestly | Existing + wording |
 | Four Business Profile updates a month, rotated across solar, battery and ducted, using real jobs the client approves | Existing + rotation |
-| **Proposed: the cross-sell list.** Each month, from the job software, list past customers by what they bought and what they lack: solar without battery, battery without solar, ducted without solar. Show which have agreed to hear from you. One approved message a month goes only to those who agreed. | **Proposed** (today past-customer reactivation is in Pipeline only) |
-| **Proposed: the rebate-date message.** Before 1 Mar and 1 Apr 2027, one approved message to consented past solar customers explains the battery discount dates in plain words, with a link to the installer's own quote page | **Proposed** (today the rebate re-quote is in Pipeline, for open quotes only) |
+| **Proposed: the cross-sell list.** Each month, from the job software, list past customers by what they bought and what they lack: solar without battery, battery without solar, ducted without solar. Show which have agreed to hear from you. One approved message a month goes only to those who agreed. | **Proposed** (today past-customer reactivation is in Full Pipeline only) |
+| **Proposed: the rebate-date message.** Before 1 Mar and 1 Apr 2027, one approved message to consented past solar customers explains the battery discount dates in plain words, with a link to the installer's own quote page | **Proposed** (today the rebate re-quote is in Full Pipeline, for open quotes only) |
 | Monthly report led by cost per job won by source, plus E1 to E5 | Existing (E1 to E5 framing new) |
 | Monthly review call with Basem | Existing |
 | Background: one local page a month (a real suburb with real jobs, never swapped names); a monthly search and AI visibility check | Existing |
@@ -235,7 +251,7 @@ Data access:
 
 **Margin note:** the two proposed additions use data and access the plan already needs. They cost hours, not tools.
 
-### 3.3 Service 3, the multi-crew pipeline: Pipeline (A$2,450/mo) and Custom multi-region
+### 3.3 Service 3, the multi-crew pipeline: Full Pipeline (A$2,450/mo) and Custom multi-region
 
 **Promise:** every lead source, one follow-up system, from enquiry to a booked site assessment and on to a signed quote. Flat monthly price. Your assets stay yours.
 
@@ -271,14 +287,14 @@ Data access:
 - Cost per job won by source.
 - No targets promised.
 
-**Effort estimate (not measured):** 16 to 20 hours a month. Capacity check: Basem alone at about 120 delivery hours a month fits roughly 3 Pipeline clients plus 6 Never Miss a Job clients. That is an estimate to revisit after the first client.
+**Effort estimate (not measured):** 16 to 20 hours a month. Capacity check: Basem alone at about 120 delivery hours a month fits roughly 3 Full Pipeline clients plus 6 Local Growth clients. That is an estimate to revisit after the first client.
 
 ### 3.4 Owner decisions this proposal needs
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
-| D1 | Drop the 3-month minimum (month to month from day 1, cancel at the end of the paid month)? | **Yes for Pipeline and Custom; keep 3 months on Never Miss a Job** for now. Or drop both if cash flow allows | The brief wants month-to-month as a differentiator. Webco and TradieMate .au lock clients in. A minimum on the A$1,350 plan protects week-1 set-up time. Changes `tiers.ts`, `MIN_TERM_LINE`, `/terms` and the scope template. |
-| D2 | Move the cross-sell list and rebate-date message into Never Miss a Job? | **Yes** | It is the only cross-trade deliverable, and it uses access the plan already has. |
+| D1 | Drop the 3-month minimum (month to month from day 1, cancel at the end of the paid month)? | **Yes for Full Pipeline and Custom; keep 3 months on Local Growth** for now. Or drop both if cash flow allows | The brief wants month-to-month as a differentiator. Webco and TradieMate .au lock clients in. A minimum on the A$1,350 plan protects week-1 set-up time. Changes `tiers.ts`, `MIN_TERM_LINE`, `/terms` and the scope template. |
+| D2 | Move the cross-sell list and rebate-date message into Local Growth? | **Yes** | It is the only cross-trade deliverable, and it uses access the plan already has. |
 | D3 | Add a quote follow-up script to Stop the Leaks? | **Yes** | It is about an hour of work and makes the one-off fix close the loop. |
 | D4 | Add a Custom multi-region band with "from" pricing? | **Yes** | Matches the "From + custom" pricing choice (15 Dec). |
 | D5 | Lawyer view on inferred consent for past-customer messages | Ask when the lawyer is engaged (deferred to 7 clients); until then send to express consent only | Spam Act risk sits with the client and with us. |
@@ -332,9 +348,9 @@ We do not guarantee more installs. Each month you see where enquiries stall and 
 **Plan strip (replaces the current strip):**
 Stop the Leaks, A$990 once.
 In 7 days: text-back on your number, a quote button, a tested form, a clean Google profile.
-Never Miss a Job, from A$1,350 a month, for 1 to 2 crews.
+Local Growth, from A$1,350 a month, for 1 to 2 crews.
 Each quote followed up from your job software. Each install turned into a review request.
-Pipeline, from A$2,450 a month, for 3 or more crews.
+Full Pipeline, from A$2,450 a month, for 3 or more crews.
 Every lead source in one follow-up system. Old quotes chased at 14, 30 and 60 days.
 Custom, for several regions or brands.
 Quoted after a call, with the scope in writing first.
@@ -373,8 +389,8 @@ Each month you see where buyers stall, and your cost per job won.
 
 **Size bands (above the plan cards):**
 ## Pick the plan that fits your crews
-1 to 2 crews: Never Miss a Job, from A$1,350 a month.
-3 or more crews: Pipeline, from A$2,450 a month.
+1 to 2 crews: Local Growth, from A$1,350 a month.
+3 or more crews: Full Pipeline, from A$2,450 a month.
 Several regions or brands: Custom, quoted after a call.
 What changes the price is written in your scope before you pay.
 
@@ -382,7 +398,7 @@ What changes the price is written in your scope before you pay.
 Monthly plans have a 3-month minimum, then run month to month. There is no exit fee.
 
 **Terms block (only if Basem approves D1):**
-Pipeline runs month to month from the first day. It ends with the month you have paid for.
+Full Pipeline runs month to month from the first day. It ends with the month you have paid for.
 
 **Shared lines:**
 One flat monthly price. No fee per kW, per kWh, per lead or per booked job.
@@ -404,3 +420,84 @@ Anyone who wants a promise of more installs.
    - updates `/terms` and `docs/retainer-scope-template.md` if the minimum term changes.
 3. Before any of that copy goes live, the first 10 Scorecard calls test the three hypotheses in section 1 (who answers the phone, how many quotes are still open, cost per signed job by source).
 
+
+## 6. Running costs and unit economics (added 16 Dec 2026)
+
+Source of truth: the ledger in `src/lib/costs.ts`. Run `npm run costs` (active), `npm run costs -- --planned` or `npm run costs -- --all`. FX is the ledger's US$1 = A$1.51 (checked 11 Dec 2026).
+
+**What GrowVera pays each month (16 Dec 2026 run):**
+
+| Line | Status | A$/month |
+|---|---|---|
+| Cloudflare Workers Paid (shared with the owner's other Workers) | active | 7.55 |
+| Airtable Free, Cal.com Free, GitHub, Places API (inside the free 1,000) | active | 0 |
+| Stripe | active | 1.7% + A$0.30 per payment |
+| Zoho Mail, growvera.com.au domain, Claude plan, OVH VPS | active | **unconfirmed: owner to add to the ledger** |
+| Instantly Growth + 10 InboxKit inboxes (owner-gated, not bought) | planned | 70.97 + 45.30 |
+| One Google Workspace outreach mailbox (the earlier, smaller plan) | planned | 11.80 |
+| DataForSEO (SerpBear, GrowVera's 30 keywords) | planned | 2.75 |
+| **Known total, active only** | | **about A$8** |
+| **Known total, active + planned** | | **about A$138** |
+
+The month-1 cash budget is A$200 (`docs/BUILD_BRIEF.md`). The planned outreach stack uses about two thirds of it before any ad spend.
+
+**What each client costs:**
+- **Paid by the client to the provider:** text-back about A$40 to 49 a month (`TEXT_BACK_MONTHLY_AUD`), their job software, Meta ad spend for the Founding Offer, optional Cal.com SMS (about A$0.42 a booking).
+- **Paid by GrowVera:** Stripe fees, and about A$3.70 a month of DataForSEO per 40-keyword Full Pipeline client. LLM drafting is cents.
+- **The real cost is hours.**
+
+| Plan | Price | Stripe fee | Hours (estimate, section 3, not measured) | A$ an hour after fees |
+|---|---|---|---|---|
+| Stop the Leaks | A$990 once | A$17.13 | 8 to 12 | 81 to 122 |
+| Local Growth | A$1,350 a month | A$23.25 | 8 to 12 | 111 to 166 |
+| Full Pipeline | A$2,450 a month | A$41.95 | 16 to 20 | 120 to 150 |
+
+At about 120 delivery hours a month, 3 Full Pipeline plus 6 Local Growth clients is about A$15,450 a month. Log real hours per client from week 1 (`ops/delivery/service-pipelines.md`) and replace these estimates after the first two clients.
+
+**Two pricing flags for Basem:**
+1. **GST.** Registration is required once turnover reaches A$75,000 a year (about A$6,250 a month, or 5 Local Growth clients). If prices stay as they are, 1/11 of each becomes GST, so A$1,350 nets A$1,227. Installers are GST-registered and claim GST back, so "+GST" pricing costs them almost nothing. `GST_LINE` ("the price shown is what you pay") will need to change. Decide before the fifth client. This is general information, not tax advice.
+2. **Full Pipeline sits below the benchmark.** The teardown (§9) put a multi-crew plan at A$3,000 to 4,000 a month. Solar BPO is A$2,500 plus per-kW fees, StudioHawk A$3,000 to 5,000, Marketing Eye A$3,500. Full Pipeline is A$2,450 and costs the most hours of the three. Revisit it after the first Full Pipeline client's measured hours.
+
+## 7. Getting clients without cold email: Meta ads (added 16 Dec 2026, a proposal)
+
+Nothing here is bought or switched on. Spend over A$200 that isn't budgeted needs the owner (`ops/skills/escalation.md`). Every ad line passes `src/lib/claims.ts`, the same as site copy.
+
+**Offer:** the free Scorecard. The strongest true hook is dated: "Battery quotes still open before 1 March? Free check."
+
+**Destination: Meta Instant Form, not the website.**
+- Use the Higher Intent form type, asking for business name, suburb, trades sold and number of crews. That matches the Scorecard intake.
+- Meta optimises on form leads without a pixel. The site has no Meta pixel today. Adding one means a privacy policy change and a consent banner, which is an owner and legal item.
+- At low volume, download leads from Leads Center each day (A$0). Automate later (`ops/delivery/service-pipelines.md`, tools section).
+
+**Targeting:**
+- Meta's B2B targeting is weak: solar interests mostly reach homeowners.
+- Let the creative self-select: broad Australian delivery, with "Solar and battery installers:" in the first three words.
+- Test one ad set of installer-only interests, such as job software and inverter brands. Whether those interests exist in AU Ads Manager is **unverified**.
+- A Custom Audience built from the outreach CRM would reach exactly the right businesses. Those addresses were collected for outreach under the evidence rules, so do not upload them until the lawyer has looked at it (`docs/legal/`).
+
+**Creative:**
+- Basem to camera, 30 to 45 seconds: the call-yourself test.
+- A screen recording of an anonymised Scorecard.
+- A rebate-date carousel with a dated source line.
+- Founding Offer case-study video, but only with video consent (`ops/onboarding/founding-offer/video-consent.md`).
+
+**Money, as illustrative arithmetic (no Australian B2B benchmark is in this repo):**
+- Cost per client = cost per lead ÷ (Scorecard-to-call rate × call-to-paid rate).
+- At A$60, 25% and 25%: about A$960. At A$120, 20% and 20%: about A$3,000.
+- Local Growth's first 3 months are A$4,050, so up to about A$1,500 per client is workable.
+- **Test:** A$30 a day for 14 days (about A$420).
+- **Kill rule:** stop if cost per lead is over A$150, or if no lead is a real installer business.
+- **Order:** this doesn't fit the A$200 month-1 budget. Fund it from the first Stop the Leaks payment.
+
+**Meta vs email:**
+- Cold email reaches the exact installer for about A$116 a month fixed, with almost no cost per extra send.
+- With Meta you pay for every impression, homeowners included.
+- Best mix: email and LinkedIn for reach; Meta for retargeting, the rebate hook and case-study proof once it exists.
+
+## 8. The Founding Offer and positioning (added 16 Dec 2026)
+
+The Founding Offer (`docs/delivery/founding-offer-system.md`, Terms clause 20) runs Meta ads in the installer's own account: "10 booked quote visits in 60 days", and nothing is paid for GrowVera's work until 10 are counted. Three points for Basem:
+
+1. **Positioning conflict.** `/pricing` lists "Installers who want us to buy leads for them" under who it's not for. The Founding Offer doesn't buy leads (the client pays Meta), but it reads as lead generation, while the rest of the site says "we fix what happens after the enquiry". Decide whether it's a capped acquisition offer (3 places, per the Founding Offer doc) or a product.
+2. **Unpaid-work risk.** If 10 isn't reached, up to 60 days of ad management goes unpaid. The day-14, 30 and 45 checkpoints in `ops/delivery/service-pipelines.md` exist to catch that early.
+3. **Gap in the flow: form leads who don't book.** Today only homeowners who click "Book your quote visit" reach Cal.com. Every Instant Form lead who doesn't book needs a call or SMS from the installer within minutes. That step now has an owner and a target in the pipeline doc.
