@@ -62,9 +62,9 @@ export const CONTENT: GuideContent = {
         caption: "An example with invented numbers for one month",
         head: ["Source", "Total spend", "Leads", "Booked visits", "Per lead", "Per booked visit"],
         rows: [
-          ["Lead seller", "A$600", "12", "3", "A$50", "A$200"],
-          ["Meta ads you run", "A$1,500", "40", "6", "A$37.50", "A$250"],
-          ["Meta ads run for you (A$1,500 spend plus A$800 fee)", "A$2,300", "45", "7", "A$51.11", "A$328.57"],
+          ["Lead seller", "$600", "12", "3", "$50", "$200"],
+          ["Meta ads you run", "$1,500", "40", "6", "$37.50", "$250"],
+          ["Meta ads run for you ($1,500 spend plus $800 fee)", "$2,300", "45", "7", "$51.11", "$328.57"],
         ],
       },
       note: "In this example the cheapest lead is not the cheapest visit, and the dearest visit is not the dearest lead. That is why the visit is the number to count.",
