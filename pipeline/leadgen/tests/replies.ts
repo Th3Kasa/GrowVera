@@ -41,6 +41,11 @@ export async function run(): Promise<void> {
   assert.deepEqual(classifyReply("1."), { kind: "yes", needsCheck: true });
   assert.deepEqual(classifyReply("2"), { kind: "not_now", needsCheck: false });
   assert.deepEqual(classifyReply("2)"), { kind: "not_now", needsCheck: false });
+  assert.deepEqual(classifyReply("2", "", { email3Variant: "no_places" }), { kind: "not_now", needsCheck: false });
+  assert.deepEqual(classifyReply("2", "", { email3Variant: "places_open" }), { kind: "trial", needsCheck: true }, "a places-open 2 is a trial request");
+  assert.deepEqual(classifyReply("2.", "", { email3Variant: "places_open" }), { kind: "trial", needsCheck: true });
+  assert.equal(classifyReply("1", "", { email3Variant: "places_open" }).kind, "yes", "1 is still a Scorecard yes");
+  assert.equal(classifyReply("3", "", { email3Variant: "places_open" }).kind, "unsubscribe");
 
   // Rule 6: yes words, needs a check.
   for (const t of ["yes send it", "Yep, go ahead", "Sounds good, call me", "Sure, let's talk next week", "Happy to see the scorecard"]) {
@@ -63,6 +68,7 @@ export async function run(): Promise<void> {
   assert.equal(treatAsOptOut("no"), true);
   assert.equal(treatAsOptOut("yes"), false);
   assert.equal(treatAsOptOut("not_now"), false);
+  assert.equal(treatAsOptOut("trial"), false, "a trial request is never an opt-out");
   assert.equal(treatAsOptOut("ooo"), false);
 
   // Business hours. Fri 11 Dec 2026 16:00 Sydney = 05:00Z; Mon 14 Dec 10:00 Sydney = 23:00Z Sunday.
@@ -87,8 +93,9 @@ export async function run(): Promise<void> {
     s.appendEvent({ type: "reply", leadId: "L3", at: tue10, bounce: true, optOut: true, by: "t", kind: "unclear" });
     s.appendEvent({ type: "reply", leadId: "L4", at: tue10, bounce: false, optOut: true, by: "t", kind: "unsubscribe" });
     s.appendEvent({ type: "reply", leadId: "L5", at: tue10, bounce: false, optOut: false, by: "t" });
+    s.appendEvent({ type: "reply", leadId: "L6", at: tue10, bounce: false, optOut: false, by: "t", kind: "trial", needsCheck: true });
     const rows = replySla(s, now);
-    assert.deepEqual(rows.map((r) => r.leadId).sort(), ["L1", "L2"], "only yes, not_now and unclear replies, never bounces or opt-outs");
+    assert.deepEqual(rows.map((r) => r.leadId).sort(), ["L1", "L2", "L6"], "only yes, trial, not_now and unclear replies, never bounces or opt-outs");
     const l1 = rows.find((r) => r.leadId === "L1")!;
     assert.equal(l1.hours, 5);
     assert.equal(l1.breached, true, "a 5-hour unanswered reply breaches the 4-hour SLA");

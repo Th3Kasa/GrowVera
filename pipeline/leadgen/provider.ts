@@ -275,7 +275,7 @@ export async function syncFromProvider(store: LeadStore, cfg: ProviderConfig, de
         continue;
       }
       const text = ownWords(m.body?.text ?? m.content_preview ?? "");
-      const c = m.is_auto_reply === 1 ? { kind: "ooo" as const, needsCheck: false } : classifyReply(text, m.subject);
+      const c = m.is_auto_reply === 1 ? { kind: "ooo" as const, needsCheck: false } : classifyReply(text, m.subject, { email3Variant: store.queue().find((q) => q.leadId === leadId)?.drafting?.step3Variant });
       const optOut = treatAsOptOut(c.kind);
       const complaint = optOut && COMPLAINT.test(text);
       store.appendEvent({ type: "reply", leadId, at, bounce: false, optOut, by, kind: c.kind, needsCheck: c.needsCheck, ...(complaint ? { complaint } : {}) });
@@ -286,7 +286,7 @@ export async function syncFromProvider(store: LeadStore, cfg: ProviderConfig, de
       // An opt-out without a local suppress event is not handled. Stop this campaign's replies here, so the cursor
       // never moves past it (a later reply would otherwise advance it); the next tick reprocesses from this one.
       if (optOut && !suppressed(leadId)) break;
-      if (c.kind === "yes" || c.kind === "not_now" || c.kind === "unclear") alerts.push(`${leadId} ${c.kind}`);
+      if (c.kind === "yes" || c.kind === "trial" || c.kind === "not_now" || c.kind === "unclear") alerts.push(`${leadId} ${c.kind}`);
       handled();
     }
     // Sends: the first one for a lead is email 1 (recorded at upload), then follow-ups 1 and 2.
@@ -524,7 +524,7 @@ export async function providerTick(
     const r = await approveBatch(store, "outreach-auto", now);
     log.push(...r.approved.map((k) => `approved ${k}`), ...r.failed);
   }
-  const ready = store.queue().filter((q) => q.status === "approved" && q.step === "email" && q.template.startsWith("site-cold.v2")).sort((a, b) => (a.updatedAt < b.updatedAt ? -1 : 1));
+  const ready = store.queue().filter((q) => q.status === "approved" && q.step === "email" && /^site-cold\.v[2-9]\b/.test(q.template)).sort((a, b) => (a.updatedAt < b.updatedAt ? -1 : 1));
   for (const q of ready) {
     if (store.events(q.leadId).some((e) => e.type === "send_attempt" && e.key === q.key)) continue;
     const tier = store.getLead(q.leadId)?.tier ?? "B";
