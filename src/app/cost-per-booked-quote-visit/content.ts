@@ -59,7 +59,7 @@ export const CONTENT: GuideContent = {
         "These numbers are invented to show the sum. They are not prices from any seller or Meta, and not a result anyone should expect. Use your own.",
       ],
       table: {
-        caption: "Example only: invented numbers for one month",
+        caption: "An example with invented numbers for one month",
         head: ["Source", "Total spend", "Leads", "Booked visits", "Per lead", "Per booked visit"],
         rows: [
           ["Lead seller", "A$600", "12", "3", "A$50", "A$200"],
