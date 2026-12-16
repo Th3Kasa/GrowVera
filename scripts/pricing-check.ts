@@ -342,7 +342,8 @@ export function checkPricing(): void {
   figureGate("/pricing", pricing);
 
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
-  for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(home.includes(price), `home shows ${price}`);
+  // Home leads with the Founding Offer (owner, 16 Dec 2026); plan prices live on /pricing. Each term of the deal must show.
+  for (const term of ["A$0", "paid straight to Meta", "The price we agreed at our first meeting", "You owe me nothing", "An honest video about how it went"]) assert.ok(home.includes(term), `home shows the offer term: ${term}`);
   assertNoRetiredCopy("home", home);
   // Homepage mocks (src/lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
   const sampleNames = [
@@ -390,13 +391,13 @@ export function checkPricing(): void {
   }
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
-  // Four mocks on the home page (hero SearchResultsMock, solution SearchResultsMock and ChatAnswerMock, ScorecardSample), one caption each, below the card.
-  assert.equal((home.match(/data-sample-label/g) || []).length, 4, "every homepage mock carries one caption");
-  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 4, "the caption text reads once on each homepage mock");
+  // One mock on the home page (the ScorecardPeek beside the Scorecard form), with one caption, below the card.
+  assert.equal((home.match(/data-sample-label/g) || []).length, 1, "every homepage mock carries one caption");
+  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 1, "the caption text reads once on each homepage mock");
   assert.equal(home.includes("Example only"), false, "the retired label is gone");
   assert.doesNotMatch(home, /refund/i);
   oneH1("home", home);
-  assert.ok(home.includes(htmlEscape(GST_LINE)), "home states the GST line (apostrophe escaped)");
+  // Home shows no plan price (the Founding Offer price is agreed at the first meeting), so no GST line there.
   figureGate("home", home);
 
   const audit = renderToStaticMarkup(createElement(AuditPage));

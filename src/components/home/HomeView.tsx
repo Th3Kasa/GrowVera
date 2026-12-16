@@ -1,4 +1,3 @@
-import { ChatText, DeviceMobile, Star } from "@phosphor-icons/react/dist/ssr";
 import CastChip from "@/components/motion/CastChip";
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
@@ -6,208 +5,221 @@ import FounderNote from "@/components/FounderNote";
 import ScorecardForm, { ScorecardRiskNote } from "@/components/ScorecardForm";
 import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
-import ChatAnswerMock from "@/components/visuals/ChatAnswerMock";
 import ScorecardPeek from "@/components/visuals/ScorecardPeek";
-import ScorecardSample from "@/components/visuals/ScorecardSample";
-import SearchResultsMock from "@/components/visuals/SearchResultsMock";
 import { getStat } from "@/lib/publicStats";
-import { freeCheckLive, scorecardTurnaroundLine } from "@/lib/freeCheck";
+import { scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
-import { FLAT_PRICE_LINE } from "@/lib/plans";
-import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, lead, muted } from "./ui";
-import { StepsPricingSection, type StepsPricingCopy } from "./sections";
+import { SITE } from "@/lib/site";
+import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, h3, lead, muted } from "./ui";
 
 /**
- * Homepage. Copy rules (owner, 10 and 13 Dec 2026): pain first, plain words, one ask per
- * screen, under 900 words in total. One primary action, "Get my free Scorecard"
- * (the form, #check), and one secondary, "Talk to Basem" (/book). The full plan
- * cards live on /pricing; here the plans are steps with their prices.
- * Angle: homeowners judge an installer before anyone replies (the website enquiry
- * path on a phone, Google reviews next to nearby rivals, the answer they get).
- * Order: the problem, what leaving it costs, the GrowVera fix, why GrowVera (the work after
- * the lead, 15 Dec 2026), then the ask.
- * Say-it-once lines on this page: "Basem sends/checks every Scorecard" (the sample
- * section bubble), "free, no logins" (the logins FAQ), the Scorecard's three checks
- * (the solution section; the sample is only captioned elsewhere).
+ * Homepage. The Founding Offer (owner, 16 Dec 2026): the story is Basem's own words, the
+ * point is more booked quote visits = more jobs won. Primary action: "Apply for one of the
+ * 3 places" (/book). Secondary: the free Scorecard form, kept lower down at #check.
+ * Every payment line repeats the owner's terms exactly: no fee until 10 booked quote
+ * visits, ad budget paid by the installer straight to Meta, price agreed at the first
+ * meeting, nothing owed if we don't hit 10, an honest video in return.
  */
 
 /** The six questions on the home page. Exactly these; FAQPage data is built from them. */
 const HOME_FAQS: readonly { q: string; a: string }[] = [
-  { q: "How long does the free Scorecard take?", a: freeCheckLive() ? "Not instant. It runs after you send the form, then arrives by email. There is no fixed time." : "Not instant. It is emailed to you, with no fixed number of days." },
-  { q: "Does the Scorecard check how fast I reply to leads?", a: "Not by default. If you agree to it, we send one test enquiry and time how long the reply takes. Otherwise it is a topic for the call." },
-  { q: "Do I need to give you website or Google logins?", a: "No. The Scorecard is free and works from public information: your website, your Google listing and what AI assistants say about your area." },
-  { q: "Can you promise more installs or a #1 ranking?", a: "No. Nobody can honestly promise a position or more installs. The Scorecard shows what homeowners see today and what to fix first." },
-  { q: "Who actually does the work?", a: "Basem, the founder. You deal with Basem from the Scorecard to the call." },
-  { q: "Is there a long-term lock-in?", a: "Local Growth has a 3-month minimum, then runs month to month. Full Pipeline is month to month from the start. You cancel by email, with no exit fee. The free Scorecard has no contract." },
+  { q: "Do I really pay nothing until you hit 10?", a: "Nothing to me. The ad budget is separate: you pay it straight to Meta from your own account, so you always see exactly what is spent." },
+  { q: "What happens if you don't get me to 10?", a: "You owe me nothing for my work. That is the deal." },
+  { q: "How much will you charge after 10?", a: "We agree my price in our first meeting, before any ads run, so there are no surprises. If I get you to 10, you become a paying client at that price." },
+  { q: "What counts as a booked quote visit?", a: "A homeowner from your ads who books a time for you to quote at their place. Before we start, we write down exactly what counts, including what happens if someone doesn't turn up." },
+  { q: "Are the leads shared with other installers?", a: "No. The ads run for your business, and every enquiry they bring in comes to you. I don't buy, sell or share leads." },
+  { q: "Why do you want a video?", a: "I'm building my first case studies. If we hit 10, I ask for an honest video about how it went, in your own words. If I publish it, it will say you got my work free while we proved it." },
 ];
 
-/** What a homeowner checks before calling an installer back: the three parts of the Scorecard. */
-const LOOKUPS = [
-  { icon: DeviceMobile, title: "Your site, in their hand", text: "Is the number tap-to-call, and is the quote button easy to find on a phone?" },
-  { icon: Star, title: "Your reviews, beside a rival's", text: "How your Google rating and review count read against the installers nearby." },
-  { icon: ChatText, title: "The answer an assistant gives", text: "Whether AI assistants name you when a homeowner asks about your area." },
+/** The deal, one line each. The owner's terms, word for word where possible. */
+const DEAL = [
+  { label: "My fee until we hit 10", value: "A$0" },
+  { label: "Ad budget", value: "Yours, paid straight to Meta" },
+  { label: "After 10 booked quote visits", value: "The price we agreed at our first meeting" },
+  { label: "If we don't hit 10", value: "You owe me nothing" },
+  { label: "What I ask in return", value: "An honest video about how it went" },
 ] as const;
 
+const STEPS = [
+  { title: "We meet and agree the price", text: "A free call. We talk about your area, the jobs you want more of and how many quotes you can take on, and agree what you'll pay me once I get you to 10. You pay nothing on the day." },
+  { title: "I build and run your ads", text: "Facebook and Instagram ads for your business, approved by you before they go live. You set the budget and pay Meta directly." },
+  { title: "I set up instant replies and booking", text: "As part of the work, I set up an instant reply to each enquiry, booking into your calendar, and a reminder so the customer turns up. You go and quote." },
+  { title: "We count to 10", text: "You see each booked visit as it comes in. At 10, you become a paying client at the price we agreed. If we don't get there, you owe me nothing." },
+] as const;
+
+/** The owner's story (16 Dec 2026), in his words. */
+const STORY = [
+  "I'm Basem. I've spent this year deep in AI, and now I want to use it to help local businesses get more work.",
+  "I'm looking for 3 solar or HVAC businesses that want more jobs. My offer: I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10.",
+  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). As part of the work, I set up instant replies to your enquiries, booking into your calendar, and reminders so the customer turns up.",
+  "We agree my price in our first meeting. If I get you to 10, you become a paying client at that price. If I don't, you owe me nothing.",
+  "I'm doing it this way because I'm building my first case studies, so I'm putting my time on the line to prove it works. All I ask in return is an honest video about how it went.",
+] as const;
+
+const FIT = [
+  "You install solar, batteries or ducted air in Australia.",
+  "You have room in the week for more quote visits.",
+  "You can set an ad budget and pay Meta from your own account.",
+  "If we hit 10, you're happy to do an honest video.",
+] as const;
+
+const NOT_FIT = [
+  "You want leads without spending anything on ads.",
+  "You can't get out to the quotes that get booked.",
+] as const;
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
-
-/** Why GrowVera, one line each. Every line is true today (src/lib/plans.ts, /terms). */
-const WHY_LINES = [
-  FLAT_PRICE_LINE,
-  "Your website, Google profile, review links and tools stay yours.",
-  "We do not guarantee more installs. Each month you see where enquiries stall and what we fixed.",
-] as const;
-
-const HOME_STEPS: StepsPricingCopy = {
-  eyebrow: "From Scorecard to monthly plan",
-  heading: "You pay nothing until you have agreed a written scope.",
-  lead: "Each step is optional, and you can stop after the Scorecard.",
-  stepText: {
-    call: "Optional. Basem walks you through what to fix first.",
-    fix: "A fixed list of changes, written down and agreed before any payment.",
-  },
-};
+const APPLY = "Apply for one of the 3 places";
 
 export default function HomeView({ paidAudit = false }: { paidAudit?: boolean }) {
   const leadPrice = getStat("solarquotes-lead");
   const turnaround = scorecardTurnaroundLine();
-  const founderLine = "Basem checks every Scorecard before it is emailed to you.";
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(HOME_FAQS)) }} />
 
-      {/* 1. Hero. Left: the pain, then a preview of the Scorecard. Right: the one ask, with the cast standing on it. */}
+      {/* 1. Hero. Left: the offer and the ask. Right: the deal, line by line. */}
       <section id="hero" aria-labelledby="home-title" style={{ position: "relative", zIndex: 1, paddingTop: "clamp(5.5rem, 11vw, 8.5rem)", paddingBottom: "var(--space-section)" }}>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-6 items-start">
-          <div className="lg:col-span-6">
-            <Eyebrow>For Solar &amp; Battery and HVAC installers</Eyebrow>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 items-start">
+          <div className="lg:col-span-7">
+            <Eyebrow>For solar, battery and HVAC businesses</Eyebrow>
             <h1 id="home-title" style={h1}>
-              Solar &amp; HVAC installers: stop paying for leads that <span className="gv-mark">never call back</span>
+              10 booked quote visits in 60 days. <span className="gv-mark">You pay me nothing until we hit 10.</span>
             </h1>
-            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>You already pay for leads. The work is in what happens next.</p>
+            <p style={{ ...lead, margin: "1rem 0 0", fontWeight: 600, color: "var(--color-text)" }}>More quote visits means more chances to win a job. More jobs means more money in the business.</p>
             <p style={{ ...lead, margin: "1.1rem 0 0" }}>
-              A call you can&apos;t take on a roof. A quote nobody chases. A review nobody asks for. Your free Scorecard shows what homeowners find, and GrowVera fixes the rest inside your own phone, website and job software.
+              I run your Facebook and Instagram ads and set up instant replies and booking into your calendar. You cover the ad budget, paid straight to Meta. My fee starts only once you&apos;ve had 10 booked quote visits.
             </p>
-            {/* Phone only: a button to the form, so the ask is on the first screen. Desktop shows the form beside the text. */}
-            <div className="lg:hidden" style={{ marginTop: "1.25rem" }}>
-              <RunCheck href="#check">{CTA.hero}</RunCheck>
-              <ScorecardRiskNote />
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", marginTop: "1.5rem" }}>
+              <RunCheck href={SITE.bookPath}>{APPLY}</RunCheck>
+              <a href="#check" className="gv-link">Or start with a free Scorecard</a>
             </div>
-            {/* Desktop only: on a phone the form comes straight after the lead. The full sample is further down. */}
-            <div className="hidden lg:block" style={{ marginTop: "calc(var(--space-4) + 0.6rem)" }}>
-              <ScorecardPeek />
-            </div>
+            <p style={{ ...muted, margin: "0.9rem 0 0" }}>3 places, for solar, battery and HVAC businesses in Australia.</p>
           </div>
-          <div className="lg:col-span-6">
-            {/* Decorative. Kept smaller than the H1 so it never becomes the largest paint. */}
-            <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band" style={{ width: "min(22rem, 72%)", marginLeft: "auto", marginRight: "1rem", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
-            {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
-            <ScorecardForm id="check" paidAudit={paidAudit} />
-            <div style={{ marginTop: "1rem" }}>
-              <FounderNote compact>{founderLine}</FounderNote>
+          <div className="lg:col-span-5">
+            <div className="gv-e1" style={{ ...card, background: "var(--color-bg-card)", border: "1px solid var(--color-border)" }}>
+              <h2 style={{ ...h3, margin: 0 }}>The deal</h2>
+              <dl style={{ margin: "1rem 0 0", display: "grid", gap: "0.85rem" }}>
+                {DEAL.map((row) => (
+                  <div key={row.label} style={{ borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}>
+                    <dt style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>{row.label}</dt>
+                    <dd style={{ margin: "0.15rem 0 0", fontWeight: 600, color: "var(--color-text)", fontSize: "var(--step-2)" }}>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div style={{ marginTop: "1.25rem" }}>
+                <FounderNote compact>Basem builds and runs every campaign himself.</FounderNote>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. The pain, in one published figure. */}
+      {/* 2. Why it matters: more quote visits, more jobs, more money. */}
       <Section id="why" labelledBy="why-title" tint>
-        <CastHead loop="ping" id="why-title" eyebrow="Why leads go quiet" title="You pay for each lead, and up to two other installers get it too." intro="Homeowners send installer enquiries from a phone. A buried phone number or a quote button they cannot find can send them to the next name on the list." />
-        <Reveal className="gv-e1" style={{ ...card, maxWidth: "40rem" }}>
-          <StatFigure stat={leadPrice} size="small" />
-        </Reveal>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-start">
+          <div className="lg:col-span-6">
+            <Eyebrow>Why it matters</Eyebrow>
+            <h2 id="why-title" style={h2}>You can&apos;t win a job you never get to quote.</h2>
+            <p style={{ ...body, margin: "1rem 0 0", maxWidth: "34rem" }}>
+              Every booked visit is a homeowner who wants a price from you, at their place, at a time they picked. Put more of those in the calendar and more of them turn into signed jobs.
+            </p>
+            <p style={{ ...body, margin: "1rem 0 0", maxWidth: "34rem" }}>
+              Here&apos;s a made-up example. Say you win 1 in 4 quotes and your average job is A$10,000. Ten extra quote visits could mean two or three extra jobs. Put in your own numbers. It&apos;s an example, not a promise.
+            </p>
+          </div>
+          <div className="lg:col-span-6">
+            <Reveal className="gv-e1" style={{ ...card }}>
+              <h3 style={{ ...h3, margin: "0 0 0.5rem" }}>Your ads, your leads</h3>
+              <p style={{ ...body, margin: "0 0 1rem" }}>Bought leads often go to more than one installer. Enquiries from your own ads come only to you.</p>
+              <StatFigure stat={leadPrice} size="small" />
+            </Reveal>
+          </div>
+        </div>
       </Section>
 
-      {/* 3. The pain in the visitor's own numbers; the next step sits under the result. */}
+      {/* 2b. The money on the visitor's own numbers (scripts/lead-form-check.mjs tests it at #calculator). */}
       <Section id="calculator" labelledBy="calculator-title">
-        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="What leaving it costs" title="What do cold leads cost, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
+        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="Your numbers" title="What are your leads worth, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
         <StakeEstimator cta={{ href: "#check", label: CTA.hero }} />
       </Section>
 
-      {/* 4. The solution: the three things homeowners check, beside a sample AI answer. */}
-      <Section id="how-homeowners-check" labelledBy="solution-title" style={{ borderTop: "1px solid var(--color-border)" }}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center">
-          <div className="lg:col-span-6">
-            <Eyebrow>What homeowners check</Eyebrow>
-            <h2 id="solution-title" style={h2}>What does a homeowner see when they look you up?</h2>
-            <p style={{ ...body, margin: "1rem 0 1.5rem", maxWidth: "34rem" }}>
-              GrowVera is a Sydney-based service for Australian solar, battery and ducted air conditioning installers. It shows what a homeowner sees when they look you up.
-            </p>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "1rem" }}>
-              {LOOKUPS.map(({ icon: Icon, title, text }) => (
-                <li key={title} style={{ display: "grid", gridTemplateColumns: "2.5rem 1fr", gap: "0.9rem", alignItems: "start" }}>
-                  <span aria-hidden="true" style={{ width: "2.5rem", height: "2.5rem", borderRadius: "var(--radius-inner)", background: "var(--color-accent-soft)", display: "grid", placeItems: "center", color: "var(--color-accent-deep)" }}>
-                    <Icon size={20} />
-                  </span>
-                  <span>
-                    <span style={{ display: "block", fontWeight: 600, color: "var(--color-text)", fontSize: "var(--step-2)" }}>{title}</span>
-                    <span style={{ display: "block", fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.5, marginTop: "0.15rem" }}>{text}</span>
-                  </span>
+      {/* 3. How it works, four steps. */}
+      <Section id="how-it-works" labelledBy="how-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+          <div className="lg:col-span-4">
+            <Eyebrow>How it works</Eyebrow>
+            <h2 id="how-title" style={h2}>Four steps from first call to 10 booked visits.</h2>
+            <p style={{ ...body, margin: "1rem 0 0" }}>You approve the ads. You set the budget. You do the quoting. I do the rest.</p>
+            <LoopVideo name="sunny" ratio="1 / 1" className="gv-loop-soft" style={{ width: "min(14rem, 70%)", marginTop: "1.5rem" }} />
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
+            <Reveal as="ol" className="gv-timeline">
+              {STEPS.map((step, i) => (
+                <li key={step.title}>
+                  <span aria-hidden="true" className="gv-timeline-node">{i + 1}</span>
+                  <div style={{ paddingTop: "0.35rem" }}>
+                    <h3 style={{ ...h3, margin: 0 }}>
+                      <span className="sr-only">Step {i + 1}: </span>
+                      {step.title}
+                    </h3>
+                    <p style={{ ...body, fontSize: "0.98rem", maxWidth: "34rem", marginTop: "0.35rem" }}>{step.text}</p>
+                  </div>
                 </li>
               ))}
-            </ul>
-            <p style={{ ...muted, margin: "1.25rem 0 0" }}>
-              Read the <a href="/solar-and-battery" className="gv-link">Solar & Battery installers</a> page or the <a href="/hvac" className="gv-link">HVAC installers</a> page.
-            </p>
-            <LoopVideo name="starla" ratio="1 / 1" className="gv-loop-soft" style={{ width: "11rem", marginTop: "1.25rem" }} />
-          </div>
-          <div className="lg:col-span-6" style={{ display: "grid", gap: "1.5rem" }}>
-            {/* Mobile only: on desktop the hero Scorecard preview already shows the reviews comparison. */}
-            <div className="lg:hidden">
-              <SearchResultsMock />
+            </Reveal>
+            <div style={{ marginTop: "2rem" }}>
+              <RunCheck href={SITE.bookPath}>{APPLY}</RunCheck>
             </div>
-            <Reveal>
-              <ChatAnswerMock />
-            </Reveal>
           </div>
         </div>
       </Section>
 
-      {/* 4b. Why GrowVera: the work after the lead (docs/research/2026-12-growvera-differentiation-strategy.md). */}
-      <Section id="why-growvera" labelledBy="why-growvera-title" width="narrow" style={{ borderTop: "1px solid var(--color-border)" }}>
-        <Eyebrow>Why GrowVera</Eyebrow>
-        <h2 id="why-growvera-title" style={h2}>Most installer marketing stops at the lead. Your work starts there.</h2>
-        <p style={{ ...body, margin: "1rem 0 0" }}>
-          You sell solar, batteries or ducted air, and many customers want two of them. We work on the gap between their enquiry and your deposit: the reply, the quote, the follow-up and the review.
-        </p>
-        <ul style={{ ...body, margin: "1rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.4rem" }}>
-          {WHY_LINES.map((line) => (
-            <li key={line}>{line}</li>
+      {/* 4. The story, in Basem's words. */}
+      <Section id="founder" labelledBy="founder-title" tint width="narrow">
+        <Eyebrow>Why I&apos;m doing it this way</Eyebrow>
+        <h2 id="founder-title" style={h2}>I&apos;m putting my time on the line to prove it works.</h2>
+        <div style={{ display: "grid", gap: "1rem", marginTop: "var(--space-3)" }}>
+          {STORY.map((p) => (
+            <p key={p.slice(0, 24)} style={body}>{p}</p>
           ))}
-        </ul>
+        </div>
+        <div style={{ marginTop: "1.5rem" }}>
+          <FounderNote compact />
+        </div>
+        <p style={{ margin: "1.25rem 0 0" }}>
+          <a href="/about" className="gv-link gv-link-arrow">More about Basem</a>
+        </p>
       </Section>
 
-      {/* 5. The outcome: the Scorecard itself. */}
-      <Section id="scorecard" labelledBy="scorecard-title" tint>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-start">
-          <div className="lg:col-span-4 lg:sticky" style={{ top: "6rem" }}>
-            <Eyebrow>Sample</Eyebrow>
-            <h2 id="scorecard-title" style={h2}>What your free Scorecard looks like</h2>
-            <p style={{ ...body, margin: "1rem 0 1.5rem" }}>One page in plain words, with the first fixes to make.</p>
-            <Reveal className="gv-said" style={{ margin: "0 0 1.5rem" }}>
-              <CastChip name="ping" size={56} />
-              <span className="gv-bubble">{freeCheckLive() ? "Basem sends you every Scorecard." : "Basem checks every Scorecard by hand."}</span>
-            </Reveal>
-            <RunCheck href="#check">{CTA.hero}</RunCheck>
-            <ScorecardRiskNote />
+      {/* 5. Who it's for. */}
+      <Section id="fit" labelledBy="fit-title">
+        <Eyebrow>Is this for you?</Eyebrow>
+        <h2 id="fit-title" style={h2}>3 places. Here&apos;s who they suit.</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8" style={{ marginTop: "var(--space-4)" }}>
+          <div style={{ borderTop: "2px solid var(--color-text)", paddingTop: "var(--space-2)" }}>
+            <h3 style={h3}>A good fit if</h3>
+            <ul style={{ ...body, margin: "0.5rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.4rem" }}>
+              {FIT.map((line) => <li key={line}>{line}</li>)}
+            </ul>
           </div>
-          <Reveal className="lg:col-span-8">
-            <ScorecardSample />
-          </Reveal>
+          <div style={{ borderTop: "1px solid var(--color-border-strong)", paddingTop: "var(--space-2)" }}>
+            <h3 style={h3}>Not a fit if</h3>
+            <ul style={{ ...body, margin: "0.5rem 0 0", paddingLeft: "1.2rem", display: "grid", gap: "0.4rem" }}>
+              {NOT_FIT.map((line) => <li key={line}>{line}</li>)}
+            </ul>
+          </div>
         </div>
       </Section>
 
-      {/* 6. How it works and what it costs (shared with the industry pages). */}
-      <StepsPricingSection copy={HOME_STEPS} />
-
-      {/* 7. FAQ: exactly the six questions above. "Who actually does the work?" covers the founder. */}
-      <Section id="faq" labelledBy="faq-title">
+      {/* 6. FAQ: exactly the six questions above. */}
+      <Section id="faq" labelledBy="faq-title" tint>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
           <div className="lg:col-span-4">
             <div className="lg:sticky" style={{ top: "6rem" }}>
-              <h2 id="faq-title" style={h2}>Questions installers ask before requesting a Scorecard</h2>
-              <p style={{ ...muted, margin: "0.75rem 0 1.1rem" }}>Ask Basem anything else on a call.</p>
+              <h2 id="faq-title" style={h2}>Questions before you apply</h2>
+              <p style={{ ...muted, margin: "0.75rem 0 1.1rem" }}>Ask Basem anything else on the call.</p>
               <BookLink label={CTA.talkShort} />
               <LoopVideo name="breeze" ratio="1 / 1" className="gv-loop-soft hidden lg:block" style={{ width: "13rem", marginTop: "1.5rem" }} />
             </div>
@@ -223,25 +235,31 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </div>
       </Section>
 
-      {/* 8. Founder teaser: who the visitor deals with, linking to /about. */}
-      <Section id="founder" labelledBy="founder-title" tint>
-        <div style={{ maxWidth: "44rem" }}>
-          <Eyebrow>Who you&apos;ll deal with</Eyebrow>
-          <h2 id="founder-title" style={h2}>Built by someone who answered questions for 450 clients.</h2>
-          <p style={{ ...body, margin: "0 0 1rem" }}>
-            Before GrowVera, Basem looked after 450 clients at a Sydney financial advice practice and answered 60 to 80 of their questions a week. Homeowners size up an installer on the same thing: how clearly, and how quickly, someone answers.
-          </p>
-          <p style={{ ...body, margin: "0 0 1.25rem" }}>
-            GrowVera shows you what a homeowner sees about your business before anyone has replied.
-          </p>
-          <FounderNote compact />
-          <p style={{ margin: "1.25rem 0 0" }}>
-            <a href="/about" className="gv-link gv-link-arrow">Read Basem&apos;s story</a>
-          </p>
+      {/* 7. Not ready to apply: the free Scorecard form (#check). */}
+      <Section id="scorecard" labelledBy="scorecard-title">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 items-start">
+          <div className="lg:col-span-5">
+            <Eyebrow>Not ready to apply?</Eyebrow>
+            <h2 id="scorecard-title" style={h2}>Start with a free Scorecard.</h2>
+            <p style={{ ...body, margin: "1rem 0 0" }}>
+              See what a homeowner sees when they look you up: your website on a phone, your Google reviews beside nearby installers, and whether AI assistants name you. Free, no logins.
+            </p>
+            <p style={{ ...body, margin: "0.75rem 0 0" }}>
+              <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>
+            </p>
+            <div className="hidden lg:block" style={{ marginTop: "1.5rem" }}>
+              <ScorecardPeek />
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            {turnaround ? <p style={{ ...muted, margin: "0 0 0.75rem", textAlign: "right" }}>{turnaround}</p> : null}
+            <ScorecardForm id="check" paidAudit={paidAudit} />
+            <ScorecardRiskNote />
+          </div>
         </div>
       </Section>
 
-      {/* 9. Final band: one button back to the form. No gap to the footer. */}
+      {/* 8. Final band: back to the one ask. No gap to the footer. */}
       <section id="final-cta" aria-labelledby="close-title" className="gv-on-dark gv-section" style={{ background: "var(--color-accent)", marginBottom: 0 }}>
         <div className="gv-container" style={{ display: "grid", justifyItems: "center", textAlign: "center" }}>
           <div aria-hidden="true" style={{ display: "flex", gap: "0.6rem", marginBottom: "1.5rem" }}>
@@ -249,12 +267,11 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               <CastChip key={name} name={name} size={52} phase={i / 5} ring />
             ))}
           </div>
-          <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "22ch" }}>Find out what a homeowner finds before they call you back.</h2>
+          <h2 id="close-title" style={{ ...h2, color: "#fff", maxWidth: "24ch" }}>3 places. 10 booked quote visits. Nothing to pay me until we get there.</h2>
           <p style={{ fontSize: "var(--step-2)", color: "rgba(255,255,255,0.92)", lineHeight: 1.65, maxWidth: "32rem", margin: "1rem 0 1.75rem" }}>
-            Ask for your free Scorecard. No obligation.
+            Book a free call with Basem. We&apos;ll see if it&apos;s a fit and agree the price before anything starts.
           </p>
-          <RunCheck href="#check" variant="light">{CTA.hero}</RunCheck>
-          <ScorecardRiskNote align="center" light />
+          <RunCheck href={SITE.bookPath} variant="light">Apply for a place</RunCheck>
         </div>
       </section>
     </div>
