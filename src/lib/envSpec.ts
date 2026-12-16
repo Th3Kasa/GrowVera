@@ -62,7 +62,7 @@ export const ENV_SPEC: EnvSpec[] = [
   // --- Site
   e("NEXT_PUBLIC_SITE_URL", [B, V], false, "canonical origin; defaults to https://www.growvera.com.au"),
   e("ADMIN_PASSWORD", [V], true, "/admin password gate"),
-  e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none and holds every audit. Needs a rebuild of the site"),
+  e("PUBLIC_ENGINES", [B, G], false, "answer engines that passed QA: public copy may name them and free checks and audits call only these (with a key and model); empty names none: free Scorecards run without the AI section and paid audits are held. Needs a rebuild of the site"),
   e("PAID_AUDIT_ENABLED", [B, V, G], false, "1 or true sells the Full Audit; off by default. Needs a rebuild of the site"),
   e("FREE_CHECK_LIVE", [B, G], false, "1 or true: the site says the free check emails a report (src/lib/freeCheck.ts). Turn on only once an engine key, model and PUBLIC_ENGINES are set in GitHub Actions. Needs a rebuild of the site"),
   e("DEPLOY_ENV", [B, V], false, "production or preview; preview pages are noindex. Set on the Cloudflare Worker AND at build time (prerendered pages)"),

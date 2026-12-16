@@ -22,6 +22,12 @@ export interface AuditOptions {
   prompts?: AuditPrompt[];
   /** Force the offline simulated engine (tests/CI). */
   simulate?: boolean;
+  /**
+   * No-AI mini mode (free Scorecard while no engine is approved): zero engines,
+   * no simulated engine, never marked simulated. Website, Google reviews and
+   * nearby installers only. See hasAi in score.ts.
+   */
+  noAi?: boolean;
   /** Override runs per question. */
   runs?: number;
   log?: (msg: string) => void;
@@ -52,12 +58,13 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
   const log = opts.log ?? (() => {});
   const prompts = opts.prompts ?? buildPrompts(subject, tier);
   // Only approved engines (configured AND in PUBLIC_ENGINES); see approvedEngines in engines.ts.
-  let engines: Engine[] = opts.simulate ? [] : enginesFor(tier);
-  const simulated = engines.length === 0;
+  let engines: Engine[] = opts.simulate || opts.noAi ? [] : enginesFor(tier);
+  const simulated = engines.length === 0 && !opts.noAi;
+  if (opts.noAi) log("no-AI mini mode: no engines are called; website, Google reviews and nearby installers only.");
   if (simulated && !opts.simulate) log(`${noApprovedEngineReason()} Falling back to the simulated engine; a simulated audit is never emailed.`);
   if (simulated) engines = [simulatedEngine(subject.business, SAMPLE_COMPETITORS)];
   const runs = opts.runs ?? (tier === "full" && !simulated ? 2 : 1);
-  log(`audit ${tier}: ${prompts.length} questions × ${engines.map((e) => e.label).join(", ")} × ${runs} run(s)${simulated ? " [SIMULATED]" : ""}`);
+  if (!opts.noAi) log(`audit ${tier}: ${prompts.length} questions × ${engines.map((e) => e.label).join(", ")} × ${runs} run(s)${simulated ? " [SIMULATED]" : ""}`);
 
   const llmBefore = costReport().usd;
   const jobs = engines.flatMap((engine) => prompts.flatMap((p) => Array.from({ length: runs }, (_, run) => ({ engine, p, run: run + 1 }))));
@@ -125,7 +132,7 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
     tier,
     subject: { ...subject, website },
     createdAt: new Date().toISOString(),
-    prompts,
+    prompts: opts.noAi ? [] : prompts, // no questions were asked in no-AI mode
     engines: engines.map((e) => e.label),
     answers,
     gbp,
@@ -140,6 +147,6 @@ export async function runAudit(subject: AuditSubject, tier: AuditTier, opts: Aud
   const gbpRisk = gbpRiskFlags(base);
   const fixes = buildFixes(base);
   const summary = buildSummary({ ...base, fixes });
-  log(`  share ${Math.round(score.shareOfAnswer * 100)}% · overall ${score.overall} · cost ~US$${costUsd}`);
+  log(opts.noAi ? `  overall ${score.overall} · cost ~US$${costUsd}` : `  share ${Math.round(score.shareOfAnswer * 100)}% · overall ${score.overall} · cost ~US$${costUsd}`);
   return { ...base, fixes, summary, ...(gbpRisk.length ? { gbpRisk } : {}) };
 }
