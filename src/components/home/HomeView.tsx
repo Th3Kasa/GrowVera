@@ -52,12 +52,12 @@ const LOOKUPS = [
 
 const card = { padding: "clamp(1.25rem, 3vw, 1.75rem)" } as const;
 
-/** Hero ticks: four deliverables, 10 words or fewer, each a line in src/lib/plans.ts or the Scorecard. */
+/** Hero ticks: four deliverables, each labelled free or paid so nothing paid reads as free (WS3 review, 16 Dec). Each is a line in src/lib/plans.ts or the Scorecard. */
 const HERO_TICKS = [
-  "Your enquiry path tested on a phone, like a homeowner",
-  "Your Google reviews read beside nearby installers",
-  "Missed-call text-back set up on a tool in your name",
-  "Quote follow-up messages for day 2, 7 and 14",
+  { tag: "Free Scorecard", text: "your enquiry path tested on a phone" },
+  { tag: "Free Scorecard", text: "your Google reviews beside nearby installers" },
+  { tag: "Paid plan", text: "missed-call text-back on a tool in your name" },
+  { tag: "Paid plan", text: "a quote follow-up script for day 2, 7 and 14" },
 ] as const;
 
 /** Why GrowVera, one line each. Every line is true today (src/lib/plans.ts, /terms). */
@@ -92,7 +92,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
           <div className="lg:col-span-6">
             <p className="gv-eyebrow" style={{ color: "var(--color-text)" }}>For Solar &amp; Battery and HVAC installers</p>
             <h1 id="home-title" style={h1}>
-              Solar &amp; HVAC installers: see where your paid leads <span className="gv-mark">go cold</span>
+              Solar &amp; HVAC installers: see where your enquiries <span className="gv-mark">go cold</span>
             </h1>
             {/* Hero copy column uses 4 sizes only: H1, body (lead and ticks), eyebrow, small print. */}
             <p style={{ ...body, margin: "1.1rem 0 0", maxWidth: "34rem", color: "var(--color-text)" }}>
@@ -109,12 +109,12 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <ScorecardRiskNote />
             {/* Four deliverables, each one a real line in src/lib/plans.ts or the Scorecard. No results. */}
             <ul aria-label="What GrowVera does" style={{ listStyle: "none", margin: "1.25rem 0 0", padding: 0, display: "grid", gap: "0.55rem" }}>
-              {HERO_TICKS.map((t) => (
-                <li key={t} style={{ ...body, display: "flex", gap: "0.6rem", alignItems: "flex-start", color: "var(--color-text)" }}>
+              {HERO_TICKS.map(({ tag, text }) => (
+                <li key={text} style={{ ...body, display: "flex", gap: "0.6rem", alignItems: "flex-start", color: "var(--color-text)" }}>
                   <span aria-hidden="true" style={{ flex: "0 0 auto", marginTop: "0.2rem", width: "1.25rem", height: "1.25rem", borderRadius: "999px", background: "var(--ink-900)", color: "#fff", display: "grid", placeItems: "center" }}>
                     <Check size={12} weight="bold" />
                   </span>
-                  {t}
+                  <span><strong style={{ fontWeight: 700 }}>{tag}:</strong> {text}</span>
                 </li>
               ))}
             </ul>
