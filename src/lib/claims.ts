@@ -8,19 +8,17 @@
  * scripts/seo-html-check.mjs (rendered pages). Add a phrase here, not in the
  * scripts, so both checks stay in step.
  *
- * APPROVED_SENTENCES is the allowlist of full approved sentences (the delivery
- * guarantees and the Scorecard turnaround line). An approved sentence is removed
+ * APPROVED_SENTENCES is the allowlist of full approved sentences (the Scorecard
+ * turnaround line; the package guarantees were removed on 16 Dec 2026 and none is approved for the new packages). An approved sentence is removed
  * whole, by exact match, before the banned rules run. Nothing else is loosened.
  */
 import { hiddenEngines } from "./answerEngines";
 import { LEGAL_PARTY_LINE } from "./legalParty";
 
-export const ENQUIRY_FIX_GUARANTEE = "Delivery guarantee: the agreed work list is delivered within 7 days of scope sign-off, on time or we refund the late part.";
-export const MONTHLY_GUARANTEE = "Delivery guarantee: if we miss the agreed scope in month 1, you can leave at the end of that month, with no minimum term and no exit fee.";
 export const SCORECARD_TURNAROUND_LINE = "Your Scorecard is emailed within 2 business days: one page, a short screen recording and a link to book a call.";
 
 /** Full approved sentences. Only exact whole-sentence matches are removed (see findBannedClaims). */
-export const APPROVED_SENTENCES: readonly string[] = [ENQUIRY_FIX_GUARANTEE, MONTHLY_GUARANTEE, SCORECARD_TURNAROUND_LINE];
+export const APPROVED_SENTENCES: readonly string[] = [SCORECARD_TURNAROUND_LINE];
 
 export interface ClaimRule {
   id: string;

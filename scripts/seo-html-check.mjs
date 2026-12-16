@@ -190,8 +190,8 @@ if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "the price shown is what you pay";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
 // Home shows no plan price (Founding Offer, 16 Dec 2026: price agreed at the first meeting), so no GST line there.
-// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: Scorecard $0 · 7-Day Enquiry Fix $990 one-off · Local Growth & Reviews $1,350 a month · Multi-Crew Pipeline $2,450 a month.
-for (const text of ["$990", "$1,350", "$2,450", MIN_TERM_LINE]) {
+// Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: 16 Dec 2026 pivot: Scorecard $0 · Booked $990 · Booked Plus $1,650 · Booked Ultra $2,950, all a month.
+for (const text of ["$990", "$1,650", "$2,950", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
 }
 // Owner, 16 Dec 2026: no "no GST added" label on prices; the one GST sentence (gstLine) says the price shown is what you pay.
@@ -206,12 +206,12 @@ for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audi
   if (!paidAudit && (html.includes("$537") || html.includes("Contact us"))) fail(`${name} shows $537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
 }
 if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
-const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
+const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly review call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
 for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
 if (!pricing.includes(">Talk to Basem</a>")) fail("pricing page missing the Talk to Basem booking call");
-if (!pricing.includes("Compare the plans")) fail("pricing page missing the comparison heading");
+if (!pricing.includes("Compare the packages")) fail("pricing page missing the comparison heading");
 if ((pricing.match(/data-stacked-plan=/g) || []).length !== 4) fail("pricing page must render the four stacked plan cards below 768px");
 if (/swipe/i.test(pricing)) fail("pricing page has a swipe note");
 if (!pricing.includes('href="/book"')) fail("pricing page missing the /book link");
@@ -222,7 +222,7 @@ for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricin
 {
   const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   if (blocks.length < 1) fail("pricing page missing jsonld");
-  for (const price of ["990", "1350", "2450"]) if (!blocks.some((block) => block.includes(`"price":"${price}"`))) fail(`pricing JSON-LD Offer missing price ${price}`);
+  for (const price of ["990", "1650", "2950"]) if (!blocks.some((block) => block.includes(`"price":"${price}"`))) fail(`pricing JSON-LD Offer missing price ${price}`);
   for (const block of blocks) {
     // Offers mirror the page prices (owner decision 10 Dec 2026); never ratings, reviews or a retired price.
     if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail("pricing JSON-LD has a review, a rating or a retired price");

@@ -8,27 +8,27 @@ Makes the 2-page welcome PDF for each paying client.
 
 1. **Find the tier id** on the Stripe payment or plan.
 
-<!-- TODO(WS2): names from WS2 PR; src/lib/plans.ts wins once merged -->
-
-| Tier id | Plan |
+| Tier id | Package |
 |---|---|
-| `overhaul` | the one-off fix: see `src/lib/plans.ts` [Stop the Leaks] |
-| `capture` | the smaller monthly plan: see `src/lib/plans.ts` [Local Growth] |
-| `pipeline` | the larger monthly plan: see `src/lib/plans.ts` [Full Pipeline] |
+| `booked` | Booked: see `src/lib/plans.ts` |
+| `booked_plus` | Booked Plus: see `src/lib/plans.ts` |
+| `booked_ultra` | Booked Ultra: see `src/lib/plans.ts` |
 
-Names in `src/lib/plans.ts` (`PUBLIC_PLANS`) win. The names in brackets are WS2's and not merged yet. The ids never change because Stripe uses them, so this table stays right through a rename.
+Names in `src/lib/plans.ts` (`PUBLIC_PLANS`) win. The ids never change because Stripe uses them, so this table stays right through a rename.
+
+**Legacy ids.** Clients who bought before 16 Dec 2026 have `capture` (Local Growth) or `pipeline` (Full Pipeline). Both still make a PDF. The old one-off `overhaul` no longer does.
 
 2. **Run the command** from the repo root:
 
 ```bash
-npm run onboarding:pdf -- --business "Sample Solar & Battery Co" --contact "Sam" --suburb "Penrith" --trade "solar and battery" --tier capture
+npm run onboarding:pdf -- --business "Sample Solar & Battery Co" --contact "Sam" --suburb "Penrith" --trade "solar and battery" --tier booked
 ```
 
 - `--business` (or `--client`): the business name.
 - `--contact`: first name for the greeting.
 - `--suburb`: their suburb.
 - `--trade`: short trade description.
-- `--tier`: `overhaul`, `capture` or `pipeline`.
+- `--tier`: `booked`, `booked_plus` or `booked_ultra` (or the legacy `capture` or `pipeline`).
 - `--out`: optional output path.
 
 3. **Output**: `ops/onboarding/out/<slug>-onboarding.pdf` (gitignored).
@@ -41,7 +41,7 @@ npm run onboarding:pdf -- --business "Sample Solar & Battery Co" --contact "Sam"
 
 The client owns and pays for each of these. We get access they can remove, and the pack says so on page 1 ("Tools stay yours").
 
-- **Missed-call text-back tool** (overhaul, capture): set up in the client's name; we send the steps.
+- **Missed-call text-back tool** (capture, pipeline): set up in the client's name; we send the steps.
 - **Job software** (capture, pipeline): ServiceM8, Tradify, Simpro or AroFlo. We get a user account only.
 - **Search Console** (capture, pipeline, if in scope): read access, used for the monthly report's AI clicks.
 - **Google Business Profile** and **website**: the Manager and user invites on page 2.

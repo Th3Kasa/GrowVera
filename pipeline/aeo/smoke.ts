@@ -114,10 +114,10 @@ async function main() {
   // S6: priced findings, requested-Scorecard sections, the review queue.
   const allFixes = [...buildFixes({ ...gapInput, nearby: [{ name: "Sample A", reviews: 100 }] }), ...sim.fixes, ...fullSim.fixes];
   assert.ok(allFixes.length > 0 && allFixes.every((f) => ["diy", "enquiry-fix", "monthly"].includes(f.offer)), "every fix has an offer");
-  const overhaul = getPlan("overhaul");
+  const overhaul = getPlan("booked");
   const miniPage = renderReport(sim);
   assert.ok(miniPage.includes(offerTag("enquiry-fix")) && miniPage.includes(`In ${overhaul.name} (`), "enquiry-fix tag names the plan and price");
-  assert.ok(!miniPage.includes("7-Day Enquiry Fix") || overhaul.name === "7-Day Enquiry Fix", "plan name comes from plans.ts");
+  assert.ok(!miniPage.includes("7-Day Enquiry Fix"), "plan name comes from plans.ts");
   assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "diy" }] }).includes(">DIY<"), "DIY tag");
   assert.ok(renderReport({ ...sim, fixes: [{ ...sim.fixes[0], offer: "monthly" }] }).includes("In a monthly plan"), "monthly tag");
   assert.equal(miniPage.split("AI check (bonus)").length - 1, 1, "mini report has exactly one AI line");
