@@ -1,8 +1,8 @@
 -- Founding Offer delivery: FoundingClients and FoundingVisits (src/lib/schema.ts, src/lib/foundingStore.ts).
 -- Same columns as migrations/0001_crm.sql emits. IF NOT EXISTS makes this a no-op on a fresh database
 -- where 0001 already created them. Idempotent statements only (scripts/d1-migrate.ts).
--- Holds no names, emails, phones or street addresses: visits keep a booking reference, dates, suburb,
--- postcode, and salted hashes only for a client with RepeatHashing on (off by default; needs approved Privacy wording). Owner applies it: npm run d1:migrate.
+-- Holds no names, emails, phones, street addresses or postcode: visits keep a booking reference, dates, suburb,
+-- source tags, and salted hashes only for a client with RepeatHashing on (off by default; needs approved Privacy wording). Owner applies it: npm run d1:migrate.
 
 -- Founding Offer clients: scope, 60-day window, per-client webhook secret and read-only view token (no homeowner details)
 CREATE TABLE IF NOT EXISTS "FoundingClients" (
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS "FoundingClients" (
   "extra" TEXT
 );
 
--- Founding Offer booked quote visits: reference, dates, suburb and salted hashes only (never names, emails, phones or addresses)
+-- Founding Offer booked quote visits: reference, dates, suburb and source tags only; salted hashes only for a client with RepeatHashing on; never postcode, names, emails, phones or addresses
 CREATE TABLE IF NOT EXISTS "FoundingVisits" (
   "id" TEXT PRIMARY KEY,
   "createdTime" TEXT NOT NULL,
@@ -35,7 +35,6 @@ CREATE TABLE IF NOT EXISTS "FoundingVisits" (
   "BookedAt" TEXT,
   "VisitAt" TEXT,
   "Suburb" TEXT,
-  "Postcode" TEXT,
   "Source" TEXT,
   "PersonHash" TEXT,
   "PhoneHash" TEXT,

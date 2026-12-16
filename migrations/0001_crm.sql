@@ -240,7 +240,7 @@ CREATE TABLE IF NOT EXISTS "FoundingClients" (
   "extra" TEXT
 );
 
--- Founding Offer booked quote visits: reference, dates, suburb and salted hashes only (never names, emails, phones or addresses)
+-- Founding Offer booked quote visits: reference, dates, suburb and source tags only; salted hashes only for a client with RepeatHashing on; never postcode, names, emails, phones or addresses
 CREATE TABLE IF NOT EXISTS "FoundingVisits" (
   "id" TEXT PRIMARY KEY,
   "createdTime" TEXT NOT NULL,
@@ -249,7 +249,6 @@ CREATE TABLE IF NOT EXISTS "FoundingVisits" (
   "BookedAt" TEXT,
   "VisitAt" TEXT,
   "Suburb" TEXT,
-  "Postcode" TEXT,
   "Source" TEXT,
   "PersonHash" TEXT,
   "PhoneHash" TEXT,

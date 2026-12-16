@@ -22,7 +22,7 @@ Three things to know before reading on:
 
 1. Email reminders and confirmations are free. SMS is not free on any Cal.com plan for Australia. Reminders by email only is the default recommendation.
 2. Meta's lead-ad follow-up options are thin and partly unverified. The reliable instant reply for form leads is the completion-screen button, not an automatic message.
-3. The count store holds no names or contact details, in line with Terms 20(j)-(k) and Privacy L19. Repeat hashing is off by default, so by default it holds no hashes either.
+3. The count store holds no names, contact details or postcode, in line with Terms 20(j)-(k) and Privacy L19. Repeat hashing is off by default, so by default it holds no hashes either.
 
 ## 2. Flow
 
@@ -31,10 +31,10 @@ Numbered steps:
 1. The client's Meta ad (paid to Meta by the client) shows an Instant Form, or the homeowner messages the page or Instagram account.
 2. Form leads see the completion screen with a "Book your quote visit" button linking to the booking link with the ad marker `?utm_source=facebook&utm_medium=paid&utm_campaign=<campaign>`.
 3. Messenger and Instagram DM enquirers get an instant automated reply and keyword/FAQ replies, each containing the booking link.
-4. The homeowner opens the Cal.com booking page, picks a time and answers the booking questions: suburb (required), postcode (required, 4 digits), and optionally address and service. The hidden fields `utm_source`, `utm_medium` and `utm_campaign` are filled from the URL.
+4. The homeowner opens the Cal.com booking page, picks a time and answers the booking questions: suburb (required), postcode (required, 4 digits, used only in memory for the area check), and optionally address and service. The hidden fields `utm_source`, `utm_medium` and `utm_campaign` are filled from the URL.
 5. Cal.com sends the email confirmation, and the reminder workflows send reminders 24 hours and 2 hours before.
 6. Cal.com posts BOOKING_CREATED, BOOKING_CANCELLED or BOOKING_RESCHEDULED to the Worker at `/api/founding-webhook/<clientId>`, signed with the per-client secret in the `X-Cal-Signature-256` header.
-7. The Worker verifies the signature, stores booking date, visit date, booking reference, suburb, postcode, source tags, status and reason, classifies the booking, and returns 200. Salted hashes are stored only for a client with RepeatHashing on (off by default).
+7. The Worker verifies the signature, reads the postcode in memory for the area check only (it is never written to a record), stores booking date, visit date, booking reference, suburb, source tags, status and reason, classifies the booking, and returns 200. Salted hashes are stored only for a client with RepeatHashing on (off by default).
 8. The client reads the count at `/count/<token>` (read-only). Bots use `founding.list / count / exclude / restore / create / pause`.
 9. On the target count (10 by default) the owner gets one internal notice and emails the client the count by hand (Terms 20(f)). The client gets nothing automatic.
 
@@ -53,7 +53,7 @@ Text diagram:
                                                                                         v
                                                     GrowVera Worker /api/founding-webhook/<clientId>
                                                                 |
-                                                      D1: dates, ref, suburb, postcode, source tags, status
+                                                      D1: dates, ref, suburb, source tags, status
                                                                 |
                                          /count/<token> (client, read-only)   founding.* agent tools   owner notice at 10
 ```
@@ -63,7 +63,7 @@ The booking question slugs, the ad marker and the webhook are defined in `src/li
 | Slug | Type | Notes |
 |---|---|---|
 | `suburb` | Required | The homeowner's suburb |
-| `postcode` | Required, 4 digits | Used for the area rule |
+| `postcode` | Required, 4 digits | Used in memory for the area rule only. Never stored |
 | `address` | Optional | Read only when the client has RepeatHashing on |
 | `service` | Optional | The trade, matched against the client's scope |
 | `utm_source`, `utm_medium`, `utm_campaign` | Hidden | Filled from the ad link |
@@ -207,7 +207,7 @@ What lives where:
 | Homeowner name, phone, email, address, free text | Meta (lead and DMs), Cal.com (bookings), client's calendar | Client |
 | Lead and booking details seen by GrowVera | Only through the client's access, not copied (Terms 20(j)) | Client |
 | Ad account, page, Instagram | Client's Meta Business account, GrowVera has partner access | Client |
-| Count list: booking date, visit date, booking reference, suburb, postcode, source tags, status | GrowVera D1 | GrowVera |
+| Count list: booking date, visit date, booking reference, suburb, source tags, status | GrowVera D1 | GrowVera |
 | Exclusion reason (repeat, out of area, out of trade, not from ads, homeowner cancelled, fake) | GrowVera D1 | GrowVera |
 | Salted hashes for repeat detection (address, email, phone) | GrowVera D1, only for a client with RepeatHashing on (off by default). When off, none are computed or stored | GrowVera |
 | Per-client webhook secret, count-page token, salt | GrowVera D1 (`FoundingClients`), generated by `founding.create`. Not Worker secrets, not in the repo | GrowVera |
@@ -216,7 +216,7 @@ Matches to the approved wording:
 
 - Terms 20(j) (L16): "Bookings and homeowner details stay in your systems." The Worker does not store them.
 - Terms 20(k) (L17): "We never buy, sell or share them." The Worker never forwards payloads.
-- Terms 20(b) last paragraph (L8) and Privacy L19: "a count list (booking date, booking reference and suburb, with no names or contact details)". Postcode, source tags and visit date go slightly beyond that list. Postcode is a coarser location than suburb and is needed for the area rule, so Privacy L19 should say "suburb and postcode". Salted hashes are stored only if a client is created with repeatHashing:true, which needs approved wording first. Both are flagged for the owner in section 9. Do not go live until the wording matches what is stored.
+- Terms 20(b) last paragraph (L8) and Privacy L19: "a count list (booking date, booking reference and suburb, with no names or contact details)". Source tags and visit date go slightly beyond that list, but they are not personal. Postcode is read in memory for the area check only and is never stored, so Privacy L19 needs no change for it. Salted hashes are stored only if a client is created with repeatHashing:true, which needs approved wording first (an optional step, section 9).
 
 Rules for the Worker:
 
@@ -312,7 +312,7 @@ Automated tests: `npm run founding:test` covers the pure rules (hashing, signatu
 ### 6.7 Day-60 close
 
 1. The window runs from Sydney midnight on the start date to 00:00 on day 61, plus paused days. Stop counting then.
-2. Export the final count list: dates, booking reference, suburb, postcode, status, reason.
+2. Export the final count list: dates, booking reference, suburb, status, reason.
 3. If 10 or more: owner emails the client the count (Terms 20(f)); payment due 7 days later (owner to confirm that wording).
 4. If fewer than 10: the offer ends, nothing owed (Terms 20(g)). Leave the set-up in the client's accounts, then remove GrowVera's partner and Cal.com access unless the client asks to continue on a paid plan.
 5. Delete the client's rows from D1 or archive as the owner decides, and rotate or remove the webhook secret and count token in D1.
@@ -333,7 +333,7 @@ Classification, per booking, in this order: area, trade, ad source, repeat:
 | No-show | Still counted under Option 1 | 20(b) Option 1 |
 | Excluded: fake | Marked by hand via `founding.exclude` after the client shows it is fake | 20(b) |
 
-Open point: the Terms offer Option 1 (booked) and Option 2 (attended) in L6 and L7. This design assumes Option 1, which matches the brief. The owner must confirm which option the final Terms use before go-live.
+Terms clause 20 is live in `src/app/terms/page.tsx` (PR #107). The owner confirmed 20(b) Option 1 (booked; a no-show counts), and this design follows it.
 
 Producing the list:
 
@@ -365,7 +365,7 @@ Sharing:
 | Meta policy | Meta can reject ads or limit a page. The client's ad account is not controlled by GrowVera. | No promise of results (Terms 20(h)). Pause rule 20(c). |
 | Auto-reply limits | Meta's replies are canned, not conversational. | Keep them short; the client replies personally. |
 | Bots miscount | An agent mistake could change a count. | Every `founding.*` change is logged with reason and time. Restore is available. |
-| Postcode and hashes vs the privacy text | Stored data goes beyond "date, ref, suburb" (postcode, source tags, and hashes if RepeatHashing is on). | Update Privacy L19 wording before go-live (section 9). Keep RepeatHashing off until approved. |
+| Hashes vs the privacy text | Source tags are stored beyond "date, ref, suburb", and so are salted hashes if RepeatHashing is on. Postcode is never stored. | Keep RepeatHashing off unless the owner approves salted-hash wording (section 9). |
 
 Alternatives considered:
 
@@ -387,35 +387,32 @@ Before any client:
 
 | # | Task | Type | Notes |
 |---|---|---|---|
-| 1 | Confirm Terms 20(b) Option 1 (booked) is the chosen option (L6 vs L7) | Decision | This design assumes Option 1 |
-| 2a | Privacy L19 should also mention postcode, used for the area rule | Legal copy | Owner first; needs legal review. Do not go live before it matches what is stored |
-| 2b | Only if the owner wants automatic repeat detection: approve wording for salted hashes, then create clients with repeatHashing:true | Legal copy, decision | Default is off. Without it, repeats are marked by hand with `founding.exclude` reason `repeat` |
-| 3 | Apply the D1 migration `migrations/0014_founding_visits.sql` with `npm run d1:migrate` using the Cloudflare D1 env | Deploy (owner-gated) | Back up first. The app needs `CRM_BACKEND=d1`; otherwise the webhook and tools answer 503 |
-| 4 | Per client: after `founding.create`, read the WebhookSecret from D1 (`SELECT WebhookSecret FROM FoundingClients WHERE id='...'`) and paste it into the client's Cal.com webhook settings | Owner action | There are no Worker secrets for this. `founding.create` generates the WebhookSecret, ViewToken and Salt, stores them in D1 and never returns the secret. Do not paste it into chat or commit it |
-| 5 | Deploy the Worker with the `/api/founding-webhook/<id>` and `/count/<token>` routes and the `founding.*` agent tools | Deploy | After the code is merged |
-| 6 | Add the Privacy and Terms updates to the site if they changed | Deploy | Clause 20 is not yet in `src/app/terms` |
-| 7 | Run the section 6.5 test script against a real free Cal.com account (create a throwaway Cal.com Free account with a GrowVera-controlled email) | Sign-up (free) | Also checks: workflows on Free, hidden fields, webhook, Cal.com payload field names, second admin invite |
-| 8 | Check D1 Worker free-tier alerts and the GrowVera Cloudflare billing page for surprises | Check | Free tier is ample |
+| 1 | Only if you want automatic repeat detection later: approve wording for salted hashes, then create clients with repeatHashing:true | Optional, legal copy | Default is off. Without it, repeats are marked by hand with `founding.exclude` reason `repeat` |
+| 2 | Apply the D1 migration `migrations/0014_founding_visits.sql` with `npm run d1:migrate` using the Cloudflare D1 env | Deploy (owner-gated) | Back up first. The app needs `CRM_BACKEND=d1`; otherwise the webhook and tools answer 503 |
+| 3 | Per client: after `founding.create`, read the WebhookSecret from D1 (`SELECT WebhookSecret FROM FoundingClients WHERE id='...'`) and paste it into the client's Cal.com webhook settings | Owner action | There are no Worker secrets for this. `founding.create` generates the WebhookSecret, ViewToken and Salt, stores them in D1 and never returns the secret. Do not paste it into chat or commit it |
+| 4 | Deploy the Worker with the `/api/founding-webhook/<id>` and `/count/<token>` routes and the `founding.*` agent tools | Deploy | After the code is merged |
+| 5 | Run the section 6.5 test script against a real free Cal.com account (create a throwaway Cal.com Free account with a GrowVera-controlled email) | Sign-up (free) | Also checks: workflows on Free, hidden fields, webhook, Cal.com payload field names, second admin invite |
+| 6 | Check D1 Worker free-tier alerts and the GrowVera Cloudflare billing page for surprises | Check | Free tier is ample |
 
 Per client:
 
 | # | Task | Type | Notes |
 |---|---|---|---|
-| 9 | Send the access request (6.1) and the booking and SMS questions | Email | Include the SMS yes or no question |
-| 10 | Client adds GrowVera as a Meta partner | Meta action (client) | Owner confirms access and Page tasks |
-| 11 | Confirm a GrowVera Business Portfolio exists and is verified enough for partner requests | Meta account action | Unverified requirement |
-| 12 | Complete steps 6.2 to 6.4 with the client | Set-up | |
-| 13 | Agree the exact service area (postcodes) in the written scope, and pass it to `founding.create` as areas (suburbs or 4-digit postcodes) | Config | |
-| 14 | Record go-live date and day-60 date (Sydney time) | Admin | |
-| 15 | Email the client the count at 10 (Terms 20(f)) | Email | |
+| 7 | Send the access request (6.1) and the booking and SMS questions | Email | Include the SMS yes or no question |
+| 8 | Client adds GrowVera as a Meta partner | Meta action (client) | Owner confirms access and Page tasks |
+| 9 | Confirm a GrowVera Business Portfolio exists and is verified enough for partner requests | Meta account action | Unverified requirement |
+| 10 | Complete steps 6.2 to 6.4 with the client | Set-up | |
+| 11 | Agree the exact service area (postcodes) in the written scope, and pass it to `founding.create` as areas (suburbs or 4-digit postcodes) | Config | |
+| 12 | Record go-live date and day-60 date (Sydney time) | Admin | |
+| 13 | Email the client the count at 10 (Terms 20(f)) | Email | |
 
 Purchases and DNS:
 
 | # | Item | Needed? |
 |---|---|---|
-| 16 | Any purchase by GrowVera | None required. A$0 |
-| 17 | DNS | None required if the Worker uses the existing GrowVera domain route. Confirm the route is already covered |
-| 18 | Client purchases | Only optional Cal.com SMS credits (client's card) and, if needed, a Cal.com Teams seat for a second admin (about A$18 to A$25 per user per month) |
+| 14 | Any purchase by GrowVera | None required. A$0 |
+| 15 | DNS | None required if the Worker uses the existing GrowVera domain route. Confirm the route is already covered |
+| 16 | Client purchases | Only optional Cal.com SMS credits (client's card) and, if needed, a Cal.com Teams seat for a second admin (about A$18 to A$25 per user per month) |
 
 Open items to verify before the first client (all marked unverified above):
 

@@ -11,10 +11,11 @@
  * Privacy: the approved Privacy text keeps only date, booking reference and suburb, so repeat hashing is OFF by
  * default (ClientScope.RepeatHashing). Off: nothing is hashed or stored and repeats are marked by hand with
  * founding.exclude. On (after the owner approves wording): raw email, phone and address are used only to make salted hashes inside one request.
- * Nothing in this file stores them, and the client-safe count list carries date, reference and suburb only.
+ * Nothing in this file stores them, and the client-safe count list carries date, reference and suburb only. Postcode is used in memory for the area check
+ * and is never written to a record.
  *
  * Cal.com booking questions (slugs) the webhook reads from payload.responses (see foundingWebhook docs
- * in the route): suburb, postcode, address (street address, hashed only), service (the trade, optional),
+ * in the route): suburb, postcode (read in memory for the area check, never stored), address (street address, hashed only), service (the trade, optional),
  * and hidden fields utm_source, utm_medium, utm_campaign filled from the ad's link.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -179,7 +180,6 @@ export interface VisitRow {
   BookedAt?: string;
   VisitAt?: string;
   Suburb?: string;
-  Postcode?: string;
   Source?: string;
   PersonHash?: string;
   PhoneHash?: string;

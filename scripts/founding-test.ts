@@ -268,6 +268,9 @@ function base() {
   const dump = JSON.stringify(raw.prepare(`SELECT * FROM "FoundingVisits"`).all()).toLowerCase();
   for (const pii of ["@example.test", "real name", "04000000", "unique st"]) assert.ok(!dump.includes(pii), `stored visits hold no "${pii}"`);
   assert.ok(dump.includes("personhash"), "hashing on: hashes stored");
+  const onCols = raw.prepare(`PRAGMA table_info("FoundingVisits")`).all() as { name: string }[];
+  assert.ok(!onCols.some((c) => c.name.toLowerCase() === "postcode"), "FoundingVisits has no postcode column");
+  assert.ok(!dump.includes("postcode") && !dump.includes("2150"), "hashing on: no postcode field or value stored");
 
   // count: u3b, u5new, u6, u7 counted = 4 >= target 3, so the owner was told once and the client never
   const target = mails.filter((m) => /reached/.test(m.subject));
@@ -328,11 +331,12 @@ function base() {
   assert.equal((await sendOff("o2")).counted, true, "same person again is not auto-detected with hashing off");
   const offVisits = raw.prepare(`SELECT * FROM "FoundingVisits" WHERE "FoundingClientId" = ?`).all(offId) as Record<string, unknown>[];
   assert.equal(offVisits.length, 2);
+  assert.ok(!JSON.stringify(offVisits).includes("2150"), "no postcode value stored with hashing off");
   for (const r of offVisits) {
     assert.equal(r.PersonHash, null);
     assert.equal(r.PhoneHash, null);
     assert.equal(r.PropertyHash, null);
-    assert.equal(r.Postcode, "2150", "postcode is kept for the area rule");
+    assert.ok(!("Postcode" in r), "no postcode column on a stored visit");
   }
   const ov = (await runTool("founding.count", "ceo", { clientId: offId })).body as { countedVisitIds: { visitId: string }[]; list: Record<string, string>[] };
   assert.equal((await runTool("founding.exclude", "delivery", { clientId: offId, visitId: ov.countedVisitIds[1].visitId, reason: "repeat", note: "same person as o1" })).status, 200);

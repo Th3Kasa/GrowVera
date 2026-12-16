@@ -1,6 +1,6 @@
 /**
  * Founding Offer storage and the booking handler (D1 only: the tables are in migrations/0014_founding_visits.sql).
- * Pure rules are in src/lib/founding.ts. Nothing here stores a name, email, phone or street address.
+ * Pure rules are in src/lib/founding.ts. Nothing here stores a name, email, phone, street address or postcode.
  */
 import { createRecords, listRecords, updateRecords, backend, isConfigured, TABLES, eq, type StoreRecord } from "./store";
 import { notifyFounder } from "./notify";
@@ -39,7 +39,6 @@ export interface FoundingClientRow {
 }
 export interface FoundingVisitRow extends VisitRow {
   FoundingClientId?: string;
-  Postcode?: string;
   CreatedAt?: string;
 }
 export type ClientRec = StoreRecord<FoundingClientRow>;
@@ -205,7 +204,6 @@ export async function handleBookingEvent(c: ClientRec, kind: "created" | "resche
     BookedAt: event.bookedAt,
     VisitAt: event.visitAt,
     ...(event.suburb ? { Suburb: event.suburb } : {}),
-    ...(event.postcode ? { Postcode: event.postcode } : {}),
     ...(event.source ? { Source: event.source } : {}),
     ...(h.personHash ? { PersonHash: h.personHash } : {}),
     ...(h.phoneHash ? { PhoneHash: h.phoneHash } : {}),
