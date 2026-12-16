@@ -1,11 +1,11 @@
 # Founding Offer: onboarding checklist
 
-Do the steps in this order. Plan names and prices: check against src/lib/plans.ts before each use.
+Do the steps in this order. Package names and prices: check against src/lib/plans.ts before each use.
 
 ## 1. Before anything runs
 
 - [ ] Scope signed by the client and by Basem (scope-template.md).
-- [ ] Plan and monthly price agreed and written in the scope (Terms clause 20(e)).
+- [ ] Package and monthly price agreed and written in the scope (Terms clause 20(e)).
 - [ ] Ad budget agreed and written in the scope (Terms clause 20(d)).
 
 No ad runs until all three are done. Terms clause 20(c): "The 60 days start on the day your first ad goes live, after the scope is signed, the price is agreed and we have the access in (j)."
@@ -38,9 +38,9 @@ Hand this to WS6. Their system is described in docs/delivery/founding-offer-syst
 | 5 | Visit rules: length, days and hours, minimum notice, maximum visits per day, buffer | [VISIT_RULES] |
 | 6 | Calendar: Google or Microsoft 365, plus the account email to connect | [CALENDAR_TYPE], [CALENDAR_ACCOUNT_EMAIL] |
 | 7 | Free Cal.com account owned by the client. Access: Teams trial, or the client sets it up with us on a screen share (open decision for Basem; never passwords) | [EXISTS / CREATE DURING ONBOARDING] |
-| 8 | Reminders: Cal.com email with default text (free), or plus SMS using credits the client buys (needs their written yes) | [REMINDERS] |
+| 8 | Reminders: Cal.com email with default text (free). No SMS to homeowners. | [REMINDERS] |
 | 9 | Meta: Business Manager partner access to the ad account, Facebook page and Instagram; ad account ID and page name | [AD_ACCOUNT_ID], [PAGE_NAME] |
-| 10 | From the scope: ad go-live date, budget, agreed plan and price | [DATE], [AD_BUDGET], [PLAN_AND_PRICE] |
+| 10 | From the scope: ad go-live date, budget, agreed package and price | [DATE], [AD_BUDGET], [PACKAGE_AND_PRICE] |
 | 11 | A test contact email for one test booking, deleted afterwards | [TEST_EMAIL] |
 
 Notes for WS6:
@@ -89,7 +89,7 @@ If the client removes our access during the 60 days, the work stops (Terms claus
 
 Send when the 10th booked quote visit is counted within the 60 days. Terms clause 20(f): "When the 10th booked quote visit is counted within the 60 days, we email you the count. From then you are a client on the plan and price agreed in (e). These Terms apply to that plan as they do to any client, including clause 6(d). For Local Growth, the 3-month minimum term runs from your first monthly payment. Your first monthly payment is due 7 days after our email."
 
-Take the plan and price from the signed scope. Delete the line that does not apply.
+Take the package and price from the signed scope.
 
 > Subject: Your count: 10 booked quote visits
 >
@@ -97,13 +97,13 @@ Take the plan and price from the signed scope. Delete the line that does not app
 >
 > The 10th booked quote visit was counted on [DATE], within the 60 days. The count list is attached.
 >
-> From now you are a client on [PLAN_FROM_SCOPE] at A$[PRICE_FROM_SCOPE] a month, as agreed in your scope.
+> From now you are a client on [PLAN_FROM_SCOPE] at $[PRICE_FROM_SCOPE] a month, as agreed in your scope.
 >
 > Your first monthly payment is due 7 days after this email, on [DATE_PLUS_7].
 >
-> [Local Growth only: The 3-month minimum term runs from your first monthly payment.]
+> The package is month to month, with no minimum term, no setup fee and no fee per kW, lead or visit.
 >
-> The Terms apply to your plan as they do to any client.
+> The Terms apply to your package as they do to any client.
 >
 > Basem
 > GrowVera
@@ -121,7 +121,7 @@ Send after midnight Sydney time on day 60, if fewer than 10 are counted. Terms c
 >
 > You owe us nothing for our work. The ad spend paid to Meta stays yours to bear. What we set up in your accounts stays yours.
 >
-> We will remove our access on [DATE], unless you ask us to continue on a paid plan by a new written agreement.
+> We will remove our access on [DATE], unless you ask us to continue on a paid package by a new written agreement.
 >
 > Basem
 > GrowVera
@@ -129,6 +129,6 @@ Send after midnight Sydney time on day 60, if fewer than 10 are counted. Terms c
 
 ## 9. After the offer
 
-- [ ] If 10 reached: record the first payment date. Start the plan.
+- [ ] If 10 reached: record the first payment date. Start the package.
 - [ ] If under 10: remove access on the date in the email, unless a new written agreement is signed.
 - [ ] Leads and bookings stay the client's. We never buy, sell or share them (Terms clause 20(k)).
