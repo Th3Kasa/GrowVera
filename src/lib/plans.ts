@@ -29,7 +29,7 @@ export const LEGACY_PLAN_NAMES = { overhaul: "Stop the Leaks", capture: "Local G
 export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
 /** The currency sentence alone, for pages that show a "$" figure but not the full GST_LINE. Derived so the wording cannot drift. */
 export const AUD_NOTE = GST_LINE.split(". ")[0] + ".";
-export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
+export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for.";
 
 export const ACL_LINE = "ACL rights apply";
 export const NO_OUTCOME_LINE = "We do not guarantee more enquiries, more installs or a place in any search or AI answer.";
@@ -63,7 +63,7 @@ export type PlanPrice = { kind: "free" } | { kind: "monthly"; amount: number; mi
 
 /** Flat pricing (owner decision 15 Dec 2026). Said once, on /pricing and in the ladder. */
 export const FLAT_PRICE_LINE = "One flat monthly price. No fee per kW, per kWh, per lead or per booked job.";
-export const AD_SPEND_LINE = "Ad spend, if any, goes straight from you to Google or Meta, never through us.";
+export const AD_SPEND_LINE = "Ad spend goes straight from you to Meta, and to Google for Booked Ultra, never through us.";
 /** Monthly prices are starting prices; anything above is agreed in the written scope before payment. */
 export const FROM_LINE = "Monthly prices are starting prices. If your scope needs more, the price is agreed in writing before you pay.";
 /** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients). */
@@ -410,7 +410,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "Who pays Meta?",
-    a: `You do, straight to Meta, from your own ad account. It never passes through us and we do not mark it up. It is owed to Meta whatever the result. The budget is agreed in your written scope. ${AD_SPEND_LINE}`,
+    a: `You do, straight to Meta, from your own ad account. It never passes through us and we do not mark it up. It is owed to Meta whatever the result. The budget is agreed in your written scope.`,
   },
   {
     q: "What happens after 10?",
