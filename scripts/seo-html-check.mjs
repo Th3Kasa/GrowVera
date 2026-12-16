@@ -120,12 +120,12 @@ try {
   const asked = (faqLd.mainEntity ?? []).map((item) => item.name);
   // The home page's six questions (src/components/home/HomeView.tsx HOME_FAQS), all in the HTML and in FAQPage JSON-LD.
   const homeQs = [
-    "How long does the free Scorecard take?",
-    "Does the Scorecard check how fast I reply to leads?",
-    "Do I need to give you website or Google logins?",
-    "Can you promise more installs or a #1 ranking?",
-    "Who actually does the work?",
-    "Is there a long-term lock-in?",
+    "Do I really pay nothing until you hit 10?",
+    "What happens if you don't get me to 10?",
+    "How much will you charge after 10?",
+    "What counts as a booked quote visit?",
+    "Are the leads shared with other installers?",
+    "Why do you want a video?",
   ];
   if (JSON.stringify(asked) !== JSON.stringify(homeQs)) fail(`FAQPage questions ${JSON.stringify(asked)}`);
   for (const q of homeQs) if (!home.includes(q)) fail(`home HTML missing FAQ ${q}`);
@@ -187,7 +187,7 @@ if (/ACL rights apply|Prices have no GST/.test(audit)) fail("audit page still ha
 if (/refund/i.test(audit)) fail("audit page mentions refunds");
 const gstLine = "Prices are in Australian dollars with no GST added.";
 if (!pricing.includes(gstLine)) fail("pricing page missing the GST line");
-if (!home.includes(gstLine)) fail("home page missing the GST line");
+// Home shows no plan price (Founding Offer, 16 Dec 2026: price agreed at the first meeting), so no GST line there.
 // Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: Scorecard A$0 · 7-Day Enquiry Fix A$990 one-off · Local Growth & Reviews A$1,350 a month · Multi-Crew Pipeline A$2,450 a month.
 for (const text of ["A$990", "A$1,350", "A$2,450", MIN_TERM_LINE]) {
   if (!pricing.includes(text)) fail(`pricing page missing ${text}`);
@@ -302,7 +302,7 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
 }
 if (!/<nav[\s\S]*?href="\/how-we-check"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing How we check");
 if (!/<footer[\s\S]*?href="\/how-we-check"[\s\S]*?<\/footer>/.test(home)) fail("footer missing How we check");
-if (!/id="how-it-works"[\s\S]*?href="\/how-we-check"[\s\S]*?id="faq"/.test(home)) fail('home "How it works" missing the link to /how-we-check');
+if (!/id="scorecard"[\s\S]*?href="\/how-we-check"[\s\S]*?id="final-cta"/.test(home)) fail('home Scorecard section missing the link to /how-we-check');
 
 for (const [path, html] of [["/", home], ["/audit", audit], ["/pricing", pricing], ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
   claims(path, html);

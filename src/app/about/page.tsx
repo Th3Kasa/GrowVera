@@ -1,35 +1,37 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FounderNote from "@/components/FounderNote";
-import { BookLink, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
+import { RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import { PROOF } from "@/content/proof";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/about",
   title: "About Basem, Founder",
-  description: "Meet Basem, the Sydney founder of GrowVera. Why he checks what homeowners see when they look up a solar, battery or HVAC installer, and how he works.",
+  description: "Meet Basem, the Sydney founder of GrowVera. Why he is taking on 3 solar, battery and HVAC businesses and charging nothing until they have 10 booked quote visits.",
 });
 
 const PAGE_URL = `${SITE_URL}/about`;
 const CRUMBS = [{ name: "Home", href: "/" }, { name: "About" }] as const;
 
+/** The owner's story (16 Dec 2026), in his own words. */
 const STORY = [
-  "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice. He looked after 450 clients across four advisers. He answered 60 to 80 client questions a week, each by the next business day.",
-  "Most questions were small: a form, a date, a worry about a letter. But each answer weighed a lot. A client who got a clear reply felt looked after. A client who got a vague one, or waited, began to wonder who was running things.",
-  "Installers face the same moment before anyone has spoken to them. Say you run a solar business. A homeowner sends you a quote request, and two more to your rivals. Before anyone replies, they open each site on their phone and read the reviews. In seconds they decide who looks easy to trust and easy to reach.",
-  "So Basem built GrowVera to show you that moment from the homeowner's side. Then you choose what to fix.",
+  "I'm Basem. I've spent this year deep in AI, and now I want to use it to help local businesses get more work.",
+  "I'm looking for 3 solar or HVAC businesses that want more jobs. My offer: I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10.",
+  "I run your Facebook and Instagram ads (you cover the ad budget, paid straight to Meta). My system replies to every enquiry straight away, books the quote into your calendar, and reminds the customer so they turn up.",
+  "We agree my price in our first meeting. If I get you to 10, you become a paying client at that price. If I don't, you owe me nothing.",
+  "I'm doing it this way because I'm building my first case studies, so I'm putting my time on the line to prove it works. All I ask in return is an honest video about how it went.",
 ];
 
 const DOES = [
-  { title: "Your website on a phone", text: "Can a homeowner find the quote button and tap to call?" },
-  { title: "Your name on Google", text: "How your star rating and review count read beside the rivals a homeowner is also comparing." },
-  { title: "A bonus AI check", text: "Whether AI assistants name you for your area." },
+  { title: "Your Facebook and Instagram ads", text: "Built and run for your business. You approve every ad before it goes live, and you pay Meta for the ad budget from your own account." },
+  { title: "A reply to every enquiry, straight away", text: "Each enquiry gets an instant reply, the quote is booked into your calendar, and the customer gets a reminder so they turn up." },
+  { title: "A count you can see", text: "Every booked quote visit is counted, so you both know where you are on the way to 10." },
 ] as const;
 
-const WORKS = [
-  { title: "Plain-English handover", text: "Since January 2026 Basem has built automation for small businesses, a children's charity and community groups. Each job comes with plain-English guides, so you do not need technical knowledge." },
-  { title: "Your written approval first", text: "Nothing goes on your website or Google profile until you approve the exact wording in writing." },
-  { title: "Installers only", text: "Basem works only with Australian solar, battery and ducted-HVAC installers, and builds GrowVera's checks himself. He speaks English and Arabic." },
+const BEFORE = [
+  { title: "450 clients, every question answered", text: "Before GrowVera, Basem was a relationship manager at a Sydney financial advice practice. He looked after 450 clients across four advisers and answered 60 to 80 of their questions a week." },
+  { title: "A year building with AI", text: "Since January 2026 Basem has built automation for small businesses, a children's charity and community groups. Each job comes with plain-English guides, so you don't need technical knowledge." },
+  { title: "Your written approval first", text: "Nothing goes live for your business, ads included, until you approve the exact wording in writing. Basem speaks English and Arabic." },
 ] as const;
 
 function ld() {
@@ -92,7 +94,7 @@ export default function AboutPage() {
             <Breadcrumbs items={CRUMBS} />
             <h1 id="about-title" style={h1}>Meet Basem, the founder behind GrowVera</h1>
             <p style={{ ...lead, margin: "0 0 var(--space-4)" }}>
-              GrowVera is a Sydney business run by Basem. It shows Australian solar, battery and ducted-HVAC installers what a homeowner sees before they reply. That means your website, your Google reviews and a bonus AI check. You start with a free Scorecard and no logins. Paid fixes come after a written scope.
+              GrowVera is a Sydney business run by Basem. He is taking on 3 solar, battery and HVAC businesses and aiming to get each one 10 booked quote visits in 60 days. They pay him nothing until they hit 10.
             </p>
             <FounderNote />
           </div>
@@ -100,7 +102,7 @@ export default function AboutPage() {
       </section>
 
       <Section id="story" labelledBy="story-title" tint width="narrow">
-        <h2 id="story-title" style={h2}>Trust is won or lost in the answer</h2>
+        <h2 id="story-title" style={h2}>In Basem&apos;s words</h2>
         <div style={{ display: "grid", gap: "1.1rem", marginTop: "var(--space-3)" }}>
           {STORY.map((p) => (
             <p key={p.slice(0, 24)} style={body}>{p}</p>
@@ -110,42 +112,42 @@ export default function AboutPage() {
 
       <Section id="what" labelledBy="what-title" width="narrow">
         <h2 id="what-title" style={h2}>What GrowVera does</h2>
-        <p style={{ ...muted, marginTop: "0.5rem" }}>The free Scorecard looks at what a homeowner sees before they reply. Fixes are paid, and you choose which ones.</p>
+        <p style={{ ...muted, marginTop: "0.5rem" }}>More booked quote visits for your business. More quotes give you more chances to win jobs.</p>
         <Points items={DOES} />
       </Section>
 
       <Section id="how" labelledBy="how-title" tint width="narrow">
-        <h2 id="how-title" style={h2}>How Basem works</h2>
+        <h2 id="how-title" style={h2}>Before GrowVera</h2>
         <p style={{ ...muted, marginTop: "0.5rem" }}>Basem has a Bachelor of Commerce (Finance) from Macquarie University.</p>
-        <Points items={WORKS} />
+        <Points items={BEFORE} />
       </Section>
 
       <Section id="limit" labelledBy="limit-title" width="narrow">
         <h2 id="limit-title" style={h2}>What can GrowVera not show you yet?</h2>
         <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
-          GrowVera is new. There are no installer results to show yet, and this site does not pretend otherwise. That is why the Scorecard comes first. It shows you the evidence for your own business, and you decide what to do with it.
+          GrowVera is new. There are no installer results to show yet, and this site does not pretend otherwise. That is why the first 3 businesses pay nothing until they have had 10 booked quote visits. The proof gets built with you, and you only pay once it's there.
         </p>
       </Section>
 
       <Section id="yours" labelledBy="yours-title" tint width="narrow">
         <h2 id="yours-title" style={h2}>What stays yours?</h2>
         <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
-          GrowVera checks what homeowners see and does the fixes you choose. Your website, your Google Business Profile, your review links and your tools stay yours, in your name.
+          The ads run for your business, and every enquiry they bring in comes to you. Your Facebook page, your website, your Google Business Profile and your tools stay yours, in your name.
         </p>
         <h2 style={{ ...h2, marginTop: "var(--space-4)" }}>Do you need my passwords?</h2>
         <p style={{ ...body, margin: "var(--space-3) 0 0", maxWidth: "38rem" }}>
-          No. If you hire GrowVera for fixes, you invite GrowVera to your accounts as a user, by email. You never share a password.
+          No. You add GrowVera to your accounts as a user or partner, by email, and you can remove it any time. You never share a password.
         </p>
       </Section>
 
       <Section id="next" labelledBy="next-title" width="narrow">
-        <h2 id="next-title" style={h2}>Start with a Scorecard, or a conversation</h2>
+        <h2 id="next-title" style={h2}>Want one of the 3 places?</h2>
         <p style={{ ...body, margin: 0, maxWidth: "36rem" }}>
-          Get the Scorecard to see your business the way a homeowner does. Or talk to Basem first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
+          Book a free call and we&apos;ll see if it&apos;s a fit. Not ready yet? Get a free Scorecard first. You can also write to <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.5rem", alignItems: "center", marginTop: "var(--space-4)" }}>
-          <RunCheck href="/audit#check">Get my free Scorecard</RunCheck>
-          <BookLink label="Book a short call with Basem" />
+          <RunCheck href={SITE.bookPath}>Apply for one of the 3 places</RunCheck>
+          <a href="/audit#check" className="gv-link">Or get a free Scorecard</a>
         </div>
       </Section>
     </div>
