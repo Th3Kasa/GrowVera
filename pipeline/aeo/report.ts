@@ -1,6 +1,6 @@
 import type { AuditResult, Fix } from "./types";
-import { OFFERS, PLAN_AMOUNTS, formatAud } from "../../src/lib/tiers";
-import { APPROVAL_LINE, MIN_TERM_LINE, OVERHAUL_CREDIT_LINE, SCOPE_LINE, getPlan, planPriceLong } from "../../src/lib/plans";
+import { OFFERS, formatAud } from "../../src/lib/tiers";
+import { APPROVAL_LINE, MIN_TERM_LINE, SCOPE_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceFrom } from "../../src/lib/plans";
 import { scorecardLeak, formatAudWhole, formatInstalls } from "../../src/lib/stakes";
 import { describeEnginesUsed } from "../../src/lib/answerEngines";
 import { competitorReviewMedian } from "./score";
@@ -34,8 +34,8 @@ function dial(value: number, label: string): string {
 export function offerTag(offer: Fix["offer"]): string {
   if (offer === "diy") return "DIY";
   if (offer === "enquiry-fix") {
-    const plan = getPlan("overhaul");
-    return `In ${plan.name} (${planPriceLong(plan)})`;
+    const plan = getPlan("booked");
+    return `In ${plan.name} (${planPriceFrom(plan)})`;
   }
   return "In a monthly plan";
 }
@@ -201,9 +201,9 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
 <h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
 <p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>
-<h3>${esc(getPlan("overhaul").name)} · ${formatAud(PLAN_AMOUNTS.overhaul)} one-off</h3>
-<p>One-off work on the problems this report found. ${SCOPE_LINE}. ${APPROVAL_LINE}.</p>
-<p>${OVERHAUL_CREDIT_LINE} ${MIN_TERM_LINE}</p>
+<h3>Free 10-visit trial</h3>
+<p>${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} ${SCOPE_LINE}. ${APPROVAL_LINE}.</p>
+<p>${MIN_TERM_LINE}</p>
 <p>The easiest next step is a free call with ${FOUNDER}, GrowVera's founder, to go through this report.</p>
 <p class="ctas">${links.bookUrl ? `<a class="btn" href="${esc(links.bookUrl)}">Book a free call with ${FOUNDER}</a>` : ""}${links.upgradeUrl ? `<a class="btn btn-ghost" href="${esc(links.upgradeUrl)}">Get the full audit · ${auditPrice}</a>` : ""}</p>
 <p class="small">${acl}</p></div>`

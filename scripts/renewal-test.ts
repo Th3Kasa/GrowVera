@@ -83,6 +83,23 @@ const { findBannedClaims } = await import("../src/lib/claims");
   console.log("✓ builder: pipeline plan, period_end fallback");
 }
 
+// ===== 2b. Builder: the three packages (names from src/lib/plans.ts), each at its own amount
+{
+  const { PLAN_AMOUNTS } = await import("../src/lib/tiers");
+  const { PLAN_NAMES: current } = await import("../src/lib/plans");
+  for (const id of ["booked", "booked_plus", "booked_ultra"] as const) {
+    const r = buildRenewalReminder(invoice({ amount_due: PLAN_AMOUNTS[id] * 100 }, { plan: id }));
+    assert.equal(r.ok, true, `${id} → ok`);
+    if (!r.ok) throw new Error("unreachable");
+    assert.equal(r.plan, id);
+    assert.ok(r.subject.includes(current[id]), `${id} subject names the package`);
+    assert.ok(r.text.includes(`$${PLAN_AMOUNTS[id].toLocaleString("en-AU")}.00`), `${id} amount in AUD`);
+    assert.ok(!r.text.includes("3-month minimum"), `${id} has no minimum term`);
+    assert.equal(findBannedClaims(r.text).length, 0, `${id} reminder passes the claims guard`);
+  }
+  console.log("✓ builder: booked, booked_plus and booked_ultra → names, amounts, no minimum term");
+}
+
 // ===== 3. Builder: refusals
 {
   const cases: [string, Stripe.Invoice][] = [

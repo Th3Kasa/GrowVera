@@ -13,7 +13,7 @@ export function readPlan(names: Record<string, string>): string | null {
 }
 
 /**
- * "You're booking about: Local Growth". Reads ?plan= (set by the plan buttons on
+ * "You're booking about: Booked Plus". Reads ?plan= (set by the plan buttons on
  * /pricing and home), marks the matching card below, and follows the "Pick a time for this plan"
  * buttons on this page without reloading it. Renders nothing until a known plan is picked, and
  * nothing at all without JavaScript, where the buttons are plain #book-call anchors.
