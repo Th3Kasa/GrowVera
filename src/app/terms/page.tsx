@@ -19,8 +19,8 @@ export default function TermsPage() {
       summary={[
         { text: "The Scorecard is free.", clause: "3" },
         { text: "Paid plans are priced in Australian dollars, with no GST added.", clause: "5" },
-        { text: "Never Miss a Job has a 3-month minimum term, then runs month to month. Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
-        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Never Miss a Job inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
+        { text: "Local Growth has a 3-month minimum term, then runs month to month. Full Pipeline and Custom plans have no minimum term.", clause: "6", label: "Clause 6(d)" },
+        { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. If you cancel Local Growth inside its minimum term, the fees for the rest of that term stay payable, except in the cases listed.", clause: "6", label: "Clause 6(d)" },
         { text: "Pages and content we publish for you under a written scope become yours once paid for, and stay yours if the engagement ends. Our software, methods and templates stay ours, and we cannot give you third-party material we do not own.", clause: "8" },
         { text: "We do not guarantee a Google ranking, AI placement, enquiries or revenue. Nothing on the website, in an email or in a report adds a promise these Terms do not make.", clause: "4" },
         { text: "To the extent the law allows, each party's liability for a claim about a service is limited to the fees paid for it, and neither party is liable for indirect loss such as lost profit.", clause: "13" },
@@ -58,7 +58,7 @@ export default function TermsPage() {
         </P>
         {/* Plan names and prices follow WS2's ladder (src/lib/plans.ts, branch claude/ws2-offer-scorecard). Keep them in step. */}
         <P>
-          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Never Miss a Job is from A$1,350 a month. Pipeline is from A$2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Never Miss a Job has a 3-month minimum term. Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
+          (b) Paid plans. Stop the Leaks (our Enquiry Fix) is A$990 one-off. Local Growth is from A$1,350 a month. Full Pipeline is from A$2,450 a month. A Custom plan, for several regions or brands, is quoted in writing. The monthly price for your plan is the one in your written scope. No GST is added to these prices. The monthly plans renew automatically each month, and Stripe charges your card each month until the plan is cancelled. Local Growth has a 3-month minimum term. Full Pipeline and Custom plans have no minimum term. Clause 6(d) sets out renewal reminders, the minimum term and how to cancel. The Stop the Leaks price is credited to your first month if a monthly plan starts within 14 days of paying for it.
         </P>
         <P>
           Each paid plan is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
@@ -114,9 +114,9 @@ export default function TermsPage() {
         <P>(d) Monthly plans.</P>
         <Ul>
           <li><strong>Renewal reminder.</strong> We email you at least 7 days before each monthly charge, at the email address we hold for you. The email gives the plan, the amount in AUD, the charge date and how to cancel.</li>
-          <li><strong>Minimum term.</strong> Never Miss a Job has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
+          <li><strong>Minimum term.</strong> Local Growth has a minimum term of 3 months from the first monthly payment. After that, it runs month to month. Full Pipeline and Custom plans have no minimum term: they run month to month from the first monthly payment.</li>
           <li><strong>Cancelling.</strong> You can cancel at any time by emailing <a href="mailto:help@growvera.com.au">help@growvera.com.au</a> or replying to any of our emails. Cancellation takes effect at the end of the month you have paid for. We do not charge you after that, and there is no cancellation or exit fee.</li>
-          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Never Miss a Job before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
+          <li><strong>Cancelling inside the minimum term.</strong> If you cancel Local Growth before its minimum term ends, the monthly fees for the rest of the minimum term remain payable, except in the three cases below.</li>
           <li><strong>Leaving in month 1.</strong> If we do not deliver the work the written scope sets for the first month by the date it gives, and the delay is not caused by you, you can leave at the end of that month by telling us by email before your second monthly charge. There is then no minimum term and no exit fee.</li>
           <li><strong>If we breach these Terms.</strong> If you end a plan under clause 16 because of our material breach, the rest of the minimum term is not payable, and we refund any fee you paid for a period after the date the plan ends.</li>
           <li><strong>If we change these Terms.</strong> If a change to these Terms would be to your detriment, clause 17 lets you end the plan before the change applies, with no exit fee, and the rest of the minimum term is not payable.</li>

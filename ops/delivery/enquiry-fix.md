@@ -136,7 +136,7 @@ Added 15 Dec 2026 (owner decision D3, `docs/research/2026-12-growvera-differenti
   4. Get the client's written OK on the exact wording.
   5. Paste the approved messages into the job software's own quote reminders where it has them (ServiceM8, Simpro, AroFlo, Tradify's quote reminders). If it has none, hand them over as a one-page script for the team.
 - **Tools:** the client's job software. No GrowVera tool.
-- **How often:** once, at handover. Running the follow-up each month is part of Never Miss a Job.
+- **How often:** once, at handover. Running the follow-up each month is part of Local Growth.
 - **Done when:** the approved script is saved in the client's tool or handed over, and the written OK is on file.
 - **Measured by:** not measured in this plan.
 - **Manual today:** all of it.
