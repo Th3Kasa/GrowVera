@@ -27,7 +27,7 @@ Plan names and prices: check against src/lib/plans.ts before each use.
 
 ### Booking set-up details
 
-The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Cal.com sends confirmations and reminders (default email text on Free). A 24h reminder from GrowVera's Worker is planned (WS6, behind a flag). Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
+The booking tool is Cal.com, in the client's name. Homeowner names, addresses and phone numbers stay in the client's Cal.com. GrowVera never collects or stores them. Cal.com sends confirmations and reminders (default email text on Free). Confirm with WS6 (docs/delivery/founding-offer-system.md) before use.
 
 | Field | Entry |
 |---|---|

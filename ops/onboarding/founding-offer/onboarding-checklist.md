@@ -38,7 +38,7 @@ Hand this to WS6. Their system is described in docs/delivery/founding-offer-syst
 | 5 | Visit rules: length, days and hours, minimum notice, maximum visits per day, buffer | [VISIT_RULES] |
 | 6 | Calendar: Google or Microsoft 365, plus the account email to connect | [CALENDAR_TYPE], [CALENDAR_ACCOUNT_EMAIL] |
 | 7 | Free Cal.com account owned by the client. Access: Teams trial, or the client sets it up with us on a screen share (open decision for Basem; never passwords) | [EXISTS / CREATE DURING ONBOARDING] |
-| 8 | Reminders: Cal.com email with default text (free; a 24h reminder from GrowVera's Worker is planned, WS6, behind a flag), or plus SMS using credits the client buys (needs their written yes) | [REMINDERS] |
+| 8 | Reminders: Cal.com email with default text (free), or plus SMS using credits the client buys (needs their written yes) | [REMINDERS] |
 | 9 | Meta: Business Manager partner access to the ad account, Facebook page and Instagram; ad account ID and page name | [AD_ACCOUNT_ID], [PAGE_NAME] |
 | 10 | From the scope: ad go-live date, budget, agreed plan and price | [DATE], [AD_BUDGET], [PLAN_AND_PRICE] |
 | 11 | A test contact email for one test booking, deleted afterwards | [TEST_EMAIL] |

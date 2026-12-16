@@ -4,7 +4,7 @@ Working documents for the Founding Offer (3 places, 10 booked quote visits in 60
 
 Owner choice recorded: clause 20(b) Option 1 (booked). A booking counts once it is made and not cancelled by the homeowner before the visit. A homeowner who does not turn up still counts.
 
-Plan names, prices and terms come from src/lib/plans.ts. Check against src/lib/plans.ts before each use. The booking system is WS6's (docs/delivery/founding-offer-system.md): confirm with WS6 before use. Confirmations and reminders come from the client's Cal.com (default email text on Free; SMS needs credits the client buys). A 24h reminder from GrowVera's Worker is planned (WS6, behind a flag).
+Plan names, prices and terms come from src/lib/plans.ts. Check against src/lib/plans.ts before each use. The booking system is WS6's (docs/delivery/founding-offer-system.md): confirm with WS6 before use. Confirmations and reminders come from the client's Cal.com (default email text on Free; SMS needs credits the client buys).
 
 ## What each file is for
 
