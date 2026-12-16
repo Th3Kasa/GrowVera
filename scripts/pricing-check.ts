@@ -62,10 +62,10 @@ import { CaseStudies, ClientLogos, Counters, FounderBio, FounderPhoto, LeadMagne
 const BY_HAND_CLAIM = /check(?:s|ed)?\b[^.<]{0,80}\bby hand|by hand by Basem/i;
 
 /** Prices and names that must not reach a public page while the audit is off or the old ladder is retired. */
-const RETIRED_COPY = /A\$79|A\$149|A\$249|A\$250|A\$537|A\$590|A\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
+const RETIRED_COPY = /\$79|\$149|\$249|\$250|\$537|\$590|\$790|Custom price|Contact us|\bManaged\b|Full AI Visibility Audit/;
 /** Salary comparisons are held until quote chasing and speed-to-lead exist (owner decision 9 Dec 2026). */
 const SALARY_COPY = /\bsalary\b|\baward wage|appointment setter|hire an admin/i;
-const LADDER_PRICES = ["A$0", "A$990", "A$1,350", "A$2,450"];
+const LADDER_PRICES = ["$0", "$990", "$1,350", "$2,450"];
 
 /** The founding price (src/lib/tiers.ts FOUNDING_OFFER) must never reach a public page. */
 const FOUNDING_PRICE = /(?<![\d.,])495(?![\d.,])/;
@@ -113,7 +113,7 @@ function oneH1(label: string, html: string) {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** "A$1,350" → 1350, "A$40k" → 40000, "44%" → 44. */
+/** "$1,350" → 1350, "$40k" → 40000, "44%" → 44. */
 function numberOf(token: string): number {
   const thousands = /k$/i.test(token);
   const digits = Number(token.replace(/^A?\$\s?/, "").replace(/%$/, "").replace(/[,k]/gi, "").replace(/,$/, ""));
@@ -162,7 +162,7 @@ function allowedFigures(pageHtml: string): { dollars: Set<number>; percents: Set
       dollars.add(Math.round(v));
     }
   }
-  // Form answer bands (src/lib/qualify.ts JOB_VALUES labels, e.g. "A$2,000–10,000").
+  // Form answer bands (src/lib/qualify.ts JOB_VALUES labels, e.g. "$2,000–10,000").
   for (const band of JOB_VALUES) for (const n of band.label.match(/\d[\d,]*/g) ?? []) dollars.add(numberOf(n));
   // Made-up sample data.
   for (const n of sampleNumbers()) {
@@ -197,17 +197,17 @@ export function checkPricing(): void {
   assert.equal(getOffer("audit")?.price, 537);
   // Owner decision 9 Dec 2026 (docs/deliverable-check.md): the public ladder.
   assert.deepEqual(PUBLIC_PLANS.map((plan) => plan.id), ["free", "overhaul", "capture", "pipeline"]);
-  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["A$0", "A$990", "A$1,350", "A$2,450"]);
-  assert.equal(planPriceLong(PUBLIC_PLANS[2]), "A$1,350 a month");
-  assert.equal(planPriceLong(PUBLIC_PLANS[3]), "A$2,450 a month");
+  assert.deepEqual(PUBLIC_PLANS.map((plan) => planPriceLabel(plan)), ["$0", "$990", "$1,350", "$2,450"]);
+  assert.equal(planPriceLong(PUBLIC_PLANS[2]), "$1,350 a month");
+  assert.equal(planPriceLong(PUBLIC_PLANS[3]), "$2,450 a month");
   assert.equal(PLAN_AMOUNTS.overhaulCreditDays, 14);
   assert.equal(PLAN_AMOUNTS.retainerMinMonths, 3);
   // Owner decision D1 (15 Dec 2026): Pipeline and Custom have no minimum term.
   assert.equal(PLAN_AMOUNTS.pipelineMinMonths, 0);
   assert.deepEqual(PUBLIC_PLANS.map((plan) => (plan.price.kind === "monthly" ? plan.price.minMonths : null)), [null, null, 3, 0]);
   // Owner decision D4 (15 Dec 2026): monthly prices are shown as starting prices on public pages.
-  assert.equal(planPriceFrom(PUBLIC_PLANS[2]), "from A$1,350 a month");
-  assert.equal(planPriceFrom(PUBLIC_PLANS[3]), "from A$2,450 a month");
+  assert.equal(planPriceFrom(PUBLIC_PLANS[2]), "from $1,350 a month");
+  assert.equal(planPriceFrom(PUBLIC_PLANS[3]), "from $2,450 a month");
   assert.equal(FOUNDING_FREE_AUDITS, 10);
   assert.equal("yearly" in PLAN_AMOUNTS, false);
   assert.ok(PRICING_DESCRIPTION.length > 0 && PRICING_DESCRIPTION.length <= 160);
@@ -220,7 +220,7 @@ export function checkPricing(): void {
   for (const price of LADDER_PRICES) assert.ok(ladder.includes(price), `ladder shows ${price}`);
   assert.ok(ladder.includes(MIN_TERM_LINE), "ladder states the minimum term");
   assert.doesNotMatch(ladder, RETIRED_COPY);
-  assert.doesNotMatch(ladder, /A\$2,?490|A\$790 a year|yearly/i);
+  assert.doesNotMatch(ladder, /\$2,?490|\$790 a year|yearly/i);
   assert.doesNotMatch(stripAllowedRefunds(ladder), /refund|buy now|stripe|checkout/i);
   assert.doesNotMatch(ladder, FOUNDING_PRICE, "the founding price is not in the public ladder");
   assertClean("ladder text", ladder);
@@ -235,10 +235,10 @@ export function checkPricing(): void {
   const scorecardId = `${SITE_URL}/#service`;
   assert.equal(services.some((n) => n.name === SCORECARD_NAME), false, "pricing JSON-LD has no Service named like the free Scorecard");
   assert.deepEqual(graph.filter((n) => n["@id"] === scorecardId), [{ "@id": scorecardId }], "pricing JSON-LD references the global Scorecard Service by @id only");
-  // The global Scorecard Service carries the A$0 Offer, at the visible free price.
+  // The global Scorecard Service carries the $0 Offer, at the visible free price.
   const scorecard = (structuredData()["@graph"] as GraphNode[]).find((n) => n["@id"] === scorecardId && n["@type"] === "Service")!;
   const scorecardOffers = scorecard.offers as Offer[];
-  assert.ok(scorecardOffers.some((o) => o.name === SCORECARD_NAME && o.price === String(numberOf(planPriceLabel(PUBLIC_PLANS[0])))), "global Scorecard Service carries its A$0 Offer");
+  assert.ok(scorecardOffers.some((o) => o.name === SCORECARD_NAME && o.price === String(numberOf(planPriceLabel(PUBLIC_PLANS[0])))), "global Scorecard Service carries its $0 Offer");
   // Each paid Service has its own @id, one Offer at the page price, and the same name.
   assert.deepEqual(services.map((n) => n["@id"]), PAID_PLANS.map((plan) => `${SITE_URL}${PRICING_PATH}#service-${plan.slug}`), "each paid Service has its @id");
   const offerPrices = services.map((n) => (n.offers as Offer).price);
@@ -270,13 +270,20 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  // Deliberate change (10 Dec 2026, round-3 polish): the H1 names the pain first.
-  assert.match(pricing, /<h1[^>]*>Leads going quiet\? See what it costs to fix\.<\/h1>/);
-  assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
+  // Deliberate change (16 Dec 2026, owner): simpler pricing page, Full Pipeline recommended.
+  assert.match(pricing, /<h1[^>]*>Simple pricing\. Every price on one page\.<\/h1>/);
+  // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
+  assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
-  assert.ok(pricing.includes("Recommended first step"), "Enquiry Fix card carries the recommended-first-step pill");
+  // Owner, 16 Dec 2026: Full Pipeline carries the one Recommended pill.
+  assert.equal((pricing.match(/data-recommended=""/g) || []).length, 1, "one plan card carries the Recommended pill");
+  assert.match(pricing, /data-plan-card="pipeline"[\s\S]*?data-recommended=""/, "the Recommended pill is on Full Pipeline");
+  for (const plan of PAID_PLANS) {
+    assert.ok(plan.tagline && plan.highlights.length > 0 && plan.highlights.length <= 5, `${plan.name} has a tagline and up to five highlights`);
+    for (const item of plan.highlights) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows highlight: ${item}`);
+  }
   // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.
   assert.equal(pricing.split(htmlEscape(OVERHAUL_CREDIT_LINE)).length - 1, 1, "Enquiry Fix card states the credit once");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
@@ -335,7 +342,8 @@ export function checkPricing(): void {
   figureGate("/pricing", pricing);
 
   const home = renderToStaticMarkup(createElement(HomeView, { paidAudit: false }));
-  for (const price of ["A$990", "A$1,350", "A$2,450"]) assert.ok(home.includes(price), `home shows ${price}`);
+  // Home leads with the Founding Offer (owner, 16 Dec 2026); plan prices live on /pricing. Each term of the deal must show.
+  for (const term of ["$0", "paid straight to Meta", "The price we agreed at our first meeting", "You owe me nothing", "An honest video about how it went"]) assert.ok(home.includes(term), `home shows the offer term: ${term}`);
   assertNoRetiredCopy("home", home);
   // Homepage mocks (src/lib/samplePreview.ts): made-up names only, one caption each, and the numbers follow the sample's shape.
   const sampleNames = [
@@ -383,13 +391,13 @@ export function checkPricing(): void {
   }
   assertClean("public stats", JSON.stringify(PUBLIC_STATS));
   assertClean("home", home);
-  // Four mocks on the home page (hero SearchResultsMock, solution SearchResultsMock and ChatAnswerMock, ScorecardSample), one caption each, below the card.
-  assert.equal((home.match(/data-sample-label/g) || []).length, 4, "every homepage mock carries one caption");
-  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 4, "the caption text reads once on each homepage mock");
+  // One mock on the home page (the ScorecardPeek beside the Scorecard form), with one caption, below the card.
+  assert.equal((home.match(/data-sample-label/g) || []).length, 1, "every homepage mock carries one caption");
+  assert.equal(home.split(SAMPLE_CAPTION).length - 1, 1, "the caption text reads once on each homepage mock");
   assert.equal(home.includes("Example only"), false, "the retired label is gone");
   assert.doesNotMatch(home, /refund/i);
   oneH1("home", home);
-  assert.ok(home.includes(htmlEscape(GST_LINE)), "home states the GST line (apostrophe escaped)");
+  // Home shows no plan price (the Founding Offer price is agreed at the first meeting), so no GST line there.
   figureGate("home", home);
 
   const audit = renderToStaticMarkup(createElement(AuditPage));
@@ -421,7 +429,7 @@ export function checkPricing(): void {
     if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
   }
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
-  assert.equal((book.match(/no GST added/g) || []).length, 1, "book page says no GST added once");
+  assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");
   assertNoRetiredCopy("book page", book);
   // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);
@@ -441,7 +449,7 @@ export function checkPricing(): void {
   // Any other tel: link fails, and so does any Australian mobile (04xx xxx xxx, +61 4xx, +614 forms).
   assert.doesNotMatch(footer.replace(/tel:\+61287766399/g, ""), /tel:/, "footer: the only tel: link allowed is the public business line");
   assert.doesNotMatch(footer, /04\d{2}\s?\d{3}\s?\d{3}|\+61\s?4\d{2}\s?\d{3}\s?\d{3}|\+?614\d{8}/, "footer: no Australian mobile number; the only allowed phone is the public business line");
-  assert.doesNotMatch(footer, /#full-audit|A\$149|A\$250|A\$537/);
+  assert.doesNotMatch(footer, /#full-audit|\$149|\$250|\$537/);
 
   // The founding price is never rendered publicly (src/lib/tiers.ts FOUNDING_OFFER).
   for (const [name, html] of [["home", home], ["audit", audit], ["book", book], ["footer", footer], ["pricing", pricing]] as const) {

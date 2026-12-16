@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Counts a published figure up from zero the first time it scrolls into view.
- * A single node holds the figure: the server HTML carries the final text ("A$60")
+ * A single node holds the figure: the server HTML carries the final text ("$60")
  * because state starts as `text`, so scrapers, screen readers and no-JS visitors
  * read it once, and reduced-motion visitors see it unchanged.
  */

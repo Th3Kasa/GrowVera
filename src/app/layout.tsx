@@ -30,6 +30,7 @@ const displayFont = localFont({
   src: [
     { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
     { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/barlow-latin-800-normal.woff2", weight: "800", style: "normal" },
   ],
   variable: "--font-heading",
   display: "swap",

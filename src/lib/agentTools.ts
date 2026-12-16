@@ -11,6 +11,7 @@
  *  - repo changes only as PRs, only on allowed paths, gated by CI
  *  - Stripe-only statuses (audit_paid) can't be set by a bot
  *  - founding free audits capped at FOUNDING_FREE_AUDITS
+ *  - founding.* tools (Founding Offer count): client-safe output only, never the webhook secret, salt or homeowner details
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
@@ -23,6 +24,8 @@ import { getSetting, setSetting, agentsEnabled } from "./settings";
 import { getSummary } from "./dashboard";
 import { notifyFounder } from "./notify";
 import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
+import { EXCLUDE_REASONS, summarise, type ExcludeReason } from "./founding";
+import { clientSafeCount, createFoundingClient, foundingReady, getClientById, listClients, listVisits, pauseClient, publicClient, setVisitState } from "./foundingStore";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -303,6 +306,100 @@ export const TOOLS: Record<string, Tool> = {
     roles: ["ceo", "sop", "aeo_expert", "writing", "website", "acquisition"],
     dailyCap: 20,
     run: (args, role) => proposeRepoChange(role, args),
+  },
+  "founding.list": {
+    roles: "all",
+    readOnly: true,
+    async run() {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const clients = await listClients();
+      const rows = await Promise.all(clients.map(async (c) => ({ ...publicClient(c), count: summarise((await listVisits(c.id)).map((v) => v.fields), c.fields) })));
+      return ok({ count: rows.length, clients: rows });
+    },
+  },
+  "founding.count": {
+    roles: "all",
+    readOnly: true,
+    async run(args) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const visits = await listVisits(c.id);
+      // Bots get the client-safe list (date, reference, suburb) plus the visit ids of items that are not counted, with reason and note, so they can restore or exclude.
+      const review = visits
+        .filter((v) => v.fields.Status !== "counted")
+        .map((v) => ({ visitId: v.id, ref: v.fields.BookingRef, status: v.fields.Status, reason: v.fields.ExcludeReason, note: v.fields.Note }));
+      const counted = visits.filter((v) => v.fields.Status === "counted").map((v) => ({ visitId: v.id, ref: v.fields.BookingRef }));
+      return ok({ ...clientSafeCount(c, visits.map((v) => v.fields)), countedVisitIds: counted, notCounted: review });
+    },
+  },
+  "founding.exclude": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const reason = str(args.reason, 30) as ExcludeReason;
+      if (!EXCLUDE_REASONS.includes(reason)) return bad(`reason must be one of: ${EXCLUDE_REASONS.join(", ")}`);
+      const note = str(args.note, 500);
+      if (!note) return bad("note required");
+      const r = await setVisitState(c, str(args.visitId, 60) || str(args.bookingRef, 100), { status: "excluded", reason }, note, role);
+      return r.ok ? ok({ excluded: true, reason }) : bad(r.error ?? "failed", 404);
+    },
+  },
+  "founding.restore": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const note = str(args.note, 500);
+      if (!note) return bad("note required");
+      const r = await setVisitState(c, str(args.visitId, 60) || str(args.bookingRef, 100), { status: "counted" }, note, role);
+      return r.ok ? ok({ restored: true }) : bad(r.error ?? "failed", 404);
+    },
+  },
+  "founding.create": {
+    roles: ["ceo"],
+    dailyCap: 10,
+    async run(args) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const business = str(args.business, 120);
+      const trade = str(args.trade, 80);
+      const areas = Array.isArray(args.areas) ? args.areas.map((a) => str(a, 60)).filter(Boolean).slice(0, 200) : [];
+      if (!business || !trade || !areas.length) return bad("business, trade and areas (suburbs or 4-digit postcodes) are required");
+      const startDate = str(args.startDate, 40);
+      if (startDate && Number.isNaN(new Date(startDate).getTime())) return bad("startDate must be an ISO date-time");
+      const made = await createFoundingClient({
+        business,
+        trade,
+        areas,
+        ...(startDate ? { startDate: new Date(startDate).toISOString() } : {}),
+        ...(str(args.leadId, 100) ? { clientId: str(args.leadId, 100) } : {}),
+        ...(Number(args.target) > 0 ? { target: Number(args.target) } : {}),
+        repeatHashing: args.repeatHashing === true,
+        ...(args.requireAdSource === false ? { options: { requireAdSource: false } } : {}),
+      });
+      if (!made) return bad("could not create the founding client", 502);
+      // The webhook secret is deliberately not returned (results are logged); the owner reads it from D1 to set up Cal.com.
+      return ok({ id: made.id, webhookPath: made.webhookPath, viewPath: made.viewPath, secret: "stored in D1 FoundingClients.WebhookSecret; not returned" });
+    },
+  },
+  "founding.pause": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 20,
+    async run(args, role) {
+      if (!foundingReady()) return bad("founding store needs CRM_BACKEND=d1 and the 0014 migration", 503);
+      const c = await getClientById(str(args.clientId, 60));
+      if (!c) return bad("founding client not found", 404);
+      const days = Math.floor(Number(args.days));
+      if (!(days >= 1 && days <= 60)) return bad("days must be 1 to 60");
+      const note = str(args.note, 500);
+      if (!note) return bad("note required (why the ads were off)");
+      return (await pauseClient(c, days, note, role)) ? ok({ pausedDays: (c.fields.PausedDays ?? 0) + days }) : bad("update failed", 502);
+    },
   },
   "log.read": {
     roles: ["ceo", "sop"],

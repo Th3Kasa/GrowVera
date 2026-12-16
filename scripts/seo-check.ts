@@ -38,7 +38,7 @@ const offersOf = (paid: boolean) =>
 assert.deepEqual(offersOf(false), ["Enquiry & Visibility Scorecard:0"], "JSON-LD omits the paid Offer while it is off");
 assert.deepEqual(offersOf(true), ["Enquiry & Visibility Scorecard:0", "Full AI Visibility Audit:537"]);
 assert.ok(!JSON.stringify(structuredData(false)).includes("537"));
-assert.ok(!/A\$|guarantee|ranking/i.test(SITE.description));
+assert.ok(!/\$|guarantee|ranking/i.test(SITE.description));
 assert.equal(forbidden.test(SITE.description), false, SITE.description);
 assert.equal(forbidden.test(FAQS.map((item) => `${item.q} ${item.a}`).join("\n")), false);
 assert.equal(forbidden.test(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8")), false);
@@ -176,6 +176,7 @@ const PRIVATE_ROUTES: Record<string, string> = {
  */
 const DYNAMIC_ROUTES: Record<string, string> = {
   "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
+  "/count/[token]": "a Founding Offer client's private count page: noindex, out of the sitemap, disallowed in robots.txt",
 };
 function pageRoutes(dir: string, prefix = ""): string[] {
   const routes: string[] = [];

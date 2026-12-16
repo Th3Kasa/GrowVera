@@ -18,10 +18,10 @@ assert.deepEqual(STAKE_DEFAULTS, { jobValue: 15000, leads: 30, costPerLead: 60, 
 assert.deepEqual(JOB_PRESETS.map((p) => [p.id, p.jobValue]), [["solar", 15000], ["aircon", 10756], ["custom", null]]);
 assert.deepEqual([...COLD_PRESETS], [15, 25, 40]);
 
-// Hand-checked at the defaults: 30 leads x A$60 = A$1,800 a month.
-// 25% go cold: 7.5 leads, A$450 a month, A$5,400 a year spent on them.
-// At a 25% close rate those 7.5 leads would win 1.875 jobs, x A$15,000 = A$28,125 a month, A$337,500 a year.
-// Cost per sale: worked leads 22.5 x 25% = 5.625 sales, A$1,800 / 5.625 = A$320. All 30 worked: 7.5 sales, A$240.
+// Hand-checked at the defaults: 30 leads x $60 = $1,800 a month.
+// 25% go cold: 7.5 leads, $450 a month, $5,400 a year spent on them.
+// At a 25% close rate those 7.5 leads would win 1.875 jobs, x $15,000 = $28,125 a month, $337,500 a year.
+// Cost per sale: worked leads 22.5 x 25% = 5.625 sales, $1,800 / 5.625 = $320. All 30 worked: 7.5 sales, $240.
 {
   const e = estimateStakes(STAKE_DEFAULTS);
   assert.equal(e.leadSpend, 1800);
@@ -37,10 +37,10 @@ assert.deepEqual([...COLD_PRESETS], [15, 25, 40]);
   assert.equal(e.coldGrossProfitPerYear, null);
 }
 
-// HVAC preset: 1.875 x A$10,756 = A$20,167.50 a month, A$242,010 a year.
+// HVAC preset: 1.875 x $10,756 = $20,167.50 a month, $242,010 a year.
 assert.equal(estimateStakes({ ...STAKE_DEFAULTS, jobValue: 10756 }).coldRevenuePerYear, 242010);
 
-// Margin: 35% of A$28,125 = A$9,843.75 a month, A$118,125 a year. Zero margin is a figure, not blank.
+// Margin: 35% of $28,125 = $9,843.75 a month, $118,125 a year. Zero margin is a figure, not blank.
 {
   const e = estimateStakes({ ...STAKE_DEFAULTS, marginPct: "35" });
   assert.equal(e.coldGrossProfitPerMonth, 9843.75);
@@ -98,10 +98,10 @@ assert.equal(cleanStakeInputs({ coldPct: "7.26" }).coldPct, 7.3);
 assert.equal(cleanStakeInputs({ closeRate: "5.04" }).closeRate, 5);
 assert.equal(cleanStakeInputs({ jobValue: "10756.4", leads: "29.6", costPerLead: "60.5" }).jobValue, 10756);
 assert.equal(cleanStakeInputs({ leads: "29.6" }).leads, 30);
-assert.equal(formatAudWhole(1200), "A$1,200");
-assert.equal(formatAudWhole(821.9178), "A$822");
-assert.equal(formatAudWhole(1234.5), "A$1,235");
-assert.equal(formatAudWhole(NaN), "A$0");
+assert.equal(formatAudWhole(1200), "$1,200");
+assert.equal(formatAudWhole(821.9178), "$822");
+assert.equal(formatAudWhole(1234.5), "$1,235");
+assert.equal(formatAudWhole(NaN), "$0");
 assert.equal(formatInstalls(1.875), "1.9");
 assert.equal(formatInstalls(7.5), "7.5");
 assert.equal(formatInstalls(3), "3");
@@ -120,7 +120,7 @@ assert.ok(src.includes("Leads that go cold"), "the leak is one input the visitor
 assert.ok(!src.includes("Close rate to test"), "no second close rate to guess");
 assert.ok(src.includes('getStat("solarquotes-lead")'));
 assert.ok(src.includes("Simple arithmetic based on your inputs, not a forecast."), "one footnote, not a forecast");
-assert.ok(src.includes("Default A$60, "), "cost-per-lead hint names the default");
+assert.ok(src.includes("Default $60, "), "cost-per-lead hint names the default");
 assert.ok(src.includes("StatFigure") === false, "no SolarQuotes StatFigure inside the calculator");
 assert.ok(src.includes("What is the job worth to you?"));
 assert.deepEqual(findBannedClaims(src + " " + copy.join(" ")), [], "estimator copy passes the claims guard");
@@ -133,8 +133,8 @@ assert.equal(costPerJobWon(1200, -1), null);
 assert.equal(costPerJobWon(Number.NaN, 4), null);
 assert.equal(costPerJobWon(1200, 4), 300);
 
-// Full numbers: A$1,800 on 30 leads, 3 won. A$600 per job won; 27 unwon leads costing A$1,620;
-// 15,000 x 27 unwon leads x 10% close rate = A$40,500 (arithmetic on their numbers, not a forecast).
+// Full numbers: $1,800 on 30 leads, 3 won. $600 per job won; 27 unwon leads costing $1,620;
+// 15,000 x 27 unwon leads x 10% close rate = $40,500 (arithmetic on their numbers, not a forecast).
 assert.deepEqual(scorecardLeak({ avgJobValue: 15000, leadsPerMonth: 30, leadSpendPerMonth: 1800, jobsWonPerMonth: 3 }), {
   leadSpend: 1800,
   costPerJobWon: 600,
@@ -150,7 +150,7 @@ assert.deepEqual(scorecardLeak({}), { leadSpend: null, costPerJobWon: null, unwo
     return r.ok ? "accepted" : r.error;
   };
   assert.deepEqual(validateScorecardNumbers({ avgJobValue: "", leadsPerMonth: undefined }), { ok: true, value: {} }, "blank is omitted");
-  assert.deepEqual(validateScorecardNumbers({ avgJobValue: "A$15,000" }), { ok: true, value: { avgJobValue: 15000 } });
+  assert.deepEqual(validateScorecardNumbers({ avgJobValue: "$15,000" }), { ok: true, value: { avgJobValue: 15000 } });
   assert.deepEqual(validateScorecardNumbers({ leadSpendPerMonth: "$1,800", leadsPerMonth: 30 }), { ok: true, value: { leadSpendPerMonth: 1800, leadsPerMonth: 30 } });
   assert.equal(bad({ leadsPerMonth: "1.5" }), 'Please enter a whole number for "New leads a month", or leave it blank.');
   assert.equal(bad({ leadsPerMonth: "-1" }), 'Please enter a whole number for "New leads a month", or leave it blank.');

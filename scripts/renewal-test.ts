@@ -59,14 +59,14 @@ const { findBannedClaims } = await import("../src/lib/claims");
   if (!r.ok) throw new Error("unreachable");
   assert.equal(r.to, "client@example.test");
   assert.equal(r.plan, "capture");
-  assert.equal(r.subject, "Your Never Miss a Job plan renews on Tuesday 19 January 2027");
-  for (const s of [r.subject, r.text]) assert.ok(s.includes("Never Miss a Job"), "plan name");
-  assert.ok(r.text.includes("A$1,350.00"), "amount in AUD");
+  assert.equal(r.subject, "Your Local Growth plan renews on Tuesday 19 January 2027");
+  for (const s of [r.subject, r.text]) assert.ok(s.includes("Local Growth"), "plan name");
+  assert.ok(r.text.includes("$1,350.00"), "amount in AUD");
   assert.ok(r.text.includes("Tuesday 19 January 2027"), "Sydney renewal date");
   assert.ok(r.text.includes("help@growvera.com.au"), "help address");
   assert.ok(r.text.includes("ABN 50 329 139 726"), "ABN");
   assert.ok(r.text.includes("no exit fee"), "no exit fee wording");
-  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Never Miss a Job plan renews on Tuesday 19 January 2027. Stripe will charge A$1,350.00 to the card on file that day. No GST is added.\n"), "opening paragraph");
+  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Local Growth plan renews on Tuesday 19 January 2027. Stripe will charge $1,350.00 to the card on file that day. Prices are in Australian dollars. No GST is added.\n"), "opening paragraph");
   assert.equal(findBannedClaims(r.text).length, 0, "reminder text passes the claims guard");
   console.log("✓ builder: capture plan → subject, AUD amount, Sydney date, ABN, help address, no exit fee");
 }
@@ -76,8 +76,8 @@ const { findBannedClaims } = await import("../src/lib/claims");
   const r = buildRenewalReminder(invoice({ next_payment_attempt: null, amount_due: 245000 }, { plan: "pipeline" }));
   assert.equal(r.ok, true);
   if (r.ok) {
-    assert.ok(r.text.includes("Pipeline"));
-    assert.ok(r.text.includes("A$2,450.00"));
+    assert.ok(r.text.includes("Full Pipeline"));
+    assert.ok(r.text.includes("$2,450.00"));
     assert.ok(r.text.includes("Monday 18 January 2027"), "period_end used when next_payment_attempt is null (13:00 Sydney on 18 Jan)");
   }
   console.log("✓ builder: pipeline plan, period_end fallback");

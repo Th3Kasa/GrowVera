@@ -175,7 +175,7 @@ async function checkBase(base) {
   }
 
   const caps = { "/": await captions(base, "/"), "/hvac": await captions(base, "/hvac"), "/solar-and-battery": await captions(base, "/solar-and-battery") };
-  r["Sample captions (4 home, 3 per industry)"] = { ok: caps["/"] === 4 && caps["/hvac"] === 3 && caps["/solar-and-battery"] === 3, detail: Object.entries(caps).map(([p, n]) => `${p} ${n}`).join(", ") };
+  r["Sample captions (1 home, 3 per industry)"] = { ok: caps["/"] === 1 && caps["/hvac"] === 3 && caps["/solar-and-battery"] === 3, detail: Object.entries(caps).map(([p, n]) => `${p} ${n}`).join(", ") };
 
   const imgs = await images(base);
   const okImgs = imgs.filter((i) => (i.status === 200 && /^image\//.test(i.type)) || i.status === 304);
