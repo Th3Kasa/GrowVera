@@ -1,5 +1,5 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
-import { CUSTOM_BAND, PAID_PLANS, planPriceFrom } from "@/lib/plans";
+import { PAID_PLANS, planPriceFrom } from "@/lib/plans";
 import { formatAud } from "@/lib/tiers";
 
 /**
@@ -23,10 +23,8 @@ const WEEKLY = formatAud(ABS_PROFESSIONALS_WEEKLY);
 const YEARLY = formatAud(ABS_YEARLY);
 const READ = "16 December 2026";
 
-const growveraRows = [
-  ...PAID_PLANS.map((plan) => [plan.name, planPriceFrom(plan), plan.fit]),
-  [CUSTOM_BAND.name, CUSTOM_BAND.price, CUSTOM_BAND.fit],
-];
+// Name and starting price only, read from plans.ts, so the table follows the packages as they change.
+const growveraRows = PAID_PLANS.map((plan) => [plan.name, planPriceFrom(plan)]);
 
 export const CONTENT: GuideContent = {
   path: "/installer-marketing-cost-australia",
@@ -142,7 +140,7 @@ export const CONTENT: GuideContent = {
       ],
       table: {
         caption: "GrowVera's own prices. Not a market range.",
-        head: ["Plan", "Price", "Who it fits"],
+        head: ["Plan", "Price"],
         rows: growveraRows,
       },
       note: "[How the Scorecard is checked](/how-we-check) explains the free first step.",
