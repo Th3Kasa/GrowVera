@@ -172,11 +172,11 @@ async function main() {
     for (const needle of ["owner1@example.test", "Plumber", "Cronulla NSW", "0400 000 000", "code: K7Q2", "utmSource: letter", "marketing email: yes", "consent-v3", "Source: Letter"]) assert.ok(t.includes(needle), `alert includes ${needle}`);
     assert.deepEqual(
       [f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore],
-      ["2–5", "A$500–2,000", "5–15", "Referrals", "Just the free Scorecard", "B"],
+      ["2–5", "$500–2,000", "5–15", "Referrals", "Just the free Scorecard", "B"],
       "qualification answers stored as labels, with the FitScore",
     );
     assert.equal(founderMails()[0].subject, "[B] New free check request: Cronulla Rapid Plumbing (Plumber, Cronulla NSW)");
-    assert.ok(t.startsWith("Fit: B (neither A nor C rule matched)\n  Team size: 2–5\n  Typical job: A$500–2,000\n"), "fit and answers lead the alert");
+    assert.ok(t.startsWith("Fit: B (neither A nor C rule matched)\n  Team size: 2–5\n  Typical job: $500–2,000\n"), "fit and answers lead the alert");
     console.log("✓ accepted: 1 row with attribution + consent + qualification, 1 [B] founder alert, 1 dispatch");
   }
 
@@ -595,7 +595,7 @@ async function main() {
     const ok = await send({ token, ...answers });
     assert.deepEqual([ok.status, ok.json.ok, ok.json.fit], [200, true, "A"]);
     const f = leads()[0].fields;
-    assert.deepEqual([f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore], ["6–15", "A$2,000–10,000", "15–40", "Google search", INTERESTS[1].label, "A"]);
+    assert.deepEqual([f.TeamSize, f.JobValueBand, f.CapacityBand, f.FindsCustomersVia, f.Interest, f.FitScore], ["6–15", "$2,000–10,000", "15–40", "Google search", INTERESTS[1].label, "A"]);
     assert.ok(String(f.Website).includes("qual-example.test"), "website stored");
     assert.equal(f.Phone, "0412 345 678", "mobile stored");
     assert.equal(founderMails()[0].subject, "[A] Answers for Cronulla Rapid Plumbing");
@@ -666,13 +666,13 @@ async function main() {
     assert.deepEqual([fb.ResponseTestConsent, fb.ResponseTestConsentAt, fb.ResponseTestConsentText, fb.ResponseTestAt, fb.ScorecardAnswers], [undefined, undefined, undefined, undefined, undefined], "no consent, no numbers: nothing written");
     console.log("✓ response test unticked: no consent fields written");
 
-    // (c) numbers: stored as JSON, and the alert prices the leak (A$1,800 over 3 jobs is A$600 a job won)
+    // (c) numbers: stored as JSON, and the alert prices the leak ($1,800 over 3 jobs is $600 a job won)
     const c = await post(POST, bare("v2c@example.test"));
     mails.length = 0;
     assert.equal((await send({ token: String(c.json.qualifyToken), ...answers, ...numbers })).status, 200);
     assert.equal(row("v2c@example.test").ScorecardAnswers, JSON.stringify({ avgJobValue: 15000, leadsPerMonth: 30, leadSpendPerMonth: 1800, jobsWonPerMonth: 3 }));
-    assert.match(founderMails()[0].text, /Leak \(their numbers\):\n  Cost per job won: A\$600\n/);
-    assert.ok(founderMails()[0].text.includes("A$600"), "cost per job won in the alert");
+    assert.match(founderMails()[0].text, /Leak \(their numbers\):\n  Cost per job won: \$600\n/);
+    assert.ok(founderMails()[0].text.includes("$600"), "cost per job won in the alert");
     console.log("✓ numbers: stored as JSON with only the given values; alert shows the leak");
 
     // (d) a decimal is refused: 400, and nothing is written for this lead
@@ -725,7 +725,7 @@ async function main() {
     for (const phone of ["", "  ", "12345", undefined]) assert.equal(new URL(bookingLink(SITE.bookingUrl, { name: "P", phone })).searchParams.has("attendeePhoneNumber"), false, `no phone param for ${JSON.stringify(phone)}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, { phone: "(02) 9123 4567" })).searchParams.get("attendeePhoneNumber"), "+61291234567");
     const notes = link.searchParams.get("notes") ?? "";
-    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: A$2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
+    for (const needle of ["Business: Cronulla Rapid Plumbing", "Trade: Plumber", "Suburb: Cronulla NSW", "Team size: 6–15", "Typical job: $2,000–10,000", "Customers find them via: Directories like hipages or Oneflare", "Wants: The Scorecard, then a call"]) assert.ok(notes.includes(needle), `notes include ${needle}`);
     assert.equal(new URL(bookingLink(SITE.bookingUrl, {})).search, "", "no details, no params");
     assert.equal(SITE.founderFirstName, "Basem", "founder first name is the owner's decision");
     assert.ok(!findBannedClaims(QUESTIONS.flatMap((q) => [q.question, ...q.options.map((o) => o.label)]).join("\n")).length, "question copy passes the claims guard");

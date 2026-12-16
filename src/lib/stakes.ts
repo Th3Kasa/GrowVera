@@ -22,11 +22,11 @@ import { formatAud } from "./tiers";
 import type { ScorecardNumbers } from "./qualify";
 
 export interface StakeInputs {
-  /** Average job value, whole A$. */
+  /** Average job value, whole $. */
   jobValue: number;
   /** Leads bought a month. */
   leads: number;
-  /** Cost per lead, whole A$. */
+  /** Cost per lead, whole $. */
   costPerLead: number;
   /** Close rate on leads you quote, percent (one decimal). */
   closeRate: number;
@@ -141,7 +141,7 @@ export function estimateStakes(raw: Partial<Record<keyof StakeInputs, unknown>>)
   };
 }
 
-/** Whole Australian dollars with "A$", the repo's standard money format (src/lib/tiers.ts). */
+/** Whole Australian dollars with "$", the repo's standard money format (src/lib/tiers.ts). */
 export function formatAudWhole(amount: number): string {
   return formatAud(Math.round(Number.isFinite(amount) ? amount : 0));
 }

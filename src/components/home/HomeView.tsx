@@ -10,6 +10,7 @@ import { getStat } from "@/lib/publicStats";
 import { scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { SITE } from "@/lib/site";
+import { AUD_NOTE } from "@/lib/plans";
 import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, h3, lead, muted } from "./ui";
 
 /**
@@ -32,13 +33,13 @@ const HOME_FAQS: readonly { q: string; a: string }[] = [
 ];
 
 /** The deal, one line each. The owner's terms, word for word where possible. */
-const DEAL = [
-  { label: "My fee until we hit 10", value: "A$0" },
+const DEAL: readonly { label: string; value: string; note?: string }[] = [
+  { label: "My fee until we hit 10", value: "$0", note: AUD_NOTE },
   { label: "Ad budget", value: "Yours, paid straight to Meta" },
   { label: "After 10 booked quote visits", value: "The price we agreed at our first meeting" },
   { label: "If we don't hit 10", value: "You owe me nothing" },
   { label: "What I ask in return", value: "An honest video about how it went" },
-] as const;
+];
 
 const STEPS = [
   { title: "We meet and agree the price", text: "A free call. We talk about your area, the jobs you want more of and how many quotes you can take on, and agree what you'll pay me once I get you to 10. You pay nothing on the day." },
@@ -105,6 +106,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
                   <div key={row.label} style={{ borderTop: "1px solid var(--color-border)", paddingTop: "0.75rem" }}>
                     <dt style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>{row.label}</dt>
                     <dd style={{ margin: "0.15rem 0 0", fontWeight: 600, color: "var(--color-text)", fontSize: "var(--step-2)" }}>{row.value}</dd>
+                    {row.note ? <dd style={{ ...muted, margin: "0.25rem 0 0" }}>{row.note}</dd> : null}
                   </div>
                 ))}
               </dl>
@@ -126,7 +128,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
               Every booked visit is a homeowner who wants a price from you, at their place, at a time they picked. Put more of those in the calendar and more of them turn into signed jobs.
             </p>
             <p style={{ ...body, margin: "1rem 0 0", maxWidth: "34rem" }}>
-              Here&apos;s a made-up example. Say you win 1 in 4 quotes and your average job is A$10,000. Ten extra quote visits could mean two or three extra jobs. Put in your own numbers. It&apos;s an example, not a promise.
+              Here&apos;s a made-up example. Say you win 1 in 4 quotes and your average job is $10,000. Ten extra quote visits could mean two or three extra jobs. Put in your own numbers. It&apos;s an example, not a promise.
             </p>
           </div>
           <div className="lg:col-span-6">
