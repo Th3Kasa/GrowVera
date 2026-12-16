@@ -30,6 +30,7 @@ export default function Footer() {
     { label: "How it works", href: "/how-we-check" },
     { label: "About", href: "/about" },
     { label: "Pricing", href: "/pricing" },
+    { label: "Calculator", href: "/#calculator" },
     { label: "FAQ", href: "/#faq" },
     { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
     { label: "SEO vs AI search", href: "/seo-vs-ai-search" },

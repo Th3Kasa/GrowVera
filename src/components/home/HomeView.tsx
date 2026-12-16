@@ -3,13 +3,14 @@ import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
 import FounderNote from "@/components/FounderNote";
 import ScorecardForm, { ScorecardRiskNote } from "@/components/ScorecardForm";
+import StakeEstimator from "@/components/StakeEstimator";
 import StatFigure from "@/components/StatFigure";
 import ScorecardPeek from "@/components/visuals/ScorecardPeek";
 import { getStat } from "@/lib/publicStats";
 import { scorecardTurnaroundLine } from "@/lib/freeCheck";
 import { faqStructuredData } from "@/lib/tiers";
 import { SITE } from "@/lib/site";
-import { BookLink, CTA, Eyebrow, RunCheck, Section, body, h1, h2, h3, lead, muted } from "./ui";
+import { BookLink, CTA, CastHead, Eyebrow, RunCheck, Section, body, h1, h2, h3, lead, muted } from "./ui";
 
 /**
  * Homepage. The Founding Offer (owner, 16 Dec 2026): the story is Basem's own words, the
@@ -136,6 +137,12 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             </Reveal>
           </div>
         </div>
+      </Section>
+
+      {/* 2b. The money on the visitor's own numbers (scripts/lead-form-check.mjs tests it at #calculator). */}
+      <Section id="calculator" labelledBy="calculator-title">
+        <CastHead loop="volt" side="left" id="calculator-title" eyebrow="Your numbers" title="What are your leads worth, on your numbers?" intro="Change any number. Nothing you type is sent anywhere." />
+        <StakeEstimator cta={{ href: "#check", label: CTA.hero }} />
       </Section>
 
       {/* 3. How it works, four steps. */}
