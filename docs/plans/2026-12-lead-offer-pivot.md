@@ -51,7 +51,7 @@ The full tier-by-tier tables are in `docs/research/2026-12-competitor-packages.m
 
 ### 2.2 The packages
 
-**Approved by Basem on 16 Dec 2026:** Booked from A$990, Booked Plus from A$1,650 and Booked Ultra from A$2,950 a month, names and prices. Every name still goes through the claims gate when it goes on the site. GST display is still open (see the notes below).
+**Approved by Basem on 16 Dec 2026:** Booked from A$990, Booked Plus from A$1,650 and Booked Ultra from A$2,950 a month, names and prices. Every name still goes through the claims gate when it goes on the site. Prices show without "+GST" (see the notes below).
 
 Every tier also has:
 - the installer's own Meta ad account, page, Instant Form and booking calendar, written into the terms;
@@ -81,7 +81,7 @@ Every tier also has:
 
 **Notes for WS2 and Basem:**
 - **Prices:** all three approved on 16 Dec 2026. Booked Ultra was raised from A$2,450 because it carries the most hours: an estimated 20 to 28 a month, about A$105 to A$150 an hour, not yet measured. Booked (A$990) is an amount the site checks already know; A$1,650 and A$2,950 are new, so `scripts/pricing-check.ts` and the JSON-LD Offer prices change with the pricing rewrite. Revisit all three after 3 to 5 clients' measured hours.
-- **GST, open:** the site says GrowVera isn't GST-registered, while Webco, Uprise, TradeAds and Veblen quote "+GST". Five clients at about A$1,650 average is about A$99k a year, over the A$75k registration threshold. Basem decides before launch whether prices show "+GST" or include it, with his accountant confirming the timing.
+- **GST, decided 16 Dec 2026:** no "+GST" on the site. GrowVera isn't GST-registered, so prices show as plain amounts and the current not-registered line stays. Registration is required once turnover passes A$75k a year (about five clients at the average package). Before that point, Basem and his accountant decide whether prices then include GST or rise by 10%, and existing clients get notice under the Terms.
 - **New work to write into the delivery process before selling:**
   - Google Ads in Booked Ultra, which needs a Google Ads account in the client's name;
   - the monthly video cut from the client's footage, which needs no shoot;
