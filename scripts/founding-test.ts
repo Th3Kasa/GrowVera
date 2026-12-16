@@ -108,6 +108,17 @@ function sqliteD1() {
 }
 
 // ===== 3. classification
+// Postcode must never be stored. Random fields (ids, salted hashes, timestamps) can contain "2150" by chance,
+// so check the key names and the values of every other column, not a substring of the whole row.
+const RANDOM_COL = /hash|^id$|time$|at$/i;
+function assertNoPostcode(rows: Record<string, unknown>[], label: string) {
+  for (const r of rows)
+    for (const [k, v] of Object.entries(r)) {
+      assert.ok(!/postcode/i.test(k), `${label}: no postcode column (${k})`);
+      if (!RANDOM_COL.test(k) && v != null) assert.ok(!String(v).includes("2150"), `${label}: ${k} holds no postcode value`);
+    }
+}
+
 const scope = { Trade: "solar,battery", Areas: JSON.stringify(["Parramatta", "2150", "Blacktown"]), StartDate: "2027-03-01T00:00:00+11:00", PausedDays: 0 };
 const ev = (o: Partial<ReturnType<typeof base>> = {}) => ({ ...base(), ...o });
 function base() {
@@ -265,12 +276,13 @@ function base() {
   assert.equal((await send("BOOKING_CANCELLED", { ...booking("u7"), cancelledBy: "owner@client.test" })).body.action, "kept_counted", "client cancel still counts");
 
   // no PII in storage
-  const dump = JSON.stringify(raw.prepare(`SELECT * FROM "FoundingVisits"`).all()).toLowerCase();
+  const onRows = raw.prepare(`SELECT * FROM "FoundingVisits"`).all() as Record<string, unknown>[];
+  const dump = JSON.stringify(onRows).toLowerCase();
   for (const pii of ["@example.test", "real name", "04000000", "unique st"]) assert.ok(!dump.includes(pii), `stored visits hold no "${pii}"`);
   assert.ok(dump.includes("personhash"), "hashing on: hashes stored");
   const onCols = raw.prepare(`PRAGMA table_info("FoundingVisits")`).all() as { name: string }[];
   assert.ok(!onCols.some((c) => c.name.toLowerCase() === "postcode"), "FoundingVisits has no postcode column");
-  assert.ok(!dump.includes("postcode") && !dump.includes("2150"), "hashing on: no postcode field or value stored");
+  assertNoPostcode(onRows, "hashing on");
 
   // count: u3b, u5new, u6, u7 counted = 4 >= target 3, so the owner was told once and the client never
   const target = mails.filter((m) => /reached/.test(m.subject));
@@ -331,7 +343,7 @@ function base() {
   assert.equal((await sendOff("o2")).counted, true, "same person again is not auto-detected with hashing off");
   const offVisits = raw.prepare(`SELECT * FROM "FoundingVisits" WHERE "FoundingClientId" = ?`).all(offId) as Record<string, unknown>[];
   assert.equal(offVisits.length, 2);
-  assert.ok(!JSON.stringify(offVisits).includes("2150"), "no postcode value stored with hashing off");
+  assertNoPostcode(offVisits, "hashing off");
   for (const r of offVisits) {
     assert.equal(r.PersonHash, null);
     assert.equal(r.PhoneHash, null);
