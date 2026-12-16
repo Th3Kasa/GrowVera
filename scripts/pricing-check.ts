@@ -270,13 +270,20 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("Who this is not for"), "pricing page says who the plans are not for");
   assert.ok(pricing.includes("Enquiry &amp; Visibility Scorecard"), "pricing page names the free Scorecard");
   assert.match(pricing, />Talk to Basem<\/a>/);
-  // Deliberate change (10 Dec 2026, round-3 polish): the H1 names the pain first.
-  assert.match(pricing, /<h1[^>]*>Leads going quiet\? See what it costs to fix\.<\/h1>/);
-  assert.equal((pricing.match(/no GST added/g) || []).length >= 3, true, "each paid price says no GST added");
+  // Deliberate change (16 Dec 2026, owner): simpler pricing page, Full Pipeline recommended.
+  assert.match(pricing, /<h1[^>]*>Simple pricing\. Every price on one page\.<\/h1>/);
+  // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
+  assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
   assert.ok(pricing.includes("Compare the plans"), "comparison heading matches the table");
-  assert.ok(pricing.includes("Recommended first step"), "Enquiry Fix card carries the recommended-first-step pill");
+  // Owner, 16 Dec 2026: Full Pipeline carries the one Recommended pill.
+  assert.equal((pricing.match(/data-recommended=""/g) || []).length, 1, "one plan card carries the Recommended pill");
+  assert.match(pricing, /data-plan-card="pipeline"[\s\S]*?data-recommended=""/, "the Recommended pill is on Full Pipeline");
+  for (const plan of PAID_PLANS) {
+    assert.ok(plan.tagline && plan.highlights.length > 0 && plan.highlights.length <= 5, `${plan.name} has a tagline and up to five highlights`);
+    for (const item of plan.highlights) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows highlight: ${item}`);
+  }
   // Reason: the card now uses OVERHAUL_CREDIT_LINE, so the credit is stated once on /pricing; the shorter line is /book's compact card only.
   assert.equal(pricing.split(htmlEscape(OVERHAUL_CREDIT_LINE)).length - 1, 1, "Enquiry Fix card states the credit once");
   for (const plan of PAID_PLANS) for (const item of plan.deliverables) assert.ok(pricing.includes(htmlEscape(item)), `pricing shows deliverable: ${item}`);
@@ -422,7 +429,7 @@ export function checkPricing(): void {
     if (plan.delivery) assert.equal(book.includes(htmlEscape(plan.delivery)), false, "book page does not repeat the /pricing delivery line");
   }
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
-  assert.equal((book.match(/no GST added/g) || []).length, 1, "book page says no GST added once");
+  assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");
   assertNoRetiredCopy("book page", book);
   // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);

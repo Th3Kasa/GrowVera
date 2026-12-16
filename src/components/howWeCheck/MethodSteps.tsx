@@ -26,7 +26,7 @@ export function buildSteps() {
     },
     {
       title: "Monthly plan, optional",
-      desc: `${capture.name} is ${planPriceFrom(capture)}, with a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then month to month. ${pipeline.name} is ${planPriceFrom(pipeline)}, month to month from the start. All prices have no GST added.`,
+      desc: `${capture.name} is ${planPriceFrom(capture)}, with a ${PLAN_AMOUNTS.retainerMinMonths}-month minimum, then month to month. ${pipeline.name} is ${planPriceFrom(pipeline)}, month to month from the start. All prices are in Australian dollars.`,
     },
   ];
 }
