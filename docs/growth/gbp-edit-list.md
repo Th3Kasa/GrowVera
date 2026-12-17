@@ -65,7 +65,7 @@ GBP requirements: logo square, 250x250 to 5120x5120 px (square recommended); cov
 | public/sig/logo-static.png | 572x168 | No. Not square and under 250 px tall. |
 | public/sig/v3/logo.png | 382x112 | No. Not square and under 250 px tall. |
 | public/sig/v3/rail-badge.png | 68x92 | No. |
-| public/founder/basem.webp | 800x800 | Meets the logo size and is square, but it is a personal photo, not a brand mark. Better used as a general profile photo (the checklist wants 10 photos eventually), not as the logo. |
+| public/founder/basem-2026-12.webp | 800x800 | Meets the logo size and is square, but it is a personal photo, not a brand mark. Better used as a general profile photo (the checklist wants 10 photos eventually), not as the logo. |
 | public/visuals/solar-battery-home.jpg | 1920x1280 (3:2) | Meets the cover minimum. Needs a 16:9 crop (for example 1920x1080). Not 16:9 as it stands. |
 | public/visuals/hvac-condenser-side-path.jpg | 1920x1280 (3:2) | Same as above. |
 

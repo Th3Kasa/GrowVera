@@ -38,7 +38,7 @@ Shared rules: no testimonials, counts, logos, ratings or guarantees (GrowVera ha
 Legal gate (owner rule, 15 Dec 2026): any wording about terms, cancellation, minimum terms, refunds, guarantees, lock-in, ownership, consent, privacy, data or liability (including M3's downside, M4's disqualifiers, M5's risk microcopy and founder-video consent) is proposed as before and after text in `docs/design/transformation/legal-proposals/ws6.md` and built only after the owner's yes.
 
 **M1 Real founder face**
-- What: a real photo of Basem, no stock. Source: `public/founder/basem.webp` (800x800, `PROOF.founderPhoto`, already used by FounderNote).
+- What: a real photo of Basem, no stock. Source: `public/founder/basem-2026-12.webp` (800x800, `PROOF.founderPhoto`, already used by FounderNote).
 - Where: /about; also near the final CTA on /about and /book.
 - Pass: an img of Basem is at least 160px wide at 390, its top is within 844px of page top, and its alt describes the person and setting (not empty, not "photo"). A second founder photo sits within one screen of the final CTA on /about and /book.
 
@@ -76,7 +76,7 @@ Legal gate (owner rule, 15 Dec 2026): any wording about terms, cancellation, min
 ## 5. Out of scope and blind spots
 
 - The bar rendered fine at both widths, so no critic is blind.
-- The founder photo exists (`public/founder/basem.webp`, 800x800), so M1 can pass now. The founder video and job photos do not exist yet; M6 "with files" checks use placeholder test files locally, never committed as real proof.
+- The founder photo exists (`public/founder/basem-2026-12.webp`, 800x800), so M1 can pass now. The founder video and job photos do not exist yet; M6 "with files" checks use placeholder test files locally, never committed as real proof.
 - The shot list (docs/design/transformation/shot-list.md) is Phase B.
 - No screenshots live in the repo; they stay in the scratchpad.
 
