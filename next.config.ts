@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 90 is for the founder photo (FounderNote), so the face and the polo logo stay sharp.
+  images: { qualities: [75, 90] },
   // Retired voice-agent and older package pages → the free AI check, so old
   // outreach links and search results never 404.
   async redirects() {

@@ -37,6 +37,7 @@ export default function FounderNote({ children, compact = false, href }: { child
           width={size}
           height={size}
           sizes={`${size}px`}
+          quality={90}
           style={{ borderRadius: "50%", objectFit: "cover" }}
         />
       ) : (
