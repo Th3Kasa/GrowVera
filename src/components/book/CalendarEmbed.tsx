@@ -1,21 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { PLAN_EVENT, readPlan } from "./BookPlan";
 
 /**
- * Click-to-load Cal.com calendar in a card. Nothing is requested from Cal.com
- * until the visitor presses the button (privacy policy: nothing reaches Cal.com
- * unless the visitor opens it). Once loading, a grey skeleton shows until the
- * iframe has loaded, and the "Open calendar in new tab" button is always there.
+ * Cal.com calendar in a card, loaded on its own (owner, 17 Dec 2026: no click-to-load button).
+ * The frame is added after the page has started in the browser, so its onLoad always fires and the
+ * grey skeleton never sticks; a timer clears the skeleton anyway if Cal.com is slow. The privacy
+ * policy says Cal.com gets the visitor's IP address and browser details when /book opens.
+ * Without JavaScript the "Open calendar in new tab" link still books.
  * With a plan picked on /book (`planNames`, ?plan=), the plan name goes into the booking notes.
  * The frame is sized to Cal.com's month view so the dates and times show without an inner scrollbar.
  */
 export default function CalendarEmbed({ url, title, planNames }: { url: string; title: string; planNames?: Record<string, string> }) {
-  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [plan, setPlan] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    const t = window.setTimeout(() => setLoaded(true), 8000);
+    return () => window.clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     if (!planNames) return;
@@ -38,38 +45,30 @@ export default function CalendarEmbed({ url, title, planNames }: { url: string; 
   const embed = embedUrl.toString();
 
   return (
-    <div style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)", overflow: "hidden" }}>
-      {open ? (
-        <div style={{ position: "relative" }}>
-          {loaded ? null : (
-            <div aria-hidden="true" data-calendar-skeleton="" className="motion-safe:animate-pulse" style={{ position: "absolute", inset: 0, padding: "1.25rem", display: "grid", gap: "0.9rem", alignContent: "start", background: "var(--color-bg-card)" }}>
-              <div style={{ height: "2.25rem", width: "45%", borderRadius: "0.5rem", background: "var(--paper-200)" }} />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0.5rem" }}>
-                {Array.from({ length: 35 }, (_, i) => (
-                  <div key={i} style={{ height: "2.5rem", borderRadius: "0.45rem", background: "var(--paper-100)" }} />
-                ))}
-              </div>
+    <div style={{ borderRadius: "var(--radius-1)", background: "var(--color-bg-card)", overflow: "hidden" }}>
+      <div className="gv-cal-box" style={{ position: "relative" }}>
+        {loaded ? null : (
+          <div aria-hidden="true" data-calendar-skeleton="" className="motion-safe:animate-pulse" style={{ position: "absolute", inset: 0, padding: "1.25rem", display: "grid", gap: "0.9rem", alignContent: "start", background: "var(--color-bg-card)" }}>
+            <div style={{ height: "2.25rem", width: "45%", borderRadius: "0.5rem", background: "var(--paper-200)" }} />
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0.5rem" }}>
+              {Array.from({ length: 35 }, (_, i) => (
+                <div key={i} style={{ height: "2.5rem", borderRadius: "0.45rem", background: "var(--paper-100)" }} />
+              ))}
             </div>
-          )}
+          </div>
+        )}
+        {mounted ? (
           <iframe
             src={embed}
             title={title}
             className="gv-cal-frame"
-            loading="lazy"
             onLoad={() => setLoaded(true)}
             style={{ opacity: loaded ? 1 : 0, transition: "opacity 200ms ease" }}
           />
-        </div>
-      ) : (
-        <div style={{ padding: "clamp(1.25rem, 3vw, 2rem)", display: "grid", gap: "1rem", justifyItems: "start" }}>
-          <CalendarBlank size={28} weight="regular" aria-hidden="true" style={{ color: "var(--color-accent-deep)" }} />
-          <p style={{ margin: 0, color: "var(--color-text)", fontWeight: 600 }}>Pick a time that suits you. The calendar is run by Cal.com.</p>
-          <button type="button" className="gv-btn gv-js-only" onClick={() => setOpen(true)}>
-            Load the calendar
-          </button>
-          <p style={{ margin: 0, fontSize: "var(--step-1)", color: "var(--color-text-muted)" }}>Loading the calendar connects to Cal.com. Nothing is sent to Cal.com before you press the button.</p>
-        </div>
-      )}
+        ) : (
+          <div className="gv-cal-frame" />
+        )}
+      </div>
       <div style={{ padding: "0.9rem clamp(1.25rem, 3vw, 2rem)", borderTop: "1px solid var(--color-border)" }}>
         <a href={link} target="_blank" rel="noopener noreferrer" className="gv-link gv-link-arrow">
           Open calendar in new tab <ArrowRight size={15} weight="bold" aria-hidden="true" /><span className="sr-only"> (Cal.com)</span>

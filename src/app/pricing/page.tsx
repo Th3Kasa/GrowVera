@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import PlanCards, { RECOMMENDED_PLAN_ID } from "@/components/PlanCards";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import CtaBand from "@/components/CtaBand";
 import { ArrowRight, Check, Minus } from "@phosphor-icons/react/dist/ssr";
 import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
@@ -28,7 +29,6 @@ import {
 } from "@/lib/plans";
 import { pageMetadata, SITE } from "@/lib/site";
 import { Eyebrow, h1, h2, lead } from "@/components/home/ui";
-import LoopVideo from "@/components/motion/LoopVideo";
 
 export const metadata = pageMetadata({
   path: PRICING_PATH,
@@ -81,38 +81,28 @@ export default function PricingPage() {
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* 1. Hero + start-free strip share the page container, so their left edge matches the cards. */}
+      {/* 1. Centred hero: breadcrumb, H1, the currency and term line, and the start-free row. */}
       <section style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2rem, 4vw, 2.75rem)" }}>
-        <div className="gv-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-            <div className="lg:col-span-7">
-              <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} />
-              <Eyebrow>Pricing</Eyebrow>
-              <h1 style={{ ...h1, marginTop: "0.85rem" }}>Three monthly packages, one free trial.</h1>
-              <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem 0 0" }}>
-                Start with the free Scorecard. Then try for 10 booked quote visits, with nothing paid for our work until they are counted. After that, pick one of three monthly packages. Paid work starts after a call with Basem.
-              </p>
-              <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem 0 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
-            </div>
-            <div className="lg:col-span-5">
-              {/* The cast stands on the free offer, as on the home hero. Decorative. */}
-              <LoopVideo name="cast" ratio="8 / 3" className="gv-loop-band hidden sm:block" style={{ width: "78%", marginInline: "auto", marginBottom: "-0.9rem", position: "relative", zIndex: 1 }} />
-              <div
-                aria-label="Start free"
-                role="region"
-                style={{ background: "var(--color-bg-section)", border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.25rem 1.4rem", display: "grid", gap: "0.9rem" }}
-              >
-                <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-                  <b style={{ fontWeight: 700 }}>Start free:</b> {free.name}, {planPriceLabel(free)}
-                </p>
-                <div className="flex flex-wrap items-center" style={{ gap: "0.75rem 1.25rem" }}>
-                  <a href="/audit#check" className="gv-btn">
-                    Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
-                  </a>
-                  <a href={SITE.bookPath} className="gv-link">Talk to Basem</a>
-                </div>
-              </div>
-            </div>
+        <div className="gv-container" style={{ display: "grid", justifyItems: "center", textAlign: "center" }}>
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} style={{ marginBottom: "1.5rem" }} />
+          <h1 style={{ ...h1, margin: 0, maxWidth: "48rem" }}>Three monthly packages, one free trial.</h1>
+          <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem auto 0" }}>
+            Start with the free Scorecard. Then try for 10 booked quote visits, with nothing paid for our work until they are counted. After that, pick one of three monthly packages. Paid work starts after a call with Basem.
+          </p>
+          <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem auto 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
+          <div
+            aria-label="Start free"
+            role="region"
+            className="flex flex-wrap items-center justify-center"
+            style={{ marginTop: "1.5rem", gap: "0.75rem 1.25rem" }}
+          >
+            <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.5 }}>
+              <b style={{ fontWeight: 700 }}>Start free:</b> {free.name}, {planPriceLabel(free)}
+            </p>
+            <a href="/audit#check" className="gv-btn">
+              Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
+            </a>
+            <a href={SITE.bookPath} className="gv-link">Talk to Basem</a>
           </div>
         </div>
       </section>
@@ -120,10 +110,10 @@ export default function PricingPage() {
       {/* 1a. The entry line: the free 10-visit trial, above the packages. Not a plan. */}
       <section id="trial" aria-labelledby="trial-title" style={{ paddingBottom: "clamp(2rem, 4vw, 2.75rem)", scrollMarginTop: "5.5rem" }}>
         <div className="gv-container">
-          <div data-trial-line="" style={{ border: "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", background: "var(--color-bg-section)", display: "grid", gap: "0.5rem", maxWidth: "50rem" }}>
-            <h2 id="trial-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "var(--color-text)" }}>Free until 10 booked quote visits are counted</h2>
-            <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.55 }}>{OFFER_LINE}</p>
-            <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>{`${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`}</p>
+          <div data-trial-line="" style={{ background: "var(--accent-brand)", color: "#fff", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 2.5vw, 1.6rem)", display: "grid", gap: "0.5rem", maxWidth: "52rem", margin: "0 auto", textAlign: "center" }}>
+            <h2 id="trial-title" style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>Free until 10 booked quote visits are counted</h2>
+            <p style={{ margin: 0, fontSize: "1rem", color: "#fff", lineHeight: 1.55 }}>{OFFER_LINE}</p>
+            <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-on-dark-92)", lineHeight: 1.55 }}>{`${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`}</p>
           </div>
         </div>
       </section>
@@ -137,31 +127,9 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 2b. What the plans leave with you, and what they cost in practice */}
-      <section aria-labelledby="fine-print-title" style={{ paddingBottom: "clamp(3rem, 6vw, 4.5rem)" }}>
-        <div className="gv-container">
-          <Eyebrow>The fine print</Eyebrow>
-          <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
-          <div style={{ display: "grid", gap: "0.9rem", maxWidth: "44rem", marginTop: "1.25rem" }}>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${MIN_TERM_LINE} ${NO_OUTCOME_LINE}`}</p>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`}</p>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FROM_LINE} ${CONSENT_LINE}`}</p>
-            <div>
-              <h3 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1rem", fontWeight: 700, color: "var(--color-text)" }}>Who this is not for</h3>
-              <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.3rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
-                {NOT_FOR.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
-          </div>
-        </div>
-      </section>
-
       <PartnerBlock />
 
-      {/* 3. Comparison: a grouped table from 768px, stacked cards below it. Never both. */}
+      {/* 3. Comparison: a grouped table from 768px, stacked cards below it. Both are open, with no accordion. */}
       <section id="compare" className="gv-section" style={{ borderTop: "1px solid var(--color-border)", scrollMarginTop: "5.5rem" }}>
         <div className="gv-container">
           <Reveal>
@@ -231,8 +199,7 @@ export default function PricingPage() {
                   <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)", margin: 0 }}>
                     {p.name} <span className="tnum" style={{ fontWeight: 600, color: "var(--color-text-muted)", fontSize: "0.9rem" }}>{planPriceLabel(p)}</span>
                   </h3>
-                  <details className="gv-faq" style={{ marginTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
-                    <summary style={{ fontSize: "0.95rem" }}>How this plan compares</summary>
+                  <div style={{ marginTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
                     {PLAN_MATRIX.map((group) => (
                       <div key={group.title} style={{ marginTop: "0.85rem" }}>
                         <p style={{ margin: "0 0 0.2rem", fontSize: "0.78rem", fontWeight: 600, color: "var(--color-accent-deep)" }}>{group.title}</p>
@@ -249,7 +216,7 @@ export default function PricingPage() {
                         </dl>
                       </div>
                     ))}
-                  </details>
+                  </div>
                   <a href={cta.href} className="gv-btn gv-btn--ghost gv-btn--block" style={{ marginTop: "1rem" }}>
                     {cta.label} <ArrowRight size={15} weight="bold" aria-hidden="true" />
                   </a>
@@ -260,27 +227,54 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 4. FAQ */}
-      <section className="gv-section" style={{ background: "var(--color-bg-section)" }}>
+      {/* 4. Fine print on the left, pricing questions on the right. */}
+      <section aria-labelledby="fine-print-title" className="gv-section" style={{ paddingTop: "clamp(3rem, 6vw, 4.5rem)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-5">
+            <Eyebrow>The fine print</Eyebrow>
+            <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
+            <div style={{ display: "grid", gap: "0.9rem", marginTop: "1.25rem" }}>
+              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${MIN_TERM_LINE} ${NO_OUTCOME_LINE}`}</p>
+              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`}</p>
+              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FROM_LINE} ${CONSENT_LINE}`}</p>
+              <div>
+                <h3 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1rem", fontWeight: 700, color: "var(--color-text)" }}>Who this is not for</h3>
+                <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.3rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
+                  {NOT_FOR.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>See <a href="/how-we-check" className="gv-link">what the Scorecard checks</a> before you decide.</p>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
             <Eyebrow>Questions</Eyebrow>
             <h2 style={{ ...h2, marginTop: "0.75rem" }}>Pricing questions</h2>
             <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.7rem" }}>
               Haven&apos;t found it? Email{" "}
               <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>
             </p>
-          </div>
-          <div className="lg:col-span-8" style={{ borderTop: "1px solid var(--color-border-strong)" }}>
-            {PRICING_FAQS.map((item) => (
-              <details key={item.q} className="gv-faq">
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
+            <div style={{ borderTop: "1px solid var(--color-border-strong)", marginTop: "1.25rem" }}>
+              {PRICING_FAQS.map((item) => (
+                <details key={item.q} className="gv-faq">
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* 5. Closing band: the free Scorecard, with the call as the second choice. */}
+      <CtaBand
+        id="start-free"
+        title="Not ready for a monthly package? Start with the free Scorecard."
+        sub={free.summary}
+        primary={{ label: "Get my free Scorecard", href: "/audit#check" }}
+        secondary={{ label: "Talk to Basem", href: SITE.bookPath }}
+      />
     </div>
   );
 }

@@ -459,7 +459,7 @@ input::placeholder, textarea::placeholder { color: var(--color-text-muted); opac
 .gv-row-link:hover .gv-row-arrow { transform: translateX(3px); }
 .gv-row-arrow { margin-left: auto; color: var(--color-accent-deep); transition: transform 0.15s ease; }
 
-/* /book: the calendar loads only on click (privacy: nothing is sent to Cal.com before that). */
+/* /book: the Cal.com calendar frame, loaded with the page (privacy policy section on Cal.com says so). */
 .gv-cal-frame { display: block; width: 100%; height: 52rem; border: 0; background: var(--paper-50); }
 @media (min-width: 1024px) { .gv-cal-frame { height: 46rem; } }
 

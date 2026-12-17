@@ -197,7 +197,7 @@ export default function PrivacyPage() {
             <strong>Google</strong> (United States, data processed in any country where it has facilities) provides language models used only for tasks with no personal or business details, such as general wording variants and internal summaries without names. Our software stops any task that contains a business&apos;s or a person&apos;s details from reaching them.
           </li>
           <li>
-            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you open a booking link or calendar.
+            <strong>Cal.com</strong> (United States) books calls: your name, email, booking time and the pre-filled details and plan in section 2, if you book. The booking calendar on our /book page loads from Cal.com when you open that page, so Cal.com also receives your IP address and browser details then.
           </li>
           <li>
             <strong>Stripe</strong> (United States) takes card payments, renewals and refunds: your name, email and phone, your business name, trade, suburb and website, the optional business name and ABN you enter at checkout, billing details and payment, and our enquiry reference (sent with your order).

@@ -10,7 +10,7 @@ import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { MIN_TERM_LINE, bookPlanNames } from "@/lib/plans";
+import { MIN_TERM_LINE, PAID_PLANS, bookPlanNames, planPriceLabel } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
@@ -59,21 +59,27 @@ const FAQ = [
 /**
  * /book: the page every "Talk to Basem" link opens. Logo-only header and no
  * site footer (src/components/ChromeGate.tsx), one job: book the call.
+ * Layout: the V2 mockup's split hero (offer on the left, booking card on the right)
+ * with a plan price strip under it, then the V1 mockup's sections. All copy is the
+ * page's existing real copy; the mockup text is not used.
  */
 export default function BookPage() {
   const leadPrice = getStat("solarquotes-lead");
   return (
     <div style={{ background: "var(--color-bg)" }}>
-      {/* Hero, the calendar, and the one job of this page: book the call. */}
+      {/* Hero (V2): the offer and the founder on the left, the booking card on the right. */}
       <section aria-labelledby="book-title" style={{ paddingTop: "clamp(6rem, 10vw, 7.5rem)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container">
           <a href="/" className="gv-link" style={{ fontSize: "0.92rem" }}>← Back to GrowVera</a>
         </div>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-10" style={{ marginTop: "var(--space-4)" }}>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 items-start" style={{ marginTop: "var(--space-4)" }}>
           <div className="lg:col-span-5">
-            <FounderNote compact href="/about" />
-            <h1 id="book-title" style={{ ...h1, marginTop: "1.5rem" }}>{`Talk to ${founder}`}</h1>
-            <p style={{ ...lead, margin: "1rem 0 0" }}>
+            <span className="gv-pill gv-pill--dot">Free call, no obligation</span>
+            <h1 id="book-title" style={{ ...h1, marginTop: "1.25rem" }}>{`Talk to ${founder}`}</h1>
+            <div style={{ marginTop: "1.5rem" }}>
+              <FounderNote compact href="/about" />
+            </div>
+            <p style={{ ...lead, margin: "1.5rem 0 0" }}>
               A free, short video call with Basem, the founder of GrowVera, about one of the 3 places: 10 booked quote visits in 60 days, and you pay Basem nothing until you hit 10. We agree the price on the call, before any ads run. There is no obligation.
             </p>
             <p style={{ ...muted, margin: "0.75rem 0 0" }}>
@@ -81,8 +87,8 @@ export default function BookPage() {
             </p>
             <div className="lg:hidden" style={{ marginTop: "1.5rem" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-              <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Book a short call with Basem</PickTimeLink>
-              <a href={SITE.phoneHref} className="gv-btn gv-btn--ghost" style={{ minHeight: "44px" }}>Call {SITE.phone}</a>
+                <PickTimeLink targetId="book-call" className="gv-btn gv-btn--ghost">Book a short call with Basem</PickTimeLink>
+                <a href={SITE.phoneHref} className="gv-btn gv-btn--ghost" style={{ minHeight: "44px" }}>Call {SITE.phone}</a>
               </div>
             </div>
 
@@ -92,42 +98,53 @@ export default function BookPage() {
               <CastChip name="ping" size={56} />
               <span className="gv-bubble">Bring a recent quote request you&rsquo;d like to go through.</span>
             </Reveal>
-
           </div>
 
           <div id="book-call" className="lg:col-span-7" style={{ scrollMarginTop: "5.5rem" }}>
-            <BookPlan names={PLAN_NAMES} />
-            <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
-            <p style={{ ...muted, fontSize: "0.88rem", marginTop: "0.75rem" }}>
-              Bookings run through Cal.com in the United States, which receives your name, email and booking time. <a href="/privacy" className="gv-link">Read our Privacy Policy</a>.
-            </p>
-            <p style={{ ...body, marginTop: "var(--space-3)" }}>
-              Not ready to talk? <a href="/audit#check" className="gv-link">Get my free Scorecard</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6" style={{ marginTop: "var(--space-5)" }}>
-              <div style={{ borderTop: "2px solid var(--color-text)", paddingTop: "var(--space-2)" }}>
-                <h2 style={{ ...h3, fontWeight: 700 }}>Built for</h2>
-                <List items={BUILT_FOR} dense />
-              </div>
-              <div style={{ borderTop: "1px solid var(--color-border-strong)", paddingTop: "var(--space-2)" }}>
-                <h2 style={{ ...h3, fontWeight: 700 }}>Not for</h2>
-                <List items={NOT_FOR} dense />
-              </div>
+            <div className="gv-card gv-e1" style={{ padding: "clamp(1.25rem, 3vw, 2rem)" }}>
+              <BookPlan names={PLAN_NAMES} />
+              <CalendarEmbed url={SITE.bookingUrl} title={`Book a call with ${founder} (Cal.com)`} planNames={PLAN_NAMES} />
+              <p style={{ ...body, marginTop: "var(--space-3)" }}>
+                Not ready to talk? <a href="/audit#check" className="gv-link">Get my free Scorecard</a>. {freeCheckLive() ? "Basem sends it to you by email." : "Basem checks it by hand and emails it to you."}
+              </p>
             </div>
+            <p style={{ ...muted, fontSize: "0.88rem", marginTop: "0.75rem" }}>
+              The calendar is run by Cal.com in the United States. It loads with this page, so Cal.com receives your IP address and browser details, and your name, email and booking time if you book. <a href="/privacy" className="gv-link">Read our Privacy Policy</a>.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* The Australian picture, compact. */}
+      {/* Plan price strip (V2): the three paid plans and their prices, from src/lib/plans.ts. */}
+      <div style={{ borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)" }}>
+        <div className="gv-container" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "0.5rem 1.25rem", padding: "1rem 0", fontSize: "0.95rem", color: "var(--color-text)" }}>
+          {PAID_PLANS.map((plan, i) => (
+            <span key={plan.id} style={{ display: "inline-flex", gap: "1.25rem", alignItems: "center" }}>
+              {i > 0 ? <span aria-hidden="true" style={{ color: "var(--color-text-muted)" }}>·</span> : null}
+              <span>
+                <b style={{ fontWeight: 700 }}>{plan.name}</b> {planPriceLabel(plan)}
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* V1: who the call is for, with the stat source card and the "why" paragraph. */}
       <section aria-labelledby="book-why" style={{ background: "var(--color-bg-section)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
-        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6 items-end">
-          <div className="lg:col-span-5">
-            <h2 id="book-why" style={h2}>Why speed and follow-up matter</h2>
-            <p style={muted}>A shared lead goes to more than one installer, so the homeowner compares the replies. A quick answer and a follow-up on the quote give you a fair chance in that comparison.</p>
+        <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+          <div className="lg:col-span-7 gv-card gv-card--white" style={{ padding: "clamp(1.25rem, 3vw, 2rem)" }}>
+            <h2 style={{ ...h2, fontSize: "var(--step-3)" }}>Built for</h2>
+            <List items={BUILT_FOR} dense />
+            <h2 style={{ ...h3, fontWeight: 700, marginTop: "1.5rem" }}>Not for</h2>
+            <List items={NOT_FOR} dense />
           </div>
-          <div className="lg:col-span-7">
-            <StatFigure stat={leadPrice} size="small" />
-            <p style={{ ...body, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>{PUBLIC_STATS_NOTE}</p>
+          <div className="lg:col-span-5 gv-card" style={{ padding: "clamp(1.25rem, 3vw, 2rem)" }}>
+            <h2 id="book-why" style={{ ...h3, fontWeight: 700, margin: 0 }}>Why speed and follow-up matter</h2>
+            <p style={{ ...muted, margin: "0.6rem 0 0" }}>A shared lead goes to more than one installer, so the homeowner compares the replies. A quick answer and a follow-up on the quote give you a fair chance in that comparison.</p>
+            <div style={{ marginTop: "1.25rem" }}>
+              <StatFigure stat={leadPrice} size="small" />
+              <p style={{ ...body, fontSize: "0.9rem", marginTop: "var(--space-2)" }}>{PUBLIC_STATS_NOTE}</p>
+            </div>
           </div>
         </div>
       </section>

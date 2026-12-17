@@ -108,7 +108,7 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
-  "/privacy": "2026-12-13",
+  "/privacy": "2026-12-17",
   "/terms": "2026-12-12",
   "/disclaimer": "2026-12-12",
   "/hvac": "2026-12-13",
