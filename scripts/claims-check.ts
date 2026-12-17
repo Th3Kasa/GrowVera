@@ -205,7 +205,7 @@ export async function checkClaims(): Promise<void> {
   scan("public ladder", publicLadderText());
   scan("pricing structured data", JSON.stringify(pricingStructuredData()));
   const pricingLd = JSON.stringify(pricingStructuredData());
-  // Offers carry only the prices shown on /pricing (scripts/pricing-check.ts). Never rating or review markup.
+  // Paid packages carry no Offer or price (scripts/pricing-check.ts). Never rating or review markup.
   assert.equal(pricingLd.includes("AggregateRating"), false);
   assert.equal(/"@type":"Review"/.test(pricingLd), false);
   for (const offer of OFFERS) {

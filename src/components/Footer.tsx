@@ -29,7 +29,7 @@ export default function Footer() {
   const navigate: FooterLink[] = [
     { label: "How it works", href: "/how-we-check" },
     { label: "About", href: "/about" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "Packages", href: "/packages" },
     { label: "Calculator", href: "/#calculator" },
     { label: "FAQ", href: "/#faq" },
     { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },

@@ -1,5 +1,5 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-import { TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceFrom, planPriceLong } from "@/lib/plans";
+import { TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceLong } from "@/lib/plans";
 import { Eyebrow } from "@/components/home/ui";
 import { card, h2, muted, section } from "./styles";
 
@@ -24,7 +24,7 @@ export function buildSteps() {
     },
     {
       title: "Monthly package, optional",
-      desc: `${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. All three are month to month, with no minimum term. All prices are in Australian dollars.`,
+      desc: `${booked.name}, ${plus.name} and ${ultra.name} are each priced in your written scope, set after your Scorecard and a call. All three are month to month, with no minimum term.`,
     },
   ];
 }

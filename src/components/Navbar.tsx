@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { label: "How it works", href: "/how-we-check" },
   { label: "Solar & Battery", href: "/solar-and-battery" },
   { label: "HVAC", href: "/hvac" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Packages", href: "/packages" },
   { label: "SEO vs AI", href: "/seo-vs-ai-search" },
 ] as const;
 const MOBILE_EXTRA = [{ label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath }] as const;

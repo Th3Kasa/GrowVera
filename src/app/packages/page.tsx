@@ -7,11 +7,8 @@ import { PartnerBlock } from "@/components/proof/slots";
 import Reveal from "@/components/motion/Reveal";
 import {
   AD_SPEND_LINE,
-  CONSENT_LINE,
   FLAT_PRICE_LINE,
-  FROM_LINE,
   NOT_FOR,
-  GST_LINE,
   PAID_PLANS,
   PLAN_MATRIX,
   PRICING_DESCRIPTION,
@@ -20,7 +17,7 @@ import {
   PRICING_TITLE,
   getPlan,
   planCta,
-  planPriceLabel,
+  PRICE_SCOPE_LINE,
   pricingStructuredData,
   MIN_TERM_LINE,
   NO_OUTCOME_LINE,
@@ -74,22 +71,22 @@ function MatrixValue({ value }: { value: string }) {
   return <span style={{ fontWeight: 600 }}>{value}</span>;
 }
 
-export default function PricingPage() {
+export default function PackagesPage() {
   const jsonLd = pricingStructuredData();
 
   return (
     <div style={{ background: "var(--color-bg)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* 1. Centred hero: breadcrumb, H1, the currency and term line, and the start-free row. */}
+      {/* 1. Centred hero: breadcrumb, H1, the written-scope price line, and the start-free row. */}
       <section style={{ paddingTop: "clamp(6.5rem, 12vw, 9rem)", paddingBottom: "clamp(2rem, 4vw, 2.75rem)" }}>
         <div className="gv-container" style={{ display: "grid", justifyItems: "center", textAlign: "center" }}>
           <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: PRICING_TITLE }]} style={{ marginBottom: "1.5rem" }} />
           <h1 style={{ ...h1, margin: 0, maxWidth: "48rem" }}>Three monthly packages, one free trial.</h1>
           <p style={{ ...lead, maxWidth: "38rem", margin: "1.1rem auto 0" }}>
-            Start with the free Scorecard. Then try for 10 booked quote visits, with nothing paid for our work until they are counted. After that, pick one of three monthly packages. Paid work starts after a call with Basem.
+            Start with the free Scorecard. Then try for 10 booked quote visits, with nothing paid for our work until they are counted. After that, pick one of three monthly packages. Paid work starts after a call with Basem and a written scope.
           </p>
-          <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem auto 0" }}>{`${GST_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
+          <p style={{ fontSize: "0.92rem", color: "var(--color-text-muted)", lineHeight: 1.6, maxWidth: "38rem", margin: "0.6rem auto 0" }}>{`${PRICE_SCOPE_LINE} GrowVera is a Sydney-based service for Australian solar, battery and HVAC installers.`}</p>
           <div
             aria-label="Start free"
             role="region"
@@ -97,7 +94,7 @@ export default function PricingPage() {
             style={{ marginTop: "1.5rem", gap: "0.75rem 1.25rem" }}
           >
             <p style={{ margin: 0, fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.5 }}>
-              <b style={{ fontWeight: 700 }}>Start free:</b> {free.name}, {planPriceLabel(free)}
+              <b style={{ fontWeight: 700 }}>Start free:</b> the {free.name}
             </p>
             <a href="/audit#check" className="gv-btn">
               Get my free Scorecard <ArrowRight size={15} weight="bold" aria-hidden="true" />
@@ -163,7 +160,6 @@ export default function PricingPage() {
                       >
                         {hl ? <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 600, color: "var(--color-accent)", marginBottom: "0.2rem" }}>Recommended</span> : null}
                         <span style={{ display: "block", fontFamily: "var(--font-display)", fontSize: "1.05rem", fontWeight: 700, color: "var(--color-text)" }}>{p.short}</span>
-                        <span className="tnum" style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "var(--color-text-muted)", marginTop: "0.15rem" }}>{planPriceLabel(p)}</span>
                       </th>
                     );
                   })}
@@ -197,7 +193,7 @@ export default function PricingPage() {
               return (
                 <article key={p.id} data-stacked-plan={p.id} style={{ background: "var(--color-bg-card)", border: i === HIGHLIGHT_COL ? "2px solid var(--color-accent)" : "1px solid var(--color-border-strong)", borderRadius: "var(--radius-1)", padding: "1.1rem 1.1rem 1rem" }}>
                   <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)", margin: 0 }}>
-                    {p.name} <span className="tnum" style={{ fontWeight: 600, color: "var(--color-text-muted)", fontSize: "0.9rem" }}>{planPriceLabel(p)}</span>
+                    {p.name}
                   </h3>
                   <div style={{ marginTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
                     {PLAN_MATRIX.map((group) => (
@@ -227,16 +223,16 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* 4. Fine print on the left, pricing questions on the right. */}
+      {/* 4. Fine print on the left, package questions on the right. */}
       <section aria-labelledby="fine-print-title" className="gv-section" style={{ paddingTop: "clamp(3rem, 6vw, 4.5rem)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
           <div className="lg:col-span-5">
             <Eyebrow>The fine print</Eyebrow>
-            <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and what it costs</h2>
+            <h2 id="fine-print-title" style={{ ...h2, marginTop: "0.75rem" }}>What you own and how the price is set</h2>
             <div style={{ display: "grid", gap: "0.9rem", marginTop: "1.25rem" }}>
               <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${MIN_TERM_LINE} ${NO_OUTCOME_LINE}`}</p>
               <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FLAT_PRICE_LINE} ${AD_SPEND_LINE}`}</p>
-              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{`${FROM_LINE} ${CONSENT_LINE}`}</p>
+              <p style={{ margin: 0, fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>{PRICE_SCOPE_LINE}</p>
               <div>
                 <h3 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1rem", fontWeight: 700, color: "var(--color-text)" }}>Who this is not for</h3>
                 <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.3rem", fontSize: "0.98rem", color: "var(--color-text-muted)", lineHeight: 1.6 }}>
@@ -250,7 +246,7 @@ export default function PricingPage() {
           </div>
           <div className="lg:col-span-7">
             <Eyebrow>Questions</Eyebrow>
-            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Pricing questions</h2>
+            <h2 style={{ ...h2, marginTop: "0.75rem" }}>Package questions</h2>
             <p style={{ fontSize: "0.95rem", color: "var(--color-text-muted)", lineHeight: 1.6, marginTop: "0.7rem" }}>
               Haven&apos;t found it? Email{" "}
               <a href={`mailto:${SITE.email}`} className="gv-link">{SITE.email}</a>

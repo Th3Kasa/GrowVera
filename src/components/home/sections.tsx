@@ -1,13 +1,13 @@
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
-import { AUD_NOTE, GST_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan, planPriceLabel } from "@/lib/plans";
+import { AUD_NOTE, GST_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan } from "@/lib/plans";
 import { freeCheckLive } from "@/lib/freeCheck";
 import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 
 /**
  * How it works and what it costs, shared by the homepage and the industry pages so a
  * price or a step changes in one place. Four steps, each with its price; the full plan
- * cards and the comparison table live on /pricing.
+ * cards and the comparison table live on /packages.
  */
 
 const bookedPlan = getPlan("booked");
@@ -40,7 +40,7 @@ const STEPS = [
   {
     key: "monthly",
     title: "Monthly package",
-    price: `From ${planPriceLabel(bookedPlan)}, ${planPriceLabel(plusPlan)} or ${planPriceLabel(ultraPlan)} a month`,
+    price: "Priced in your written scope",
     text: `${bookedPlan.name}, ${plusPlan.name} and ${ultraPlan.name} are month to month, with no minimum term.`,
   },
 ] as const;
@@ -89,7 +89,7 @@ export function StepsPricingSection({
           </Reveal>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", marginTop: "2rem" }}>
             <RunCheck href={ctaHref}>{CTA.hero}</RunCheck>
-            <a href="/pricing#compare" className="gv-link">Compare the three plans</a>
+            <a href="/packages#compare" className="gv-link">Compare the three packages</a>
           </div>
         </div>
       </div>

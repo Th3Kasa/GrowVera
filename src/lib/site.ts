@@ -104,7 +104,7 @@ export function absoluteUrl(path: string): string {
 export const ROUTE_LASTMOD: Record<string, string> = {
   "/": "2026-12-13",
   "/audit": "2026-12-13",
-  "/pricing": "2026-12-13",
+  "/packages": "2026-12-17",
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
@@ -136,7 +136,7 @@ export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/packages", changeFrequency: "monthly", priority: 0.8 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
