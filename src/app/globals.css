@@ -229,14 +229,33 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--accent-200); color: var(--ink-900); }
 
-/* Headline treatment: a thick underline on one word. No gradient text, no colour change. */
+/* Headline treatment: a hand-drawn mint stroke under one phrase (redesign, Dec 2026).
+   Decorative only: the text stays ink, so contrast never depends on the mint. */
 .gv-mark {
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.14em;
-  text-decoration-color: var(--accent-400);
-  text-underline-offset: 0.1em;
-  text-decoration-skip-ink: none;
+  text-decoration: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.5 C 45 4.5, 120 3.5, 197 6' fill='none' stroke='%2361C994' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 0.3em;
+  background-position: 0 100%;
+  padding-bottom: 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
+
+/* Redesign primitives (V1/V2 mockups, Dec 2026). Pages compose these; one E2 shadow per view still applies. */
+/* Mint pill: accent-800 on accent-100 (8.9:1). Never accent-600 text on it (4.48 fails). */
+.gv-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--accent-100); color: var(--accent-800); font-weight: 700; font-size: 0.875rem; line-height: 1.4; white-space: nowrap; }
+.gv-pill--dot::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--accent-500); }
+/* Soft card: the mockups' tinted panel with a hairline border (E1). */
+.gv-card { background: var(--paper-200); border: 1px solid var(--color-border); border-radius: var(--radius-1); }
+.gv-card--white { background: var(--paper-50); }
+/* Big step numeral in brand green. */
+.gv-num { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem); line-height: 1; color: var(--accent-brand); letter-spacing: -0.02em; }
+/* Tracked uppercase kicker above a hero H1 (V2). */
+.gv-kicker { display: block; margin: 0 0 var(--space-2); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+/* Dark-green band (calculator band, process strip, CTA band). White text 9.5:1 on accent-brand. */
+.gv-band { background: var(--accent-brand); color: #fff; }
+.gv-band__panel { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-1); }
 
 /* Buttons. Every state is explicit: hover, active, focus-visible, disabled, busy. */
 .gv-btn {
@@ -269,6 +288,10 @@ p { text-wrap: pretty; }
 @media (max-width: 380px) { .gv-btn { white-space: normal; text-align: center; } }
 
 /* Secondary action: outlined in brand green, never amber. */
+/* Ink outline pill: the V2 hero secondary. */
+.gv-btn--outline { background: transparent; border-color: var(--ink-900); color: var(--ink-900); }
+.gv-btn--outline:hover { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+.gv-btn--outline:active { background: var(--ink-800); }
 .gv-btn--ghost { background: transparent; border-color: var(--color-accent); color: var(--color-accent-deep); }
 .gv-btn--ghost:hover { background: var(--accent-50); color: var(--accent-800); border-color: var(--color-accent-hover); }
 .gv-btn--ghost:active { background: var(--accent-100); }
@@ -378,6 +401,7 @@ section[id], [id="check"], [id="book-call"] { scroll-margin-top: 5rem; }
 
 /* Header links (src/components/Navbar.tsx). */
 .gv-navlink { color: var(--color-text-muted); text-decoration: none; transition: color 0.15s ease; }
+.gv-navlink[aria-current="page"] { color: var(--accent-700); font-weight: 600; text-decoration: underline; text-underline-offset: 10px; text-decoration-thickness: 2px; text-decoration-color: var(--accent-brand); }
 .gv-navlink:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent-400); }
 
 /* Underline-style inputs (no current user: the hero is src/components/ScorecardForm.tsx, boxed inputs). */

@@ -138,7 +138,7 @@ export default function BookPage() {
           <Eyebrow>Pricing</Eyebrow>
           <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>Plans and prices, if we decide to work together</h2>
           <p style={{ ...muted, maxWidth: "40rem", margin: "0.75rem 0 var(--space-4)" }}>
-            Pick the plan closest to your business and the booking note names it. Monthly plans run three months, then month to month. Amounts are in Australian dollars.
+            Pick the plan closest to your business and the booking note names it. All three packages are month to month, with no minimum term. Amounts are in Australian dollars.
           </p>
           <PlanCards onBookPage compact />
         </div>
