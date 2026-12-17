@@ -112,17 +112,26 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <div className="gv-card" style={{ overflow: "hidden" }}>
               <div style={card}>
                 <h2 style={{ ...h3, fontSize: "var(--step-4)", fontWeight: 700, margin: 0 }}>The deal</h2>
+                {/* Every row has the same shape: a small label, then the answer. Easy to scan on any width. */}
                 <dl style={{ margin: "0.9rem 0 0" }}>
                   {DEAL.map((row) => (
-                    <div key={row.label} style={{ borderTop: "1px solid var(--color-border)", padding: "0.8rem 0", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.25rem 1rem" }}>
-                      <dt style={{ fontSize: "0.92rem", color: "var(--color-text-muted)" }}>{row.label}</dt>
-                      <dd className="text-left sm:text-right" style={{ margin: 0, fontWeight: 700, color: "var(--color-text)", fontSize: "var(--step-2)" }}>
-                        {row.value === "$0" ? <span className="gv-pill">$0</span> : row.value}
+                    <div key={row.label} style={{ borderTop: "1px solid var(--color-border)", padding: "0.75rem 0" }}>
+                      <dt style={{ fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.4 }}>{row.label}</dt>
+                      <dd
+                        style={
+                          row.value === "$0"
+                            ? { margin: "0.15rem 0 0", fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "var(--step-5)", lineHeight: 1.05, color: "var(--accent-700)" }
+                            : { margin: "0.15rem 0 0", fontWeight: 700, fontSize: "var(--step-2)", lineHeight: 1.35, color: "var(--color-text)" }
+                        }
+                      >
+                        {row.value}
                       </dd>
-                      {row.note ? <dd style={{ ...muted, fontSize: "0.85rem", margin: 0, flexBasis: "100%" }}>{row.note}</dd> : null}
                     </div>
                   ))}
                 </dl>
+                {DEAL.filter((row) => row.note).map((row) => (
+                  <p key={row.label} style={{ ...muted, fontSize: "0.82rem", margin: "0.25rem 0 0" }}>{row.note}</p>
+                ))}
               </div>
               <div style={{ ...card, paddingBlock: "1.1rem", borderTop: "1px solid var(--color-border)", background: "var(--paper-100)" }}>
                 <FounderNote compact>Basem builds and runs every campaign himself.</FounderNote>
