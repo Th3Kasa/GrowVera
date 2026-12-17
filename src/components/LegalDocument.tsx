@@ -95,7 +95,8 @@ export function LegalDocument({
             )}
           </div>
 
-          <main style={{ minWidth: 0 }}>
+          {/* A div, not main: the root layout already renders <main id="content">. */}
+          <div style={{ minWidth: 0 }}>
             <h1
               style={{
                 fontFamily: "var(--font-display)",
@@ -145,7 +146,7 @@ export function LegalDocument({
             <div style={{ display: "flex", flexDirection: "column", gap: "2.25rem" }}>{children}</div>
             <ContactStrip />
             <RelatedDocuments current={page} />
-          </main>
+          </div>
         </div>
       </div>
     </div>
