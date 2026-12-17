@@ -85,6 +85,12 @@ export default function Navbar() {
                 <a href={link.href} className="gv-navlink text-[0.95rem] font-medium" aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</a>
               </li>
             ))}
+            {/* Shown from xl up, where it fits; below that it lives in the menu. scripts/seo-html-check.mjs wants /book in this nav. */}
+            {MOBILE_EXTRA.map((link) => (
+              <li key={link.label} className="hidden xl:list-item">
+                <a href={link.href} className="gv-navlink text-[0.95rem] font-medium" aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</a>
+              </li>
+            ))}
           </ul>
 
           <div className="flex items-center gap-2">
