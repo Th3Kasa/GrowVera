@@ -54,7 +54,7 @@ export const POST: GuideContent = {
       paragraphs: [
         "Google says negative keywords let you exclude search terms from your campaigns and help you focus on only the keywords that matter to your customers.",
         "They do not work like normal keywords. A negative keyword is broad by default: your ad will not show if the search contains all of your negative keyword terms, even if the terms are in a different order. A negative phrase match blocks searches that contain your exact terms in the same order. A negative exact match blocks searches that contain your exact terms, in the same order, without extra words. Google also says negative keywords do not match close variants or other expansions.",
-        "Our reading of that last point: if you add one negative, such as the singular of a word, the plural and a common misspelling need their own entries. Our view on what to add: look at the actual searches that triggered your ads each week for the first month, and add the unwanted ones. Examples a solar installer might see are job searches, courses, do-it-yourself kits and second-hand panels. That list is a guess, so build yours from your own searches.",
+        "Google says negative keywords account for casing and misspellings automatically, so you do not add those separately. You do need to add synonyms and singular or plural versions yourself if you want to exclude them. Our view on what to add: look at the actual searches that triggered your ads each week for the first month, and add the unwanted ones. Examples a solar installer might see are job searches, courses, do-it-yourself kits and second-hand panels. That list is a guess, so build yours from your own searches.",
       ],
     },
     {

@@ -90,7 +90,8 @@ export const POST: GuideContent = {
       title: "Keep the consent record",
       paragraphs: [
         "ACMA says that under the Spam Act it is up to you to prove that a person gave consent. It says inferred consent is not as reliable as express consent, and that you cannot send an electronic message to ask for consent, because that is itself a marketing message. It says to keep a record of express consent: who gave it, when and how.",
-        "Our view, as a practice: put a tick box on your quote request form that names texts and emails, and store the tick with the date and time. A CRM can store the tick, the time and the wording with each contact, and [AI follow-up and CRM](/services/ai-follow-up-crm) is the service we offer for that. We could not confirm whether a form alone counts as consent without that wording, so we keep the wording on the form.",
+        "ACMA lists filling in a form and ticking a box on a website as ways to give express consent. It describes express consent as the person knowing and accepting that they will receive marketing emails or messages from you.",
+        "Our view, as a practice: put a tick box on your quote request form that names texts and emails, so the person can see what they are agreeing to. Store the tick, the date and time and the wording shown with each contact, in your own CRM or a spreadsheet. We have not seen ACMA say how much wording a form needs, so we keep it on the form.",
       ],
     },
     {
@@ -116,7 +117,7 @@ export const POST: GuideContent = {
   midCta: {
     afterSection: "channels",
     heading: "See what your enquiry path records",
-    body: "The free Scorecard looks at the route a homeowner takes to reach you, including the form and the first reply. It also checks your Google reviews and, as a bonus, what AI assistants say about you.",
+    body: "The free Scorecard checks the route a homeowner takes to reach you, including your enquiry form. If you tick the box and agree, it also times one test enquiry. It checks your Google reviews too and, as a bonus, what AI assistants say about you.",
   },
   questions: [
     {
@@ -125,7 +126,7 @@ export const POST: GuideContent = {
     },
     {
       q: "Can I text a homeowner who filled in my quote form?",
-      a: "ACMA says you need consent before sending marketing messages and that it is up to you to prove it. A tick box that names texts and emails, stored with the time, is the record we would keep. We could not confirm whether the form alone counts as consent.",
+      a: "ACMA says you need consent before sending marketing messages and that it is up to you to prove it. ACMA lists filling in a form and ticking a box on a website as ways to give express consent, and says the person must know and accept that they will receive marketing from you. A tick box that names texts and emails, stored with the time and the wording shown, is the record we would keep.",
     },
     {
       q: "Should the battery discount be in the quote?",

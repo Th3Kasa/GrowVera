@@ -92,7 +92,7 @@ export const POST: GuideContent = {
   midCta: {
     afterSection: "searches",
     heading: "Check the page your ducted enquiries land on",
-    body: "The free Scorecard follows the same path a homeowner does: the page, the form and the first reply. It also checks your Google reviews and, as a bonus, what AI assistants say about you.",
+    body: "The free Scorecard checks the page and form a homeowner meets. If you tick the box and agree, it also times one test enquiry. It checks your Google reviews too and, as a bonus, what AI assistants say about you.",
   },
   questions: [
     {
