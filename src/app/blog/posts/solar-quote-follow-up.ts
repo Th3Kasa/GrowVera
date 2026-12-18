@@ -75,7 +75,7 @@ export const POST: GuideContent = {
           [
             "Text and email",
             "ACMA says you must have consent from the person before sending marketing messages. After that, the message must identify the sender and make it easy to unsubscribe. ACMA gives 5 working days as the limit for honouring an unsubscribe request.",
-            "Whether a message about a quote the homeowner asked for counts as marketing. The page does not say. Our view is to treat it as marketing. Detail: [leads going cold](/leads-going-cold).",
+            "Whether a message about a quote the homeowner asked for counts as marketing. The page does not say. Our view is to treat it as marketing.",
           ],
           [
             "Phone call",
