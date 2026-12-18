@@ -178,7 +178,7 @@ export default function Guide({ content }: { content: GuideContent }) {
           )}
 
           <section aria-label="About the author" style={{ display: "flex", gap: "1rem", alignItems: "flex-start", marginTop: "2.5rem", maxWidth: "65ch" }}>
-            <img src="/founder/basem-2026-12-320.webp" alt="Basem, founder of GrowVera" width={112} height={112} loading="lazy" style={{ width: 112, height: 112, minWidth: 112, borderRadius: "50%", objectFit: "cover" }} />
+            <img src="/founder/basem-2026-12-v2-320.webp" alt="Basem, founder of GrowVera" width={136} height={136} loading="lazy" style={{ width: 136, height: 136, minWidth: 136, borderRadius: "50%", objectFit: "cover" }} />
             <div style={{ fontSize: "0.95rem", color: "var(--color-text-body)", lineHeight: 1.55 }}>
               <p style={{ margin: 0, fontWeight: 600, color: "var(--color-text)" }}>
                 <a href="/about" className="gv-link">{SITE.founderFirstName}</a>
