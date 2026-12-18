@@ -164,6 +164,9 @@ const PRIVATE_ROUTES: Record<string, string> = {
   "/admin": "operator dashboard, noindex in its page",
   "/admin/login": "operator sign-in, noindex in its layout",
   "/admin/queue": "operator letter queue (local store only), noindex in its page",
+  "/admin/clients": "operator client CRM and delivery tracker (D1), noindex in its page",
+  "/admin/support": "operator support inbox (D1), noindex in its page",
+  "/portal/support": "signed-in client support chat, noindex in its page",
   "/audit/received": "confirmation after a Scorecard request, noindex",
   "/book": "booking page every Talk to Basem link opens; noindex, follow, no canonical (WS1, 12 Dec 2026)",
   "/buy/success": "payment return page, noindex",
@@ -177,6 +180,8 @@ const PRIVATE_ROUTES: Record<string, string> = {
 const DYNAMIC_ROUTES: Record<string, string> = {
   "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
   "/count/[token]": "a Founding Offer client's private count page: noindex, out of the sitemap, disallowed in robots.txt",
+  "/admin/clients/[id]": "operator client detail page (D1): noindex, out of the sitemap, under /admin which robots.txt disallows",
+  "/admin/support/[clientId]": "operator view of one client's support channel (D1): noindex, out of the sitemap, under /admin which robots.txt disallows",
 };
 function pageRoutes(dir: string, prefix = ""): string[] {
   const routes: string[] = [];
