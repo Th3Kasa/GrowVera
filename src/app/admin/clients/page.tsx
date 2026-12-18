@@ -6,6 +6,7 @@ import { h1 } from "@/components/home/ui";
 import { CLIENT_STATUSES, TRADES, crmReady, loadBoard, type ClientStatus } from "@/lib/clientCrm";
 import { sydneyDate } from "@/lib/founding";
 import { portalReady } from "@/lib/portalAuth";
+import { inviteSendingOn } from "@/lib/portalInvite";
 import { createClientAction, inviteAction } from "./actions";
 import { Notice, Stat, Unavailable, aud, eyebrow, field, grid, label, muted, panel, primary } from "./ui";
 
@@ -112,7 +113,11 @@ async function Body({ filter }: { filter: ClientStatus | null }) {
 
       <div style={panel}>
         <p style={eyebrow}>Invite to the client portal</p>
-        {portalReady() ? (
+        {portalReady() && !inviteSendingOn() ? (
+          <p style={muted}>
+            Invitation emails are switched off: <code>PORTAL_INVITE_SEND</code> is not <code>on</code>. Until the owner switches it on, Invite and Reissue are refused and change nothing, so no client gets a login they were not told about.
+          </p>
+        ) : portalReady() ? (
           <form action={inviteAction} style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "flex-end" }}>
             <div style={{ flex: 1, minWidth: "16rem" }}>
               <label style={label}>Client&apos;s business email *</label>

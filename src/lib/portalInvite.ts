@@ -13,6 +13,10 @@
  * activity trail and never shown on an admin page. If the email cannot be sent, the login stays and the admin uses
  * "Reissue" to try again.
  *
+ * Sending is OFF unless PORTAL_INVITE_SEND is exactly "on". Unset, empty, misspelt or any other value means off, and
+ * then invite and reissue both stop before they read or write anything: no client record, no login, and no replaced
+ * password the client was never told about. Basem reviews client messages before anyone switches it on.
+ *
  * The wording of the email lives in renderInviteEmail below; the wording of the PDF lives in ops/portal-guide/guide.md.
  */
 import { addNote, createClient, crmReady, getClient, listClients, type ClientRec, type Err } from "./clientCrm";
@@ -82,8 +86,16 @@ export function loadGuide(base64: string = GUIDE_PDF_BASE64, expectedBytes: numb
 
 export const GUIDE_MISSING = "The PDF guide could not be loaded, so nothing was created or changed and no email was sent. Rebuild the guide (npm run portal:guide) and redeploy, then try again.";
 
+/** The one switch that lets invitation and reissue emails go to clients. Only the exact value "on" counts. */
+export const SEND_SWITCH = "PORTAL_INVITE_SEND";
+export const inviteSendingOn = (): boolean => process.env[SEND_SWITCH] === "on";
+export const SENDING_OFF = `Invitation emails are switched off (${SEND_SWITCH} is not "on"), so nothing was created or changed and no email was sent.`;
+
 export interface InviteOptions {
-  /** Build everything and return the email, but do not send it. Also on when PORTAL_INVITE_DRYRUN=1. */
+  /**
+   * Tests only (scripts/portal-test.ts): build the client, login and email but never send. The admin actions never pass
+   * it, so on the site an invite or reissue only writes anything when PORTAL_INVITE_SEND=on.
+   */
   dryRun?: boolean;
   now?: Date;
   /** The PDF bytes to attach. Tests pass them in (null = the guide could not be loaded); otherwise the bundled guide. */
@@ -115,9 +127,10 @@ async function deliver(client: ClientRec, issued: Issued, by: string, reissued: 
   const now = opts.now ?? new Date();
   const email = renderInviteEmail({ username: issued.user.fields.Username, tempPassword: issued.tempPassword, expiresAt: issued.expiresAt, reissued });
   const base = { ok: true as const, clientCode: client.fields.ClientId, username: issued.user.fields.Username, expiresAt: issued.expiresAt };
-  if (opts.dryRun || process.env.PORTAL_INVITE_DRYRUN === "1") {
+  if (opts.dryRun) {
     return { ...base, sent: false, rendered: { ...email, to: issued.user.fields.Username, attachment: GUIDE_FILENAME, attachmentBytes: guide.length } };
   }
+  if (!inviteSendingOn()) return bad(SENDING_OFF, 503); // unreachable: both callers check first; kept as a last guard
   const sent = await sendEmail(issued.user.fields.Username, email.subject, email.text, {
     redactRecipient: true,
     attachments: [{ filename: GUIDE_FILENAME, content: guide, contentType: "application/pdf" }],
@@ -131,6 +144,7 @@ async function deliver(client: ClientRec, issued: Issued, by: string, reissued: 
 export async function inviteByEmail(emailRaw: unknown, by: string, opts: InviteOptions = {}): Promise<InviteResult | Err> {
   const email = normaliseEmail(emailRaw);
   if (!email) return bad("Enter one valid email address.");
+  if (!opts.dryRun && !inviteSendingOn()) return bad(SENDING_OFF, 503);
   if (!crmReady()) return bad("the client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
   if (!portalReady()) return bad("the client portal needs CRM_BACKEND=d1, the 0018 migration and a PORTAL_SECRET of 32 or more characters", 503);
   const guide = guideFor(opts);
@@ -151,6 +165,7 @@ export async function inviteByEmail(emailRaw: unknown, by: string, opts: InviteO
 
 /** A new temporary password for a client who already has a login. `resetSecurity` also clears their authenticator app and passkeys. */
 export async function reissueForClient(codeOrId: string, by: string, opts: InviteOptions & { resetSecurity?: boolean } = {}): Promise<InviteResult | Err> {
+  if (!opts.dryRun && !inviteSendingOn()) return bad(SENDING_OFF, 503);
   if (!portalReady()) return bad("the client portal is not switched on", 503);
   const guide = guideFor(opts);
   if (!guide) return bad(GUIDE_MISSING, 500);

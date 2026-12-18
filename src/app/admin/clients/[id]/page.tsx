@@ -7,6 +7,7 @@ import { ACTIVITY_TYPES, CLIENT_STATUSES, crmReady, loadClientDetail } from "@/l
 import { SELLABLE_SERVICE_KEYS, SERVICES } from "@/lib/delivery/services";
 import { sydneyDate } from "@/lib/founding";
 import { findUserByClient, listCredentials, portalReady } from "@/lib/portalAuth";
+import { inviteSendingOn } from "@/lib/portalInvite";
 import { RESET_CONFIRM } from "@/lib/portalInviteAdmin";
 import { addEngagementAction, noteAction, reissueAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
 import { Notice, Unavailable, aud, buttonBase, eyebrow, field, grid, label, muted, panel, primary } from "../ui";
@@ -142,28 +143,34 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
                 : "Own password set."}{" "}
               Two-step sign-in {login.fields.TotpEnabled === 1 ? "on" : "not set up"} · {passkeys} passkey{passkeys === 1 ? "" : "s"}
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-              <form action={reissueAction} style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
-                <input type="hidden" name="code" value={c.ClientId} />
-                <button type="submit" style={buttonBase}>
-                  Reissue login
-                </button>
-                <span style={{ ...muted, fontSize: "0.78rem" }}>Emails a new temporary password (72 hours, works once) with the PDF guide and signs them out. Their two-step sign-in and passkeys stay.</span>
-              </form>
-              <form action={reissueAction} style={{ padding: "0.8rem 0.9rem", borderRadius: "0.6rem", border: "1px solid var(--color-danger-border-strong)", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                <input type="hidden" name="code" value={c.ClientId} />
-                <input type="hidden" name="reset" value="1" />
-                <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)" }}>
-                  <input type="checkbox" name="confirm" value={RESET_CONFIRM} required style={{ marginTop: "0.2rem" }} />
-                  I have checked with the client (for example a lost phone). This clears their authenticator app, recovery codes and passkeys, signs them out and emails a new temporary password. They set up two-step sign-in again.
-                </label>
-                <div>
-                  <button type="submit" style={{ ...buttonBase, color: "var(--color-danger)", borderColor: "var(--color-danger-border-strong)" }}>
-                    Reissue and reset two-step sign-in and passkeys
+            {!inviteSendingOn() ? (
+              <p style={muted}>
+                Invitation emails are switched off: <code>PORTAL_INVITE_SEND</code> is not <code>on</code>. Reissue is refused and changes nothing until the owner switches it on.
+              </p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+                <form action={reissueAction} style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
+                  <input type="hidden" name="code" value={c.ClientId} />
+                  <button type="submit" style={buttonBase}>
+                    Reissue login
                   </button>
-                </div>
-              </form>
-            </div>
+                  <span style={{ ...muted, fontSize: "0.78rem" }}>Emails a new temporary password (72 hours, works once) with the PDF guide and signs them out. Their two-step sign-in and passkeys stay.</span>
+                </form>
+                <form action={reissueAction} style={{ padding: "0.8rem 0.9rem", borderRadius: "0.6rem", border: "1px solid var(--color-danger-border-strong)", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <input type="hidden" name="code" value={c.ClientId} />
+                  <input type="hidden" name="reset" value="1" />
+                  <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)" }}>
+                    <input type="checkbox" name="confirm" value={RESET_CONFIRM} required style={{ marginTop: "0.2rem" }} />
+                    I have checked with the client (for example a lost phone). This clears their authenticator app, recovery codes and passkeys, signs them out and emails a new temporary password. They set up two-step sign-in again.
+                  </label>
+                  <div>
+                    <button type="submit" style={{ ...buttonBase, color: "var(--color-danger)", borderColor: "var(--color-danger-border-strong)" }}>
+                      Reissue and reset two-step sign-in and passkeys
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </>
         )}
       </div>

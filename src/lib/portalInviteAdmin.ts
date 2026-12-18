@@ -31,7 +31,7 @@ function okMessage(r: InviteResult, kind: "invite" | "reissue" | "reset"): strin
   const what = kind === "invite" ? "portal invitation" : kind === "reissue" ? "new portal login" : "new portal login with two-step sign-in and passkeys reset";
   return r.sent
     ? `${what} emailed to ${r.username} (temporary password expires 72 hours after sending)`
-    : `dry run, nothing sent: ${what} built for ${r.username} (PORTAL_INVITE_DRYRUN=1)`;
+    : `dry run, nothing sent: ${what} built for ${r.username}`;
 }
 
 /** "Invite to portal": one email address in, client record (if needed), login and invitation email out. */

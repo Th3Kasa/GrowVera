@@ -85,7 +85,7 @@ export const ENV_SPEC: EnvSpec[] = [
   e("PORTAL_SECRET", [V], false, "Worker secret, 32+ characters: encrypts portal two-step secrets and signs sessions. Unset = the portal and portal invites are off"),
   e("PORTAL_ORIGIN", [V], false, "passkey origin override for a preview host or localhost; defaults to NEXT_PUBLIC_SITE_URL"),
   e("PORTAL_RP_ID", [V], false, "passkey relying-party id override; defaults to the site host without www."),
-  e("PORTAL_INVITE_DRYRUN", [V], false, "exactly 1 = portal invitations and reissues are built but never emailed. Set it before PORTAL_SECRET, or the first invite sends"),
+  e("PORTAL_INVITE_SEND", [V], false, "exactly on = portal invitations and reissues are emailed to clients. Anything else (unset, empty, misspelt) = off, and invite and reissue change nothing. Owner switches it on after approving the wording"),
   e("SUPPORT_AGENT_ENABLED", [V], false, "exactly true lets the support chat assistant call a model (also needs ANTHROPIC_API_KEY and SUPPORT_AGENT_MODEL). Off by default: every message gets the hand-off reply"),
   e("SUPPORT_AGENT_MODEL", [V], false, "Anthropic model id for the support chat assistant; no default, so nothing is called until it is set"),
 

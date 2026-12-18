@@ -3,14 +3,15 @@
  * (src/lib/portalInvite.ts, src/lib/portalInviteAdmin.ts, the admin actions in src/app/admin/clients/actions.ts).
  *
  * D1 is stood in for by an in-memory SQLite database (node:sqlite, Node 22+) running the committed migrations.
- * Every invite is a DRY RUN (PORTAL_INVITE_DRYRUN=1 for the whole run, and dryRun:true on direct calls), there is no
- * SMTP password, and fetch throws: no email or network call can leave the process.
+ * PORTAL_INVITE_SEND is never "on" in this run, every call that gets as far as building an email passes dryRun:true,
+ * there is no SMTP password, and fetch throws: no email or network call can leave the process.
  *
  * Covers: the bundled guide PDF (same bytes as the public file, loads with atob, no file read or fetch at runtime); the
  * dry run; a second invite for the same email returns 409; the temporary password never reaches a log line, any D1 row,
  * the activity trail or an admin redirect; it works once and expires exactly 72 hours after issue; a missing guide stops
  * the invite before anything is written; Reissue and Reissue-with-reset; a reset needs its confirmation; and nobody who
- * fails the admin check can invite or reissue. Test names only: no real client data.
+ * fails the admin check can invite or reissue; sending is off unless PORTAL_INVITE_SEND is exactly "on" (unset, empty
+ * and wrong values all refuse invite and reissue before any write). Test names only: no real client data.
  *
  *   npm run portal:test
  */
@@ -21,8 +22,8 @@ import { createRequire } from "node:module";
 import { MIGRATION } from "./d1-schema";
 import { GUIDE_PDF, GUIDE_MODULE, guideModuleSource } from "./generate-portal-guide";
 
-Object.assign(process.env, { CRM_BACKEND: "d1", PORTAL_SECRET: "portal-test-only-secret-0123456789-abcdefghij", PORTAL_INVITE_DRYRUN: "1" });
-for (const k of ["ZOHO_SMTP_PASS", "SUPPORT_AGENT_ENABLED", "ANTHROPIC_API_KEY"]) delete process.env[k];
+Object.assign(process.env, { CRM_BACKEND: "d1", PORTAL_SECRET: "portal-test-only-secret-0123456789-abcdefghij" });
+for (const k of ["ZOHO_SMTP_PASS", "SUPPORT_AGENT_ENABLED", "ANTHROPIC_API_KEY", "PORTAL_INVITE_SEND", "PORTAL_INVITE_DRYRUN"]) delete process.env[k];
 let fetchCalls = 0;
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   fetchCalls++;
@@ -170,11 +171,10 @@ const userA = "owner@test-solar-a.example";
   assert.match(String(u.PasswordHash), /^pbkdf2\$100000\$/);
   assert.ok(!String(u.PasswordHash).includes(tempA), "only a hash is stored");
 
-  // PORTAL_INVITE_DRYRUN=1 alone (the switch the admin pages use) is a dry run too.
-  const env = must(await Invite.inviteByEmail("owner@test-solar-b.example", "Basem", { now: T0 }));
-  assert.equal(env.sent, false);
-  assert.ok(env.rendered);
-  temps.push(tempIn(env.rendered.text));
+  const b = must(await Invite.inviteByEmail("owner@test-solar-b.example", "Basem", { dryRun: true, now: T0 }));
+  assert.equal(b.sent, false);
+  assert.ok(b.rendered);
+  temps.push(tempIn(b.rendered.text));
   out("ok 2 dry run builds the invitation with the guide and sends nothing");
 }
 
@@ -317,48 +317,97 @@ const form = (o: Record<string, string>) => {
 
 // ===== 8. signed in as admin: the redirects carry fixed wording only, and a reset needs its confirmation
 {
-  const to = await Admin.adminInvite(form({ email: " Gate@Test.example " }), admin);
+  const dry = { dryRun: true };
+  const to = await Admin.adminInvite(form({ email: " Gate@Test.example " }), admin, dry);
   const gateCode = String(clientByEmail("gate@test.example")?.ClientId);
-  assert.equal(
-    to,
-    `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: portal invitation built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`,
-  );
+  assert.equal(to, `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: portal invitation built for gate@test.example")}`);
   assert.ok(userRow("gate@test.example"), "the login exists");
 
-  const dup = await Admin.adminInvite(form({ email: "gate@test.example" }), admin);
+  const dup = await Admin.adminInvite(form({ email: "gate@test.example" }), admin, dry);
   assert.ok(dup.startsWith("/admin/clients?error="));
   assert.match(decodeURIComponent(dup), /already has a portal login/);
-  assert.ok((await Admin.adminInvite(form({ email: "nope" }), admin)).startsWith("/admin/clients?error="));
+  assert.ok((await Admin.adminInvite(form({ email: "nope" }), admin, dry)).startsWith("/admin/clients?error="));
 
   // Reset without the confirmation (or with the wrong value) changes nothing.
   raw.prepare(`UPDATE "PortalUsers" SET "TotpEnabled" = 1 WHERE "Username" = ?`).run("gate@test.example");
   const hashBefore = userRow("gate@test.example")?.PasswordHash;
   for (const confirm of [undefined, "", "yes", "RESET"]) {
-    const r = await Admin.adminReissue(form({ code: gateCode, reset: "1", ...(confirm === undefined ? {} : { confirm }) }), admin);
+    const r = await Admin.adminReissue(form({ code: gateCode, reset: "1", ...(confirm === undefined ? {} : { confirm }) }), admin, dry);
     assert.ok(r.startsWith(`/admin/clients/${gateCode}?error=`), `confirm=${confirm} is refused`);
     assert.match(decodeURIComponent(r), /Nothing changed: tick the box/);
   }
   assert.equal(userRow("gate@test.example")?.PasswordHash, hashBefore);
   assert.equal(userRow("gate@test.example")?.TotpEnabled, 1);
 
-  const plain = await Admin.adminReissue(form({ code: gateCode }), admin);
-  assert.equal(plain, `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`);
+  const plain = await Admin.adminReissue(form({ code: gateCode }), admin, dry);
+  assert.equal(plain, `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login built for gate@test.example")}`);
   assert.notEqual(userRow("gate@test.example")?.PasswordHash, hashBefore);
   assert.equal(userRow("gate@test.example")?.TotpEnabled, 1);
 
-  const reset = await Admin.adminReissue(form({ code: gateCode, reset: "1", confirm: Admin.RESET_CONFIRM }), admin);
+  const reset = await Admin.adminReissue(form({ code: gateCode, reset: "1", confirm: Admin.RESET_CONFIRM }), admin, dry);
   assert.equal(
     reset,
-    `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login with two-step sign-in and passkeys reset built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`,
+    `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login with two-step sign-in and passkeys reset built for gate@test.example")}`,
   );
   assert.equal(userRow("gate@test.example")?.TotpEnabled, 0);
 
-  assert.ok((await Admin.adminReissue(form({ code: "" }), admin)).startsWith("/admin/clients?error="));
+  assert.ok((await Admin.adminReissue(form({ code: "" }), admin, dry)).startsWith("/admin/clients?error="));
   for (const u of [to, dup, plain, reset]) assert.doesNotMatch(decodeURIComponent(u), TEMP_SHAPE, "no password-shaped text in a redirect");
   out("ok 8 admin redirects carry fixed wording only; reset refused without its confirmation");
 }
 
-// ===== 9. no leaks, no sends, no network
+// ===== 9. sending is off unless PORTAL_INVITE_SEND is exactly "on": invite and reissue stop before any write
+{
+  const setSend = (v: string | undefined) => {
+    if (v === undefined) delete process.env.PORTAL_INVITE_SEND;
+    else process.env.PORTAL_INVITE_SEND = v;
+  };
+  const offValues: (string | undefined)[] = [undefined, "", "1", "true", "yes", "ON", "On", " on", "on ", "onn", "of", "0", "false"];
+  for (const v of offValues) {
+    setSend(v);
+    assert.equal(Invite.inviteSendingOn(), false, `PORTAL_INVITE_SEND=${JSON.stringify(v)} is off`);
+  }
+  setSend("on");
+  assert.equal(Invite.inviteSendingOn(), true, "exactly on is the only value that sends");
+  setSend(undefined);
+  // The old opt-out switch is gone from the code, so leaving it unset can no longer mean "send".
+  for (const f of ["src/lib/portalInvite.ts", "src/lib/portalInviteAdmin.ts", "src/lib/envSpec.ts", "src/app/admin/clients/actions.ts", ".env.example"]) {
+    assert.doesNotMatch(readFileSync(f, "utf8"), /PORTAL_INVITE_DRYRUN/, `${f} no longer mentions the old switch`);
+  }
+
+  const offUrl = (path: string) => `${path}?error=${encodeURIComponent(Invite.SENDING_OFF)}`;
+  for (const [i, v] of offValues.entries()) {
+    setSend(v);
+    const snapshot = everyRow();
+    const label = `PORTAL_INVITE_SEND=${JSON.stringify(v)}`;
+    // Library, as the admin actions call it (no dryRun): a new email, an existing client's email, a reissue, a reset.
+    for (const r of [
+      await Invite.inviteByEmail(`sending-off-${i}@test.example`, "Basem", { now: T0 }),
+      await Invite.inviteByEmail(userA, "Basem", { now: T0 }),
+      await Invite.reissueForClient(codeA, "Basem", { now: T0 }),
+      await Invite.reissueForClient(codeB, "Basem", { now: T0, resetSecurity: true }),
+    ]) {
+      const no = refused(r);
+      assert.equal(no.status, 503, label);
+      assert.equal(no.error, Invite.SENDING_OFF, label);
+    }
+    // Admin actions, signed in, with no test options: exactly what the site does.
+    assert.equal(await Admin.adminInvite(form({ email: `sending-off-${i}@test.example` }), admin), offUrl("/admin/clients"), label);
+    assert.equal(await Admin.adminReissue(form({ code: codeA }), admin), offUrl(Admin.clientPage(codeA)), label);
+    assert.equal(await Admin.adminReissue(form({ code: codeB, reset: "1", confirm: Admin.RESET_CONFIRM }), admin), offUrl(Admin.clientPage(codeB)), label);
+    assert.equal(everyRow(), snapshot, `${label}: no client, login, password, two-step, passkey or activity change`);
+  }
+  setSend(undefined);
+  assert.equal(clientByEmail("sending-off-0@test.example"), undefined, "no client record was made while sending was off");
+
+  // Both admin pages hide the Invite and Reissue forms while sending is off.
+  for (const f of ["src/app/admin/clients/page.tsx", "src/app/admin/clients/[id]/page.tsx"]) {
+    assert.match(readFileSync(f, "utf8"), /!inviteSendingOn\(\)/, `${f} checks the send switch`);
+  }
+  out(`ok 9 sending off for ${offValues.length} values (unset, empty, wrong case, misspelt, old-style): invite, reissue and reset refused, nothing written`);
+}
+
+// ===== 10. no leaks, no sends, no network
 {
   // 2 (dry run) + 1 (existing client) + 2 (expiry) + 3 (reissue, plain, reset); the admin actions in 8 never expose one.
   assert.equal(temps.length, 8, `collected ${temps.length} temporary passwords`);
@@ -374,7 +423,7 @@ const form = (o: Record<string, string>) => {
   assert.doesNotMatch(activity, TEMP_SHAPE, "no password-shaped text in the activity trail");
   assert.ok(!logged.some((l) => l.includes("[notify]")), "sendEmail was never called (it logs [notify] when there is no SMTP password)");
   assert.equal(fetchCalls, 0, "no network call");
-  out(`ok 9 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
+  out(`ok 10 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
 }
 
 setD1ForTests(null);
