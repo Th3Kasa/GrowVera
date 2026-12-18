@@ -204,7 +204,7 @@ ${queue.map((q) => `| ${q.key} | ${q.status} | ${q.signal ?? ""} | ${q.hold ?? "
 ${formatReport(lint)}
 \`\`\`
 `;
-  // The v2 three-email sequence (sending through Instantly) for the same leads: drafted from stored data,
+  // The v3 three-email sequence (sending through Instantly) for the same leads: drafted from stored data,
   // through the code gate (every date, domain and number in stored data, plus outreach:lint). Template sentence, no model.
   mkdirSync(join(batch, "sequences"), { recursive: true });
   const sequences: { leadId: string; verdict: "pass" | "held"; reasons: string[] }[] = [];
@@ -218,13 +218,13 @@ ${formatReport(lint)}
   }
   const seqPass = sequences.filter((x) => x.verdict === "pass").length;
   writeFileSync(join(batch, "REPORT.md"), `${report}
-## Sequence v2 (site-cold.v2, three emails each)
+## Sequence v3 (site-cold.v3, three emails each)
 
 ${seqPass} of ${sequences.length} sequences pass the code gate. Files: sequences/CODE-1.md to -3.md.
 ${sequences.filter((x) => x.verdict === "held").map((x) => `- ${x.leadId}: ${x.reasons.join("; ")}`).join("\n")}
 `);
   log(`Dry run: ${queue.length} first emails (${held} held, ${refused.length} addresses refused) in ${batch}`);
-  log(`outreach:lint ${lint.ok ? "PASS" : "FAIL"}; sequence v2: ${seqPass} of ${sequences.length} pass the code gate`);
+  log(`outreach:lint ${lint.ok ? "PASS" : "FAIL"}; sequence v3: ${seqPass} of ${sequences.length} pass the code gate`);
   return { store, batch, lint, queue, held, refused, sequences };
 }
 

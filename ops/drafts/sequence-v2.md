@@ -1,3 +1,5 @@
+> Superseded by `sequence-v3.md` (16 Dec 2026).
+
 # Cold email sequence v2 (template `site-cold.v2`)
 
 Written 12 Dec 2026 through the `growvera-copy` skill (the `cold-email` and `humanizer` base skills were not installed in the build session, so the overlay's rules were applied on their own). Basem approves the first 3 prospects' sequences before sending is automatic (`pipeline/leadgen/gates.ts`).

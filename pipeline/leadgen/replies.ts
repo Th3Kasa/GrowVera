@@ -7,7 +7,7 @@
 import type { LeadStore } from "./store";
 import { sendingHoursOk } from "./schedule";
 import { OPT_OUT } from "./outcomes";
-import type { ReplyKind } from "./types";
+import type { Email3Variant, ReplyKind } from "./types";
 
 const ONLY_THREE = /^\s*(3|three)\s*[.)]?\s*$/i;
 const ONLY_ONE = /^\s*1\s*[.)]?\s*$/;
@@ -18,15 +18,19 @@ const OOO_SUBJECT = /^\s*(automatic reply|out of office)\b/i;
 const YES_WORDS = /\b(yes|yep|sure|keen|interested|send (it|me|the)|go ahead|sounds good|happy to|call me|let'?s (talk|chat))\b/i;
 const NOT_NOW_WORDS = /\b(not (right )?now|maybe later|next (month|year|quarter)|after (christmas|the new year|january)|busy)\b/i;
 
-/** Decides what a reply says. `ownText` is the person's own words, quoted history removed. */
-export function classifyReply(ownText: string, subject = ""): { kind: ReplyKind; needsCheck: boolean } {
+/**
+ * Decides what a reply says. `ownText` is the person's own words, quoted history removed.
+ * `opts.email3Variant` is the email 3 variant sent to that lead (sequence v3): a bare "2" is a trial request
+ * only for "places_open"; otherwise (including unknown) it stays "not_now".
+ */
+export function classifyReply(ownText: string, subject = "", opts: { email3Variant?: Email3Variant } = {}): { kind: ReplyKind; needsCheck: boolean } {
   const text = ownText.trim();
   if (text === "") return { kind: "unclear", needsCheck: true };
   if (ONLY_THREE.test(text)) return { kind: "unsubscribe", needsCheck: false };
   if (OPT_OUT.test(text) || NO_WORDS.test(text)) return { kind: "unsubscribe", needsCheck: false };
   if (OOO_BODY.test(text) || OOO_SUBJECT.test(subject)) return { kind: "ooo", needsCheck: false };
   if (ONLY_ONE.test(text)) return { kind: "yes", needsCheck: true };
-  if (ONLY_TWO.test(text)) return { kind: "not_now", needsCheck: false };
+  if (ONLY_TWO.test(text)) return opts.email3Variant === "places_open" ? { kind: "trial", needsCheck: true } : { kind: "not_now", needsCheck: false };
   if (YES_WORDS.test(text)) return { kind: "yes", needsCheck: true };
   if (NOT_NOW_WORDS.test(text)) return { kind: "not_now", needsCheck: false };
   return { kind: "unclear", needsCheck: true };
@@ -59,13 +63,13 @@ export interface ReplySlaRow {
   breached: boolean;
 }
 
-/** Every reply that needs the owner (yes, not_now, unclear; not bounces), with business hours until it was answered. */
+/** Every reply that needs the owner (yes, trial, not_now, unclear; not bounces), with business hours until it was answered. */
 export function replySla(store: LeadStore, now: Date): ReplySlaRow[] {
   const events = store.events();
   const rows: ReplySlaRow[] = [];
   for (const e of events) {
     if (e.type !== "reply" || e.bounce) continue;
-    if (e.kind !== "yes" && e.kind !== "not_now" && e.kind !== "unclear") continue;
+    if (e.kind !== "yes" && e.kind !== "trial" && e.kind !== "not_now" && e.kind !== "unclear") continue;
     const repliedMs = Date.parse(e.at);
     const answer = events.find((a) => a.type === "answered" && a.leadId === e.leadId && Date.parse(a.at) >= repliedMs);
     const until = answer ? new Date(answer.at) : now;

@@ -75,13 +75,13 @@ Note: links earned this way are usually inside articles on outlets that vary in 
 
 | Target | Reason (15 Dec 2026) |
 |---|---|
-| SolarQuotes blog (https://www.solarquotes.com.au/blog/) | Not readable today (HTTP 503 on blog and about pages). Earlier note (12 Dec) says guest posts are not accepted; unverified. Recheck, and consider a data tip to the editor only. |
-| EcoGeneration (https://www.ecogeneration.com.au/) | Pages returned nothing readable; search results showed items only up to about March 2026, so recency fails; contact route unverified. |
-| Energy Magazine (https://www.energymagazine.com.au/) | Pages returned nothing readable; no December 2026 article found in search. |
-| Solar Choice (https://www.solarchoice.net.au/) | Fetch blocked (HTTP 403). Not a trade title in any case; a solar retailer and installer-network operator. |
-| Energy Matters (https://www.energymatters.com.au/) | Fetch blocked (403) on 12 Dec and again by search only; retailer-owned content, low fit. |
+| SolarQuotes blog (https://www.solarquotes.com.au/blog/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.solarquotes.com.au/robots.txt) allows the blog for a general crawler, but the blog page returned HTTP 503 (Retry-After 43200) again, so it is unscored. Earlier note (12 Dec) says guest posts are not accepted; unverified. Owner to read the site by hand before any approach. |
+| EcoGeneration (https://www.ecogeneration.com.au/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.ecogeneration.com.au/robots.txt) returned HTTP 202 with an empty body, so no permission could be read and no pages were fetched. Unscored. Earlier search results showed items only up to about March 2026 (recency likely fails); contact route unverified. |
+| Energy Magazine (https://www.energymagazine.com.au/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.energymagazine.com.au/robots.txt) returned HTTP 202 with an empty body, so no pages were fetched. Unscored. No December 2026 article found in earlier search. |
+| Solar Choice (https://www.solarchoice.net.au/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.solarchoice.net.au/robots.txt) returned HTTP 403, so no pages were fetched. Unscored. Not a trade title in any case; a solar retailer and installer-network operator. |
+| Energy Matters (https://www.energymatters.com.au/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.energymatters.com.au/robots.txt) returned a Cloudflare block page (HTTP 403), so no pages were fetched. Unscored. Retailer-owned content, low fit. |
 | Renew magazine (https://renew.org.au/renew-magazine/) | Consumer audience (sustainable homes), no editorial contact or submission route on the page; contact page blocked (403). Fails 1 and 7. |
-| Master Electricians Australia (https://www.masterelectricians.com.au/) | Site blocked (403); search showed articles dated April 2026 and Dec 2025 only, so recency fails and contact route unverified. |
+| Master Electricians Australia (https://www.masterelectricians.com.au/) | Blocked, not retried. Rechecked 15 Dec 2026: robots.txt (https://www.masterelectricians.com.au/robots.txt) allows the home page for a general crawler, but the home page returned HTTP 403 again, so it is unscored. Earlier search showed articles dated April 2026 and Dec 2025 only (recency likely fails); contact route unverified. |
 | NECA (https://www.neca.asn.au/) | No dated news and no solar or battery content on the home page. Fails 1, 4 and 6. |
 | Solar Accreditation Australia (https://saaustralia.com.au/) | Scores 4 of 7: passes 1, 5, 6, 7. News dated to 30 Nov 2026 and a contact page at https://saaustralia.com.au/contact-us/ , but no named authors, no outside links, and no route for third-party guides seen. Revisit if a resources page lists outside guides. |
 | AIRAH (https://www.airah.org.au/) | Scores below 5. Its news page showed 8 Dec 2026 then 10 Jun 2026; its resource links are to its own products; partner programs page not read, so pricing is unverified (criterion 5). Reach AIRAH through HVAC&R News (B2). |
@@ -108,5 +108,5 @@ Note: links earned this way are usually inside articles on outlets that vary in 
 1. The owner picks targets from groups A to E, and rechecks any unverified fact on the target's site first.
 2. Nothing is pitched until the study data exists for data pitches. The rebate explainer and guides can be offered now to groups C and D.
 3. Drafts go into `docs/growth/outreach-drafts/` only after the owner's go. The owner sends every message.
-4. Retry the excluded outlets that were unreadable today (SolarQuotes, EcoGeneration, Energy Magazine, Solar Choice, Master Electricians Australia, SourceBottle) and recheck SourceBottle pricing and AU coverage.
+4. The six outlets that refused automated reads were rechecked on 15 Dec 2026 and stayed blocked (not retried, per the owner's rule). Read them by hand if wanted. Still to recheck: SourceBottle pricing and AU coverage.
 5. When a link is earned, add it to the monthly verification crawl (strategy section 7).

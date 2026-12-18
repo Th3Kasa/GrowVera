@@ -1,20 +1,20 @@
 /**
- * Offline tests for the cold sequence v2 builder (sequence.ts). Fixture leads
+ * Offline tests for the cold sequence v3 builder (sequence.ts). Fixture leads
  * from pipeline/leadgen/fixtures, the dry-run sender, and a fake route: no
  * network, no keys.
  */
 import assert from "node:assert/strict";
+import { classifyReply } from "../replies";
 import { candidates } from "../fixtures";
 import { findingMatchesData } from "../gates";
 import { DRY_RUN_SENDER, longDate } from "../letters";
-import { checkSequence, gateExtras, buildSequence, draftSequence, PROMPT_VERSION, rebateLine, rewordCheck, SEQUENCE_TEMPLATE, type SequenceOptions } from "../sequence";
+import { checkSequence, gateExtras, buildSequence, draftSequence, email3Variant, PROMPT_VERSION, rebateLine, SEQUENCE_TEMPLATE, type SequenceOptions } from "../sequence";
 import { sydneyYmd } from "../schedule";
 import type { Lead, Signal } from "../types";
-import type { RouteOpts, RouteResult } from "../../llmRoute";
 import { lintBatch } from "../../../src/lib/outreachLint";
+import { OFFER_FEASIBILITY_FRAGMENT, OFFER_HOW_IT_WORKS, OFFER_PLACES_LINE, OFFER_REBATE_LINE, OFFER_TEST_ENQUIRY_FRAGMENT, OFFER_TRIAL_ASK, OFFER_WHAT_WE_DO } from "../../../src/lib/offerSentences";
 
 const NOW = new Date("2026-12-12T00:00:00Z");
-const TEMPLATE_SENTENCE_TAIL = "a homeowner decides to call for a quote.";
 
 /** A lead built the way auto.ts builds one, from a fixture row. */
 function fixtureLead(slug: string, id: string, signals: Signal[], phones: string[]): Lead {
@@ -73,18 +73,6 @@ async function lintOk(lead: Lead, drafts: string[], today = sydneyYmd(NOW)): Pro
 
 const subjectOf = (d: string) => d.match(/^subject: (.*)$/m)![1];
 
-/** A fake route: runs the caller's check on a fixed reply, like the real route does on one rung. */
-function fakeRoute(reply: string, model = "claude-haiku-5-5") {
-  const seen: RouteOpts[] = [];
-  const route = async (o: RouteOpts): Promise<RouteResult> => {
-    seen.push(o);
-    const reason = o.check(reply);
-    if (reason) return { ok: false, reason, attempts: [] };
-    return { ok: true, text: reply, rung: "haiku", model, attempts: [] };
-  };
-  return { route, seen };
-}
-
 export async function run(): Promise<void> {
   // ---- three drafts per lead; each passes the lint (dry-run path) and the data gate
   for (const lead of [solar(), hvac(), hvacForm()]) {
@@ -93,15 +81,16 @@ export async function run(): Promise<void> {
     assert.equal(drafting.verdict, "pass", `${lead.id}: ${drafting.reasons.join("; ")}`);
     assert.equal(drafting.model, "template");
     assert.equal(drafting.promptVersion, PROMPT_VERSION);
+    assert.equal(drafting.step3Variant, "no_places", "default variant is recorded");
     await lintOk(lead, drafts);
     const extra = gateExtras(opts(lead));
     drafts.forEach((d) => {
       const g = findingMatchesData(d, lead, extra);
       assert.ok(g.ok, `${lead.id}: ${g.reasons.join("; ")}`);
       assert.ok(d.includes(`template: ${SEQUENCE_TEMPLATE}`), "template front matter");
-      assert.ok(!d.includes("model may reword"), "the annotation is never printed");
+      assert.ok(!/\b(has to|decides)\b/.test(d), "no interpretive sentence");
       assert.ok(d.includes(`Reply "no" and I'll stop emailing you, or unsubscribe: {{unsubscribe_url}}`), "footer carries the opt-out line");
-      assert.ok(!/https?:\/\//.test(d), "no link in a v2 cold email");
+      assert.ok(!/https?:\/\//.test(d), "no link in a v3 cold email");
     });
   }
 
@@ -119,7 +108,16 @@ export async function run(): Promise<void> {
     assert.equal(subjectOf(drafts[2]), "last one from me");
   }
 
-  // ---- email 3: numbered breakup
+  // ---- email 1: intro, finding sentence only, v3 Scorecard line
+  {
+    const lead = solar();
+    const [e1] = buildSequence(lead, opts(lead));
+    assert.ok(e1.includes(`I'm Basem from GrowVera. ${OFFER_WHAT_WE_DO}`), "intro sentence");
+    assert.ok(e1.includes(`Want a free Scorecard? I do it by hand: ${OFFER_TEST_ENQUIRY_FRAGMENT}, who's advertising near you, how your site and reviews look on a phone, and ${OFFER_FEASIBILITY_FRAGMENT}. Just reply "yes".`), "Scorecard line");
+    assert.ok(!e1.includes("copy it out") && !e1.includes("small fix"), "no interpretive sentence");
+  }
+
+  // ---- email 3: numbered breakup, two variants (default: no places open)
   {
     const lead = hvac();
     const [, , e3] = buildSequence(lead, opts(lead));
@@ -127,6 +125,21 @@ export async function run(): Promise<void> {
     assert.ok(e3.includes("2 - not now, try me in a few months"), "numbered line 2");
     assert.ok(e3.includes("3 - stop emailing me"), "numbered line 3");
     assert.ok(e3.includes("Last email from me about western-air-ducted.example."), "breakup names the domain");
+    assert.ok(!/trial|60|10-visit/.test(e3), "the default variant never mentions the trial");
+    assert.equal(email3Variant({}), "no_places");
+    assert.equal(email3Variant({ trialPlaceOpen: false }), "no_places");
+
+    const open = opts(lead, { trialPlaceOpen: true });
+    const { drafts, drafting } = await draftSequence(lead, open);
+    assert.equal(drafting.step3Variant, "places_open", "variant recorded with the step");
+    assert.equal(drafting.verdict, "pass", drafting.reasons.join("; "));
+    assert.ok(drafts[2].includes(OFFER_PLACES_LINE), "trial sentence");
+    assert.ok(drafts[2].includes(`2 - ${OFFER_TRIAL_ASK}`), "trial option");
+    assert.ok(!drafts[2].includes("not now, try me"), "no not-now option");
+    await lintOk(lead, drafts);
+    // The recorded variant drives the reply mapping of a bare "2".
+    assert.deepEqual(classifyReply("2", "", { email3Variant: drafting.step3Variant }), { kind: "trial", needsCheck: true });
+    assert.deepEqual(classifyReply("2", "", { email3Variant: "no_places" }), { kind: "not_now", needsCheck: false });
   }
 
   // ---- Tier A: walk-through line in email 1, no link
@@ -147,73 +160,35 @@ export async function run(): Promise<void> {
     const withPhone = buildSequence(solar(), opts(solar()))[0];
     assert.ok(withPhone.includes("The number on the home page, 02 5550 0101, is plain text"), "formatted phone");
     const noPhone = buildSequence(hvac(), opts(hvac()))[0];
-    assert.ok(noPhone.includes("so someone on a mobile can't ring you with one tap."), "no phone on the page: the template line");
+    assert.ok(noPhone.includes("The home page has no tap-to-call link."), "no phone on the page: the template line");
     assert.ok(!/02 5550/.test(noPhone.split("I found this address")[0]), "no phone is invented in the body (the sender block has its own)");
   }
 
-  // ---- email 2: an AI check from the last 7 days is quoted; a tampered date is held
-  {
-    const lead = solar();
-    const ai = { assistant: "ChatGPT", prompt: "best solar installer in Penrith", date: "2026-12-10", namedCount: 3 };
-    const drafts = buildSequence(lead, opts(lead, { ai }));
-    assert.equal(subjectOf(drafts[1]), "asked chatgpt", "email 2 subject from the assistant");
-    assert.ok(drafts[1].includes(`On ${longDate("2026-12-10")} I asked ChatGPT: "best solar installer in Penrith". It named 3 installers.`), "email 2 quotes the stored answer");
-    // Naming an assistant is an engine claim: the gate holds it unless PUBLIC_ENGINES allows that engine.
-    const savedEngines = process.env.PUBLIC_ENGINES;
-    try {
-      delete process.env.PUBLIC_ENGINES;
-      const hidden = await checkSequence(lead, drafts, opts(lead, { ai }));
-      assert.equal(hidden.verdict, "held");
-      assert.ok(hidden.reasons.some((r) => r.includes("engine not in PUBLIC_ENGINES: ChatGPT")), hidden.reasons.join("; "));
-      process.env.PUBLIC_ENGINES = "ChatGPT";
-      const { verdict, reasons } = await checkSequence(lead, drafts, opts(lead, { ai }));
-      assert.equal(verdict, "pass", reasons.join("; "));
-      await lintOk(lead, drafts);
-    } finally {
-      if (savedEngines === undefined) delete process.env.PUBLIC_ENGINES;
-      else process.env.PUBLIC_ENGINES = savedEngines;
-    }
-
-    // An AI answer older than 7 days is not used.
-    const stale = buildSequence(lead, opts(lead, { ai: { ...ai, date: "2026-11-01" } }));
-    assert.equal(subjectOf(stale[1]), subjectOf(buildSequence(lead, opts(lead))[1]), "stale AI check falls back to the second finding");
-    assert.ok(!stale[1].includes("ChatGPT"), "stale AI answer is not quoted");
-  }
-
-  // ---- email 2: the second stored finding when there is no AI check
+  // ---- email 2: rebate line (solar only), "What we do" line, no AI variant
   {
     const lead = solar();
     const [, e2] = buildSequence(lead, opts(lead));
-    assert.ok(e2.includes(`One more thing from the same check on ${longDate(at)}. I couldn't find a quote or enquiry form on the home page.`), "second finding");
-    assert.equal(subjectOf(e2), "nepean-sun-solar.example quote form", "subject follows the second finding");
-    await lintOk(lead, buildSequence(lead, opts(lead)));
+    assert.ok(e2.includes(OFFER_REBATE_LINE), "solar email 2 carries the rebate line");
+    assert.ok(e2.includes(`What we do, in one sentence: ${OFFER_HOW_IT_WORKS}.`), "what we do");
+    assert.ok(e2.includes('If that\'s useful, I\'ll send the free Scorecard first. Just reply "yes".'));
+    const [, , e3] = buildSequence(lead, opts(lead));
+    assert.ok(!e3.includes("rebate"), "no rebate line in email 3");
+    const h = hvac();
+    const [, bump] = buildSequence(h, opts(h));
+    assert.ok(!bump.includes("rebate"), "HVAC gets no rebate line");
+    assert.ok(bump.includes("A quick follow-up on my note about western-air-ducted.example"), "bump when there is no second finding");
+    assert.ok(bump.includes("What we do, in one sentence"), "bump carries the what-we-do line");
+    assert.ok(!/asked |ChatGPT/.test(e2 + bump), "no AI check in email 2");
+    await lintOk(h, buildSequence(h, opts(h)));
   }
 
-  // ---- reword: a model sentence with a digit, "!" or a domain is rejected, the template kept
-  for (const bad of ["Fixing this takes about 2 hours.", "Nice work on the site!", "It is a small fix. It sits where people call.", "See nepean-sun-solar.example for the detail.", "Guaranteed to get you more jobs."]) {
-    const lead = solar();
-    const { route, seen } = fakeRoute(bad);
-    const { drafts, drafting } = await draftSequence(lead, opts(lead), { route });
-    assert.equal(drafting.model, "template", `rejected: ${bad}`);
-    assert.ok(drafts[0].includes(TEMPLATE_SENTENCE_TAIL), `template kept after: ${bad}`);
-    assert.equal(seen.length, 1);
-  }
-
-  // ---- reword: a good model sentence is used and drafting.model names the model
+  // ---- email 2: the second stored finding 
   {
     const lead = solar();
-    const good = "Fixing that is a small job, and it sits where most people reach for the phone.";
-    const { route, seen } = fakeRoute(good, "claude-sonnet-5-5");
-    const { drafts, drafting } = await draftSequence(lead, opts(lead), { route });
-    assert.equal(drafting.model, "claude-sonnet-5-5");
-    assert.equal(drafting.verdict, "pass", drafting.reasons.join("; "));
-    assert.ok(drafts[0].includes(good), "the model sentence is in email 1");
-    assert.ok(!drafts[0].includes(TEMPLATE_SENTENCE_TAIL), "the template sentence is replaced");
-    await lintOk(lead, drafts);
-    // The reword prompt carries no business name or domain.
-    const prompt = seen[0].prompt;
-    assert.ok(!prompt.includes("nepean-sun-solar") && !prompt.includes(lead.site.identity.name!), "no name or domain in the reword prompt");
-    assert.equal(seen[0].task, "cold-reword");
+    const [, e2] = buildSequence(lead, opts(lead));
+    assert.ok(e2.includes(`One more thing from the same check on ${longDate(at)}. I couldn't find a quote or enquiry form on the home page.\n`), "second finding, sentence only");
+    assert.equal(subjectOf(e2), "nepean-sun-solar.example quote form", "subject follows the second finding");
+    await lintOk(lead, buildSequence(lead, opts(lead)));
   }
 
   // ---- a tampered date in a draft holds the sequence
@@ -243,12 +218,6 @@ export async function run(): Promise<void> {
     assert.equal(rebateLine("hvac", NOW, lines), "", "another trade gets no line");
     assert.equal(rebateLine("solar", new Date("2027-01-01T00:00:00Z"), lines), "", "a line past its date is not used");
   }
-
-  // ---- reword check rules
-  assert.equal(rewordCheck("It is a small fix, and it sits right where a homeowner decides to call for a quote."), null);
-  assert.ok(rewordCheck("It is 1 fix."));
-  assert.ok(rewordCheck("Done. Now."));
-  assert.ok(rewordCheck(""));
 
   console.log("sequence tests: ok");
 }

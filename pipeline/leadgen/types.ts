@@ -112,7 +112,10 @@ export interface Lead {
 }
 
 /** What a reply says, decided by code first (replies.ts); anything unclear is treated as an opt-out. */
-export type ReplyKind = "yes" | "not_now" | "no" | "unsubscribe" | "ooo" | "unclear";
+/** The email 3 variant a lead was sent (sequence.ts): "places_open" offers the trial, "no_places" does not. */
+export type Email3Variant = "places_open" | "no_places";
+
+export type ReplyKind = "yes" | "trial" | "not_now" | "no" | "unsubscribe" | "ooo" | "unclear";
 
 export type QueueStatus = "pending_review" | "approved" | "printed" | "posted" | "rejected" | "cancelled";
 export type Step = "letter" | "call" | "email" | "followup1" | "followup2";
@@ -135,7 +138,7 @@ export interface QueueItem {
    */
   sequence?: string[];
   /** Model and prompt version that wrote the drafts, and the code gate's verdict (sequence.ts). */
-  drafting?: { model: string; promptVersion: string; verdict: "pass" | "held"; reasons: string[] };
+  drafting?: { model: string; promptVersion: string; verdict: "pass" | "held"; reasons: string[]; /** Email 3 variant drafted (v3); replies.ts maps a bare "2" by it. */ step3Variant?: Email3Variant };
   /** Last outreach:lint result for this exact draft (sha256). Approve/print/post need ok on the current draft. */
   lint?: { ok: boolean; at: string; draftSha: string; report: string };
   /** Set when there is no postal address: held, never auto-scheduled. */
