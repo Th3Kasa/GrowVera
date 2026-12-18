@@ -5,7 +5,8 @@ import { isAdminRequest } from "@/lib/adminGuard";
 import { h1 } from "@/components/home/ui";
 import { CLIENT_STATUSES, TRADES, crmReady, loadBoard, type ClientStatus } from "@/lib/clientCrm";
 import { sydneyDate } from "@/lib/founding";
-import { createClientAction } from "./actions";
+import { portalReady } from "@/lib/portalAuth";
+import { createClientAction, inviteAction } from "./actions";
 import { Notice, Stat, Unavailable, aud, eyebrow, field, grid, label, muted, panel, primary } from "./ui";
 
 export const metadata: Metadata = { title: "Clients — GrowVera", robots: { index: false, follow: false } };
@@ -108,6 +109,28 @@ async function Body({ filter }: { filter: ClientStatus | null }) {
           </div>
         </div>
       )}
+
+      <div style={panel}>
+        <p style={eyebrow}>Invite to the client portal</p>
+        {portalReady() ? (
+          <form action={inviteAction} style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "flex-end" }}>
+            <div style={{ flex: 1, minWidth: "16rem" }}>
+              <label style={label}>Client&apos;s business email *</label>
+              <input name="email" type="email" required maxLength={200} autoComplete="off" style={field} />
+            </div>
+            <button type="submit" style={primary}>
+              Invite to portal
+            </button>
+            <p style={{ ...muted, fontSize: "0.78rem", width: "100%", margin: 0 }}>
+              Uses the client with this business email, or creates one. Makes their login (a temporary password that works once and expires after 72 hours) and emails it with the PDF guide. The temporary password is never shown here. A client who already has a login: open them and use Reissue.
+            </p>
+          </form>
+        ) : (
+          <p style={muted}>
+            The client portal is not switched on here: it needs <code>CRM_BACKEND=d1</code>, the 0018 migration and a <code>PORTAL_SECRET</code> of 32 or more characters (set by the owner).
+          </p>
+        )}
+      </div>
 
       <details style={panel}>
         <summary style={{ ...eyebrow, cursor: "pointer", marginBottom: 0 }}>Add a client</summary>

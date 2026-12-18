@@ -6,7 +6,9 @@ import { h1 } from "@/components/home/ui";
 import { ACTIVITY_TYPES, CLIENT_STATUSES, crmReady, loadClientDetail } from "@/lib/clientCrm";
 import { SELLABLE_SERVICE_KEYS, SERVICES } from "@/lib/delivery/services";
 import { sydneyDate } from "@/lib/founding";
-import { addEngagementAction, noteAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
+import { findUserByClient, listCredentials, portalReady } from "@/lib/portalAuth";
+import { RESET_CONFIRM } from "@/lib/portalInviteAdmin";
+import { addEngagementAction, noteAction, reissueAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
 import { Notice, Unavailable, aud, buttonBase, eyebrow, field, grid, label, muted, panel, primary } from "../ui";
 
 export const metadata: Metadata = { title: "Client — GrowVera", robots: { index: false, follow: false } };
@@ -23,6 +25,9 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
   if (!d) notFound();
   const c = d.client.fields;
   const now = Date.now();
+  const portalOn = portalReady();
+  const login = portalOn ? await findUserByClient(d.client.id) : null;
+  const passkeys = login ? (await listCredentials(login.id)).filter((p) => !!p.fields.PublicKey).length : 0;
 
   return (
     <Shell>
@@ -107,6 +112,60 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
             </button>
           </div>
         </form>
+      </div>
+
+      <div style={panel}>
+        <p style={eyebrow}>Client portal login</p>
+        {!portalOn ? (
+          <p style={muted}>
+            The client portal is not switched on here: it needs <code>CRM_BACKEND=d1</code>, the 0018 migration and a <code>PORTAL_SECRET</code> of 32 or more characters (set by the owner).
+          </p>
+        ) : !login ? (
+          <p style={muted}>
+            No portal login yet. Invite them from the{" "}
+            <Link href="/admin/clients" style={{ color: "var(--color-accent)" }}>
+              client list
+            </Link>{" "}
+            with their business email{c.ContactEmail ? ` (${c.ContactEmail})` : ""}.
+          </p>
+        ) : (
+          <>
+            <p style={{ ...muted, lineHeight: 1.7, marginBottom: "0.9rem" }}>
+              Username <strong>{login.fields.Username}</strong> · {login.fields.Status} · created {day(login.fields.CreatedAt)} · last sign-in {day(login.fields.LastLoginAt)}
+              <br />
+              {login.fields.MustChange === 1
+                ? login.fields.TempUsedAt
+                  ? "Temporary password used; password change not finished."
+                  : login.fields.TempExpiresAt && new Date(login.fields.TempExpiresAt).getTime() <= now
+                    ? `Temporary password expired ${day(login.fields.TempExpiresAt)}, unused: reissue to send a new one.`
+                    : `Waiting for first sign-in; temporary password expires ${day(login.fields.TempExpiresAt)}.`
+                : "Own password set."}{" "}
+              Two-step sign-in {login.fields.TotpEnabled === 1 ? "on" : "not set up"} · {passkeys} passkey{passkeys === 1 ? "" : "s"}
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+              <form action={reissueAction} style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "center" }}>
+                <input type="hidden" name="code" value={c.ClientId} />
+                <button type="submit" style={buttonBase}>
+                  Reissue login
+                </button>
+                <span style={{ ...muted, fontSize: "0.78rem" }}>Emails a new temporary password (72 hours, works once) with the PDF guide and signs them out. Their two-step sign-in and passkeys stay.</span>
+              </form>
+              <form action={reissueAction} style={{ padding: "0.8rem 0.9rem", borderRadius: "0.6rem", border: "1px solid var(--color-danger-border-strong)", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                <input type="hidden" name="code" value={c.ClientId} />
+                <input type="hidden" name="reset" value="1" />
+                <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)" }}>
+                  <input type="checkbox" name="confirm" value={RESET_CONFIRM} required style={{ marginTop: "0.2rem" }} />
+                  I have checked with the client (for example a lost phone). This clears their authenticator app, recovery codes and passkeys, signs them out and emails a new temporary password. They set up two-step sign-in again.
+                </label>
+                <div>
+                  <button type="submit" style={{ ...buttonBase, color: "var(--color-danger)", borderColor: "var(--color-danger-border-strong)" }}>
+                    Reissue and reset two-step sign-in and passkeys
+                  </button>
+                </div>
+              </form>
+            </div>
+          </>
+        )}
       </div>
 
       {d.engagements.map((e) => {

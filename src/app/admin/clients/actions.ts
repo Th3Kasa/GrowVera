@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdminRequest } from "@/lib/adminGuard";
 import * as crm from "@/lib/clientCrm";
+import { ADMIN_LOGIN, adminInvite, adminReissue } from "@/lib/portalInviteAdmin";
 
 /** The only admin. Every write is recorded against this name in ClientActivity and the stage row. */
 const BY = "Basem";
@@ -106,4 +107,24 @@ export async function startCycleAction(fd: FormData): Promise<void> {
 
 export async function noteAction(fd: FormData): Promise<void> {
   await act(detail(fd), "note added", () => withClient(text(fd, "code"), (c) => crm.addNote(c, text(fd, "type"), text(fd, "summary"), BY)));
+}
+
+/**
+ * Portal onboarding. The admin check (isAdminRequest) runs first inside adminInvite / adminReissue
+ * (src/lib/portalInviteAdmin.ts); the returned address never carries the temporary password.
+ */
+export async function inviteAction(fd: FormData): Promise<void> {
+  const to = await adminInvite(fd, isAdminRequest);
+  if (to !== ADMIN_LOGIN) revalidatePath("/admin/clients");
+  redirect(to);
+}
+
+/** Reissue login; with reset=1 and confirm=reset it also clears two-step sign-in and passkeys. */
+export async function reissueAction(fd: FormData): Promise<void> {
+  const to = await adminReissue(fd, isAdminRequest);
+  if (to !== ADMIN_LOGIN) {
+    revalidatePath("/admin/clients");
+    revalidatePath(detail(fd));
+  }
+  redirect(to);
 }
