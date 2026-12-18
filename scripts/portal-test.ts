@@ -11,7 +11,10 @@
  * the activity trail or an admin redirect; it works once and expires exactly 72 hours after issue; a missing guide stops
  * the invite before anything is written; Reissue and Reissue-with-reset; a reset needs its confirmation; and nobody who
  * fails the admin check can invite or reissue; sending is off unless PORTAL_INVITE_SEND is exactly "on" (unset, empty
- * and wrong values all refuse invite and reissue before any write). Test names only: no real client data.
+ * and wrong values all refuse invite and reissue before any write); one login per email and per client, enforced by unique
+ * indexes, so a double submit makes one login, and a failed read refuses the create; passkey sign-in options answer 503
+ * from the route and store nothing while the portal is off, and are limited per address while on. Test names only: no
+ * real client data.
  *
  *   npm run portal:test
  */
@@ -407,7 +410,97 @@ const form = (o: Record<string, string>) => {
   out(`ok 9 sending off for ${offValues.length} values (unset, empty, wrong case, misspelt, old-style): invite, reissue and reset refused, nothing written`);
 }
 
-// ===== 10. no leaks, no sends, no network
+// ===== 10. one login per email and per client, enforced by the database, and a failed read refuses instead of passing
+{
+  const countUsers = () => rowsOf("PortalUsers").length;
+  // The unique indexes exist in the committed schema (0001, and 0018 which must match it).
+  const indexes = raw.prepare(`SELECT name, sql FROM sqlite_master WHERE type='index' AND tbl_name='PortalUsers'`).all() as { name: string; sql: string }[];
+  for (const name of ["portal_users_username", "portal_users_client"]) {
+    assert.match(indexes.find((i) => i.name === name)?.sql ?? "", /^CREATE UNIQUE INDEX/, `${name} is a unique index`);
+  }
+  assert.match(readFileSync("migrations/0018_client_portal.sql", "utf8"), /CREATE UNIQUE INDEX IF NOT EXISTS "portal_users_username"[\s\S]*CREATE UNIQUE INDEX IF NOT EXISTS "portal_users_client"/, "0018 makes both indexes unique");
+
+  // Through the store, a second row for the same username or the same client is refused by the database itself.
+  const first = must(await Auth.createPortalUser("recUniqueA", "unique-a@test.example", T0));
+  const before = countUsers();
+  assert.equal((await createRecords(TABLES.portalUsers(), [{ ClientId: "recUniqueOther", Username: "unique-a@test.example" }])).length, 0, "same username refused by the index");
+  assert.equal((await createRecords(TABLES.portalUsers(), [{ ClientId: "recUniqueA", Username: "unique-other@test.example" }])).length, 0, "same client refused by the index");
+  assert.equal(countUsers(), before, "no second row written");
+  assert.ok(first.user.id);
+
+  // A double submit: two creates at once for the same client and email make exactly one login.
+  const both = await Promise.all([Auth.createPortalUser("recUniqueB", "unique-b@test.example", T0), Auth.createPortalUser("recUniqueB", "unique-b@test.example", T0)]);
+  assert.equal(both.filter((r) => r.ok).length, 1, "exactly one of two simultaneous creates succeeds");
+  const lost = refused(both.find((r) => !r.ok)!);
+  assert.equal(lost.code, "bad-input", "the loser is told a login exists (maps to 409 in inviteByEmail)");
+  assert.equal(rowsOf("PortalUsers").filter((r) => r.Username === "unique-b@test.example").length, 1, "one row for that email");
+
+  // Two simultaneous invites of a brand-new email through the library: one dry-run email built, the other refused.
+  const pair = await Promise.all([
+    Invite.inviteByEmail("unique-c@test.example", "Basem", { dryRun: true, now: T0 }),
+    Invite.inviteByEmail("unique-c@test.example", "Basem", { dryRun: true, now: T0 }),
+  ]);
+  assert.equal(pair.filter((r) => r.ok).length, 1, "only one of two simultaneous invites builds an email");
+  assert.equal(rowsOf("PortalUsers").filter((r) => r.Username === "unique-c@test.example").length, 1, "one login for the double-submitted invite");
+
+  // When the read of PortalUsers fails, the existence check refuses instead of reading the failure as "no login yet".
+  const failingReads = {
+    ...h.db,
+    prepare: (q: string) => (/^SELECT[\s\S]*"PortalUsers"/i.test(q) ? { ...h.db.prepare(q), bind: () => ({ all: async () => { throw new Error("simulated read failure"); } }), all: async () => { throw new Error("simulated read failure"); } } : h.db.prepare(q)),
+  };
+  setD1ForTests(failingReads as never);
+  const atFailure = countUsers();
+  const r = refused(await Auth.createPortalUser("recUniqueD", "unique-d@test.example", T0));
+  setD1ForTests(h.db as never);
+  assert.equal(r.code, "unavailable", "a failed read refuses the create");
+  assert.equal(countUsers(), atFailure, "nothing written when the existence check could not run");
+  out("ok 10 unique logins: the database refuses a second row per email and per client; a double submit makes one login; a failed read refuses");
+}
+
+// ===== 11. passkey sign-in options: refused while the portal is off, limited per address while on
+{
+  const rp = Auth.relyingParty("https://www.growvera.com.au");
+  const counts = () => `${rowsOf("PortalChallenges").length}/${rowsOf("PortalAttempts").length}`;
+  const Route = await import("../src/app/api/portal/passkey/route");
+  const post = (op: string) =>
+    Route.POST(new Request("https://www.growvera.com.au/api/portal/passkey", {
+      method: "POST",
+      headers: { origin: rp.origins[0], "content-type": "application/json" },
+      body: JSON.stringify({ op }),
+    }) as never);
+
+  // Off: PORTAL_SECRET missing (as on the live site today), and separately CRM_BACKEND not d1.
+  const savedSecret = process.env.PORTAL_SECRET;
+  for (const off of [{ PORTAL_SECRET: undefined }, { PORTAL_SECRET: "too-short" }, { CRM_BACKEND: "airtable" }] as Record<string, string | undefined>[]) {
+    for (const [k, v] of Object.entries(off)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    assert.equal(Auth.portalReady(), false);
+    const before = counts();
+    assert.equal(refused(await Auth.passkeyLoginOptions(rp, IP)).code, "unavailable", `library refuses while off (${JSON.stringify(off)})`);
+    for (const op of ["login-options", "login-verify", "register-options", "register-verify", "nonsense"]) {
+      const res = await post(op);
+      assert.equal(res.status, 503, `route ${op} answers 503 while off (${JSON.stringify(off)})`);
+    }
+    assert.equal(counts(), before, "nothing stored while the portal is off");
+    Object.assign(process.env, { CRM_BACKEND: "d1", PORTAL_SECRET: savedSecret });
+  }
+  assert.equal(Auth.portalReady(), true);
+
+  // On: the window is measured against the real clock, so these use the real time.
+  const now = new Date();
+  const flood = "198.51.100.23";
+  const max = Auth.LIMITS.passkeyOptionsPerIp.max;
+  const challengesBefore = rowsOf("PortalChallenges").length;
+  for (let i = 0; i < max; i++) must(await Auth.passkeyLoginOptions(rp, flood, now));
+  const blocked = refused(await Auth.passkeyLoginOptions(rp, flood, now));
+  assert.equal(blocked.code, "locked", `request ${max + 1} from one address inside the window is refused`);
+  assert.equal(rowsOf("PortalChallenges").length, challengesBefore + max, "a refused request stores no challenge");
+  must(await Auth.passkeyLoginOptions(rp, "198.51.100.24", now));
+  // The address is kept only as a keyed hash.
+  assert.ok(!JSON.stringify(rowsOf("PortalAttempts")).includes(flood), "the address is not stored in plain");
+  out(`ok 11 passkey options: 503 from every route op and nothing stored while the portal is off; ${max} per address per 15 minutes while on`);
+}
+
+// ===== 12. no leaks, no sends, no network
 {
   // 2 (dry run) + 1 (existing client) + 2 (expiry) + 3 (reissue, plain, reset); the admin actions in 8 never expose one.
   assert.equal(temps.length, 8, `collected ${temps.length} temporary passwords`);
@@ -423,7 +516,7 @@ const form = (o: Record<string, string>) => {
   assert.doesNotMatch(activity, TEMP_SHAPE, "no password-shaped text in the activity trail");
   assert.ok(!logged.some((l) => l.includes("[notify]")), "sendEmail was never called (it logs [notify] when there is no SMTP password)");
   assert.equal(fetchCalls, 0, "no network call");
-  out(`ok 10 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
+  out(`ok 12 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
 }
 
 setD1ForTests(null);

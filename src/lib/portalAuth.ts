@@ -78,6 +78,8 @@ export const LIMITS = {
   /** failed TOTP or recovery code attempts per user */
   totp: { max: 5, hours: 1 / 6 },
   passkeyPerIp: { max: 20, hours: 0.25 },
+  /** passkey sign-in option requests per address (each one stores a challenge), counted whether or not sign-in follows */
+  passkeyOptionsPerIp: { max: 30, hours: 0.25 },
 } as const;
 /** Minutes a half-finished sign-in stays valid. */
 export const PENDING_MINUTES = 30;
@@ -116,6 +118,7 @@ async function recordFailure(key: string, now: Date): Promise<void> {
 const loginKey = async (username: string) => `login:${(await keyedHash("login", normaliseUsername(username))).slice(0, 24)}`;
 const ipKey = async (ip: string) => `ip:${(await keyedHash("ip", ip || "unknown")).slice(0, 24)}`;
 const totpKey = (userId: string) => `totp:${userId}`;
+const passkeyOptionsKey = async (ip: string) => `pkopt:${(await keyedHash("ip", ip || "unknown")).slice(0, 24)}`;
 
 // ---------------------------------------------------------------- users
 
@@ -126,6 +129,10 @@ export async function findUserByUsername(username: string): Promise<PortalUser |
 }
 export async function findUserByClient(clientRecId: string): Promise<PortalUser | null> {
   return (await listRecords<PortalUserRow>(TABLES.portalUsers(), { where: [eq("ClientId", clientRecId)], maxRecords: 1 }))[0] ?? null;
+}
+/** Like findUserByUsername / findUserByClient, but a failed read throws instead of reading as "no login". */
+async function findUserStrict(field: "Username" | "ClientId", value: string): Promise<PortalUser | null> {
+  return (await listRecordsStrict<PortalUserRow>(TABLES.portalUsers(), { where: [eq(field, value)], maxRecords: 1 }))[0] ?? null;
 }
 export async function getUser(id: string): Promise<PortalUser | null> {
   return (await listRecords<PortalUserRow>(TABLES.portalUsers(), { where: [eq("id", id)], maxRecords: 1 }))[0] ?? null;
@@ -154,14 +161,26 @@ export interface Issued {
 export async function createPortalUser(clientRecId: string, email: string, now = new Date()): Promise<({ ok: true } & Issued) | Fail> {
   const username = normaliseUsername(email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(username) || username.length > 200) return fail("bad-input", "That does not look like an email address.");
-  if (await findUserByUsername(username)) return fail("bad-input", "A portal login already exists for that email.");
-  if (await findUserByClient(clientRecId)) return fail("bad-input", "This client already has a portal login. Use reissue.");
+  try {
+    if (await findUserStrict("Username", username)) return fail("bad-input", "A portal login already exists for that email.");
+    if (await findUserStrict("ClientId", clientRecId)) return fail("bad-input", "This client already has a portal login. Use reissue.");
+  } catch {
+    return fail("unavailable", "Could not check for an existing login. Try again.");
+  }
   const tempPassword = generateTempPassword();
   const expiresAt = iso(plusHours(now, TEMP_PASSWORD_HOURS));
   const made = await createRecords<PortalUserRow>(TABLES.portalUsers(), [
     { ClientId: clientRecId, Username: username, PasswordHash: await hashPassword(tempPassword), MustChange: 1, TempExpiresAt: expiresAt, Status: "active", CreatedAt: iso(now), UpdatedAt: iso(now) },
   ]);
-  if (!made[0]) return fail("unavailable", "Could not create the login.");
+  if (!made[0]) {
+    // The unique indexes on Username and ClientId (0018) refuse a second login made at the same moment (a double submit).
+    try {
+      if ((await findUserStrict("Username", username)) || (await findUserStrict("ClientId", clientRecId))) return fail("bad-input", "A portal login already exists for that email or client.");
+    } catch {
+      // fall through: the create failed and the reason is unknown
+    }
+    return fail("unavailable", "Could not create the login.");
+  }
   return { ok: true, user: made[0], tempPassword, expiresAt };
 }
 
@@ -455,12 +474,23 @@ export async function verifyPasskeyRegistration(cur: Current, response: Registra
 
 const splitTransports = (s: string | undefined) => (s ? s.split(",").filter(Boolean) : []) as ("usb" | "ble" | "nfc" | "internal" | "hybrid")[];
 
-/** Options for signing in with a passkey (no username needed: the passkey says who it is). `ref` ties the answer to this request. */
-export async function passkeyLoginOptions(rp: RelyingParty, now = new Date()) {
+/**
+ * Options for signing in with a passkey (no username needed: the passkey says who it is). `ref` ties the answer to this request.
+ * Refused while the portal is off, and limited per address: every request stores a challenge row.
+ */
+export async function passkeyLoginOptions(rp: RelyingParty, ip: string, now = new Date()): Promise<{ ok: true; ref: string; options: Awaited<ReturnType<typeof generateAuthenticationOptions>> } | Fail> {
+  if (!portalReady()) return fail("unavailable", "The client portal is not switched on yet.");
+  const key = await passkeyOptionsKey(ip);
+  try {
+    if (await isLocked(key, LIMITS.passkeyOptionsPerIp)) return fail("locked", "Too many attempts. Wait 15 minutes and try again.");
+  } catch {
+    return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
+  }
+  await recordFailure(key, now);
   const options = await generateAuthenticationOptions({ rpID: rp.rpID, userVerification: "required", allowCredentials: [] });
   const ref = newToken().slice(0, 32);
   await saveChallenge(ref, "login", options.challenge, now);
-  return { ref, options };
+  return { ok: true, ref, options };
 }
 
 export async function verifyPasskeyLogin(ref: string, response: AuthenticationResponseJSON, rp: RelyingParty, ip: string, now = new Date()): Promise<Opened | Fail> {
