@@ -1,14 +1,15 @@
 /**
  * The six GrowVera service pages (/services and /services/<slug>).
  *
- * Copy source: reports/service-pages-copy.md (CHLOE), with the Commander's changes on PR #129:
+ * Copy source: reports/service-pages-legal-review.md (DANIEL), applied on PR #129 over the
+ * earlier draft, with the Commander's changes:
  *  - the reply page is /services/reply-and-follow-up and its entry offer is named
  *    "Automatic Reply and Booking Setup" (DANIEL renamed it; the word "Instant" is not used);
  *  - no price figure on any service page: the entry offer is described as a one-off setup fee;
  *  - every sentence CHLOE listed under "Flags for DANIEL" is left out until DANIEL clears it
  *    (ad-approval wording, ad-spend and Australian Consumer Law assurances, delivery-time wording,
  *    consent and opt-out statements, review and licence statements, speed wording).
- * No case studies, results, stats, reviews, logos, speed claims or GST wording belong here.
+ * No case studies, results, stats, reviews, logos, speed claims or tax wording belong here.
  */
 
 export interface ServiceFaq { q: string; a: string }
@@ -48,12 +49,12 @@ export const SERVICES: readonly Service[] = [
     slug: "enquiry-engine",
     path: "/services/enquiry-engine",
     label: "Enquiry Engine",
-    blurb: "A set-up that brings homeowner enquiries into one place and gets them answered.",
+    blurb: "A set-up that brings homeowner enquiries into one place so you can see and follow up each one.",
     title: "Enquiry Engine for Installers",
     description: "A simple system that collects homeowner enquiries for your solar, battery or HVAC business and routes them to one place. Talk to Basem.",
-    h1: "Get your enquiries into one place and answered",
+    h1: "Get your enquiries into one place",
     problemTitle: "Enquiries come in from many places",
-    problem: "Enquiries arrive from your website, ads, calls and messages. Some get lost between them. The Enquiry Engine pulls them into a single pipeline so you can see who asked, what they asked for and what happens next.",
+    problem: "Enquiries arrive from your website, ads, calls and messages. It is easy to lose track of one. The Enquiry Engine pulls them into a single pipeline so you can see who asked, what they asked for and what happens next.",
     whoFor: [
       "Solar, battery and HVAC installers who get enquiries from more than one source.",
       "Owners who track leads in their head, a notebook or an inbox.",
@@ -66,7 +67,7 @@ export const SERVICES: readonly Service[] = [
     ],
     steps: [
       "We talk on a video call or by phone about where your enquiries come from today.",
-      "Basem maps those sources and sets up one pipeline.",
+      "GrowVera maps those sources and sets up one pipeline.",
       "We test it end to end before it is switched on.",
       "You get a walkthrough, and we adjust anything that does not fit how you work.",
     ],
@@ -78,8 +79,8 @@ export const SERVICES: readonly Service[] = [
     faqs: [
       { q: "Do I need new software?", a: "Basem will explain which tools are used before anything is set up. You will not be signed up to anything without your say-so." },
       { q: "Does this include ads?", a: "No. Ads are a separate service. This one organises the enquiries you already get." },
-      { q: "What happens to homeowner details?", a: "They are used only to handle the enquiry. Our privacy policy explains how details are handled." },
-      { q: "Can it work with what I already use?", a: "Often yes. Tell us what you use and we will say plainly if it will not fit." },
+      { q: "What happens to homeowner details?", a: "Our privacy policy explains how details are collected, used and stored." },
+      { q: "Can it work with what I already use?", a: "It depends on the tools. Tell us what you use and we will say plainly if it will not fit." },
     ],
   },
   {
@@ -88,7 +89,7 @@ export const SERVICES: readonly Service[] = [
     label: "Google & Meta Ads",
     blurb: "Ads aimed at homeowners in your service area, built and managed for you.",
     title: "Google & Meta Ads for Installers",
-    description: "Google and Meta ads for Australian solar, battery and HVAC installers, set up and managed by Basem. Talk to Basem.",
+    description: "Google and Meta ads for Australian solar, battery and HVAC installers, set up and managed by GrowVera. Talk to Basem.",
     h1: "Ads aimed at homeowners in your service area",
     problemTitle: "Good ads reach the right suburbs",
     problem: "Good ads reach the right suburbs, say something clear and send people to a page that is easy to act on. GrowVera builds and manages Google and Meta campaigns for installers and keeps the message plain.",
@@ -104,13 +105,13 @@ export const SERVICES: readonly Service[] = [
     ],
     steps: [
       "A video call to cover your services, area and what jobs you want more of.",
-      "Basem drafts the campaign and ad copy.",
-      "Campaigns are monitored and adjusted, with updates you can read quickly.",
+      "GrowVera drafts the campaign and ad copy.",
+      "Campaigns are monitored and adjusted, with plain-language updates.",
     ],
     get: [
-      "Campaigns managed day to day by Basem.",
+      "Campaigns managed day to day by GrowVera, supervised by Basem.",
       "Regular check-ins and adjustments.",
-      "Updates you can read quickly.",
+      "Plain-language updates.",
     ],
     faqs: [
       { q: "Google, Meta or both?", a: "It depends on your business. Basem will say which fits once you have talked through your services and area." },
@@ -122,12 +123,12 @@ export const SERVICES: readonly Service[] = [
     slug: "reply-and-follow-up",
     path: "/services/reply-and-follow-up",
     label: "Reply & Follow-up",
-    blurb: "Automatic replies and follow-up so new enquiries do not sit waiting.",
+    blurb: "Automatic text and email replies and follow-up messages for new enquiries.",
     title: "Reply & Follow-up for Installers",
-    description: "Automatic replies and follow-up for new homeowner enquiries, so solar, battery and HVAC installers do not lose touch while on the job.",
+    description: "Automatic replies and follow-up messages for new homeowner enquiries, set up for solar, battery and HVAC installers.",
     h1: "Reply to new enquiries, even when you are on a roof",
     problemTitle: "You cannot answer the phone on a roof",
-    problem: "When you are on site you cannot answer your phone. A homeowner who hears nothing often moves on to the next installer. This service sends an automatic first reply and keeps following up until the enquiry is booked or closed.",
+    problem: "When you are on site you cannot answer your phone. A homeowner who does not hear back may contact another installer. This service sets up an automatic first reply and follow-up messages on the channels named in your written scope.",
     whoFor: [
       "Installers who miss enquiries because they are on jobs.",
       "Teams with no one dedicated to answering new leads.",
@@ -135,7 +136,7 @@ export const SERVICES: readonly Service[] = [
     entryOffer: {
       name: "Automatic Reply and Booking Setup",
       paras: [
-        "Automatic Reply and Booking Setup is the entry point. It sets up an automatic reply to new enquiries, with a link for the homeowner to choose a time in your calendar. It works with the enquiries you already receive.",
+        "Automatic Reply and Booking Setup is the entry point. It sets up an automatic reply to new enquiries, with a link for the homeowner to choose a time in your calendar. It works on the channels named in your written scope. We do not guarantee any number of enquiries, booked visits or jobs.",
         "It is a one-off setup fee. Scope and terms are agreed in writing before work starts. Book a Growth Call and Basem will go through what is covered.",
       ],
     },
@@ -146,13 +147,13 @@ export const SERVICES: readonly Service[] = [
     ],
     steps: [
       "A video call to agree what the reply should say and where enquiries arrive.",
-      "Basem builds the reply and follow-up, using your wording.",
-      "We test it with real example enquiries.",
+      "GrowVera builds the reply and follow-up, using your wording.",
+      "We test it with test enquiries on each channel in your written scope.",
       "It goes live and we review it with you after the first couple of weeks.",
     ],
     get: [
       "Reply wording in plain Australian English, approved by you before anything is sent.",
-      "Follow-up that continues until the enquiry is booked or closed.",
+      "Follow-up messages that continue until the enquiry is booked or closed, on the channels in your written scope.",
       "A review with Basem after the first couple of weeks.",
     ],
     faqs: [
@@ -168,11 +169,11 @@ export const SERVICES: readonly Service[] = [
     title: "Local Search Visibility for Installers",
     description: "Help homeowners find your solar, battery or HVAC business in local search. Honest, with no ranking promises. Talk to Basem.",
     h1: "Be easier to find when locals search",
-    problemTitle: "Homeowners search before they call",
-    problem: "Homeowners now search on Google and ask AI tools who to call. This service makes sure your business information is clear, consistent and easy for search tools to read. Rankings are never promised.",
+    problemTitle: "Homeowners can search before they call",
+    problem: "Homeowners can search on Google or ask AI tools who to call. This service works on making your business information clear, consistent and easy for search tools to read. Rankings are never promised.",
     whoFor: [
       "Installers whose website or Google Business Profile is thin, out of date or missing.",
-      "Businesses that want steady enquiries from search alongside, or instead of, paid ads.",
+      "Businesses that want to be easier to find in search, alongside or instead of paid ads.",
     ],
     setUp: [
       "Review of your Google Business Profile and website basics.",
@@ -181,7 +182,7 @@ export const SERVICES: readonly Service[] = [
       "Business details made consistent across main directories.",
     ],
     steps: [
-      "Basem reviews how you currently appear in search.",
+      "GrowVera reviews how you currently appear in search.",
       "You receive a short list of fixes in order of priority.",
       "Agreed fixes are done, with content written for your trade and area.",
       "We revisit it after search tools have had time to pick up the changes.",
@@ -194,7 +195,7 @@ export const SERVICES: readonly Service[] = [
     faqs: [
       { q: "Will I rank first on Google?", a: "No one can promise that. We improve the groundwork and report what we see." },
       { q: "How long does search take?", a: "It varies and can take months. We will not give a fixed date." },
-      { q: "Does AI search matter?", a: "It is changing how people look for tradies. Clear, accurate business information helps, but outcomes are not guaranteed." },
+      { q: "Does AI search matter?", a: "Some people now ask AI tools who to call. Clear, accurate business information can help tools read your business, but outcomes are not guaranteed." },
     ],
   },
   {
@@ -206,7 +207,7 @@ export const SERVICES: readonly Service[] = [
     description: "Clear websites and landing pages for Australian solar, battery and HVAC installers that make it easy for homeowners to enquire. Talk to Basem.",
     h1: "A page that makes enquiring easy",
     problemTitle: "Homeowners have a few questions",
-    problem: "Homeowners usually have a few questions: do you cover my area, what do you install, what happens next. Your page should answer them quickly and give one obvious way to get in touch.",
+    problem: "Homeowners usually have a few questions: do you cover my area, what do you install, what happens next. Your page should answer them clearly and give one obvious way to get in touch.",
     whoFor: [
       "Installers with no website, an old one, or ads sending people to a page that does not fit.",
       "Owners who want something simple that is easy to keep accurate.",
@@ -220,7 +221,7 @@ export const SERVICES: readonly Service[] = [
     ],
     steps: [
       "A video call to cover your services, area and what makes you straightforward to deal with.",
-      "Basem drafts the page copy and layout for your review.",
+      "GrowVera drafts the page copy and layout for your review.",
       "You give feedback and we revise.",
       "The page goes live after your approval.",
     ],
@@ -241,7 +242,7 @@ export const SERVICES: readonly Service[] = [
     label: "Quote Visit Booking",
     blurb: "Let homeowners pick a time for a quote visit straight from your calendar.",
     title: "Quote Visit Booking for Installers",
-    description: "Let homeowners book a quote visit with your solar, battery or HVAC business online, with reminders so fewer visits are missed.",
+    description: "Let homeowners book a quote visit with your solar, battery or HVAC business online, with confirmation and reminder messages.",
     h1: "Let homeowners book the quote visit themselves",
     problemTitle: "Phone tag takes time on both sides",
     problem: "Phone tag wastes time on both sides. A booking page shows when you are free, collects the details you need and sends reminders, so the quote visit lands in your calendar.",
@@ -258,7 +259,7 @@ export const SERVICES: readonly Service[] = [
     ],
     steps: [
       "We agree which days, times and areas you can take visits.",
-      "Basem connects the booking page to your calendar.",
+      "GrowVera connects the booking page to your calendar.",
       "We test a booking from the homeowner's side and yours.",
       "It goes live, and we adjust the details as you find what suits you.",
     ],
@@ -269,9 +270,9 @@ export const SERVICES: readonly Service[] = [
     ],
     faqs: [
       { q: "Can I block out days?", a: "Yes. Your calendar rules decide what can be booked." },
-      { q: "Will every booking be a good job?", a: "Not every one. Qualifying questions help, but they cannot guarantee it." },
-      { q: "Does it need Automatic Reply and Booking Setup?", a: "No, but the two work well together." },
-      { q: "Is the homeowner's information safe?", a: "Details are handled under the Privacy Act and used only to handle the booking." },
+      { q: "Will every booking be a good job?", a: "Not every one. The questions before booking collect details for you, but they cannot guarantee that a booking becomes a job." },
+      { q: "Does it need Automatic Reply and Booking Setup?", a: "No. They can be used together." },
+      { q: "How are homeowner details handled?", a: "Our privacy policy explains how details are collected, used and stored." },
     ],
   },
 ];
