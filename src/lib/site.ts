@@ -2,6 +2,7 @@ import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 import { INDUSTRIES } from "./landing/industries";
+import { SERVICES } from "./services";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -122,6 +123,10 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/installer-marketing-cost-australia": "2026-12-16",
   "/cost-per-booked-quote-visit": "2026-12-16",
   "/facebook-ads-for-solar-installers": "2026-12-16",
+  // PR #129: blog index, services hub and the six service pages.
+  "/blog": "2026-12-18",
+  "/services": "2026-12-18",
+  ...Object.fromEntries(SERVICES.map((service) => [service.path, "2026-12-18"])),
 };
 
 /**
@@ -151,6 +156,9 @@ export const INDEXABLE_ROUTES = [
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.8 },
+  ...SERVICES.map((service) => ({ path: service.path, changeFrequency: "monthly" as const, priority: 0.7 })),
+  { path: "/blog", changeFrequency: "weekly", priority: 0.6 },
   // Industry pages: one static route per installer (src/lib/landing/industries.ts).
   ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
   // Approved guide pages (WS5).

@@ -1,58 +1,20 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, CaretDown, List, Phone, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
-
-type NavLink = { label: string; href: string };
-type NavGroup = { id: string; label: string; links: readonly NavLink[] };
+import { CTA_HREF, CTA_LABEL, NAV_ITEMS } from "@/lib/navigation";
 
 /**
- * Primary nav, left to right: logo | Services | Who We Help | Company | Resources | CTA.
- * Only links to pages that exist on main. Services slugs from CHLOE's copy are not in the repo yet.
+ * Primary nav, left to right: logo | Services (menu) | Who We Help (menu) | About | Blogs | Book a Growth Call.
+ * The items live in src/lib/navigation.ts, shared with the footer. Only links to pages that exist.
  */
-const NAV_GROUPS: readonly NavGroup[] = [
-  {
-    id: "services",
-    label: "Services",
-    links: [
-      { label: "Solar and battery", href: "/solar-and-battery" },
-      { label: "HVAC", href: "/hvac" },
-    ],
-  },
-  {
-    id: "who",
-    label: "Who We Help",
-    links: [
-      { label: "Solar and battery installers", href: "/solar-and-battery" },
-      { label: "HVAC installers", href: "/hvac" },
-    ],
-  },
-  {
-    id: "company",
-    label: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Book", href: "/book" },
-    ],
-  },
-  {
-    id: "resources",
-    label: "Resources",
-    links: [
-      { label: "How it works", href: "/how-we-check" },
-      { label: "Calculator", href: "/#calculator" },
-      { label: "FAQ", href: "/#faq" },
-    ],
-  },
-];
-const CTA_LABEL = "Book a Growth Call";
-const CTA_HREF = "/book";
 const CTA_STYLE = { background: "#FFB020", color: "#0F5132", minHeight: "2.75rem", padding: "0 1.1rem" } as const;
+const MENUS = NAV_ITEMS.filter((item) => item.kind === "menu");
+const PLAIN_LINKS = NAV_ITEMS.filter((item) => item.kind === "link");
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -61,6 +23,56 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const panelRefs = useRef<Record<string, HTMLUListElement | null>>({});
+  // Which item to focus once a dropdown has rendered open (keyboard opens only).
+  const focusOnOpen = useRef<"first" | "last" | null>(null);
+
+  const closeGroup = (id: string, returnFocus: boolean) => {
+    setOpenGroup(null);
+    if (returnFocus) triggerRefs.current[id]?.focus();
+  };
+
+  const panelItems = (id: string): HTMLAnchorElement[] =>
+    Array.from(panelRefs.current[id]?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? []);
+
+  /** On the trigger: Down/Up opens the menu and lands on the first/last item (or jumps into it when already open). */
+  const onTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, id: string, isOpen: boolean) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    if (isOpen) {
+      const items = panelItems(id);
+      (e.key === "ArrowDown" ? items[0] : items[items.length - 1])?.focus();
+    } else {
+      focusOnOpen.current = e.key === "ArrowDown" ? "first" : "last";
+      setOpenGroup(id);
+    }
+  };
+
+  /** Inside the menu: Up/Down move (wrapping), Home/End jump, Escape closes and returns focus to the trigger. */
+  const onPanelKeyDown = (e: ReactKeyboardEvent<HTMLUListElement>, id: string) => {
+    const items = panelItems(id);
+    const idx = items.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      items[(idx + 1) % items.length]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length]?.focus();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      items[0]?.focus();
+    } else if (e.key === "End") {
+      e.preventDefault();
+      items[items.length - 1]?.focus();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      closeGroup(id, true);
+    } else if (e.key === "Tab") {
+      setOpenGroup(null);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -89,14 +101,20 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  // Desktop dropdowns: close on Escape or on a click outside the nav.
+  // Desktop dropdowns: focus the requested item after a keyboard open; close on Escape or a click outside the nav.
   useEffect(() => {
     if (!openGroup) return;
+    if (focusOnOpen.current) {
+      const items = panelItems(openGroup);
+      (focusOnOpen.current === "first" ? items[0] : items[items.length - 1])?.focus();
+      focusOnOpen.current = null;
+    }
     const onDown = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenGroup(null);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenGroup(null);
+      // Escape while focus is on the trigger (not inside the panel): close and keep focus on the trigger.
+      if (e.key === "Escape") closeGroup(openGroup, true);
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -131,29 +149,47 @@ export default function Navbar() {
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
           <ul className="hidden lg:flex items-center gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {NAV_GROUPS.map((group) => {
-              const isOpen = openGroup === group.id;
-              const panelId = `nav-${group.id}`;
+            {NAV_ITEMS.map((item) => {
+              if (item.kind === "link") {
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={item.href}
+                      className="gv-navlink text-sm font-medium inline-flex items-center px-2"
+                      style={{ minHeight: "2.75rem" }}
+                      aria-current={pathname === item.href || pathname?.startsWith(`${item.href}/`) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              }
+              const isOpen = openGroup === item.id;
+              const panelId = `nav-${item.id}`;
               return (
-                <li key={group.id} className="relative">
+                <li key={item.id} className="relative">
                   <button
                     type="button"
                     className="gv-navlink text-sm font-medium inline-flex items-center gap-1 px-2"
                     style={{ minHeight: "2.75rem" }}
+                    ref={(el) => { triggerRefs.current[item.id] = el; }}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={() => setOpenGroup(isOpen ? null : group.id)}
+                    onClick={() => setOpenGroup(isOpen ? null : item.id)}
+                    onKeyDown={(e) => onTriggerKeyDown(e, item.id, isOpen)}
                   >
-                    {group.label} <CaretDown size={14} weight="bold" aria-hidden="true" />
+                    {item.label} <CaretDown size={14} weight="bold" aria-hidden="true" />
                   </button>
                   {isOpen && (
                     <ul
                       id={panelId}
+                      ref={(el) => { panelRefs.current[item.id] = el; }}
+                      onKeyDown={(e) => onPanelKeyDown(e, item.id)}
                       className="absolute left-0 top-full min-w-[16rem] rounded-xl p-2"
                       style={{ listStyle: "none", margin: "0.5rem 0 0", background: "var(--color-bg)", border: "1px solid var(--color-border)", boxShadow: "0 12px 32px rgba(15, 81, 50, 0.12)" }}
                     >
-                      {group.links.map((link) => (
-                        <li key={`${group.id}-${link.href}-${link.label}`}>
+                      {item.links.map((link) => (
+                        <li key={`${item.id}-${link.href}`}>
                           <a
                             href={link.href}
                             onClick={() => setOpenGroup(null)}
@@ -203,16 +239,18 @@ export default function Navbar() {
       </header>
 
       {menuOpen && (
-        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4rem", background: "var(--color-bg)" }}>
+        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col" style={{ top: "4rem", background: "var(--color-bg)" }}>
+          {/* Only the link list scrolls; the Book a Growth Call button stays pinned at the bottom of the panel. */}
+          <div className="flex-1 overflow-y-auto">
           <div className="flex flex-col px-6 py-6 gap-6">
-            {NAV_GROUPS.map((group) => (
+            {MENUS.map((group) => (
               <section key={group.id} aria-labelledby={`mobile-${group.id}`}>
                 <h2 id={`mobile-${group.id}`} className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)", margin: "0 0 0.25rem" }}>
                   {group.label}
                 </h2>
                 <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                   {group.links.map((link) => (
-                    <li key={`${group.id}-${link.href}-${link.label}`}>
+                    <li key={`${group.id}-${link.href}`}>
                       <a
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
@@ -226,21 +264,38 @@ export default function Navbar() {
                 </ul>
               </section>
             ))}
-            <a
-              href={CTA_HREF}
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-full text-base font-semibold"
-              style={CTA_STYLE}
-            >
-              {CTA_LABEL} <ArrowRight size={16} weight="bold" aria-hidden="true" />
-            </a>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {PLAIN_LINKS.map((link) => (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block text-xl font-bold py-3"
+                    style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: "var(--color-text)", borderBottom: "1px solid var(--color-border)", minHeight: "2.75rem" }}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="px-6 pb-10">
+          <div className="px-6 pb-6">
             <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
               <a href={SITE.phoneHref} style={{ color: "inherit", display: "inline-block", padding: "0.5rem 0" }}>{SITE.phone}</a>
               {" · "}
               {SITE.email}
             </p>
+          </div>
+          </div>
+          <div className="px-6 py-3" style={{ borderTop: "1px solid var(--color-border)", background: "var(--color-bg)" }}>
+            <a
+              href={CTA_HREF}
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-full text-base font-semibold"
+              style={CTA_STYLE}
+            >
+              {CTA_LABEL} <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </a>
           </div>
         </div>
       )}
