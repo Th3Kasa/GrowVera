@@ -1,7 +1,7 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { CTA, Eyebrow, List, RunCheck, Section, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import { CTA_HREF, CTA_LABEL } from "@/lib/navigation";
-import { SERVICES, SERVICES_HUB, type Service } from "@/lib/services";
+import { SERVICE_IMAGE_CAPTION, SERVICES, SERVICES_HUB, type Service } from "@/lib/services";
 import { SERVICE_TYPE, SITE, SITE_URL } from "@/lib/site";
 import ImageSlot from "./ImageSlot";
 
@@ -82,7 +82,7 @@ export default function ServicePage({ service }: { service: Service }) {
               </div>
             </div>
             <div className="lg:col-span-5">
-              <ImageSlot src={service.image.src} alt={service.image.alt} priority />
+              <ImageSlot src={service.image.src} alt={service.image.alt} priority caption={SERVICE_IMAGE_CAPTION} />
             </div>
           </div>
         </div>

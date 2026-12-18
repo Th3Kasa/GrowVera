@@ -174,7 +174,7 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
             <SectionHead id="services-title" eyebrow="Services" title="Six services that turn enquiries into booked jobs." intro="Start with one, or run them together. Each is agreed with Basem in writing before any work starts, and you keep your own accounts." />
           </div>
           <div className="lg:col-span-5">
-            <ImageSlot src="/images/site/home-hero.webp" alt="A solar installer on a pitched roof checking a panel on a clear day" />
+            <ImageSlot src="/images/site/home-hero.webp" alt="A solar installer walking towards a brick house with solar panels on the roof, with a white ute parked in the driveway and nobody on the roof" />
           </div>
         </div>
         <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }} data-service-grid>

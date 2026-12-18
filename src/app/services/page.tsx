@@ -3,7 +3,7 @@ import { Eyebrow, RunCheck, Section, body, h1, h2, lead } from "@/components/hom
 import ImageSlot from "@/components/services/ImageSlot";
 import ServiceCard from "@/components/services/ServiceCard";
 import { CTA_HREF, CTA_LABEL } from "@/lib/navigation";
-import { SERVICES, SERVICES_HUB } from "@/lib/services";
+import { SERVICE_IMAGE_CAPTION, SERVICES, SERVICES_HUB } from "@/lib/services";
 import { pageMetadata, SITE_URL } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -64,7 +64,7 @@ export default function ServicesPage() {
               <RunCheck href={CTA_HREF}>{CTA_LABEL}</RunCheck>
             </div>
             <div className="lg:col-span-5">
-              <ImageSlot src={SERVICES_HUB.image.src} alt={SERVICES_HUB.image.alt} priority />
+              <ImageSlot src={SERVICES_HUB.image.src} alt={SERVICES_HUB.image.alt} priority caption={SERVICE_IMAGE_CAPTION} />
             </div>
           </div>
         </div>

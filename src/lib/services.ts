@@ -64,6 +64,9 @@ export interface Service {
   image: ServiceImage;
 }
 
+/** Shown under the hub and service images: the screens in them are made-up examples, not client work. */
+export const SERVICE_IMAGE_CAPTION = "Example screens with sample details.";
+
 export const SERVICES_HUB = {
   path: "/services",
   label: "Services",
@@ -74,7 +77,7 @@ export const SERVICES_HUB = {
   lead: "Pick one, or run them together as a lead generation system. Every service is agreed with Basem in writing before any work starts, and you keep your own accounts.",
   image: {
     src: "/images/site/services-hub.webp",
-    alt: "A small trade office desk with a job calendar, a phone and a hard hat",
+    alt: "A depot office with a monitor showing a solar installer's home page and a laptop showing a booking calendar, with the workshop visible through a window",
   },
 } as const;
 
@@ -127,7 +130,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/lead-generation-system.webp",
-      alt: "A homeowner at a kitchen table looking at a phone, with a solar roof visible through the window",
+      alt: "A solar business owner in a navy work shirt holding up a phone that shows a new enquiry page, at a depot roller door with two crew loading panels onto a ute behind",
     },
   },
   {
@@ -172,7 +175,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/google-meta-ads.webp",
-      alt: "Hands holding a phone showing a plain, unbranded ad card",
+      alt: "An air conditioning installer in hi-vis beside an open ute tray of ducting, holding a phone that shows a finished sponsored ad for ducted air conditioning quotes",
     },
   },
   {
@@ -219,7 +222,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/ai-follow-up-crm.webp",
-      alt: "An office admin replying to enquiries on a laptop, with an abstract list on the screen",
+      alt: "A staff member in a company polo in an air conditioning company office, with an enquiry timeline and a reply email on screen and ducting samples and a job board behind",
     },
   },
   {
@@ -264,7 +267,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/seo-aeo-geo.webp",
-      alt: "A person searching on a laptop at home, with a blank results layout and no logos",
+      alt: "An installer business owner in workwear at a depot desk, looking at a Scorecard report on screen with three sections and a first fix",
     },
   },
   {
@@ -309,7 +312,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/website-landing-pages.webp",
-      alt: "A laptop and a phone showing a plain green and amber page layout with no readable text",
+      alt: "A laptop and a phone on a workshop desk showing desktop and mobile versions of a home battery landing page, with a hard hat and clamps beside them",
     },
   },
   {
@@ -354,7 +357,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/job-booking-system.webp",
-      alt: "A tablet showing a week calendar, resting on the bonnet of a ute",
+      alt: "An installer beside a white ute with roof racks, holding a tablet in both hands that shows a quote visit booking page with a calendar and times",
     },
   },
 ];

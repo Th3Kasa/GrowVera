@@ -15,6 +15,7 @@ export default function ImageSlot({
   priority = false,
   width = 1200,
   height = 800,
+  caption,
 }: {
   src: string;
   alt: string;
@@ -22,6 +23,8 @@ export default function ImageSlot({
   priority?: boolean;
   width?: number;
   height?: number;
+  /** Optional short line shown under the image. */
+  caption?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
@@ -32,7 +35,7 @@ export default function ImageSlot({
     if (img && img.complete && img.naturalWidth === 0) setFailed(true);
   }, []);
 
-  return (
+  const box = (
     <div
       data-image-slot={src}
       style={{
@@ -60,5 +63,15 @@ export default function ImageSlot({
         />
       )}
     </div>
+  );
+
+  if (!caption) return box;
+  return (
+    <figure style={{ margin: 0 }}>
+      {box}
+      <figcaption data-image-caption style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "var(--color-text-muted)" }}>
+        {caption}
+      </figcaption>
+    </figure>
   );
 }
