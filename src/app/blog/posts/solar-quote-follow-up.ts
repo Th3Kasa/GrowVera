@@ -74,13 +74,13 @@ export const POST: GuideContent = {
         rows: [
           [
             "Text and email",
-            "ACMA says you must have consent from the person before sending marketing messages. After that, the message must identify the sender and make it easy to unsubscribe. ACMA gives 5 working days as the limit for honouring an unsubscribe request.",
+            "ACMA says you must have consent from the person before sending marketing messages. After that, the message must identify the sender, include your contact details and make it easy to unsubscribe. ACMA gives 5 working days as the limit for honouring an unsubscribe request.",
             "Whether a message about a quote the homeowner asked for counts as marketing. The page does not say. Our view is to treat it as marketing.",
           ],
           [
             "Phone call",
             "The Do Not Call Register standard lists telemarketing hours: weekdays 9:00am to 8:00pm and Saturday 9:00am to 5:00pm. It says no calls are allowed on a Sunday or a national public holiday unless the person has consented to being called at that time.",
-            "Whether a call about a quote you already sent counts as telemarketing. The page does not say. The standard also says it expires on 1 April 2027 unless it is remade, so check the current hours.",
+            "Whether a call about a quote you already sent counts as telemarketing. The page says the standard covers voice calls that offer, advertise or promote goods or services, and it does not mention quote follow-up. It also says the current standard expires on 1 April 2027 unless it is remade, so check the current hours.",
           ],
         ],
       },
@@ -122,7 +122,7 @@ export const POST: GuideContent = {
   questions: [
     {
       q: "Does a quote follow-up call count as telemarketing?",
-      a: "We could not confirm it. The Do Not Call Register pages we read set hours for telemarketing calls, and they do not say whether a call about a quote you already sent is one. Ask the ACMA or a lawyer if you need a firm answer. Until then, keeping to the stated hours is the safer choice.",
+      a: "We could not confirm it. The Do Not Call Register page we read says its standard covers voice calls that offer, advertise or promote goods or services. It does not say whether a call about a quote you already sent is one. Ask the ACMA or a lawyer if you need a firm answer. Until then, keeping to the stated hours is the safer choice.",
     },
     {
       q: "Can I text a homeowner who filled in my quote form?",
