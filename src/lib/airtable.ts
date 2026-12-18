@@ -44,6 +44,19 @@ export const AIRTABLE = {
     foundingVisits: () => "FoundingVisits", // D1 only: no Airtable override
     foundingLeads: () => "FoundingLeads", // D1 only: no Airtable override
     foundingStages: () => "FoundingStages", // D1 only: no Airtable override
+    // Client CRM (src/lib/clientCrm.ts), D1 only.
+    crmClients: () => "Clients", // D1 only: no Airtable override
+    crmEngagements: () => "Engagements", // D1 only: no Airtable override
+    crmEngagementStages: () => "EngagementStages", // D1 only: no Airtable override
+    crmClientActivity: () => "ClientActivity", // D1 only: no Airtable override
+    // Client portal (src/lib/portalAuth.ts), D1 only.
+    portalUsers: () => "PortalUsers", // D1 only: no Airtable override
+    portalCredentials: () => "PortalCredentials", // D1 only: no Airtable override
+    portalSessions: () => "PortalSessions", // D1 only: no Airtable override
+    portalAttempts: () => "PortalAttempts", // D1 only: no Airtable override
+    portalChallenges: () => "PortalChallenges", // D1 only: no Airtable override
+    // Client portal support chat (src/lib/support/chat.ts), D1 only.
+    supportMessages: () => "SupportMessages", // D1 only: no Airtable override
   },
 };
 

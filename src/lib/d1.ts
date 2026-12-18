@@ -82,6 +82,17 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["FoundingClients", "founding_clients_viewtoken", `"ViewToken"`],
   ["FoundingVisits", "founding_visits_client_ref", `"FoundingClientId", "BookingRef"`],
   ["FoundingStages", "founding_stages_client_stage", `"FoundingClientId", "Stage"`],
+  ["Clients", "clients_status", `"Status"`],
+  ["Engagements", "engagements_client", `"ClientId"`],
+  ["EngagementStages", "engagement_stages_engagement_stage", `"EngagementId", "Stage"`],
+  ["ClientActivity", "client_activity_client_at", `"ClientId", "At"`],
+  ["PortalUsers", "portal_users_username", `"Username"`],
+  ["PortalCredentials", "portal_credentials_cred", `"CredentialId"`],
+  ["PortalCredentials", "portal_credentials_user", `"UserId"`],
+  ["PortalSessions", "portal_sessions_token", `"TokenHash"`],
+  ["PortalAttempts", "portal_attempts_key_at", `"Key", "At"`],
+  ["PortalChallenges", "portal_challenges_ref_kind", `"Ref", "Kind"`],
+  ["SupportMessages", "support_messages_client_at", `"ClientId", "At"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */

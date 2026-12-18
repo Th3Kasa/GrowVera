@@ -297,6 +297,162 @@ CREATE TABLE IF NOT EXISTS "FoundingStages" (
   "extra" TEXT
 );
 
+-- Client portal: one login per client (src/lib/portalAuth.ts). Holds a password hash, an encrypted TOTP secret and hashed recovery codes; never a plain password or code. D1 only
+CREATE TABLE IF NOT EXISTS "PortalUsers" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "ClientId" TEXT,
+  "Username" TEXT,
+  "PasswordHash" TEXT,
+  "MustChange" REAL,
+  "TempExpiresAt" TEXT,
+  "TempUsedAt" TEXT,
+  "TotpSecret" TEXT,
+  "TotpEnabled" REAL,
+  "TotpLastStep" REAL,
+  "RecoveryHashes" TEXT,
+  "Status" TEXT,
+  "CreatedAt" TEXT,
+  "LastLoginAt" TEXT,
+  "UpdatedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client portal: one row per registered passkey (WebAuthn public key and counter). D1 only
+CREATE TABLE IF NOT EXISTS "PortalCredentials" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "UserId" TEXT,
+  "CredentialId" TEXT,
+  "PublicKey" TEXT,
+  "Counter" REAL,
+  "Transports" TEXT,
+  "Label" TEXT,
+  "CreatedAt" TEXT,
+  "LastUsedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client portal: sign-in sessions. Only a hash of the cookie token is stored. Stage says what the client must still do. D1 only
+CREATE TABLE IF NOT EXISTS "PortalSessions" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "UserId" TEXT,
+  "TokenHash" TEXT,
+  "Stage" TEXT,
+  "Method" TEXT,
+  "ExpiresAt" TEXT,
+  "CreatedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client portal: failed sign-in and code attempts, counted per key inside a time window for rate limiting. Keys are hashed. D1 only
+CREATE TABLE IF NOT EXISTS "PortalAttempts" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "Key" TEXT,
+  "At" TEXT,
+  "extra" TEXT
+);
+
+-- Client portal: one-time WebAuthn challenges for passkey registration and sign-in (consumed on use). D1 only
+CREATE TABLE IF NOT EXISTS "PortalChallenges" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "Ref" TEXT,
+  "Kind" TEXT,
+  "Challenge" TEXT,
+  "ExpiresAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client CRM: one row per installer business GrowVera sells to or delivers for (src/lib/clientCrm.ts). The installer's own business contact only; never homeowner details. D1 only
+CREATE TABLE IF NOT EXISTS "Clients" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "ClientId" TEXT,
+  "LeadId" TEXT,
+  "Business" TEXT,
+  "ABN" TEXT,
+  "ContactName" TEXT,
+  "ContactEmail" TEXT,
+  "ContactPhone" TEXT,
+  "Trade" TEXT,
+  "Areas" TEXT,
+  "Website" TEXT,
+  "Source" TEXT,
+  "Status" TEXT,
+  "Owner" TEXT,
+  "NextAction" TEXT,
+  "NextActionAt" TEXT,
+  "MonthlyValue" REAL,
+  "LifetimeValue" REAL,
+  "Notes" TEXT,
+  "CreatedAt" TEXT,
+  "UpdatedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client CRM: one row per service a client bought (src/lib/delivery/services.ts). D1 only
+CREATE TABLE IF NOT EXISTS "Engagements" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "ClientId" TEXT,
+  "Service" TEXT,
+  "Billing" TEXT,
+  "Price" REAL,
+  "StartDate" TEXT,
+  "TargetDate" TEXT,
+  "Status" TEXT,
+  "Notes" TEXT,
+  "extra" TEXT
+);
+
+-- Client CRM: delivery stages per engagement, same shape as FoundingStages (due and done dates, hours, blocker, evidence link, note; no homeowner data). D1 only
+CREATE TABLE IF NOT EXISTS "EngagementStages" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "EngagementId" TEXT,
+  "Stage" TEXT,
+  "DueAt" TEXT,
+  "DoneAt" TEXT,
+  "Hours" REAL,
+  "Blocker" TEXT,
+  "EvidenceUrl" TEXT,
+  "Note" TEXT,
+  "UpdatedBy" TEXT,
+  "UpdatedAt" TEXT,
+  "extra" TEXT
+);
+
+-- Client CRM: append-only log of calls, emails, notes, payments, stage ticks and status changes. Never edited or deleted. D1 only
+CREATE TABLE IF NOT EXISTS "ClientActivity" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "ClientId" TEXT,
+  "EngagementId" TEXT,
+  "At" TEXT,
+  "Type" TEXT,
+  "Summary" TEXT,
+  "By" TEXT,
+  "extra" TEXT
+);
+
+-- Client portal support chat: one channel per client (ClientId), one level of threads, text only (src/lib/support/chat.ts). Message bodies are never written to logs. D1 only
+CREATE TABLE IF NOT EXISTS "SupportMessages" (
+  "id" TEXT PRIMARY KEY,
+  "createdTime" TEXT NOT NULL,
+  "ClientId" TEXT,
+  "ParentId" TEXT,
+  "Author" TEXT,
+  "Kind" TEXT,
+  "Body" TEXT,
+  "At" TEXT,
+  "ClientReadAt" TEXT,
+  "AdminReadAt" TEXT,
+  "extra" TEXT
+);
+
 CREATE INDEX IF NOT EXISTS "leads_leadid" ON "Leads" ("LeadId");
 CREATE INDEX IF NOT EXISTS "leads_email" ON "Leads" (lower("Email"));
 CREATE INDEX IF NOT EXISTS "leads_status" ON "Leads" ("Status");
@@ -315,3 +471,14 @@ CREATE INDEX IF NOT EXISTS "outreach_events_leadid" ON "OutreachEvents" ("LeadId
 CREATE INDEX IF NOT EXISTS "founding_clients_viewtoken" ON "FoundingClients" ("ViewToken");
 CREATE INDEX IF NOT EXISTS "founding_visits_client_ref" ON "FoundingVisits" ("FoundingClientId", "BookingRef");
 CREATE INDEX IF NOT EXISTS "founding_stages_client_stage" ON "FoundingStages" ("FoundingClientId", "Stage");
+CREATE INDEX IF NOT EXISTS "clients_status" ON "Clients" ("Status");
+CREATE INDEX IF NOT EXISTS "engagements_client" ON "Engagements" ("ClientId");
+CREATE INDEX IF NOT EXISTS "engagement_stages_engagement_stage" ON "EngagementStages" ("EngagementId", "Stage");
+CREATE INDEX IF NOT EXISTS "client_activity_client_at" ON "ClientActivity" ("ClientId", "At");
+CREATE INDEX IF NOT EXISTS "portal_users_username" ON "PortalUsers" ("Username");
+CREATE INDEX IF NOT EXISTS "portal_credentials_cred" ON "PortalCredentials" ("CredentialId");
+CREATE INDEX IF NOT EXISTS "portal_credentials_user" ON "PortalCredentials" ("UserId");
+CREATE INDEX IF NOT EXISTS "portal_sessions_token" ON "PortalSessions" ("TokenHash");
+CREATE INDEX IF NOT EXISTS "portal_attempts_key_at" ON "PortalAttempts" ("Key", "At");
+CREATE INDEX IF NOT EXISTS "portal_challenges_ref_kind" ON "PortalChallenges" ("Ref", "Kind");
+CREATE INDEX IF NOT EXISTS "support_messages_client_at" ON "SupportMessages" ("ClientId", "At");
