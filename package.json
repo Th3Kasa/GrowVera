@@ -24,6 +24,8 @@
     "clients:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/clients-test.ts",
     "support:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/support-test.ts",
     "agentleak:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/agent-leak-test.ts",
+    "portal:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/portal-test.ts",
+    "portal:guide": "tsx scripts/generate-portal-guide.ts",
     "stakes:test": "tsx scripts/stakes-test.ts",
     "seo:check": "tsx --import ./scripts/next-cjs-interop.mjs scripts/seo-check.ts",
     "env:check": "tsx scripts/env-check.ts",

@@ -88,6 +88,8 @@ jobs:
         run: npm run support:test
       - name: Agent tool rejections leave no homeowner phone or email in any log or D1 row (offline, node:sqlite; needs Node 22)
         run: npm run agentleak:test
+      - name: Portal invite, reissue and reset (dry run only, no email or network; node:sqlite; needs Node 22)
+        run: npm run portal:test
       - name: Fake local Worker secrets (test values only)
         run: |
           printf 'STRIPE_WEBHOOK_SECRET=whsec_ci_local_only\nUNSUBSCRIBE_SECRET=ci-local-only\n' > .dev.vars

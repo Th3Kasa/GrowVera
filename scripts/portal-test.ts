@@ -1,0 +1,381 @@
+/**
+ * Offline regression for client portal onboarding: the one-email invite, Reissue, and Reissue with reset
+ * (src/lib/portalInvite.ts, src/lib/portalInviteAdmin.ts, the admin actions in src/app/admin/clients/actions.ts).
+ *
+ * D1 is stood in for by an in-memory SQLite database (node:sqlite, Node 22+) running the committed migrations.
+ * Every invite is a DRY RUN (PORTAL_INVITE_DRYRUN=1 for the whole run, and dryRun:true on direct calls), there is no
+ * SMTP password, and fetch throws: no email or network call can leave the process.
+ *
+ * Covers: the bundled guide PDF (same bytes as the public file, loads with atob, no file read or fetch at runtime); the
+ * dry run; a second invite for the same email returns 409; the temporary password never reaches a log line, any D1 row,
+ * the activity trail or an admin redirect; it works once and expires exactly 72 hours after issue; a missing guide stops
+ * the invite before anything is written; Reissue and Reissue-with-reset; a reset needs its confirmation; and nobody who
+ * fails the admin check can invite or reissue. Test names only: no real client data.
+ *
+ *   npm run portal:test
+ */
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { MIGRATION } from "./d1-schema";
+import { GUIDE_PDF, GUIDE_MODULE, guideModuleSource } from "./generate-portal-guide";
+
+Object.assign(process.env, { CRM_BACKEND: "d1", PORTAL_SECRET: "portal-test-only-secret-0123456789-abcdefghij", PORTAL_INVITE_DRYRUN: "1" });
+for (const k of ["ZOHO_SMTP_PASS", "SUPPORT_AGENT_ENABLED", "ANTHROPIC_API_KEY"]) delete process.env[k];
+let fetchCalls = 0;
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  fetchCalls++;
+  throw new Error(`unexpected network call in portal test: ${String(input)}`);
+}) as typeof fetch;
+
+// Every console line the code under test writes, so the leak checks can read them.
+const logged: string[] = [];
+const out = (s: string) => process.stdout.write(`${s}\n`);
+for (const m of ["log", "info", "warn", "error", "debug"] as const) {
+  console[m] = (...a: unknown[]) => {
+    logged.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+  };
+}
+
+const Invite = await import("../src/lib/portalInvite");
+const Admin = await import("../src/lib/portalInviteAdmin");
+const Auth = await import("../src/lib/portalAuth");
+const Pdf = await import("../src/lib/portalGuidePdf");
+const Crm = await import("../src/lib/clientCrm");
+const { setD1ForTests } = await import("../src/lib/d1");
+const { createRecords, TABLES } = await import("../src/lib/store");
+
+type Stmt = { bind(...v: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }>; run(): Promise<unknown>; exec(): unknown };
+type Raw = { exec(s: string): void; prepare(s: string): { all(...p: unknown[]): unknown[]; run(...p: unknown[]): unknown } };
+const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as { DatabaseSync: new (p: string) => Raw };
+
+function sqliteD1() {
+  const raw = new DatabaseSync(":memory:");
+  raw.exec(readFileSync(MIGRATION, "utf8"));
+  const norm = (v: unknown) => (typeof v === "boolean" ? (v ? 1 : 0) : v);
+  const stmt = (q: string, p: unknown[] = []): Stmt => ({
+    bind: (...v) => stmt(q, v),
+    async all<T>() {
+      return { results: raw.prepare(q).all(...p.map(norm)) as T[] };
+    },
+    async run() {
+      return raw.prepare(q).run(...p.map(norm));
+    },
+    exec: () => raw.prepare(q).run(...p.map(norm)),
+  });
+  return {
+    db: {
+      prepare: (q: string) => stmt(q),
+      async batch(s: Stmt[]) {
+        raw.exec("BEGIN");
+        try {
+          const res = s.map((x) => x.exec());
+          raw.exec("COMMIT");
+          return res;
+        } catch (e) {
+          raw.exec("ROLLBACK");
+          throw e;
+        }
+      },
+    },
+    raw,
+  };
+}
+
+function must<T extends { ok: boolean }>(r: T): Extract<T, { ok: true }> {
+  assert.ok(r.ok, `expected ok, got ${JSON.stringify(r)}`);
+  return r as Extract<T, { ok: true }>;
+}
+function refused<T extends { ok: boolean }>(r: T): Extract<T, { ok: false }> {
+  assert.equal(r.ok, false, `expected a refusal, got ${JSON.stringify(r)}`);
+  return r as Extract<T, { ok: false }>;
+}
+
+const T0 = new Date(Date.UTC(2026, 11, 19, 3, 0, 0));
+const hours = (h: number, from = T0) => new Date(from.getTime() + h * 3_600_000);
+const IP = "203.0.113.7";
+const TEMP_SHAPE = /[A-HJ-NP-Za-hj-np-z2-9]{4}-[A-HJ-NP-Za-hj-np-z2-9]{4}-[A-HJ-NP-Za-hj-np-z2-9]{4}-[A-HJ-NP-Za-hj-np-z2-9]{4}/;
+const tempIn = (text: string): string => {
+  const m = /^Temporary password: (\S+)$/m.exec(text);
+  assert.ok(m, "the dry-run email carries a temporary password line");
+  assert.match(m[1], new RegExp(`^${TEMP_SHAPE.source}$`));
+  return m[1];
+};
+
+const h = sqliteD1();
+setD1ForTests(h.db as never);
+const raw = h.raw;
+const rowsOf = (table: string) => raw.prepare(`SELECT * FROM "${table}"`).all() as Record<string, unknown>[];
+const userRow = (username: string) => rowsOf("PortalUsers").find((r) => r.Username === username) as Record<string, unknown> | undefined;
+const clientByEmail = (email: string) => rowsOf("Clients").find((r) => r.ContactEmail === email) as Record<string, unknown> | undefined;
+/** Every value in every table, as one string, for the leak checks. */
+const everyRow = (): string =>
+  (raw.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all() as { name: string }[]).map((t) => JSON.stringify(rowsOf(t.name))).join("\n");
+
+const temps: string[] = [];
+const guideBytes = new Uint8Array(readFileSync(GUIDE_PDF));
+
+// ===== 1. the guide PDF is bundled as code, byte for byte the public file, and needs no file read or fetch
+{
+  const loaded = Invite.loadGuide();
+  assert.ok(loaded, "the bundled guide loads");
+  assert.equal(Buffer.compare(Buffer.from(loaded), Buffer.from(guideBytes)), 0, "bundled guide = public/guides/growvera-client-guide.pdf");
+  assert.equal(Pdf.GUIDE_PDF_BYTES, guideBytes.length);
+  assert.equal(Pdf.GUIDE_PDF_SHA256, createHash("sha256").update(guideBytes).digest("hex"));
+  const committed = readFileSync(GUIDE_MODULE, "utf8").replace(/\r\n/g, "\n");
+  assert.equal(committed, guideModuleSource(guideBytes), "src/lib/portalGuidePdf.ts is stale: run npm run portal:guide -- --module-only");
+  assert.ok(Invite.looksLikePdf(loaded));
+
+  assert.equal(Invite.loadGuide("not base64 at all!!"), null, "damaged base64");
+  assert.equal(Invite.loadGuide(Buffer.from("hello").toString("base64"), 5), null, "not a PDF");
+  assert.equal(Invite.loadGuide(Pdf.GUIDE_PDF_BASE64, Pdf.GUIDE_PDF_BYTES + 1), null, "wrong length");
+
+  // What the Worker build relies on: no runtime file read, fetch or Node-only import on the invite path.
+  for (const f of ["src/lib/portalInvite.ts", "src/lib/portalGuidePdf.ts", "src/lib/portalInviteAdmin.ts"]) {
+    const src = readFileSync(f, "utf8");
+    assert.doesNotMatch(src, /from\s+["']node:|require\(|readFileSync|\bfetch\(/, `${f} must not read files, fetch or import node: modules`);
+  }
+  out("ok 1 guide PDF bundled as code, same bytes as the public file");
+}
+
+// ===== 2. the dry run: client made, login made, email built with the guide, nothing sent
+let codeA = "";
+let tempA = "";
+const userA = "owner@test-solar-a.example";
+{
+  const before = rowsOf("Clients").length;
+  const r = must(await Invite.inviteByEmail("  Owner@Test-Solar-A.example ", "Basem", { dryRun: true, now: T0 }));
+  assert.equal(r.sent, false);
+  assert.equal(r.username, userA, "username is the email, trimmed and lower-cased");
+  assert.equal(r.expiresAt, hours(72).toISOString(), "expires exactly 72 hours after issue");
+  assert.ok(r.rendered);
+  assert.equal(r.rendered.to, userA);
+  assert.equal(r.rendered.subject, "Your GrowVera client portal login");
+  assert.equal(r.rendered.attachment, Invite.GUIDE_FILENAME);
+  assert.equal(r.rendered.attachmentBytes, guideBytes.length, "the whole guide is attached");
+  tempA = tempIn(r.rendered.text);
+  temps.push(tempA);
+  codeA = r.clientCode;
+
+  assert.equal(rowsOf("Clients").length, before + 1, "one client created");
+  const c = clientByEmail(userA);
+  assert.ok(c);
+  assert.equal(c.ClientId, codeA);
+  assert.equal(c.Source, "Portal invite");
+  const u = userRow(userA);
+  assert.ok(u);
+  assert.equal(u.MustChange, 1);
+  assert.equal(u.TempExpiresAt, r.expiresAt);
+  assert.match(String(u.PasswordHash), /^pbkdf2\$100000\$/);
+  assert.ok(!String(u.PasswordHash).includes(tempA), "only a hash is stored");
+
+  // PORTAL_INVITE_DRYRUN=1 alone (the switch the admin pages use) is a dry run too.
+  const env = must(await Invite.inviteByEmail("owner@test-solar-b.example", "Basem", { now: T0 }));
+  assert.equal(env.sent, false);
+  assert.ok(env.rendered);
+  temps.push(tempIn(env.rendered.text));
+  out("ok 2 dry run builds the invitation with the guide and sends nothing");
+}
+
+// ===== 3. an existing client with that email is reused; a second invite for the same email is 409
+{
+  const made = must(await Crm.createClient({ business: "Test Solar C", trade: "solar", contactEmail: "office@test-solar-c.example" }, "Basem", T0));
+  const clientsBefore = rowsOf("Clients").length;
+  const r = must(await Invite.inviteByEmail("office@test-solar-c.example", "Basem", { dryRun: true, now: T0 }));
+  assert.equal(r.clientCode, made.client.fields.ClientId, "the existing client is used");
+  assert.equal(rowsOf("Clients").length, clientsBefore, "no second client");
+  assert.ok(r.rendered);
+  temps.push(tempIn(r.rendered.text));
+
+  const usersBefore = rowsOf("PortalUsers").length;
+  for (const again of [userA, "  OWNER@test-solar-a.EXAMPLE", "office@test-solar-c.example"]) {
+    const dup = refused(await Invite.inviteByEmail(again, "Basem", { dryRun: true, now: hours(1) }));
+    assert.equal(dup.status, 409, `a second invite for ${again} is 409`);
+    assert.match(dup.error, /already has a portal login/);
+  }
+  assert.equal(rowsOf("PortalUsers").length, usersBefore, "no second login");
+  assert.equal(rowsOf("Clients").length, clientsBefore);
+
+  const badEmail = refused(await Invite.inviteByEmail("not-an-email", "Basem", { dryRun: true }));
+  assert.equal(badEmail.status, 400);
+  out("ok 3 existing client reused; duplicate invite is 409 and changes nothing");
+}
+
+// ===== 4. the temporary password works once and expires exactly 72 hours after issue
+{
+  const wrong = refused(await Auth.signInPassword(userA, "Wrong-Pass-Word-Here", IP, hours(1)));
+  assert.equal(wrong.code, "invalid");
+
+  const first = must(await Auth.signInPassword(userA, tempA, IP, new Date(hours(72).getTime() - 60_000)));
+  assert.equal(first.stage, "change-password", "one minute before expiry it works, straight to the forced password change");
+  const second = refused(await Auth.signInPassword(userA, tempA, IP, new Date(hours(72).getTime() - 30_000)));
+  assert.equal(second.code, "used", "it works only once");
+
+  // Two fresh logins: one tried at exactly 72 hours, one just after.
+  for (const [email, at] of [
+    ["expiry-exact@test.example", hours(72)],
+    ["expiry-after@test.example", new Date(hours(72).getTime() + 1000)],
+  ] as const) {
+    const r = must(await Invite.inviteByEmail(email, "Basem", { dryRun: true, now: T0 }));
+    assert.ok(r.rendered);
+    const temp = tempIn(r.rendered.text);
+    temps.push(temp);
+    const late = refused(await Auth.signInPassword(email, temp, IP, at));
+    assert.equal(late.code, "expired", `${email}: refused at ${at.toISOString()}`);
+    assert.equal(userRow(email)?.TempUsedAt ?? null, null, "an expired try does not use it up");
+  }
+  out("ok 4 temporary password works once and expires at 72 hours");
+}
+
+// ===== 5. no guide, no invite: refused before anything is written
+{
+  const users = rowsOf("PortalUsers").length;
+  const clients = rowsOf("Clients").length;
+  for (const guide of [null, new Uint8Array([1, 2, 3, 4, 5, 6, 7])]) {
+    const r = refused(await Invite.inviteByEmail("no-guide@test.example", "Basem", { dryRun: true, now: T0, guide }));
+    assert.equal(r.status, 500);
+    assert.equal(r.error, Invite.GUIDE_MISSING);
+  }
+  assert.equal(rowsOf("PortalUsers").length, users, "no login created");
+  assert.equal(rowsOf("Clients").length, clients, "no client created");
+
+  const hashBefore = userRow(userA)?.PasswordHash;
+  const re = refused(await Invite.reissueForClient(codeA, "Basem", { dryRun: true, now: T0, guide: null }));
+  assert.equal(re.status, 500);
+  assert.equal(re.error, Invite.GUIDE_MISSING);
+  assert.equal(userRow(userA)?.PasswordHash, hashBefore, "reissue without the guide changes nothing");
+  out("ok 5 missing or damaged guide stops invite and reissue before any write");
+}
+
+// ===== 6. Reissue, and Reissue with reset
+const userB = "owner@test-solar-b.example";
+const codeB = String(clientByEmail(userB)?.ClientId);
+{
+  const T1 = hours(100);
+  const r = must(await Invite.reissueForClient(codeA, "Basem", { dryRun: true, now: T1 }));
+  assert.ok(r.rendered);
+  assert.equal(r.rendered.subject, "Your new GrowVera client portal login");
+  assert.equal(r.rendered.attachment, Invite.GUIDE_FILENAME);
+  assert.equal(r.expiresAt, hours(72, T1).toISOString());
+  const tempA2 = tempIn(r.rendered.text);
+  temps.push(tempA2);
+  assert.notEqual(tempA2, tempA);
+  assert.equal(refused(await Auth.signInPassword(userA, tempA, "203.0.113.8", hours(1, T1))).code, "invalid", "the old temporary password no longer works");
+  assert.equal(must(await Auth.signInPassword(userA, tempA2, "203.0.113.8", hours(1, T1))).stage, "change-password");
+
+  // B has two-step sign-in and a passkey; a plain reissue keeps them, a reset clears them.
+  const uB = await Auth.findUserByUsername(userB);
+  assert.ok(uB);
+  raw.prepare(`UPDATE "PortalUsers" SET "TotpEnabled" = 1, "TotpSecret" = 'enc-test', "RecoveryHashes" = '["h1","h2"]' WHERE "Username" = ?`).run(userB);
+  await createRecords(TABLES.portalCredentials(), [{ UserId: uB.id, CredentialId: "cred-test-1", PublicKey: "pk-test", CreatedAt: T1.toISOString() }]);
+
+  const plain = must(await Invite.reissueForClient(codeB, "Basem", { dryRun: true, now: T1 }));
+  assert.ok(plain.rendered);
+  temps.push(tempIn(plain.rendered.text));
+  assert.equal(userRow(userB)?.TotpEnabled, 1, "plain reissue keeps two-step sign-in");
+  assert.equal(rowsOf("PortalCredentials").find((c) => c.UserId === uB.id)?.PublicKey, "pk-test", "plain reissue keeps passkeys");
+
+  const reset = must(await Invite.reissueForClient(codeB, "Basem", { dryRun: true, now: T1, resetSecurity: true }));
+  assert.ok(reset.rendered);
+  temps.push(tempIn(reset.rendered.text));
+  const after = userRow(userB);
+  assert.equal(after?.TotpEnabled, 0);
+  assert.equal(after?.TotpSecret, "");
+  assert.equal(after?.RecoveryHashes, "[]");
+  const cred = rowsOf("PortalCredentials").find((c) => c.UserId === uB.id);
+  assert.equal(cred?.PublicKey, "", "passkey can no longer verify");
+  assert.match(String(cred?.CredentialId), /^revoked-/);
+
+  const noLogin = must(await Crm.createClient({ business: "Test Solar D", trade: "solar" }, "Basem", T1));
+  assert.equal(refused(await Invite.reissueForClient(noLogin.client.fields.ClientId, "Basem", { dryRun: true })).status, 404);
+  assert.equal(refused(await Invite.reissueForClient("C-ZZZZZZ", "Basem", { dryRun: true })).status, 404);
+  out("ok 6 reissue replaces the password; reset also clears two-step sign-in and passkeys");
+}
+
+// ===== 7. the admin gate: nobody who fails the admin check can invite or reissue
+const notAdmin = async () => false;
+const admin = async () => true;
+const form = (o: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(o)) fd.set(k, v);
+  return fd;
+};
+{
+  const snapshot = everyRow();
+  assert.equal(await Admin.adminInvite(form({ email: "gate@test.example" }), notAdmin), "/admin/login");
+  assert.equal(await Admin.adminReissue(form({ code: codeA }), notAdmin), "/admin/login");
+  assert.equal(await Admin.adminReissue(form({ code: codeB, reset: "1", confirm: Admin.RESET_CONFIRM }), notAdmin), "/admin/login");
+  assert.equal(everyRow(), snapshot, "a refused admin check reads nothing into existence and writes nothing");
+
+  // The actions hand the real admin cookie check to these functions.
+  const actions = readFileSync("src/app/admin/clients/actions.ts", "utf8");
+  assert.match(actions, /adminInvite\(fd, isAdminRequest\)/);
+  assert.match(actions, /adminReissue\(fd, isAdminRequest\)/);
+  out("ok 7 not signed in as admin: invite and reissue go to /admin/login and change nothing");
+}
+
+// ===== 8. signed in as admin: the redirects carry fixed wording only, and a reset needs its confirmation
+{
+  const to = await Admin.adminInvite(form({ email: " Gate@Test.example " }), admin);
+  const gateCode = String(clientByEmail("gate@test.example")?.ClientId);
+  assert.equal(
+    to,
+    `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: portal invitation built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`,
+  );
+  assert.ok(userRow("gate@test.example"), "the login exists");
+
+  const dup = await Admin.adminInvite(form({ email: "gate@test.example" }), admin);
+  assert.ok(dup.startsWith("/admin/clients?error="));
+  assert.match(decodeURIComponent(dup), /already has a portal login/);
+  assert.ok((await Admin.adminInvite(form({ email: "nope" }), admin)).startsWith("/admin/clients?error="));
+
+  // Reset without the confirmation (or with the wrong value) changes nothing.
+  raw.prepare(`UPDATE "PortalUsers" SET "TotpEnabled" = 1 WHERE "Username" = ?`).run("gate@test.example");
+  const hashBefore = userRow("gate@test.example")?.PasswordHash;
+  for (const confirm of [undefined, "", "yes", "RESET"]) {
+    const r = await Admin.adminReissue(form({ code: gateCode, reset: "1", ...(confirm === undefined ? {} : { confirm }) }), admin);
+    assert.ok(r.startsWith(`/admin/clients/${gateCode}?error=`), `confirm=${confirm} is refused`);
+    assert.match(decodeURIComponent(r), /Nothing changed: tick the box/);
+  }
+  assert.equal(userRow("gate@test.example")?.PasswordHash, hashBefore);
+  assert.equal(userRow("gate@test.example")?.TotpEnabled, 1);
+
+  const plain = await Admin.adminReissue(form({ code: gateCode }), admin);
+  assert.equal(plain, `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`);
+  assert.notEqual(userRow("gate@test.example")?.PasswordHash, hashBefore);
+  assert.equal(userRow("gate@test.example")?.TotpEnabled, 1);
+
+  const reset = await Admin.adminReissue(form({ code: gateCode, reset: "1", confirm: Admin.RESET_CONFIRM }), admin);
+  assert.equal(
+    reset,
+    `/admin/clients/${gateCode}?ok=${encodeURIComponent("dry run, nothing sent: new portal login with two-step sign-in and passkeys reset built for gate@test.example (PORTAL_INVITE_DRYRUN=1)")}`,
+  );
+  assert.equal(userRow("gate@test.example")?.TotpEnabled, 0);
+
+  assert.ok((await Admin.adminReissue(form({ code: "" }), admin)).startsWith("/admin/clients?error="));
+  for (const u of [to, dup, plain, reset]) assert.doesNotMatch(decodeURIComponent(u), TEMP_SHAPE, "no password-shaped text in a redirect");
+  out("ok 8 admin redirects carry fixed wording only; reset refused without its confirmation");
+}
+
+// ===== 9. no leaks, no sends, no network
+{
+  // 2 (dry run) + 1 (existing client) + 2 (expiry) + 3 (reissue, plain, reset); the admin actions in 8 never expose one.
+  assert.equal(temps.length, 8, `collected ${temps.length} temporary passwords`);
+  const db = everyRow();
+  const logs = logged.join("\n");
+  const activity = JSON.stringify(rowsOf("ClientActivity"));
+  for (const t of temps) {
+    assert.ok(!db.includes(t), "a temporary password is in a D1 row");
+    assert.ok(!logs.includes(t), "a temporary password is in a log line");
+    assert.ok(!activity.includes(t), "a temporary password is in the activity trail");
+  }
+  assert.doesNotMatch(logs, TEMP_SHAPE, "no password-shaped text in any log line");
+  assert.doesNotMatch(activity, TEMP_SHAPE, "no password-shaped text in the activity trail");
+  assert.ok(!logged.some((l) => l.includes("[notify]")), "sendEmail was never called (it logs [notify] when there is no SMTP password)");
+  assert.equal(fetchCalls, 0, "no network call");
+  out(`ok 9 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
+}
+
+setD1ForTests(null);
+out("portal:test passed");
