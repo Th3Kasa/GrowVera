@@ -4,7 +4,7 @@
  *
  * Content rules for every string here:
  * - Deliverables come from src/lib/plans.ts only. No prices, no client numbers, no testimonials, no guarantees.
- * - Some deliverables sit in the larger packages only. Each one says so by package name (Booked, Booked Plus, Booked Ultra).
+ * - Some deliverables are not in every scope. Each one says so plainly ("Available where your written scope includes it") and never names a package.
  * - Plain Australian English. scripts/claims-check.ts and scripts/pricing-check.ts run every string through src/lib/claims.ts.
  *
  * OPEN decisions (owner has not answered; plan defaults are used, so an answer is a data edit in this file only):
@@ -101,7 +101,7 @@ export const SERVICES: readonly Service[] = [
     problem:
       "Most installers have some of this: an ad here, a form there, a calendar nobody sends. The pieces do not connect, so an enquiry waits for a reply and a quote visit slips. This service joins them into one path from ad to booked visit.",
     deliverables: [
-      { title: "Facebook and Instagram ads", text: "Run in your own Meta ad account, for 1 trade in 1 service area as 1 campaign. The Booked and Booked Plus packages add more campaigns and new ads each month. See Google & Meta Ads." },
+      { title: "Facebook and Instagram ads", text: "Run in your own Meta ad account, for 1 trade in 1 service area as 1 campaign. How many campaigns and new ads you get each month is set in your written scope. See Google & Meta Ads." },
       { title: "An instant email reply", text: "Every enquiry gets a reply with your booking link, sent the moment it arrives." },
       { title: "A booking link", text: "A Cal.com calendar for quote visits, set up with your own questions." },
       { title: "Reminders before each visit", text: "Email reminders from the calendar, so fewer booked visits go unattended." },
@@ -148,7 +148,7 @@ export const SERVICES: readonly Service[] = [
       "Ad clicks cost the same whether or not anyone replies. When the enquiry sits for a day, the homeowner has often called the next installer. These ads are built around the reply and the booking link, so the click has somewhere to go.",
     deliverables: [
       { title: "Meta ads on Facebook and Instagram", text: "Run in your own ad account, for 1 trade in 1 service area per campaign. Launched with 3 ads, then 2 new ads a month." },
-      { title: "More campaigns on larger packages", text: "Booked Plus covers up to 3 campaigns and 4 new ads a month. Booked Ultra covers every trade and area in your scope, with 6 or more new ads a month." },
+      { title: "More campaigns and new ads, set in your scope", text: "How many campaigns and new ads you get each month is set in your written scope. A scope can cover up to 3 campaigns and 4 new ads a month, or every trade and area in it with 6 or more new ads a month." },
       { title: "Google Ads, scoped with you", text: "Google Ads is a service Basem has added. What it covers is agreed with you in writing before any work starts." },
       { title: "An instant reply and a booking link", text: "Every enquiry from an ad gets an email reply with your booking link." },
       { title: "A monthly one-page report", text: "Spend, leads, booked visits and cost per booked visit." },
@@ -195,8 +195,8 @@ export const SERVICES: readonly Service[] = [
     deliverables: [
       { title: "An instant email reply", text: "Every enquiry gets an email with your booking link the moment it arrives." },
       { title: "Reminders before each visit", text: "Email reminders from the calendar before every booked visit." },
-      { title: "A review request after each install", text: "Included in Booked Plus and Booked Ultra. The request goes to your customer after their install." },
-      { title: "Cost per job won, by lead source", text: "Included in Booked Ultra. It shows which lead sources lead to jobs, so you can see which ones pay." },
+      { title: "A review request after each install", text: "Available where your written scope includes it. The request goes to your customer after their install." },
+      { title: "Cost per job won, by lead source", text: "Available where your written scope includes it. It shows which lead sources lead to jobs, so you can see which ones pay." },
       { title: "A live count of booked visits", text: "A count page of the quote visits booked, so you do not wait for a report." },
       { title: "A monthly test enquiry", text: "A test enquiry each month through your enquiry path, to check the reply still works." },
     ],
@@ -215,7 +215,7 @@ export const SERVICES: readonly Service[] = [
     faqs: [
       { q: "Is this a CRM?", a: "No. It is the reply, reminder and follow-up work, with a count of booked visits. We do not sell a CRM product." },
       { q: "Does it call or text my customers?", a: "No. Replies and reminders are sent by email." },
-      { q: "Does every package include review requests?", a: "No. Review requests are in Booked Plus and Booked Ultra. Cost per job won by lead source is in Booked Ultra." },
+      { q: "Is every part of this in every scope?", a: "No. Review requests after each install and cost per job won by lead source are available where your written scope includes them. The scope is agreed with you in writing before any work starts." },
       { q: "What does it cost?", a: PRICE_SCOPE_LINE },
       { q: "Can you promise more booked jobs?", a: NO_OUTCOME_LINE },
     ],
@@ -286,7 +286,7 @@ export const SERVICES: readonly Service[] = [
     // OPEN 2: landing pages only today. Edit this entry if the owner adds full websites.
     deliverables: [
       { title: "A landing page for one trade and one area", text: "Built around a single offer, with the booking link and the enquiry form in view." },
-      { title: "A new landing page each month", text: "Included in Booked Ultra, 1 a month. Other packages arrange a page in the written scope." },
+      { title: "A new landing page each month", text: "Available where your written scope includes it, at 1 a month. Where it does not, a page is arranged in the written scope." },
       { title: "Wording you approve", text: "Nothing is published until you approve the exact wording in writing." },
       { title: "Joined to your reply and booking link", text: "The page sends enquiries into the same instant reply and Cal.com calendar as the rest of the system." },
     ],
@@ -304,7 +304,7 @@ export const SERVICES: readonly Service[] = [
     notFor: ["Anyone who wants a promise of a set number of enquiries", "Businesses that need a large multi-page website built from scratch"],
     faqs: [
       { q: "Do you build full websites?", a: "Today this service is landing pages. Basem can tell you on a call what fits your business." },
-      { q: "Do I get a new page every month?", a: "Booked Ultra includes 1 landing page a month. Other packages arrange pages in the written scope." },
+      { q: "Do I get a new page every month?", a: "Only where your written scope includes it, at 1 landing page a month. Otherwise pages are arranged in the written scope." },
       { q: "Will you add testimonials or client logos?", a: "Only real ones that you give us and approve in writing. Nothing is invented." },
       { q: "What does it cost?", a: PRICE_SCOPE_LINE },
       { q: "Can you promise more enquiries?", a: NO_OUTCOME_LINE },
@@ -366,7 +366,6 @@ export function getService(slug: string): Service | undefined {
   return SERVICES.find((service) => service.slug === slug);
 }
 
-/** Every public path the services add: the hub, then each service page. For the sitemap and the checks. */
 /** The service for a slug. Each src/app/services/<slug>/page.tsx is a static page, so an unknown slug is a build error, not a 404. */
 export function requireService(slug: string): Service {
   const service = getService(slug);
@@ -374,6 +373,7 @@ export function requireService(slug: string): Service {
   return service;
 }
 
+/** Every public path the services add: the hub, then each service page. For the sitemap and the checks. */
 export const SERVICE_PATHS: readonly string[] = [SERVICES_HUB.path, ...SERVICES.map((service) => service.path)];
 
 /** Service slug to label, for /book?service=<slug> (the note on the booking page and in the Cal.com booking). */
