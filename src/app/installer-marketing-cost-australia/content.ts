@@ -1,5 +1,4 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
-import { PAID_PLANS, planPriceFrom } from "@/lib/plans";
 import { formatAud } from "@/lib/tiers";
 
 /**
@@ -23,9 +22,6 @@ const WEEKLY = formatAud(ABS_PROFESSIONALS_WEEKLY);
 const YEARLY = formatAud(ABS_YEARLY);
 const READ = "16 December 2026";
 
-// Name and starting price only, read from plans.ts, so the table follows the packages as they change.
-const growveraRows = PAID_PLANS.map((plan) => [plan.name, planPriceFrom(plan)]);
-
 export const CONTENT: GuideContent = {
   path: "/installer-marketing-cost-australia",
   eyebrow: "Buyer's guide for installers",
@@ -37,7 +33,7 @@ export const CONTENT: GuideContent = {
     "Ad spend goes to Meta or Google. It is set by you and sits on top of any fee.",
     "Lead sellers and agencies set their own prices. Ask for the rate card in writing.",
     "Compare cost per job won, not cost per lead.",
-    "GrowVera's own prices are in one labelled section.",
+    "GrowVera's own fees are covered in one labelled section.",
   ],
   sections: [
     {
@@ -136,13 +132,8 @@ export const CONTENT: GuideContent = {
       title: "What GrowVera charges",
       paragraphs: [
         "GrowVera sells one of the models in this guide, so read this section as ours, not as a market range. Our core offer is Facebook and Instagram ads for solar and HVAC businesses, through the Founding Offer: no GrowVera fee until 10 booked quote visits in 60 days. You pay ad spend to Meta. See [how it works](/#how-it-works) and [who it suits](/#fit).",
-        "Once you become a client, you pay one of the plans below. The price is agreed at the first meeting, before any ads run. The [pricing page](/pricing) has what each plan includes.",
+        "Once you become a client, you pay a monthly plan. The fee is priced in your written scope, agreed at the first meeting before any ads run. See [packages](/packages) for what each plan includes.",
       ],
-      table: {
-        caption: "GrowVera's own prices. Not a market range.",
-        head: ["Plan", "Price"],
-        rows: growveraRows,
-      },
       note: "[How the Scorecard is checked](/how-we-check) explains the free first step.",
       // GAP cost-growvera-terms: minimum terms, cancellation and no-outcome wording are proposed in legal-proposals/ws5.md.
     },
@@ -162,7 +153,7 @@ export const CONTENT: GuideContent = {
     { label: "Google Ads Help, How the Google Ads auction works", url: "https://support.google.com/google-ads/answer/6366577", date: "no page date shown, read 16 December 2026" },
   ],
   related: [
-    { href: "/pricing", label: "GrowVera pricing in full" },
+    { href: "/packages", label: "GrowVera packages in full" },
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared vs exclusive solar leads" },
     { href: "/leads-going-cold", label: "Why leads go cold, and how to follow up" },
     { href: "/google-reviews-for-installers", label: "Google reviews for installers" },

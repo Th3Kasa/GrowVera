@@ -1,9 +1,9 @@
 import type { GuideContent } from "@/app/research/_guide/Guide";
-import { PLAN_AMOUNTS, formatAud } from "@/lib/tiers";
+import { formatAud } from "@/lib/tiers";
 
-// Invented example row: the fee is the entry package price, read from tiers.ts so it follows any change.
+// Invented example row: the fee is an invented round number, not a GrowVera package price.
 const exampleSpend = 1500;
-const exampleFee = PLAN_AMOUNTS.booked;
+const exampleFee = 800;
 const exampleTotal = exampleSpend + exampleFee;
 const cents = (n: number) => `$${n.toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -109,7 +109,7 @@ export const CONTENT: GuideContent = {
       title: "How does GrowVera's Founding Offer count booked visits?",
       paragraphs: [
         "GrowVera runs Facebook and Instagram ads for solar, battery and ducted-HVAC installers. The Founding Offer means no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. There is no promise of any number of visits.",
-        "The count is the same sum as above. A visit counts when a homeowner books a time to quote through the ads we run. You can see each counted booking. The exact rules are in [clause 20 of the terms](/terms#clause-20). The [home page](/#how-it-works) shows the steps, and [pricing](/pricing) shows the plans that follow.",
+        "The count is the same sum as above. A visit counts when a homeowner books a time to quote through the ads we run. You can see each counted booking. The exact rules are in [clause 20 of the terms](/terms#clause-20). The [home page](/#how-it-works) shows the steps. After the Founding Offer, the fee is priced in your written scope, and [packages](/packages) shows the plans.",
       ],
     },
   ],
@@ -131,7 +131,7 @@ export const CONTENT: GuideContent = {
   related: [
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared vs exclusive solar leads" },
     { href: "/leads-going-cold", label: "Why leads go cold" },
-    { href: "/pricing", label: "Pricing" },
+    { href: "/packages", label: "Packages" },
   ],
   closing: {
     heading: "See where your enquiries stall first",

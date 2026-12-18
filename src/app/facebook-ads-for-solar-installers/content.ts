@@ -139,7 +139,7 @@ export const CONTENT: GuideContent = {
       id: "growvera",
       title: "How does GrowVera run Facebook and Instagram ads?",
       paragraphs: [
-        "GrowVera runs Facebook and Instagram ads for Australian solar, battery and HVAC installers. The Founding Offer: no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. We do not guarantee any number of visits. See the [Founding Offer on the home page](/#how-it-works), the [rules in the terms](/terms#clause-20) and the plans on [pricing](/pricing).",
+        "GrowVera runs Facebook and Instagram ads for Australian solar, battery and HVAC installers. The Founding Offer: no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. We do not guarantee any number of visits. See the [Founding Offer on the home page](/#how-it-works), the [rules in the terms](/terms#clause-20) and the plans on [packages](/packages).",
         "GrowVera is one option, and this page is written to help you judge any provider, including us. Use the questions above on us too.",
       ],
     },
@@ -188,7 +188,7 @@ export const CONTENT: GuideContent = {
     { href: "/cost-per-booked-quote-visit", label: "What a booked quote visit costs" },
     { href: "/leads-going-cold", label: "Why leads go cold" },
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
-    { href: "/pricing", label: "Pricing" },
+    { href: "/packages", label: "Packages" },
   ],
   closing: {
     heading: "Is the path from ad to booking easy?",
