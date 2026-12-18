@@ -145,7 +145,7 @@ export default function Navbar() {
           borderBottom: `1px solid ${scrolled ? "var(--color-border)" : "transparent"}`,
         }}
       >
-        <nav ref={navRef} aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4rem" }}>
+        <nav ref={navRef} aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4.5rem" }}>
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
           <ul className="hidden lg:flex items-center gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -208,9 +208,12 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <a href={SITE.phoneHref} className="gv-navlink hidden xl:inline-flex items-center gap-1.5 text-[0.95rem] font-medium whitespace-nowrap mr-2">
+              <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
+            </a>
             <a
               href={SITE.phoneHref}
-              className="gv-icon-btn lg:hidden flex items-center justify-center rounded-full"
+              className="gv-icon-btn xl:hidden flex items-center justify-center rounded-full"
               style={{ width: "2.75rem", height: "2.75rem" }}
               aria-label={`Call GrowVera on ${SITE.phone}`}
             >
@@ -239,7 +242,7 @@ export default function Navbar() {
       </header>
 
       {menuOpen && (
-        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col" style={{ top: "4rem", background: "var(--color-bg)" }}>
+        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col" style={{ top: "4.5rem", background: "var(--color-bg)" }}>
           {/* Only the link list scrolls; the Book a Growth Call button stays pinned at the bottom of the panel. */}
           <div className="flex-1 overflow-y-auto">
           <div className="flex flex-col px-6 py-6 gap-6">
