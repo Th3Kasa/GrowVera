@@ -73,7 +73,8 @@ CREATE TABLE IF NOT EXISTS "PortalChallenges" (
   "extra" TEXT
 );
 
-CREATE INDEX IF NOT EXISTS "portal_users_username" ON "PortalUsers" ("Username");
+CREATE UNIQUE INDEX IF NOT EXISTS "portal_users_username" ON "PortalUsers" ("Username");
+CREATE UNIQUE INDEX IF NOT EXISTS "portal_users_client" ON "PortalUsers" ("ClientId");
 CREATE INDEX IF NOT EXISTS "portal_credentials_cred" ON "PortalCredentials" ("CredentialId");
 CREATE INDEX IF NOT EXISTS "portal_credentials_user" ON "PortalCredentials" ("UserId");
 CREATE INDEX IF NOT EXISTS "portal_sessions_token" ON "PortalSessions" ("TokenHash");
