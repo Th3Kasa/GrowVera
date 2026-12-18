@@ -40,7 +40,7 @@ export function miniDelivered(r: AuditResult, reportUrl: string, leadId: string,
   const noAi = !hasAi(r); // no AI wording, no AI promise and no full-audit offer in a no-AI Scorecard email
   const next =
     (noAi ? "" : `What this free Scorecard cannot show you: it asked each AI question once, while AI answers change from one run to the next.\n\n`) +
-    (paidAudit && !noAi ? `The Full AI Visibility Audit (${price} one-off, no GST) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
+    (paidAudit && !noAi ? `The Full AI Visibility Audit (${price} one-off) asks 10 customer-style questions about your services and suburb, each by hand in 3 AI assistants, 3 times each: 90 recorded answers. It shows who is named instead of you, what the answers get wrong, which sources they cite, and a ranked list of fixes, presented on a short video call.\n\n` : "") +
     `${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} ${SCOPE_LINE}. ${APPROVAL_LINE}.\n\n` +
     `${MIN_TERM_LINE}\n\n` +
     `Book a free call with Basem, GrowVera's founder, to go through your report:\n${site()}/book\n` +

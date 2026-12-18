@@ -201,7 +201,7 @@ export function renderReport(r: AuditResult, links: ReportLinks = {}): string {
   const aiUpsell = `<h2>What this free check cannot show you</h2>
 <p>This check asked ${r.prompts.length} questions, once each. AI answers change from one run to the next, so one run is a first look, not a baseline.</p>
 <h3>Full AI Visibility Audit · ${auditPrice} one-off</h3>
-<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes. No GST is added.</p>`;
+<p>${esc(audit.desc)} You see who is named instead of you, what the answers get wrong about your business, which sources they cite, and a ranked list of fixes.</p>`;
   const upsell =
     r.tier === "mini"
       ? `<div class="next">${noAi ? `<h2>Next steps</h2>` : aiUpsell}
