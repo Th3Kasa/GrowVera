@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
  */
 export const LEGAL_UPDATED = {
   privacy: "17 December 2026",
-  terms: "16 December 2026",
+  terms: "18 December 2026",
   disclaimer: "16 December 2026",
 } as const;
 export type LegalPage = keyof typeof LEGAL_UPDATED;

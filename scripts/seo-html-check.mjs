@@ -390,9 +390,7 @@ if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex")
 claims("/sitemap.xml", sitemap.body);
 
 // No package price and no /pricing link on any page in the sitemap, or in llms.txt (owner, 17 Dec 2026).
-// /terms is left out until the owner decides how clause 3(b) describes the paid plans: it still lists older plan prices.
 for (const path of [...sitemap.body.matchAll(/<loc>https:\/\/www\.growvera\.com\.au([^<]*)<\/loc>/g)].map((m) => m[1] || "/").concat("/llms.txt")) {
-  if (path === "/terms") continue;
   const { body } = await text(path);
   if (/\$\s?(?:990|1,?650|2,?950)(?![\d,])|"price":\s*"?(?:990|1650|2950)\b/.test(body)) fail(`${path} shows a package price`);
   if (/href="\/pricing[#"]/.test(body)) fail(`${path} links to /pricing`);
