@@ -22,6 +22,8 @@ export interface SendOptions {
   replyTo?: string;
   /** The recipient is a homeowner: keep the address and any send error out of the logs. */
   redactRecipient?: boolean;
+  /** Files to attach (the client portal invitation attaches its PDF guide). */
+  attachments?: { filename: string; content: Uint8Array; contentType?: string }[];
 }
 
 /**
@@ -44,7 +46,7 @@ export async function sendEmail(to: string, subject: string, text: string, opts:
       secure: true,
       auth: { user, pass },
     });
-    const info = await transport.sendMail({ from: `${(opts.fromName ?? "GrowVera").replace(/[<>"\r\n]/g, "").trim() || "GrowVera"} <${user}>`, to, subject, text, ...(opts.replyTo ? { replyTo: opts.replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}) });
+    const info = await transport.sendMail({ from: `${(opts.fromName ?? "GrowVera").replace(/[<>"\r\n]/g, "").trim() || "GrowVera"} <${user}>`, to, subject, text, ...(opts.replyTo ? { replyTo: opts.replyTo } : {}), ...(opts.headers ? { headers: opts.headers } : {}), ...(opts.attachments?.length ? { attachments: opts.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content), contentType: a.contentType })) } : {}) });
     // Proof that Zoho took the message, so a missing alert can be traced: the
     // Message-ID and Zoho's SMTP reply. No address or subject (they carry personal details).
     console.log("[notify] sent:", info.messageId, String(info.response ?? "").slice(0, 120));

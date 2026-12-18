@@ -110,6 +110,18 @@ const PHONE = /(?:\+?61[\s-]?\(?\d\)?(?:[\s-]?\d){7,8}|\b0[\s-]?\(?\d\)?(?:[\s-]
 /** True when the text looks like an email address or a phone number. */
 export const hasContactPattern = (s: string): boolean => EMAIL.test(s) || PHONE.test(s);
 
+/** The text with every email address and phone number replaced by a placeholder (for logs: never keep what a validator refused). */
+export const redactContact = (s: string): string =>
+  s.replace(new RegExp(EMAIL.source, "g"), "[email]").replace(new RegExp(PHONE.source, "g"), "[phone]");
+
+/** A copy of any JSON-like value with redactContact applied to every string (keys are kept). */
+export function redactContactDeep(v: unknown, depth = 0): unknown {
+  if (typeof v === "string") return redactContact(v);
+  if (depth > 8 || v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map((x) => redactContactDeep(x, depth + 1));
+  return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, redactContactDeep(x, depth + 1)]));
+}
+
 export interface StageUpdateInput {
   stage?: unknown;
   done?: unknown;

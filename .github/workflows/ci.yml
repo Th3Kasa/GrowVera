@@ -82,6 +82,12 @@ jobs:
         run: npm run d1:test
       - name: Founding Offer count list (offline, node:sqlite; needs Node 22)
         run: npm run founding:test
+      - name: Client CRM and delivery tracker (offline, node:sqlite; needs Node 22)
+        run: npm run clients:test
+      - name: Client support chat, channel isolation and assistant handoff (offline, node:sqlite; needs Node 22)
+        run: npm run support:test
+      - name: Agent tool rejections leave no homeowner phone or email in any log or D1 row (offline, node:sqlite; needs Node 22)
+        run: npm run agentleak:test
       - name: Fake local Worker secrets (test values only)
         run: |
           printf 'STRIPE_WEBHOOK_SECRET=whsec_ci_local_only\nUNSUBSCRIBE_SECRET=ci-local-only\n' > .dev.vars
