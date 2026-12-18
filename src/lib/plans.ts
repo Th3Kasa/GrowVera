@@ -15,7 +15,7 @@
  */
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 import { DEFAULT_TARGET, WINDOW_DAYS } from "./founding";
-import { SITE, SITE_URL } from "./site";
+import { SERVICE_TYPE, SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
 export const PRICING_PATH = "/packages";
@@ -463,8 +463,7 @@ export function publicLadderText(): string {
  * No review or rating markup.
  */
 export function pricingStructuredData() {
-  // Must equal the serviceType of the global Service in src/lib/site.ts structuredData(); scripts/pricing-check.ts asserts it.
-  const SERVICE_TYPE = "Enquiry conversion and local search for installers";
+  // SERVICE_TYPE is the one site-wide value in src/lib/site.ts; scripts/pricing-check.ts asserts every Service uses it.
   return {
     "@context": "https://schema.org",
     "@graph": [

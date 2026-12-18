@@ -7,7 +7,7 @@ import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 /**
  * How it works and what it costs, shared by the homepage and the industry pages so a
  * price or a step changes in one place. Four steps, each with its price; the full plan
- * cards and the comparison table live on /packages.
+ * cards and the comparison table live on /book.
  */
 
 const bookedPlan = getPlan("booked");
@@ -89,7 +89,7 @@ export function StepsPricingSection({
           </Reveal>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem", marginTop: "2rem" }}>
             <RunCheck href={ctaHref}>{CTA.hero}</RunCheck>
-            <a href="/packages#compare" className="gv-link">Compare the three packages</a>
+            <a href="/services" className="gv-link">See all six services</a>
           </div>
         </div>
       </div>
