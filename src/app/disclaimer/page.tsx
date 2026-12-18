@@ -76,7 +76,7 @@ export default function DisclaimerPage() {
 
       <LegalSection title="7. Consumer rights">
         <P>
-          Prices are in Australian dollars (AUD), and no GST is added. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If a service fails one of those consumer guarantees, you keep your right to a remedy, including a refund where the Australian Consumer Law provides one. Nothing on this page changes that right.
+          Prices are in Australian dollars (AUD). GrowVera is not registered for GST, so no GST is included in or added to its prices. Our services come with guarantees that cannot be excluded under the Australian Consumer Law. If a service fails one of those consumer guarantees, you keep your right to a remedy, including a refund where the Australian Consumer Law provides one. Nothing on this page changes that right.
         </P>
         <P>
           If you have a problem with a service, contact us at <a href="mailto:help@growvera.com.au">help@growvera.com.au</a>. Clause 12 of the <Link href="/terms">Terms of Service</Link> sets out those consumer rights, clause 6 sets out the refunds and cancellation terms for paid plans, and clause 6(b) says how to raise a problem. Apart from those, this page does not promise a refund within a set number of days, a refund because you are not happy, or a refund because of how often an assistant names you.

@@ -26,6 +26,7 @@ import { FOUNDING_FREE_AUDITS, OFFERS, PLAN_AMOUNTS, getOffer } from "../src/lib
 import {
   CANCEL_LINE,
   GST_LINE,
+  GST_REGISTERED,
   PRICE_SCOPE_LINE,
   MIN_TERM_LINE,
   LEGACY_PLAN_NAMES,
@@ -51,6 +52,8 @@ import PackagesPage from "../src/app/packages/page";
 import AuditPage from "../src/app/audit/page";
 import BookPage from "../src/app/book/page";
 import Footer from "../src/components/Footer";
+import TermsPage from "../src/app/terms/page";
+import DisclaimerPage from "../src/app/disclaimer/page";
 import HomeView from "../src/components/home/HomeView";
 import { CHAT_SAMPLES, FICTIONAL_BUSINESSES, SAMPLE_BUSINESSES, SAMPLE_CAPTION, SCORECARD_SAMPLE, SEARCH_SAMPLE } from "../src/lib/samplePreview";
 import { PUBLIC_STATS } from "../src/lib/publicStats";
@@ -286,7 +289,7 @@ export function checkPricing(): void {
   assert.ok(pricing.includes("data-trial-line") && pricing.includes(htmlEscape(TRIAL_LINE)) && pricing.includes(htmlEscape(TRIAL_NOT_PROMISE_LINE)), "pricing page shows the free-trial entry line above the packages");
   assert.ok(pricing.indexOf("data-trial-line") < pricing.indexOf("data-plan-card"), "the trial line sits above the package cards");
   assert.ok(pricing.includes(htmlEscape("I'll get you 10 booked quote visits in 60 days, and you don't pay me a cent until we hit 10")), "the owner offer wording is unchanged");
-  // Owner, 16 Dec 2026: no "no GST added" label; GST_LINE says it once.
+  // Owner, 16 Dec 2026: no "no GST added" label on prices (18 Dec 2026: GST status is on the legal pages only, asserted below).
   assert.doesNotMatch(pricing, /no GST added/i, "pricing page has no per-price GST label");
   assert.equal((pricing.match(/data-stacked-plan=/g) || []).length, 4, "stacked per-plan cards render below 768px");
   assert.equal(pricing.includes("Swipe"), false, "no swipe note on mobile");
@@ -451,6 +454,20 @@ export function checkPricing(): void {
   assert.doesNotMatch(footer.replace(/tel:\+61287766399/g, ""), /tel:/, "footer: the only tel: link allowed is the public business line");
   assert.doesNotMatch(footer, /04\d{2}\s?\d{3}\s?\d{3}|\+61\s?4\d{2}\s?\d{3}\s?\d{3}|\+?614\d{8}/, "footer: no Australian mobile number; the only allowed phone is the public business line");
   assert.doesNotMatch(footer, /#full-audit|\$149|\$250|\$537/);
+
+  // Owner, 18 Dec 2026: GST status is stated on the legal pages only (and the invoice footer). No GST wording beside a public price.
+  // While GST_REGISTERED is false, public price blocks show AUD_NOTE only. A competitor's "ex GST" lead price is not GrowVera's price and is allowed.
+  const terms = renderToStaticMarkup(createElement(TermsPage));
+  const disclaimer = renderToStaticMarkup(createElement(DisclaimerPage));
+  assert.equal(GST_REGISTERED, false, "GST_REGISTERED is false while GrowVera is not registered for GST");
+  assert.match(terms, /GrowVera is not registered for GST/, "/terms states that GrowVera is not registered for GST");
+  assert.match(disclaimer, /GrowVera is not registered for GST/, "/disclaimer states that GrowVera is not registered for GST");
+  assert.doesNotMatch(terms, /GST-free|Prices are GST-free/, "/terms no longer calls prices GST-free");
+  for (const [name, html] of [["home", home], ["audit", audit], ["book", book], ["footer", footer], ["pricing", pricing]] as const) {
+    const visible = html.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/\bex GST\b/g, " ");
+    assert.doesNotMatch(visible, /GST/, `${name} has no GST wording beside a price (legal pages only)`);
+  }
+  assert.doesNotMatch(publicLadderText().replace(/\bex GST\b/g, " "), /GST/, "the public ladder text has no GST wording");
 
   // The founding price and the package prices are never rendered publicly (src/lib/tiers.ts).
   for (const [name, html] of [["home", home], ["audit", audit], ["book", book], ["footer", footer], ["pricing", pricing]] as const) {

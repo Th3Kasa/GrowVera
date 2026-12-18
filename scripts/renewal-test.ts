@@ -66,7 +66,7 @@ const { findBannedClaims } = await import("../src/lib/claims");
   assert.ok(r.text.includes("help@growvera.com.au"), "help address");
   assert.ok(r.text.includes("ABN 50 329 139 726"), "ABN");
   assert.ok(r.text.includes("no exit fee"), "no exit fee wording");
-  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Local Growth plan renews on Tuesday 19 January 2027. Stripe will charge $1,350.00 to the card on file that day. Prices are in Australian dollars. No GST is added.\n"), "opening paragraph");
+  assert.ok(r.text.startsWith("Hi,\n\nThis is your reminder that your GrowVera Local Growth plan renews on Tuesday 19 January 2027. Stripe will charge $1,350.00 to the card on file that day. Prices are in Australian dollars.\n"), "opening paragraph");
   assert.equal(findBannedClaims(r.text).length, 0, "reminder text passes the claims guard");
   console.log("✓ builder: capture plan → subject, AUD amount, Sydney date, ABN, help address, no exit fee");
 }

@@ -1,6 +1,6 @@
 import LoopVideo from "@/components/motion/LoopVideo";
 import Reveal from "@/components/motion/Reveal";
-import { AUD_NOTE, GST_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan } from "@/lib/plans";
+import { AUD_NOTE, PRICE_NOTE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, getPlan } from "@/lib/plans";
 import { freeCheckLive } from "@/lib/freeCheck";
 import { CTA, Eyebrow, RunCheck, Section, body, h2, h3, muted } from "./ui";
 
@@ -22,7 +22,7 @@ export interface StepsPricingCopy {
   eyebrow?: string;   // default "How it works and pricing"
   heading: string;    // the h2 (keep id="how-title")
   lead?: string;      // one paragraph under the h2; default none
-  showGst?: boolean;  // default true; renders the existing GST_LINE paragraph
+  showGst?: boolean;  // default true; renders PRICE_NOTE (AUD_NOTE only while GST_REGISTERED is false; GST_LINE once registered)
   audNote?: boolean;  // default false; renders AUD_NOTE under the first price (for pages that omit GST_LINE)
   stepText?: Partial<Record<"scorecard" | "call" | "fix" | "monthly", string>>; // per-step body text
 }
@@ -64,7 +64,7 @@ export function StepsPricingSection({
           <Eyebrow>{c.eyebrow ?? "How it works and pricing"}</Eyebrow>
           <h2 id="how-title" style={h2}>{c.heading}</h2>
           {c.lead ? <p style={{ ...body, margin: "1rem 0 0" }}>{c.lead}</p> : null}
-          {c.showGst !== false ? <p style={{ ...muted, margin: "1rem 0 0" }}>{GST_LINE}</p> : null}
+          {c.showGst !== false ? <p style={{ ...muted, margin: "1rem 0 0" }}>{PRICE_NOTE}</p> : null}
           <p style={{ ...body, margin: "0.75rem 0 0" }}>
             <a href="/how-we-check" className="gv-link">See how the Scorecard is checked</a>
           </p>

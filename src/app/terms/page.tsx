@@ -18,7 +18,7 @@ export default function TermsPage() {
       page="terms"
       summary={[
         { text: "The Scorecard is free.", clause: "3" },
-        { text: "Each paid package is priced in your written scope, in Australian dollars, with no GST added.", clause: "5" },
+        { text: "Each paid package is priced in your written scope, in Australian dollars. GrowVera is not registered for GST.", clause: "5" },
         { text: "All three packages, Booked, Booked Plus and Booked Ultra, are month to month, with no minimum term.", clause: "6", label: "Clause 6(d)" },
         { text: "You can cancel at any time by email. Cancelling takes effect at the end of the month you have paid for. There is no cancellation or exit fee.", clause: "6", label: "Clause 6(d)" },
         { text: "Pages and content we publish for you under a written scope become yours once paid for, and stay yours if the engagement ends. Our software, methods and templates stay ours, and we cannot give you third-party material we do not own.", clause: "8" },
@@ -29,7 +29,7 @@ export default function TermsPage() {
         { text: "The Founding Offer: no GrowVera fee until you have 10 booked quote visits from the ads we run for you, within 60 days. Ad spend is yours, paid to Meta. We do not guarantee any number of visits.", clause: "20" },
       ]}
       title="Terms of Service"
-      lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid packages. Prices are in Australian dollars (AUD), and no GST is added."
+      lede="These Terms cover the free Enquiry & Visibility Scorecard and the paid packages. Prices are in Australian dollars (AUD). GrowVera is not registered for GST (see clause 5)."
     >
       <LegalSection title="1. Parties">
         <P>
@@ -59,7 +59,7 @@ export default function TermsPage() {
         </P>
         {/* Package names follow src/lib/plans.ts. No prices here: each package is priced in the written scope (owner, 17 Dec 2026). Keep them in step. */}
         <P>
-          (b) Paid packages. There are three monthly packages: Booked, Booked Plus and Booked Ultra. Each is priced for your business in your written scope, after your free Scorecard and a call, and you see the price in writing before any work starts. No GST is added. The packages renew automatically each month, and Stripe charges your card each month until the package is cancelled. All three are month to month, with no minimum term, no setup fee and no fee per kW, lead or visit. Clause 6(d) sets out renewal reminders and how to cancel.
+          (b) Paid packages. There are three monthly packages: Booked, Booked Plus and Booked Ultra. Each is priced for your business in your written scope, after your free Scorecard and a call, and you see the price in writing before any work starts. GrowVera is not registered for GST (clause 5). The packages renew automatically each month, and Stripe charges your card each month until the package is cancelled. All three are month to month, with no minimum term, no setup fee and no fee per kW, lead or visit. Clause 6(d) sets out renewal reminders and how to cancel.
         </P>
         <P>
           Each package is supplied under the written scope you agree before you pay. These Terms apply alongside that scope.
@@ -93,7 +93,7 @@ export default function TermsPage() {
           All prices and all payments are in Australian dollars (AUD). The price you pay is the price in the written scope you agree. We send you a Stripe payment link and Stripe charges that price by card in AUD each month for your package. GrowVera does not store your card number or CVC. Stripe does. We keep the payment status, the amount in AUD, Stripe's payment references and the contact details Stripe returns.
         </P>
         <P>
-          Prices are GST-free. No GST is added to our prices, and Stripe does not add GST. If the law later requires GrowVera to register, GST will be added to new purchases as the law requires, and it will not be added to a service you have already paid for.
+          GrowVera is not registered for GST. No GST is included in or added to our prices, and Stripe does not add GST. Our invoices are not tax invoices. If GrowVera becomes required to register for GST, or registers, GST may apply to new purchases made from the date of registration, and we will tell you in writing before it applies to you. GST will not be added to a service you have already paid for. For a monthly package, GST would first apply to a charge after the notice period in clause 17.
         </P>
         <P>
           A promotion code, if Stripe accepts it when you pay, can reduce or remove the AUD charge. If the amount paid is zero, there is nothing to refund.
@@ -106,7 +106,7 @@ export default function TermsPage() {
           These Terms do not promise a result, a ranking, or a share of AI answers. They do not promise a refund because a result was missed. Your rights under the Australian Consumer Law sit alongside anything in this clause and are not replaced by it. See clause 12.
         </P>
         <P>
-          If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. No GST is added to a refund. If a promotion code made the amount paid zero, there is nothing to refund.
+          If a refund is required, it is in Australian dollars (AUD), through Stripe, to the original payment method, and it cannot exceed the amount you actually paid for that service. GrowVera is not registered for GST, so a refund includes no GST. If a promotion code made the amount paid zero, there is nothing to refund.
         </P>
         <P>(a) Free Scorecard. There is no charge. You can ask us to stop emailing you. Stopping contact does not delete every record. See the Privacy Policy.</P>
         <P>
