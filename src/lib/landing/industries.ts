@@ -24,7 +24,7 @@
 import { FICTIONAL_BUSINESSES as F, type ChatSample, type SearchSample } from "@/lib/samplePreview";
 import type { StepsPricingCopy } from "@/components/home/sections";
 import { getStat } from "@/lib/publicStats";
-import { PLAN_AMOUNTS, formatAud } from "@/lib/tiers";
+import { formatAud } from "@/lib/tiers";
 
 export type IndustryGroup = "trades" | "professional" | "health-beauty";
 
@@ -185,9 +185,6 @@ export function enquiryValue(slug: keyof typeof WORKED_EXAMPLES): { perEnquiry: 
   return { perEnquiry, perYear: perEnquiry * e.unansweredPerWeek * e.weeksPerYear };
 }
 
-/** The shared fine print for the answer-first paragraph: the free Scorecard first, then the terms. */
-const PLAN_PRICE = formatAud(PLAN_AMOUNTS.booked);
-
 const solarEx = WORKED_EXAMPLES["solar-battery"];
 const solarValue = enquiryValue("solar-battery");
 const hvacEx = WORKED_EXAMPLES.hvac;
@@ -212,7 +209,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "Which ducted air conditioning leads get answered first?",
       a: "Households asking several firms for a price tend to read the quote that arrives first and is easy to follow. The free Scorecard checks whether your enquiry form works on a phone, how your Google reviews compare with nearby installers, and who an AI assistant names for ducted systems.",
     },
-    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Every step after it is your call: nothing is paid for our work until 10 booked quote visits are counted, then a monthly package from ${PLAN_PRICE}, month to month. We add no GST.`,
+    sub: `GrowVera shows ducted air conditioning installers where enquiries leak. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your enquiry form, Google reviews and AI answers. Every step after it is your call: nothing is paid for our work until 10 booked quote visits are counted, then a monthly package priced in your written scope, month to month.`,
     problem: {
       title: "Enquiries land on a hot day, while your team is on the roof",
       paras: [
@@ -332,7 +329,7 @@ export const INDUSTRIES: readonly Industry[] = [
       q: "What decides which solar installer leads win after the rebate news?",
       a: "Homeowners comparing three battery quotes tend to reply to the installer whose answer is clear and easy to act on from a phone. The free Scorecard checks that path, your Google reviews beside nearby installers, and who an AI assistant names for batteries, so you know which fix comes first.",
     },
-    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Every step after it is optional: nothing is paid for our work until 10 booked quote visits are counted, then packages from ${PLAN_PRICE} a month, month to month. Prices are in Australian dollars.`,
+    sub: `GrowVera finds where enquiries leak for Australian solar and battery installers. You start with a free Scorecard, hand-checked by Basem and emailed, with no logins. It covers your quote path, Google reviews and AI answers. Every step after it is optional: nothing is paid for our work until 10 booked quote visits are counted, then a monthly package priced in your written scope, month to month. Dollar figures on this page are in Australian dollars.`,
     problem: {
       title: "The 2027 rebate has homeowners asking three installers at once",
       paras: [
