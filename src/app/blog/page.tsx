@@ -1,14 +1,19 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PostCard from "@/components/blog/PostCard";
 import { BookLink, CTA, Eyebrow, RunCheck, h1, h2, lead, muted } from "@/components/home/ui";
+import { HAS_APPROVED_POST } from "@/lib/blog";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 import { listedEntries } from "./listed";
 
-export const metadata = pageMetadata({
+const base = pageMetadata({
   path: "/blog",
   title: "Blog for Solar, Battery and HVAC Installers",
   description: "Plain guides for Australian solar, battery and ducted air conditioning installers on enquiries, follow-up, ads and the rules that apply, each with dated sources.",
 });
+
+// Until the first new post is approved, /blog lists only the older guides: noindex here and out of the sitemap (src/lib/site.ts).
+// It switches to indexable on its own once any post in src/lib/blog.ts has approved: true.
+export const metadata = HAS_APPROVED_POST ? base : { ...base, alternates: undefined, robots: { index: false, follow: false } };
 
 const PAGE_URL = `${SITE_URL}/blog`;
 
@@ -54,6 +59,11 @@ export default function BlogIndexPage() {
       </section>
 
       <section className="gv-container gv-section" aria-label="All posts">
+        {!HAS_APPROVED_POST && (
+          <p style={{ ...muted, margin: "0 0 1.5rem", maxWidth: "42rem" }}>
+            No new posts have been published yet. The guides below are the ones we have so far, and new posts will appear here as we publish them.
+          </p>
+        )}
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "1.5rem", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))" }}>
           {entries.map((entry) => (
             <PostCard key={entry.href} entry={entry} />

@@ -150,7 +150,7 @@ export const POST: GuideContent = {
   },
   hero: {
     src: "/images/blog/solar-quote-follow-up.webp",
-    alt: "An installer making a phone call in a parked ute, with a printed quote on the passenger seat.",
+    alt: "An installer in a hi-vis shirt on a phone call in a parked work vehicle, with papers on a green clipboard beside the door.",
   },
   post: {
     slug: "solar-quote-follow-up",

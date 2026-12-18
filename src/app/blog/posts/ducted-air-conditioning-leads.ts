@@ -127,7 +127,7 @@ export const POST: GuideContent = {
   },
   hero: {
     src: "/images/blog/ducted-air-conditioning-leads.webp",
-    alt: "A technician on a stepladder beside a ceiling duct vent in a home.",
+    alt: "A technician on a stepladder in a lounge room, reaching up to a ceiling vent.",
   },
   post: {
     slug: "ducted-air-conditioning-leads",

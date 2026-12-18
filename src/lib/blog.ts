@@ -106,6 +106,17 @@ export const BLOG_ENTRIES: BlogEntry[] = [...GUIDES.map(guideEntry), ...POSTS.ma
 /** The new posts only (not the root guides). */
 export const BLOG_POSTS: BlogEntry[] = BLOG_ENTRIES.filter((e) => e.kind === "post");
 
+/** True once any new post is approved. Until then /blog is noindex and out of the sitemap (it would list only the older guides). */
+export const HAS_APPROVED_POST: boolean = BLOG_POSTS.some((e) => e.approved === true);
+
+/**
+ * Local development only: unapproved posts are shown on /blog with a "Draft" label so the owner can see the full index.
+ * NODE_ENV is "production" in `next build` and in the deployed Worker, so this is false there and no draft card or label is rendered.
+ */
+export function showDrafts(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
 export function findPost(slug: string): BlogEntry | undefined {
   return BLOG_POSTS.find((e) => e.href === `/blog/${slug}`);
 }

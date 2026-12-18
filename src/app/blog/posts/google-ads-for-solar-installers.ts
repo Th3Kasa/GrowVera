@@ -164,7 +164,7 @@ export const POST: GuideContent = {
   },
   hero: {
     src: "/images/blog/google-ads-for-solar-installers.webp",
-    alt: "A phone on a worksite bench next to a set of installer's clamps.",
+    alt: "A phone, tape measure and pencil on a timber workbench beside a length of solar mounting rail and clamps.",
   },
   post: {
     slug: "google-ads-for-solar-installers",
