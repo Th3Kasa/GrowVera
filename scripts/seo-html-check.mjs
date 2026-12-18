@@ -134,7 +134,7 @@ try {
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
-if (!nav || !nav[0].includes("Get my free Scorecard")) fail("navbar button is not Get my free Scorecard");
+if (!nav || !nav[0].includes("Book a Growth Call")) fail("navbar button is not Book a Growth Call");
 if (nav && /href="\/ai-visibility\/industries"/.test(nav[0])) fail("navbar still links to Industries (removed from the nav)");
 if (!nav || !nav[0].includes('href="/book"')) fail("navbar missing the Talk to Basem link to /book");
 if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
@@ -385,7 +385,7 @@ for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`))
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
-if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 18 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
