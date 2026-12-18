@@ -51,6 +51,9 @@ const PURGE = [
 ];
 // The only allowed body mention: the /terms clause, when marked "(only if offered)".
 const TERMS_ALLOWED = "Full AI Visibility Audit (only if offered)";
+// GST status is allowed on the legal pages only. Every other page keeps the ban.
+const GST_LEGAL_PAGES = ["/terms", "/disclaimer"];
+const GST_LEGAL_ONLY = "not registered for GST";
 const META_BANNED = ["Full AI Visibility Audit", "$537"];
 
 const extra = (process.env.LINK_CHECK_EXTRA_PURGE || "").split("|").map((s) => s.trim()).filter(Boolean);
@@ -255,6 +258,7 @@ async function main() {
     let text = visibleText(html);
     if (path.split("?")[0] === "/terms") text = text.split(TERMS_ALLOWED).join("");
     for (const s of PURGE) {
+      if (s === GST_LEGAL_ONLY && GST_LEGAL_PAGES.includes(path.split("?")[0])) continue;
       const count = text.split(s).length - 1;
       if (count) {
         purgeHits.set(s, purgeHits.get(s) + count);
