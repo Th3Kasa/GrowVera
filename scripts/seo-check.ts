@@ -90,7 +90,7 @@ assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
 const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
 assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
 const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
-for (const path of ["/", "/audit", "/packages", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
+for (const path of ["/", "/audit", "/services", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
   assert.equal(disallowed.includes(path), false, path);
 }
 
@@ -106,14 +106,16 @@ assert.deepEqual(Object.keys(ROUTE_LASTMOD).sort(), INDEXABLE_ROUTES.map((route)
 assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap lists /how-we-check");
 assert.ok(!urls.includes("https://www.growvera.com.au/book"), "sitemap does not list /book (noindex)");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
-assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/packages"), "llms.txt lists /packages");
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/services"), "llms.txt lists /services");
+for (const path of SERVICE_PATHS) assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes(`https://www.growvera.com.au${path}`), `llms.txt lists ${path}`);
+assert.ok(!readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("growvera.com.au/packages"), "llms.txt no longer lists /packages");
 
 // Industry pages (src/lib/landing/industries.ts): one static route per industry, after the core routes, then approved guides (WS5).
-// Core routes: 9 originals, the services hub and six service pages (SERVICE_ROUTES), and /blog.
+// Core routes: 8 originals (/packages is gone), the services hub and six service pages (SERVICE_ROUTES), and /blog.
 const approvedGuides = GUIDE_ROUTES.filter((guide) => guide.approved);
 // site.ts cannot import services.ts (module cycle through plans.ts), so it repeats the paths. They must match.
 assert.deepEqual([...SERVICE_ROUTES], [...SERVICE_PATHS], "site.ts SERVICE_ROUTES equals services.ts SERVICE_PATHS");
-const CORE_ROUTE_COUNT = 9 + SERVICE_ROUTES.length + 1;
+const CORE_ROUTE_COUNT = 8 + SERVICE_ROUTES.length + 1;
 assert.equal(urls.length, CORE_ROUTE_COUNT + INDUSTRIES.length + approvedGuides.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
 assert.equal(INDUSTRIES.length, 2);

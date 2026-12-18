@@ -124,7 +124,6 @@ export const SERVICE_ROUTES = [
 export const ROUTE_LASTMOD: Record<string, string> = {
   "/": "2026-12-13",
   "/audit": "2026-12-13",
-  "/packages": "2026-12-17",
   "/services": "2026-12-18",
   "/services/lead-generation-system": "2026-12-18",
   "/services/google-meta-ads": "2026-12-18",
@@ -170,7 +169,6 @@ export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/packages", changeFrequency: "monthly", priority: 0.8 },
   { path: "/services", changeFrequency: "monthly", priority: 0.9 },
   ...SERVICE_ROUTES.filter((path) => path !== "/services").map((path) => ({ path, changeFrequency: "monthly" as const, priority: 0.8 })),
   { path: "/blog", changeFrequency: "weekly", priority: 0.7 },

@@ -8,9 +8,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return ["/receptionist", "/speed-to-lead", "/quoting", "/demo/advanced-strata", "/presence", "/engine", "/growth-partner", "/free-sample", "/offer/:id"]
       .map((source) => ({ source, destination: "/audit", permanent: true }))
-      .concat([{ source: "/services", destination: "/", permanent: true }])
-      // The pricing page became /packages on 17 Dec 2026, with no prices shown (308).
-      .concat([{ source: "/pricing", destination: "/packages", permanent: true }])
+      // /services is now the services hub, so it no longer redirects. The old pricing page and the
+      // short-lived /packages page both go to /services in one permanent (308) hop.
+      .concat([
+        { source: "/pricing", destination: "/services", permanent: true },
+        { source: "/packages", destination: "/services", permanent: true },
+      ])
       // Industry pages moved to their installer routes (308). Specific moves first.
       .concat([
         { source: "/ai-visibility/for/solar-battery", destination: "/solar-and-battery", permanent: true },

@@ -32,6 +32,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 /** Every href the header must carry in the server HTML. Checked by scripts/seo-html-check.mjs. */
 export const NAV_HREFS: readonly string[] = [
+  SERVICES_HUB.path,
   ...SERVICE_LINKS.map((link) => link.href),
   ...WHO_LINKS.map((link) => link.href),
   "/about",

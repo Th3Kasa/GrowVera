@@ -25,7 +25,13 @@
 ## Key pages
 
 - [Free Scorecard](https://www.growvera.com.au/audit): Free Scorecard for Solar & HVAC Installers; request one for your business
-- [Packages](https://www.growvera.com.au/packages): Packages for Booked Quote Visits: free until 10 are counted, then Booked, Booked Plus and Booked Ultra, each priced in a written scope
+- [Services](https://www.growvera.com.au/services): the six services: lead generation, Google and Meta ads, AI follow-up and CRM, SEO, AEO and GEO, website and landing pages, and job booking
+- [Lead Generation System](https://www.growvera.com.au/services/lead-generation-system): Facebook and Instagram ads, an instant email reply, a booking link, visit reminders and a monthly report, in your own accounts
+- [Google & Meta Ads](https://www.growvera.com.au/services/google-meta-ads): Facebook, Instagram and Google ads run in your own ad accounts and pointed at a booking link
+- [AI Follow-up & CRM](https://www.growvera.com.au/services/ai-follow-up-crm): an instant email reply with your booking link, visit reminders, review requests after install and lead-source tracking
+- [SEO & AEO & GEO](https://www.growvera.com.au/services/seo-aeo-geo): a check of how your business shows in Google and in AI answers, with a prioritised fix list, and no ranking or citation promises
+- [Website & Landing Pages](https://www.growvera.com.au/services/website-landing-pages): a landing page for one trade and one area, tied to your booking link
+- [Job Booking System](https://www.growvera.com.au/services/job-booking-system): a Cal.com booking calendar with your own questions, an instant email reply, visit reminders and a monthly test enquiry
 - [How we check](https://www.growvera.com.au/how-we-check): How the Free Installer Scorecard Works: the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [About Basem](https://www.growvera.com.au/about): About Basem: the founder's background and how he works
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO vs AI Search for Solar and HVAC Installers: how homeowners find an installer through search, reviews and AI answers

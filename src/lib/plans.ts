@@ -11,14 +11,15 @@
  *
  * Amounts come from src/lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the website:
  * there is no checkout id and no Stripe price. Paid plans are bought after a call, from a payment link
- * sent with a written scope (docs/retainer-scope-template.md). PLAN_MATRIX sets the packages side by side for /packages.
+ * sent with a written scope (docs/retainer-scope-template.md). PLAN_MATRIX sets the packages side by side (no page renders it since /packages was removed on 19 Dec 2026).
  */
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 import { DEFAULT_TARGET, WINDOW_DAYS } from "./founding";
 import { SERVICE_TYPE, SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
-export const PRICING_PATH = "/packages";
+/** Where a plan Offer points. /packages is gone and redirects here; /services is the page that replaced it. */
+export const PRICING_PATH = "/services";
 export const PRICING_TITLE = "Packages for Booked Quote Visits";
 export const PRICING_DESCRIPTION =
   "Three month-to-month packages for solar, battery and HVAC installers. Free until 10 booked quote visits are counted. No fee per kW, lead or visit.";
@@ -67,14 +68,14 @@ export const EVERY_TIER_LINES: readonly string[] = [
   "Basem directly, with no account-manager layer",
 ];
 
-/** Said once, in the "Every package also has" block on /packages. Not repeated in the cards or the comparison table. */
+/** Said once, in the "Every package also has" block (the old /packages page). Not repeated in the cards or the comparison table. */
 export const SHARED_TERMS: readonly string[] = [...EVERY_TIER_LINES, SCOPE_LINE, APPROVAL_LINE];
 
 export type PlanId = "free" | "booked" | "booked_plus" | "booked_ultra";
 export type PlanCta = "free-check" | "book";
 export type PlanPrice = { kind: "free" } | { kind: "monthly"; amount: number; minMonths: number };
 
-/** Flat pricing (owner decision 15 Dec 2026). Said once, on /packages and in the ladder. */
+/** Flat pricing (owner decision 15 Dec 2026). Said once, in the ladder and on /book. */
 export const FLAT_PRICE_LINE = "One flat monthly price. No fee per kW, per kWh, per lead or per booked job.";
 export const AD_SPEND_LINE = "Ad spend, if any, goes straight from you to Google or Meta, never through us.";
 /** Not shown on public pages since 17 Dec 2026 (no prices on the site). Kept for paperwork. */
@@ -83,7 +84,7 @@ export const FROM_LINE = "Monthly prices are starting prices. If your scope need
  * Not shown on public pages while past-customer offers are off the packages (17 Dec 2026). */
 export const CONSENT_LINE = "Messages to past customers go only to people who have said yes to hearing from you.";
 
-/** Who the plans are not for. Shown on /packages. */
+/** Who the plans are not for. Rendered by no page now. */
 export const NOT_FOR: readonly string[] = [
   "National brands with their own call centre",
   "Anyone who wants a promise of more installs",
@@ -100,9 +101,9 @@ export interface PublicPlan {
   who: string;
   /** One line for the home strip. */
   summary: string;
-  /** One plain line under the plan name on the /packages card. "" for the free Scorecard. */
+  /** One plain line under the plan name on the plan card (/book). "" for the free Scorecard. */
   tagline: string;
-  /** Up to five short bullets on the /packages card. The full list sits behind "Everything included". */
+  /** Up to five short bullets on the plan card. The full list sits behind "Everything included". */
   highlights: readonly string[];
   /** What the plan delivers, beyond EVERY_TIER_LINES. Empty for the free Scorecard. */
   deliverables: readonly string[];
@@ -356,7 +357,7 @@ export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): 
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
 }
 
-/** One row of the /packages comparison: a value per plan, in PUBLIC_PLANS order. "tick" and "dash" render as icons. */
+/** One row of the plan comparison: a value per plan, in PUBLIC_PLANS order. "tick" and "dash" render as icons. */
 export interface MatrixRow { label: string; values: readonly [string, string, string, string] }
 export interface MatrixGroup { title: string; rows: readonly MatrixRow[] }
 
@@ -399,7 +400,7 @@ export function ladderSummary(): string {
   ].join(" ");
 }
 
-/** What we do not promise. Rendered as one /packages FAQ answer. */
+/** What we do not promise. Rendered as one FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
   TRIAL_NOT_PROMISE_LINE,

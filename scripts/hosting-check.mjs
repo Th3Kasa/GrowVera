@@ -20,7 +20,7 @@ if (!bases.length) {
 }
 const expectRobots = process.env.EXPECT_ROBOTS || "index";
 
-const PAGES = ["/", "/audit", "/packages", "/book", "/how-we-check", "/hvac", "/solar-and-battery", "/seo-vs-ai-search", "/privacy", "/terms", "/disclaimer", "/admin/login", "/unsubscribe", "/audit/received", "/buy/success", "/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image", "/icon", "/icon.svg"];
+const PAGES = ["/", "/audit", "/services", "/services/lead-generation-system", "/book", "/how-we-check", "/hvac", "/solar-and-battery", "/seo-vs-ai-search", "/privacy", "/terms", "/disclaimer", "/admin/login", "/unsubscribe", "/audit/received", "/buy/success", "/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image", "/icon", "/icon.svg"];
 const MOVED = [
   ["/receptionist", "/audit"],
   ["/offer/x", "/audit"],
@@ -39,7 +39,7 @@ const SECURITY = {
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
 };
 // Prerendered page, dynamic page, route handler, metadata image.
-const HEADER_PATHS = ["/", "/packages", "/unsubscribe", "/api/unsubscribe", "/opengraph-image"];
+const HEADER_PATHS = ["/", "/services", "/unsubscribe", "/api/unsubscribe", "/opengraph-image"];
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
@@ -83,15 +83,16 @@ async function planFlow(base, width) {
   await page.goto(`${base}/book?plan=booked-plus`, { waitUntil: "load" });
   await page.waitForTimeout(500);
   const direct = await page.locator('[data-plan-card="booked-plus"][data-picked]').count();
-  // From /packages: follow the first /book?plan= link.
-  await page.goto(`${base}/packages`, { waitUntil: "load" });
-  const link = page.locator('a[href^="/book?plan="]').first();
+  // From a service page (/packages is gone): follow the first /book?service= link. /book names the service in the data-plan-note line.
+  await page.goto(`${base}/services/lead-generation-system`, { waitUntil: "load" });
+  const link = page.locator('a[href^="/book?service="]').first();
   const href = await link.getAttribute("href");
-  const id = href ? new URL(href, base).searchParams.get("plan") : null;
+  const id = href ? new URL(href, base).searchParams.get("service") : null;
   await link.click();
-  await page.waitForURL(/\/book\?plan=/);
+  await page.waitForURL(/\/book\?service=/);
   await page.waitForTimeout(500);
-  const picked = id ? await page.locator(`[data-plan-card="${id}"][data-picked]`).count() : 0;
+  const note = (await page.locator("[data-plan-note]").first().textContent().catch(() => "")) ?? "";
+  const picked = id === "lead-generation-system" && /Lead Generation System/.test(note) ? 1 : 0;
   await context.close();
   return { direct: direct === 1, fromPricing: picked === 1, id };
 }
@@ -171,7 +172,7 @@ async function checkBase(base) {
     r[`Lead form consent-v3 unticked @${width}`] = { ok: form.box && form.checked === false && form.version === "consent-v3", detail: `box ${form.box}, checked ${form.checked}, ${form.version}` };
     r[`LCP not a video @${width}`] = { ok: !!lcp && lcp.tag !== "VIDEO", detail: lcp ? `${lcp.tag}${lcp.url ? ` ${lcp.url.replace(base, "").slice(0, 60)}` : ""}` : "no LCP entry" };
     const plan = await planFlow(base, width);
-    r[`Plan param flow @${width}`] = { ok: plan.direct && plan.fromPricing, detail: `?plan=booked-plus ${plan.direct ? "picked" : "NOT picked"}; packages → ${plan.id} ${plan.fromPricing ? "picked" : "NOT picked"}` };
+    r[`Plan param flow @${width}`] = { ok: plan.direct && plan.fromPricing, detail: `?plan=booked-plus ${plan.direct ? "picked" : "NOT picked"}; service page → ${plan.id} ${plan.fromPricing ? "picked" : "NOT picked"}` };
   }
 
   const caps = { "/": await captions(base, "/"), "/hvac": await captions(base, "/hvac"), "/solar-and-battery": await captions(base, "/solar-and-battery") };

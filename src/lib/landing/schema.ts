@@ -13,7 +13,7 @@ const australia = { "@type": "Country", name: "Australia" } as const;
 /**
  * One Offer per public plan. Only the free Scorecard carries a price ($0). The paid packages
  * show no price anywhere on the site (17 Dec 2026): each is set in the written scope, so their
- * Offers name the package and link to /packages, with no price.
+ * Offers name the package and link to /services, with no price.
  */
 function planOffer(plan: PublicPlan) {
   const base = { "@type": "Offer", name: plan.name, url: `${SITE_URL}${PRICING_PATH}`, areaServed: australia };
