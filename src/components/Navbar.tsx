@@ -11,8 +11,8 @@ import { SITE } from "@/lib/site";
 const NAV_LINKS = [
   { label: "How it works", href: "/how-we-check" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Calculator", href: "/#calculator" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
 ] as const;
 const CHECK_LABEL = "Get my free Scorecard";
