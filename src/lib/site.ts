@@ -118,6 +118,9 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/leads-going-cold": "2026-12-13",
   "/google-reviews-for-installers": "2026-12-13",
   "/shared-vs-exclusive-solar-leads": "2026-12-13",
+  "/installer-marketing-cost-australia": "2026-12-16",
+  "/cost-per-booked-quote-visit": "2026-12-16",
+  "/facebook-ads-for-solar-installers": "2026-12-16",
 };
 
 /**
@@ -131,6 +134,9 @@ export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
   { path: "/leads-going-cold", approved: true },
   { path: "/missed-calls", approved: true },
   { path: "/google-reviews-for-installers", approved: true },
+  { path: "/installer-marketing-cost-australia", approved: true },
+  { path: "/cost-per-booked-quote-visit", approved: true },
+  { path: "/facebook-ads-for-solar-installers", approved: true },
 ];
 
 export const INDEXABLE_ROUTES = [
