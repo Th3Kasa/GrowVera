@@ -20,16 +20,16 @@ function LinkList({ links }: { links: FooterLink[] }) {
 }
 
 /**
- * Dark footer, four columns on desktop: brand, navigate, industries, legal and contact.
+ * Dark footer (redesign, Dec 2026): brand row, then four columns: navigate, industries, legal, get in touch.
  * The bottom bar is the trading name and ABN only (the one visible ABN outside the legal pages) (no street address, no phone, no GST wording).
- * The legal and contact column lists the business phone and email.
+ * The get in touch column lists the business phone and email.
  */
 export default function Footer() {
   const year = new Date().getFullYear();
   const navigate: FooterLink[] = [
     { label: "How it works", href: "/how-we-check" },
     { label: "About", href: "/about" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "Packages", href: "/packages" },
     { label: "Calculator", href: "/#calculator" },
     { label: "FAQ", href: "/#faq" },
     { label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath },
@@ -40,6 +40,8 @@ export default function Footer() {
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
     { label: "Disclaimer", href: "/disclaimer" },
+  ];
+  const contact: FooterLink[] = [
     { label: SITE.email, href: `mailto:${SITE.email}` },
     { label: SITE.phone, href: SITE.phoneHref },
   ];
@@ -47,24 +49,28 @@ export default function Footer() {
   return (
     <footer className="relative" style={{ background: "var(--ink-900)", color: "#fff", marginTop: 0 }}>
       <div className="gv-container">
-        <div className="py-16 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10">
-          <div className="col-span-2 lg:col-span-4">
-            <a href="/" className="inline-block mb-4" aria-label="GrowVera home"><Logo size="lg" /></a>
-            <p className="text-sm leading-relaxed max-w-xs" style={{ color: "var(--color-on-dark-text-muted)" }}>
-              Helping Australian Solar & Battery and HVAC installers turn more enquiries into booked jobs.
-            </p>
-          </div>
-          <div className="lg:col-span-3 lg:col-start-5">
-            <p className="text-sm font-semibold mb-4" style={heading}>Navigate</p>
-            <LinkList links={navigate} />
-          </div>
-          <div className="lg:col-span-2">
-            <p className="text-sm font-semibold mb-4" style={heading}>Industries</p>
-            <LinkList links={industries} />
-          </div>
-          <div className="col-span-2 sm:col-span-1 lg:col-span-3 lg:col-start-10">
-            <p className="text-sm font-semibold mb-4" style={heading}>Legal &amp; contact</p>
-            <LinkList links={legal} />
+        <div className="pt-16 pb-12">
+          <a href="/" className="inline-block mb-4" aria-label="GrowVera home"><Logo size="lg" /></a>
+          <p className="text-sm leading-relaxed max-w-sm" style={{ color: "var(--color-on-dark-text-muted)" }}>
+            Helping Australian Solar & Battery and HVAC installers turn more enquiries into booked jobs.
+          </p>
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+            <div>
+              <p className="text-sm font-semibold mb-4" style={heading}>Navigate</p>
+              <LinkList links={navigate} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-4" style={heading}>Industries</p>
+              <LinkList links={industries} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-4" style={heading}>Legal</p>
+              <LinkList links={legal} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold mb-4" style={heading}>Get in touch</p>
+              <LinkList links={contact} />
+            </div>
           </div>
         </div>
         <div className="py-6 border-t" style={{ borderColor: "var(--color-on-dark-06)" }}>

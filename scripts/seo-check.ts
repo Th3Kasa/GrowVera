@@ -89,7 +89,7 @@ assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
 const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
 assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
 const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
-for (const path of ["/", "/audit", "/pricing", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
+for (const path of ["/", "/audit", "/packages", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
   assert.equal(disallowed.includes(path), false, path);
 }
 
@@ -105,7 +105,7 @@ assert.deepEqual(Object.keys(ROUTE_LASTMOD).sort(), INDEXABLE_ROUTES.map((route)
 assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap lists /how-we-check");
 assert.ok(!urls.includes("https://www.growvera.com.au/book"), "sitemap does not list /book (noindex)");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
-assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/pricing"), "llms.txt lists /pricing");
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/packages"), "llms.txt lists /packages");
 
 // Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 9 core routes, then approved guides (WS5).
 const approvedGuides = GUIDE_ROUTES.filter((guide) => guide.approved);

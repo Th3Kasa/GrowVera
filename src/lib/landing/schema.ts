@@ -11,17 +11,14 @@ const orgId = `${SITE_URL}/#organization`;
 const australia = { "@type": "Country", name: "Australia" } as const;
 
 /**
- * One Offer per public plan. Amounts come from src/lib/plans.ts, in AUD, no GST added
- * (GrowVera is not registered for GST). Monthly plans carry a per-month price specification.
+ * One Offer per public plan. Only the free Scorecard carries a price ($0). The paid packages
+ * show no price anywhere on the site (17 Dec 2026): each is set in the written scope, so their
+ * Offers name the package and link to /packages, with no price.
  */
 function planOffer(plan: PublicPlan) {
-  const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, areaServed: australia };
-  if (plan.price.kind === "free") return { ...base, price: "0", url: `${SITE_URL}/audit` };
-  return {
-    ...base,
-    price: String(plan.price.amount),
-    priceSpecification: { "@type": "UnitPriceSpecification", price: String(plan.price.amount), priceCurrency: "AUD", valueAddedTaxIncluded: false, unitCode: "MON", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
-  };
+  const base = { "@type": "Offer", name: plan.name, url: `${SITE_URL}${PRICING_PATH}`, areaServed: australia };
+  if (plan.price.kind === "free") return { ...base, price: "0", priceCurrency: "AUD", url: `${SITE_URL}/audit` };
+  return base;
 }
 
 function breadcrumbs(items: { name: string; url: string }[]) {

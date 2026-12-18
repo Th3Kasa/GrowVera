@@ -25,7 +25,8 @@ type Raw = Record<keyof StakeInputs, string>;
  * Nothing is sent anywhere.
  * Server-rendered with the defaults, so it reads sensibly before (or without) JavaScript.
  */
-export default function StakeEstimator({ cta }: { cta?: { href: string; label: string } } = {}) {
+/** `onBand`: the results sit on the dark-green calculator band (redesign, Dec 2026), so they use a translucent panel and white text. */
+export default function StakeEstimator({ cta, onBand = false }: { cta?: { href: string; label: string }; onBand?: boolean } = {}) {
   const uid = useId();
   const solarQuotes = getStat("solarquotes-lead");
   const [preset, setPreset] = useState<string>(JOB_PRESETS[0].id);
@@ -53,9 +54,15 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
 
   const label: React.CSSProperties = { display: "block", fontSize: "0.92rem", fontWeight: 600, color: "var(--color-text)", lineHeight: 1.4, marginBottom: "0.45rem" };
   const hint: React.CSSProperties = { fontSize: "0.8rem", color: "var(--color-text-muted)", lineHeight: 1.5, marginTop: "0.35rem" };
-  const outRow: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "1rem", padding: "0.45rem 0", borderBottom: "1px solid var(--color-border)", fontSize: "0.88rem", color: "var(--color-text-muted)" };
-  const outValue: React.CSSProperties = { fontWeight: 600, color: "var(--color-text)", whiteSpace: "nowrap", textAlign: "right" };
-  const headline: React.CSSProperties = { margin: "0.2rem 0 0", fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-5)", letterSpacing: "-0.01em", lineHeight: 1.05, color: "var(--color-text)" };
+  const ink = onBand ? "#fff" : "var(--color-text)";
+  const soft = onBand ? "var(--color-on-dark-92)" : "var(--color-text-muted)";
+  const rule = onBand ? "1px solid rgba(255,255,255,0.18)" : "1px solid var(--color-border)";
+  const outRow: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "1rem", padding: "0.45rem 0", borderBottom: rule, fontSize: "0.88rem", color: soft };
+  const outValue: React.CSSProperties = { fontWeight: 600, color: ink, whiteSpace: "nowrap", textAlign: "right" };
+  const headline: React.CSSProperties = { margin: "0.2rem 0 0", fontFamily: "var(--font-display), system-ui, sans-serif", fontWeight: 700, fontSize: "var(--step-5)", letterSpacing: "-0.01em", lineHeight: 1.05, color: ink };
+  const panel: React.CSSProperties = onBand
+    ? { background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 3vw, 1.75rem)" }
+    : { background: "var(--color-bg-card)", border: "1px solid var(--color-border-strong)", borderTop: "3px solid var(--color-accent)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 3vw, 1.75rem)" };
   const chip = (active: boolean): React.CSSProperties => ({
     fontSize: "0.85rem",
     fontWeight: 600,
@@ -140,13 +147,13 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
         </div>
       </div>
 
-      <div className="lg:col-span-5 tnum flex flex-col" aria-live="polite" style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-border-strong)", borderTop: "3px solid var(--color-accent)", borderRadius: "var(--radius-1)", padding: "clamp(1.25rem, 3vw, 1.75rem)" }} data-out="results">
-        <div style={{ paddingBottom: "0.9rem", borderBottom: "1px solid var(--color-border)" }}>
-          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }}>Spent on leads that go cold, a year</p>
+      <div className="lg:col-span-5 tnum flex flex-col" aria-live="polite" style={panel} data-out="results">
+        <div style={{ paddingBottom: "0.9rem", borderBottom: rule }}>
+          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: ink }}>Spent on leads that go cold, a year</p>
           <p style={headline} data-out="cold-spend-year">{formatAudWhole(out.coldSpendPerYear)}</p>
         </div>
-        <div style={{ padding: "0.9rem 0", borderBottom: "1px solid var(--color-border)" }}>
-          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: "var(--color-text)" }} data-out="headline-label">
+        <div style={{ padding: "0.9rem 0", borderBottom: rule }}>
+          <p style={{ margin: 0, fontSize: "0.9rem", fontWeight: 700, color: ink }} data-out="headline-label">
             {out.coldGrossProfitPerYear == null ? "What those leads were worth, a year" : "Gross profit those leads were worth, a year"}
           </p>
           <p style={headline} data-out="headline-value">{formatAudWhole(out.coldGrossProfitPerYear ?? out.coldRevenuePerYear)}</p>
@@ -164,7 +171,7 @@ export default function StakeEstimator({ cta }: { cta?: { href: string; label: s
             <div style={{ ...outRow, borderBottom: "none" }}><span>Gross profit from those jobs, a month</span><span style={outValue} data-out="cold-gp-month">{formatAudWhole(out.coldGrossProfitPerMonth)}</span></div>
           ) : null}
         </div>
-        <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: "var(--color-text-muted)", lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast.</p>
+        <p style={{ margin: "0.9rem 0 0", fontSize: "0.85rem", color: soft, lineHeight: 1.55 }}>Simple arithmetic based on your inputs, not a forecast.</p>
         {cta ? (
           <div className="mt-auto" style={{ paddingTop: "1.25rem" }}>
             <a href={cta.href} className="gv-btn gv-btn--block">

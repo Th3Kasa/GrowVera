@@ -60,8 +60,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // MotionScript adds "gv-motion" to <html> before hydration, so its class differs from the server HTML on purpose.
   return (
-    <html lang="en-AU" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en-AU" className={`${bodyFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <head>
         <MotionScript />
       </head>

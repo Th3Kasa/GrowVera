@@ -4,18 +4,20 @@
 
 - Who it's for: Australian Solar & Battery and HVAC installers who buy leads.
 - Free Scorecard (Enquiry & Visibility Scorecard): $0. Sending the form records a request. A Scorecard is meant to check two things, in this order: (1) the website's enquiry and quote path, including a tap-to-call link, an enquiry form, a clear way to ask for a quote and business details in structured data; (2) the Google rating and review count next to up to 3 nearby installers. It lists fixes to look at first. If the business agrees, one test enquiry is timed. No logins are needed, and there is no promised turnaround.
-- Prices, in Australian dollars:
-  - Enquiry & Visibility Scorecard: $0.
+- What it costs:
+  - Enquiry & Visibility Scorecard: free ($0, in Australian dollars).
   - Free trial: nothing is paid for our work until 10 booked quote visits are counted in 60 days. It runs at the Booked level of service. 10 is the target, not a promise.
-  - Booked: from $990 a month. Meta ads (Facebook and Instagram) for 1 trade and 1 service area, 2 new ads a month, reminders before each visit and a monthly 1-page report.
-  - Booked Plus: from $1,650 a month. Everything in Booked, with retargeting, up to 3 trades or areas, 4 new ads a month, a rebooking email for every no-show, a daily call list for leads who do not book, a review request after each install, a weekly numbers email and a monthly call.
-  - Booked Ultra: from $2,950 a month. Everything in Booked Plus, with Meta and Google search ads, every trade and area in the scope, old quotes chased at 14, 30 and 60 days, battery re-quotes before 1 March and 1 April 2027, cost per job won by lead source and fortnightly calls.
-  - The three packages are month to month, with no minimum term, no setup fee and no fee per kW, per kWh, per lead or per booked visit. You pay Meta directly from your own ad account; ad money never passes through GrowVera. Any price above the starting price is agreed in writing before payment.
+  - After the trial, each package is priced in the client's written scope, set after the free Scorecard and a call. The client sees the price in writing before the trial starts. The site shows no package prices.
+- Packages:
+  - Booked: Facebook and Instagram ads for 1 trade in 1 service area, run in the client's own ad account. Launched with 3 ads, then 2 new ads a month. A booking link sent to every enquiry, reminders before each visit, a monthly 1-page report and a test enquiry each month.
+  - Booked Plus: everything in Booked, with up to 3 ad campaigns (one per trade or area), 4 new ads a month, a review request after each install, a weekly numbers email and a monthly call.
+  - Booked Ultra: everything in Booked Plus, with campaigns for every trade and area in the scope, 6 or more new ads and 1 landing page a month, cost per job won by lead source and fortnightly calls.
+  - The three packages are month to month, with no minimum term, no setup fee and no fee per kW, per kWh, per lead or per booked visit. You pay Meta directly from your own ad account; ad money never passes through GrowVera.
 - Scope: every paid package starts with a call. The scope is agreed in writing before any work starts. Nothing is published for a business until the client approves the exact wording in writing.
 - All three packages are month to month, with no minimum term. A cancellation takes effect at the end of the month paid for.
 - The website, Google Business Profile, review links and tools stay the client's.
 - No outcome is promised. We do not guarantee more enquiries, more installs or a place in any search or AI answer.
-- GrowVera isn't registered for GST, so the price shown is what you pay. Australian Consumer Law rights apply.
+- GrowVera isn't registered for GST, so the price in the written scope is what you pay. Australian Consumer Law rights apply.
 - GrowVera, ABN 50 329 139 726. Trading as GrowVera, based in Sydney, New South Wales. Contact: help@growvera.com.au. Phone: 02 8776 6399
 - GrowVera is run by AI agents supervised by its founder.
 - To talk to the founder, Basem, use the "Talk to Basem" link on any page to book a free call.
@@ -23,7 +25,7 @@
 ## Key pages
 
 - [Free Scorecard](https://www.growvera.com.au/audit): Free Scorecard for Solar & HVAC Installers; request one for your business
-- [Pricing](https://www.growvera.com.au/pricing): Pricing for Booked Quote Visits: free until 10 are counted, then Booked, Booked Plus and Booked Ultra
+- [Packages](https://www.growvera.com.au/packages): Packages for Booked Quote Visits: free until 10 are counted, then Booked, Booked Plus and Booked Ultra, each priced in a written scope
 - [How we check](https://www.growvera.com.au/how-we-check): How the Free Installer Scorecard Works: the three Scorecard sections, what the Scorecard does not measure, and a made-up example
 - [About Basem](https://www.growvera.com.au/about): About Basem: the founder's background and how he works
 - [SEO vs AI search](https://www.growvera.com.au/seo-vs-ai-search): SEO vs AI Search for Solar and HVAC Installers: how homeowners find an installer through search, reviews and AI answers

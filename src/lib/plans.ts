@@ -1,8 +1,9 @@
 /**
  * Public wording for the price ladder (pivot, owner decisions 16 Dec 2026: booked quote visits from
  * Meta ads in the installer's own ad account; the installer pays Meta directly).
- * Free Scorecard $0 · free 10-visit trial (an entry line, not a plan) ·
- * Booked from $990 a month · Booked Plus from $1,650 a month · Booked Ultra from $2,950 a month.
+ * Free Scorecard · free 10-visit trial (an entry line, not a plan) · Booked · Booked Plus · Booked Ultra.
+ * No package price is shown on a public page (owner decision 17 Dec 2026, Webco-style rebuild): each price is set
+ * in the client's written scope. The amounts stay in src/lib/tiers.ts for billing and client paperwork only.
  * All three packages are month to month, with no minimum term, no setup fee and no fee per kW, lead or visit.
  * Plan ids: free, booked, booked_plus, booked_ultra. Public URLs use the slug (/book?plan=booked-plus);
  * the id is still accepted. The old ids (overhaul, capture, pipeline) live on only in LEGACY_PLAN_NAMES,
@@ -10,22 +11,24 @@
  *
  * Amounts come from src/lib/tiers.ts PLAN_AMOUNTS. Nothing here is sold from the website:
  * there is no checkout id and no Stripe price. Paid plans are bought after a call, from a payment link
- * sent with a written scope (docs/retainer-scope-template.md). PLAN_MATRIX sets the packages side by side for /pricing.
+ * sent with a written scope (docs/retainer-scope-template.md). PLAN_MATRIX sets the packages side by side for /packages.
  */
 import { freeCheckLive, SCORECARD_NAME } from "./freeCheck";
 import { DEFAULT_TARGET, WINDOW_DAYS } from "./founding";
 import { SITE, SITE_URL } from "./site";
 import { PLAN_AMOUNTS, formatAud, type Faq } from "./tiers";
 
-export const PRICING_PATH = "/pricing";
-export const PRICING_TITLE = "Pricing for Booked Quote Visits";
+export const PRICING_PATH = "/packages";
+export const PRICING_TITLE = "Packages for Booked Quote Visits";
 export const PRICING_DESCRIPTION =
-  "Free until 10 booked quote visits are counted, then three monthly packages from $990 in AUD. Month to month. No fee per kW, lead or visit.";
+  "Three month-to-month packages for solar, battery and HVAC installers. Free until 10 booked quote visits are counted. No fee per kW, lead or visit.";
+/** Where a package price is said instead of a number (owner decision 17 Dec 2026). Shown on each card and in the cost FAQ. */
+export const PRICE_SCOPE_LINE = "Price set in your written scope, after your free Scorecard and a call. You see it in writing before the trial starts.";
 
 /** Names of the plans sold before the 16 Dec 2026 pivot. Internal only: renewal emails and the webhook on old subscriptions. Never on a public page. */
 export const LEGACY_PLAN_NAMES = { overhaul: "Stop the Leaks", capture: "Local Growth", pipeline: "Full Pipeline" } as const;
 
-/** The GST sentence on /pricing (owner, 16 Dec 2026: no "no GST added" label on each price). */
+/** The GST sentence, kept for pages that still show a "$" figure (the free Scorecard, the stake estimator) and for client paperwork. */
 export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
 /** The currency sentence alone, for pages that show a "$" figure but not the full GST_LINE. Derived so the wording cannot drift. */
 export const AUD_NOTE = GST_LINE.split(". ")[0] + ".";
@@ -54,22 +57,23 @@ export const EVERY_TIER_LINES: readonly string[] = [
   "Basem directly, with no account-manager layer",
 ];
 
-/** Said once, in the "Every paid plan" block on /pricing. Not repeated in the cards or the comparison table. */
+/** Said once, in the "Every package also has" block on /packages. Not repeated in the cards or the comparison table. */
 export const SHARED_TERMS: readonly string[] = [...EVERY_TIER_LINES, SCOPE_LINE, APPROVAL_LINE];
 
 export type PlanId = "free" | "booked" | "booked_plus" | "booked_ultra";
 export type PlanCta = "free-check" | "book";
 export type PlanPrice = { kind: "free" } | { kind: "monthly"; amount: number; minMonths: number };
 
-/** Flat pricing (owner decision 15 Dec 2026). Said once, on /pricing and in the ladder. */
+/** Flat pricing (owner decision 15 Dec 2026). Said once, on /packages and in the ladder. */
 export const FLAT_PRICE_LINE = "One flat monthly price. No fee per kW, per kWh, per lead or per booked job.";
 export const AD_SPEND_LINE = "Ad spend, if any, goes straight from you to Google or Meta, never through us.";
-/** Monthly prices are starting prices; anything above is agreed in the written scope before payment. */
+/** Not shown on public pages since 17 Dec 2026 (no prices on the site). Kept for paperwork. */
 export const FROM_LINE = "Monthly prices are starting prices. If your scope needs more, such as extra lead sources or regions, the price is agreed in writing before you pay.";
-/** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients). */
+/** Past-customer messages: express consent only until the lawyer review (owner decision D5, 15 Dec 2026: deferred until 7 paying clients).
+ * Not shown on public pages while past-customer offers are off the packages (17 Dec 2026). */
 export const CONSENT_LINE = "Messages to past customers go only to people who have said yes to hearing from you.";
 
-/** Who the plans are not for. Shown on /pricing. */
+/** Who the plans are not for. Shown on /packages. */
 export const NOT_FOR: readonly string[] = [
   "National brands with their own call centre",
   "Anyone who wants a promise of more installs",
@@ -86,9 +90,9 @@ export interface PublicPlan {
   who: string;
   /** One line for the home strip. */
   summary: string;
-  /** One plain line under the plan name on the /pricing card. "" for the free Scorecard. */
+  /** One plain line under the plan name on the /packages card. "" for the free Scorecard. */
   tagline: string;
-  /** Up to five short bullets on the /pricing card. The full list sits behind "Everything included". */
+  /** Up to five short bullets on the /packages card. The full list sits behind "Everything included". */
   highlights: readonly string[];
   /** What the plan delivers, beyond EVERY_TIER_LINES. Empty for the free Scorecard. */
   deliverables: readonly string[];
@@ -159,27 +163,29 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     name: BOOKED_NAME,
     slug: "booked",
     short: BOOKED_NAME,
-    tagline: "Meta ads, an instant reply and a count of booked visits.",
+    tagline: "Facebook and Instagram ads for one trade in one area. Every enquiry gets your booking link.",
     highlights: [
-      "Meta ads on Facebook and Instagram",
-      "1 trade and 1 service area",
-      "2 new ads a month",
-      "Reminders before each visit",
-      "A monthly 1-page report",
+      "1 ad campaign on Facebook and Instagram, run in your own ad account",
+      "Launched with 3 ads, then 2 new ads a month",
+      "Booking link sent to every enquiry, and reminders before each visit",
+      "Monthly 1-page report: spend, leads, visits booked and cost per visit",
+      "A test enquiry each month, to check your reply still works",
     ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.booked, minMonths },
     deliverables: [
-      "Meta ads (Facebook and Instagram)",
-      "1 trade and 1 service area",
-      "2 new ads a month",
-      "Reminders before each visit",
+      "Meta ads on Facebook and Instagram, run in your own ad account",
+      "1 trade and 1 service area, as 1 campaign",
+      "3 ads at launch, then 2 new ads a month",
+      "An instant email reply to every enquiry, with your booking link",
+      "Email reminders before each visit",
       "A monthly 1-page report: spend, leads, booked visits and cost per booked visit",
+      "A test enquiry each month through your enquiry path",
     ],
     background: [],
     onTime: "",
     delivery: "",
-    who: "For installers who want Meta ads, an instant reply and booked quote visits for one trade in one service area.",
-    summary: "Meta ads for one trade in one service area, with an instant reply, reminders before each visit and a monthly report.",
+    who: "For installers who want booked quote visits for one trade in one service area.",
+    summary: "Facebook and Instagram ads for one trade in one service area, with an instant reply, reminders before each visit and a monthly report.",
     includes: [],
     how: retainerHow,
     cta: "book",
@@ -189,31 +195,27 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     name: BOOKED_PLUS_NAME,
     slug: "booked-plus",
     short: BOOKED_PLUS_NAME,
-    tagline: "More campaigns, and a follow-up for every no-show.",
+    tagline: "Up to 3 campaigns, more new ads and a weekly look at your numbers.",
     highlights: [
       `Everything in ${BOOKED_NAME}`,
-      "Retargeting of people who opened the form or visited",
-      "Up to 3 trades or areas, each as its own campaign",
-      "Every no-show gets a rebooking email",
-      "A weekly numbers email and a monthly call",
+      "Up to 3 ad campaigns, one per trade or area",
+      "4 new ads a month",
+      "A review request to each customer after their install",
+      "Weekly numbers email and a monthly call",
     ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.booked_plus, minMonths },
     deliverables: [
       `Everything in ${BOOKED_NAME}`,
-      "Meta ads, plus retargeting of people who opened the form or visited",
       "Up to 3 trades or areas, each as its own campaign",
-      "4 new ads a month, tested weekly",
-      "For HVAC: ready-made hot-day ads, switched on when a heatwave is forecast",
-      "Every no-show gets a rebooking email",
-      "Leads who don't book go on a daily call list with a script",
+      "4 new ads a month",
       "A review request after each install",
       "A weekly numbers email and a monthly call",
     ],
     background: [],
     onTime: "",
     delivery: "",
-    who: "For installers who want more detailed work: up to 3 trades or areas, retargeting and follow-up of every no-show.",
-    summary: `Everything in ${BOOKED_NAME}, with retargeting, up to 3 trades or areas, rebooking emails for no-shows, a daily call list and review requests.`,
+    who: "For installers who want ads for up to 3 trades or areas, with review requests and a monthly call.",
+    summary: `Everything in ${BOOKED_NAME}, with up to 3 trades or areas, 4 new ads a month, review requests and a weekly numbers email.`,
     includes: [],
     how: retainerHow,
     cta: "book",
@@ -223,32 +225,28 @@ export const PUBLIC_PLANS: readonly PublicPlan[] = [
     name: BOOKED_ULTRA_NAME,
     slug: "booked-ultra",
     short: BOOKED_ULTRA_NAME,
-    tagline: "Google and Meta ads, old quotes chased and cost per job won.",
+    tagline: "Every trade and area in your scope, a new landing page each month and cost per job won.",
     highlights: [
       `Everything in ${BOOKED_PLUS_NAME}`,
-      "Meta and Google search ads",
-      "Every trade and area in the scope",
-      "Old quotes chased at 14, 30 and 60 days",
-      "Cost per job won, by lead source",
+      "Ad campaigns for every trade and area in your scope",
+      "6 or more new ads and 1 landing page a month",
+      "Cost per job won for each lead source, so you can see which ones pay",
+      "Fortnightly calls with Basem",
     ],
     price: { kind: "monthly", amount: PLAN_AMOUNTS.booked_ultra, minMonths },
     deliverables: [
       `Everything in ${BOOKED_PLUS_NAME}`,
-      "Meta and Google search ads",
-      "Every trade and area in the scope",
-      "6 or more new ads a month, plus 1 short video ad a month cut from your own job footage, and 1 landing page a month",
-      "Old quotes chased at 14, 30 and 60 days",
-      "Battery re-quotes before 1 Mar and 1 Apr 2027",
-      "Offers to past customers who agreed to hear from you",
-      "Every lead source (SolarQuotes, hipages, website, phone) gets the same first reply",
+      "Every trade and area in the scope, each as its own campaign",
+      "6 or more new ads a month",
+      "1 landing page a month",
       "Cost per job won, by lead source",
       "Fortnightly calls",
     ],
     background: [],
     onTime: "",
     delivery: "",
-    who: "For installers who want the most: every trade and area in the scope, Google and Meta ads and old quotes chased.",
-    summary: `Everything in ${BOOKED_PLUS_NAME}, with Google search ads, every trade and area in the scope, video and landing pages, old-quote follow-up and cost per job won.`,
+    who: "For installers who want every trade and area in their scope covered, with cost per job won for each lead source.",
+    summary: `Everything in ${BOOKED_PLUS_NAME}, with every trade and area in the scope, 6 or more new ads and 1 landing page a month, cost per job won and fortnightly calls.`,
     includes: [],
     how: retainerHow,
     cta: "book",
@@ -277,12 +275,12 @@ export function planPriceNote(plan: PublicPlan): string {
   return plan.price.minMonths > 0 ? `a month · ${plan.price.minMonths}-month minimum` : "a month · month to month";
 }
 
-/** Public marketing label for a plan's price: monthly plans are starting prices ("from $990 a month"). Client paperwork uses planPriceLong. */
+/** A plan's starting price ("from $990 a month"). Internal only since 17 Dec 2026: the audit report and paperwork. Never on a public page. */
 export function planPriceFrom(plan: PublicPlan): string {
   return plan.price.kind === "monthly" ? `from ${planPriceLong(plan)}` : planPriceLong(plan);
 }
 
-/** Scope bands for /pricing and the home strip: pick by how many trades and areas, not by a sales pitch. */
+/** Scope bands: pick by how many trades and areas. Internal only (it carries prices). */
 export function sizeBands(): readonly { size: string; plan: string; price: string }[] {
   const booked = getPlan("booked");
   const plus = getPlan("booked_plus");
@@ -348,7 +346,7 @@ export function planCta(plan: PublicPlan, opts: { onBookPage?: boolean } = {}): 
   return { href: "/audit#check", label: "Get my free Scorecard", external: false };
 }
 
-/** One row of the /pricing comparison: a value per plan, in PUBLIC_PLANS order. "tick" and "dash" render as icons. */
+/** One row of the /packages comparison: a value per plan, in PUBLIC_PLANS order. "tick" and "dash" render as icons. */
 export interface MatrixRow { label: string; values: readonly [string, string, string, string] }
 export interface MatrixGroup { title: string; rows: readonly MatrixRow[] }
 
@@ -360,25 +358,22 @@ export const PLAN_MATRIX: readonly MatrixGroup[] = [
   {
     title: "Ads and reach",
     rows: [
-      { label: "Ad channels", values: ["dash", "Meta", "Meta, plus retargeting", "Meta and Google search"] },
-      { label: "Trades and areas", values: ["dash", "1 trade, 1 area", "Up to 3, each its own campaign", "Every one in the scope"] },
-      { label: "New ads a month", values: ["dash", "2", "4, tested weekly", "6 or more"] },
+      { label: "Campaigns", values: ["dash", "1 trade, 1 area", "Up to 3, one per trade or area", "Every trade and area in scope"] },
+      { label: "New ads a month", values: ["dash", "3 at launch, then 2", "4", "6 or more"] },
+      { label: "Landing pages", values: ["dash", "dash", "dash", "1 a month"] },
     ],
   },
   {
-    title: "Getting homeowners to turn up",
+    title: "Reviews and reporting",
     rows: [
-      { label: "Rebooking email for every no-show", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Daily call list for leads who don't book", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Review request after each install", values: ["dash", "dash", "tick", "tick"] },
-      { label: "Old-quote follow-up (14, 30, 60 days)", values: ["dash", "dash", "dash", "tick"] },
+      { label: "Review request after install", values: ["dash", "dash", "tick", "tick"] },
+      { label: "Report", values: ["dash", "Monthly, 1 page", "Weekly email", "Weekly email"] },
+      { label: "Cost per job won by lead source", values: ["dash", "dash", "dash", "tick"] },
     ],
   },
   {
-    title: `Numbers and time with ${SITE.founderFirstName}`,
+    title: `Time with ${SITE.founderFirstName}`,
     rows: [
-      { label: "Reporting", values: ["dash", "Monthly 1-page report", "Weekly email", "Weekly email"] },
-      { label: "Cost per job won", values: ["dash", "dash", "dash", "tick"] },
       { label: "Calls", values: ["Optional first call", "dash", "Monthly", "Fortnightly"] },
     ],
   },
@@ -389,12 +384,12 @@ export function ladderSummary(): string {
   const [, booked, plus, ultra] = PUBLIC_PLANS;
   return [
     `After your Scorecard, the free trial comes first. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE}`,
-    `Then ${booked.name} is ${planPriceFrom(booked)}, ${plus.name} is ${planPriceFrom(plus)} and ${ultra.name} is ${planPriceFrom(ultra)}. ${MIN_TERM_LINE}`,
+    `Then ${booked.name}, ${plus.name} or ${ultra.name}, each priced in your written scope. ${MIN_TERM_LINE}`,
     `None of these is sold from this website. Talk to ${SITE.founderFirstName} first; the scope is agreed in writing before you pay.`,
   ].join(" ");
 }
 
-/** What we do not promise. Rendered as one /pricing FAQ answer. */
+/** What we do not promise. Rendered as one /packages FAQ answer. */
 export const BILLING_NOTES: readonly string[] = [
   NO_OUTCOME_LINE,
   TRIAL_NOT_PROMISE_LINE,
@@ -406,7 +401,7 @@ export const BILLING_NOTES: readonly string[] = [
 export const PRICING_FAQS: readonly Faq[] = [
   {
     q: "How much does it cost?",
-    a: `The free Scorecard is ${planPriceLong(getPlan("free"))}. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} After that, ${BOOKED_NAME} is ${planPriceFrom(getPlan("booked"))}, ${BOOKED_PLUS_NAME} is ${planPriceFrom(getPlan("booked_plus"))} and ${BOOKED_ULTRA_NAME} is ${planPriceFrom(getPlan("booked_ultra"))}. Prices are in Australian dollars.`,
+    a: `The Scorecard is free. ${TRIAL_LINE} ${TRIAL_NOT_PROMISE_LINE} After that, each package is priced to your trades and areas: ${PRICE_SCOPE_LINE}`,
   },
   {
     q: "Who pays for the ads?",
@@ -414,7 +409,7 @@ export const PRICING_FAQS: readonly Faq[] = [
   },
   {
     q: "Which package fits?",
-    a: `${BOOKED_NAME} covers 1 trade and 1 service area. ${BOOKED_PLUS_NAME} covers up to 3 trades or areas, each as its own campaign. ${BOOKED_ULTRA_NAME} covers every trade and area in the scope.`,
+    a: `Pick by how many trades and areas you want covered. ${BOOKED_NAME} is 1 trade in 1 area. ${BOOKED_PLUS_NAME} is up to 3, each as its own campaign, with review requests and a monthly call. ${BOOKED_ULTRA_NAME} covers every trade and area in your scope, adds a landing page a month and shows cost per job won for each lead source.`,
   },
   {
     q: "Do you charge per kW, per kWh or per lead?",
@@ -435,8 +430,7 @@ export function publicLadderText(): string {
   const plans = PUBLIC_PLANS.map((plan) =>
     [
       plan.name,
-      planPriceLong(plan),
-      planPriceNote(plan),
+      plan.price.kind === "free" ? "Free" : PRICE_SCOPE_LINE,
       plan.who,
       plan.summary,
       ...plan.includes,
@@ -451,25 +445,16 @@ export function publicLadderText(): string {
       .join("\n"),
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, FROM_LINE, CONSENT_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, PRICE_SCOPE_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
 }
 
 /**
- * The pricing page, its plans as Service + Offer (AUD, as shown on the page) and its FAQ.
+ * The packages page, its paid plans as Service (no Offer or price: none is shown on the page) and its FAQ.
  * No review or rating markup.
  */
 export function pricingStructuredData() {
   // Must equal the serviceType of the global Service in src/lib/site.ts structuredData(); scripts/pricing-check.ts asserts it.
   const SERVICE_TYPE = "Enquiry conversion and local search for installers";
-  const offer = (plan: PublicPlan) => {
-    const base = { "@type": "Offer", name: plan.name, priceCurrency: "AUD", url: `${SITE_URL}${PRICING_PATH}`, availability: "https://schema.org/InStock", areaServed: { "@type": "Country", name: "Australia" } };
-    if (plan.price.kind === "free") return { ...base, price: "0" };
-    return {
-      ...base,
-      price: String(plan.price.amount),
-      priceSpecification: { "@type": "UnitPriceSpecification", price: String(plan.price.amount), priceCurrency: "AUD", unitCode: "MON", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
-    };
-  };
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -497,7 +482,7 @@ export function pricingStructuredData() {
         serviceType: SERVICE_TYPE,
         provider: { "@id": `${SITE_URL}/#organization` },
         areaServed: { "@type": "Country", name: "Australia" },
-        offers: offer(plan),
+        url: `${SITE_URL}${PRICING_PATH}`,
       })),
       {
         "@type": "FAQPage",

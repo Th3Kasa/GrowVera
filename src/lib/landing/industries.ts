@@ -267,7 +267,7 @@ export const INDUSTRIES: readonly Industry[] = [
     worked: {
       title: "What one ducted enquiry is worth to you",
       paras: [
-        `Take a ducted job of ${formatAud(hvacEx.jobValue)}, where ${hvacEx.quotesAccepted} in ${hvacEx.quotesSent} quotes is accepted. One enquiry is then worth about ${formatAud(hvacValue.perEnquiry)}. Leave one a week unanswered through summer and the year's gap is about ${formatAud(hvacValue.perYear)} of work you never price.`,
+        `Take a ducted job of ${formatAud(hvacEx.jobValue)}, where ${hvacEx.quotesAccepted} in ${hvacEx.quotesSent} quotes is accepted. One enquiry is then worth about ${formatAud(hvacValue.perEnquiry)}. Leave one a week unanswered for a year and the gap is about ${formatAud(hvacValue.perYear)} of work you never price.`,
       ],
       label: WORKED_EXAMPLE_LABEL,
       rows: [

@@ -69,9 +69,9 @@ if (preview || flag("--skip-apex")) {
   skip("Apex → www permanent redirect", preview ? "preview: no apex" : "--skip-apex");
 } else {
   await run("Apex → www permanent redirect", async () => {
-    const res = await get(`https://${domain}/pricing?cutover=1`);
+    const res = await get(`https://${domain}/packages?cutover=1`);
     const loc = res.headers.get("location") || "";
-    const want = `${wwwOrigin}/pricing?cutover=1`;
+    const want = `${wwwOrigin}/packages?cutover=1`;
     record("Apex → www permanent redirect", [301, 308].includes(res.status) && loc === want, `${res.status} → ${loc || "no Location"} (want 301/308 → ${want})`);
   });
 }

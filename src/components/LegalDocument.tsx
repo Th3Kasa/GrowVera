@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Children, isValidElement, type ReactNode } from "react";
-import { h1 } from "@/components/home/ui";
+import { PhoneIcon, EnvelopeSimpleIcon, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { SITE } from "@/lib/site";
 
 /**
  * "Last updated" date per public legal page, Australian date order.
@@ -8,8 +9,8 @@ import { h1 } from "@/components/home/ui";
  * scripts/seo-html-check.mjs checks each rendered page against this map.
  */
 export const LEGAL_UPDATED = {
-  privacy: "16 December 2026",
-  terms: "16 December 2026",
+  privacy: "17 December 2026",
+  terms: "18 December 2026",
   disclaimer: "16 December 2026",
 } as const;
 export type LegalPage = keyof typeof LEGAL_UPDATED;
@@ -31,19 +32,21 @@ export function clauseId(title: string): string {
   return n ? `clause-${n[1]}` : title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-const boxStyle: React.CSSProperties = {
+const sideCard: React.CSSProperties = {
   border: "1px solid var(--color-border-strong)",
-  borderRadius: "12px",
+  borderRadius: "14px",
   background: "var(--color-bg-card)",
-  padding: "1.25rem 1.4rem",
-  marginBottom: "2rem",
+  padding: "1.25rem",
 };
-const boxHeading: React.CSSProperties = {
+const kicker: React.CSSProperties = {
+  display: "block",
+  margin: "0 0 0.75rem",
   fontFamily: "var(--font-display)",
+  fontSize: "0.8rem",
   fontWeight: 700,
-  fontSize: "1.05rem",
-  color: "var(--color-text)",
-  marginBottom: "0.6rem",
+  letterSpacing: "0.12em",
+  textTransform: "uppercase",
+  color: "var(--color-text-muted)",
 };
 const linkStyle: React.CSSProperties = { color: "var(--color-accent-deep)", fontWeight: 700 };
 
@@ -70,48 +73,80 @@ export function LegalDocument({
         className="legal-doc gv-container"
         style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "clamp(4rem, 7vw, 7rem)" }}
       >
-        <div style={{ maxWidth: "48rem" }}>
-        <h1
-          style={{ ...h1, marginBottom: "10px" }}
-        >
-          {title}
-        </h1>
-        <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", marginBottom: "1rem" }}>
-          {`Last updated: ${LEGAL_UPDATED[page]}`}
-        </p>
-        <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "1.75rem" }}>{lede}</p>
-        <LegalHub current={page} />
-        {summary && summary.length > 0 && (
-          <aside aria-labelledby="plain-english" style={boxStyle}>
-            <h2 id="plain-english" style={boxHeading}>In plain English</h2>
-            <ul style={{ margin: "0 0 0.6rem 1.2rem", padding: 0, listStyle: "disc", display: "flex", flexDirection: "column", gap: "6px", color: "var(--color-text-body)", lineHeight: 1.6 }}>
-              {summary.map((item) => (
-                <li key={item.clause + item.text}>
-                  {item.text}{" "}
-                  <a href={`#clause-${item.clause}`} style={linkStyle}>{item.label ?? `Clause ${item.clause}`}</a>
-                </li>
-              ))}
-            </ul>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: 0 }}>
-              This is a short guide. The numbered clauses below are the full wording and are what applies.
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
+          <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+            <LegalHub current={page} />
+            {sections.length > 1 && (
+              <nav aria-label="Contents" style={sideCard}>
+                <span style={kicker}>Contents</span>
+                <ol className="legal-toc" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
+                  {sections.map((t) => (
+                    <li key={t}>
+                      <a
+                        href={`#${clauseId(t)}`}
+                        style={{ display: "block", padding: "6px 8px", borderRadius: "8px", color: "var(--color-text-body)", fontSize: "0.95rem", lineHeight: 1.4, textDecoration: "none" }}
+                      >
+                        {t}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+          </div>
+
+          {/* A div, not main: the root layout already renders <main id="content">. */}
+          <div style={{ minWidth: 0 }}>
+            <h1
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(2.6rem, 5vw, 3.75rem)",
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+                lineHeight: 1.05,
+                color: "var(--color-text)",
+                margin: "0 0 0.75rem",
+              }}
+            >
+              <span className="gv-mark">{title}</span>
+            </h1>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", marginBottom: "1.25rem" }}>
+              {`Last updated: ${LEGAL_UPDATED[page]}`}
             </p>
-          </aside>
-        )}
-        {sections.length > 1 && (
-          <nav aria-label="Contents" style={{ ...boxStyle, background: "transparent" }}>
-            <h2 style={boxHeading}>Contents</h2>
-            <ol className="legal-toc" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "6px 24px" }}>
-              {sections.map((t) => (
-                <li key={t}>
-                  <a href={`#${clauseId(t)}`} style={linkStyle}>{t}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        <div style={{ borderTop: "1px solid var(--color-border-strong)", marginBottom: "2.25rem" }} />
-        <div style={{ display: "flex", flexDirection: "column", gap: "2.25rem" }}>{children}</div>
-        <RelatedDocuments current={page} />
+            <p style={{ ...copy, fontSize: "var(--step-3)", color: "var(--color-text)", marginBottom: "1.75rem" }}>{lede}</p>
+            {summary && summary.length > 0 && (
+              <aside
+                aria-labelledby="plain-english"
+                className="gv-card"
+                style={{ borderLeft: "5px solid var(--color-accent)", borderRadius: "14px", padding: "1.4rem 1.5rem", marginBottom: "2.5rem", background: "var(--paper-200)" }}
+              >
+                <h2
+                  id="plain-english"
+                  style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1.25rem", color: "var(--color-text)", margin: "0 0 0.75rem" }}
+                >
+                  In plain English
+                </h2>
+                <ul style={{ listStyle: "none", margin: "0 0 0.75rem", padding: 0, display: "flex", flexDirection: "column", gap: "8px", color: "var(--color-text-body)", lineHeight: 1.6 }}>
+                  {summary.map((item) => (
+                    <li key={item.clause + item.text} style={{ display: "flex", gap: "0.6rem" }}>
+                      <span aria-hidden="true" style={{ color: "var(--color-accent-deep)", fontWeight: 700 }}>✓</span>
+                      <span>
+                        {item.text}{" "}
+                        <a href={`#clause-${item.clause}`} style={linkStyle}>{item.label ?? `Clause ${item.clause}`}</a>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: 0 }}>
+                  This is a short guide. The numbered clauses below are the full wording and are what applies.
+                </p>
+              </aside>
+            )}
+            <div style={{ borderTop: "1px solid var(--color-border-strong)", marginBottom: "2.25rem" }} />
+            <div style={{ display: "flex", flexDirection: "column", gap: "2.25rem" }}>{children}</div>
+            <ContactStrip />
+            <RelatedDocuments current={page} />
+          </div>
         </div>
       </div>
     </div>
@@ -179,62 +214,32 @@ const HUB: { page: LegalPage; href: string; title: string; covers: string; actio
 
 export function LegalHub({ current }: { current: LegalPage }) {
   return (
-    <nav aria-label="Legal documents" style={{ marginBottom: "2rem" }}>
-      <style>{`.legal-hub{grid-template-columns:1fr}@media (min-width:768px){.legal-hub{grid-template-columns:1fr 1fr}.legal-hub li:first-child{grid-column:1 / -1}}`}</style>
-      <h2
-        style={{
-          fontFamily: "var(--font-display)",
-          fontWeight: 700,
-          fontSize: "1.3rem",
-          color: "var(--color-text)",
-          letterSpacing: "0",
-          lineHeight: 1.25,
-          marginBottom: "0.75rem",
-        }}
-      >
-        Legal documents
-      </h2>
-      <p style={{ ...copy, fontSize: "1rem", marginBottom: "1rem" }}>
+    <nav aria-label="Legal documents" style={sideCard}>
+      <h2 style={{ ...kicker, margin: "0 0 0.75rem" }}>Legal documents</h2>
+      <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", lineHeight: 1.6, margin: "0 0 0.9rem" }}>
         These three documents apply to the free Scorecard and to paid plans. If they differ on a refund or cancellation, the Terms of Service apply.
       </p>
-      <ul className="legal-hub" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px" }}>
+      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
         {HUB.map((d) => (
-          <li
-            key={d.page}
-            style={{
-              border: "1px solid var(--color-border-strong)",
-              borderRadius: "12px",
-              padding: "1rem 1.2rem",
-              background: d.page === current ? "var(--color-accent-soft)" : "var(--color-bg-card)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "4px",
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "var(--font-display)",
-                fontWeight: 700,
-                fontSize: "1.0625rem",
-                color: "var(--color-text)",
-                letterSpacing: "0",
-                lineHeight: 1.3,
-                margin: 0,
-              }}
-            >
-              {d.title}
-            </h3>
-            <p style={{ color: "var(--color-text-body)", fontSize: "1rem", lineHeight: 1.6, margin: 0 }}>{d.covers}</p>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", margin: 0 }}>{`Last updated ${LEGAL_UPDATED[d.page]}`}</p>
+          <li key={d.page}>
             {d.page === current ? (
-              <span aria-current="page" style={{ display: "flex", alignItems: "center", minHeight: "44px", fontWeight: 700, color: "var(--color-text)" }}>
-                You are reading this document
+              <span
+                aria-current="page"
+                style={{ display: "block", padding: "0.7rem 0.9rem", borderRadius: "10px", background: "var(--color-accent)", color: "#fff", fontWeight: 700, lineHeight: 1.3 }}
+              >
+                {d.title}
               </span>
             ) : (
-              <Link href={d.href} className="gv-btn gv-btn--ghost" style={{ alignSelf: "flex-start", marginTop: "8px", minHeight: "44px" }}>
-                {d.action}
+              <Link
+                href={d.href}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", padding: "0.7rem 0.9rem", minHeight: "44px", borderRadius: "10px", color: "var(--color-text)", fontWeight: 600, lineHeight: 1.3, textDecoration: "none", border: "1px solid var(--color-border-strong)" }}
+              >
+                {d.title}
+                <ArrowRightIcon aria-hidden="true" size={16} />
               </Link>
             )}
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", lineHeight: 1.5, margin: "6px 2px 0" }}>{d.covers}</p>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.85rem", margin: "2px 2px 0" }}>{`Last updated ${LEGAL_UPDATED[d.page]}`}</p>
           </li>
         ))}
       </ul>
@@ -250,21 +255,46 @@ const RELATED: { page: LegalPage; href: string; label: string; blurb: string }[]
 
 export function RelatedDocuments({ current }: { current: LegalPage }) {
   return (
-    <nav aria-label="Related documents" style={{ marginTop: "48px", paddingTop: "20px", borderTop: "1px solid var(--color-border)" }}>
-      <h2 style={boxHeading}>Related documents</h2>
+    <nav aria-labelledby="related-documents" style={{ marginTop: "48px", paddingTop: "20px", borderTop: "1px solid var(--color-border)" }}>
+      <h2 id="related-documents" style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1.05rem", color: "var(--color-text)", marginBottom: "0.75rem" }}>
+        Related legal documents
+      </h2>
       <ul className="legal-related" style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "12px" }}>
-        {RELATED.map((r) => (
-          <li key={r.page} style={{ border: "1px solid var(--color-border-strong)", borderRadius: "10px", padding: "0.9rem 1rem", background: r.page === current ? "var(--color-accent-soft)" : "var(--color-bg-card)" }}>
-            {r.page === current ? (
-              <span style={{ fontWeight: 700, color: "var(--color-text)" }} aria-current="page">{r.label} (this page)</span>
-            ) : (
-              <Link href={r.href} style={linkStyle}>{r.label}</Link>
-            )}
-            <span style={{ display: "block", color: "var(--color-text-muted)", fontSize: "0.9rem", marginTop: "2px" }}>{r.blurb}</span>
+        {RELATED.filter((r) => r.page !== current).map((r) => (
+          <li key={r.page}>
+            <Link
+              href={r.href}
+              className="gv-card gv-card--white"
+              style={{ display: "flex", flexDirection: "column", gap: "4px", padding: "1rem 1.1rem", borderRadius: "12px", textDecoration: "none", color: "var(--color-text)", height: "100%" }}
+            >
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", fontWeight: 700, color: "var(--color-accent-deep)" }}>
+                {r.label}
+                <ArrowRightIcon aria-hidden="true" size={16} />
+              </span>
+              <span style={{ color: "var(--color-text-muted)", fontSize: "0.9rem" }}>{r.blurb}</span>
+            </Link>
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+function ContactStrip() {
+  return (
+    <div
+      className="gv-card"
+      style={{ marginTop: "2.5rem", padding: "1rem 1.25rem", borderRadius: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem 1.5rem" }}
+    >
+      <a href={`mailto:${SITE.email}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", ...linkStyle, minHeight: "44px" }}>
+        <EnvelopeSimpleIcon aria-hidden="true" size={18} />
+        {SITE.email}
+      </a>
+      <a href={SITE.phoneHref} style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", ...linkStyle, minHeight: "44px" }}>
+        <PhoneIcon aria-hidden="true" size={18} />
+        {SITE.phone}
+      </a>
+    </div>
   );
 }
 

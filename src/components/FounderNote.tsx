@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { LinkedinLogo, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { LinkedinLogo, Phone } from "@phosphor-icons/react/dist/ssr";
 import { SITE } from "@/lib/site";
 import { PROOF } from "@/content/proof";
 
@@ -10,8 +10,9 @@ import { PROOF } from "@/content/proof";
  * - Name: PROOF.founderName when set; otherwise SITE.founderFirstName, followed by the company name.
  * - Second line: `children` when given; otherwise PROOF.founderBio when set (clamped to 3 lines); otherwise the
  *   default line about who it works with. The ABN is not shown here: it appears only in the footer bottom bar and on the legal pages.
- * - Social links: after the second line, icon buttons for the PROOF.socialLinks entries labelled "LinkedIn" and "GitHub"
- *   (in that order). No visible text; each link's accessible name is its label, with "(opens in a new tab)".
+ * - Contact links: after the second line, the PROOF.socialLinks entry labelled "LinkedIn" (new tab) and a click-to-call
+ *   phone button (SITE.phone). GitHub is not shown (redesign, Dec 2026: trade owners read it as a coder's side project).
+ *   No visible text; each link's accessible name says where it goes.
  * With all proof data empty, the output is exactly what it rendered before these slots existed.
  */
 export default function FounderNote({ children, compact = false, href }: { children?: ReactNode; compact?: boolean; href?: string }) {
@@ -19,13 +20,11 @@ export default function FounderNote({ children, compact = false, href }: { child
   const nameLine = <>{PROOF.founderName ?? SITE.founderFirstName}, founder of {SITE.name}</>;
   const size = photo ? (compact ? 136 : 192) : (compact ? 52 : 64);
   const bio = PROOF.founderBio;
-  const SOCIAL_ICONS = { LinkedIn: LinkedinLogo, GitHub: GithubLogo } as const;
-  const socialLinks = (["LinkedIn", "GitHub"] as const)
-    .map((label) => {
-      const link = PROOF.socialLinks.find((l) => l.label === label);
-      return link ? { ...link, Icon: SOCIAL_ICONS[label] } : null;
-    })
-    .filter((l): l is NonNullable<typeof l> => l !== null);
+  const linkedIn = PROOF.socialLinks.find((l) => l.label === "LinkedIn");
+  const socialLinks = [
+    ...(linkedIn ? [{ label: "LinkedIn", aria: "LinkedIn (opens in a new tab)", href: linkedIn.href, Icon: LinkedinLogo, external: true }] : []),
+    { label: `Call ${SITE.phone}`, aria: `Call ${SITE.founderFirstName} on ${SITE.phone}`, href: SITE.phoneHref, Icon: Phone, external: false },
+  ];
   const secondLineStyle = { margin: "0.2rem 0 0", fontSize: "0.88rem", color: "var(--color-text-muted)", lineHeight: 1.45 } as const;
 
   return (
@@ -83,13 +82,12 @@ export default function FounderNote({ children, compact = false, href }: { child
         )}
         {socialLinks.length > 0 ? (
           <p style={{ margin: "0.35rem 0 0", display: "flex", gap: "0.25rem" }}>
-            {socialLinks.map(({ label, href, Icon }) => (
+            {socialLinks.map(({ label, aria, href, Icon, external }) => (
               <a
                 key={label}
                 href={href}
-                target="_blank"
-                rel="me noopener noreferrer"
-                aria-label={`${label} (opens in a new tab)`}
+                {...(external ? { target: "_blank", rel: "me noopener noreferrer" } : {})}
+                aria-label={aria}
                 title={label}
                 className="gv-founder-social"
                 style={{
