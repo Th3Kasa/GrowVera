@@ -1,15 +1,22 @@
 import type { CSSProperties, ReactNode } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { BookLink, CTA, Eyebrow, RunCheck, body, h1, h2, lead } from "@/components/home/ui";
+import HeroImage from "@/components/blog/HeroImage";
 import { GUIDE_ROUTES, SITE } from "@/lib/site";
-import { guideRoute, guideStructuredData } from "./meta";
+import { guideRoute, guideStructuredData, postStructuredData } from "./meta";
 import { GUIDE_DETAILS } from "./registry";
 
 export interface GuideSource { label: string; url: string; date: string } // date: "11 Dec 2026" style text
 export interface GuideTable { caption: string; head: string[]; rows: string[][] }
 export interface GuideSection { id: string; title: string; paragraphs: string[]; list?: string[]; ordered?: boolean; table?: GuideTable; note?: string; cta?: { note?: string } }
 export interface GuideQuestion { q: string; a: string }
-export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; keyPoints?: string[]; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string } }
+/** Optional 16:9 hero. The file lives in public/images/blog/; the page looks fine while it is missing. */
+export interface GuideHero { src: string; alt: string }
+/** Optional call-to-action box, shown straight after the section whose id is `afterSection`. */
+export interface GuideMidCta { afterSection: string; heading: string; body: string; label?: string; href?: string }
+/** Present only on blog posts (src/app/blog/posts). The 8 root guides leave it out and use GUIDE_DETAILS. */
+export interface GuidePost { slug: string; title: string; topic: string; published: string; updated: string; approved: boolean }
+export interface GuideContent { path: string; eyebrow: string; h1: string; lead: string; description: string; answer: string; keyPoints?: string[]; sections: GuideSection[]; questions?: GuideQuestion[]; sources: GuideSource[]; related: { href: string; label: string }[]; closing: { heading: string; body: string; cta?: string }; hero?: GuideHero; midCta?: GuideMidCta; post?: GuidePost }
 
 export const QUESTIONS_HEADING = "Questions installers ask";
 export const AUTHOR_ROLE = "Founder, GrowVera";
@@ -47,10 +54,26 @@ function Inline({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 
-/** A guide page: one article column, a contents list, a short answer, dated sources and the free Scorecard CTA. */
-export default function Guide({ content }: { content: GuideContent }) {
-  const route = guideRoute(content.path);
-  const ld = guideStructuredData(content.path, content.h1, content.description);
+/** A call-to-action box in the middle of an article. Plain text only, one button. */
+function MidCta({ cta }: { cta: GuideMidCta }) {
+  return (
+    <aside aria-label={cta.heading} style={{ margin: "2.5rem 0 0", padding: "clamp(1.25rem, 3vw, 1.75rem)", border: "1px solid var(--color-border-strong)", borderLeft: "4px solid var(--accent-brand)", borderRadius: "var(--radius-1)", background: "var(--color-bg-card)", maxWidth: "65ch" }}>
+      <p style={{ ...h2, fontSize: "var(--step-3)", margin: "0 0 0.5rem" }}>{cta.heading}</p>
+      <p style={{ ...body, margin: "0 0 1.1rem" }}><Inline text={cta.body} /></p>
+      <RunCheck href={cta.href ?? "/audit#check"}>{cta.label ?? CTA.hero}</RunCheck>
+    </aside>
+  );
+}
+
+/**
+ * A guide page: one article column, a contents list, a short answer, dated sources and the free Scorecard CTA.
+ * Blog posts use the same template: `content.post` swaps the route details and breadcrumbs, `content.hero`
+ * adds the 16:9 picture and `content.midCta` adds the box. `more` replaces the "More guides" list.
+ */
+export default function Guide({ content, more }: { content: GuideContent; more?: { href: string; title: string }[] }) {
+  const post = content.post;
+  const route = post ? { title: post.title, updated: post.updated, approved: post.approved } : guideRoute(content.path);
+  const ld = post ? postStructuredData(content, post) : guideStructuredData(content.path, content.h1, content.description);
   const hasQuestions = (content.questions?.length ?? 0) > 0;
   const sectionsWithSources = [
     ...content.sections.map((s) => ({ id: s.id, title: s.title })),
@@ -58,7 +81,7 @@ export default function Guide({ content }: { content: GuideContent }) {
     { id: "sources", title: "Sources" },
   ];
   // Indexed pages link only approved guides; a draft page may list every guide.
-  const moreGuides = [
+  const moreGuides = more ?? [
     ...GUIDE_ROUTES.filter((g) => g.path !== content.path && (route.approved ? g.approved : true)).map((g) => ({ href: g.path, title: GUIDE_DETAILS[g.path]?.title ?? g.path })),
     SEO_GUIDE,
   ];
@@ -68,13 +91,18 @@ export default function Guide({ content }: { content: GuideContent }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section aria-labelledby="guide-title" style={{ paddingTop: "clamp(6rem, 10vw, 8rem)", paddingBottom: "clamp(2.5rem, 5vw, 3.5rem)", borderBottom: "1px solid var(--color-border)" }}>
         <div className="gv-container">
-          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: route.title }]} />
+          <Breadcrumbs items={post ? [{ name: "Home", href: "/" }, { name: "Blog", href: "/blog" }, { name: route.title }] : [{ name: "Home", href: "/" }, { name: route.title }]} />
           <Eyebrow>{content.eyebrow}</Eyebrow>
           <h1 id="guide-title" style={{ ...h1, maxWidth: "48rem" }}>{content.h1}</h1>
           <p style={{ ...lead, margin: "1.1rem 0 0", maxWidth: "42rem" }}>{content.lead}</p>
           <p style={{ margin: "1rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>
             By <a href="/about" className="gv-link">{SITE.founderFirstName}</a>, GrowVera · Updated <time dateTime={route.updated}>{formatIsoDate(route.updated)}</time>
           </p>
+          {content.hero && (
+            <div style={{ margin: "1.75rem 0 0", maxWidth: "48rem" }}>
+              <HeroImage src={content.hero.src} alt={content.hero.alt} priority />
+            </div>
+          )}
         </div>
       </section>
 
@@ -169,6 +197,7 @@ export default function Guide({ content }: { content: GuideContent }) {
                     {sec.cta.note && <p style={{ margin: "0.6rem 0 0", fontSize: "0.92rem", color: "var(--color-text-muted)" }}>{sec.cta.note}</p>}
                   </div>
                 )}
+                {content.midCta?.afterSection === sec.id && <MidCta cta={content.midCta} />}
               </section>
             );
           })}
