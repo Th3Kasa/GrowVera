@@ -530,7 +530,13 @@ if (og) {
 // "Full AI Visibility Audit (only if offered)" clause is the one allowed mention.
 for (const path of [...INDUSTRIES.map((i) => i.path), "/seo-vs-ai-search", "/terms", "/privacy", "/disclaimer"]) {
   const { body } = await text(path);
-  for (const word of RETIRED_COPY) if (word.test(body)) fail(`${path} shows retired copy ${word}`);
+  // Owner, 18 Dec 2026: the GrowVera-is-not-registered-for-GST statement lives on /terms and /disclaimer only, so it is not retired copy there.
+  const legalGstPage = path === "/terms" || path === "/disclaimer";
+  for (const word of RETIRED_COPY) {
+    if (legalGstPage && word.source === "not registered for GST") continue;
+    if (word.test(body)) fail(`${path} shows retired copy ${word}`);
+  }
+  if (legalGstPage && !/GrowVera is not registered for GST/.test(body)) fail(`${path} must state that GrowVera is not registered for GST`);
 }
 
 if (failures.length) {

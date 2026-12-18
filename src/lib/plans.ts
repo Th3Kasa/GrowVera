@@ -28,10 +28,20 @@ export const PRICE_SCOPE_LINE = "Price set in your written scope, after your fre
 /** Names of the plans sold before the 16 Dec 2026 pivot. Internal only: renewal emails and the webhook on old subscriptions. Never on a public page. */
 export const LEGACY_PLAN_NAMES = { overhaul: "Stop the Leaks", capture: "Local Growth", pipeline: "Full Pipeline" } as const;
 
-/** The GST sentence, kept for pages that still show a "$" figure (the free Scorecard, the stake estimator) and for client paperwork. */
+/**
+ * Single switch for GST wording beside public prices (owner decision, 18 Dec 2026).
+ * GrowVera is not registered for GST, so this is false and public price blocks show only AUD_NOTE.
+ * The not-registered statement lives on the legal pages (/terms, /disclaimer) and the Stripe invoice footer only.
+ * When GrowVera registers: set this to true, rewrite GST_LINE for registered status, and update
+ * Terms clause 5, Disclaimer clause 7 and INVOICE_FOOTER in src/lib/checkout.ts.
+ */
+export const GST_REGISTERED = false;
+/** The GST sentence. Shown beside public prices only when GST_REGISTERED is true (it must be rewritten at registration) and kept for client paperwork. */
 export const GST_LINE = "Prices are in Australian dollars. GrowVera isn't registered for GST, so the price shown is what you pay.";
-/** The currency sentence alone, for pages that show a "$" figure but not the full GST_LINE. Derived so the wording cannot drift. */
-export const AUD_NOTE = GST_LINE.split(". ")[0] + ".";
+/** The currency sentence alone, shown beside public prices while GST_REGISTERED is false. */
+export const AUD_NOTE = "Prices are in Australian dollars.";
+/** What a public price block says about currency and tax: GST_LINE once registered, otherwise AUD_NOTE only. */
+export const PRICE_NOTE = GST_REGISTERED ? GST_LINE : AUD_NOTE;
 export const CANCEL_LINE = "A cancellation takes effect at the end of the month you have paid for, once any minimum term is over.";
 
 export const ACL_LINE = "ACL rights apply";
@@ -445,7 +455,7 @@ export function publicLadderText(): string {
       .join("\n"),
   );
   const faqs = PRICING_FAQS.map((item) => `${item.q}\n${item.a}`);
-  return [PRICING_DESCRIPTION, GST_LINE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, PRICE_SCOPE_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
+  return [PRICING_DESCRIPTION, PRICE_NOTE, CANCEL_LINE, TRIAL_LINE, TRIAL_NOT_PROMISE_LINE, ...EVERY_TIER_LINES, FLAT_PRICE_LINE, AD_SPEND_LINE, PRICE_SCOPE_LINE, ...NOT_FOR, ladderSummary(), MIN_TERM_LINE, ...plans, ...faqs].join("\n");
 }
 
 /**

@@ -78,7 +78,7 @@ export function buildRenewalReminder(invoice: Stripe.Invoice): ReminderBuild {
   const text = [
     "Hi,",
     "",
-    `This is your reminder that your GrowVera ${planName} plan renews on ${date}. Stripe will charge ${amount} to the card on file that day. ${AUD_NOTE} No GST is added.`,
+    `This is your reminder that your GrowVera ${planName} plan renews on ${date}. Stripe will charge ${amount} to the card on file that day. ${AUD_NOTE}`,
     "",
     "If you want to keep the plan, you don't need to do anything.",
     "",
