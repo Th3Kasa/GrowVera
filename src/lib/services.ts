@@ -72,7 +72,7 @@ export const SERVICES_HUB = {
   label: "Services",
   title: "Services for Solar, Battery and HVAC Installers",
   description:
-    "Six services for Australian solar, battery and HVAC installers: ads, instant replies and follow-up, search and AI answers, landing pages and job booking. Scope agreed in writing.",
+    "Six services for Australian solar, battery and HVAC installers: ads, instant replies, search and AI answers, landing pages, job booking. Scope in writing.",
   h1: "Six services that turn enquiries into booked jobs.",
   lead: "Pick one, or run them together as a lead generation system. Every service is agreed with Basem in writing before any work starts, and you keep your own accounts.",
   image: {
@@ -94,7 +94,7 @@ export const SERVICES: readonly Service[] = [
     blurb: "Ads, an instant email reply, a booking link, reminders and a monthly report, run as one system.",
     title: "Lead Generation System for Solar and HVAC Installers",
     description:
-      "Facebook and Instagram ads, an instant email reply, a booking link, visit reminders and a monthly report for Australian solar, battery and HVAC installers, in your own accounts.",
+      "Facebook and Instagram ads, an instant email reply, a booking link and visit reminders for Australian solar, battery and HVAC installers, in your own accounts.",
     h1: "A lead generation system that ends in a booked quote visit.",
     outcome: "Ads bring the enquiry. A reply goes out straight away with a link to your calendar. Reminders and a monthly report keep the numbers in view.",
     problemTitle: "Enquiries arrive in pieces, and the follow-up depends on who has time.",
@@ -185,7 +185,7 @@ export const SERVICES: readonly Service[] = [
     blurb: "An instant email reply, reminders, review requests and lead-source tracking for every enquiry.",
     title: "Follow-up for Solar and HVAC Enquiries",
     description:
-      "An instant email reply with your booking link, reminders before each visit, review requests after install and lead-source tracking for Australian solar, battery and HVAC installers.",
+      "An instant email reply with your booking link, visit reminders, review requests and lead-source tracking for Australian solar, battery and HVAC installers.",
     h1: "Every enquiry gets a reply, a reminder and a follow-up.",
     outcome: "An instant email reply goes out with your booking link. Reminders and review requests follow, and your numbers show which lead sources pay.",
     problemTitle: "The first reply decides who gets the quote visit.",
@@ -232,7 +232,7 @@ export const SERVICES: readonly Service[] = [
     blurb: "A check of how your business shows in Google and in AI answers, and a fix list in priority order.",
     title: "SEO, AEO and GEO for Solar and HVAC Installers",
     description:
-      "A check of how your business shows in Google and in AI answers, with a prioritised fix list, for Australian solar, battery and HVAC installers. No ranking or citation promises.",
+      "A check of how your business shows in Google and AI answers, with a fix list, for Australian solar, battery and HVAC installers. No ranking promises.",
     h1: "Know how your business shows in Google and in AI answers.",
     outcome: "We check what a homeowner sees when they search for an installer or ask an AI assistant, then list the fixes in order.",
     problemTitle: "Homeowners ask an AI assistant or search, and you do not know what comes back.",
@@ -322,7 +322,7 @@ export const SERVICES: readonly Service[] = [
     blurb: "A Cal.com calendar with your own booking questions, an instant reply and reminders before each visit.",
     title: "Job Booking System for Solar and HVAC Installers",
     description:
-      "A Cal.com booking calendar with your own questions, an instant email reply, visit reminders and a monthly test enquiry for Australian solar, battery and HVAC installers.",
+      "A Cal.com booking calendar with your own questions, an instant email reply and visit reminders for Australian solar, battery and HVAC installers.",
     h1: "Let homeowners book the quote visit themselves.",
     outcome: "A calendar that shows the times you can do, asks the questions you need and sends the reminders.",
     problemTitle: "Phone tag turns a keen homeowner into a cold one.",

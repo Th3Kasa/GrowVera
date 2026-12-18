@@ -243,6 +243,7 @@ for (const [name, html] of [["home", home], ["audit", audit], ...pricingPages, [
   if (/\bsalary\b|\baward wage|appointment setter|hire an admin/i.test(html)) fail(`${name} makes a salary comparison`);
 }
 {
+  const siteWideBlock = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1])[0];
   for (const [path, html] of pricingPages) {
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
     if (blocks.length < 1) fail(`${path} missing jsonld`);
@@ -250,7 +251,8 @@ for (const [name, html] of [["home", home], ["audit", audit], ...pricingPages, [
     for (const block of blocks) {
       // No package price in the JSON-LD (17 Dec 2026); never ratings, reviews or a retired price. No Offer at all.
       if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail(`${path} JSON-LD has a review, a rating or a retired price`);
-      if (/"@type":"Offer"/.test(block)) fail(`${path} JSON-LD carries an Offer`);
+      // The root layout block (first on every page) carries the free $0 Scorecard Offer. Only page-level blocks must have no Offer.
+      if (block !== siteWideBlock && /"@type":"Offer"/.test(block)) fail(`${path} JSON-LD carries an Offer`);
     }
     if (html.includes("GrowVera | GrowVera")) fail(`${path} title duplicated`);
   }
