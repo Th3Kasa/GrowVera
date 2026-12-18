@@ -1,32 +1,66 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, List, Phone, X } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, List, Phone, X } from "@phosphor-icons/react";
 import Logo from "./Logo";
 import { isFocusPath } from "./ChromeGate";
 import { SITE } from "@/lib/site";
 
-/** Five links, the phone and one primary button (redesign, Dec 2026). "Talk to Basem" stays in the mobile menu and footer. */
-const NAV_LINKS = [
-  { label: "How it works", href: "/how-we-check" },
-  { label: "Solar & Battery", href: "/solar-and-battery" },
-  { label: "HVAC", href: "/hvac" },
-  { label: "Packages", href: "/packages" },
-  { label: "SEO vs AI", href: "/seo-vs-ai-search" },
-] as const;
-const MOBILE_EXTRA = [{ label: `Talk to ${SITE.founderFirstName}`, href: SITE.bookPath }] as const;
-const isActive = (pathname: string | null, href: string) => !!pathname && (pathname === href || pathname.startsWith(`${href}/`));
-const CHECK_LABEL = "Get my free Scorecard";
-/** The one off-page Scorecard target. On the home page the button stays on the page, at the hero form. */
-const CHECK_HREF = "/audit#check";
-const checkHref = (pathname: string | null) => (pathname === "/" ? "#check" : CHECK_HREF);
+type NavLink = { label: string; href: string };
+type NavGroup = { id: string; label: string; links: readonly NavLink[] };
+
+/**
+ * Primary nav, left to right: logo | Services | Who We Help | Company | Resources | CTA.
+ * Only links to pages that exist on main. Services slugs from CHLOE's copy are not in the repo yet.
+ */
+const NAV_GROUPS: readonly NavGroup[] = [
+  {
+    id: "services",
+    label: "Services",
+    links: [
+      { label: "Solar and battery", href: "/solar-and-battery" },
+      { label: "HVAC", href: "/hvac" },
+    ],
+  },
+  {
+    id: "who",
+    label: "Who We Help",
+    links: [
+      { label: "Solar and battery installers", href: "/solar-and-battery" },
+      { label: "HVAC installers", href: "/hvac" },
+    ],
+  },
+  {
+    id: "company",
+    label: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Book", href: "/book" },
+    ],
+  },
+  {
+    id: "resources",
+    label: "Resources",
+    links: [
+      { label: "How it works", href: "/how-we-check" },
+      { label: "Calculator", href: "/#calculator" },
+      { label: "FAQ", href: "/#faq" },
+    ],
+  },
+];
+const CTA_LABEL = "Book a Growth Call";
+const CTA_HREF = "/book";
+const CTA_STYLE = { background: "#FFB020", color: "#0F5132", minHeight: "2.75rem", padding: "0 1.1rem" } as const;
 
 export default function Navbar() {
   const pathname = usePathname();
   const focus = isFocusPath(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -55,6 +89,23 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  // Desktop dropdowns: close on Escape or on a click outside the nav.
+  useEffect(() => {
+    if (!openGroup) return;
+    const onDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenGroup(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenGroup(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openGroup]);
+
   if (focus) {
     return (
       <header className="fixed inset-x-0 top-0 z-50" style={{ background: "var(--color-glass-strong)", borderBottom: "1px solid var(--color-border)" }}>
@@ -76,37 +127,65 @@ export default function Navbar() {
           borderBottom: `1px solid ${scrolled ? "var(--color-border)" : "transparent"}`,
         }}
       >
-        <nav aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4.5rem" }}>
+        <nav ref={navRef} aria-label="Primary" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 sm:gap-6" style={{ height: "4rem" }}>
           <a href="/" aria-label="GrowVera home" className="inline-flex items-center" style={{ minHeight: "2.75rem" }}><Logo size="sm" dark /></a>
 
-          <ul className="hidden lg:flex items-center gap-6 xl:gap-8" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {NAV_LINKS.map((link) => (
-              <li key={link.label}>
-                <a href={link.href} className="gv-navlink text-[0.95rem] font-medium" aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</a>
-              </li>
-            ))}
-            {/* Shown from xl up, where it fits; below that it lives in the menu. scripts/seo-html-check.mjs wants /book in this nav. */}
-            {MOBILE_EXTRA.map((link) => (
-              <li key={link.label} className="hidden xl:list-item">
-                <a href={link.href} className="gv-navlink text-[0.95rem] font-medium" aria-current={isActive(pathname, link.href) ? "page" : undefined}>{link.label}</a>
-              </li>
-            ))}
+          <ul className="hidden lg:flex items-center gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {NAV_GROUPS.map((group) => {
+              const isOpen = openGroup === group.id;
+              const panelId = `nav-${group.id}`;
+              return (
+                <li key={group.id} className="relative">
+                  <button
+                    type="button"
+                    className="gv-navlink text-sm font-medium inline-flex items-center gap-1 px-2"
+                    style={{ minHeight: "2.75rem" }}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenGroup(isOpen ? null : group.id)}
+                  >
+                    {group.label} <CaretDown size={14} weight="bold" aria-hidden="true" />
+                  </button>
+                  {isOpen && (
+                    <ul
+                      id={panelId}
+                      className="absolute left-0 top-full min-w-[16rem] rounded-xl p-2"
+                      style={{ listStyle: "none", margin: "0.5rem 0 0", background: "var(--color-bg)", border: "1px solid var(--color-border)", boxShadow: "0 12px 32px rgba(15, 81, 50, 0.12)" }}
+                    >
+                      {group.links.map((link) => (
+                        <li key={`${group.id}-${link.href}-${link.label}`}>
+                          <a
+                            href={link.href}
+                            onClick={() => setOpenGroup(null)}
+                            className="gv-navlink flex items-center text-sm font-medium px-3 rounded-lg"
+                            style={{ minHeight: "2.75rem" }}
+                          >
+                            {link.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="flex items-center gap-2">
-            <a href={SITE.phoneHref} className="gv-navlink hidden xl:inline-flex items-center gap-1.5 text-[0.95rem] font-medium whitespace-nowrap mr-2">
-              <Phone size={16} weight="bold" aria-hidden="true" /> {SITE.phone}
-            </a>
             <a
               href={SITE.phoneHref}
-              className="gv-icon-btn xl:hidden flex items-center justify-center rounded-full"
+              className="gv-icon-btn lg:hidden flex items-center justify-center rounded-full"
               style={{ width: "2.75rem", height: "2.75rem" }}
               aria-label={`Call GrowVera on ${SITE.phone}`}
             >
               <Phone size={18} weight="bold" aria-hidden="true" />
             </a>
-            <a href={checkHref(pathname)} className="gv-btn gv-btn--sm max-[419px]:!hidden whitespace-nowrap px-3 sm:px-[1.05rem]">
-              {CHECK_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
+            <a
+              href={CTA_HREF}
+              className="hidden lg:inline-flex items-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap"
+              style={CTA_STYLE}
+            >
+              {CTA_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>
             <button
               type="button"
@@ -124,20 +203,38 @@ export default function Navbar() {
       </header>
 
       {menuOpen && (
-        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4.5rem", background: "var(--color-bg)" }}>
-          <ul className="flex flex-col px-6 py-6 gap-1" style={{ listStyle: "none", margin: 0 }}>
-            {[...NAV_LINKS, ...MOBILE_EXTRA, { label: CHECK_LABEL, href: checkHref(pathname) }].map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
-                  className="block text-2xl font-bold py-3"
-                  style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: link.label === CHECK_LABEL ? "var(--color-accent-deep)" : "var(--color-text)", borderBottom: "1px solid var(--color-border)" }}
-                >{link.label}</a>
-              </li>
+        <div id="mobile-nav" className="fixed inset-x-0 bottom-0 z-40 lg:hidden flex flex-col overflow-y-auto" style={{ top: "4rem", background: "var(--color-bg)" }}>
+          <div className="flex flex-col px-6 py-6 gap-6">
+            {NAV_GROUPS.map((group) => (
+              <section key={group.id} aria-labelledby={`mobile-${group.id}`}>
+                <h2 id={`mobile-${group.id}`} className="text-sm font-semibold uppercase tracking-wide" style={{ color: "var(--color-text-muted)", margin: "0 0 0.25rem" }}>
+                  {group.label}
+                </h2>
+                <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {group.links.map((link) => (
+                    <li key={`${group.id}-${link.href}-${link.label}`}>
+                      <a
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="block text-xl font-bold py-3"
+                        style={{ fontFamily: "var(--font-display), system-ui, sans-serif", color: "var(--color-text)", borderBottom: "1px solid var(--color-border)", minHeight: "2.75rem" }}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+            <a
+              href={CTA_HREF}
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex items-center justify-center gap-2 rounded-full text-base font-semibold"
+              style={CTA_STYLE}
+            >
+              {CTA_LABEL} <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </a>
+          </div>
           <div className="px-6 pb-10">
             <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
               <a href={SITE.phoneHref} style={{ color: "inherit", display: "inline-block", padding: "0.5rem 0" }}>{SITE.phone}</a>

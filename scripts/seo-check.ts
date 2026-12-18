@@ -107,9 +107,9 @@ assert.ok(!urls.includes("https://www.growvera.com.au/book"), "sitemap does not 
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/packages"), "llms.txt lists /packages");
 
-// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 9 core routes, then approved guides (WS5).
+// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 10 core routes (/contact included), then approved guides (WS5).
 const approvedGuides = GUIDE_ROUTES.filter((guide) => guide.approved);
-assert.equal(urls.length, 9 + INDUSTRIES.length + approvedGuides.length, `sitemap has ${urls.length} URLs`);
+assert.equal(urls.length, 10 + INDUSTRIES.length + approvedGuides.length, `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
 assert.equal(INDUSTRIES.length, 2);
 for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au${industry.path}`), `sitemap lists ${industry.path}`);
