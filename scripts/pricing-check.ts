@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { APPROVED_SENTENCES, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
+import { APPROVED_SENTENCES, FOUNDER_PROFILE_URLS, findBannedClaims, findNamedBannedPhrases, formatClaimHits, visibleText } from "../src/lib/claims";
 import { LEGAL_IDENTITY, PUBLIC_IDENTITY_LINE, SERVICE_TYPE, SITE, SITE_URL, structuredData } from "../src/lib/site";
 import { SCORECARD_NAME } from "../src/lib/freeCheck";
 import { PROOF } from "../src/content/proof";
@@ -465,7 +465,8 @@ export function checkPricing(): void {
   assert.match(footer, /Helping Australian Solar &amp; Battery and HVAC installers/);
   assert.match(footer, /© \d{4} GrowVera · ABN 50 329 139 726/);
   assert.doesNotMatch(footer, /Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/);
-  assert.doesNotMatch(footer, /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);
+  // The founder's own LinkedIn link is allowed, by its exact address only (src/lib/claims.ts, FOUNDER_PROFILE_URLS).
+  assert.doesNotMatch(FOUNDER_PROFILE_URLS.reduce((html, url) => html.replaceAll(`href="${url}"`, ""), footer), /MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i);
   assert.match(footer, /href="\/services"/, "footer links to the services hub");
   for (const service of SERVICES) assert.match(footer, new RegExp(`href="${service.path}"`), `footer links to ${service.path}`);
   assert.doesNotMatch(footer, /href="\/(?:packages|pricing)"/, "footer no longer links to a removed page");

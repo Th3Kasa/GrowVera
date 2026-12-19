@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
  * started with: the Full Audit button, price, JSON-LD offer, /buy redirect and
  * checkout 503 are checked against it.
  */
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims.ts";
+import { FOUNDER_PROFILE_URLS, findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims.ts";
 import { paidAuditEnabled } from "../src/lib/tiers.ts";
 import { ANSWER_ENGINES } from "../src/lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../src/lib/landing/industries.ts";
@@ -266,7 +266,8 @@ for (const path of ["/", "/services", ...SERVICE_ROUTES.filter((p) => p !== "/se
   const { body } = await text(path);
   if (/Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/.test(body)) fail(`${path} shows a removed identity or GST line`);
 }
-if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
+// The founder's own LinkedIn link is allowed, by its exact address only (src/lib/claims.ts, FOUNDER_PROFILE_URLS).
+if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(FOUNDER_PROFILE_URLS.reduce((html, url) => html.replaceAll(`href="${url}"`, ""), footer))) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
 for (const path of ["/services", ...SERVICE_ROUTES]) if (!footer.includes(`href="${path}"`)) fail(`footer missing ${path}`);
 if (/href="\/(?:packages|pricing)"/.test(footer)) fail("footer still links to /packages or /pricing");
 for (const path of ["/how-we-check", "/seo-vs-ai-search"]) if (!footer.includes(`href="${path}"`)) fail(`footer missing ${path}`);
