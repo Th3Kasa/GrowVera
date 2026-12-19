@@ -917,5 +917,18 @@ const liveSessions = (userId: string, now: Date) => rowsOf("PortalSessions").fil
   out("ok 19 review follow-ups: failed sign-out keeps the client signed in and says so; failed step write is not 'already completed'; a reissue or switch-off after the password check opens no session");
 }
 
+// ----- 20: Microsoft Clarity never records a portal page (sign-in, two-step setup, recovery codes, support)
+{
+  const { isClarityPath } = await import("../src/components/ClarityScript");
+  for (const p of ["/portal", "/portal/", "/portal/login", "/portal/setup/password", "/portal/setup/2fa", "/portal/setup/passkey", "/portal/verify", "/portal/support"]) {
+    assert.equal(isClarityPath(p), false, `Clarity must not run on ${p}`);
+  }
+  // The prefix rule matches whole path segments only, and public pages are still recorded.
+  assert.equal(isClarityPath("/portals"), true);
+  assert.equal(isClarityPath("/"), true);
+  assert.equal(isClarityPath("/services"), true);
+  out("ok 20 Clarity is off on every portal page");
+}
+
 setD1ForTests(null);
 out("portal:test passed");
