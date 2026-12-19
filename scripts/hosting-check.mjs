@@ -24,7 +24,8 @@ const PAGES = ["/", "/audit", "/services", "/services/lead-generation-system", "
 const MOVED = [
   ["/receptionist", "/audit"],
   ["/offer/x", "/audit"],
-  ["/services", "/"],
+  ["/packages", "/services"],
+  ["/pricing", "/services"],
   ["/ai-visibility/for/solar-battery", "/solar-and-battery"],
   ["/ai-visibility/for/hvac", "/hvac"],
   ["/ducted-air-con", "/hvac"],
