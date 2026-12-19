@@ -92,6 +92,8 @@ export const ENV_SPEC: EnvSpec[] = [
   // --- Stripe
   e("STRIPE_SECRET_KEY", [V], false, "checkout and refunds; needed to sell the Full Audit"),
   e("STRIPE_WEBHOOK_SECRET", [V], false, "signing secret for /api/stripe-webhook; without it the endpoint answers 503"),
+  e("STRIPE_PUBLISHABLE_KEY", [V], false, "public pk_ key for the card form on /pay-invoice/full; must be from the same Stripe account and mode as STRIPE_SECRET_KEY"),
+  e("PAY_INVOICE_ENABLED", [B, V], false, "1 or true opens the /pay-invoice pages and adds the footer link; off by default. Needs a rebuild of the site"),
   e("STRIPE_PRICE_ID_AUDIT", [V], false, "optional dashboard price instead of the inline price"),
 
   // --- GitHub dispatch and agents

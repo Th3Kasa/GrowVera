@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site";
 import { PROOF } from "@/content/proof";
 import { CTA_HREF, CTA_LABEL, SERVICE_LINKS, WHO_LINKS, type NavLink } from "@/lib/navigation";
 import { SERVICES_HUB } from "@/lib/services";
+import { PAY_INVOICE, payInvoiceEnabled } from "@/lib/payInvoice";
 
 const CONTACT: readonly NavLink[] = [
   { label: SITE.phone, href: SITE.phoneHref },
@@ -20,7 +21,10 @@ const COMPANY: readonly NavLink[] = [
 
 const SERVICES: readonly NavLink[] = [...SERVICE_LINKS, { label: "All services", href: SERVICES_HUB.path }];
 
-const CUSTOMERS: readonly NavLink[] = [{ label: "Support", href: `mailto:${SITE.email}?subject=Support` }];
+const CUSTOMERS: readonly NavLink[] = [
+  ...(payInvoiceEnabled() ? [{ label: "Pay Invoice", href: PAY_INVOICE.hub }] : []),
+  { label: "Support", href: `mailto:${SITE.email}?subject=Support` },
+];
 
 /** How it works and SEO vs AI search are linked here because the header no longer carries them. */
 const RESOURCES: readonly NavLink[] = [

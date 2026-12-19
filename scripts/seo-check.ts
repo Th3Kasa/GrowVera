@@ -187,6 +187,9 @@ const PRIVATE_ROUTES: Record<string, string> = {
   "/audit/received": "confirmation after a Scorecard request, noindex",
   "/book": "booking page every Talk to Basem link opens; noindex, follow, no canonical (WS1, 12 Dec 2026)",
   "/buy/success": "payment return page, noindex",
+  "/pay-invoice": "client payment page, noindex",
+  "/pay-invoice/full": "client payment page, noindex",
+  "/pay-invoice/instalments": "client payment page, noindex",
   "/unsubscribe": "email opt-out page, noindex",
 };
 /**
