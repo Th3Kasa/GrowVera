@@ -326,3 +326,33 @@ export async function d1Upsert(conn: D1Like, table: string, records: StoreRecord
     await conn.batch(chunk.map((r) => insertStmt(conn, table, r.id, r.createdTime ?? new Date().toISOString(), r.fields, "INSERT OR REPLACE")));
   }
 }
+
+/**
+ * Patch one row only while `where` still holds, as a single SQL statement, so two requests at once cannot both pass the
+ * check (a single-use password, code or challenge). true = this call changed the row; false = the condition no longer
+ * held, nothing changed; null = the write failed. RETURNING works on the Worker binding, the REST API and node:sqlite.
+ */
+export async function d1UpdateIf<T = Record<string, unknown>>(table: string, id: string, fields: Partial<T>, where: Where): Promise<boolean | null> {
+  const conn = await db();
+  if (!conn) return null;
+  try {
+    const { known, extra } = split(table, fields as Record<string, unknown>);
+    const sets = known.map(([k]) => `${ident(k)} = ?`);
+    const params: unknown[] = known.map(([, v]) => v);
+    if (Object.keys(extra).length) {
+      sets.push(`"extra" = json_patch(coalesce("extra", '{}'), ?)`);
+      params.push(JSON.stringify(extra));
+    }
+    if (sets.length === 0) return null;
+    const cond = toSql(where, columnExpr(table));
+    const extraWhere = cond.sql ? ` AND ${cond.sql.replace(/^ WHERE /, "")}` : "";
+    const { results } = await conn
+      .prepare(`UPDATE ${ident(table)} SET ${sets.join(", ")} WHERE "id" = ?${extraWhere} RETURNING "id"`)
+      .bind(...params, id, ...cond.params)
+      .all<{ id: string }>();
+    return results.length > 0;
+  } catch (err) {
+    console.error("[d1] conditional update failed:", table, err);
+    return null;
+  }
+}

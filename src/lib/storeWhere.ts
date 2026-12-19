@@ -15,7 +15,8 @@ export type Cond =
   | { op: "oneOf"; field: string; values: string[] }
   | { op: "isEmpty"; field: string }
   | { op: "notEmpty"; field: string }
-  | { op: "withinHours"; field: string; hours: number; style: "diff" | "after" };
+  | { op: "withinHours"; field: string; hours: number; style: "diff" | "after" }
+  | { op: "gt" | "lt"; field: string; value: string | number };
 
 export type Where = Cond[];
 
@@ -27,6 +28,10 @@ export const isEmpty = (field: string): Cond => ({ op: "isEmpty", field });
 export const notEmpty = (field: string): Cond => ({ op: "notEmpty", field });
 /** The date-time in `field` is less than `hours` old. `style` only picks the Airtable spelling. */
 export const withinHours = (field: string, hours: number, style: "diff" | "after" = "diff"): Cond => ({ op: "withinHours", field, hours, style });
+/** `field` is greater than `value` (ISO date-times compare correctly as text). An empty field never matches. */
+export const gt = (field: string, value: string | number): Cond => ({ op: "gt", field, value });
+/** `field` is less than `value`. An empty field never matches. */
+export const lt = (field: string, value: string | number): Cond => ({ op: "lt", field, value });
 
 function formulaValue(v: string | number | boolean): string {
   if (typeof v === "boolean") return v ? "1" : "0";
@@ -50,6 +55,10 @@ function condFormula(c: Cond): string {
       return c.style === "after" && c.hours % 24 === 0
         ? `IS_AFTER({${c.field}}, DATEADD(NOW(), -${c.hours / 24}, 'days'))`
         : `DATETIME_DIFF(NOW(), DATETIME_PARSE({${c.field}}), 'hours') < ${c.hours}`;
+    case "gt":
+      return `{${c.field}} > ${formulaValue(c.value)}`;
+    case "lt":
+      return `{${c.field}} < ${formulaValue(c.value)}`;
   }
 }
 
@@ -92,6 +101,11 @@ export function toSql(where: Where | undefined, column: (field: string) => strin
       case "withinHours":
         parts.push(`${col} > ?`);
         params.push(new Date(now.getTime() - c.hours * 3600_000).toISOString());
+        break;
+      case "gt":
+      case "lt":
+        parts.push(`${col} ${c.op === "gt" ? ">" : "<"} ?`);
+        params.push(c.value);
         break;
     }
   }
