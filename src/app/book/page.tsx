@@ -6,13 +6,13 @@ import FounderNote from "@/components/FounderNote";
 import CastChip from "@/components/motion/CastChip";
 import Reveal from "@/components/motion/Reveal";
 import Logo from "@/components/Logo";
-import PlanCards from "@/components/PlanCards";
 import LegalIdentity from "@/components/LegalIdentity";
+import ServiceCard from "@/components/services/ServiceCard";
 import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/ui";
 import StatFigure from "@/components/StatFigure";
-import { MIN_TERM_LINE, PAID_PLANS, bookPlanNames } from "@/lib/plans";
+import { MIN_TERM_LINE, bookPlanNames } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
-import { SERVICE_NAMES } from "@/lib/services";
+import { SERVICES, SERVICE_NAMES } from "@/lib/services";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
 
@@ -61,7 +61,7 @@ const FAQ = [
  * /book: the page every "Talk to Basem" link opens. Logo-only header and no
  * site footer (src/components/ChromeGate.tsx), one job: book the call.
  * Layout: the V2 mockup's split hero (offer on the left, booking card on the right)
- * with a plan price strip under it, then the V1 mockup's sections. All copy is the
+ * then the V1 mockup's sections. All copy is the
  * page's existing real copy; the mockup text is not used.
  */
 export default function BookPage() {
@@ -116,20 +116,6 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* Plan strip (V2): the three paid packages by name, from src/lib/plans.ts. No prices: each is set in the written scope. */}
-      <div style={{ borderTop: "1px solid var(--color-border)", borderBottom: "1px solid var(--color-border)" }}>
-        <div className="gv-container" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "0.5rem 1.25rem", padding: "1rem 0", fontSize: "0.95rem", color: "var(--color-text)" }}>
-          {PAID_PLANS.map((plan, i) => (
-            <span key={plan.id} style={{ display: "inline-flex", gap: "1.25rem", alignItems: "center" }}>
-              {i > 0 ? <span aria-hidden="true" style={{ color: "var(--color-text-muted)" }}>·</span> : null}
-              <span>
-                <b style={{ fontWeight: 700 }}>{plan.name}</b>
-              </span>
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* V1: who the call is for, with the stat source card and the "why" paragraph. */}
       <section aria-labelledby="book-why" style={{ background: "var(--color-bg-section)", paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
@@ -150,15 +136,21 @@ export default function BookPage() {
         </div>
       </section>
 
-      {/* The offer: the three paid packages. Prices are set in the written scope. */}
+      {/* The six services, from src/lib/services.ts. No prices: each is set in the written scope. */}
       <section aria-labelledby="book-offer" style={{ paddingTop: "var(--space-section)", paddingBottom: "var(--space-section)" }}>
         <div className="gv-container">
-          <Eyebrow>Packages</Eyebrow>
-          <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>Packages, if we decide to work together</h2>
+          <Eyebrow>Services</Eyebrow>
+          <h2 id="book-offer" style={{ ...h2, marginTop: "0.75rem" }}>What we can work on together</h2>
           <p style={{ ...muted, maxWidth: "40rem", margin: "0.75rem 0 var(--space-4)" }}>
-            Pick the package closest to your business and the booking note names it. All three are month to month, with no minimum term, and each is priced in your written scope.
+            Each service page lists what is included and what is not. Pick one or more, and Basem sets the price in your written scope before any work starts.
           </p>
-          <PlanCards onBookPage compact />
+          <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }} data-service-grid>
+            {SERVICES.map((service) => (
+              <li key={service.slug}>
+                <ServiceCard service={service} />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

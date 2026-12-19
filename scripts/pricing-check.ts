@@ -448,13 +448,13 @@ export function checkPricing(): void {
   }
   assertClean("book page", book);
   for (const plan of PAID_PLANS) {
-    assert.ok(book.includes(`data-plan-card="${planParam(plan)}"`), `book page shows the ${plan.name} card`);
+    assert.equal(book.includes(`data-plan-card="${planParam(plan)}"`), false, `book page no longer shows the ${plan.name} card`);
     for (const item of plan.deliverables) assert.equal(book.includes(htmlEscape(item)), false, `book page stays light: no work list (${item})`);
   }
+  for (const service of SERVICES) assert.ok(book.includes(`data-service-card="${service.path}"`), `book page shows the ${service.label} card`);
   assert.equal(book.includes('data-shared-terms'), false, "book page has no shared-terms block");
   assert.doesNotMatch(book, /no GST added/i, "book page has no per-price GST label");
   assertNoRetiredCopy("book page", book);
-  // /book renders the plan cards too, so the same approved refund wording may appear there.
   assert.doesNotMatch(stripAllowedRefunds(book), /refund/i);
   oneH1("book page", book);
   figureGate("/book", book);

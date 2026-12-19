@@ -82,7 +82,8 @@ async function planFlow(base, width) {
   // Direct link.
   await page.goto(`${base}/book?plan=booked-plus`, { waitUntil: "load" });
   await page.waitForTimeout(500);
-  const direct = await page.locator('[data-plan-card="booked-plus"][data-picked]').count();
+  const directNote = (await page.locator("[data-plan-note]").first().textContent().catch(() => "")) ?? "";
+  const direct = /Booked Plus/.test(directNote) ? 1 : 0;
   // From a service page (/packages is gone): follow the first /book?service= link. /book names the service in the data-plan-note line.
   await page.goto(`${base}/services/lead-generation-system`, { waitUntil: "load" });
   const link = page.locator('a[href^="/book?service="]').first();

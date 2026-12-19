@@ -222,7 +222,7 @@ export const SERVICES: readonly Service[] = [
     ...shared,
     image: {
       src: "/images/site/ai-follow-up-crm.webp",
-      alt: "A staff member in a company polo in an air conditioning company office, with an enquiry timeline and a reply email on screen and ducting samples and a job board behind",
+      alt: "A staff member in a company polo in an air conditioning company office, with an enquiry timeline and a reply email on screen, and round metal ducting and two wall split units behind",
     },
   },
   {
