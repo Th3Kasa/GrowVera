@@ -7,7 +7,7 @@ import { ACTIVITY_TYPES, CLIENT_STATUSES, crmReady, loadClientDetail } from "@/l
 import { SELLABLE_SERVICE_KEYS, SERVICES } from "@/lib/delivery/services";
 import { sydneyDate } from "@/lib/founding";
 import { findUserByClient, listCredentials, portalReady } from "@/lib/portalAuth";
-import { inviteSendingOn } from "@/lib/portalInvite";
+import { inviteSendingOn, reissueAddressProblem } from "@/lib/portalInvite";
 import { DISABLE_CONFIRM, RESET_CONFIRM, portalAccessWarning } from "@/lib/portalInviteAdmin";
 import { addEngagementAction, disableLoginAction, noteAction, reissueAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
 import { Notice, Unavailable, aud, buttonBase, eyebrow, field, grid, label, muted, panel, primary } from "../ui";
@@ -30,6 +30,7 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
   const login = portalOn ? await findUserByClient(d.client.id) : null;
   const passkeys = login ? (await listCredentials(login.id)).filter((p) => !!p.fields.PublicKey).length : 0;
   const accessWarning = login ? portalAccessWarning(c.Status, login.fields.Status) : null;
+  const addressMismatch = login ? reissueAddressProblem(login.fields.Username, c.ContactEmail) !== null : false;
 
   return (
     <Shell>
@@ -133,6 +134,11 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
         ) : (
           <>
             {accessWarning ? <Notice tone="error">{accessWarning}</Notice> : null}
+            {addressMismatch ? (
+              <Notice tone="error">
+                {`The portal login is ${login.fields.Username}, but the contact email is ${c.ContactEmail || "empty"}. Reissue only emails the login address, so it is refused until the two match.`}
+              </Notice>
+            ) : null}
             <p style={{ ...muted, lineHeight: 1.7, marginBottom: "0.9rem" }}>
               Username <strong>{login.fields.Username}</strong> · {login.fields.Status} · created {day(login.fields.CreatedAt)} · last sign-in {day(login.fields.LastLoginAt)}
               <br />

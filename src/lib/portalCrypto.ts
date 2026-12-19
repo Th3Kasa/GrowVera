@@ -148,13 +148,20 @@ export interface PasswordCheck {
   ok: boolean;
   problem?: string;
 }
-/** The rule for a client's own password: 12 or more characters, not all one character, not the username. */
+/**
+ * The rule for a client's own password: 12 or more characters, some variety, and not containing their email address.
+ * The part before the @ is only checked when it is 4 or more characters: a short one (j@example.com) would otherwise
+ * forbid ordinary letters.
+ */
+export const LOCAL_PART_MIN = 4;
 export function checkNewPassword(password: string, username: string): PasswordCheck {
   if (password.length < 12) return { ok: false, problem: "Use at least 12 characters." };
   if (password.length > 200) return { ok: false, problem: "That password is too long (200 characters at most)." };
   if (new Set(password).size < 5) return { ok: false, problem: "Use a password with more variety." };
-  const u = username.toLowerCase();
-  if (password.toLowerCase().includes(u) || password.toLowerCase().includes(u.split("@")[0])) return { ok: false, problem: "Do not use your email address in your password." };
+  const u = username.trim().toLowerCase();
+  const local = u.split("@")[0];
+  const p = password.toLowerCase();
+  if ((u && p.includes(u)) || (local.length >= LOCAL_PART_MIN && p.includes(local))) return { ok: false, problem: "Do not use your email address in your password." };
   return { ok: true };
 }
 

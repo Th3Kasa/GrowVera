@@ -794,5 +794,58 @@ const liveSessions = (userId: string, now: Date) => rowsOf("PortalSessions").fil
   out("ok 16 finding 5: switch off needs admin and confirmation, reports a failed write, ends the session and is noted; ended clients with a working login are flagged");
 }
 
+// ===== 17. finding 8: Reissue stops, before any change, when the login email and the client's contact email differ
+{
+  const now = new Date();
+  const email = "f8-login@test.example";
+  const k = await finishedClient(email, now);
+  const setContact = (v: string | null) => raw.prepare(`UPDATE "Clients" SET "ContactEmail" = ? WHERE "ClientId" = ?`).run(v, k.code);
+  const snapshotOf = () => JSON.stringify([userRow(email), rowsOf("PortalCredentials").filter((c) => c.UserId === k.user.id), rowsOf("ClientActivity").length]);
+
+  for (const [contact, expect] of [
+    ["new-person@test.example", /the portal login is f8-login@test\.example, but the client's contact email is now new-person@test\.example/],
+    ["", /the client has no contact email on file/],
+    [null, /the client has no contact email on file/],
+  ] as const) {
+    setContact(contact);
+    const before = snapshotOf();
+    for (const resetSecurity of [false, true]) {
+      const r = refused(await Invite.reissueForClient(k.code, "Basem", { dryRun: true, now, resetSecurity }));
+      assert.equal(r.status, 409, `contact ${JSON.stringify(contact)}, reset ${resetSecurity}`);
+      assert.match(r.error, expect);
+      assert.match(r.error, /Nothing changed and no email was sent/);
+      assert.ok(!("rendered" in r), "no email built");
+    }
+    const viaAdmin = decodeURIComponent(await Admin.adminReissue(form({ code: k.code }), admin, { dryRun: true }));
+    assert.ok(viaAdmin.startsWith(`${Admin.clientPage(k.code)}?error=`));
+    assert.match(viaAdmin, expect, "the admin sees both addresses");
+    assert.equal(snapshotOf(), before, "no password, two-step, passkey or activity change");
+    assert.ok(await Auth.getSession(k.token, now), "the client is not signed out");
+  }
+
+  // The same address with different case or spaces is the same address.
+  setContact("  F8-Login@Test.example ");
+  const ok = must(await Invite.reissueForClient(k.code, "Basem", { dryRun: true, now }));
+  assert.equal(ok.rendered?.to, email);
+  assert.match(readFileSync("src/app/admin/clients/[id]/page.tsx", "utf8"), /reissueAddressProblem\(login\.fields\.Username, c\.ContactEmail\)/, "the client page warns before Reissue");
+  out("ok 17 finding 8: Reissue refused (409, both addresses shown to the admin, nothing changed) when the contact email differs or is missing");
+}
+
+// ===== 18. finding 9: the part before the @ only blocks a password when it is 4 or more characters
+{
+  const accept = (pw: string, user: string) => assert.equal(Crypto.checkNewPassword(pw, user).ok, true, `${pw} for ${user} is accepted`);
+  const reject = (pw: string, user: string) => assert.equal(Crypto.checkNewPassword(pw, user).ok, false, `${pw} for ${user} is refused`);
+  accept("Jolly-Kangaroo-Harbour", "j@example.com");
+  accept("Majorly-Harbour-2026", "jo@example.com");
+  accept("Banner-Harbour-2026", "ann@example.com");
+  reject("Hannah-Harbour-2026", "anna@example.com");
+  reject("John-Harbour-2026!", "john@example.com");
+  reject("x-j@example.com-Harbour", "j@example.com");
+  reject("short", "j@example.com");
+  reject("aaaaaaaaaaaaaaaa", "j@example.com");
+  assert.equal(Crypto.LOCAL_PART_MIN, 4);
+  out("ok 18 finding 9: a 1 to 3 character name before the @ no longer blocks ordinary letters; 4 or more, and the whole address, still do");
+}
+
 setD1ForTests(null);
 out("portal:test passed");
