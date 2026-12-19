@@ -10,11 +10,7 @@ const CLARITY_ID = "zsr555a6sq";
  * Pages Clarity never records: staff pages, token links (unsubscribe), private reports and
  * demos for one business, and checkout. Keep in step with section 6 of /privacy.
  */
-<<<<<<< HEAD
-const PRIVATE_PREFIXES = ["/admin", "/portal", "/unsubscribe", "/report", "/demo", "/buy"];
-=======
-const PRIVATE_PREFIXES = ["/admin", "/unsubscribe", "/report", "/demo", "/buy", "/pay-invoice"];
->>>>>>> origin/main
+const PRIVATE_PREFIXES = ["/admin", "/portal", "/unsubscribe", "/report", "/demo", "/buy", "/pay-invoice"];
 
 export function isClarityPath(pathname: string): boolean {
   return !PRIVATE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
