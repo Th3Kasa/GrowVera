@@ -63,7 +63,8 @@ function sqlType(t: ExpectedType): string {
   return t === "number" ? "REAL" : t === "checkbox" ? "INTEGER" : "TEXT";
 }
 
-const INDEXES: [table: string, name: string, expr: string][] = [
+/** [table, index name, columns, unique]. A unique index makes the database refuse a second row, not just the code. */
+const INDEXES: [table: string, name: string, expr: string, unique?: boolean][] = [
   ["Leads", "leads_leadid", `"LeadId"`],
   ["Leads", "leads_email", `lower("Email")`],
   ["Leads", "leads_status", `"Status"`],
@@ -82,6 +83,18 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["FoundingClients", "founding_clients_viewtoken", `"ViewToken"`],
   ["FoundingVisits", "founding_visits_client_ref", `"FoundingClientId", "BookingRef"`],
   ["FoundingStages", "founding_stages_client_stage", `"FoundingClientId", "Stage"`],
+  ["Clients", "clients_status", `"Status"`],
+  ["Engagements", "engagements_client", `"ClientId"`],
+  ["EngagementStages", "engagement_stages_engagement_stage", `"EngagementId", "Stage"`],
+  ["ClientActivity", "client_activity_client_at", `"ClientId", "At"`],
+  ["PortalUsers", "portal_users_username", `"Username"`, true],
+  ["PortalUsers", "portal_users_client", `"ClientId"`, true],
+  ["PortalCredentials", "portal_credentials_cred", `"CredentialId"`],
+  ["PortalCredentials", "portal_credentials_user", `"UserId"`],
+  ["PortalSessions", "portal_sessions_token", `"TokenHash"`],
+  ["PortalAttempts", "portal_attempts_key_at", `"Key", "At"`],
+  ["PortalChallenges", "portal_challenges_ref_kind", `"Ref", "Kind"`],
+  ["SupportMessages", "support_messages_client_at", `"ClientId", "At"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */
@@ -96,7 +109,7 @@ export function schemaSql(): string {
     const cols = [`  "id" TEXT PRIMARY KEY`, `  "createdTime" TEXT NOT NULL`, ...t.fields.map((f) => `  ${ident(f.name)} ${sqlType(f.type)}`), `  "extra" TEXT`];
     out.push(`-- ${t.purpose}`, `CREATE TABLE IF NOT EXISTS ${ident(t.defaultName)} (`, cols.join(",\n"), ");", "");
   }
-  for (const [table, name, expr] of INDEXES) out.push(`CREATE INDEX IF NOT EXISTS ${ident(name)} ON ${ident(table)} (${expr});`);
+  for (const [table, name, expr, unique] of INDEXES) out.push(`CREATE ${unique ? "UNIQUE " : ""}INDEX IF NOT EXISTS ${ident(name)} ON ${ident(table)} (${expr});`);
   return out.join("\n") + "\n";
 }
 
@@ -311,5 +324,35 @@ export async function d1Upsert(conn: D1Like, table: string, records: StoreRecord
   for (let i = 0; i < records.length; i += 50) {
     const chunk = records.slice(i, i + 50);
     await conn.batch(chunk.map((r) => insertStmt(conn, table, r.id, r.createdTime ?? new Date().toISOString(), r.fields, "INSERT OR REPLACE")));
+  }
+}
+
+/**
+ * Patch one row only while `where` still holds, as a single SQL statement, so two requests at once cannot both pass the
+ * check (a single-use password, code or challenge). true = this call changed the row; false = the condition no longer
+ * held, nothing changed; null = the write failed. RETURNING works on the Worker binding, the REST API and node:sqlite.
+ */
+export async function d1UpdateIf<T = Record<string, unknown>>(table: string, id: string, fields: Partial<T>, where: Where): Promise<boolean | null> {
+  const conn = await db();
+  if (!conn) return null;
+  try {
+    const { known, extra } = split(table, fields as Record<string, unknown>);
+    const sets = known.map(([k]) => `${ident(k)} = ?`);
+    const params: unknown[] = known.map(([, v]) => v);
+    if (Object.keys(extra).length) {
+      sets.push(`"extra" = json_patch(coalesce("extra", '{}'), ?)`);
+      params.push(JSON.stringify(extra));
+    }
+    if (sets.length === 0) return null;
+    const cond = toSql(where, columnExpr(table));
+    const extraWhere = cond.sql ? ` AND ${cond.sql.replace(/^ WHERE /, "")}` : "";
+    const { results } = await conn
+      .prepare(`UPDATE ${ident(table)} SET ${sets.join(", ")} WHERE "id" = ?${extraWhere} RETURNING "id"`)
+      .bind(...params, id, ...cond.params)
+      .all<{ id: string }>();
+    return results.length > 0;
+  } catch (err) {
+    console.error("[d1] conditional update failed:", table, err);
+    return null;
   }
 }

@@ -9,12 +9,12 @@
  */
 import * as airtable from "./airtable";
 import { AIRTABLE } from "./airtable";
-import { d1Configured, d1Create, d1List, d1Update, type ListOpts, type StoreRecord } from "./d1";
+import { d1Configured, d1Create, d1List, d1Update, d1UpdateIf, type ListOpts, type StoreRecord } from "./d1";
 import { SCHEMA } from "./schema";
-import { toFormula } from "./storeWhere";
+import { toFormula, type Where } from "./storeWhere";
 
 export type { StoreRecord, ListOpts } from "./d1";
-export { eq, eqCi, oneOf, isEmpty, notEmpty, withinHours, type Where } from "./storeWhere";
+export { eq, eqCi, oneOf, isEmpty, notEmpty, withinHours, gt, lt, type Where } from "./storeWhere";
 
 export type Backend = "airtable" | "d1";
 
@@ -47,6 +47,16 @@ export const TABLES = {
   foundingVisits: name("foundingVisits"),
   foundingLeads: name("foundingLeads"),
   foundingStages: name("foundingStages"),
+  crmClients: name("crmClients"),
+  crmEngagements: name("crmEngagements"),
+  crmEngagementStages: name("crmEngagementStages"),
+  crmClientActivity: name("crmClientActivity"),
+  portalUsers: name("portalUsers"),
+  portalCredentials: name("portalCredentials"),
+  portalSessions: name("portalSessions"),
+  portalAttempts: name("portalAttempts"),
+  portalChallenges: name("portalChallenges"),
+  supportMessages: name("supportMessages"),
 };
 
 /** Whether the active backend is reachable (callers degrade gracefully when not). */
@@ -79,4 +89,12 @@ export async function createRecords<T = Record<string, unknown>>(table: string, 
 /** Patch records by id. false if any part failed. */
 export async function updateRecords<T = Record<string, unknown>>(table: string, updates: { id: string; fields: Partial<T> }[]): Promise<boolean> {
   return backend() === "d1" ? d1Update<T>(table, updates) : airtable.updateRecords<T>(table, updates);
+}
+
+/**
+ * Patch one row only while `where` still holds, in one step (D1 only: Airtable has no conditional write, so it answers
+ * null). true = changed; false = the condition no longer held, nothing changed; null = the write failed.
+ */
+export async function updateRecordIf<T = Record<string, unknown>>(table: string, id: string, fields: Partial<T>, where: Where): Promise<boolean | null> {
+  return backend() === "d1" ? d1UpdateIf<T>(table, id, fields, where) : null;
 }

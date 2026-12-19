@@ -271,7 +271,7 @@ async function main() {
     // table (and its migration) does not have to edit these lines.
     const all = statements(schemaSql());
     const tables = all.filter((st) => /^CREATE TABLE/i.test(st)).length;
-    const indexes = all.filter((st) => /^CREATE INDEX/i.test(st)).length;
+    const indexes = all.filter((st) => /^CREATE (UNIQUE )?INDEX/i.test(st)).length;
     const { SCHEMA } = await import("../src/lib/schema");
     assert.equal(tables, SCHEMA.length, `0001 creates one table per schema.ts entry (${SCHEMA.length})`);
     assert.equal(all.length, tables + indexes, "0001 holds only CREATE TABLE and CREATE INDEX statements");

@@ -92,6 +92,38 @@ On Cloudflare D1 these come from `migrations/0003_outreach_store.sql` (Actions �
 
 All four Founding tables are D1 only (no Airtable path, no name override): they come from `migrations/0014_founding_visits.sql`, `migrations/0015_founding_booking.sql` and `migrations/0016_founding_stages.sql` (Actions → D1 migrate). See `docs/delivery/founding-offer-system.md`.
 
+### `Clients`
+`ClientId`, `LeadId`, `Business`, `ABN`, `ContactName`, `ContactEmail`, `ContactPhone`, `Trade` (select), `Areas` (long text), `Website`, `Source`, `Status` (select), `Owner`, `NextAction`, `NextActionAt` (date/time), `MonthlyValue`, `LifetimeValue` (number), `Notes` (long text), `CreatedAt`, `UpdatedAt` (date/time). Paying clients in the client CRM (`src/lib/clientCrm.ts`, `/admin/clients`).
+
+### `Engagements`
+`ClientId`, `Service` (select), `Billing` (select), `Price` (number), `StartDate`, `TargetDate` (date/time), `Status` (select), `Notes` (long text). One row per service delivered to a client.
+
+### `EngagementStages`
+`EngagementId`, `Stage`, `DueAt`, `DoneAt` (date/time), `Hours` (number), `Blocker` (long text), `EvidenceUrl` (text: a link only), `Note` (long text), `UpdatedBy`, `UpdatedAt` (date/time). The delivery checklist for each engagement; the client portal shows it read-only.
+
+### `ClientActivity`
+`ClientId`, `EngagementId`, `At` (date/time), `Type` (select), `Summary` (long text), `By`. The client's activity trail. Never holds a portal password.
+
+### `PortalUsers`
+`ClientId`, `Username` (the client's email), `PasswordHash`, `MustChange` (number), `TempExpiresAt`, `TempUsedAt` (date/time), `TotpSecret` (encrypted with `PORTAL_SECRET`), `TotpEnabled`, `TotpLastStep` (number), `RecoveryHashes` (long text: hashes only), `Status` (select), `CreatedAt`, `LastLoginAt`, `UpdatedAt` (date/time). One client portal login per client.
+
+### `PortalCredentials`
+`UserId`, `CredentialId`, `PublicKey` (long text), `Counter` (number), `Transports`, `Label`, `CreatedAt`, `LastUsedAt` (date/time). Passkeys.
+
+### `PortalSessions`
+`UserId`, `TokenHash`, `Stage` (select), `Method`, `ExpiresAt`, `CreatedAt` (date/time). Portal sign-in sessions, stored as hashes.
+
+### `PortalAttempts`
+`Key`, `At` (date/time). Sign-in rate limiting.
+
+### `PortalChallenges`
+`Ref`, `Kind` (select), `Challenge`, `ExpiresAt` (date/time). Short-lived passkey challenges.
+
+### `SupportMessages`
+`ClientId`, `ParentId`, `Author` (select), `Kind` (select), `Body` (long text), `At`, `ClientReadAt`, `AdminReadAt` (date/time). One private support thread per client (`/portal/support`, `/admin/support`).
+
+These ten tables are D1 only (no Airtable path, no name override): `Clients`, `Engagements`, `EngagementStages` and `ClientActivity` come from `migrations/0017_clients.sql`, the five `Portal` tables from `migrations/0018_client_portal.sql`, and `SupportMessages` from `migrations/0019_support_chat.sql` (Actions → D1 migrate). All three migrations only add tables and indexes.
+
 Table names can be overridden with `AIRTABLE_LEADS_TABLE`, `AIRTABLE_MESSAGES_TABLE`, `AIRTABLE_AGENTLOG_TABLE`, `AIRTABLE_SETTINGS_TABLE`, `AIRTABLE_SUPPRESSION_TABLE`, `AIRTABLE_STRIPE_EVENTS_TABLE`, `AIRTABLE_OUTREACH_TABLE`, `AIRTABLE_EXPERIMENTS_TABLE`, `AIRTABLE_CONTACT_EVIDENCE_TABLE`, `AIRTABLE_PROSPECT_LEADS_TABLE`, `AIRTABLE_OUTREACH_QUEUE_TABLE` and `AIRTABLE_OUTREACH_EVENTS_TABLE`; preflight follows the overrides.
 
 **Token scopes** (personal access token, with the base added): `data.records:read`, `data.records:write` and `schema.bases:read` (preflight needs the last one).
