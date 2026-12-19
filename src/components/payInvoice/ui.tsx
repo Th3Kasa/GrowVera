@@ -19,18 +19,19 @@ export const payButton: CSSProperties = { borderRadius: "0.25rem", minHeight: "2
 
 export const payLine = "h-11 w-full appearance-none rounded-none border-0 border-b border-[#798380] bg-transparent px-0 text-[16px] text-[color:var(--color-text)] outline-none focus:border-[#0f5132] focus:shadow-[0_1px_0_0_#0f5132]";
 
-export function PayLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
-  const style: CSSProperties = { display: "block", fontSize: "0.8125rem", fontWeight: 700, color: "var(--ink-600)" };
-  const content = <>{children} <span aria-hidden="true" style={{ color: "var(--color-danger-light)" }}>*</span></>;
-  return htmlFor ? <label htmlFor={htmlFor} style={style}>{content}</label> : <p style={{ ...style, margin: 0 }}>{content}</p>;
+const star = <span aria-hidden="true" style={{ color: "var(--color-danger-light)" }}>*</span>;
+
+export function PayLabel({ children }: { children: ReactNode }) {
+  return <p style={{ margin: 0, fontSize: "0.8125rem", fontWeight: 600, color: "var(--ink-600)" }}>{children} {star}</p>;
 }
 
+/** The label sits on the line, then moves above it once the field is focused or filled. The blank placeholder is what CSS tests. */
 export function PayField({ id, label, suffix, ...input }: { id: string; label: string; suffix?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <div>
-      <PayLabel htmlFor={id}>{label}</PayLabel>
+    <div style={{ paddingTop: "0.9rem" }}>
       <div className="relative">
-        <input id={id} name={id} required className={payLine} style={suffix ? { paddingRight: "3rem" } : undefined} {...input} />
+        <input id={id} name={id} required placeholder=" " className={`peer ${payLine}`} style={suffix ? { paddingRight: "3rem" } : undefined} {...input} />
+        <label htmlFor={id} className="pointer-events-none absolute left-0 top-[-0.7rem] text-[13px] leading-5 text-[color:var(--ink-600)] transition-all motion-reduce:transition-none peer-placeholder-shown:top-3 peer-placeholder-shown:text-[16px] peer-focus:top-[-0.7rem] peer-focus:text-[13px]">{label} {star}</label>
         {suffix ? <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 flex h-11 items-center text-sm" style={{ color: "var(--ink-600)" }}>{suffix}</span> : null}
       </div>
     </div>

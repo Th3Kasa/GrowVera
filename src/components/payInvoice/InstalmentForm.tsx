@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { MONTH_OPTIONS, UPFRONT_OPTIONS } from "@/lib/payInvoiceOptions";
-import { PayError, payButton, payHeading, payText } from "./ui";
+import Logo from "@/components/Logo";
+import { PayError, PayField, payButton, payHeading, payText } from "./ui";
 
 const box = "h-11 w-full rounded-[0.3rem] border border-[#798380] bg-white px-3 text-[16px] text-[color:var(--color-text)] outline-none focus:border-[#0f5132] focus:ring-2 focus:ring-[#0f5132]/25";
 const card: CSSProperties = { maxWidth: "24rem", marginInline: "auto", overflow: "hidden", background: "#fff", borderRadius: "0.75rem", boxShadow: "0 6px 28px rgba(20, 26, 24, 0.14)" };
@@ -64,22 +65,18 @@ export default function InstalmentForm() {
   return (
     <form onSubmit={submit} style={card}>
       <div style={{ padding: "1.6rem 1.6rem 1rem" }}>
-        <h1 style={payHeading}>Pay in Instalments</h1>
-        <Field id="invoice" label="Invoice number"><input id="invoice" name="invoice" required maxLength={40} autoComplete="off" autoCapitalize="characters" spellCheck={false} className={box} /></Field>
-        <Field id="amount" label="Invoice amount ($)">
-          <div className="relative">
-            <input id="amount" name="amount" required maxLength={14} inputMode="decimal" autoComplete="off" className={box} style={{ paddingRight: "3.5rem" }} />
-            <span aria-hidden="true" className="pointer-events-none absolute right-3 top-0 flex h-11 items-center text-sm" style={{ color: "var(--ink-600)" }}>AUD</span>
-          </div>
-        </Field>
+        <div className="flex justify-center" style={{ paddingTop: "0.75rem" }}><Logo size="lg" dark /></div>
+        <h1 style={{ margin: "1.6rem auto 1.4rem", maxWidth: "17rem", textAlign: "center", fontSize: "1rem", fontWeight: 500, lineHeight: 1.45, color: "var(--color-text)" }}>Split your invoice with a simple instalment plan</h1>
+        <PayField id="invoice" label="Invoice Number" maxLength={40} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+        <div style={{ marginTop: "0.75rem" }}><PayField id="amount" label="Invoice Amount ($)" suffix="AUD" maxLength={14} inputMode="decimal" autoComplete="off" /></div>
         <Field id="months" label="Over how many months would you like to pay?">
           <select id="months" name="months" defaultValue={MONTH_OPTIONS[2]} className={box}>{MONTH_OPTIONS.map((o) => <option key={o}>{o}</option>)}</select>
         </Field>
         <Field id="upfront" label="Would you like to pay any extra up front?">
           <select id="upfront" name="upfront" defaultValue={UPFRONT_OPTIONS[0]} className={box}>{UPFRONT_OPTIONS.map((o) => <option key={o}>{o}</option>)}</select>
         </Field>
-        <Field id="name" label="Your name"><input id="name" name="name" required maxLength={100} autoComplete="name" className={box} /></Field>
-        <Field id="email" label="Email"><input id="email" name="email" type="email" required maxLength={200} autoComplete="email" className={box} /></Field>
+        <div style={{ marginTop: "1.15rem" }}><PayField id="name" label="Your Name" maxLength={100} autoComplete="name" /></div>
+        <div style={{ marginTop: "0.75rem" }}><PayField id="email" label="Email" type="email" maxLength={200} autoComplete="email" /></div>
         <input type="text" name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} />
         {error ? <PayError>{error}</PayError> : null}
         <button type="submit" disabled={busy} aria-busy={busy} className="gv-btn gv-btn--block" style={{ ...payButton, textTransform: "none", letterSpacing: 0, fontSize: "1rem", marginTop: "1.5rem" }}>{busy ? "Sending…" : "Send request"}</button>
