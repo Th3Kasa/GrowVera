@@ -10,6 +10,9 @@
  *   1. guardTopic: a message about price, refunds, cancelling, results, timing or a complaint never reaches a model.
  *   2. vetReply: a model reply with a price, refund, guarantee, date, or a phone or email that is not ours is dropped.
  *   3. an "UNSURE" reply, an error, or an empty reply all hand off.
+ * A spend cap sits in front of the model: at most MODEL_CALLS_PER_DAY assistant replies across all clients, and
+ * MODEL_CALLS_PER_CLIENT_PER_DAY for one client, in any rolling 24 hours. Over the cap, or if the count cannot be read,
+ * the message hands off to Basem without calling the model. Each call is also capped at 400 output tokens.
  * A hand-off is a message of Kind "handoff" saying "I've flagged this for Basem", which shows in /admin/support.
  * Basem is also emailed (notifyFounder) with the client code and a link to the channel, never the message text, once per
  * open hand-off: while an earlier hand-off in the channel is still unread, a new one does not email again.
@@ -21,12 +24,37 @@ import { SERVICES, type ServiceKey } from "../delivery/services";
 import { getClient, listEngagements, listStageRows } from "../clientCrm";
 import { hasContactPattern } from "../foundingStages";
 import { notifyFounder } from "../notify";
+import { TABLES, eq, gt, listRecordsStrict } from "../store";
 import { ASSISTANT_LABEL, adminThread, postAssistant, type ClientScope, type MessageRec } from "./chat";
 import { knowledgeText } from "./knowledge";
 import { supportLog } from "./log";
 
 /** The only switch. Anything but the exact string "true" is off. */
 export const supportAgentEnabled = (): boolean => process.env.SUPPORT_AGENT_ENABLED === "true";
+
+/**
+ * Spend cap, counted as assistant messages in the last 24 hours (every model call posts exactly one; guard hand-offs are
+ * counted too, so the count is never low). Basem sets the real numbers before switching the assistant on.
+ */
+export const MODEL_CALLS_PER_DAY = 100;
+export const MODEL_CALLS_PER_CLIENT_PER_DAY = 10;
+
+/** null when a model call is within the cap, otherwise the reason code. A failed count is over the cap. */
+export async function overSpendCap(
+  clientId: string,
+  now: Date,
+  cap: { perDay: number; perClient: number } = { perDay: MODEL_CALLS_PER_DAY, perClient: MODEL_CALLS_PER_CLIENT_PER_DAY },
+): Promise<"daily-cap" | "client-daily-cap" | "cap-unreadable" | null> {
+  try {
+    const since = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+    const rows = await listRecordsStrict<{ ClientId: string }>(TABLES.supportMessages(), { where: [eq("Author", "assistant"), gt("At", since)], fields: ["ClientId"] });
+    if (rows.length >= cap.perDay) return "daily-cap";
+    if (rows.filter((r) => r.fields.ClientId === clientId).length >= cap.perClient) return "client-daily-cap";
+    return null;
+  } catch {
+    return "cap-unreadable";
+  }
+}
 
 export interface ModelRequest {
   system: string;
@@ -160,6 +188,8 @@ export interface AgentDeps {
   now?: Date;
   /** Overrides notifyFounder (tests). */
   notify?: (subject: string, text: string) => Promise<boolean>;
+  /** Overrides the spend cap (tests that send many messages to one client). */
+  spendCap?: { perDay: number; perClient: number };
 }
 export interface AgentResult {
   reply: MessageRec | null;
@@ -241,6 +271,9 @@ export async function respondToClientMessage(scope: ClientScope, message: Messag
 
     const model = deps.model === undefined ? anthropicModelFromEnv() : deps.model;
     if (!model) return await post(FALLBACK_REPLY, "handoff", "no-model", "no-key-or-model");
+
+    const capped = await overSpendCap(scope.clientId, now, deps.spendCap);
+    if (capped) return await post(HANDOFF_REPLY, "handoff", "cap", capped);
 
     const [context, transcript] = await Promise.all([clientContext(scope), transcriptFor(scope, rootId)]);
     let answer: string | null;

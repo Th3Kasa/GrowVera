@@ -323,7 +323,8 @@ const model = (answer: string | null | Error) => {
   const ask = async (text: string, answer: string | null | Error, opts: { enabled?: boolean } = {}) => {
     const spy = model(answer);
     const m = must(await Chat.postAsClient(sa, { body: text }, t())).message;
-    const r = await Agent.respondToClientMessage(sa, m, { enabled: opts.enabled ?? true, model: spy, now: t() });
+    // This section sends many model replies to one client on purpose; the spend cap is tested in section 14.
+    const r = await Agent.respondToClientMessage(sa, m, { enabled: opts.enabled ?? true, model: spy, now: t(), spendCap: { perDay: 1000, perClient: 1000 } });
     return { r, spy };
   };
   const flagged = (r: Awaited<ReturnType<typeof Agent.respondToClientMessage>>) => {
@@ -607,6 +608,48 @@ const model = (answer: string | null | Error) => {
   // The site path: the client action calls the agent without a notify override, so notifyFounder is used.
   assert.match(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/lib/support/agent.ts"), "utf8"), /\(deps\.notify \?\? notifyFounder\)/);
   console.log("ok 13 hand-off emails Basem the client code and a link, no message text, once per open hand-off");
+}
+
+// ===== 14. spend cap: over the daily cap (all clients, or one client) the model is not called and Basem gets it
+{
+  const { A, B } = await fresh();
+  const now = t();
+  const ago = (h: number) => new Date(now.getTime() - h * 3_600_000).toISOString();
+  const assistantRows = (clientId: string, n: number, hoursAgo: number) =>
+    createRecords(TABLES.supportMessages(), Array.from({ length: n }, (_, i) => ({ ClientId: clientId, Author: "assistant", Kind: "message", Body: `earlier answer ${i}`, At: ago(hoursAgo) })));
+  const ask = async (clientId: string, m: ReturnType<typeof model>) => {
+    const scope = Chat.scopeFor(clientId);
+    const msg = must(await Chat.postAsClient(scope, { body: "where do I see my services?" }, t()));
+    return Agent.respondToClientMessage(scope, msg.message, { enabled: true, model: m, now: t(), notify: async () => true });
+  };
+
+  // Old answers (over 24 hours) do not count; one client at its own cap is handed off without a model call.
+  await assistantRows(A, Agent.MODEL_CALLS_PER_CLIENT_PER_DAY, 25);
+  const fine = model("Your services are listed on the portal home page.");
+  assert.equal((await ask(A, fine)).source, "model", "answers older than 24 hours do not count");
+  await assistantRows(A, Agent.MODEL_CALLS_PER_CLIENT_PER_DAY, 1);
+  const capped = model("should not be called");
+  const r = await ask(A, capped);
+  assert.equal(r.source, "cap");
+  assert.equal(r.reason, "client-daily-cap");
+  assert.equal(r.handoff, true);
+  assert.equal(r.reply?.fields.Body, Agent.HANDOFF_REPLY, "the existing hand-off wording, nothing new");
+  assert.equal(capped.calls.length, 0, "the model is not called over the cap");
+
+  // Another client is still answered, until the total across all clients reaches the daily cap.
+  const b1 = model("Your services are listed on the portal home page.");
+  assert.equal((await ask(B, b1)).source, "model");
+  await assistantRows("recSomeoneElse", Agent.MODEL_CALLS_PER_DAY, 2);
+  const b2 = model("should not be called");
+  const all = await ask(B, b2);
+  assert.equal(all.reason, "daily-cap");
+  assert.equal(b2.calls.length, 0);
+
+  // If the count cannot be read, the model is not called.
+  const failing = { prepare: () => { throw new Error("simulated read failure"); }, batch: async () => { throw new Error("simulated"); } };
+  setD1ForTests(failing as never);
+  assert.equal(await Agent.overSpendCap(A, now), "cap-unreadable");
+  console.log(`ok 14 spend cap: ${Agent.MODEL_CALLS_PER_DAY}/day across clients and ${Agent.MODEL_CALLS_PER_CLIENT_PER_DAY}/day per client, no model call over it or when the count fails`);
 }
 
 setD1ForTests(null);
