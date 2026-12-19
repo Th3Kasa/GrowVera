@@ -8,8 +8,8 @@ import { SELLABLE_SERVICE_KEYS, SERVICES } from "@/lib/delivery/services";
 import { sydneyDate } from "@/lib/founding";
 import { findUserByClient, listCredentials, portalReady } from "@/lib/portalAuth";
 import { inviteSendingOn } from "@/lib/portalInvite";
-import { RESET_CONFIRM } from "@/lib/portalInviteAdmin";
-import { addEngagementAction, noteAction, reissueAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
+import { DISABLE_CONFIRM, RESET_CONFIRM, portalAccessWarning } from "@/lib/portalInviteAdmin";
+import { addEngagementAction, disableLoginAction, noteAction, reissueAction, stageAction, startCycleAction, statusAction, updateFieldsAction } from "../actions";
 import { Notice, Unavailable, aud, buttonBase, eyebrow, field, grid, label, muted, panel, primary } from "../ui";
 
 export const metadata: Metadata = { title: "Client — GrowVera", robots: { index: false, follow: false } };
@@ -29,6 +29,7 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
   const portalOn = portalReady();
   const login = portalOn ? await findUserByClient(d.client.id) : null;
   const passkeys = login ? (await listCredentials(login.id)).filter((p) => !!p.fields.PublicKey).length : 0;
+  const accessWarning = login ? portalAccessWarning(c.Status, login.fields.Status) : null;
 
   return (
     <Shell>
@@ -131,6 +132,7 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
           </p>
         ) : (
           <>
+            {accessWarning ? <Notice tone="error">{accessWarning}</Notice> : null}
             <p style={{ ...muted, lineHeight: 1.7, marginBottom: "0.9rem" }}>
               Username <strong>{login.fields.Username}</strong> · {login.fields.Status} · created {day(login.fields.CreatedAt)} · last sign-in {day(login.fields.LastLoginAt)}
               <br />
@@ -171,6 +173,20 @@ export default async function ClientPage(props: { params: Promise<{ id: string }
                 </form>
               </div>
             )}
+            <form action={disableLoginAction} style={{ marginTop: "0.9rem", padding: "0.8rem 0.9rem", borderRadius: "0.6rem", border: "1px solid var(--color-danger-border-strong)", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+              <input type="hidden" name="code" value={c.ClientId} />
+              <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", fontSize: "0.82rem", color: "var(--color-text)" }}>
+                <input type="checkbox" name="confirm" value={DISABLE_CONFIRM} required style={{ marginTop: "0.2rem" }} />
+                {login.fields.Status === "active"
+                  ? "Switch off this login. The client can no longer sign in and any open session ends. Nothing is emailed. Reissue switches it back on with a new password."
+                  : "This login is switched off. Switch it off again to make sure every open session has ended. Nothing is emailed."}
+              </label>
+              <div>
+                <button type="submit" style={{ ...buttonBase, color: "var(--color-danger)", borderColor: "var(--color-danger-border-strong)" }}>
+                  {login.fields.Status === "active" ? "Switch off portal login" : "Switch off again"}
+                </button>
+              </div>
+            </form>
           </>
         )}
       </div>

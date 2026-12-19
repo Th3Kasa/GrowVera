@@ -747,5 +747,52 @@ const liveSessions = (userId: string, now: Date) => rowsOf("PortalSessions").fil
   out("ok 15 finding 4: two-step setup refused once on (also against a stale row), and confirming ends the other setup sessions");
 }
 
+// ===== 16. finding 5: the admin can switch a login off (with confirmation), and the page warns about ended clients
+{
+  const now = new Date();
+  const email = "f5-off@test.example";
+  const k = await finishedClient(email, now);
+  const page = Admin.clientPage(k.code);
+  const notes = () => rowsOf("ClientActivity").filter((a) => String(a.Summary ?? "").startsWith("Portal login switched off")).length;
+  assert.equal(process.env.PORTAL_INVITE_SEND, undefined, "switching off works with invitation emails off");
+
+  const snapshot = everyRow();
+  assert.equal(await Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), notAdmin, now), "/admin/login");
+  assert.equal(everyRow(), snapshot, "not signed in as admin: nothing changes");
+  for (const confirm of [undefined, "", "yes", "reset", "SWITCH-OFF"]) {
+    const r = await Admin.adminDisable(form({ code: k.code, ...(confirm === undefined ? {} : { confirm }) }), admin, now);
+    assert.ok(r.startsWith(`${page}?error=`), `confirm=${confirm} is refused`);
+    assert.match(decodeURIComponent(r), /Nothing changed: tick the box/);
+  }
+  assert.equal(everyRow(), snapshot, "without the confirmation nothing changes");
+
+  // A failed write is reported, and nothing is noted.
+  const failed = await withDb(faulty((q) => usersWrite.test(q)), () => Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), admin, now));
+  assert.equal(failed, `${page}?error=${encodeURIComponent(Auth.DISABLE_FAILED)}`);
+  assert.equal(userRow(email)?.Status, "active");
+  assert.equal(notes(), 0);
+
+  const done = await Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), admin, now);
+  assert.ok(done.startsWith(`${page}?ok=`), done);
+  assert.match(decodeURIComponent(done), /portal login switched off for f5-off@test\.example: they can no longer sign in/);
+  assert.doesNotMatch(decodeURIComponent(done), TEMP_SHAPE);
+  assert.equal(userRow(email)?.Status, "disabled");
+  assert.equal(await Auth.getSession(k.token, now), null, "their open session ends");
+  assert.equal(refused(await Auth.signInPassword(email, NEW_PASSWORD, freshIp(), now)).code, "invalid", "they cannot sign in");
+  assert.equal(notes(), 1, "the activity trail records it");
+
+  // The warning: an ended client (churned or lost) whose login still works.
+  for (const s of ["churned", "lost"]) assert.match(Admin.portalAccessWarning(s, "active") ?? "", new RegExp(`marked ${s}, but their portal login still works`));
+  for (const [s, l] of [["churned", "disabled"], ["active", "active"], ["paused", "active"], [undefined, "active"]] as const) assert.equal(Admin.portalAccessWarning(s, l), null, `${s}/${l}: no warning`);
+
+  // The page and the action are wired to these, with the real admin check.
+  assert.match(readFileSync("src/app/admin/clients/actions.ts", "utf8"), /adminDisable\(fd, isAdminRequest\)/);
+  const detailPage = readFileSync("src/app/admin/clients/[id]/page.tsx", "utf8");
+  assert.match(detailPage, /action=\{disableLoginAction\}/);
+  assert.match(detailPage, /name="confirm" value=\{DISABLE_CONFIRM\} required/);
+  assert.match(detailPage, /portalAccessWarning\(c\.Status, login\.fields\.Status\)/);
+  out("ok 16 finding 5: switch off needs admin and confirmation, reports a failed write, ends the session and is noted; ended clients with a working login are flagged");
+}
+
 setD1ForTests(null);
 out("portal:test passed");
