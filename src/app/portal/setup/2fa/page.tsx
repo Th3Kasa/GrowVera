@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Notice, eyebrow, muted, panel } from "@/app/admin/clients/ui";
 import { beginTotpSetup, pathForStage, type TotpSetup } from "@/lib/portalAuth";
+import { qrSvg } from "@/lib/portalQr";
 import { currentPortal } from "@/lib/portalSession";
 import { TotpConfirm } from "../../TotpConfirm";
 import { PortalShell } from "../../ui";
@@ -38,7 +39,10 @@ export default async function PortalTwoStepPage() {
       {setup ? (
         <div style={panel}>
           <p style={eyebrow}>1. Add the key to your app</p>
-          <p style={{ ...muted, marginBottom: "0.6rem" }}>In your app choose add account, then enter this setup key (time-based):</p>
+          <p style={{ ...muted, marginBottom: "0.6rem" }}>In your app choose add account, then scan this QR code:</p>
+          {/* Drawn on our side from the setup link: the secret never goes to an outside QR service. */}
+          <div style={{ width: "11rem", maxWidth: "100%", margin: "0 0 0.9rem" }} dangerouslySetInnerHTML={{ __html: qrSvg(setup.otpauth, { title: "QR code for your authenticator app" }) }} />
+          <p style={{ ...muted, marginBottom: "0.6rem" }}>If you cannot scan it, choose enter a setup key and type this key (time-based):</p>
           <p style={code}>{setup.secret}</p>
           <p style={{ ...muted, marginTop: "0.75rem", fontSize: "0.78rem" }}>
             On a phone with the app installed you can also <a href={setup.otpauth} style={{ color: "var(--color-accent)" }}>open the setup link</a>.
