@@ -99,7 +99,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
               <p style={{ ...body, margin: "1rem 0 1.25rem" }}>{dated.intro}</p>
               <dl style={{ margin: 0 }}>
                 {dated.items.map((item) => (
-                  <div key={item.when} style={{ display: "grid", gridTemplateColumns: "minmax(9rem, auto) 1fr", gap: "0.25rem 1.25rem", padding: "0.9rem 0", borderTop: "1px solid var(--color-border)" }}>
+                  <div key={item.when} className="grid grid-cols-1 sm:grid-cols-[minmax(9rem,auto)_1fr]" style={{ gap: "0.25rem 1.25rem", padding: "0.9rem 0", borderTop: "1px solid var(--color-border)" }}>
                     <dt style={{ fontWeight: 700, color: "var(--color-text)" }}>{item.when}</dt>
                     <dd style={{ ...body, margin: 0 }}>{item.text}</dd>
                   </div>
@@ -117,7 +117,7 @@ export default function IndustryView({ industry, paidAudit = false }: { industry
               </p>
               {dated.link ? (
                 <p style={{ marginTop: "1rem" }}>
-                  <a href={dated.link.href} className="gv-link gv-link-arrow">
+                  <a href={dated.link.href} className="gv-link gv-link-arrow" style={{ whiteSpace: "normal" }}>
                     {dated.link.label}
                     <ArrowRight size={14} weight="bold" aria-hidden="true" />
                   </a>

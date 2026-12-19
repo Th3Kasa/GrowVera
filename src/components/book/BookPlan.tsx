@@ -5,16 +5,20 @@ import { useEffect, useState } from "react";
 /** Fired when the visitor picks a plan on /book; CalendarEmbed listens so Cal.com gets the plan in its notes. */
 export const PLAN_EVENT = "gv:book-plan";
 
-/** The plan named by ?plan= on /book, if it is one of `names`. Client only: the page itself stays static. */
+/**
+ * The plan named by ?plan= on /book, or the service named by ?service= (a service slug from src/lib/services.ts),
+ * if it is one of `names`. Client only: the page itself stays static.
+ */
 export function readPlan(names: Record<string, string>): string | null {
   if (typeof window === "undefined") return null;
-  const id = new URLSearchParams(window.location.search).get("plan");
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("plan") ?? params.get("service");
   return id && id in names ? id : null;
 }
 
 /**
  * "You're booking about: Booked Plus". Reads ?plan= (set by the plan buttons on
- * /packages and home), marks the matching card below, and follows the "Pick a time for this plan"
+ * /book and home) or ?service= (set by the service pages), marks the matching card below, and follows the "Pick a time for this plan"
  * buttons on this page without reloading it. Renders nothing until a known plan is picked, and
  * nothing at all without JavaScript, where the buttons are plain #book-call anchors.
  */

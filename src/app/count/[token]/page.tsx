@@ -77,7 +77,7 @@ export default async function CountPage({ params }: { params: Promise<{ token: s
       {(reasons.length > 0 || summary.cancelled > 0) && (
         <>
           <h2 style={{ ...h2, marginTop: "var(--space-5)" }}>Not counted</h2>
-          <ul style={{ ...body, paddingLeft: "1.2rem" }}>
+          <ul style={{ ...body, listStyle: "disc", paddingLeft: "1.2rem" }}>
             {reasons.map(([r, n]) => (
               <li key={r}>{n} x {REASON_LABEL[r]}</li>
             ))}

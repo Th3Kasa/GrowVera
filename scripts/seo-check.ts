@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { canonicalOrigin, CANONICAL_HOST, GUIDE_ROUTES, INDEXABLE_ROUTES, ROUTE_LASTMOD, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../src/lib/site";
+import { canonicalOrigin, CANONICAL_HOST, GUIDE_ROUTES, INDEXABLE_ROUTES, ROUTE_LASTMOD, SERVICE_ROUTES, SITE, SITE_URL, absoluteUrl, pageMetadata, publicRobots, siteDescription, structuredData } from "../src/lib/site";
 import { FAQS, paidAuditEnabled } from "../src/lib/tiers";
 import { findBannedClaims } from "../src/lib/claims";
 import robots from "../src/app/robots";
@@ -15,6 +15,9 @@ import { checkHowWeCheck } from "./how-we-check-check";
 import { checkPricing } from "./pricing-check";
 import { checkLanding } from "./landing-check";
 import { INDUSTRIES, industryPath } from "../src/lib/landing/industries";
+import { SERVICE_PATHS } from "../src/lib/services";
+import { BLOG_POSTS } from "../src/lib/blog";
+import { postMetadata } from "../src/app/research/_guide/meta";
 import { industryStructuredData } from "../src/lib/landing/schema";
 
 const forbidden = { test: (text: string) => findBannedClaims(text).length > 0 };
@@ -89,7 +92,7 @@ assert.equal(robotsTxt.sitemap, "https://www.growvera.com.au/sitemap.xml");
 const rules = Array.isArray(robotsTxt.rules) ? robotsTxt.rules : [robotsTxt.rules];
 assert.ok(rules.some((rule) => rule.allow === "/" || (Array.isArray(rule.allow) && rule.allow.includes("/"))));
 const disallowed = rules.flatMap((rule) => (Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []));
-for (const path of ["/", "/audit", "/packages", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
+for (const path of ["/", "/audit", "/services", "/how-we-check", "/privacy", "/terms", "/disclaimer"]) {
   assert.equal(disallowed.includes(path), false, path);
 }
 
@@ -105,11 +108,19 @@ assert.deepEqual(Object.keys(ROUTE_LASTMOD).sort(), INDEXABLE_ROUTES.map((route)
 assert.ok(urls.includes("https://www.growvera.com.au/how-we-check"), "sitemap lists /how-we-check");
 assert.ok(!urls.includes("https://www.growvera.com.au/book"), "sitemap does not list /book (noindex)");
 assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/how-we-check"), "llms.txt lists /how-we-check");
-assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/packages"), "llms.txt lists /packages");
+assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("https://www.growvera.com.au/services"), "llms.txt lists /services");
+for (const path of SERVICE_PATHS) assert.ok(readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes(`https://www.growvera.com.au${path}`), `llms.txt lists ${path}`);
+assert.ok(!readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8").includes("growvera.com.au/packages"), "llms.txt no longer lists /packages");
 
-// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the 9 core routes, then approved guides (WS5).
+// Industry pages (src/lib/landing/industries.ts): one static route per industry, after the core routes, then approved guides (WS5).
+// Core routes: 8 originals (/packages is gone) and the services hub and six service pages (SERVICE_ROUTES).
+// /blog and approved blog posts are counted separately: /blog is in the sitemap only once a post is approved.
 const approvedGuides = GUIDE_ROUTES.filter((guide) => guide.approved);
-assert.equal(urls.length, 9 + INDUSTRIES.length + approvedGuides.length, `sitemap has ${urls.length} URLs`);
+// site.ts cannot import services.ts (module cycle through plans.ts), so it repeats the paths. They must match.
+assert.deepEqual([...SERVICE_ROUTES], [...SERVICE_PATHS], "site.ts SERVICE_ROUTES equals services.ts SERVICE_PATHS");
+const CORE_ROUTE_COUNT = 8 + SERVICE_ROUTES.length;
+const approvedPosts = BLOG_POSTS.filter((post) => post.approved);
+assert.equal(urls.length, CORE_ROUTE_COUNT + INDUSTRIES.length + approvedGuides.length + approvedPosts.length + (approvedPosts.length ? 1 : 0), `sitemap has ${urls.length} URLs`);
 assert.ok(urls.includes("https://www.growvera.com.au/seo-vs-ai-search"), "sitemap lists /seo-vs-ai-search");
 assert.equal(INDUSTRIES.length, 2);
 for (const industry of INDUSTRIES) assert.ok(urls.includes(`https://www.growvera.com.au${industry.path}`), `sitemap lists ${industry.path}`);
@@ -176,6 +187,9 @@ const PRIVATE_ROUTES: Record<string, string> = {
   "/audit/received": "confirmation after a Scorecard request, noindex",
   "/book": "booking page every Talk to Basem link opens; noindex, follow, no canonical (WS1, 12 Dec 2026)",
   "/buy/success": "payment return page, noindex",
+  "/pay-invoice": "client payment page, noindex",
+  "/pay-invoice/full": "client payment page, noindex",
+  "/pay-invoice/instalments": "client payment page, noindex",
   "/unsubscribe": "email opt-out page, noindex",
 };
 /**
@@ -184,6 +198,7 @@ const PRIVATE_ROUTES: Record<string, string> = {
  * owner approves that study; see src/content/studies/README.md).
  */
 const DYNAMIC_ROUTES: Record<string, string> = {
+  "/blog/[slug]": "blog posts: each post sets noindex in postMetadata until approved: true in src/lib/blog.ts; approved posts are in the sitemap",
   "/research/[slug]": "data-led study pages: noindex and out of the sitemap until the owner approves a real study",
   "/count/[token]": "a Founding Offer client's private count page: noindex, out of the sitemap, disallowed in robots.txt",
   "/admin/clients/[id]": "operator client detail page (D1): noindex, out of the sitemap, under /admin which robots.txt disallows",
@@ -206,6 +221,14 @@ const allPages = pageRoutes("src/app");
 const dynamicPages = allPages.filter((route) => route.includes("["));
 for (const route of dynamicPages) {
   assert.ok(route in DYNAMIC_ROUTES, `${route} is a dynamic page route but is not listed in DYNAMIC_ROUTES (scripts/seo-check.ts) with its reason`);
+  if (route === "/blog/[slug]") {
+    for (const post of BLOG_POSTS) {
+      const robots = postMetadata(post.content.post!, post.description).robots as { index?: boolean } | undefined;
+      assert.equal(robots?.index === false, !post.approved, `${post.href}: noindex must match approved (an unapproved post must be noindex, an approved one indexable)`);
+      assert.equal(urls.includes(absoluteUrl(post.href)), Boolean(post.approved), `${post.href}: sitemap membership must match approved`);
+    }
+    continue;
+  }
   assert.match(readFileSync(join("src", "app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} must set robots index: false`);
   assert.equal(urls.some((u) => u.includes(route.split("/[")[0] + "/")), false, `${route} pages must not be in the sitemap`);
 }
@@ -213,11 +236,11 @@ for (const route of Object.keys(DYNAMIC_ROUTES)) assert.ok(dynamicPages.includes
 const pages = allPages.filter((route) => !route.includes("["));
 const indexable: string[] = INDEXABLE_ROUTES.map((route) => route.path);
 for (const route of pages) {
-  const draftGuide = GUIDE_ROUTES.some((guide) => guide.path === route && !guide.approved);
+  const draftGuide = GUIDE_ROUTES.some((guide) => guide.path === route && !guide.approved) || (route === "/blog" && !BLOG_POSTS.some((post) => post.approved));
   if (draftGuide) assert.match(readFileSync(join("src", "app", route, "page.tsx"), "utf8"), /index:\s*false/, `${route} is an unapproved guide (GUIDE_ROUTES) but its page does not set robots index: false`);
   assert.ok(indexable.includes(route) || route in PRIVATE_ROUTES || draftGuide, `${route} has a page file (src/app${route === "/" ? "" : route}/page.tsx) but is in neither INDEXABLE_ROUTES (src/lib/site.ts), GUIDE_ROUTES (src/lib/site.ts) nor PRIVATE_ROUTES (scripts/seo-check.ts)`);
 }
-for (const path of indexable) assert.ok(pages.includes(path), `INDEXABLE_ROUTES lists ${path} but no page file exists for it`);
+for (const path of indexable) assert.ok(pages.includes(path) || BLOG_POSTS.some((post) => post.approved && post.href === path), `INDEXABLE_ROUTES lists ${path} but no page file exists for it`);
 for (const path of Object.keys(PRIVATE_ROUTES)) {
   assert.ok(pages.includes(path), `PRIVATE_ROUTES lists ${path} but no page file exists for it`);
   assert.equal(urls.includes(absoluteUrl(path)), false, `${path} is private but is in the sitemap`);

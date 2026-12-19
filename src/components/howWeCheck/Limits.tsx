@@ -26,7 +26,7 @@ export default function Limits() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5" style={{ alignItems: "stretch" }}>
           <div style={{ ...card, background: "var(--color-bg-section)" }}>
             <h2 id="hwc-not" style={{ ...h2, fontSize: "1.3rem" }}>What does the Scorecard not check?</h2>
-            <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6 }}>
+            <ul style={{ margin: 0, listStyle: "disc", paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6 }}>
               {NOT_CHECKED.map((line) => (
                 <li key={line}>{line}</li>
               ))}

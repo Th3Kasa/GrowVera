@@ -2,6 +2,7 @@ import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 import { INDUSTRIES } from "./landing/industries";
+import { BLOG_POSTS, HAS_APPROVED_POST } from "./blog";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -101,10 +102,36 @@ export function absoluteUrl(path: string): string {
  * Last real content change per indexable route (ISO YYYY-MM-DD), used as the sitemap lastmod.
  * Bump a page's date when its visible content changes. A route in INDEXABLE_ROUTES without an entry fails seo:check.
  */
+/**
+ * The one serviceType for every Service node: the site-wide Service below, each service page and the paid-plan
+ * Services in src/lib/plans.ts. scripts/pricing-check.ts asserts they match.
+ */
+export const SERVICE_TYPE = "Enquiry conversion and local search for installers";
+
+/**
+ * The six service pages and the hub (src/lib/services.ts is the source for their copy). Paths are written out here, not
+ * imported, because services.ts imports plans.ts, which imports this file. scripts/pricing-check.ts asserts they match SERVICE_PATHS.
+ */
+export const SERVICE_ROUTES = [
+  "/services",
+  "/services/lead-generation-system",
+  "/services/google-meta-ads",
+  "/services/ai-follow-up-crm",
+  "/services/seo-aeo-geo",
+  "/services/website-landing-pages",
+  "/services/job-booking-system",
+] as const;
+
 export const ROUTE_LASTMOD: Record<string, string> = {
   "/": "2026-12-13",
   "/audit": "2026-12-13",
-  "/packages": "2026-12-17",
+  "/services": "2026-12-18",
+  "/services/lead-generation-system": "2026-12-18",
+  "/services/google-meta-ads": "2026-12-18",
+  "/services/ai-follow-up-crm": "2026-12-18",
+  "/services/seo-aeo-geo": "2026-12-18",
+  "/services/website-landing-pages": "2026-12-18",
+  "/services/job-booking-system": "2026-12-18",
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
@@ -121,6 +148,10 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/installer-marketing-cost-australia": "2026-12-16",
   "/cost-per-booked-quote-visit": "2026-12-16",
   "/facebook-ads-for-solar-installers": "2026-12-16",
+  // /blog is in the sitemap only once a post is approved; its lastmod is the newest approved post.
+  ...(HAS_APPROVED_POST ? { "/blog": BLOG_POSTS.filter((post) => post.approved).map((post) => post.updated).sort().reverse()[0] } : {}),
+  // Approved blog posts: lastmod is the post's own updated date.
+  ...Object.fromEntries(BLOG_POSTS.filter((post) => post.approved).map((post) => [post.href, post.updated])),
 };
 
 /**
@@ -142,7 +173,8 @@ export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/packages", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.9 },
+  ...SERVICE_ROUTES.filter((path) => path !== "/services").map((path) => ({ path, changeFrequency: "monthly" as const, priority: 0.8 })),
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
@@ -151,6 +183,9 @@ export const INDEXABLE_ROUTES = [
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
   // Industry pages: one static route per installer (src/lib/landing/industries.ts).
   ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
+  ...(HAS_APPROVED_POST ? [{ path: "/blog", changeFrequency: "weekly" as const, priority: 0.7 }] : []),
+  // Approved blog posts (src/lib/blog.ts, approved: true).
+  ...BLOG_POSTS.filter((post) => post.approved).map((post) => ({ path: post.href, changeFrequency: "monthly" as const, priority: 0.5 })),
   // Approved guide pages (WS5).
   ...GUIDE_ROUTES.filter((guide) => guide.approved).map((guide) => ({ path: guide.path, changeFrequency: "monthly" as const, priority: 0.5 })),
 ] as const;
@@ -251,7 +286,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         "@type": "Service",
         "@id": `${SITE_URL}/#service`,
         name: getOffer("mini")!.name,
-        serviceType: "Enquiry conversion and local search for installers",
+        serviceType: SERVICE_TYPE,
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },

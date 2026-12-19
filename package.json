@@ -17,7 +17,7 @@
     "cell:qa": "tsx pipeline/cells/qa.ts",
     "cell:render": "tsx pipeline/cells/render-cli.ts",
     "cell:test": "tsx pipeline/cells/test.ts",
-    "payments:test": "tsx scripts/payments-test.ts",
+    "payments:test": "tsx scripts/payments-test.ts && tsx scripts/pay-invoice-test.ts",
     "renewal:test": "tsx scripts/renewal-test.ts",
     "lead:test": "tsx scripts/lead-test.ts",
     "founding:test": "node --no-warnings=ExperimentalWarning --import tsx scripts/founding-test.ts",

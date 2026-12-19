@@ -65,12 +65,12 @@ export default function AuditPage() {
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.55, marginBottom: "0.75rem" }}>
               {freeCheckBandLine()} It covers:
             </p>
-            <ol style={{ margin: "0 0 1rem", paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
+            <ol style={{ margin: "0 0 1rem", listStyle: "decimal", paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
               {freeCheckMethod().map((item) => (
                 <li key={item} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>{item}</li>
               ))}
             </ol>
-            <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
+            <ul style={{ margin: 0, listStyle: "disc", paddingLeft: "1.25rem", display: "grid", gap: "0.45rem" }}>
               {NEXT_STEPS.map((line, i) => (
                 <li key={line} style={{ color: "var(--color-text-muted)", fontSize: "0.98rem", lineHeight: 1.5 }}>
                   {i === 0 ? <a href="/book" className="gv-link">{line}</a> : line}
@@ -114,8 +114,8 @@ export default function AuditPage() {
             Pick your trade: <a href="/solar-and-battery" className="gv-link">Solar & Battery installers</a> or <a href="/hvac" className="gv-link">HVAC installers</a>.
           </p>
           <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.6 }}>
-            You can see what each paid package includes on the packages page.{" "}
-            <a href="/packages" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See the packages</a>
+            You can see what we do after the Scorecard on the services page.{" "}
+            <a href="/services" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See the services</a>
           </p>
         </div>
       </section>

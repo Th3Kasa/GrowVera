@@ -5,7 +5,7 @@ import type { GuideContent } from "@/app/research/_guide/Guide";
  * a Meta page opened on 16 Dec 2026 (see `sources`); Meta's pages carry no date, so
  * each source says "read 16 December 2026". Nothing from a search snippet is used.
  * No cost-per-lead figure, result or client number appears: GrowVera has no clients.
- * No GrowVera price is typed here (see /pricing). Consent, privacy, lead data handling
+ * No GrowVera price is typed here (see /services). Consent, privacy, lead data handling
  * and agreement terms are not on this page: they are proposals in
  * docs/design/transformation/legal-proposals/ws5.md.
  */
@@ -139,7 +139,7 @@ export const CONTENT: GuideContent = {
       id: "growvera",
       title: "How does GrowVera run Facebook and Instagram ads?",
       paragraphs: [
-        "GrowVera runs Facebook and Instagram ads for Australian solar, battery and HVAC installers. The Founding Offer: no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. We do not guarantee any number of visits. See the [Founding Offer on the home page](/#how-it-works), the [rules in the terms](/terms#clause-20) and the plans on [packages](/packages).",
+        "GrowVera runs Facebook and Instagram ads for Australian solar, battery and HVAC installers. The Founding Offer: no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. We do not guarantee any number of visits. See the [Founding Offer on the home page](/#how-it-works), the [rules in the terms](/terms#clause-20) and the [services](/services).",
         "GrowVera is one option, and this page is written to help you judge any provider, including us. Use the questions above on us too.",
       ],
     },
@@ -188,7 +188,7 @@ export const CONTENT: GuideContent = {
     { href: "/cost-per-booked-quote-visit", label: "What a booked quote visit costs" },
     { href: "/leads-going-cold", label: "Why leads go cold" },
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared or exclusive solar leads" },
-    { href: "/packages", label: "Packages" },
+    { href: "/services", label: "Services" },
   ],
   closing: {
     heading: "Is the path from ad to booking easy?",
