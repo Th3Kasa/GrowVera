@@ -233,7 +233,7 @@ export default function Navbar() {
             </a>
             <a
               href={CTA_HREF}
-              className="gv-btn gv-btn--sm hidden lg:inline-flex whitespace-nowrap"
+              className="gv-btn gv-btn--sm max-sm:!hidden whitespace-nowrap"
             >
               {CTA_LABEL} <ArrowRight size={15} weight="bold" aria-hidden="true" />
             </a>

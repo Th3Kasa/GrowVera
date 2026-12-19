@@ -125,7 +125,7 @@ export default function Guide({ content, more }: { content: GuideContent; more?:
             <h2 style={{ margin: "0 0 0.5rem", fontFamily: "var(--font-display)", fontSize: "1.15rem", fontWeight: 700, color: "var(--color-text)" }}>In short</h2>
             <p style={{ ...body, margin: 0 }}>{content.answer}</p>
             {content.keyPoints && content.keyPoints.length > 0 && (
-              <ul style={{ ...body, margin: "0.9rem 0 0", paddingLeft: "1.25rem" }}>
+              <ul style={{ ...body, margin: "0.9rem 0 0", paddingLeft: "1.25rem", listStyle: "disc" }}>
                 {content.keyPoints.map((point, i) => (
                   <li key={i} style={{ marginBottom: "0.35rem" }}><Inline text={point} /></li>
                 ))}
@@ -145,7 +145,7 @@ export default function Guide({ content, more }: { content: GuideContent; more?:
                   (() => {
                     const List = sec.ordered ? "ol" : "ul";
                     return (
-                      <List style={{ ...p, paddingLeft: "1.25rem" }}>
+                      <List style={{ ...p, paddingLeft: "1.25rem", listStyle: sec.ordered ? "decimal" : "disc" }}>
                         {sec.list.map((item, i) => (
                           <li key={i} style={{ marginBottom: "0.4rem" }}><Inline text={item} /></li>
                         ))}
@@ -216,7 +216,7 @@ export default function Guide({ content, more }: { content: GuideContent; more?:
 
           <section id="sources" aria-labelledby="sources-title" style={{ scrollMarginTop: "6rem" }}>
             <h2 id="sources-title" style={heading(false)}>Sources</h2>
-            <ol style={{ ...p, paddingLeft: "1.25rem" }}>
+            <ol style={{ ...p, paddingLeft: "1.25rem", listStyle: "decimal" }}>
               {content.sources.map((src) => (
                 <li key={src.url} style={{ marginBottom: "0.5rem" }}>
                   <a href={src.url} className="gv-link" rel="noopener">{src.label}</a>
@@ -260,7 +260,7 @@ export default function Guide({ content, more }: { content: GuideContent; more?:
 
           <nav id="more-guides" aria-labelledby="more-guides-title" style={{ marginTop: "2.5rem" }}>
             <h2 id="more-guides-title" style={{ ...h2, fontSize: "var(--step-3)", margin: "0 0 0.75rem" }}>More guides</h2>
-            <ul style={{ ...p, paddingLeft: "1.25rem", margin: 0 }}>
+            <ul style={{ ...p, paddingLeft: "1.25rem", margin: 0, listStyle: "disc" }}>
               {moreGuides.map((g) => (
                 <li key={g.href} style={{ marginBottom: "0.4rem" }}><a href={g.href} className="gv-link">{g.title}</a></li>
               ))}

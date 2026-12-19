@@ -105,7 +105,7 @@ function PlannedStudyView({ planned }: { planned: PlannedStudy }) {
       <div className="gv-container gv-section" style={{ maxWidth: "65ch" }}>
         <section aria-labelledby="measure-title">
           <h2 id="measure-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 1rem" }}>What we will measure</h2>
-          <ul style={{ margin: "0 0 2.5rem", paddingLeft: "1.25rem", ...body }}>
+          <ul style={{ margin: "0 0 2.5rem", listStyle: "disc", paddingLeft: "1.25rem", ...body }}>
             {planned.measures.map((m) => (
               <li key={m} style={{ marginBottom: "0.5rem" }}>{m}</li>
             ))}
@@ -116,7 +116,7 @@ function PlannedStudyView({ planned }: { planned: PlannedStudy }) {
           <h2 id="method-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 1rem" }}>How we will check</h2>
           <p style={p}>{planned.method}</p>
           <p style={{ ...p, fontWeight: 600, color: "var(--color-text)" }}>Limits</p>
-          <ul style={{ margin: "0 0 1.5rem", paddingLeft: "1.25rem", ...body }}>
+          <ul style={{ margin: "0 0 1.5rem", listStyle: "disc", paddingLeft: "1.25rem", ...body }}>
             {planned.limits.map((l) => (
               <li key={l} style={{ marginBottom: "0.5rem" }}>{l}</li>
             ))}
@@ -204,7 +204,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ slug:
           <h2 id="method-title" style={{ ...h2, fontSize: "var(--step-5)", margin: "0 0 1rem" }}>How we checked</h2>
           <p style={p}>{study.method}</p>
           <p style={{ ...p, fontWeight: 600, color: "var(--color-text)" }}>Limits</p>
-          <ul style={{ margin: "0 0 1.5rem", paddingLeft: "1.25rem", ...body }}>
+          <ul style={{ margin: "0 0 1.5rem", listStyle: "disc", paddingLeft: "1.25rem", ...body }}>
             {study.limits.map((l) => (
               <li key={l} style={{ marginBottom: "0.5rem" }}>{l}</li>
             ))}

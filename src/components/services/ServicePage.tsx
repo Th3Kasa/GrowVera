@@ -101,7 +101,7 @@ export default function ServicePage({ service }: { service: Service }) {
         <h2 id="deliverables-title" style={h2}>What is included</h2>
         <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style={{ listStyle: "none", margin: "var(--space-3) 0 0", padding: 0 }} data-deliverables>
           {service.deliverables.map((item) => (
-            <li key={item.title} className="gv-card gv-lift">
+            <li key={item.title} className="gv-card gv-lift" style={{ padding: "clamp(1.1rem, 2vw, 1.5rem)" }}>
               <h3 style={h3}>{item.title}</h3>
               <p style={{ ...body, fontSize: "var(--step-1)" }}>{item.text}</p>
             </li>

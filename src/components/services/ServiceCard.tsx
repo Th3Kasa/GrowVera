@@ -9,7 +9,7 @@ export default function ServiceCard({ service, headingLevel = 3 }: { service: Pi
     <a
       href={service.path}
       className="gv-card gv-lift"
-      style={{ display: "flex", flexDirection: "column", height: "100%", textDecoration: "none", color: "inherit" }}
+      style={{ display: "flex", flexDirection: "column", height: "100%", padding: "clamp(1.1rem, 2vw, 1.5rem)", textDecoration: "none", color: "inherit" }}
       data-service-card={service.path}
     >
       <Heading style={{ ...h3, margin: 0 }}>{service.label}</Heading>
