@@ -847,5 +847,75 @@ const liveSessions = (userId: string, now: Date) => rowsOf("PortalSessions").fil
   out("ok 18 finding 9: a 1 to 3 character name before the @ no longer blocks ordinary letters; 4 or more, and the whole address, still do");
 }
 
+// ===== 19. review follow-ups: a failed sign-out is not reported as signed out; a failed step write is not "already
+// completed"; a sign-in whose password was replaced (or login switched off) after its check opens no session
+{
+  const now = new Date();
+  const later = new Date(now.getTime() + 120_000);
+
+  // endSession: true = ended now, false = already ended, null = the write failed and the session is still live.
+  const a = await finishedClient("r19-logout@test.example", now);
+  const curA = (await Auth.getSession(a.token, now))!;
+  assert.equal(await withDb(faulty((q) => sessionsWrite.test(q)), () => Auth.endSession(curA, now)), null, "a failed write answers null");
+  assert.ok(await Auth.getSession(a.token, now), "and the session is still live");
+  assert.equal(await Auth.endSession(curA, now), true);
+  assert.equal(await Auth.endSession(curA, now), false, "a second end answers false");
+  // The sign-out action drops the cookie only on true or false, and otherwise tells the client on the portal page.
+  const portalActions = readFileSync("src/app/portal/actions.ts", "utf8");
+  assert.match(portalActions, /if \(ended !== true && ended !== false\) redirect\("\/portal\?signout=failed"\);\s*\}\s*await clearPortalCookie\(\);/);
+  assert.match(readFileSync("src/app/portal/page.tsx", "utf8"), /\.signout === "failed"/);
+
+  // advance: a failed write is "could not be saved" (the client can retry), not "already completed".
+  const b = await finishedClient("r19-advance@test.example", now);
+  const atTotp = (await Auth.getSession(must(await Auth.signInPassword("r19-advance@test.example", NEW_PASSWORD, freshIp(), later)).token, later))!;
+  assert.equal(atTotp.session.fields.Stage, "totp");
+  const totp = await Crypto.totpCode(b.secret, Crypto.totpStepAt(later));
+  const failedStep = refused(await withDb(faulty((q) => sessionsWrite.test(q)), () => Auth.verifySecondStep(atTotp, totp, later)));
+  assert.equal(failedStep.code, "unavailable");
+  assert.equal(failedStep.error, Auth.STEP_NOT_SAVED);
+  assert.ok(liveSessions(b.user.id, later) >= 1, "the sign-in session was not spent");
+
+  // A database that runs `before` once, just ahead of the first statement `match` picks.
+  const interleave = (match: (q: string) => boolean, before: () => void) => {
+    let fired = false;
+    return faulty((q) => {
+      if (!fired && match(q)) {
+        fired = true;
+        before();
+      }
+      return false;
+    });
+  };
+  const replaceHash = (userId: string) => () => raw.exec(`UPDATE "PortalUsers" SET "PasswordHash" = 'replaced-by-a-reissue' WHERE "id" = '${userId}'`);
+  const switchOff = (userId: string) => () => raw.exec(`UPDATE "PortalUsers" SET "Status" = 'disabled' WHERE "id" = '${userId}'`);
+  const lastLoginWrite = (q: string) => usersWrite.test(q) && q.includes("LastLoginAt");
+
+  // Password sign-in: the password passed its check, then a reissue replaced it before LastLoginAt was written.
+  const c = await finishedClient("r19-race@test.example", now);
+  const beforeC = liveSessions(c.user.id, later);
+  const raced = refused(await withDb(interleave(lastLoginWrite, replaceHash(c.user.id)), () => Auth.signInPassword("r19-race@test.example", NEW_PASSWORD, freshIp(), later)));
+  assert.equal(raced.code, "invalid", "the old password opens nothing once the reissue has landed");
+  assert.equal(liveSessions(c.user.id, later), beforeC, "no session was opened");
+
+  // The same with a switch-off landing in between.
+  const d = await finishedClient("r19-off@test.example", now);
+  const beforeD = liveSessions(d.user.id, later);
+  assert.equal(refused(await withDb(interleave(lastLoginWrite, switchOff(d.user.id)), () => Auth.signInPassword("r19-off@test.example", NEW_PASSWORD, freshIp(), later))).code, "invalid");
+  assert.equal(liveSessions(d.user.id, later), beforeD);
+
+  // The temporary password: checked, then replaced by a reissue before it was spent.
+  const inv19 = must(await Invite.inviteByEmail("r19-temp@test.example", "Basem", { dryRun: true, now }));
+  const temp19 = tempIn(inv19.rendered!.text);
+  const tempUser = (await Auth.findUserByUsername("r19-temp@test.example"))!;
+  const tempWrite = (q: string) => usersWrite.test(q) && q.includes("TempUsedAt");
+  assert.equal(refused(await withDb(interleave(tempWrite, replaceHash(tempUser.id)), () => Auth.signInPassword("r19-temp@test.example", temp19, freshIp(), now))).code, "used");
+  assert.equal(liveSessions(tempUser.id, now), 0, "no session from the replaced temporary password");
+  assert.ok(!userRow("r19-temp@test.example")?.TempUsedAt, "the replacement login's temporary password is not spent by the old one");
+
+  // Control: with nothing in between, the same sign-in still works.
+  must(await Auth.signInPassword("r19-advance@test.example", NEW_PASSWORD, freshIp(), later));
+  out("ok 19 review follow-ups: failed sign-out keeps the client signed in and says so; failed step write is not 'already completed'; a reissue or switch-off after the password check opens no session");
+}
+
 setD1ForTests(null);
 out("portal:test passed");

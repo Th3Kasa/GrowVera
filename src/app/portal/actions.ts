@@ -74,7 +74,12 @@ export async function skipPasskeyAction(): Promise<void> {
 
 export async function logoutAction(): Promise<void> {
   const cur = await currentPortal();
-  if (cur) await safely(() => endSession(cur));
+  if (cur) {
+    // Only drop the cookie once the database confirms the session is ended (or it already was). If the write failed, the
+    // session row is still live: say so and keep the client signed in on this device, so Sign out can be tried again.
+    const ended = await safely(() => endSession(cur));
+    if (ended !== true && ended !== false) redirect("/portal?signout=failed");
+  }
   await clearPortalCookie();
   redirect("/portal/login");
 }

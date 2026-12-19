@@ -284,19 +284,23 @@ export async function getSession(token: string | undefined, now = new Date()): P
   return { session: s, user };
 }
 
-/** Ends this session. true = ended by this call; false = it was already ended (or the write failed). */
-export async function endSession(cur: Current, now = new Date()): Promise<boolean> {
-  return (await updateRecordIf<SessionRow>(TABLES.portalSessions(), cur.session.id, { ExpiresAt: past(now) }, [gt("ExpiresAt", iso(now))])) === true;
+/** Ends this session. true = ended by this call; false = it was already ended; null = the write failed and it is still live. */
+export async function endSession(cur: Current, now = new Date()): Promise<boolean | null> {
+  return updateRecordIf<SessionRow>(TABLES.portalSessions(), cur.session.id, { ExpiresAt: past(now) }, [gt("ExpiresAt", iso(now))]);
 }
 
 const STAGE_USED = "This step was already completed. Sign in again.";
+export const STEP_NOT_SAVED = "This step could not be saved. Try again shortly.";
 
 /**
  * Replaces a session with a new one at another stage (a fresh token each time: nothing carries over from the old cookie).
- * The old session is spent conditionally, so a double submit advances once and the second request is refused.
+ * The old session is spent conditionally, so a double submit advances once and the second request is refused. A failed
+ * write is reported as a failure, not as "already completed": the old session is still live, so the client can retry.
  */
 async function advance(cur: Current, stage: SessionStage, now: Date, method = cur.session.fields.Method ?? "password"): Promise<Opened | Fail> {
-  if (!(await endSession(cur, now))) return fail("used", STAGE_USED);
+  const ended = await endSession(cur, now);
+  if (ended === null) return fail("unavailable", STEP_NOT_SAVED);
+  if (!ended) return fail("used", STAGE_USED);
   return { ok: true, token: await openSession(cur.user.id, stage, method, now), stage };
 }
 
@@ -327,13 +331,23 @@ export async function signInPassword(usernameRaw: string, password: string, ip: 
     // Right password, but it is the temporary one: say why it cannot be used (this is only shown to someone who knows it).
     if (f.TempUsedAt) return fail("used", "That temporary password has already been used. Ask GrowVera to send you a new login.");
     if (f.TempExpiresAt && f.TempExpiresAt <= iso(now)) return fail("expired", "That temporary password has expired. Ask GrowVera to send you a new login.");
-    // Spent in one conditional step: two sign-ins with the same temporary password at once cannot both get through.
-    const spent = await patchUserIf(user.id, { TempUsedAt: iso(now), LastLoginAt: iso(now) }, [eq("MustChange", 1), isEmpty("TempUsedAt"), gt("TempExpiresAt", iso(now))], now);
+    // Spent in one conditional step: two sign-ins with the same temporary password at once cannot both get through, and
+    // one whose password was replaced (a reissue) or switched off after the check above cannot either.
+    const spent = await patchUserIf(
+      user.id,
+      { TempUsedAt: iso(now), LastLoginAt: iso(now) },
+      [eq("MustChange", 1), isEmpty("TempUsedAt"), gt("TempExpiresAt", iso(now)), eq("PasswordHash", f.PasswordHash), eq("Status", "active")],
+      now,
+    );
     if (spent === null) return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
     if (!spent) return fail("used", "That temporary password has already been used. Ask GrowVera to send you a new login.");
     return { ok: true, token: await openSession(user.id, "change-password", "password", now), stage: "change-password" };
   }
-  if (!(await patchUser(user.id, { LastLoginAt: iso(now) }, now))) return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
+  // Only while the password checked above is still the login's password and the login is still on: a reissue or a
+  // switch-off that lands between the check and this write (and its sign-out) leaves no session opened afterwards.
+  const noted = await patchUserIf(user.id, { LastLoginAt: iso(now) }, [eq("PasswordHash", f.PasswordHash), eq("Status", "active")], now);
+  if (noted === null) return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
+  if (!noted) return fail("invalid", GENERIC);
   const stage = nextAfterPassword(f);
   return { ok: true, token: await openSession(user.id, stage, "password", now), stage };
 }
@@ -616,7 +630,10 @@ export async function verifyPasskeyLogin(ref: string, response: AuthenticationRe
   if (!(await updateRecords<PortalCredentialRow>(TABLES.portalCredentials(), [{ id: cred.id, fields: { Counter: verified.authenticationInfo.newCounter, LastUsedAt: iso(now) } }]))) {
     return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
   }
-  if (!(await patchUser(user.id, { LastLoginAt: iso(now) }, now))) return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
+  // Same guard as the password path: a reissue (or reset) or switch-off that lands after the checks above opens no session.
+  const noted = await patchUserIf(user.id, { LastLoginAt: iso(now) }, [eq("Status", "active"), eq("MustChange", 0), eq("TotpEnabled", 1)], now);
+  if (noted === null) return fail("unavailable", "Sign-in is unavailable right now. Try again shortly.");
+  if (!noted) return deny();
   return { ok: true, token: await openSession(user.id, "full", "passkey", now), stage: "full" };
 }
 
