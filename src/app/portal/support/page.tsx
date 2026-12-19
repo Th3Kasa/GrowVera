@@ -65,7 +65,7 @@ async function Chat({ clientId }: { clientId: string }) {
   const scope = scopeFor(clientId);
   const msgs = await clientThread(scope);
   const unreadIds = new Set(msgs.filter(isUnreadForClient).map((m) => m.id));
-  await markReadByClient(scope); // after the list is built, so the "New" badges still show on this visit
+  await markReadByClient(scope, new Date(), msgs); // after the list is built, so the "New" badges still show; only what is shown
   return (
     <>
       <div style={panel}>

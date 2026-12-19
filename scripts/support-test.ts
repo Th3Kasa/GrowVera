@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { MIGRATION } from "./d1-schema";
 
 Object.assign(process.env, { CRM_BACKEND: "d1" });
-for (const k of ["SUPPORT_AGENT_ENABLED", "ANTHROPIC_API_KEY", "SUPPORT_AGENT_MODEL"]) delete process.env[k];
+for (const k of ["SUPPORT_AGENT_ENABLED", "ANTHROPIC_API_KEY", "SUPPORT_AGENT_MODEL", "ZOHO_SMTP_PASS"]) delete process.env[k];
 globalThis.fetch = (async (input: RequestInfo | URL) => {
   throw new Error(`unexpected network call in support test: ${String(input)}`);
 }) as typeof fetch;
@@ -503,6 +503,110 @@ const model = (answer: string | null | Error) => {
   assert.deepEqual(cols2, cols, "0019 alone builds the same table as 0001");
   const idx = bare.prepare(`SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='SupportMessages'`).all() as { name: string }[];
   assert.ok(idx.some((i) => i.name === "support_messages_client_at"));
+}
+
+// ===== 12. review finding 6: a long channel shows its NEWEST messages, an old thread can still be replied to, and
+// only messages that were shown are marked read
+{
+  Log.setSupportLogSink(() => {});
+  const { raw, A, B } = await fresh();
+  const base = Date.UTC(2026, 11, 1, 0, 0, 0);
+  const total = Chat.CHANNEL_SHOW + 20;
+  const made = await createRecords(
+    TABLES.supportMessages(),
+    Array.from({ length: total }, (_, i) => ({ ClientId: A, Author: "client", Kind: "message", Body: `long channel message ${i}`, At: new Date(base + i * 60_000).toISOString(), ClientReadAt: new Date(base).toISOString() })),
+  );
+  assert.equal(made.length, total);
+  const shown = await Chat.adminThread(A);
+  assert.equal(shown.length, Chat.CHANNEL_SHOW);
+  assert.equal(shown.at(-1)?.fields.Body, `long channel message ${total - 1}`, "the newest message is shown");
+  assert.equal(shown[0].fields.Body, `long channel message 20`, "the oldest 20 fall outside the window, not the newest");
+  assert.deepEqual((await Chat.clientThread(Chat.scopeFor(A))).map((m) => m.id), shown.map((m) => m.id), "the client sees the same window");
+
+  // Replying to a thread older than the window works (the parent is looked up by id and channel), another channel's does not.
+  const oldest = made.find((m) => m.fields.Body === "long channel message 0")!;
+  must(await Chat.postAsBasem(A, { body: "Replying to your first message.", parentId: oldest.id }, new Date(base + total * 60_000)));
+  const otherChannel = must(await Chat.postAsClient(Chat.scopeFor(B), { body: "B's own message" }, t()));
+  const cross = await Chat.postAsBasem(A, { body: "wrong channel", parentId: otherChannel.message.id }, t());
+  assert.equal(cross.ok, false, "a parent from another channel is refused");
+
+  // A message that arrives after the page loaded is not marked read; nor are the 20 older ones nobody was shown.
+  const late = await createRecords(TABLES.supportMessages(), [{ ClientId: A, Author: "client", Kind: "message", Body: "arrived after the page loaded", At: new Date(base + (total + 5) * 60_000).toISOString() }]);
+  const marked = await Chat.markReadByAdmin(A, new Date(base + (total + 6) * 60_000), shown);
+  assert.equal(marked, Chat.CHANNEL_SHOW, "exactly the shown unread messages are marked");
+  const unreadNow = rows(raw).filter((r) => r.ClientId === A && r.Author === "client" && !r.AdminReadAt).map((r) => r.Body);
+  assert.equal(unreadNow.length, 21);
+  assert.ok(unreadNow.includes("arrived after the page loaded"), "the late message stays unread");
+  assert.ok(unreadNow.includes("long channel message 0"), "a message never shown stays unread");
+  assert.ok(late[0]);
+  console.log("ok 12 newest messages shown, old threads replyable, only shown messages marked read");
+}
+
+// ===== 13. review finding 7: a hand-off emails Basem the client code and a link, never the message text, once per open hand-off
+{
+  const { A, B } = await fresh();
+  const sent: { subject: string; text: string }[] = [];
+  const notify = async (subject: string, text: string) => {
+    sent.push({ subject, text });
+    return true;
+  };
+  const events: Record<string, unknown>[] = [];
+  Log.setSupportLogSink((e) => events.push(e as unknown as Record<string, unknown>));
+  const say = async (clientId: string, body: string, deps: Parameters<typeof Agent.respondToClientMessage>[2] = {}) => {
+    const scope = Chat.scopeFor(clientId);
+    const m = must(await Chat.postAsClient(scope, { body }, t()));
+    return Agent.respondToClientMessage(scope, m.message, { notify, now: t(), ...deps });
+  };
+
+  const secret = "my roof access code is 4471, gate is on the left";
+  const first = await say(A, secret);
+  assert.equal(first.handoff, true);
+  assert.equal(first.notified, true);
+  assert.equal(sent.length, 1, "the first hand-off emails Basem");
+  assert.equal(sent[0].subject, "[GrowVera] Support chat: C-AAAAAA is waiting for you");
+  assert.ok(sent[0].text.includes("/admin/support/C-AAAAAA"), "the email links the channel");
+  assert.ok(!sent[0].text.includes("4471") && !sent[0].text.includes("roof") && !sent[0].subject.includes("roof"), "the message text is not in the email");
+
+  // While that hand-off is unread, a second message in the same channel does not email again.
+  const second = await say(A, "also, the dog is friendly");
+  assert.equal(second.handoff, true);
+  assert.equal(second.notified, false);
+  assert.equal(sent.length, 1, "no second email while the first hand-off is unread");
+
+  // Once Basem has read the channel, the next hand-off emails again. Another client's hand-off emails on its own.
+  await Chat.markReadByAdmin(A, t());
+  assert.equal((await say(A, "how much will the next month cost?")).notified, true, "a guarded topic hand-off emails too");
+  assert.equal((await say(B, "hello from B")).notified, true);
+  assert.equal(sent.length, 3);
+  assert.equal(sent[2].subject, "[GrowVera] Support chat: C-BBBBBB is waiting for you");
+
+  // A failed or throwing email is reported as not notified, and the client's reply still goes in.
+  await Chat.markReadByAdmin(B, t());
+  const failed = await say(B, "second question", { notify: async () => { throw new Error("smtp down"); } });
+  assert.equal(failed.notified, false);
+  assert.ok(failed.reply, "the hand-off reply is still posted");
+
+  // An answered message and a thread Basem is already in send no email.
+  await Chat.markReadByAdmin(B, t());
+  const answered = await say(B, "where do I see my services?", { enabled: true, model: model("Your services are listed on the portal home page.") });
+  assert.equal(answered.handoff, false);
+  assert.equal(answered.notified, false);
+  const before = sent.length;
+  const root = must(await Chat.postAsClient(Chat.scopeFor(B), { body: "thread with Basem" }, t()));
+  must(await Chat.postAsBasem(B, { body: "I'm on it.", parentId: root.message.id }, t()));
+  const reply = must(await Chat.postAsClient(Chat.scopeFor(B), { body: "thanks", parentId: root.message.id }, t()));
+  assert.equal((await Agent.respondToClientMessage(Chat.scopeFor(B), reply.message, { notify, now: t() })).source, "basem-active");
+  assert.equal(sent.length, before, "no email when Basem is already in the thread");
+
+  // The log line says only whether the email went out.
+  const alerts = events.filter((e) => e.event === "handoff_alert");
+  assert.ok(alerts.length >= 4);
+  assert.ok(!JSON.stringify(events).includes("4471"), "no message text in any log event");
+  Log.setSupportLogSink(() => {});
+
+  // The site path: the client action calls the agent without a notify override, so notifyFounder is used.
+  assert.match(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/lib/support/agent.ts"), "utf8"), /\(deps\.notify \?\? notifyFounder\)/);
+  console.log("ok 13 hand-off emails Basem the client code and a link, no message text, once per open hand-off");
 }
 
 setD1ForTests(null);

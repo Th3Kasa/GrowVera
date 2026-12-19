@@ -21,7 +21,7 @@ export default async function ClientChannelPage(props: { params: Promise<{ clien
   if (!client) notFound();
   const msgs = await adminThread(client.id);
   const unreadIds = new Set(msgs.filter(isUnreadForAdmin).map((m) => m.id));
-  await markReadByAdmin(client.id); // after the list is built, so "New" badges still show on this visit
+  await markReadByAdmin(client.id, new Date(), msgs); // after the list is built, so "New" badges still show; only what is shown
   return (
     <div style={{ background: "var(--color-bg)", minHeight: "100vh", paddingTop: "clamp(5rem,8vw,6rem)", paddingBottom: "4rem" }}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

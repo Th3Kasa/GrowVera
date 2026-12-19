@@ -11,13 +11,16 @@
  *   2. vetReply: a model reply with a price, refund, guarantee, date, or a phone or email that is not ours is dropped.
  *   3. an "UNSURE" reply, an error, or an empty reply all hand off.
  * A hand-off is a message of Kind "handoff" saying "I've flagged this for Basem", which shows in /admin/support.
+ * Basem is also emailed (notifyFounder) with the client code and a link to the channel, never the message text, once per
+ * open hand-off: while an earlier hand-off in the channel is still unread, a new one does not email again.
  *
  * Logging: supportLog only. No message body, no model answer, no model error text is ever logged.
  */
-import { SITE } from "../site";
+import { SITE, SITE_URL } from "../site";
 import { SERVICES, type ServiceKey } from "../delivery/services";
 import { getClient, listEngagements, listStageRows } from "../clientCrm";
 import { hasContactPattern } from "../foundingStages";
+import { notifyFounder } from "../notify";
 import { ASSISTANT_LABEL, adminThread, postAssistant, type ClientScope, type MessageRec } from "./chat";
 import { knowledgeText } from "./knowledge";
 import { supportLog } from "./log";
@@ -155,6 +158,8 @@ export interface AgentDeps {
   /** Overrides the env-built model (tests). null = none configured. */
   model?: SupportModel | null;
   now?: Date;
+  /** Overrides notifyFounder (tests). */
+  notify?: (subject: string, text: string) => Promise<boolean>;
 }
 export interface AgentResult {
   reply: MessageRec | null;
@@ -162,6 +167,24 @@ export interface AgentResult {
   /** disabled | no-model | guard | model | filter | unsure | error | basem-active | skipped */
   source: string;
   reason?: string;
+  /** true when Basem was emailed about this hand-off. */
+  notified?: boolean;
+}
+
+/** The hand-off email to Basem: the client code and a link only. The client's words stay in the admin inbox. */
+export function handoffAlert(clientCode: string | null): { subject: string; text: string } {
+  const who = clientCode ?? "a client";
+  const link = clientCode ? `${SITE_URL}/admin/support/${encodeURIComponent(clientCode)}` : `${SITE_URL}/admin/support`;
+  return {
+    subject: `[GrowVera] Support chat: ${who} is waiting for you`,
+    text: [
+      `The support assistant handed a portal chat message from ${who} to you. The client has been told you will reply in the chat.`,
+      "",
+      `Open the channel: ${link}`,
+      "",
+      "The message itself is not in this email. Read it in the admin inbox.",
+    ].join("\n"),
+  };
 }
 
 async function transcriptFor(scope: ClientScope, rootId: string): Promise<string> {
@@ -182,16 +205,30 @@ export async function respondToClientMessage(scope: ClientScope, message: Messag
   if (f.ClientId !== scope.clientId || f.Author !== "client") return { reply: null, handoff: false, source: "skipped" };
   const rootId = f.ParentId || message.id;
 
+  // Hand-offs in this channel still unread by Basem before this message: if there is one, he has already been emailed.
+  let alreadyFlagged = false;
   const post = async (body: string, kind: "message" | "handoff", source: string, reason?: string): Promise<AgentResult> => {
     const made = await postAssistant(scope, body, kind, rootId, now);
     const reply = made.ok ? made.message : null;
     supportLog({ event: kind === "handoff" ? "agent_handoff" : "agent_answered", clientId: scope.clientId, source, reason, chars: body.length });
-    return { reply, handoff: kind === "handoff", source, reason };
+    let notified = false;
+    if (kind === "handoff" && reply && !alreadyFlagged) {
+      try {
+        const client = await getClient(scope.clientId);
+        const alert = handoffAlert(client?.fields.ClientId ?? null);
+        notified = await (deps.notify ?? notifyFounder)(alert.subject, alert.text);
+      } catch {
+        notified = false;
+      }
+      supportLog({ event: "handoff_alert", clientId: scope.clientId, sent: notified });
+    }
+    return { reply, handoff: kind === "handoff", source, reason, notified };
   };
 
   try {
     // If Basem has already replied in this thread he is handling it; the assistant stays out.
     const thread = await adminThread(scope.clientId);
+    alreadyFlagged = thread.some((m) => m.fields.ClientId === scope.clientId && m.fields.Kind === "handoff" && !m.fields.AdminReadAt);
     if (thread.some((m) => m.fields.ClientId === scope.clientId && (m.id === rootId || m.fields.ParentId === rootId) && m.fields.Author === "basem")) {
       return { reply: null, handoff: false, source: "basem-active" };
     }

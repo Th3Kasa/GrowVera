@@ -8,7 +8,7 @@
 import { redactContactDeep } from "../foundingStages";
 
 export interface SupportLogEvent {
-  event: "message_posted" | "messages_read" | "agent_answered" | "agent_handoff" | "agent_error";
+  event: "message_posted" | "messages_read" | "agent_answered" | "agent_handoff" | "agent_error" | "handoff_alert";
   /** The Clients row id (a record id, not a name or contact detail). */
   clientId?: string;
   author?: "client" | "basem" | "assistant";
@@ -21,6 +21,8 @@ export interface SupportLogEvent {
   reason?: string;
   /** The error class name only (never its message, which could echo the prompt). */
   errorName?: string;
+  /** handoff_alert: whether the email to Basem went out. */
+  sent?: boolean;
 }
 
 type Sink = (e: SupportLogEvent) => void;
