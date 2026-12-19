@@ -21,6 +21,7 @@ import { AUD_NOTE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
 import { GUIDE_ROUTES, SERVICE_ROUTES } from "../src/lib/site.ts";
+import { BLOG_POSTS, HAS_APPROVED_POST } from "../src/lib/blog.ts";
 import { SERVICES, SERVICES_HUB } from "../src/lib/services.ts";
 import { NAV_HREFS } from "../src/lib/navigation.ts";
 import { visibleText } from "../src/lib/claims.ts";
@@ -391,7 +392,7 @@ if (sitemap.response.status !== 200 || !sitemap.response.headers.get("content-ty
 for (const url of [
   "https://www.growvera.com.au",
   "https://www.growvera.com.au/audit",
-  ...[SERVICES_HUB.path, ...SERVICE_ROUTES, "/blog"].map((p) => `https://www.growvera.com.au${p}`),
+  ...[SERVICES_HUB.path, ...SERVICE_ROUTES, ...(HAS_APPROVED_POST ? ["/blog"] : [])].map((p) => `https://www.growvera.com.au${p}`),
   "https://www.growvera.com.au/how-we-check",
   "https://www.growvera.com.au/privacy",
   "https://www.growvera.com.au/terms",
@@ -403,7 +404,7 @@ for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`))
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
-if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + SERVICE_ROUTES.length + 1 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + SERVICE_ROUTES.length + (HAS_APPROVED_POST ? 1 : 0) + BLOG_POSTS.filter((p) => p.approved).length + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
@@ -414,8 +415,8 @@ for (const path of [...sitemap.body.matchAll(/<loc>https:\/\/www\.growvera\.com\
   if (/href="\/pricing[#"]/.test(body)) fail(`${path} links to /pricing`);
 }
 
-// /blog is the blog session's page: it is expected in the sitemap and must answer 200 once that work is merged.
-await expectIndexable("/blog", "https://www.growvera.com.au/blog");
+// /blog is indexable and in the sitemap only once a blog post is approved (src/lib/blog.ts); until then it is noindex.
+if (HAS_APPROVED_POST) await expectIndexable("/blog", "https://www.growvera.com.au/blog");
 
 const icon = await fetch(base + "/favicon.ico");
 const iconType = icon.headers.get("content-type") || "";

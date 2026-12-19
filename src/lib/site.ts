@@ -2,6 +2,7 @@ import { freeCheckLive } from "./freeCheck";
 import type { Metadata } from "next";
 import { formatAudWords, getOffer, paidAuditEnabled } from "./tiers";
 import { INDUSTRIES } from "./landing/industries";
+import { BLOG_POSTS, HAS_APPROVED_POST } from "./blog";
 
 /**
  * Canonical origin for metadata, sitemap, robots and JSON-LD.
@@ -131,7 +132,6 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/services/seo-aeo-geo": "2026-12-18",
   "/services/website-landing-pages": "2026-12-18",
   "/services/job-booking-system": "2026-12-18",
-  "/blog": "2026-12-18",
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
@@ -148,6 +148,10 @@ export const ROUTE_LASTMOD: Record<string, string> = {
   "/installer-marketing-cost-australia": "2026-12-16",
   "/cost-per-booked-quote-visit": "2026-12-16",
   "/facebook-ads-for-solar-installers": "2026-12-16",
+  // /blog is in the sitemap only once a post is approved; its lastmod is the newest approved post.
+  ...(HAS_APPROVED_POST ? { "/blog": BLOG_POSTS.filter((post) => post.approved).map((post) => post.updated).sort().reverse()[0] } : {}),
+  // Approved blog posts: lastmod is the post's own updated date.
+  ...Object.fromEntries(BLOG_POSTS.filter((post) => post.approved).map((post) => [post.href, post.updated])),
 };
 
 /**
@@ -171,7 +175,6 @@ export const INDEXABLE_ROUTES = [
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
   { path: "/services", changeFrequency: "monthly", priority: 0.9 },
   ...SERVICE_ROUTES.filter((path) => path !== "/services").map((path) => ({ path, changeFrequency: "monthly" as const, priority: 0.8 })),
-  { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
@@ -180,6 +183,9 @@ export const INDEXABLE_ROUTES = [
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
   // Industry pages: one static route per installer (src/lib/landing/industries.ts).
   ...INDUSTRIES.map((industry) => ({ path: industry.path, changeFrequency: "monthly" as const, priority: 0.6 })),
+  ...(HAS_APPROVED_POST ? [{ path: "/blog", changeFrequency: "weekly" as const, priority: 0.7 }] : []),
+  // Approved blog posts (src/lib/blog.ts, approved: true).
+  ...BLOG_POSTS.filter((post) => post.approved).map((post) => ({ path: post.href, changeFrequency: "monthly" as const, priority: 0.5 })),
   // Approved guide pages (WS5).
   ...GUIDE_ROUTES.filter((guide) => guide.approved).map((guide) => ({ path: guide.path, changeFrequency: "monthly" as const, priority: 0.5 })),
 ] as const;
