@@ -13,7 +13,8 @@
  * fails the admin check can invite or reissue; sending is off unless PORTAL_INVITE_SEND is exactly "on" (unset, empty
  * and wrong values all refuse invite and reissue before any write); one login per email and per client, enforced by unique
  * indexes, so a double submit makes one login, and a failed read refuses the create; passkey sign-in options answer 503
- * from the route and store nothing while the portal is off, and are limited per address while on. Test names only: no
+ * from the route and store nothing while the portal is off, and are limited per address while on; the guide matches the
+ * portal (QR code drawn on our side, guide linked from Support, /guides/ noindex). Test names only: no
  * real client data.
  *
  *   npm run portal:test
@@ -517,6 +518,50 @@ const form = (o: Record<string, string>) => {
   assert.ok(!logged.some((l) => l.includes("[notify]")), "sendEmail was never called (it logs [notify] when there is no SMTP password)");
   assert.equal(fetchCalls, 0, "no network call");
   out(`ok 12 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
+}
+
+// ===== 13. the guide matches the portal: QR code drawn on our side, guide linked from Support, no promise of a missing screen
+{
+  const { qrSvg } = await import("../src/lib/portalQr");
+  const { create } = await import("qrcode/lib/core/qrcode");
+  const { GUIDE_URL_PATH } = await import("./generate-portal-guide");
+  const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+
+  // The QR code: one square per dark module, the same every time, and nothing in it that points outside the page.
+  const otpauth = "otpauth://totp/GrowVera:qr%40test.example?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=GrowVera&algorithm=SHA1&digits=6&period=30";
+  const svg = qrSvg(otpauth);
+  const { modules } = create(otpauth, { errorCorrectionLevel: "M" });
+  let dark = 0;
+  for (let r = 0; r < modules.size; r++) for (let c = 0; c < modules.size; c++) if (modules.get(r, c)) dark++;
+  assert.equal((svg.match(/h1v1h-1z/g) ?? []).length, dark, "one square per dark module");
+  assert.match(svg, new RegExp(`viewBox="0 0 ${modules.size + 8} ${modules.size + 8}"`), "4-module quiet zone on each side");
+  assert.equal(qrSvg(otpauth), svg, "the same code every time");
+  assert.ok(!svg.includes("JBSWY3DP") && !svg.includes("otpauth"), "the secret is drawn, not written into the SVG as text");
+  assert.deepEqual(svg.match(/https?:\/\/[^"]+/g), ["http://www.w3.org/2000/svg"], "no URL in the SVG except its namespace");
+  const qrSrc = src("src/lib/portalQr.ts");
+  assert.match(qrSrc, /from "qrcode\/lib\/core\/qrcode"/, "only the pure encoder is imported");
+  assert.doesNotMatch(qrSrc.replace("http://www.w3.org/2000/svg", ""), /from "qrcode"|require\(|fetch\(|https?:\/\//, "no main entry, no fetch, no outside address (the SVG namespace aside)");
+  const twoStep = src("src/app/portal/setup/2fa/page.tsx");
+  assert.match(twoStep, /qrSvg\(setup\.otpauth/, "the two-step page draws the QR code from the setup link");
+  assert.doesNotMatch(twoStep, /https?:\/\//, "the two-step page calls no outside address");
+
+  // Support links the guide, at the path the PDF is served from.
+  assert.equal(Invite.GUIDE_PATH, GUIDE_URL_PATH);
+  assert.match(src("src/app/portal/support/page.tsx"), /href=\{GUIDE_PATH\}/, "the Support page links the guide");
+
+  // The guide's words: each claim is backed by a screen, and the two promises with no screen behind them are gone.
+  const guide = src("ops/portal-guide/guide.md");
+  assert.match(guide, /scan the square code \(QR code\) shown on the portal page/);
+  assert.match(guide, /\*\*Support\*\*: how to reach us, and this guide to download again/);
+  assert.doesNotMatch(guide, /lock the account/, "no page can lock an account yet");
+  assert.doesNotMatch(guide, /using one of your recovery codes/, "no page sets up a new authenticator app");
+  assert.match(guide, /contact us and we will reset your two-step sign-in/);
+  assert.doesNotMatch(src("src/app/portal/PasskeyButtons.tsx"), /add one later/i, "no page adds a passkey later");
+  assert.ok(Buffer.from(Pdf.GUIDE_PDF_BASE64, "base64").includes(Buffer.from("%PDF")), "the rebuilt guide is a PDF");
+
+  // /guides/ is kept out of search results by a header rule (static files on the Worker get next.config.ts headers).
+  assert.match(src("next.config.ts"), /source: "\/guides\/:path\*", headers: \[\{ key: "X-Robots-Tag", value: "noindex, nofollow" \}\]/);
+  out(`ok 13 guide matches the portal: QR code drawn locally (${dark} modules, no outside address), guide linked from Support, two unbacked promises removed, /guides/ noindex`);
 }
 
 setD1ForTests(null);
