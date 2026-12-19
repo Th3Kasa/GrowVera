@@ -114,6 +114,7 @@ jobs:
           PUBLIC_ENGINES: ${{ vars.PUBLIC_ENGINES }}
           PAID_AUDIT_ENABLED: ${{ vars.PAID_AUDIT_ENABLED }}
           FREE_CHECK_LIVE: ${{ vars.FREE_CHECK_LIVE }}
+          PAY_INVOICE_ENABLED: ${{ vars.PAY_INVOICE_ENABLED }}
           NEXT_PUBLIC_SITE_URL: https://www.growvera.com.au
         run: npm run deploy:vinext:production
       # The production Worker has no workers.dev URL, so the only public check is

@@ -35,7 +35,7 @@ export default function ThreeChecks() {
         </ol>
         <div style={{ ...card, marginTop: "1.5rem", maxWidth: "48rem" }}>
           <h2 id="hwc-how" style={{ ...h2, fontSize: "1.25rem", marginBottom: "0.75rem" }}>How is each check done?</h2>
-          <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6 }}>
+          <ul style={{ margin: 0, listStyle: "disc", paddingLeft: "1.25rem", display: "grid", gap: "0.6rem", fontSize: "0.98rem", color: "var(--color-text-body)", lineHeight: 1.6 }}>
             <li>The website check reads your public pages and records which parts of the enquiry path are present and which are missing.</li>
             <li>The Google check puts your rating and review count beside the same figures for nearby installers.</li>
           </ul>

@@ -11,16 +11,19 @@ import { readFileSync } from "node:fs";
  * started with: the Full Audit button, price, JSON-LD offer, /buy redirect and
  * checkout 503 are checked against it.
  */
-import { findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims.ts";
+import { FOUNDER_PROFILE_URLS, findBannedClaims, findNamedBannedPhrases, formatClaimHits } from "../src/lib/claims.ts";
 import { paidAuditEnabled } from "../src/lib/tiers.ts";
 import { ANSWER_ENGINES } from "../src/lib/answerEngines.ts";
 import { INDUSTRIES, RULES_SENTENCE, getIndustry } from "../src/lib/landing/industries.ts";
 import { findClinicIssues } from "../src/lib/clinicRules.ts";
 import { SAMPLE_CAPTION } from "../src/lib/samplePreview.ts";
-import { AUD_NOTE, MIN_TERM_LINE } from "../src/lib/plans.ts";
+import { AUD_NOTE } from "../src/lib/plans.ts";
 import { SCORECARD_SAMPLE } from "../src/lib/samplePreview.ts";
 import { industryPath } from "../src/lib/landing/industries.ts";
-import { GUIDE_ROUTES } from "../src/lib/site.ts";
+import { GUIDE_ROUTES, SERVICE_ROUTES } from "../src/lib/site.ts";
+import { BLOG_POSTS, HAS_APPROVED_POST } from "../src/lib/blog.ts";
+import { SERVICES, SERVICES_HUB } from "../src/lib/services.ts";
+import { NAV_HREFS } from "../src/lib/navigation.ts";
 import { visibleText } from "../src/lib/claims.ts";
 
 /** Copy the pages in scope must not show. The retired Full AI Visibility Audit may not appear anywhere, /terms included (its clause was removed 10 Dec 2026). */
@@ -134,18 +137,28 @@ try {
 } catch (error) {
   fail(`jsonld parse ${error}`);
 }
-if (!nav || !nav[0].includes("Get my free Scorecard")) fail("navbar button is not Get my free Scorecard");
+// The header button is Talk to Basem (plan 2026-12-19); the old "Get my free Scorecard" header button was dropped.
+if (!nav || !nav[0].includes(">Talk to Basem<")) fail("navbar button is not Talk to Basem");
+if (nav && nav[0].includes("Get my free Scorecard")) fail("navbar still has the Get my free Scorecard button");
+// The menu panels are in the server HTML (hidden until opened), so every nav link must be in the header markup.
+for (const href of NAV_HREFS) if (!nav || !nav[0].includes(`href="${href}"`)) fail(`navbar missing ${href}`);
+if (nav && /href="\/(?:how-we-check|seo-vs-ai-search)"/.test(nav[0])) fail("navbar still links to How It Works or SEO vs AI (moved to the footer)");
 if (nav && /href="\/ai-visibility\/industries"/.test(nav[0])) fail("navbar still links to Industries (removed from the nav)");
 if (!nav || !nav[0].includes('href="/book"')) fail("navbar missing the Talk to Basem link to /book");
 if (nav && nav[0].includes("Free audit")) fail("navbar still says Free audit");
 
 const audit = await expectIndexable("/audit", "https://www.growvera.com.au/audit");
-const pricing = await expectIndexable("/packages", "https://www.growvera.com.au/packages");
-// The old /pricing URL is a permanent redirect to /packages (next.config.ts, 17 Dec 2026).
-{
-  const old = await fetch(base + "/pricing", { redirect: "manual" });
-  const to = old.headers.get("location") || "";
-  if (![301, 308].includes(old.status) || new URL(to, base).pathname !== "/packages") fail(`/pricing is not a permanent redirect to /packages: ${old.status} ${to}`);
+// The services hub and the six service pages replaced /packages (19 Dec 2026). Each is checked like the old pricing page was.
+const hub = await expectIndexable(SERVICES_HUB.path, `https://www.growvera.com.au${SERVICES_HUB.path}`);
+const servicePages = [];
+for (const service of SERVICES) servicePages.push([service.path, await expectIndexable(service.path, `https://www.growvera.com.au${service.path}`)]);
+const pricingPages = [["/services", hub], ...servicePages];
+const pricing = pricingPages.map(([, html]) => html).join("\n");
+// /pricing and /packages are each one permanent hop to /services (next.config.ts), and /services itself does not redirect.
+for (const old of ["/pricing", "/packages"]) {
+  const response = await fetch(base + old, { redirect: "manual" });
+  const to = response.headers.get("location") || "";
+  if (![301, 308].includes(response.status) || new URL(to, base).pathname !== "/services") fail(`${old} is not a permanent redirect to /services: ${response.status} ${to}`);
 }
 const book = (await text("/book")).body;
 // /book: one H1, the Pick a time link to the calendar, the calendar card's "Open calendar in new tab" link, and the loading skeleton in the calendar component.
@@ -190,23 +203,21 @@ for (const path of ["/privacy", "/terms", "/disclaimer"]) {
   if (!paidAudit && /Full Audit ·|#full-audit/.test(body)) fail(`${path} links to the Full Audit while PAID_AUDIT_ENABLED is off`);
 }
 if (/fix sprint|\/buy\/sprint/i.test(home + audit + pricing)) fail("public pages mention the Fix Sprint");
-if (!/href="\/packages"[^>]*>See the packages</.test(audit)) fail("audit page missing the See the packages link");
+if (!/href="\/services"[^>]*>See the services</.test(audit)) fail("audit page missing the See the services link");
 if (/ACL rights apply|Prices have no GST/.test(audit)) fail("audit page still has the cold price disclaimer");
 if (/refund/i.test(audit)) fail("audit page mentions refunds");
 // No package price is shown (Webco-style rebuild, owner 17 Dec 2026), so the "price shown is what you pay" GST line is gone too.
-if (pricing.includes("the price shown is what you pay")) fail("packages page still has the GST line for a shown price");
-if (!pricing.includes("Price set in your written scope")) fail("packages page missing the written-scope price line");
+for (const [path, html] of pricingPages) if (html.includes("the price shown is what you pay")) fail(`${path} has the GST line for a shown price`);
 // Home shows no plan price (Founding Offer, 16 Dec 2026: price agreed at the first meeting), so no GST line there.
 // Owner decision 9 Dec 2026 (docs/deliverable-check.md), plan renamed 10 Dec 2026: 16 Dec 2026 pivot: Scorecard $0 · Booked $990 · Booked Plus $1,650 · Booked Ultra $2,950, all a month.
 // Package prices ($990, $1,650, $2,950 in src/lib/tiers.ts) stay internal: never on a public page (owner, 17 Dec 2026).
-if (!pricing.includes(MIN_TERM_LINE)) fail(`packages page missing ${MIN_TERM_LINE}`);
-for (const [name, html] of [["packages", pricing], ["home", home], ["audit", audit], ["/book", book]]) {
+for (const [name, html] of [...pricingPages, ["home", home], ["audit", audit], ["/book", book]]) {
   if (/\$\s?(?:990|1,?650|2,?950)(?![\d,])/.test(html)) fail(`${name} page shows a package price`);
   if (/href="\/pricing[#"]/.test(html)) fail(`${name} page still links to /pricing`);
 }
 // Owner, 16 Dec 2026: no "no GST added" label on prices.
-if (/no GST added/i.test(pricing)) fail('pricing page still says "no GST added"');
-for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audit], ["/book", book]]) {
+for (const [path, html] of pricingPages) if (/no GST added/i.test(html)) fail(`${path} still says "no GST added"`);
+for (const [name, html] of [...pricingPages, ["home", home], ["audit", audit], ["/book", book]]) {
   for (const old of ["$79", "$149", "$249", "$250", "$590", "$790", "Custom price", "Full AI Visibility Audit"]) {
     if (html.includes(old)) fail(`${name} page still shows the old price or plan ${old}`);
   }
@@ -215,44 +226,54 @@ for (const [name, html] of [["pricing", pricing], ["home", home], ["audit", audi
   // While PAID_AUDIT_ENABLED is off, the legacy audit price and the "Contact us" line stay off every public page.
   if (!paidAudit && (html.includes("$537") || html.includes("Contact us"))) fail(`${name} shows $537 or "Contact us" while PAID_AUDIT_ENABLED is off`);
 }
-if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(pricing)) fail("pricing page has a checkout control");
+for (const [path, html] of pricingPages) if (/buy\.stripe\.com|Buy now|id="full-audit"|\/api\/checkout/.test(html)) fail(`${path} has a checkout control`);
 const plannedOnly = /WordPress|schema snippets|email support|listings clean-up|pieces a month|readiness scan|monthly review call|implement the fixes|content plan|Q&A pack|available now|coming soon/i;
-for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing]]) {
+for (const [name, html] of [["home", home], ["audit", audit], ...pricingPages]) {
   if (plannedOnly.test(html)) fail(`${name} still states a planned-only inclusion`);
 }
-if (!pricing.includes(">Talk to Basem</a>")) fail("pricing page missing the Talk to Basem booking call");
-if (!pricing.includes("Compare the packages")) fail("pricing page missing the comparison heading");
-if ((pricing.match(/data-stacked-plan=/g) || []).length !== 4) fail("pricing page must render the four stacked plan cards below 768px");
-if (/swipe/i.test(pricing)) fail("pricing page has a swipe note");
-if (!pricing.includes('href="/book"')) fail("pricing page missing the /book link");
-if (!pricing.includes('href="/audit#check"')) fail("pricing page missing the free Scorecard link to /audit#check");
-for (const [name, html] of [["home", home], ["audit", audit], ["pricing", pricing], ["/book", book]]) {
+for (const [path, html] of pricingPages) {
+  if (!/>Talk to Basem(?:<svg[\s\S]*?<\/svg>)?<\/a>/.test(html)) fail(`${path} missing the Talk to Basem booking call`);
+  if (/swipe/i.test(html)) fail(`${path} has a swipe note`);
+  // The hub books with a plain /book link; each service page books with its own ?service= link, which /book reads.
+  const bookHref = path === "/services" ? 'href="/book"' : `href="/book?service=${path.split("/").pop()}"`;
+  if (!html.includes(bookHref)) fail(`${path} missing ${bookHref}`);
+  if ((html.match(/<h1\b/g) || []).length !== 1) fail(`${path} h1 count`);
+  if (path !== "/services" && !html.includes('href="/services"')) fail(`${path} does not link back to /services`);
+}
+for (const [name, html] of [["home", home], ["audit", audit], ...pricingPages, ["/book", book]]) {
   if (/\bsalary\b|\baward wage|appointment setter|hire an admin/i.test(html)) fail(`${name} makes a salary comparison`);
 }
 {
-  const blocks = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
-  if (blocks.length < 1) fail("pricing page missing jsonld");
-  if (blocks.some((block) => /"price":"?(?:990|1650|2950)\b/.test(block))) fail("packages JSON-LD carries a package price");
-  for (const block of blocks) {
-    // No package price in the JSON-LD (17 Dec 2026); never ratings, reviews or a retired price.
-    if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail("pricing JSON-LD has a review, a rating or a retired price");
+  const siteWideBlock = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1])[0];
+  for (const [path, html] of pricingPages) {
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+    if (blocks.length < 1) fail(`${path} missing jsonld`);
+    if (blocks.some((block) => /"price":"?(?:990|1650|2950)\b/.test(block))) fail(`${path} JSON-LD carries a package price`);
+    for (const block of blocks) {
+      // No package price in the JSON-LD (17 Dec 2026); never ratings, reviews or a retired price. No page-level Offer.
+      if (/"@type":"(?:AggregateRating|Review)"|"price":"(?:79|149|249|250|537|590|790)"/.test(block)) fail(`${path} JSON-LD has a review, a rating or a retired price`);
+      // The root layout block (first on every page) carries the free $0 Scorecard Offer. Only page-level blocks must have no Offer.
+      if (block !== siteWideBlock && /"@type":"Offer"/.test(block)) fail(`${path} JSON-LD carries an Offer`);
+    }
+    if (html.includes("GrowVera | GrowVera")) fail(`${path} title duplicated`);
   }
-  if (pricing.includes("GrowVera | GrowVera")) fail("pricing title duplicated");
 }
 const footer = home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
 if (!footer.includes("Helping Australian Solar &amp; Battery and HVAC installers")) fail("footer audience");
 if (!/©\s*\d{4} GrowVera · ABN 50 329 139 726/.test(footer)) fail("footer bottom bar (ABN line)");
 // Identity and GST strings removed from every public page (owner commitments, 9 Dec 2026).
-for (const path of ["/", "/packages", "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
+for (const path of ["/", "/services", ...SERVICE_ROUTES.filter((p) => p !== "/services"), "/audit", "/book", "/how-we-check", "/seo-vs-ai-search", ...INDUSTRIES.map((i) => industryPath(i.slug))]) {
   const { body } = await text(path);
   if (/Sole trader|sole trader|Not registered for GST|Online only|online only|No street address is published/.test(body)) fail(`${path} shows a removed identity or GST line`);
 }
-if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(footer)) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
-if (!footer.includes('href="/packages"')) fail("footer missing packages");
+// The founder's own LinkedIn link is allowed, by its exact address only (src/lib/claims.ts, FOUNDER_PROFILE_URLS).
+if (/MORKOS|BASEM EZZAT|Business name registration not confirmed|registered business name/i.test(FOUNDER_PROFILE_URLS.reduce((html, url) => html.replaceAll(`href="${url}"`, ""), footer))) fail("footer publishes a legal name, a registration placeholder, or a business-name claim");
+for (const path of ["/services", ...SERVICE_ROUTES]) if (!footer.includes(`href="${path}"`)) fail(`footer missing ${path}`);
+if (/href="\/(?:packages|pricing)"/.test(footer)) fail("footer still links to /packages or /pricing");
+for (const path of ["/how-we-check", "/seo-vs-ai-search"]) if (!footer.includes(`href="${path}"`)) fail(`footer missing ${path}`);
 if (/Sydney, Australia/.test(footer)) fail("footer publishes a street-style location");
 if (!footer.includes('href="tel:+61287766399"')) fail("footer missing the business phone link");
 if ([...footer.matchAll(/href="tel:([^"]*)"/g)].some((m) => m[1] !== "+61287766399")) fail("footer has a tel: link other than the business phone");
-if (!/<nav[\s\S]*?href="\/packages"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing Packages");
 
 // Payment gate on the live routes.
 const buy = await fetch(base + "/buy/audit", { redirect: "manual" });
@@ -311,11 +332,10 @@ const howWeCheck = await expectIndexable("/how-we-check", "https://www.growvera.
   if (!howWeCheck.includes("AI assistants")) fail("/how-we-check missing the generic engine wording");
   if (!paidAudit && /Full Audit ·|#full-audit/.test(howWeCheck)) fail("/how-we-check links to the Full Audit while PAID_AUDIT_ENABLED is off");
 }
-if (!/<nav[\s\S]*?href="\/how-we-check"[\s\S]*?<\/nav>/.test(home)) fail("navbar missing How we check");
 if (!/<footer[\s\S]*?href="\/how-we-check"[\s\S]*?<\/footer>/.test(home)) fail("footer missing How we check");
 if (!/id="scorecard"[\s\S]*?href="\/how-we-check"[\s\S]*?id="final-cta"/.test(home)) fail('home Scorecard section missing the link to /how-we-check');
 
-for (const [path, html] of [["/", home], ["/audit", audit], ["/packages", pricing], ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
+for (const [path, html] of [["/", home], ["/audit", audit], ...pricingPages, ["/how-we-check", howWeCheck], ["/privacy", privacy], ["/terms", terms], ["/disclaimer", disclaimer]]) {
   claims(path, html);
   if (/admin session|Manage billing/i.test(html)) fail(`${path} contains an internal billing note`);
   if (html.includes("TO CONFIRM")) fail(`${path} contains TO CONFIRM`);
@@ -373,7 +393,7 @@ if (sitemap.response.status !== 200 || !sitemap.response.headers.get("content-ty
 for (const url of [
   "https://www.growvera.com.au",
   "https://www.growvera.com.au/audit",
-  "https://www.growvera.com.au/packages",
+  ...[SERVICES_HUB.path, ...SERVICE_ROUTES, ...(HAS_APPROVED_POST ? ["/blog"] : [])].map((p) => `https://www.growvera.com.au${p}`),
   "https://www.growvera.com.au/how-we-check",
   "https://www.growvera.com.au/privacy",
   "https://www.growvera.com.au/terms",
@@ -385,7 +405,7 @@ for (const url of INDUSTRIES.map((i) => `https://www.growvera.com.au${i.path}`))
   if (!sitemap.body.includes(`<loc>${url}</loc>`)) fail(`sitemap missing ${url}`);
 }
 if (sitemap.body.includes("https://www.growvera.com.au/book<")) fail("sitemap lists /book (noindex)");
-if ((sitemap.body.match(/<loc>/g) || []).length !== 9 + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
+if ((sitemap.body.match(/<loc>/g) || []).length !== 8 + SERVICE_ROUTES.length + (HAS_APPROVED_POST ? 1 : 0) + BLOG_POSTS.filter((p) => p.approved).length + INDUSTRIES.length + GUIDE_ROUTES.filter((g) => g.approved).length) fail(`sitemap URL count ${(sitemap.body.match(/<loc>/g) || []).length}`);
 if (sitemap.body.includes("https://growvera.com.au/")) fail("sitemap uses apex");
 claims("/sitemap.xml", sitemap.body);
 
@@ -396,12 +416,8 @@ for (const path of [...sitemap.body.matchAll(/<loc>https:\/\/www\.growvera\.com\
   if (/href="\/pricing[#"]/.test(body)) fail(`${path} links to /pricing`);
 }
 
-const services = await fetch(base + "/services", { redirect: "manual" });
-const location = services.headers.get("location") || "";
-const resolvedPath = location ? new URL(location, base).pathname : "";
-if (services.status !== 308 || resolvedPath !== "/") {
-  fail(`services redirect ${services.status} ${location}`);
-}
+// /blog is indexable and in the sitemap only once a blog post is approved (src/lib/blog.ts); until then it is noindex.
+if (HAS_APPROVED_POST) await expectIndexable("/blog", "https://www.growvera.com.au/blog");
 
 const icon = await fetch(base + "/favicon.ico");
 const iconType = icon.headers.get("content-type") || "";

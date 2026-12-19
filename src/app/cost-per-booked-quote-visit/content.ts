@@ -109,7 +109,7 @@ export const CONTENT: GuideContent = {
       title: "How does GrowVera's Founding Offer count booked visits?",
       paragraphs: [
         "GrowVera runs Facebook and Instagram ads for solar, battery and ducted-HVAC installers. The Founding Offer means no GrowVera fee until 10 booked quote visits from those ads in 60 days. Ad spend is yours and goes to Meta. There is no promise of any number of visits.",
-        "The count is the same sum as above. A visit counts when a homeowner books a time to quote through the ads we run. You can see each counted booking. The exact rules are in [clause 20 of the terms](/terms#clause-20). The [home page](/#how-it-works) shows the steps. After the Founding Offer, the fee is priced in your written scope, and [packages](/packages) shows the plans.",
+        "The count is the same sum as above. A visit counts when a homeowner books a time to quote through the ads we run. You can see each counted booking. The exact rules are in [clause 20 of the terms](/terms#clause-20). The [home page](/#how-it-works) shows the steps. After the Founding Offer, the fee is priced in your written scope, and [services](/services) shows what we do.",
       ],
     },
   ],
@@ -131,7 +131,7 @@ export const CONTENT: GuideContent = {
   related: [
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared vs exclusive solar leads" },
     { href: "/leads-going-cold", label: "Why leads go cold" },
-    { href: "/packages", label: "Packages" },
+    { href: "/services", label: "Services" },
   ],
   closing: {
     heading: "See where your enquiries stall first",

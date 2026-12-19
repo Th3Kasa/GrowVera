@@ -223,6 +223,7 @@ variables (Settings → Secrets and variables → Actions → Variables):
 | `PUBLIC_ENGINES` | repository variable (already used by `deliver.yml`) | nothing |
 | `PAID_AUDIT_ENABLED` | repository variable | leave unset (off, as the live site today) |
 | `FREE_CHECK_LIVE` | repository variable | leave unset (off, as the live site today) |
+| `PAY_INVOICE_ENABLED` | repository variable | leave unset (off). To open `/pay-invoice`, set it here and as a Worker secret, with `STRIPE_PUBLISHABLE_KEY` |
 | `DEPLOY_ON_PUSH` | repository variable | set to `true` only at step 6 |
 | `HEALTHCHECK_URL` | repository variable | set to `https://www.growvera.com.au` after step 7 (daily `site-check.yml`) |
 | `ZOHO_DKIM_SELECTOR` | repository variable | optional: your Zoho DKIM selector, for the DKIM check |

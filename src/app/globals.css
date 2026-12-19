@@ -334,6 +334,9 @@ a.gv-e1:hover { border-color: var(--color-border-input); }
 /* Footer (ink-900). */
 .footer-link { color: var(--ink-300); text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s ease; }
 .footer-link:hover { color: #ffffff; }
+/* Link lists in the site footer: underlined on hover only. */
+.footer-link--plain { text-decoration: none; }
+.footer-link--plain:hover { text-decoration: underline; }
 footer :focus-visible { outline-color: var(--accent-300); }
 
 .legal-doc a {
