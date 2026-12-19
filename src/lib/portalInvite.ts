@@ -163,7 +163,23 @@ export async function inviteByEmail(emailRaw: unknown, by: string, opts: InviteO
   return deliver(client, issued, by, false, guide, opts);
 }
 
-/** A new temporary password for a client who already has a login. `resetSecurity` also clears their authenticator app and passkeys. */
+/**
+ * Why Reissue stops when the login's email and the client's contact email differ, or null when they match. The login
+ * email is where Reissue sends the new password; if the contact has changed (someone left), it could reach the wrong
+ * person. Both addresses go to the admin only.
+ */
+export function reissueAddressProblem(loginEmail: string, contactEmail: string | undefined): string | null {
+  const contact = normaliseEmail(contactEmail ?? "");
+  if (contact && contact === normaliseEmail(loginEmail)) return null;
+  return contact
+    ? `Nothing changed and no email was sent: the portal login is ${loginEmail}, but the client's contact email is now ${contact}. Reissue only emails the login address. Check which is right with the client before going further.`
+    : `Nothing changed and no email was sent: the portal login is ${loginEmail}, but the client has no contact email on file. Add it (it must match the login) before reissuing.`;
+}
+
+/**
+ * A new temporary password for a client who already has a login. `resetSecurity` also clears their authenticator app
+ * and passkeys. Stops before any change when the login email no longer matches the client's contact email.
+ */
 export async function reissueForClient(codeOrId: string, by: string, opts: InviteOptions & { resetSecurity?: boolean } = {}): Promise<InviteResult | Err> {
   if (!opts.dryRun && !inviteSendingOn()) return bad(SENDING_OFF, 503);
   if (!portalReady()) return bad("the client portal is not switched on", 503);
@@ -173,6 +189,8 @@ export async function reissueForClient(codeOrId: string, by: string, opts: Invit
   if (!client) return bad("client not found", 404);
   const user: PortalUser | null = await findUserByClient(client.id);
   if (!user) return bad("this client has no portal login yet: invite them by email first", 404);
+  const mismatch = reissueAddressProblem(user.fields.Username, client.fields.ContactEmail);
+  if (mismatch) return bad(mismatch, 409);
   const issued = await reissueLogin(user, { resetSecurity: opts.resetSecurity }, opts.now ?? new Date());
   if (!issued.ok) return bad(issued.error, 502);
   return deliver(client, issued, by, true, guide, opts);

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdminRequest } from "@/lib/adminGuard";
 import * as crm from "@/lib/clientCrm";
-import { ADMIN_LOGIN, adminInvite, adminReissue } from "@/lib/portalInviteAdmin";
+import { ADMIN_LOGIN, adminDisable, adminInvite, adminReissue } from "@/lib/portalInviteAdmin";
 
 /** The only admin. Every write is recorded against this name in ClientActivity and the stage row. */
 const BY = "Basem";
@@ -122,6 +122,16 @@ export async function inviteAction(fd: FormData): Promise<void> {
 /** Reissue login; with reset=1 and confirm=reset it also clears two-step sign-in and passkeys. */
 export async function reissueAction(fd: FormData): Promise<void> {
   const to = await adminReissue(fd, isAdminRequest);
+  if (to !== ADMIN_LOGIN) {
+    revalidatePath("/admin/clients");
+    revalidatePath(detail(fd));
+  }
+  redirect(to);
+}
+
+/** Switch off a client's portal login (confirm=switch-off): they can no longer sign in. Sends nothing. */
+export async function disableLoginAction(fd: FormData): Promise<void> {
+  const to = await adminDisable(fd, isAdminRequest);
   if (to !== ADMIN_LOGIN) {
     revalidatePath("/admin/clients");
     revalidatePath(detail(fd));

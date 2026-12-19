@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { h1 } from "@/components/home/ui";
 import ThreadList, { ReplyForm } from "@/components/support/ThreadList";
 import { pathForStage } from "@/lib/portalAuth";
+import { GUIDE_PATH } from "@/lib/portalInvite";
 import { currentPortal } from "@/lib/portalSession";
 import { crmReady } from "@/lib/clientCrm";
 import { SITE } from "@/lib/site";
@@ -42,6 +43,15 @@ export default async function PortalSupportPage(props: { searchParams: Promise<{
           </a>
         </div>
 
+        <div style={panel}>
+          <p style={eyebrow}>Portal guide</p>
+          <p style={{ margin: 0, fontSize: "0.95rem", color: "var(--color-text)" }}>
+            <a href={GUIDE_PATH} style={{ color: "var(--color-accent)", fontWeight: 700 }}>
+              Download the portal guide (PDF)
+            </a>
+          </p>
+        </div>
+
         {sp.error && <Notice tone="error">{sp.error}</Notice>}
         {sp.sent && <Notice tone="ok">Message sent.</Notice>}
         {crmReady() ? <Chat clientId={cur.user.fields.ClientId} /> : <Unavailable />}
@@ -55,7 +65,7 @@ async function Chat({ clientId }: { clientId: string }) {
   const scope = scopeFor(clientId);
   const msgs = await clientThread(scope);
   const unreadIds = new Set(msgs.filter(isUnreadForClient).map((m) => m.id));
-  await markReadByClient(scope); // after the list is built, so the "New" badges still show on this visit
+  await markReadByClient(scope, new Date(), msgs); // after the list is built, so the "New" badges still show; only what is shown
   return (
     <>
       <div style={panel}>

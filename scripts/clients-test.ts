@@ -400,8 +400,14 @@ const ids = (service: keyof typeof SERVICES) => SERVICES[service].stages.map((s)
   assert.equal(list.count, 1, "any role may read");
   assert.equal(list.clients[0].business, "Tool Test Pty");
   assert.equal(((await runTool("clients.list", "website", { status: "active" })).body as { count: number }).count, 0);
-  assert.equal((await runTool("clients.get", "website", { clientId: made.code })).status, 200, "by display code");
-  assert.equal((await runTool("clients.get", "website", { clientId: "C-NOPE99" })).status, 404);
+  // The full record (contact details, money, notes) only for the roles that work with clients.
+  for (const role of ["ceo", "client_relations", "delivery"] as const) {
+    assert.equal((await runTool("clients.get", role, { clientId: made.code })).status, 200, `${role}: by display code`);
+  }
+  for (const role of ["aeo_expert", "acquisition", "website", "sop", "writing"] as const) {
+    assert.equal((await runTool("clients.get", role, { clientId: made.code })).status, 403, `${role} may not read the full client record`);
+  }
+  assert.equal((await runTool("clients.get", "delivery", { clientId: "C-NOPE99" })).status, 404);
 
   assert.equal((await runTool("clients.engage", "delivery", { clientId: made.id, service: "setup" })).status, 403, "ceo only");
   const eng = await runTool("clients.engage", "ceo", { clientId: made.id, service: "setup", price: 990, startDate: "2026-01-05T09:00:00+11:00" });
@@ -431,7 +437,7 @@ const ids = (service: keyof typeof SERVICES) => SERVICES[service].stages.map((s)
   const overdue = (await runTool("clients.overdue", "website", {})).body as { count: number };
   assert.ok(overdue.count > 0, "stages seeded in the past are overdue");
 
-  const got = JSON.stringify((await runTool("clients.get", "website", { clientId: made.id })).body);
+  const got = JSON.stringify((await runTool("clients.get", "client_relations", { clientId: made.id })).body);
   assert.match(got, /Walkthrough booked/);
   assert.match(got, /"Status":"onboarding"/);
 

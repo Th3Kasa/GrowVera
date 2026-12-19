@@ -60,9 +60,12 @@ export function cleanBody(raw: unknown): Made<{ body: string }> {
   return { ok: true, body };
 }
 
-/** Every message in one channel, oldest first. */
-async function channelMessages(clientId: string, max = 500): Promise<MessageRec[]> {
-  const rows = await listRecords<MessageRow>(T(), { where: [eq("ClientId", clientId)], sort: [{ field: "At", direction: "asc" }], maxRecords: max });
+/** How many messages of one channel are loaded and shown: the newest ones. */
+export const CHANNEL_SHOW = 500;
+
+/** The newest CHANNEL_SHOW messages in one channel, returned oldest first for display. */
+async function channelMessages(clientId: string, max = CHANNEL_SHOW): Promise<MessageRec[]> {
+  const rows = await listRecords<MessageRow>(T(), { where: [eq("ClientId", clientId)], sort: [{ field: "At", direction: "desc" }], maxRecords: max });
   // Belt and braces: even if a store ever returned a stray row, it is dropped here.
   return rows.filter((r) => r.fields.ClientId === clientId).sort(byAt);
 }
@@ -72,12 +75,12 @@ async function insert(row: MessageRow): Promise<MessageRec | null> {
   return made[0] ?? null;
 }
 
-/** A parent must be a top-level message in the SAME channel. */
+/** A parent must be a top-level message in the SAME channel. Looked up by its id and the channel together, however old it is. */
 async function checkParent(clientId: string, parentId: unknown): Promise<Made<{ parentId?: string }>> {
   if (parentId === undefined || parentId === null || parentId === "") return { ok: true };
   if (typeof parentId !== "string") return { ok: false, error: "That thread does not exist.", status: 404 };
-  const msgs = await channelMessages(clientId);
-  const parent = msgs.find((m) => m.id === parentId);
+  const found = await listRecords<MessageRow>(T(), { where: [eq("id", parentId), eq("ClientId", clientId)], maxRecords: 1 });
+  const parent = found.find((m) => m.id === parentId && m.fields.ClientId === clientId);
   if (!parent) return { ok: false, error: "That thread does not exist.", status: 404 };
   if (parent.fields.ParentId) return { ok: false, error: "Reply to the first message of a thread.", status: 400 };
   return { ok: true, parentId };
@@ -149,10 +152,21 @@ export async function clientUnreadCount(scope: ClientScope): Promise<number> {
   return rows.filter((r) => r.fields.ClientId === scope.clientId && isUnreadForClient(r)).length;
 }
 
+/**
+ * Only messages that were actually shown are marked read: `shown` is the list the page displayed. Without it, the same
+ * newest-CHANNEL_SHOW window the page loads. A message that arrived after the page loaded, or one older than the window,
+ * stays unread.
+ */
+const onlyShown = (rows: MessageRec[], shown: readonly MessageRec[] | undefined, windowIds: Set<string>): MessageRec[] => {
+  const ids = shown ? new Set(shown.map((m) => m.id)) : windowIds;
+  return rows.filter((r) => ids.has(r.id));
+};
+
 /** Marks the scope's own unread messages as read. It cannot reach another channel: it only updates rows it just listed from this one. */
-export async function markReadByClient(scope: ClientScope, now = new Date()): Promise<number> {
+export async function markReadByClient(scope: ClientScope, now = new Date(), shown?: readonly MessageRec[]): Promise<number> {
   const rows = await listRecords<MessageRow>(T(), { where: [eq("ClientId", scope.clientId), isEmpty("ClientReadAt")] });
-  const mine = rows.filter((r) => r.fields.ClientId === scope.clientId && isUnreadForClient(r));
+  const window = shown ? new Set<string>() : new Set((await channelMessages(scope.clientId)).map((m) => m.id));
+  const mine = onlyShown(rows, shown, window).filter((r) => r.fields.ClientId === scope.clientId && isUnreadForClient(r));
   if (!mine.length) return 0;
   const ok = await updateRecords<MessageRow>(T(), mine.map((r) => ({ id: r.id, fields: { ClientReadAt: now.toISOString() } })));
   return ok ? mine.length : 0;
@@ -190,9 +204,10 @@ export async function adminChannels(): Promise<ChannelSummary[]> {
 
 export const adminThread = (clientId: string): Promise<MessageRec[]> => channelMessages(clientId);
 
-export async function markReadByAdmin(clientId: string, now = new Date()): Promise<number> {
+export async function markReadByAdmin(clientId: string, now = new Date(), shown?: readonly MessageRec[]): Promise<number> {
   const rows = await listRecords<MessageRow>(T(), { where: [eq("ClientId", clientId), isEmpty("AdminReadAt")] });
-  const mine = rows.filter((r) => r.fields.ClientId === clientId && isUnreadForAdmin(r));
+  const window = shown ? new Set<string>() : new Set((await channelMessages(clientId)).map((m) => m.id));
+  const mine = onlyShown(rows, shown, window).filter((r) => r.fields.ClientId === clientId && isUnreadForAdmin(r));
   if (!mine.length) return 0;
   const ok = await updateRecords<MessageRow>(T(), mine.map((r) => ({ id: r.id, fields: { AdminReadAt: now.toISOString() } })));
   return ok ? mine.length : 0;

@@ -43,8 +43,10 @@ async function loadServices(clientRecId: string): Promise<{ business: string; ca
   return { business: client.fields.Business, cards };
 }
 
-export default async function PortalHomePage() {
+export default async function PortalHomePage(props: { searchParams: Promise<{ signout?: string }> }) {
   const cur = await requireStage("full");
+  // A fixed flag, never text from the URL: the page chooses the words.
+  const signOutFailed = (await props.searchParams).signout === "failed";
   let data: Awaited<ReturnType<typeof loadServices>> = null;
   let failed = false;
   if (crmReady()) {
@@ -64,6 +66,7 @@ export default async function PortalHomePage() {
           <button type="submit" style={ghost}>Sign out</button>
         </form>
       </div>
+      {signOutFailed && <Notice tone="error">We could not sign you out just now. You are still signed in on this device. Select Sign out again in a moment.</Notice>}
 
       {!crmReady() ? <Unavailable /> : failed ? <Notice tone="error">Your services could not be loaded right now. Try again shortly.</Notice> : !data ? <Notice tone="error">We could not find your account details. Message support and we will sort it out.</Notice> : data.cards.length === 0 ? (
         <div style={panel}>

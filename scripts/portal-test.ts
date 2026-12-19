@@ -13,7 +13,8 @@
  * fails the admin check can invite or reissue; sending is off unless PORTAL_INVITE_SEND is exactly "on" (unset, empty
  * and wrong values all refuse invite and reissue before any write); one login per email and per client, enforced by unique
  * indexes, so a double submit makes one login, and a failed read refuses the create; passkey sign-in options answer 503
- * from the route and store nothing while the portal is off, and are limited per address while on. Test names only: no
+ * from the route and store nothing while the portal is off, and are limited per address while on; the guide matches the
+ * portal (QR code drawn on our side, guide linked from Support, /guides/ noindex). Test names only: no
  * real client data.
  *
  *   npm run portal:test
@@ -517,6 +518,403 @@ const form = (o: Record<string, string>) => {
   assert.ok(!logged.some((l) => l.includes("[notify]")), "sendEmail was never called (it logs [notify] when there is no SMTP password)");
   assert.equal(fetchCalls, 0, "no network call");
   out(`ok 12 ${temps.length} temporary passwords: none in ${rowsOf("ClientActivity").length} activity rows, any D1 table or ${logged.length} log lines; nothing sent, no network`);
+}
+
+// ===== 13. the guide matches the portal: QR code drawn on our side, guide linked from Support, no promise of a missing screen
+{
+  const { qrSvg } = await import("../src/lib/portalQr");
+  const { create } = await import("qrcode/lib/core/qrcode");
+  const { GUIDE_URL_PATH } = await import("./generate-portal-guide");
+  const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+
+  // The QR code: one square per dark module, the same every time, and nothing in it that points outside the page.
+  const otpauth = "otpauth://totp/GrowVera:qr%40test.example?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=GrowVera&algorithm=SHA1&digits=6&period=30";
+  const svg = qrSvg(otpauth);
+  const { modules } = create(otpauth, { errorCorrectionLevel: "M" });
+  let dark = 0;
+  for (let r = 0; r < modules.size; r++) for (let c = 0; c < modules.size; c++) if (modules.get(r, c)) dark++;
+  assert.equal((svg.match(/h1v1h-1z/g) ?? []).length, dark, "one square per dark module");
+  assert.match(svg, new RegExp(`viewBox="0 0 ${modules.size + 8} ${modules.size + 8}"`), "4-module quiet zone on each side");
+  assert.equal(qrSvg(otpauth), svg, "the same code every time");
+  assert.ok(!svg.includes("JBSWY3DP") && !svg.includes("otpauth"), "the secret is drawn, not written into the SVG as text");
+  assert.deepEqual(svg.match(/https?:\/\/[^"]+/g), ["http://www.w3.org/2000/svg"], "no URL in the SVG except its namespace");
+  const qrSrc = src("src/lib/portalQr.ts");
+  assert.match(qrSrc, /from "qrcode\/lib\/core\/qrcode"/, "only the pure encoder is imported");
+  assert.doesNotMatch(qrSrc.replace("http://www.w3.org/2000/svg", ""), /from "qrcode"|require\(|fetch\(|https?:\/\//, "no main entry, no fetch, no outside address (the SVG namespace aside)");
+  const twoStep = src("src/app/portal/setup/2fa/page.tsx");
+  assert.match(twoStep, /qrSvg\(setup\.otpauth/, "the two-step page draws the QR code from the setup link");
+  assert.doesNotMatch(twoStep, /https?:\/\//, "the two-step page calls no outside address");
+
+  // Support links the guide, at the path the PDF is served from.
+  assert.equal(Invite.GUIDE_PATH, GUIDE_URL_PATH);
+  assert.match(src("src/app/portal/support/page.tsx"), /href=\{GUIDE_PATH\}/, "the Support page links the guide");
+
+  // The guide's words: each claim is backed by a screen, and the two promises with no screen behind them are gone.
+  const guide = src("ops/portal-guide/guide.md");
+  assert.match(guide, /scan the square code \(QR code\) shown on the portal page/);
+  assert.match(guide, /\*\*Support\*\*: how to reach us, and this guide to download again/);
+  assert.doesNotMatch(guide, /lock the account/, "no page can lock an account yet");
+  assert.doesNotMatch(guide, /using one of your recovery codes/, "no page sets up a new authenticator app");
+  assert.match(guide, /contact us and we will reset your two-step sign-in/);
+  assert.doesNotMatch(src("src/app/portal/PasskeyButtons.tsx"), /add one later/i, "no page adds a passkey later");
+  assert.ok(Buffer.from(Pdf.GUIDE_PDF_BASE64, "base64").includes(Buffer.from("%PDF")), "the rebuilt guide is a PDF");
+
+  // /guides/ is kept out of search results by a header rule (static files on the Worker get next.config.ts headers).
+  assert.match(src("next.config.ts"), /source: "\/guides\/:path\*", headers: \[\{ key: "X-Robots-Tag", value: "noindex, nofollow" \}\]/);
+  out(`ok 13 guide matches the portal: QR code drawn locally (${dark} modules, no outside address), guide linked from Support, two unbacked promises removed, /guides/ noindex`);
+}
+
+// ----- helpers for 14 onwards: a client taken through the real sign-in path, and a database that fails chosen statements
+const Crypto = await import("../src/lib/portalCrypto");
+const NEW_PASSWORD = "Kangaroo-Harbour-2026!";
+let ipSeq = 10;
+const freshIp = () => `192.0.2.${ipSeq++}`;
+
+/** Invites (dry run), signs in with the temporary password, changes it, sets up two-step and skips the passkey: a finished client. */
+async function finishedClient(email: string, now = new Date()) {
+  const inv = must(await Invite.inviteByEmail(email, "Basem", { dryRun: true, now }));
+  const temp = tempIn(inv.rendered!.text);
+  const s1 = must(await Auth.signInPassword(email, temp, freshIp(), now));
+  const s2 = must(await Auth.changePassword((await Auth.getSession(s1.token, now))!, NEW_PASSWORD, now));
+  assert.equal(s2.stage, "totp-setup");
+  const cur2 = (await Auth.getSession(s2.token, now))!;
+  const setup = must(await Auth.beginTotpSetup(cur2, now));
+  const code = await Crypto.totpCode(setup.secret, Crypto.totpStepAt(now));
+  const s3 = must(await Auth.confirmTotpSetup((await Auth.getSession(s2.token, now))!, code, now));
+  const s4 = must(await Auth.skipPasskey((await Auth.getSession(s3.token, now))!, now));
+  assert.equal(s4.stage, "full");
+  return { code: inv.clientCode, user: (await Auth.findUserByUsername(email))!, token: s4.token, secret: setup.secret, recovery: s3.recoveryCodes };
+}
+
+/** The test database, except that any statement `shouldFail` picks throws when it runs (inside a batch too). */
+function faulty(shouldFail: (q: string) => boolean) {
+  const wrap = (q: string, s: Stmt): Stmt =>
+    ({
+      bind: (...v: unknown[]) => wrap(q, s.bind(...v)),
+      all: async () => {
+        if (shouldFail(q)) throw new Error("simulated database failure");
+        return s.all();
+      },
+      run: async () => {
+        if (shouldFail(q)) throw new Error("simulated database failure");
+        return s.run();
+      },
+      exec: () => {
+        if (shouldFail(q)) throw new Error("simulated database failure");
+        return s.exec();
+      },
+    }) as Stmt;
+  return { prepare: (q: string) => wrap(q, h.db.prepare(q)), batch: h.db.batch };
+}
+async function withDb<T>(db: unknown, fn: () => Promise<T>): Promise<T> {
+  setD1ForTests(db as never);
+  try {
+    return await fn();
+  } finally {
+    setD1ForTests(h.db as never);
+  }
+}
+const sessionsRead = /^SELECT[\s\S]*FROM "PortalSessions"/;
+const sessionsWrite = /^UPDATE "PortalSessions"/;
+const credsRead = /^SELECT[\s\S]*FROM "PortalCredentials"/;
+const credsWrite = /^UPDATE "PortalCredentials"/;
+const usersWrite = /^UPDATE "PortalUsers"/;
+const nth = (re: RegExp, n: number) => {
+  let seen = 0;
+  return (q: string) => re.test(q) && ++seen === n;
+};
+const liveSessions = (userId: string, now: Date) => rowsOf("PortalSessions").filter((s) => s.UserId === userId && String(s.ExpiresAt) > now.toISOString()).length;
+
+// ===== 14. finding 3: every write is checked, a failed sign-out is reported, single-use steps succeed once
+{
+  const now = new Date();
+
+  // Reissue: a failed read of the sessions (which used to look like "no sessions") refuses, and nothing changes.
+  const a = await finishedClient("f3-read@test.example", now);
+  const hashA = userRow("f3-read@test.example")?.PasswordHash;
+  for (const [label, rule] of [["sessions read fails", (q: string) => sessionsRead.test(q)], ["sessions write fails", (q: string) => sessionsWrite.test(q)]] as const) {
+    const r = refused(await withDb(faulty(rule), () => Auth.reissueLogin(a.user, {}, now)));
+    assert.equal(r.error, Auth.REISSUE_SIGN_OUT_FAILED, label);
+    assert.equal(userRow("f3-read@test.example")?.PasswordHash, hashA, `${label}: the client's password is unchanged`);
+    assert.ok(await Auth.getSession(a.token, now), `${label}: their session still works (nothing was half done)`);
+    const viaInvite = refused(await withDb(faulty(rule), () => Invite.reissueForClient(a.code, "Basem", { dryRun: true, now })));
+    assert.equal(viaInvite.status, 502, `${label}: the admin is told it failed`);
+    assert.equal(viaInvite.error, Auth.REISSUE_SIGN_OUT_FAILED);
+    assert.ok(!("rendered" in viaInvite), `${label}: no email is built`);
+  }
+
+  // Reissue: the sign-out after the password change cannot be confirmed: reported, no email built.
+  const late = refused(await withDb(faulty(nth(sessionsRead, 2)), () => Invite.reissueForClient(a.code, "Basem", { dryRun: true, now })));
+  assert.equal(late.status, 502);
+  assert.equal(late.error, Auth.REISSUE_SIGN_OUT_UNCONFIRMED);
+  assert.ok(!("rendered" in late), "no email built when the second sign-out is unconfirmed");
+
+  // Reissue with reset: a failed passkey read or write refuses before the password or two-step change.
+  const b = await finishedClient("f3-passkey@test.example", now);
+  await createRecords(TABLES.portalCredentials(), [{ UserId: b.user.id, CredentialId: "cred-f3", PublicKey: "pk-f3", CreatedAt: now.toISOString() }]);
+  const hashB = userRow("f3-passkey@test.example")?.PasswordHash;
+  for (const [label, rule] of [["passkey read fails", (q: string) => credsRead.test(q)], ["passkey write fails", (q: string) => credsWrite.test(q)]] as const) {
+    const r = refused(await withDb(faulty(rule), () => Auth.reissueLogin(b.user, { resetSecurity: true }, now)));
+    assert.equal(r.error, Auth.REISSUE_PASSKEYS_FAILED, label);
+    const row = userRow("f3-passkey@test.example");
+    assert.equal(row?.PasswordHash, hashB, `${label}: password unchanged`);
+    assert.equal(row?.TotpEnabled, 1, `${label}: two-step unchanged`);
+    assert.equal(rowsOf("PortalCredentials").find((c) => c.CredentialId === "cred-f3")?.PublicKey, "pk-f3", `${label}: the passkey is untouched, and the admin knows`);
+  }
+  // And when it works, the passkey and every session really are gone.
+  must(await Auth.reissueLogin(b.user, { resetSecurity: true }, now));
+  assert.equal(rowsOf("PortalCredentials").find((c) => String(c.CredentialId).startsWith("revoked-") && c.UserId === b.user.id)?.PublicKey, "");
+  assert.equal(liveSessions(b.user.id, now), 0);
+  assert.equal(await Auth.getSession(b.token, now), null, "the old session no longer signs in");
+
+  // More than 1000 old session rows no longer hide a live one (the read is limited to unexpired rows, with no cap).
+  const c = await finishedClient("f3-many@test.example", now);
+  const oldRows = Array.from({ length: 1200 }, (_, i) => ({ UserId: c.user.id, TokenHash: `old-${i}`, Stage: "full", ExpiresAt: "2026-01-01T00:00:00.000Z", CreatedAt: "2026-01-01T00:00:00.000Z" }));
+  raw.exec("UPDATE \"PortalSessions\" SET \"createdTime\" = '2099-01-01T00:00:00.000Z' WHERE \"UserId\" = '" + c.user.id + "'");
+  assert.equal((await createRecords(TABLES.portalSessions(), oldRows)).length, 1200);
+  must(await Auth.reissueLogin(c.user, {}, now));
+  assert.equal(liveSessions(c.user.id, now), 0, "the live session is ended despite 1200 older rows");
+
+  // disableUser: a failed write is reported; an unconfirmed sign-out is reported, and the session is refused anyway.
+  const d = await finishedClient("f3-disable@test.example", now);
+  assert.equal(refused(await withDb(faulty((q) => usersWrite.test(q)), () => Auth.disableUser(d.user, now))).error, Auth.DISABLE_FAILED);
+  assert.equal(userRow("f3-disable@test.example")?.Status, "active");
+  assert.ok(await Auth.getSession(d.token, now));
+  assert.equal(refused(await withDb(faulty((q) => sessionsWrite.test(q)), () => Auth.disableUser(d.user, now))).error, Auth.DISABLE_SIGN_OUT_UNCONFIRMED);
+  assert.equal(userRow("f3-disable@test.example")?.Status, "disabled");
+  assert.equal(await Auth.getSession(d.token, now), null, "a disabled login's session is refused even before it is ended");
+  must(await Auth.disableUser(d.user, now));
+  assert.equal(liveSessions(d.user.id, now), 0);
+  assert.equal(refused(await Auth.signInPassword("f3-disable@test.example", NEW_PASSWORD, freshIp(), now)).code, "invalid", "a disabled login cannot sign in");
+
+  // Single use under a double submit: the temporary password, a password change, an authenticator code, a recovery code.
+  const inv = must(await Invite.inviteByEmail("f3-race@test.example", "Basem", { dryRun: true, now }));
+  const temp = tempIn(inv.rendered!.text);
+  const pair = await Promise.all([Auth.signInPassword("f3-race@test.example", temp, freshIp(), now), Auth.signInPassword("f3-race@test.example", temp, freshIp(), now)]);
+  assert.equal(pair.filter((r) => r.ok).length, 1, "the temporary password signs in once, even twice at the same moment");
+  const tok = (pair.find((r) => r.ok) as { token: string }).token;
+  const cur = (await Auth.getSession(tok, now))!;
+  const changes = await Promise.all([Auth.changePassword(cur, NEW_PASSWORD, now), Auth.changePassword(cur, "Another-Strong-Pass-99", now)]);
+  assert.equal(changes.filter((r) => r.ok).length, 1, "the forced password change happens once");
+
+  const e = await finishedClient("f3-codes@test.example", now);
+  const later = new Date(now.getTime() + 60_000);
+  const signIn = async () => (await Auth.getSession(must(await Auth.signInPassword("f3-codes@test.example", NEW_PASSWORD, freshIp(), later)).token, later))!;
+  const code = await Crypto.totpCode(e.secret, Crypto.totpStepAt(later));
+  const [x, y] = [await signIn(), await signIn()];
+  const codeRace = await Promise.all([Auth.verifySecondStep(x, code, later), Auth.verifySecondStep(y, code, later)]);
+  assert.equal(codeRace.filter((r) => r.ok).length, 1, "one authenticator code signs in once");
+  const [p, q] = [await signIn(), await signIn()];
+  const recRace = await Promise.all([Auth.verifySecondStep(p, e.recovery[0], later), Auth.verifySecondStep(q, e.recovery[0], later)]);
+  assert.equal(recRace.filter((r) => r.ok).length, 1, "one recovery code signs in once");
+  assert.equal(Auth.recoveryCodesLeft((await Auth.findUserByUsername("f3-codes@test.example"))!.fields), 9);
+  const stageRace = await signIn();
+  const fresh = await Crypto.totpCode(e.secret, Crypto.totpStepAt(later) + 1);
+  const advanceRace = await Promise.all([Auth.verifySecondStep(stageRace, fresh, new Date(later.getTime() + 30_000)), Auth.verifySecondStep(stageRace, e.recovery[1], later)]);
+  assert.equal(advanceRace.filter((r) => r.ok).length, 1, "one sign-in session advances once");
+  out("ok 14 finding 3: failed sign-out or passkey removal refuses and is reported (no email), 1200 old rows hide nothing, disable reports failure, single-use steps succeed once");
+}
+
+// ===== 15. finding 4: two-step setup cannot be replaced once it is on, and confirming ends the other setup sessions
+{
+  const now = new Date();
+  const email = "f4-setup@test.example";
+  const inv = must(await Invite.inviteByEmail(email, "Basem", { dryRun: true, now }));
+  const s1 = must(await Auth.signInPassword(email, tempIn(inv.rendered!.text), freshIp(), now));
+  const setupTok = must(await Auth.changePassword((await Auth.getSession(s1.token, now))!, NEW_PASSWORD, now)).token;
+  // A second setup session, opened before the client finishes (a password sign-in while two-step is still off).
+  const second = must(await Auth.signInPassword(email, NEW_PASSWORD, freshIp(), now));
+  assert.equal(second.stage, "totp-setup");
+  const setup = must(await Auth.beginTotpSetup((await Auth.getSession(setupTok, now))!, now));
+  must(await Auth.confirmTotpSetup((await Auth.getSession(setupTok, now))!, await Crypto.totpCode(setup.secret, Crypto.totpStepAt(now)), now));
+  assert.equal(await Auth.getSession(second.token, now), null, "confirming ends the other setup session");
+
+  // Even a setup-stage session that is still live cannot replace or re-confirm a working authenticator app.
+  const u = (await Auth.findUserByUsername(email))!;
+  const token = Crypto.newToken();
+  await createRecords(TABLES.portalSessions(), [{ UserId: u.id, TokenHash: await Crypto.sha256Hex(token), Stage: "totp-setup", ExpiresAt: new Date(now.getTime() + 600_000).toISOString(), CreatedAt: now.toISOString() }]);
+  const before = userRow(email);
+  const stale = (await Auth.getSession(token, now))!;
+  assert.equal(refused(await Auth.beginTotpSetup(stale, now)).error, Auth.TOTP_ALREADY_ON);
+  assert.equal(refused(await Auth.confirmTotpSetup(stale, "123456", now)).error, Auth.TOTP_ALREADY_ON);
+  // A session holding a stale copy of the row (two-step looked off when it was read) is refused by the database check.
+  const staleCopy = { session: stale.session, user: { ...u, fields: { ...u.fields, TotpEnabled: 0, TotpSecret: "" } } };
+  assert.equal(refused(await Auth.beginTotpSetup(staleCopy, now)).error, Auth.TOTP_ALREADY_ON);
+  const after = userRow(email);
+  assert.equal(after?.TotpSecret, before?.TotpSecret, "the secret is unchanged");
+  assert.equal(after?.TotpEnabled, 1);
+  assert.equal(after?.RecoveryHashes, before?.RecoveryHashes, "the recovery codes are unchanged");
+  out("ok 15 finding 4: two-step setup refused once on (also against a stale row), and confirming ends the other setup sessions");
+}
+
+// ===== 16. finding 5: the admin can switch a login off (with confirmation), and the page warns about ended clients
+{
+  const now = new Date();
+  const email = "f5-off@test.example";
+  const k = await finishedClient(email, now);
+  const page = Admin.clientPage(k.code);
+  const notes = () => rowsOf("ClientActivity").filter((a) => String(a.Summary ?? "").startsWith("Portal login switched off")).length;
+  assert.equal(process.env.PORTAL_INVITE_SEND, undefined, "switching off works with invitation emails off");
+
+  const snapshot = everyRow();
+  assert.equal(await Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), notAdmin, now), "/admin/login");
+  assert.equal(everyRow(), snapshot, "not signed in as admin: nothing changes");
+  for (const confirm of [undefined, "", "yes", "reset", "SWITCH-OFF"]) {
+    const r = await Admin.adminDisable(form({ code: k.code, ...(confirm === undefined ? {} : { confirm }) }), admin, now);
+    assert.ok(r.startsWith(`${page}?error=`), `confirm=${confirm} is refused`);
+    assert.match(decodeURIComponent(r), /Nothing changed: tick the box/);
+  }
+  assert.equal(everyRow(), snapshot, "without the confirmation nothing changes");
+
+  // A failed write is reported, and nothing is noted.
+  const failed = await withDb(faulty((q) => usersWrite.test(q)), () => Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), admin, now));
+  assert.equal(failed, `${page}?error=${encodeURIComponent(Auth.DISABLE_FAILED)}`);
+  assert.equal(userRow(email)?.Status, "active");
+  assert.equal(notes(), 0);
+
+  const done = await Admin.adminDisable(form({ code: k.code, confirm: Admin.DISABLE_CONFIRM }), admin, now);
+  assert.ok(done.startsWith(`${page}?ok=`), done);
+  assert.match(decodeURIComponent(done), /portal login switched off for f5-off@test\.example: they can no longer sign in/);
+  assert.doesNotMatch(decodeURIComponent(done), TEMP_SHAPE);
+  assert.equal(userRow(email)?.Status, "disabled");
+  assert.equal(await Auth.getSession(k.token, now), null, "their open session ends");
+  assert.equal(refused(await Auth.signInPassword(email, NEW_PASSWORD, freshIp(), now)).code, "invalid", "they cannot sign in");
+  assert.equal(notes(), 1, "the activity trail records it");
+
+  // The warning: an ended client (churned or lost) whose login still works.
+  for (const s of ["churned", "lost"]) assert.match(Admin.portalAccessWarning(s, "active") ?? "", new RegExp(`marked ${s}, but their portal login still works`));
+  for (const [s, l] of [["churned", "disabled"], ["active", "active"], ["paused", "active"], [undefined, "active"]] as const) assert.equal(Admin.portalAccessWarning(s, l), null, `${s}/${l}: no warning`);
+
+  // The page and the action are wired to these, with the real admin check.
+  assert.match(readFileSync("src/app/admin/clients/actions.ts", "utf8"), /adminDisable\(fd, isAdminRequest\)/);
+  const detailPage = readFileSync("src/app/admin/clients/[id]/page.tsx", "utf8");
+  assert.match(detailPage, /action=\{disableLoginAction\}/);
+  assert.match(detailPage, /name="confirm" value=\{DISABLE_CONFIRM\} required/);
+  assert.match(detailPage, /portalAccessWarning\(c\.Status, login\.fields\.Status\)/);
+  out("ok 16 finding 5: switch off needs admin and confirmation, reports a failed write, ends the session and is noted; ended clients with a working login are flagged");
+}
+
+// ===== 17. finding 8: Reissue stops, before any change, when the login email and the client's contact email differ
+{
+  const now = new Date();
+  const email = "f8-login@test.example";
+  const k = await finishedClient(email, now);
+  const setContact = (v: string | null) => raw.prepare(`UPDATE "Clients" SET "ContactEmail" = ? WHERE "ClientId" = ?`).run(v, k.code);
+  const snapshotOf = () => JSON.stringify([userRow(email), rowsOf("PortalCredentials").filter((c) => c.UserId === k.user.id), rowsOf("ClientActivity").length]);
+
+  for (const [contact, expect] of [
+    ["new-person@test.example", /the portal login is f8-login@test\.example, but the client's contact email is now new-person@test\.example/],
+    ["", /the client has no contact email on file/],
+    [null, /the client has no contact email on file/],
+  ] as const) {
+    setContact(contact);
+    const before = snapshotOf();
+    for (const resetSecurity of [false, true]) {
+      const r = refused(await Invite.reissueForClient(k.code, "Basem", { dryRun: true, now, resetSecurity }));
+      assert.equal(r.status, 409, `contact ${JSON.stringify(contact)}, reset ${resetSecurity}`);
+      assert.match(r.error, expect);
+      assert.match(r.error, /Nothing changed and no email was sent/);
+      assert.ok(!("rendered" in r), "no email built");
+    }
+    const viaAdmin = decodeURIComponent(await Admin.adminReissue(form({ code: k.code }), admin, { dryRun: true }));
+    assert.ok(viaAdmin.startsWith(`${Admin.clientPage(k.code)}?error=`));
+    assert.match(viaAdmin, expect, "the admin sees both addresses");
+    assert.equal(snapshotOf(), before, "no password, two-step, passkey or activity change");
+    assert.ok(await Auth.getSession(k.token, now), "the client is not signed out");
+  }
+
+  // The same address with different case or spaces is the same address.
+  setContact("  F8-Login@Test.example ");
+  const ok = must(await Invite.reissueForClient(k.code, "Basem", { dryRun: true, now }));
+  assert.equal(ok.rendered?.to, email);
+  assert.match(readFileSync("src/app/admin/clients/[id]/page.tsx", "utf8"), /reissueAddressProblem\(login\.fields\.Username, c\.ContactEmail\)/, "the client page warns before Reissue");
+  out("ok 17 finding 8: Reissue refused (409, both addresses shown to the admin, nothing changed) when the contact email differs or is missing");
+}
+
+// ===== 18. finding 9: the part before the @ only blocks a password when it is 4 or more characters
+{
+  const accept = (pw: string, user: string) => assert.equal(Crypto.checkNewPassword(pw, user).ok, true, `${pw} for ${user} is accepted`);
+  const reject = (pw: string, user: string) => assert.equal(Crypto.checkNewPassword(pw, user).ok, false, `${pw} for ${user} is refused`);
+  accept("Jolly-Kangaroo-Harbour", "j@example.com");
+  accept("Majorly-Harbour-2026", "jo@example.com");
+  accept("Banner-Harbour-2026", "ann@example.com");
+  reject("Hannah-Harbour-2026", "anna@example.com");
+  reject("John-Harbour-2026!", "john@example.com");
+  reject("x-j@example.com-Harbour", "j@example.com");
+  reject("short", "j@example.com");
+  reject("aaaaaaaaaaaaaaaa", "j@example.com");
+  assert.equal(Crypto.LOCAL_PART_MIN, 4);
+  out("ok 18 finding 9: a 1 to 3 character name before the @ no longer blocks ordinary letters; 4 or more, and the whole address, still do");
+}
+
+// ===== 19. review follow-ups: a failed sign-out is not reported as signed out; a failed step write is not "already
+// completed"; a sign-in whose password was replaced (or login switched off) after its check opens no session
+{
+  const now = new Date();
+  const later = new Date(now.getTime() + 120_000);
+
+  // endSession: true = ended now, false = already ended, null = the write failed and the session is still live.
+  const a = await finishedClient("r19-logout@test.example", now);
+  const curA = (await Auth.getSession(a.token, now))!;
+  assert.equal(await withDb(faulty((q) => sessionsWrite.test(q)), () => Auth.endSession(curA, now)), null, "a failed write answers null");
+  assert.ok(await Auth.getSession(a.token, now), "and the session is still live");
+  assert.equal(await Auth.endSession(curA, now), true);
+  assert.equal(await Auth.endSession(curA, now), false, "a second end answers false");
+  // The sign-out action drops the cookie only on true or false, and otherwise tells the client on the portal page.
+  const portalActions = readFileSync("src/app/portal/actions.ts", "utf8");
+  assert.match(portalActions, /if \(ended !== true && ended !== false\) redirect\("\/portal\?signout=failed"\);\s*\}\s*await clearPortalCookie\(\);/);
+  assert.match(readFileSync("src/app/portal/page.tsx", "utf8"), /\.signout === "failed"/);
+
+  // advance: a failed write is "could not be saved" (the client can retry), not "already completed".
+  const b = await finishedClient("r19-advance@test.example", now);
+  const atTotp = (await Auth.getSession(must(await Auth.signInPassword("r19-advance@test.example", NEW_PASSWORD, freshIp(), later)).token, later))!;
+  assert.equal(atTotp.session.fields.Stage, "totp");
+  const totp = await Crypto.totpCode(b.secret, Crypto.totpStepAt(later));
+  const failedStep = refused(await withDb(faulty((q) => sessionsWrite.test(q)), () => Auth.verifySecondStep(atTotp, totp, later)));
+  assert.equal(failedStep.code, "unavailable");
+  assert.equal(failedStep.error, Auth.STEP_NOT_SAVED);
+  assert.ok(liveSessions(b.user.id, later) >= 1, "the sign-in session was not spent");
+
+  // A database that runs `before` once, just ahead of the first statement `match` picks.
+  const interleave = (match: (q: string) => boolean, before: () => void) => {
+    let fired = false;
+    return faulty((q) => {
+      if (!fired && match(q)) {
+        fired = true;
+        before();
+      }
+      return false;
+    });
+  };
+  const replaceHash = (userId: string) => () => raw.exec(`UPDATE "PortalUsers" SET "PasswordHash" = 'replaced-by-a-reissue' WHERE "id" = '${userId}'`);
+  const switchOff = (userId: string) => () => raw.exec(`UPDATE "PortalUsers" SET "Status" = 'disabled' WHERE "id" = '${userId}'`);
+  const lastLoginWrite = (q: string) => usersWrite.test(q) && q.includes("LastLoginAt");
+
+  // Password sign-in: the password passed its check, then a reissue replaced it before LastLoginAt was written.
+  const c = await finishedClient("r19-race@test.example", now);
+  const beforeC = liveSessions(c.user.id, later);
+  const raced = refused(await withDb(interleave(lastLoginWrite, replaceHash(c.user.id)), () => Auth.signInPassword("r19-race@test.example", NEW_PASSWORD, freshIp(), later)));
+  assert.equal(raced.code, "invalid", "the old password opens nothing once the reissue has landed");
+  assert.equal(liveSessions(c.user.id, later), beforeC, "no session was opened");
+
+  // The same with a switch-off landing in between.
+  const d = await finishedClient("r19-off@test.example", now);
+  const beforeD = liveSessions(d.user.id, later);
+  assert.equal(refused(await withDb(interleave(lastLoginWrite, switchOff(d.user.id)), () => Auth.signInPassword("r19-off@test.example", NEW_PASSWORD, freshIp(), later))).code, "invalid");
+  assert.equal(liveSessions(d.user.id, later), beforeD);
+
+  // The temporary password: checked, then replaced by a reissue before it was spent.
+  const inv19 = must(await Invite.inviteByEmail("r19-temp@test.example", "Basem", { dryRun: true, now }));
+  const temp19 = tempIn(inv19.rendered!.text);
+  const tempUser = (await Auth.findUserByUsername("r19-temp@test.example"))!;
+  const tempWrite = (q: string) => usersWrite.test(q) && q.includes("TempUsedAt");
+  assert.equal(refused(await withDb(interleave(tempWrite, replaceHash(tempUser.id)), () => Auth.signInPassword("r19-temp@test.example", temp19, freshIp(), now))).code, "used");
+  assert.equal(liveSessions(tempUser.id, now), 0, "no session from the replaced temporary password");
+  assert.ok(!userRow("r19-temp@test.example")?.TempUsedAt, "the replacement login's temporary password is not spent by the old one");
+
+  // Control: with nothing in between, the same sign-in still works.
+  must(await Auth.signInPassword("r19-advance@test.example", NEW_PASSWORD, freshIp(), later));
+  out("ok 19 review follow-ups: failed sign-out keeps the client signed in and says so; failed step write is not 'already completed'; a reissue or switch-off after the password check opens no session");
 }
 
 setD1ForTests(null);

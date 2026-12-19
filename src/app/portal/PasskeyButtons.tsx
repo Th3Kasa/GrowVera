@@ -56,7 +56,7 @@ export function PasskeyAdd() {
   const [busy, setBusy] = useState(false);
   async function run() {
     setMsg("");
-    if (!browserSupportsWebAuthn()) return setMsg("This browser does not support passkeys. You can skip this and add one later from another device.");
+    if (!browserSupportsWebAuthn()) return setMsg("This browser does not support passkeys. Select Skip for now: you can still sign in with your password and authenticator app.");
     setBusy(true);
     try {
       const o = await post({ op: "register-options" });

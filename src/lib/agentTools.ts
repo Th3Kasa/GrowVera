@@ -485,7 +485,9 @@ export const TOOLS: Record<string, Tool> = {
     },
   },
   "clients.get": {
-    roles: "all",
+    // The full client record: contact name, email and phone, ABN, money and notes, plus 50 activity notes. Only the roles
+    // that work with clients get it; the others have clients.list (no contact details).
+    roles: ["ceo", "client_relations", "delivery"],
     readOnly: true,
     async run(args) {
       if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
