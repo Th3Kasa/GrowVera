@@ -68,8 +68,8 @@ You can sign in two ways from now on: with a **passkey**, or with your **passwor
 ## Keeping your account safe
 
 - GrowVera will never ask you for your password, a 6-digit code or a recovery code, by email, text or phone.
-- If you think someone else has your password, tell us straight away and we will lock the account and issue a new login.
-- If you get a new phone, add the authenticator app again using one of your recovery codes, or contact us and we will reset your two-step sign-in.
+- If you think someone else has your password, tell us straight away and we will issue a new login. Your old password stops working and anyone signed in is signed out.
+- If you get a new phone, contact us and we will reset your two-step sign-in.
 
 ## How to get support
 

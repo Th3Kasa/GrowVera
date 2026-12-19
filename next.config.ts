@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
+      // The client portal guide is for invited clients only: keep it out of search results.
+      { source: "/guides/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
 };
