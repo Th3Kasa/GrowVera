@@ -63,7 +63,8 @@ function sqlType(t: ExpectedType): string {
   return t === "number" ? "REAL" : t === "checkbox" ? "INTEGER" : "TEXT";
 }
 
-const INDEXES: [table: string, name: string, expr: string][] = [
+/** [table, index name, columns, unique]. A unique index makes the database refuse a second row, not just the code. */
+const INDEXES: [table: string, name: string, expr: string, unique?: boolean][] = [
   ["Leads", "leads_leadid", `"LeadId"`],
   ["Leads", "leads_email", `lower("Email")`],
   ["Leads", "leads_status", `"Status"`],
@@ -82,6 +83,18 @@ const INDEXES: [table: string, name: string, expr: string][] = [
   ["FoundingClients", "founding_clients_viewtoken", `"ViewToken"`],
   ["FoundingVisits", "founding_visits_client_ref", `"FoundingClientId", "BookingRef"`],
   ["FoundingStages", "founding_stages_client_stage", `"FoundingClientId", "Stage"`],
+  ["Clients", "clients_status", `"Status"`],
+  ["Engagements", "engagements_client", `"ClientId"`],
+  ["EngagementStages", "engagement_stages_engagement_stage", `"EngagementId", "Stage"`],
+  ["ClientActivity", "client_activity_client_at", `"ClientId", "At"`],
+  ["PortalUsers", "portal_users_username", `"Username"`, true],
+  ["PortalUsers", "portal_users_client", `"ClientId"`, true],
+  ["PortalCredentials", "portal_credentials_cred", `"CredentialId"`],
+  ["PortalCredentials", "portal_credentials_user", `"UserId"`],
+  ["PortalSessions", "portal_sessions_token", `"TokenHash"`],
+  ["PortalAttempts", "portal_attempts_key_at", `"Key", "At"`],
+  ["PortalChallenges", "portal_challenges_ref_kind", `"Ref", "Kind"`],
+  ["SupportMessages", "support_messages_client_at", `"ClientId", "At"`],
 ];
 
 /** The full schema as SQL. migrations/0001_crm.sql is this, committed (npm run d1:schema). */
@@ -96,7 +109,7 @@ export function schemaSql(): string {
     const cols = [`  "id" TEXT PRIMARY KEY`, `  "createdTime" TEXT NOT NULL`, ...t.fields.map((f) => `  ${ident(f.name)} ${sqlType(f.type)}`), `  "extra" TEXT`];
     out.push(`-- ${t.purpose}`, `CREATE TABLE IF NOT EXISTS ${ident(t.defaultName)} (`, cols.join(",\n"), ");", "");
   }
-  for (const [table, name, expr] of INDEXES) out.push(`CREATE INDEX IF NOT EXISTS ${ident(name)} ON ${ident(table)} (${expr});`);
+  for (const [table, name, expr, unique] of INDEXES) out.push(`CREATE ${unique ? "UNIQUE " : ""}INDEX IF NOT EXISTS ${ident(name)} ON ${ident(table)} (${expr});`);
   return out.join("\n") + "\n";
 }
 

@@ -14,6 +14,8 @@
  *  - founding.* tools (Founding Offer count): client-safe output only, never the webhook secret, salt or homeowner details
  *    (founding.showed sets or clears ShowedAt on a visit; the Meta lead webhook and instant reply live in src/app/api/founding-meta)
  *    (founding.stages and founding.stage_update track the trial stages F0 to F6 in D1; blocker, note and link reject emails and phones)
+ *  - clients.* tools (Client CRM and per-service delivery tracker, src/lib/clientCrm.ts, D1 only): installer business data only;
+ *    free text (notes, next action, blocker, evidence) rejects emails and phones so no homeowner details are stored
  *
  * Spec for importing into Grokbot: public/agent-openapi.json.
  */
@@ -28,7 +30,8 @@ import { notifyFounder } from "./notify";
 import { FOUNDING_FREE_AUDITS, paidAuditEnabled } from "./tiers";
 import { EXCLUDE_REASONS, summarise, type ExcludeReason } from "./founding";
 import { clientSafeCount, createFoundingClient, foundingReady, getClientById, getClientByPageId, listClients, listLeads, listVisits, pauseClient, publicClient, setVisitShowed, setVisitState } from "./foundingStore";
-import { ensureStages, stageView, updateStage, validateStageUpdate } from "./foundingStages";
+import { ensureStages, redactContactDeep, stageView, updateStage, validateStageUpdate } from "./foundingStages";
+import * as crm from "./clientCrm";
 import type { Role } from "./agentAuth";
 
 type Args = Record<string, unknown>;
@@ -91,15 +94,20 @@ async function countToday(role: Role, tool: string): Promise<number> {
 
 async function log(role: Role, tool: string, args: Args, res: ToolResult) {
   if (!isConfigured()) return;
+  // A rejected call (status 300+) may hold exactly the email or phone its validator refused, and clients.* calls carry
+  // client data: neither keeps contact details in the audit trail.
+  const scrub = res.status >= 300 || tool.startsWith("clients.");
+  const loggedArgs = scrub ? redactContactDeep(args) : args;
+  const loggedBody = scrub ? redactContactDeep(res.body) : res.body;
   await createRecords(TABLES.agentLog(), [
     {
       At: new Date().toISOString(),
       Role: role,
       Tool: tool,
-      Args: JSON.stringify(args).slice(0, 5000),
+      Args: JSON.stringify(loggedArgs).slice(0, 5000),
       Status: res.status,
       Ok: res.status < 300,
-      Result: JSON.stringify(res.body).slice(0, 5000),
+      Result: JSON.stringify(loggedBody).slice(0, 5000),
     },
   ]);
 }
@@ -461,6 +469,98 @@ export const TOOLS: Record<string, Tool> = {
       const note = str(args.note, 500);
       if (!note) return bad("note required (why the ads were off)");
       return (await pauseClient(c, days, note, role)) ? ok({ pausedDays: (c.fields.PausedDays ?? 0) + days }) : bad("update failed", 502);
+    },
+  },
+  "clients.list": {
+    roles: "all",
+    readOnly: true,
+    async run(args) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const board = await crm.loadBoard();
+      const status = str(args.status, 20);
+      const rows = board.clients
+        .filter((c) => !status || c.rec.fields.Status === status)
+        .map((c) => ({ id: c.rec.id, code: c.rec.fields.ClientId, business: c.rec.fields.Business, trade: c.rec.fields.Trade, status: c.rec.fields.Status, nextAction: c.rec.fields.NextAction || "", nextActionAt: c.rec.fields.NextActionAt || null, monthlyValue: c.rec.fields.MonthlyValue ?? 0, activeServices: c.activeServices, overdueStages: c.overdueCount }));
+      return ok({ count: rows.length, mrr: board.mrr, pipeline: board.counts, clients: rows });
+    },
+  },
+  "clients.get": {
+    roles: "all",
+    readOnly: true,
+    async run(args) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const d = await crm.loadClientDetail(str(args.clientId, 60));
+      if (!d) return bad("client not found", 404);
+      return ok({
+        client: crm.clientView(d.client),
+        engagements: d.engagements.map((e) => ({ id: e.rec.id, service: e.rec.fields.Service, label: e.label, billing: e.rec.fields.Billing, price: e.rec.fields.Price ?? null, startDate: e.rec.fields.StartDate ?? null, targetDate: e.rec.fields.TargetDate ?? null, status: e.rec.fields.Status, stages: e.stages.map((s) => crm.stageView(s.rec, e.rec.fields.Service)) })),
+        activity: d.activity.slice(0, 50).map((a) => ({ at: a.fields.At, type: a.fields.Type, summary: a.fields.Summary, by: a.fields.By })),
+      });
+    },
+  },
+  "clients.create": {
+    roles: ["ceo"],
+    dailyCap: 10,
+    async run(args, role) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const r = await crm.createClient(args, role);
+      if (!r.ok) return bad(r.error, r.status ?? 400);
+      return ok({ id: r.client.id, code: r.client.fields.ClientId, status: r.client.fields.Status, saleEngagementId: r.saleEngagementId });
+    },
+  },
+  "clients.status": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 50,
+    async run(args, role) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const c = await crm.getClient(str(args.clientId, 60));
+      if (!c) return bad("client not found", 404);
+      const fields: Record<string, unknown> = {};
+      for (const k of ["nextAction", "nextActionAt", "monthlyValue", "lifetimeValue"]) if (args[k] !== undefined) fields[k] = args[k];
+      const r = await crm.setClientStatus(c, args.status, { note: args.note, fields }, role);
+      return r.ok ? ok({ from: r.from, to: r.to, logged: r.logged }) : bad(r.error, r.status ?? 400);
+    },
+  },
+  "clients.engage": {
+    roles: ["ceo"],
+    dailyCap: 20,
+    async run(args, role) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const c = await crm.getClient(str(args.clientId, 60));
+      if (!c) return bad("client not found", 404);
+      const r = await crm.addEngagement(c, { service: args.service, price: args.price, startDate: args.startDate, targetDate: args.targetDate, notes: args.notes }, role);
+      return r.ok ? ok({ engagementId: r.engagement.id, service: r.engagement.fields.Service, targetDate: r.engagement.fields.TargetDate ?? null, stages: r.stages }) : bad(r.error, r.status ?? 400);
+    },
+  },
+  "clients.stage": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const eng = await crm.getEngagement(str(args.engagementId, 60));
+      if (!eng) return bad("engagement not found", 404);
+      const r = await crm.updateEngagementStage(eng, { stage: args.stage, done: args.done, doneAt: args.doneAt, hours: args.hours, blocker: args.blocker, evidenceUrl: args.evidenceUrl, note: args.note }, role);
+      return r.ok ? ok({ updated: r.stage, engagementStatus: r.engagementStatus, stage: r.row ? crm.stageView(r.row, eng.fields.Service) : null }) : bad(r.error, r.status ?? 400);
+    },
+  },
+  "clients.overdue": {
+    roles: "all",
+    readOnly: true,
+    async run() {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const items = await crm.listOverdue();
+      return ok({ count: items.length, overdue: items });
+    },
+  },
+  "clients.note": {
+    roles: ["delivery", "ceo"],
+    dailyCap: 100,
+    async run(args, role) {
+      if (!crm.crmReady()) return bad("client CRM needs CRM_BACKEND=d1 and the 0017 migration", 503);
+      const c = await crm.getClient(str(args.clientId, 60));
+      if (!c) return bad("client not found", 404);
+      const r = await crm.addNote(c, args.type, args.summary, role);
+      return r.ok ? ok({ logged: true, type: r.type }) : bad(r.error, r.status ?? 400);
     },
   },
   "log.read": {

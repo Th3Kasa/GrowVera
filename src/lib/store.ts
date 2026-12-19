@@ -47,6 +47,16 @@ export const TABLES = {
   foundingVisits: name("foundingVisits"),
   foundingLeads: name("foundingLeads"),
   foundingStages: name("foundingStages"),
+  crmClients: name("crmClients"),
+  crmEngagements: name("crmEngagements"),
+  crmEngagementStages: name("crmEngagementStages"),
+  crmClientActivity: name("crmClientActivity"),
+  portalUsers: name("portalUsers"),
+  portalCredentials: name("portalCredentials"),
+  portalSessions: name("portalSessions"),
+  portalAttempts: name("portalAttempts"),
+  portalChallenges: name("portalChallenges"),
+  supportMessages: name("supportMessages"),
 };
 
 /** Whether the active backend is reachable (callers degrade gracefully when not). */
