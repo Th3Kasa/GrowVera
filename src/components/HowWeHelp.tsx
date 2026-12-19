@@ -4,7 +4,7 @@ import { freeCheckLive } from "@/lib/freeCheck";
 /**
  * "What happens next": the form stores a request, a call is optional, and
  * anything beyond a report is only what is agreed in writing. Prices are on
- * the plans strip and /packages.
+ * the services pages.
  */
 const STEPS = [
   {

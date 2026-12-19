@@ -132,7 +132,7 @@ export const CONTENT: GuideContent = {
       title: "What GrowVera charges",
       paragraphs: [
         "GrowVera sells one of the models in this guide, so read this section as ours, not as a market range. Our core offer is Facebook and Instagram ads for solar and HVAC businesses, through the Founding Offer: no GrowVera fee until 10 booked quote visits in 60 days. You pay ad spend to Meta. See [how it works](/#how-it-works) and [who it suits](/#fit).",
-        "Once you become a client, you pay a monthly plan. The fee is priced in your written scope, agreed at the first meeting before any ads run. See [packages](/packages) for what each plan includes.",
+        "Once you become a client, you pay a monthly plan. The fee is priced in your written scope, agreed at the first meeting before any ads run. See [services](/services) for what each service includes.",
       ],
       note: "[How the Scorecard is checked](/how-we-check) explains the free first step.",
       // GAP cost-growvera-terms: minimum terms, cancellation and no-outcome wording are proposed in legal-proposals/ws5.md.
@@ -153,7 +153,7 @@ export const CONTENT: GuideContent = {
     { label: "Google Ads Help, How the Google Ads auction works", url: "https://support.google.com/google-ads/answer/6366577", date: "no page date shown, read 16 December 2026" },
   ],
   related: [
-    { href: "/packages", label: "GrowVera packages in full" },
+    { href: "/services", label: "GrowVera services in full" },
     { href: "/shared-vs-exclusive-solar-leads", label: "Shared vs exclusive solar leads" },
     { href: "/leads-going-cold", label: "Why leads go cold, and how to follow up" },
     { href: "/google-reviews-for-installers", label: "Google reviews for installers" },

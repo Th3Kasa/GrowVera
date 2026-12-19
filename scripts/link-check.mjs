@@ -26,7 +26,7 @@ const base = (process.argv[2] || "http://127.0.0.1:3456").replace(/\/$/, "");
 const baseUrl = new URL(base);
 
 const FIXED_PAGES = [
-  "/", "/packages", "/how-we-check", "/about", "/book", "/audit", "/seo-vs-ai-search",
+  "/", "/services", "/services/lead-generation-system", "/services/google-meta-ads", "/services/ai-follow-up-crm", "/services/seo-aeo-geo", "/services/website-landing-pages", "/services/job-booking-system", "/blog", "/how-we-check", "/about", "/book", "/audit", "/seo-vs-ai-search",
   "/solar-and-battery", "/hvac", "/privacy", "/terms", "/disclaimer",
   "/audit/received?s=ok",
 ];

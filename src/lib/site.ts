@@ -101,10 +101,37 @@ export function absoluteUrl(path: string): string {
  * Last real content change per indexable route (ISO YYYY-MM-DD), used as the sitemap lastmod.
  * Bump a page's date when its visible content changes. A route in INDEXABLE_ROUTES without an entry fails seo:check.
  */
+/**
+ * The one serviceType for every Service node: the site-wide Service below, each service page and the paid-plan
+ * Services in src/lib/plans.ts. scripts/pricing-check.ts asserts they match.
+ */
+export const SERVICE_TYPE = "Enquiry conversion and local search for installers";
+
+/**
+ * The six service pages and the hub (src/lib/services.ts is the source for their copy). Paths are written out here, not
+ * imported, because services.ts imports plans.ts, which imports this file. scripts/pricing-check.ts asserts they match SERVICE_PATHS.
+ */
+export const SERVICE_ROUTES = [
+  "/services",
+  "/services/lead-generation-system",
+  "/services/google-meta-ads",
+  "/services/ai-follow-up-crm",
+  "/services/seo-aeo-geo",
+  "/services/website-landing-pages",
+  "/services/job-booking-system",
+] as const;
+
 export const ROUTE_LASTMOD: Record<string, string> = {
   "/": "2026-12-13",
   "/audit": "2026-12-13",
-  "/packages": "2026-12-17",
+  "/services": "2026-12-18",
+  "/services/lead-generation-system": "2026-12-18",
+  "/services/google-meta-ads": "2026-12-18",
+  "/services/ai-follow-up-crm": "2026-12-18",
+  "/services/seo-aeo-geo": "2026-12-18",
+  "/services/website-landing-pages": "2026-12-18",
+  "/services/job-booking-system": "2026-12-18",
+  "/blog": "2026-12-18",
   "/how-we-check": "2026-12-13",
   "/about": "2026-12-13",
   "/seo-vs-ai-search": "2026-12-13",
@@ -142,7 +169,9 @@ export const GUIDE_ROUTES: { path: string; approved: boolean }[] = [
 export const INDEXABLE_ROUTES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/audit", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/packages", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.9 },
+  ...SERVICE_ROUTES.filter((path) => path !== "/services").map((path) => ({ path, changeFrequency: "monthly" as const, priority: 0.8 })),
+  { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
   { path: "/how-we-check", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/seo-vs-ai-search", changeFrequency: "monthly", priority: 0.5 },
@@ -251,7 +280,7 @@ export function structuredData(paidAudit: boolean = paidAuditEnabled()) {
         "@type": "Service",
         "@id": `${SITE_URL}/#service`,
         name: getOffer("mini")!.name,
-        serviceType: "Enquiry conversion and local search for installers",
+        serviceType: SERVICE_TYPE,
         description: siteDescription(paidAudit),
         provider: { "@id": orgId },
         areaServed: { "@type": "Country", name: "Australia" },

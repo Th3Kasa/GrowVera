@@ -114,8 +114,8 @@ export default function AuditPage() {
             Pick your trade: <a href="/solar-and-battery" className="gv-link">Solar & Battery installers</a> or <a href="/hvac" className="gv-link">HVAC installers</a>.
           </p>
           <p style={{ fontSize: "1rem", color: "var(--color-text)", lineHeight: 1.6 }}>
-            You can see what each paid package includes on the packages page.{" "}
-            <a href="/packages" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See the packages</a>
+            You can see what we do after the Scorecard on the services page.{" "}
+            <a href="/services" style={{ color: "var(--color-accent)", fontWeight: 700 }}>See the services</a>
           </p>
         </div>
       </section>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
+import { SERVICE_NAMES } from "@/lib/services";
 import { PLAN_EVENT, readPlan } from "./BookPlan";
 
 /**
@@ -35,7 +36,7 @@ export default function CalendarEmbed({ url, title, planNames }: { url: string; 
   const withPlan = (base: string) => {
     if (!plan || !planNames?.[plan]) return base;
     const u = new URL(base);
-    u.searchParams.set("notes", `Plan: ${planNames[plan]}`);
+    u.searchParams.set("notes", `${SERVICE_NAMES[plan] ? "Service" : "Plan"}: ${planNames[plan]}`);
     return u.toString();
   };
   const link = withPlan(url);

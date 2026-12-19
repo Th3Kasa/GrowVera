@@ -12,12 +12,13 @@ import { Eyebrow, List, body, h1, h2, h3, lead, muted } from "@/components/home/
 import StatFigure from "@/components/StatFigure";
 import { MIN_TERM_LINE, PAID_PLANS, bookPlanNames } from "@/lib/plans";
 import { PUBLIC_STATS_NOTE, getStat } from "@/lib/publicStats";
+import { SERVICE_NAMES } from "@/lib/services";
 import { SITE, pageMetadata } from "@/lib/site";
 import { freeCheckLive } from "@/lib/freeCheck";
 
 const founder = SITE.founderFirstName;
-/** Plan slug and id → name, for the ?plan= note and the Cal.com booking notes (client side). */
-const PLAN_NAMES: Record<string, string> = bookPlanNames();
+/** Plan slug and id, plus service slug (?service=) → name, for the ?plan= note and the Cal.com booking notes (client side). */
+const PLAN_NAMES: Record<string, string> = { ...bookPlanNames(), ...SERVICE_NAMES };
 
 /**
  * Noindex, follow: a booking page is not a search landing page. No canonical, so
@@ -191,7 +192,7 @@ export default function BookPage() {
             </div>
             <nav aria-label="Footer" className="flex flex-wrap" style={{ gap: "0.5rem 1.5rem", fontSize: "0.9rem" }}>
               <a href="/" className="footer-link">Homepage</a>
-              <a href="/packages" className="footer-link">Packages</a>
+              <a href="/services" className="footer-link">Services</a>
               <a href="/privacy" className="footer-link">Privacy</a>
               <a href="/terms" className="footer-link">Terms</a>
               <a href={`mailto:${SITE.email}`} className="footer-link">{SITE.email}</a>

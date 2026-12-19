@@ -53,7 +53,7 @@ Use **URL inspection** on each page. Enter the full URL, for example `https://ww
 
 - `https://www.growvera.com.au/`
 - `https://www.growvera.com.au/audit`
-- `https://www.growvera.com.au/pricing`
+- `https://www.growvera.com.au/services`
 - `https://www.growvera.com.au/solar-and-battery`
 - `https://www.growvera.com.au/hvac`
 

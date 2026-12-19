@@ -11,6 +11,9 @@ import { faqStructuredData } from "@/lib/tiers";
 import { SITE } from "@/lib/site";
 import { AUD_NOTE } from "@/lib/plans";
 import { Check, X } from "@phosphor-icons/react/dist/ssr";
+import ImageSlot from "@/components/services/ImageSlot";
+import ServiceCard from "@/components/services/ServiceCard";
+import { SERVICES, SERVICES_HUB } from "@/lib/services";
 import { BookLink, CTA, Eyebrow, RunCheck, Section, SectionHead, body, h1, h2, h3, lead, muted } from "./ui";
 
 /**
@@ -161,6 +164,28 @@ export default function HomeView({ paidAudit = false }: { paidAudit?: boolean })
         </Reveal>
         <div style={{ marginTop: "2rem" }}>
           <RunCheck href={SITE.bookPath}>{APPLY}</RunCheck>
+        </div>
+      </Section>
+
+      {/* 2b. The six services (replaces the old packages section). Cards come from src/lib/services.ts, same as the hub. */}
+      <Section id="services" labelledBy="services-title" tint>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-center" style={{ marginBottom: "var(--space-4)" }}>
+          <div className="lg:col-span-7">
+            <SectionHead id="services-title" eyebrow="Services" title="Six services that turn enquiries into booked jobs." intro="Start with one, or run them together. Each is agreed with Basem in writing before any work starts, and you keep your own accounts." />
+          </div>
+          <div className="lg:col-span-5">
+            <ImageSlot src="/images/site/home-hero.webp" alt="A solar installer walking towards a brick house with solar panels on the roof, with a white ute parked in the driveway and nobody on the roof" />
+          </div>
+        </div>
+        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" style={{ listStyle: "none", margin: 0, padding: 0 }} data-service-grid>
+          {SERVICES.map((service) => (
+            <li key={service.slug}>
+              <ServiceCard service={service} />
+            </li>
+          ))}
+        </ul>
+        <div style={{ marginTop: "2rem" }}>
+          <a href={SERVICES_HUB.path} className="gv-link">See all services</a>
         </div>
       </Section>
 
